@@ -129,9 +129,18 @@ export async function waitForCombatDeckReady(page: Page) {
 export async function dismissTurnMomentIfPresent(page: Page) {
   // A reload can briefly show Overview before persisted growth/victory moments
   // hydrate. Wait for the restored app shell before deciding there is nothing to dismiss.
-  await expect(
-    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
-  ).toBeVisible({ timeout: 60_000 });
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  const combatScreen = page.locator('section.combat-screen').first();
+  const gameScreen = page.locator('section.game-screen').first();
+  const playShellExpected =
+    await combatScreen.isVisible().catch(() => false)
+    || await gameScreen.isVisible().catch(() => false);
+  if (playShellExpected) {
+    await expect(nav).toBeVisible({ timeout: 60_000 });
+  } else if (!(await nav.isVisible().catch(() => false))) {
+    // MVP defeat recovery can land on cellar explore without the main nav mounted yet.
+    return;
+  }
   await waitForGameScreenIdle(page);
   const overlay = page.locator('.turn-moment-overlay');
   // A boss victory and level-up may be queued together. Dismiss only the frontmost
@@ -2071,6 +2080,14 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
 
   await logBellWardenTurnChoice(ctx, state, 'decide');
 
+  // One market potion often spends on vault scout — save the boss if critical.
+  if (criticalHp && await bellWardenActionUsable(ctx.page, 'potion')) {
+    await logBellWardenTurnChoice(ctx, state, 'potion_critical');
+    state = await bwClickActionId(ctx, state, 'potion');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
   if (fighterShouldSecondWind && await bellWardenActionUsable(ctx.page, 'second_wind')) {
     await logBellWardenTurnChoice(ctx, state, 'second_wind_boss');
     state = await bwClickActionId(ctx, state, 'second_wind');
@@ -2175,21 +2192,6 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
     const guidingBoltReach = 14;
     const chorusWindow = foeHpNow > halfHp && foeHpNow <= halfHp + guidingBoltReach;
     const concentrating = Boolean((state.concentration_spell || '').trim());
-    if (
-      chorusWindow
-      && !concentrating
-      && slotsLeft > 0
-      && !criticalHp
-      && await bellWardenActionUsable(ctx.page, 'spell-Bless')
-    ) {
-      await logBellWardenTurnChoice(ctx, state, 'spell-Bless');
-      const blessed = await bwTryClickActionId(ctx, state, 'spell-Bless');
-      state = blessed.state;
-      if (blessed.progressed) {
-        await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
-        return 'acted';
-      }
-    }
     const melee = combatDistanceFt(state) <= MELEE_REACH_FT;
     const orderedDamage = melee
       ? ['spell-Inflict Wounds', 'spell-Guiding Bolt', 'spell-Sacred Flame']

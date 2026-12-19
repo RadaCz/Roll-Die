@@ -185,6 +185,16 @@ export const BELL_CHORUS_JOURNAL_PATTERN =
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
+/** Spec-owned Bell Warden turn step (Bless, Hide, …) — returns true when the hook spent the turn. */
+export type BellWardenPlayerTurnHook = (args: {
+  page: Page;
+  request: APIRequestContext;
+  token: string;
+  characterId: string;
+  state: CharacterSnapshot;
+  round: number;
+}) => Promise<boolean>;
+
 /** Set only during `resolveOpenCombatViaUi` when tracking Bell Warden phase II (serial journey specs). */
 let resolveCombatBellWardenHooks: {
   tracker: BellWardenPhaseTwoTracker;
@@ -857,6 +867,22 @@ async function clickEndTurnIfOffered(
   return true;
 }
 
+/** Returns whether combat state advanced after a deck click (avoids heal/noop spin). */
+async function clickCombatActionIdIfProgress(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  actionId: string,
+  meta: CombatClickMeta,
+  before: CharacterSnapshot,
+): Promise<boolean> {
+  const sigBefore = combatProgressSignature(before);
+  await clickCombatActionId(page, actionId, meta);
+  const after = await fetchCharacterState(request, token, characterId);
+  return combatProgressSignature(after) !== sigBefore;
+}
+
 async function firstEnabledCombatAction(page: Page, actionIds: string[]): Promise<string | null> {
   for (const actionId of actionIds) {
     if (await combatActionIdEnabled(page, actionId)) return actionId;
@@ -876,6 +902,7 @@ export async function resolveOpenCombatViaUi(
   characterId: string,
   maxRounds = 48,
   bellWardenPhaseTwo?: BellWardenPhaseTwoTracker,
+  playerTurnHook?: BellWardenPlayerTurnHook,
 ): Promise<{ token: string; completedChapter: boolean }> {
   let activeToken = token;
   let priorSig: string | undefined;
@@ -1015,8 +1042,29 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
-    // Bell Warden: one shared class-kit driver (chapter-one-e2e-helpers) — avoid duplicate
-    // low-HP cleric heal loops that can noop on Cure Wounds and stall the UI signature.
+    // Optional spec-owned player turn (explicit Bless/Hide) before generic or Warden AI.
+    if (
+      playerTurnHook
+      && state.combat_turn === 'player'
+      && !isCombatReactionPending(state)
+    ) {
+      const handled = await playerTurnHook({
+        page,
+        request,
+        token: activeToken,
+        characterId,
+        state,
+        round,
+      });
+      if (handled) {
+        if (bellWardenPhaseTwo) {
+          await pollBellWardenPhaseTwoAfterCombatAction(page);
+        }
+        continue;
+      }
+    }
+
+  // Bell Warden: shared class-kit driver (chapter-one-e2e-helpers).
     if (bellWardenFromState(state)) {
       const turnOutcome = await executeBellWardenPlayerTurnFromLiveDeck({
         page,
@@ -1051,6 +1099,7 @@ export async function resolveOpenCombatViaUi(
 
     // Survive first when hurt — expand hubs only when we intend to use them.
     const onBellWarden = bellWardenFromState(state);
+
     if (lowHp) {
       await ensureCombatHub(page, 'items', true);
       const fighterPrefersSecondWind =
@@ -1090,19 +1139,6 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
-      // Cleric: while not critical, restore Bless before spending the Action on Cure Wounds
-      // so Bell Chorus still sees the concentration bonus. Healing Word (bonus) stays first.
-      if (state.character_class === 'cleric' && !flags.action_used && !criticalHp) {
-        await ensureCombatHub(page, 'abilities', true);
-        if (
-          !(state.concentration_spell || '').trim()
-          && spellSlotsRemaining(state) > 0
-          && await actionIdEnabled(page, 'spell-Bless')
-        ) {
-          await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
-          continue;
-        }
-      }
       // Cleric: heal before the Warden lands another swing (slots required; HW is bonus).
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
@@ -1116,8 +1152,18 @@ export async function resolveOpenCombatViaUi(
             'spell-Cure Wounds',
           ]);
           if (healSpell) {
-            await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
-            continue;
+            const progressed = await clickCombatActionIdIfProgress(
+              page,
+              request,
+              activeToken,
+              characterId,
+              healSpell,
+              { ...meta, choice: healSpell },
+              state,
+            );
+            if (progressed) {
+              continue;
+            }
           }
         }
       }
@@ -1205,28 +1251,6 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Cleric: open with Bless when concentration is free so prep reaches Bell Chorus /
-    // attack rolls; Sacred Flame cantrip floor after. Re-cast if concentration dropped.
-    if (state.character_class === 'cleric' && !flags.action_used) {
-      await ensureCombatHub(page, 'abilities', true);
-      const needsBless = !(state.concentration_spell || '').trim()
-        && spellSlotsRemaining(state) > 0
-        && await actionIdEnabled(page, 'spell-Bless');
-      if (needsBless) {
-        await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
-        continue;
-      }
-      const clericSpell = await firstEnabledCombatAction(page, [
-        'spell-Sacred Flame',
-        'spell-Guiding Bolt',
-        'spell-Inflict Wounds',
-      ]);
-      if (clericSpell) {
-        await clickCombatActionId(page, clericSpell, { ...meta, choice: clericSpell });
-        continue;
-      }
-    }
-
     // Close distance: spend movement, then Sprint (Action) when still out of melee.
     if (dist > MELEE_REACH_FT) {
       if (move > 0 && await actionIdEnabled(page, 'advance')) {
@@ -1295,19 +1319,6 @@ export async function resolveOpenCombatViaUi(
         continue;
       }
       await ensureCombatHub(page, 'abilities', false);
-    }
-
-    // Rogue: Hide (bonus) before Attack so Sneak Attack lands — needed for the Warden
-    // on the craft→complete primary path (Fighter/Wizard already have class branches).
-    if (
-      state.character_class === 'rogue'
-      && !flags.bonus_action_used
-      && !flags.hidden
-      && !flags.sneak_attack_used
-      && await actionIdEnabled(page, 'hide')
-    ) {
-      await clickCombatActionId(page, 'hide', { ...meta, choice: 'hide' });
-      continue;
     }
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
@@ -2789,6 +2800,7 @@ export async function completeVaultDescentViaUi(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options?: { onVaultDescentCombat?: (page: Page) => Promise<void> },
 ) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const state = await fetchCharacterState(request, token, characterId);
@@ -2815,6 +2827,12 @@ export async function completeVaultDescentViaUi(
       continue;
     }
     if (state.in_combat) {
+      if (
+        options?.onVaultDescentCombat
+        && /Vault of Echoes|Krypt echa/i.test(state.location ?? '')
+      ) {
+        await options.onVaultDescentCombat(page);
+      }
       await resolveOpenCombatViaUi(page, request, token, characterId);
       continue;
     }
@@ -2848,6 +2866,37 @@ export async function completeVaultDescentViaUi(
   ).toBeTruthy();
 }
 
+/** Travel to pit, engage the Warden, settle engage economy — no combat loop. */
+export async function engageBellWardenAtPitViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<void> {
+  await syncPlayScreen(page);
+  await travelToPitHandlingCombat(page, request, token, characterId);
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.level, 'Bell Warden requires level 3+').toBeGreaterThanOrEqual(3);
+  if (!state.in_combat) {
+    await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
+  }
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
+  }, { timeout: 30_000 }).toBe(true);
+  await settleFreshPlayerTurnAfterEngage(page, request, token, characterId);
+  await settleCombatEconomyForMainAction(page, request, token, characterId);
+  await assertBellWardenPitBossSceneOnCombatUi(page, request, token, characterId);
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return (
+      probe.in_combat
+      && probe.combat_turn === 'player'
+      && !probe.combat_flags?.action_used
+    );
+  }, { timeout: 20_000 }).toBe(true);
+}
+
 /**
  * Boss fight from Pit using combat deck only.
  * Defeat recovery uses UI Rest + map travel — never API heal/teleport fixtures.
@@ -2859,6 +2908,7 @@ export async function defeatBellWardenViaUiOnly(
   characterId: string,
   initData: string,
   maxRounds = 64,
+  options?: { skipEngage?: boolean; playerTurnHook?: BellWardenPlayerTurnHook },
 ): Promise<string> {
   let activeToken = token;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
@@ -2866,23 +2916,14 @@ export async function defeatBellWardenViaUiOnly(
   let phaseTwoLabeled = false;
 
   const engage = async () => {
-    await syncPlayScreen(page);
-    await travelToPitHandlingCombat(page, request, activeToken, characterId);
     const state = await fetchCharacterState(request, activeToken, characterId);
-    expect(state.level, 'Bell Warden requires level 3+').toBeGreaterThanOrEqual(3);
     if (state.quest_flags?.chapter_one_complete) return;
-    if (!state.in_combat) {
-      await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
-    }
-    await expect.poll(async () => {
-      const probe = await fetchCharacterState(request, activeToken, characterId);
-      return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
-    }, { timeout: 30_000 }).toBe(true);
-    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
-    await assertBellWardenPitBossSceneOnCombatUi(page, request, activeToken, characterId);
+    await engageBellWardenAtPitViaUi(page, request, activeToken, characterId);
   };
 
-  await engage();
+  if (!options?.skipEngage) {
+    await engage();
+  }
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
@@ -2898,6 +2939,7 @@ export async function defeatBellWardenViaUiOnly(
         characterId,
         maxRounds,
         phaseTracker,
+        options?.playerTurnHook,
       );
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);

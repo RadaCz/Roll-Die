@@ -12,12 +12,15 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  combatActionIdEnabled,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
   syncPlayScreen,
+  type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  type BellWardenPlayerTurnHook,
   completeBanditEvidenceAndRefuseViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
@@ -49,6 +52,15 @@ test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);
 
 const CLERIC_NAME = 'Heloise';
+
+function clericSpellSlotsRemaining(state: CharacterSnapshot): number {
+  const slots = (state.spell_slots ?? {}) as Record<string, unknown>;
+  let total = 0;
+  for (const value of Object.values(slots)) {
+    if (typeof value === 'number' && value > 0) total += value;
+  }
+  return total;
+}
 
 async function journalBlob(
   request: Parameters<typeof fetchCharacterJournalText>[0],
@@ -100,6 +112,22 @@ async function clickCombatId(page: Page, actionId: string) {
   await dismissTurnMomentIfPresent(page);
   await syncPlayScreen(page);
 }
+
+/** Explicit Bless upkeep for Bell Chorus — recast whenever concentration is not Bless. */
+const clericBellWardenBlessTurn: BellWardenPlayerTurnHook = async ({ page, state }) => {
+  if (state.character_class !== 'cleric' || state.combat_turn !== 'player') return false;
+  const flags = state.combat_flags ?? {};
+  if (flags.action_used) return false;
+  if (/bless/i.test(String(state.concentration_spell ?? ''))) return false;
+  if (clericSpellSlotsRemaining(state) <= 0) return false;
+  if (!(await combatActionIdEnabled(page, 'spell-Bless'))) return false;
+  const abilities = page.locator('[data-combat-action-id="abilities"]').first();
+  if ((await abilities.getAttribute('aria-expanded')) !== 'true') {
+    await abilities.click();
+  }
+  await clickCombatId(page, 'spell-Bless');
+  return true;
+};
 
 test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_complete', async ({
   page,
@@ -304,8 +332,11 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
     if (state.in_combat) {
-      await resolveOpenCombatViaUi(page, request, token, characterId!);
+      const cleared = await resolveOpenCombatViaUi(page, request, token, characterId!, 24);
+      token = cleared.token;
+      state = await fetchCharacterState(request, token, characterId!);
     }
+    expect(state.in_combat, 'Channel aftermath must leave the crypt skeleton fight').toBeFalsy();
     phase('skeleton_cleared');
 
     const afterChannelJournal = await journalBlob(request, token, characterId!);
@@ -331,7 +362,9 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     const beforeWardenEvents = await fetchCharacterEvents(request, token, characterId!, 100);
     const beforeWardenEventIds = new Set(beforeWardenEvents.map((event) => event.id));
 
-    token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
+    token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData, 64, {
+      playerTurnHook: clericBellWardenBlessTurn,
+    });
     phase('boss');
 
     state = await fetchCharacterState(request, token, characterId!);

@@ -3,9 +3,11 @@ import {
   apiTelegramToken,
   bossLoopSnapshot,
   BANDIT_CAMP_SOCIAL_BEAT_MATCH,
+  combatActionIdEnabled,
   fetchCharacterEvents,
   fetchCharacterState,
   journalHasResolutionBeat,
+  syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
   abandonVaultCaptiveViaUi,
@@ -17,6 +19,7 @@ import {
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
+  dismissTurnMomentIfPresent,
   GreenHandSocialMissError,
   helpWoundedBanditViaUi,
   presentLedgerToCaldusViaUi,
@@ -26,11 +29,13 @@ import {
   reportWardenVictoryToCaldusViaUi,
   secureBanditEvidenceViaGreenHandSocialViaUi,
   takeAltarOfferingViaUi,
+  type BellWardenPlayerTurnHook,
   type GreenHandSocialEvidenceProof,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   completeCharacterWizard,
   mockTelegramWebApp,
+  playStreamResponse,
   signedTelegramInitData,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -54,6 +59,46 @@ test.setTimeout(600_000);
 const HERO_NAME = 'Kara';
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 const MAX_SOCIAL_JOURNEY_ATTEMPTS = 5;
+
+/** Spec-owned survival on Bell Warden — potion / Second Wind / defend before generic kit. */
+const alternateFighterWardenSurvivalTurn: BellWardenPlayerTurnHook = async ({ page, state }) => {
+  if (state.character_class !== 'fighter' || state.combat_turn !== 'player') return false;
+  const flags = state.combat_flags ?? {};
+  const maxHp = state.max_hp ?? 12;
+  const hp = state.hp ?? maxHp;
+  const urgent = hp <= Math.max(8, Math.floor(maxHp * 0.35));
+  if (!urgent) return false;
+
+  const clickDeckId = async (actionId: string) => {
+    if (!(await combatActionIdEnabled(page, actionId))) return false;
+    const hub = actionId === 'potion' ? 'items' : 'abilities';
+    if (hub === 'items') {
+      const items = page.locator('[data-combat-action-id="items"]').first();
+      if ((await items.getAttribute('aria-expanded')) !== 'true') await items.click();
+    } else {
+      const abilities = page.locator('[data-combat-action-id="abilities"]').first();
+      if ((await abilities.getAttribute('aria-expanded')) !== 'true') await abilities.click();
+    }
+    const btn = page.locator(`[data-combat-action-id="${actionId}"]`).first();
+    const stream = playStreamResponse(page);
+    await btn.click();
+    await stream;
+    await dismissTurnMomentIfPresent(page);
+    await syncPlayScreen(page);
+    return true;
+  };
+
+  if (await clickDeckId('potion')) return true;
+  if (
+    !flags.bonus_action_used
+    && state.second_wind_available
+    && (await clickDeckId('second_wind'))
+  ) {
+    return true;
+  }
+  if (!flags.action_used && (await clickDeckId('defend'))) return true;
+  return false;
+};
 
 async function runAlternateThroughSocial(
   page: Page,
@@ -226,7 +271,10 @@ test('UI alternate: mercy green-hand social success through chapter_one_complete
     await recoverAtSafeHubViaUi(page, request, token, characterId);
     await assertAbandonedPitDivergenceViaUi(page, request, token, characterId);
     phase('pit_abandon_residue');
-    token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData);
+    await recoverAtSafeHubViaUi(page, request, token, characterId);
+    token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData, 64, {
+      playerTurnHook: alternateFighterWardenSurvivalTurn,
+    });
     phase('boss');
     state = await fetchCharacterState(request, token, characterId);
     expect(

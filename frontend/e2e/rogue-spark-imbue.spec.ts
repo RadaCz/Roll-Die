@@ -13,9 +13,16 @@
  * failure and the Attack / End turn shadow kill. Name must stay Reed.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterEvents, fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
+  combatActionIdEnabled,
+  fetchCharacterEvents,
+  fetchCharacterState,
+  syncPlayScreen,
+} from './chapter-one-e2e-helpers.ts';
+import {
+  type BellWardenPlayerTurnHook,
   completeBanditEvidenceAndRefuseViaUi,
+  completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
@@ -40,6 +47,52 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const ROGUE_NAME = 'Reed';
 const JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+
+/** Explicit Hide before each Warden strike so Sneak Attack is engine-recorded. */
+const rogueBellWardenHideTurn: BellWardenPlayerTurnHook = async ({ page, state }) => {
+  if (state.character_class !== 'rogue' || state.combat_turn !== 'player') return false;
+  const flags = state.combat_flags ?? {};
+  if (flags.bonus_action_used || flags.hidden || flags.sneak_attack_used) return false;
+  if (!(await combatActionIdEnabled(page, 'hide'))) return false;
+  const hideBtn = page.locator('[data-combat-action-id="hide"]').first();
+  const stream = playStreamResponse(page);
+  await hideBtn.click();
+  await stream;
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  return true;
+};
+
+async function resolveCombatViaUi(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+  maxRounds = 48,
+): Promise<string> {
+  const result = await resolveOpenCombatViaUi(page, request, token, characterId, maxRounds);
+  return result.token;
+}
+
+/** Hide hook only for crypt shadow + Bell Warden (Sneak Attack contract). */
+async function resolveRogueHideCombatViaUi(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+  maxRounds = 48,
+): Promise<string> {
+  const result = await resolveOpenCombatViaUi(
+    page,
+    request,
+    token,
+    characterId,
+    maxRounds,
+    undefined,
+    rogueBellWardenHideTurn,
+  );
+  return result.token;
+}
 const SPARES = ['dagger', 'shortbow', 'shortsword', 'leather armor', 'handaxe', 'spear'] as const;
 
 type GearRow = {
@@ -103,7 +156,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
 
   const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
   expect(characterId).toBeTruthy();
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
 
   let state = await fetchCharacterState(request, token, characterId!);
   expect(state.character_class).toBe('rogue');
@@ -138,7 +191,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(state.combatant?.name ?? '').toMatch(/Shadow/i);
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
-  await resolveOpenCombatViaUi(page, request, token, characterId!);
+  token = await resolveRogueHideCombatViaUi(page, request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.in_combat).toBeFalsy();
   expect(state.hp ?? 0).toBeGreaterThan(1);
@@ -200,7 +253,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(page.locator('.combat-result-chip', { hasText: /weapon \+1|zbraň \+1/i })).toBeVisible({
     timeout: 15_000,
   });
-  await resolveOpenCombatViaUi(page, request, token, characterId!);
+  token = await resolveCombatViaUi(page, request, token, characterId!);
   await dismissTurnMomentIfPresent(page);
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
   if (await revive.isVisible().catch(() => false)) {
@@ -226,7 +279,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(page.getByTestId('turn-delta-strip')).toContainText(/weapon \+1|zbraň \+1/i);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat) {
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    token = await resolveCombatViaUi(page, request, token, characterId!);
     await dismissTurnMomentIfPresent(page);
     if (await revive.isVisible().catch(() => false)) {
       await revive.click();
@@ -254,7 +307,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await dismissTurnMomentIfPresent(page);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat) {
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    token = await resolveCombatViaUi(page, request, token, characterId!);
     await dismissTurnMomentIfPresent(page);
     const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
     if (await downed.isVisible().catch(() => false)) await downed.click();
@@ -287,7 +340,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await dismissTurnMomentIfPresent(page);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat) {
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    token = await resolveCombatViaUi(page, request, token, characterId!);
     await dismissTurnMomentIfPresent(page);
     const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
     if (await downed.isVisible().catch(() => false)) await downed.click();
@@ -321,7 +374,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await dismissTurnMomentIfPresent(page);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat) {
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    token = await resolveCombatViaUi(page, request, token, characterId!);
     await dismissTurnMomentIfPresent(page);
     const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
     if (await downed.isVisible().catch(() => false)) await downed.click();
@@ -349,6 +402,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
 
   // Keep the bandit decision inside the same campaign path: refusal opens the IOU/Nib
   // aftermath, while the recovered ledger gives Caldus a real Warden Chorus preparation.
+  token = await apiTelegramToken(request, initData);
   await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
@@ -364,7 +418,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await dismissTurnMomentIfPresent(page);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat) {
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    token = await resolveCombatViaUi(page, request, token, characterId!);
     await dismissTurnMomentIfPresent(page);
     const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
     if (await downed.isVisible().catch(() => false)) await downed.click();
@@ -373,27 +427,29 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   }
   expect(/Sunken Corridor|Potopen/i.test(state.location ?? '')).toBeTruthy();
 
-  await submitAdventureAction(page, 'travel to The Vault of Echoes');
-  const descentCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
-  await expect(descentCard).toContainText(/Vault of Echoes|Komnat/i);
-  await expect(descentCard).toContainText(/magic weapon still resting on your shortsword/i);
-  await expect(descentCard).toContainText(/catches the bell-light/i);
-  await expect(descentCard).not.toContainText(/Underground River|Podzemní řeka/i);
-  await expect(descentCard).not.toContainText(/takes it without wasted words/i);
+  const assertVaultDescentCraftCard = async (vaultPage: Page) => {
+    const descentCard = vaultPage.getByRole('region', {
+      name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i,
+    });
+    await expect(descentCard).toContainText(/Vault of Echoes|Komnat|first descent/i, { timeout: 20_000 });
+    await expect(descentCard).toContainText(/magic weapon still resting on your shortsword/i);
+    await expect(descentCard).toContainText(/catches the bell-light/i);
+    await expect(descentCard).not.toContainText(/Underground River|Podzemní řeka/i);
+    await expect(descentCard).not.toContainText(/takes it without wasted words/i);
+  };
+
+  await completeVaultDescentViaUi(page, request, token, characterId!, {
+    onVaultDescentCombat: assertVaultDescentCraftCard,
+  });
+  token = await apiTelegramToken(request, initData);
   state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   expect(state.location).toBe('The Vault of Echoes');
   expect(state.location).not.toBe("The Bell Warden's Pit");
-  expect(state.in_combat).toBe(true);
-  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
-
-  await resolveOpenCombatViaUi(page, request, token, characterId!);
-  await dismissTurnMomentIfPresent(page);
-  const scoutDown = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
-  if (await scoutDown.isVisible().catch(() => false)) await scoutDown.click();
-  await dismissTurnMomentIfPresent(page);
-  state = await fetchCharacterState(request, token, characterId!);
   expect(state.in_combat).toBe(false);
-  expect(state.location).toBe('The Vault of Echoes');
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  await expect(journal).toContainText(/magic weapon still resting on your shortsword/i);
+  await expect(journal).toContainText(/Vault of Echoes|Krypt echa/i);
 
   await submitAdventureAction(page, 'search the vault');
   const stones = journal.locator('article').filter({ hasText: /loose stones shake free/i }).last();
@@ -462,7 +518,9 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   activeToken = await apiTelegramToken(request, initData);
   const beforeWardenEvents = await fetchCharacterEvents(request, activeToken, characterId!, 100);
   const beforeWardenEventIds = new Set(beforeWardenEvents.map(event => event.id));
-  activeToken = await defeatBellWardenViaUiOnly(page, request, activeToken, characterId!, initData);
+  activeToken = await defeatBellWardenViaUiOnly(page, request, activeToken, characterId!, initData, 64, {
+    playerTurnHook: rogueBellWardenHideTurn,
+  });
   kept = await fetchCharacterState(request, activeToken, characterId!);
   expect(kept.quest_flags?.chapter_one_complete).toBe(true);
   expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
