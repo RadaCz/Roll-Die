@@ -13,6 +13,7 @@ OPEN_INTENT_HOOK_ALLOWLIST = frozenset(
         "npc_open_intent.py",
         "cellar_open_intent.py",
         "bandit_open_intent.py",
+        "brass_yard_open_intent.py",
         "corridor_open_intent.py",
         "market_open_intent.py",
         "shrine_open_intent.py",
