@@ -112,6 +112,24 @@ def test_cellar_dismantle_stays_craft():
 
 
 @pytest.mark.parametrize(
+    "phrase",
+    [
+        "inspect the wine bottles",
+        "prohledat regál s vínem",
+        "search behind the wine barrels",
+    ],
+)
+def test_lite_maps_cellar_furniture_search_to_survey(phrase):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs" if "regál" in phrase else "en")
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert not proposal.narrative_only
+    assert "Whispering Cellar" in proposal.normalized_action
+
+
+@pytest.mark.parametrize(
     "phrase,expected_approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),

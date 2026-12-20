@@ -106,6 +106,15 @@ _NEGATE_RE = re.compile(
     re.I,
 )
 
+# Generic "listen for voices/whispers" — not water or stalker; clarify scene options.
+_LISTEN_VOICES_RE = re.compile(
+    r"(?:listen|poslouch|naslouch|hear|slyš|slys).{0,40}"
+    r"(?:voice|voices|whisper|whispers|murmur|hlas|hlasy|šept|sept|šepot|sepot)|"
+    r"(?:voice|voices|whisper|whispers|hlas|hlasy).{0,24}"
+    r"(?:in|ve|v|from|z).{0,24}(?:corridor|chodb|tunnel|tunel)",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -167,6 +176,8 @@ def classify_corridor_approach(text: str) -> str | None:
     if len(hits) == 1:
         return hits[0]
     if _AMBIGUOUS_RE.search(folded):
+        return "ambiguous"
+    if _LISTEN_VOICES_RE.search(folded):
         return "ambiguous"
     return None
 

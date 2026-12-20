@@ -14,6 +14,15 @@ from .models import StructuredActionProposal
 CELLAR = "The Whispering Cellar"
 PANEL_OBJECT_ID = "cellar_stone_panel"
 
+# Cellar has no authored wine furniture — searching bottles/racks is still a survey beat.
+_CELLAR_AMBIENT_SEARCH_RE = re.compile(
+    r"(?:search|inspect|examine|prohled|prohléd|prohled|look|zkoum).{0,40}"
+    r"(?:wine|vín|vin|barrel|sud|rack|regál|regal|bottle|láhev|lahev|shelf|úlož|uloz)|"
+    r"(?:wine|vín|vin|barrel|sud|rack|regál|regal|bottle|láhev|lahev).{0,32}"
+    r"(?:search|inspect|examine|prohled|prohléd|behind|za)",
+    re.I,
+)
+
 _PANEL_RE = re.compile(
     r"(?:panel|desku|deska|desk(?:ou|ou|y)?|kamen|stone|škrab|skrab|scratch|"
     r"škvír|skvir|crack|slit|passage|průchod|pruchod)",
@@ -320,12 +329,23 @@ def cellar_open_intent_proposal(
     if package.get("location_id") != CELLAR:
         return None
 
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    folded = re.sub(r"\s+", " ", text.casefold()).strip()
+    if _CELLAR_AMBIENT_SEARCH_RE.search(folded):
+        row = interactions.get("explore.survey")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or "search The Whispering Cellar",
+                intent_kind="explore",
+                confidence=0.85,
+            )
+
     approach = classify_cellar_panel_approach(text, in_cellar=True)
     if approach is None:
         return None
 
     cs = language == "cs"
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     inv = _inventory_labels(package, inventory)
     tool = find_pry_tool(inv)
     known_objects = {

@@ -58,6 +58,10 @@ def _hero_at_corridor(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("What should I do about the water?", "ambiguous"),
         ("talk to Mara", None),
         ("travel to The Goblin Market", None),
+        ("listen for voices", "ambiguous"),
+        ("listen for voices in the corridor", "ambiguous"),
+        ("poslouchat hlasy", "ambiguous"),
+        ("lean in and listen for whispers", "ambiguous"),
     ],
 )
 def test_classify_corridor_approaches_cs_en(phrase, approach):
@@ -112,6 +116,17 @@ def test_ambiguous_corridor_intent_asks_without_mutation():
     assert interpreted.proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game.rng.getstate() == rng_before
+
+
+def test_listen_for_voices_clarifies_water_and_tracks_not_narrative_only():
+    _, hero = _hero_at_corridor()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("listen for voices in the corridor", pkg, language="en")
+    assert proposal is not None
+    assert proposal.needs_clarification
+    assert not proposal.narrative_only
+    assert proposal.interaction_id is None
+    assert "water" in proposal.clarification_question.casefold()
 
 
 @pytest.mark.asyncio
