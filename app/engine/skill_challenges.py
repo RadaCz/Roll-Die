@@ -145,7 +145,7 @@ def preferred_nib_bell_social_action(character) -> str:
     flags = character.quest_flags or {}
     skills = {str(s) for s in (getattr(character, "skill_proficiencies", None) or [])}
     if not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
-        return "ask Nib about the shrine bell"
+        return "ask Nib about the shrine bell; persuade"
     remaining: list[str] = []
     if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
         remaining.append(

@@ -45,6 +45,31 @@ def grant_shrine_bell(character: CharacterState) -> bool:
     return changed
 
 
+def _nib_bell_method_clarification_lines(character: CharacterState, flags: dict[str, bool]) -> list[str]:
+    """Suggestions only — generic bell asks must not silently default to Persuasion."""
+    from app.engine.nib_ledger_bargain import nib_ledger_bargain_eligible
+
+    options: list[str] = []
+    if not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+        options.append("persuade him")
+    if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+        options.append("bluff")
+    if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+        options.append("threaten him")
+    if nib_ledger_bargain_eligible(character):
+        options.append("trade the Shrine goods ledger for the bell")
+    if not options:
+        options.append("show proof from the corridor, shrine, or Bandit Camp")
+    if len(options) == 1:
+        joined = options[0]
+    else:
+        joined = ", ".join(options[:-1]) + f", or {options[-1]}"
+    return [
+        "Nib will not return the shrine bell on vague wording alone — name how you will press him.",
+        f"You can {joined}.",
+    ]
+
+
 def nib_bell_proof(flags: dict[str, bool]) -> str | None:
     """Return existing campaign proof that lets Nib's bell handoff skip a roll."""
     if flags.get("corridor_brass_moon_pressed_on_nib"):
@@ -1320,7 +1345,15 @@ def resolve_main_quest_step(
                 handoff.append(notice)
             return TurnResult(action, handoff, True, costs_adventure_mana=False)
 
-        skill = explicit_skill or "Persuasion"
+        if not explicit_skill:
+            return TurnResult(
+                action,
+                _nib_bell_method_clarification_lines(character, flags),
+                False,
+                costs_adventure_mana=False,
+            )
+
+        skill = explicit_skill
         used_flag = {
             "Persuasion": FLAG_NIB_BELL_PERSUASION_FAILED,
             "Deception": FLAG_NIB_BELL_DECEPTION_USED,

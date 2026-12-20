@@ -1786,7 +1786,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     interaction_id="market.ask_nib_bell",
                     label="Ask Nib to honor the proof" if honoring_proof else "Persuade Nib",
                     category="talk",
-                    suggested_action_text="ask Nib about the shrine bell",
+                    suggested_action_text="ask Nib about the shrine bell; persuade",
                     preconditions={
                         "quest_flags_required": ["bell_quest_accepted"],
                         "quest_flags_absent": absent_flags,

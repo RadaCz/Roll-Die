@@ -230,13 +230,6 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
-        "market.ask_nib_bell",
-        (
-            re.compile(r"(?:zept|promluv|mluv|ask).{0,24}nib.{0,40}(?:zvon|bell)", re.I),
-            re.compile(r"ask nib about the (?:shrine )?bell", re.I),
-        ),
-    ),
-    (
         "crypt.inspect_claw_marks",
         (
             re.compile(r"inspect the claw marks on the sarcophagus lid", re.I),

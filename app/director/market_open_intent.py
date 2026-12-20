@@ -224,6 +224,53 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _nib_bell_social_clarification(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal:
+    cs = language == "cs"
+    options: list[str] = []
+    if _ASK_BELL in interactions:
+        options.append("přesvědčit Niba" if cs else "persuade Nib")
+    if _BLUFF_BELL in interactions:
+        options.append("oklamat Niba" if cs else "bluff Nib")
+    if _INTIMIDATE_BELL in interactions:
+        options.append("zastrašit Niba" if cs else "threaten Nib")
+    if _LEDGER_TRADE_BELL in interactions:
+        options.append("vyměnit ledger za zvon" if cs else "trade the ledger for the bell")
+    if not options:
+        question = (
+            "Otázka na zvon tu teď není nabízená — možná nejdřív přijmi úkol u Calduse."
+            if cs
+            else "Asking about the bell is not available right now — Caldus may need to sanction it first."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
+    question = (
+        "Nib nevrátí chrámový zvon jen na vágní formulaci — nazvi přístup: "
+        + ", nebo ".join(options)
+        + "?"
+        if cs
+        else "Nib will not return the shrine bell on vague wording — name your approach: "
+        + ", or ".join(options)
+        + "?"
+    )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.72,
+    )
+
+
 def _ledger_trade_intent(folded: str) -> bool:
     """Ledger + bell barter without requiring confront verbs or Nib's exact chip wording."""
     has_ledger = bool(_LEDGER_NOUN_RE.search(folded) or _CONFRONT_LEDGER_RE.search(folded))
@@ -527,6 +574,9 @@ def market_open_intent_proposal(
             confidence=0.9,
             ability=skill,
         )
+
+    if approach == "ask_bell":
+        return _nib_bell_social_clarification(text, interactions, language=language)
 
     interaction_id = id_by_approach[approach]
     row = interactions.get(interaction_id)
