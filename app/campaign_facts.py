@@ -627,6 +627,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_silt_breach_warded",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_warded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="warded_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
         "waterway_silt_breach_reported_caldus",
         CampaignFact(
             fact_id="story:hero:waterway_silt_breach_reported_caldus",

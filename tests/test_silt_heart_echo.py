@@ -132,6 +132,17 @@ def test_scene_package_offers_listen_chip():
     assert "river.listen_silt_heart_echo" in ids
 
 
+def test_silenced_echo_hides_fight_chip_not_listen():
+    game = GameEngine(random.Random(5))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_silenced"] = True
+    pkg = build_scene_package(hero)
+    ids = {ix.get("interaction_id") for ix in (pkg.get("interactions") or [])}
+    assert "river.listen_silt_heart_echo" in ids
+    assert "river.fight_silt_heart_echo" not in ids
+
+
 def test_silt_heart_echo_resolves_via_explore_path():
     """Chip-bound ``explore`` intent must not fall through to generic survey."""
     game = GameEngine(random.Random(7))

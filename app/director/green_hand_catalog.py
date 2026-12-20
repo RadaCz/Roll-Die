@@ -830,25 +830,26 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 outcomes_summary=summary,
             )
         )
-        out.append(
-            interaction_to_dict(
-                interaction_id="river.fight_silt_heart_echo",
-                label="Strike the silt-heart surge",
-                category="fight",
-                suggested_action_text="attack the silt-heart surge",
-                preconditions={
-                    "not_in_combat": True,
-                    "quest_flags_required": [
-                        "echo_ward_complete",
-                        "waterway_silt_heart_named",
-                        FLAG_RIVER_COMPLETE,
-                    ],
-                    "quest_flags_absent": ["silt_heart_echo_settled"],
-                },
-                resolution={"type": "engine_intent", "intent_kind": "explore"},
-                outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
+        if not flags.get("echo_ward_silenced"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.fight_silt_heart_echo",
+                    label="Strike the silt-heart surge",
+                    category="fight",
+                    suggested_action_text="attack the silt-heart surge",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "echo_ward_complete",
+                            "waterway_silt_heart_named",
+                            FLAG_RIVER_COMPLETE,
+                        ],
+                        "quest_flags_absent": ["silt_heart_echo_settled"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
+                )
             )
-        )
     if flags.get("silt_heart_echo_settled") and not character.in_combat:
         shrine_travel = _shrine_travel_action(character)
         if shrine_travel and not flags.get("waterway_river_ledger_closed"):
@@ -989,23 +990,49 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 )
             )
         if breach_needs_river_resolution(flags):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.bargain_silt_breach",
-                    label="Bargain with the tunnel kobolds",
-                    category="talk",
-                    suggested_action_text="negotiate with the kobolds about the silt breach",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["waterway_silt_breach_scouted"],
-                        "quest_flags_absent": [
-                            "waterway_silt_breach_complete",
-                            "waterway_silt_breach_deal_failed",
-                        ],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "talk"},
-                )
+            from app.engine.waterway_silt_breach import (
+                breach_bargain_available,
+                breach_hush_available,
+                breach_ward_available,
             )
+
+            if breach_ward_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.ward_silt_breach",
+                        label="Ward the silt tunnel",
+                        category="explore",
+                        suggested_action_text="bind the echo ward on the ferry silt breach",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": ["waterway_silt_breach_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary=(
+                            "Religion check — bound Echo memory sleeps the nest without coin; "
+                            "Echo warning charm softens DC; yields ward brass gp."
+                        ),
+                    )
+                )
+            if breach_bargain_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.bargain_silt_breach",
+                        label="Bargain with the tunnel kobolds",
+                        category="talk",
+                        suggested_action_text="negotiate with the kobolds about the silt breach",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": [
+                                "waterway_silt_breach_complete",
+                                "waterway_silt_breach_deal_failed",
+                            ],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.pay_silt_breach",
@@ -1020,21 +1047,22 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.hush_silt_breach",
-                    label="Hush the silt tunnel",
-                    category="explore",
-                    suggested_action_text="hush the kobold tunnel with stealth",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["waterway_silt_breach_scouted"],
-                        "quest_flags_absent": ["waterway_silt_breach_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "explore"},
-                    outcomes_summary="Stealth DC — echo silence and Mara chalk lower the odds; softens ferry heat when it works.",
+            if breach_hush_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.hush_silt_breach",
+                        label="Hush the silt tunnel",
+                        category="explore",
+                        suggested_action_text="hush the kobold tunnel with stealth",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": ["waterway_silt_breach_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary="Stealth DC — echo silence and Mara chalk lower the odds; softens ferry heat when it works.",
+                    )
                 )
-            )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.fight_silt_breach",

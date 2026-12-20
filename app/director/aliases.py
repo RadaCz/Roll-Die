@@ -1290,6 +1290,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "river.ward_silt_breach",
+        (
+            re.compile(r"bind.{0,48}(?:echo|ward).{0,24}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+            re.compile(r"ward.{0,40}(?:breach|ferry|kobold|silt|tunnel|nest)", re.I),
+            re.compile(r"bind the echo ward", re.I),
+        ),
+    ),
+    (
         "river.fight_silt_breach",
         (
             re.compile(r"attack.{0,40}(?:kobold|breach|tunnel)", re.I),

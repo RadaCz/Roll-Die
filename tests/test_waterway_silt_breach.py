@@ -116,6 +116,116 @@ def test_bargain_chip_hidden_after_silt_deal_failed():
     assert "river.pay_silt_breach" in ids
 
 
+def test_bargain_and_hush_chips_follow_echo_silt_outcome():
+    from app.director.green_hand_catalog import river_brass_interactions
+    from app.director.preconditions import preconditions_met
+
+    def _survey_ix(loc, exhausted=False):
+        return {
+            "interaction_id": f"explore.survey.{loc}",
+            "label": "Survey the area",
+            "category": "explore_survey",
+            "suggested_action_text": f"search {loc}",
+        }
+
+    def _visible_ids(extra):
+        game, hero = _post_gossip_hero(
+            waterway_silt_breach_known=True,
+            waterway_silt_breach_scouted=True,
+            river_brass_scavenge_known=True,
+            river_brass_scavenge_complete=True,
+            **extra,
+        )
+        hero.quest_flags.update(extra)
+        hero.location = "The Underground River"
+        interactions = river_brass_interactions(hero, survey_ix=_survey_ix)
+        visible = [
+            row
+            for row in interactions
+            if preconditions_met(hero, row.get("preconditions") or {})
+        ]
+        return {row["interaction_id"] for row in visible}
+
+    silenced = _visible_ids({})
+    assert "river.bargain_silt_breach" not in silenced
+    assert "river.hush_silt_breach" in silenced
+
+    bound = _visible_ids(
+        {
+            "echo_ward_silenced": False,
+            "echo_ward_bound": True,
+            "silt_heart_echo_memory": True,
+        }
+    )
+    assert "river.bargain_silt_breach" in bound
+    assert "river.ward_silt_breach" in bound
+
+    steel = _visible_ids(
+        {
+            "echo_ward_silenced": False,
+            "echo_ward_fought": True,
+            "silt_heart_echo_steel": True,
+        }
+    )
+    assert "river.hush_silt_breach" not in steel
+    assert "river.fight_silt_breach" in steel
+
+
+def test_scene_package_shows_ward_chip_for_bound_post_scout():
+    from app.director.scene_package import build_scene_package
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["silt_heart_echo_memory"] = True
+    hero.location = "The Underground River"
+    pkg = build_scene_package(hero)
+    ids = {ix.get("interaction_id") for ix in (pkg.get("interactions") or [])}
+    assert "river.ward_silt_breach" in ids
+    assert "river.bargain_silt_breach" in ids
+
+
+def test_ward_silt_breach_religion_completes_without_coin(monkeypatch):
+    from app.engine.waterway_silt_breach import (
+        FLAG_BREACH_COMPLETE,
+        FLAG_BREACH_WARDED,
+        try_ward_silt_breach,
+    )
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["silt_heart_echo_memory"] = True
+    hero.inventory = ["Echo warning charm"]
+    hero.location = "The Underground River"
+    gold_before = int(hero.gold or 0)
+
+    def _religion(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Religion"
+        assert dc == 10
+        return SimpleNamespace(total=19), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _religion.__get__(game, GameEngine))
+    result = try_ward_silt_breach(
+        game, hero, "bind the echo ward on the ferry silt breach"
+    )
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_BREACH_WARDED)
+    assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    assert int(hero.gold or 0) > gold_before
+    assert any("Religion check:" in line for line in result.events)
+
+
 def test_stealth_hush_not_misrouted_as_pay_quote(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,
