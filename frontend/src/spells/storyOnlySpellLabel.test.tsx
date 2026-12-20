@@ -7,7 +7,7 @@ import { SpellbookPanel } from './SpellbookPanel';
 import { modeledCombatSpells } from './spellbook';
 import type { Character, Spell } from '../types';
 
-const STORY_LABEL = 'Jen v příběhu';
+const STORY_LABEL = 'Zatím nelze seslat';
 
 beforeEach(() => {
   localStorage.setItem('app_locale', 'cs');

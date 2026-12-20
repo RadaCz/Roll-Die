@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Character } from '../types';
-import { buildJournalShareMessage, buildLevelUpShareMessage, journalExcerpt } from './adventureShare';
+import {
+  buildJournalShareMessage,
+  buildLevelUpShareMessage,
+  journalExcerpt,
+  shareMessageWithInvite,
+  SHARE_EXCERPT_MAX,
+} from './adventureShare';
 
 const hero = {
   race: 'half-elf',
@@ -25,5 +31,15 @@ describe('adventureShare', () => {
   it('flags boss beats in journal share text', () => {
     const message = buildJournalShareMessage(hero, 'The Bell Warden falls silent.', 'attack');
     expect(message.toLowerCase()).toContain('boss');
+  });
+
+  it('keeps journal share bodies short and adds invite only for clipboard helper', () => {
+    const long = 'A'.repeat(400);
+    const message = buildJournalShareMessage(hero, long, 'search');
+    expect(message.length).toBeLessThan(200);
+    expect(message).not.toMatch(/https:\/\//);
+    const withLink = shareMessageWithInvite(message);
+    expect(withLink).toContain('http');
+    expect(SHARE_EXCERPT_MAX).toBeLessThanOrEqual(120);
   });
 });
