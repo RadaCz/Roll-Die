@@ -19,6 +19,17 @@ def fold_action(action: str) -> str:
     return " ".join((action or "").casefold().split())
 
 
+# Commitment to spend — distinct from how-much questions (Open Intent + typed composer).
+_PAY_COMMITMENT_RE = re.compile(
+    r"\b("
+    r"pay|bribe|buy\s+(?:off|hush)|hush\s+gold|"
+    r"zapla[tť]\w*|podplat\w*|v[yý]kup\w*|ukecat\w*|"
+    r"slip|count\s+out|hand\s+over|offer"
+    r")\b",
+    re.I,
+)
+
+
 def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True for how-much / cena questions — never treat as payment consent."""
     if re.search(
@@ -36,7 +47,7 @@ def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
             folded,
         ) and re.search(r"\bhush\b", folded):
             return False
-        if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
+        if not _PAY_COMMITMENT_RE.search(folded):
             return True
     return False
 
@@ -234,7 +245,7 @@ def is_pay_consent(
         return False
     if re.search(r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b", folded):
         return False
-    if not re.search(r"\b(pay|bribe|buy\s+(?:off|hush)|hush\s+gold|zapla[tť])\b", folded):
+    if not _PAY_COMMITMENT_RE.search(folded):
         return False
     if require_subject and subjects:
         return bool(
@@ -257,7 +268,7 @@ def quote_or_pay_gold(
     Returns None if the action is neither inquiry nor pay for this beat.
     """
     folded = fold_action(action)
-    payish = bool(re.search(r"\b(pay|bribe|buy\s+(?:off|hush)|hush\s+gold|zapla[tť])\b", folded))
+    payish = bool(_PAY_COMMITMENT_RE.search(folded))
     inquire = is_price_inquiry(folded, subjects=subjects)
     if not payish and not inquire:
         return None

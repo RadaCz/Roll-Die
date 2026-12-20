@@ -159,6 +159,22 @@ def test_natural_investigate_exposes_then_shrine_recall(monkeypatch):
     assert hero.quest_flags.get("green_hand_adventure_complete")
 
 
+def test_natural_slip_hush_phrase_pays_without_quote_only():
+    game, hero = _hero_at_yard()
+    cost = vex_hush_gp(hero.quest_flags)
+    hero.gold = cost + 10
+    phrase = "I'll slip Vex hush gold to stop the north brass wagons."
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal and proposal.interaction_id == "brass_yard.buy_hush"
+    gold_before = hero.gold
+    result, _ = game.resolve_action(hero, phrase, None)
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_VEX_BOUGHT_OFF)
+    assert hero.gold == gold_before - cost
+    assert not any("say you pay if you agree" in e.casefold() for e in result.events)
+
+
 def test_price_inquiry_does_not_spend_hush_via_open_intent():
     game, hero = _hero_at_yard("fighter")
     before_gold = hero.gold
