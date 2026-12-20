@@ -739,9 +739,22 @@ def brass_yard_interactions(
 def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[dict[str, Any]]:
     flags = character.quest_flags
     out: list[dict[str, Any]] = []
-    if not flags.get(FLAG_RIVER_KNOWN) or character.in_combat:
+    if character.in_combat:
         return out
-    if not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
+    from app.engine.waterway_silt_breach import (
+        breach_report_pending,
+        ferry_standing_pending,
+        silt_breach_eligible,
+    )
+
+    waterway_tail = (
+        silt_breach_eligible(flags)
+        or breach_report_pending(flags)
+        or ferry_standing_pending(flags)
+    )
+    if not flags.get(FLAG_RIVER_KNOWN) and not waterway_tail:
+        return out
+    if flags.get(FLAG_RIVER_KNOWN) and not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
         if not flags.get(FLAG_RIVER_DEAL_FAILED):
             out.append(
                 interaction_to_dict(
@@ -788,22 +801,23 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 resolution={"type": "engine_intent", "intent_kind": "attack"},
             )
         )
-    shrine_travel = _shrine_travel_action(character)
-    if (
-        flags.get(FLAG_RIVER_RECOVERED)
-        and not flags.get(FLAG_RIVER_COMPLETE)
-        and shrine_travel
-    ):
-        out.append(
-            interaction_to_dict(
-                interaction_id="river.report_caldus",
-                label=_shrine_travel_label("Take seals to Caldus", character),
-                category="travel",
-                suggested_action_text=shrine_travel,
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
+    if flags.get(FLAG_RIVER_KNOWN):
+        shrine_travel = _shrine_travel_action(character)
+        if (
+            flags.get(FLAG_RIVER_RECOVERED)
+            and not flags.get(FLAG_RIVER_COMPLETE)
+            and shrine_travel
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.report_caldus",
+                    label=_shrine_travel_label("Take seals to Caldus", character),
+                    category="travel",
+                    suggested_action_text=shrine_travel,
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                )
             )
-        )
     from app.engine.silt_heart_echo import silt_heart_echo_eligible
 
     if silt_heart_echo_eligible(flags) and not character.in_combat:

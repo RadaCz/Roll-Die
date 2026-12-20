@@ -4,6 +4,8 @@ import pytest
 
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
+from app.engine.waterway_silt_breach import preferred_ferry_rumormonger_action
+from tests.test_waterway_silt_breach import _post_gossip_hero
 from tests.test_waterway_silt_coda import _post_silt_hero
 
 
@@ -103,4 +105,59 @@ def test_market_fence_chalk_typed_send(phrase):
     assert proposal is not None
     assert proposal.interaction_id == "market.search_waterway_fence_chalk"
     assert not proposal.needs_clarification
+    assert not proposal.narrative_only
+
+
+def test_river_quiet_ferry_watch_without_brass_scavenge_flag():
+    """Ferry standing must not depend on river_brass_scavenge_known."""
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+    )
+    hero.location = "The Underground River"
+    pkg = build_scene_package(hero)
+    assert any(
+        row["interaction_id"] == "river.quiet_ferry_watch" for row in (pkg.get("interactions") or [])
+    )
+    proposal = lite_interpret("guard the ferry chain for pilgrims", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.quiet_ferry_watch"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize("character_class", ["rogue", "fighter", "cleric", "wizard"])
+def test_market_rumormonger_class_phrases(character_class):
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.character_class = character_class
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    phrase = preferred_ferry_rumormonger_action(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.sting_ferry_rumormonger"
+    assert not proposal.narrative_only
+
+
+def test_market_rumormonger_wizard_paraphrase():
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.character_class = "wizard"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "prove the claw rumor hawker faked the ferry grease marks",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "market.sting_ferry_rumormonger"
     assert not proposal.narrative_only

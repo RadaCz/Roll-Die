@@ -34,6 +34,15 @@ _SPEAK_NIB = "market.speak_nib"
 _COLLECT_SILT_HUSH = "market.collect_silt_ledger_hush"
 _FENCE_LINE = "market.waterway_fence_line"
 _SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
+_STING_RUMORMONGER = "market.sting_ferry_rumormonger"
+
+_RUMORMONGER_RE = re.compile(
+    r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
+    r"\b(sting|expose|confront|catch|unmask|intimidate|prove|odhal|chyt)\b.{0,48}"
+    r"\b(rumor|gossip|chalk|claw|ferry|grease|hawker|fence|nib)\b|"
+    r"\b(grease|chain scrape|third link|claw grease)\b.{0,40}\b(rumor|hawker|seller|fence|nib|market)\b",
+    re.I,
+)
 
 _ASK_BELL_RE = re.compile(
     r"(?:ask|press|demand|zept|vypt|vyzvídej|vyzvidej|dopt).{0,40}"
@@ -280,6 +289,8 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("waterway_fence_line")
     if _SEARCH_FENCE_CHALK_RE.search(folded):
         hits.append("search_fence_chalk")
+    if _RUMORMONGER_RE.search(folded):
+        hits.append("sting_rumormonger")
     if _TALK_NIB_RE.search(folded):
         hits.append("talk_nib")
 
@@ -298,6 +309,7 @@ def classify_market_approach(text: str) -> str | None:
         "collect_silt_hush",
         "waterway_fence_line",
         "search_fence_chalk",
+        "sting_rumormonger",
     }
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
@@ -361,6 +373,7 @@ def market_open_intent_proposal(
         "collect_silt_hush": _COLLECT_SILT_HUSH,
         "waterway_fence_line": _FENCE_LINE,
         "search_fence_chalk": _SEARCH_FENCE_CHALK,
+        "sting_rumormonger": _STING_RUMORMONGER,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -402,6 +415,8 @@ def market_open_intent_proposal(
             options.append("zeptat se Niba na plot gossip" if cs else "talk to Nib about the market fence line")
         if _SEARCH_FENCE_CHALK in interactions:
             options.append("hledat mokrou mosazovou křídu" if cs else "search the fence board for wet brass chalk")
+        if _STING_RUMORMONGER in interactions:
+            options.append("chytit pomlouvače u přívozu" if cs else "sting the ferry rumormonger")
         if _SPEAK_NIB in interactions:
             options.append("promluvit s Nibem" if cs else "talk to Nib")
         if not options:
@@ -534,6 +549,11 @@ def market_open_intent_proposal(
                 if cs
                 else "Searching for wet brass chalk behind the fence board is not available right now."
             ),
+            "sting_rumormonger": (
+                "Pomoc pomlouvače u přívozu teď není — nejdřív drž hlídku u tichého řetězu."
+                if cs
+                else "Stinging the ferry rumormonger is not available yet — stand watch at the quiet ferry first."
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -557,6 +577,7 @@ def market_open_intent_proposal(
         "wash_coins",
         "press_refuse_iou",
         "press_runner_slip",
+        "sting_rumormonger",
     ):
         intent_kind = "talk"
     return StructuredActionProposal(

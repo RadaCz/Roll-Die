@@ -32,6 +32,14 @@ _BREACH_HUSH = "river.hush_silt_breach"
 _BREACH_WARD = "river.ward_silt_breach"
 _BREACH_PAY = "river.pay_silt_breach"
 _BREACH_FIGHT = "river.fight_silt_breach"
+_QUIET_FERRY = "river.quiet_ferry_watch"
+
+_QUIET_FERRY_RE = re.compile(
+    r"(?:stand|keep|hold|guard|watch|hlíd|hlid|střež|strez|post).{0,40}"
+    r"(?:ferry|crossing|chain|přívoz|privoz|quiet|tich)|"
+    r"(?:quiet|tich\w*).{0,32}(?:ferry|crossing|watch|hlíd|hlid|přívoz|privoz)",
+    re.I,
+)
 
 _BREACH_NEGOTIATE_RE = re.compile(
     r"\b(negotiate|bargain|deal|persuade|přesvědč|presvedc|vyjedn\w*)\b.{0,64}"
@@ -318,6 +326,38 @@ def classify_river_approach(text: str) -> str | None:
     return None
 
 
+def _quiet_ferry_open_intent(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    if package.get("location_id") != RIVER or not _QUIET_FERRY_RE.search(_fold(text)):
+        return None
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    row = interactions.get(_QUIET_FERRY)
+    if not row:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=(
+                "Hlídka u tichého přívozu teď není — nejdřív řekni Caldusovi o utišeném breache."
+                if cs
+                else "Standing watch at the quiet ferry is not offered yet — report the quelled breach to Caldus first."
+            ),
+            confidence=0.45,
+        )
+    return StructuredActionProposal(
+        interaction_id=_QUIET_FERRY,
+        normalized_action=row.get("suggested_action_text") or text.strip(),
+        intent_kind="explore",
+        confidence=0.9,
+        target_refs=(),
+    )
+
+
 def river_open_intent_proposal(
     text: str,
     package: dict[str, Any],
@@ -326,6 +366,10 @@ def river_open_intent_proposal(
 ) -> StructuredActionProposal | None:
     if package.get("location_id") != RIVER:
         return None
+
+    quiet_ferry = _quiet_ferry_open_intent(text, package, language=language)
+    if quiet_ferry:
+        return quiet_ferry
 
     scout_breach = _scout_breach_open_intent(text, package)
     if scout_breach:
