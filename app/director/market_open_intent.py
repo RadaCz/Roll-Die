@@ -494,15 +494,30 @@ def market_open_intent_proposal(
         )
     if _matches_nib_honor_proof_chip(text):
         row = interactions.get(_ASK_BELL)
-        if row:
-            canonical = (row.get("suggested_action_text") or "").strip() or "ask Nib about the shrine bell"
+        honor_canonical = "ask Nib about the shrine bell"
+        if row and (row.get("suggested_action_text") or "").strip() == honor_canonical:
             return StructuredActionProposal(
                 interaction_id=_ASK_BELL,
-                normalized_action=canonical,
+                normalized_action=honor_canonical,
                 intent_kind="talk",
                 confidence=1.0,
                 target_refs=(),
             )
+        if _PRESS_BRASS_MOON_TOKEN in interactions:
+            question = (
+                "Důkaz u Niba teď nejde uplatnit — nejdřív mu předlož žeton zlomeného měsíce."
+                if language == "cs"
+                else "Honoring proof with Nib is not available yet — press the broken-moon token on him first."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.55,
+            )
+        if _ASK_BELL in interactions or _BLUFF_BELL in interactions or _INTIMIDATE_BELL in interactions:
+            return _nib_bell_social_clarification(text, interactions, language=language)
         question = (
             "Důkaz u Niba teď nejde uplatnit — nejdřív mu předlož žeton zlomeného měsíce."
             if language == "cs"
