@@ -201,14 +201,16 @@ def test_echo_aftermath_revisit_sarcophagus_paraphrase():
     assert "crypt.revisit_sarcophagus_after_echo" in {
         row["interaction_id"] for row in pkg["interactions"]
     }
-    proposal = lite_interpret(
-        "confirm the empty niche in the cracked sarcophagus",
-        pkg,
-        language="en",
-    )
-    assert proposal is not None
-    assert proposal.interaction_id == "crypt.revisit_sarcophagus_after_echo"
-    assert not proposal.needs_clarification
+    for phrase, language in (
+        ("confirm the empty niche in the cracked sarcophagus", "en"),
+        ("look at the sarcophagus after the echo ward", "en"),
+        ("podívám se na sarkofág po echo ward", "cs"),
+    ):
+        proposal = lite_interpret(phrase, pkg, language=language)
+        assert proposal is not None
+        assert proposal.interaction_id == "crypt.revisit_sarcophagus_after_echo"
+        assert not proposal.needs_clarification
+        assert not proposal.narrative_only
 
 
 def test_detect_magic_on_crypt_wards_does_not_fall_back_to_skill_check():
