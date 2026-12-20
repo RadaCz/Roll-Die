@@ -65,7 +65,7 @@ test('wizard scrolls on narrow viewport without horizontal overflow', async ({ p
   await page.getByRole('button', { name: /step-by-step wizard|průvodce krok za krokem/i }).click();
   await assertNoHorizontalOverflow(page);
   await page.getByRole('button', { name: /^Halfling\b/i }).click();
-  await expect(page.getByText(/Active in engine|Aktivni v engine/i).first()).toBeVisible();
+  await expect(page.getByText(/Affects your hero|Ovlivňuje postavu/i).first()).toBeVisible();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await assertNoHorizontalOverflow(page);
   await expect(page.getByRole('heading', { name: /Choose a class/i })).toBeVisible();

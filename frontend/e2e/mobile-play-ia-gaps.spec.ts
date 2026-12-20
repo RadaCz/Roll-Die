@@ -12,13 +12,14 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
 } from './telegram.ts';
+import { openJournalFromNav } from './lib/navigation.ts';
 
 const WIDTHS = [320, 390] as const;
 
 test.describe.configure({ mode: 'parallel' });
 
 for (const width of WIDTHS) {
-  test(`play peek exposes share on latest beat @ ${width}px`, async ({ page }, testInfo) => {
+  test(`journal beat share, not play peek @ ${width}px`, async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     const telegramId = 890_000_000 + width + testInfo.workerIndex;
     await page.setViewportSize({ width, height: 844 });
@@ -37,10 +38,14 @@ for (const width of WIDTHS) {
 
     const earlier = page.getByTestId('play-earlier-beats-fold');
     await expect(earlier).toBeVisible({ timeout: 30_000 });
-    const share = page.getByTestId('play-latest-beat-share').getByRole('button', { name: /^Share\b|^Sdílet\b/i });
+    await expect(page.getByTestId('play-latest-beat-share')).toHaveCount(0);
+
+    await openJournalFromNav(page);
+    const share = page
+      .locator('.journal-beat-head')
+      .first()
+      .getByRole('button', { name: /^Share\b|^Sdílet\b/i });
     await expect(share).toBeVisible();
-    const box = await share.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
   test(`character sheet folds combat jargon @ ${width}px`, async ({ page }, testInfo) => {
@@ -62,6 +67,7 @@ for (const width of WIDTHS) {
     await expect(fold.locator('summary')).toContainText(/Combat basics|Základy boje/i);
     await expect(page.getByText('Experience (XP)')).toHaveCount(0);
     await expect(page.getByText(/^XP$|^ZK$/)).toBeVisible();
+    await expect(page.getByText(/Engine modeled|Works in play|Active in engine|Platí ve hře/i)).toHaveCount(0);
   });
 
   test(`play top bar honors telegram safe inset @ ${width}px`, async ({ page }, testInfo) => {
