@@ -51,6 +51,13 @@ _NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED = frozenset(
     }
 )
 
+_NIB_HONOR_PROOF_CHIP_FOLDED = frozenset(
+    {
+        "ask nib to honor the proof",
+        "požádat niba, aby uznal důkaz",
+    }
+)
+
 _RUMORMONGER_RE = re.compile(
     r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
     r"\b(sting|expose|confront|catch|unmask|intimidate|prove|odhal|chyt)\b.{0,48}"
@@ -246,6 +253,10 @@ def _fold(text: str) -> str:
 
 def _matches_nib_broken_moon_token_chip(text: str) -> bool:
     return _fold(text) in _NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED
+
+
+def _matches_nib_honor_proof_chip(text: str) -> bool:
+    return _fold(text) in _NIB_HONOR_PROOF_CHIP_FOLDED
 
 
 def _nib_bell_social_clarification(
@@ -473,6 +484,29 @@ def market_open_intent_proposal(
             "Žeton zlomeného měsíce teď nelze Nibovi předložit — možná ještě chybí důkaz z chodby."
             if language == "cs"
             else "Pressing the broken-moon token on Nib is not available right now — corridor proof may be missing."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
+    if _matches_nib_honor_proof_chip(text):
+        row = interactions.get(_ASK_BELL)
+        if row:
+            canonical = (row.get("suggested_action_text") or "").strip() or "ask Nib about the shrine bell"
+            return StructuredActionProposal(
+                interaction_id=_ASK_BELL,
+                normalized_action=canonical,
+                intent_kind="talk",
+                confidence=1.0,
+                target_refs=(),
+            )
+        question = (
+            "Důkaz u Niba teď nejde uplatnit — nejdřív mu předlož žeton zlomeného měsíce."
+            if language == "cs"
+            else "Honoring proof with Nib is not available yet — press the broken-moon token on him first."
         )
         return StructuredActionProposal(
             interaction_id=None,
