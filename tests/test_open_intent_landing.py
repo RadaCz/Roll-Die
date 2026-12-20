@@ -68,3 +68,16 @@ def test_intimidate_proposal_carries_intimidation_skill():
     assert proposal is not None
     assert proposal.interaction_id == _PERSUADE
     assert proposal.ability == "Intimidation"
+
+
+def test_toll_price_inquiry_binds_chip_not_clarify():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = landing_open_intent_proposal(
+        "how much does the toll cost at the pier",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "landing.ask_toll_price"
+    assert proposal.needs_clarification is False

@@ -160,8 +160,9 @@ def landing_open_intent_proposal(
     cs = language == "cs"
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    approach = classify_landing_approach(text)
 
-    if _INQUIRE_RE.search(folded) and re.search(
+    if approach != "ask_price" and _INQUIRE_RE.search(folded) and re.search(
         r"\b(rell|toll|mýt|myto|green\s*hand|persuade|pay|rope|fight|dc)\b", folded
     ):
         question = (
@@ -178,7 +179,6 @@ def landing_open_intent_proposal(
             confidence=0.4,
         )
 
-    approach = classify_landing_approach(text)
     if approach is None:
         return None
 
