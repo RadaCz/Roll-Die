@@ -229,7 +229,13 @@ def validate_proposal(
         elif ability:
             canonical = proposal.normalized_action or row.get("suggested_action_text") or ""
         else:
-            canonical = _canonical_chip_action(proposal, row)
+            player = (proposal.normalized_action or "").strip()
+            suggested = (row.get("suggested_action_text") or "").strip()
+            if player and suggested and player.casefold() != suggested.casefold():
+                # Keep the player's wording so method, item, and evidence survive.
+                canonical = player
+            else:
+                canonical = _canonical_chip_action(proposal, row)
         return StructuredActionProposal(
             interaction_id=proposal.interaction_id,
             normalized_action=canonical,

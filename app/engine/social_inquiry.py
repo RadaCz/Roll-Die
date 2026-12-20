@@ -21,6 +21,11 @@ _PAY_VERB_RE = re.compile(
     re.I,
 )
 
+_CONDITIONAL_INTENT_RE = re.compile(
+    r"\b(if|unless|whether|only\s+if|provided|pokud|jestli|jestliže|jestlize|když|kdyz|až\s+když|az\s+kdyz)\b",
+    re.I,
+)
+
 _REFUSE_PAY_RE = re.compile(
     r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b",
     re.I,
@@ -65,10 +70,17 @@ def is_ask_price_inquiry(folded: str, *, subject_re: re.Pattern[str]) -> bool:
     return False
 
 
+def is_conditional_intent(folded: str) -> bool:
+    """True when the player hedges with if/unless — not yet a committed act."""
+    return bool(_CONDITIONAL_INTENT_RE.search(folded or ""))
+
+
 def is_explicit_pay_consent(folded: str, *, subject_re: re.Pattern[str]) -> bool:
     if is_ask_price_inquiry(folded, subject_re=subject_re):
         return False
     if _REFUSE_PAY_RE.search(folded):
+        return False
+    if is_conditional_intent(folded):
         return False
     return bool(_PAY_VERB_RE.search(folded) and subject_re.search(folded))
 
@@ -203,8 +215,8 @@ def is_shared_social_attempt(folded: str, package: dict) -> bool:
     return False
 
 
-def resolve_social_skill(text: str, package: dict) -> str | None:
-    """Method hints, explicit verbs, then trained class-typical skill."""
+def social_method_hint(text: str) -> str | None:
+    """Skill implied by the player's method, without class defaults."""
     folded = fold_social_text(text)
     if _METHOD_INTIMIDATE_HINT_RE.search(folded):
         return "Intimidation"
@@ -215,24 +227,20 @@ def resolve_social_skill(text: str, package: dict) -> str | None:
         return skill
     if _METHOD_PERSUASION_HINT_RE.search(folded):
         return "Persuasion"
-    if not (
-        is_shared_social_attempt(folded, package)
-        or _GOAL_RESCIND_CONFLICT_RE.search(folded)
-    ):
-        return None
-    caps = package.get("capabilities") or {}
-    profs = {str(s) for s in (caps.get("skill_proficiencies") or [])}
-    cls = str(caps.get("character_class") or "").casefold()
-    class_pref: list[tuple[str, str]] = [
-        ("fighter", "Intimidation"),
-        ("rogue", "Deception"),
-        ("cleric", "Persuasion"),
-        ("wizard", "Persuasion"),
-    ]
-    for class_name, preferred in class_pref:
-        if cls == class_name and preferred in profs:
-            return preferred
-    for fallback in ("Intimidation", "Deception", "Persuasion"):
-        if fallback in profs:
-            return fallback
     return None
+
+
+def claimed_social_evidence(text: str) -> str | None:
+    """Named proof the player claims to show; engine still checks ownership."""
+    folded = fold_social_text(text)
+    if re.search(r"\b(courier\s+mark|rell'?s\s+mark|green\s*hand\s+mark|poselsk\w*\s+znak)\b", folded):
+        return "courier_mark"
+    if re.search(r"\b(false\s+papers|forged\s+brand|falešn\w*\s+listin|falessn\w*\s+listin)\b", folded):
+        return "forged_papers"
+    return None
+
+
+def resolve_social_skill(text: str, package: dict | None = None) -> str | None:
+    """Explicit method or verb only. Class offers options; it does not choose intent."""
+    del package
+    return social_method_hint(text)

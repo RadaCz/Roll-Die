@@ -433,9 +433,33 @@ async def test_normal_deterministic_goal_method_before_llm(monkeypatch):
     assert result.proposal is not None
     assert result.proposal.interaction_id == "landing.persuade_rell"
     assert result.proposal.ability == "Intimidation"
+    assert "cold stare" in (result.action_text or "").casefold()
 
 
-def test_interpret_deterministic_rogue_defaults_deception():
+@pytest.mark.asyncio
+async def test_lite_and_normal_keep_same_landing_method():
+    game = GameEngine()
+    hero = game.create_character(5, "Parity", "human", "rogue")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    phrase = "I fix Rell with a cold stare until he drops the false toll"
+    lite = await interpret_player_text(
+        phrase, hero, narration_tier="lite", settings=get_settings()
+    )
+    normal = await interpret_player_text(
+        phrase, hero, narration_tier="normal", settings=get_settings()
+    )
+    assert lite.kind == normal.kind == "normalized"
+    assert lite.proposal is not None and normal.proposal is not None
+    assert lite.proposal.ability == normal.proposal.ability == "Intimidation"
+    assert lite.proposal.interaction_id == normal.proposal.interaction_id == "landing.persuade_rell"
+    assert "cold stare" in (lite.action_text or "").casefold()
+    assert "cold stare" in (normal.action_text or "").casefold()
+
+
+def test_interpret_deterministic_rogue_keeps_explicit_deception():
     game = GameEngine()
     hero = game.create_character(3, "Rogue NL", "human", "rogue")
     hero.location = LANDING
@@ -452,6 +476,25 @@ def test_interpret_deterministic_rogue_defaults_deception():
     assert proposal is not None
     assert proposal.interaction_id == "landing.persuade_rell"
     assert proposal.ability == "Deception"
+    assert "courier" in (proposal.normalized_action or "").casefold()
+
+
+def test_interpret_deterministic_rogue_does_not_invent_deception():
+    game = GameEngine()
+    hero = game.create_character(3, "Rogue NL", "human", "rogue")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    pkg = build_scene_package(hero)
+    proposal = interpret_deterministic_normal(
+        "talk to Rell about dropping the false toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.needs_clarification
+    assert proposal.ability in (None, "")
 
 
 @pytest.mark.asyncio

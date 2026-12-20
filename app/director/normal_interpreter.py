@@ -23,8 +23,10 @@ from app.settings import Settings
 
 from .models import StructuredActionProposal
 from app.engine.social_inquiry import (
+    claimed_social_evidence,
     fold_social_text,
     is_ask_price_inquiry,
+    is_conditional_intent,
     is_explicit_pay_consent,
     is_refuse_pay_at_scene,
     is_shared_social_attempt,
@@ -34,36 +36,39 @@ from app.engine.social_inquiry import (
 
 logger = logging.getLogger(__name__)
 
+# Stable ScenePackage IDs — never pick the first substring hit.
+_PRICE_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.ask_toll_price",
+    "The Broken Moon Wharf": "wharf.ask_crate_hush_price",
+}
+_PAY_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.pay_toll",
+    "The Broken Moon Wharf": "wharf.buy_hush",
+}
+_SOCIAL_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.persuade_rell",
+    "The Broken Moon Wharf": "wharf.persuade_sera",
+}
 
-def _interaction_row(package: dict[str, Any], *needles: str) -> dict[str, Any] | None:
+
+def _interaction_by_id(package: dict[str, Any], interaction_id: str) -> dict[str, Any] | None:
     for row in package.get("interactions") or []:
-        iid = str(row.get("interaction_id") or "").casefold()
-        if any(needle in iid for needle in needles):
+        if row.get("interaction_id") == interaction_id:
             return row
     return None
 
 
-def _normalized_persuade_action(
-    row: dict[str, Any],
-    skill: str,
-    *,
-    cs: bool,
-) -> str:
-    base = str(row.get("suggested_action_text") or "").strip()
-    folded = base.casefold()
-    if skill == "Intimidation":
-        if "rell" in folded:
-            return "intimidate Rell to drop the false toll"
-        if "sera" in folded:
-            return "intimidate Sera to release the crate"
-        return base or "intimidate to end the standoff"
-    if skill == "Deception":
-        if "rell" in folded:
-            return "bluff Rell as a Green Hand courier" if not cs else "oklamat Rella jako posla"
-        if "sera" in folded:
-            return "bluff Sera about the crate ledger" if not cs else "oklamat Seru ohledně knihy"
-        return base or "bluff through the conflict"
-    return base or "persuade to resolve the standoff"
+def _scene_interaction(package: dict[str, Any], kind: str) -> dict[str, Any] | None:
+    location = str(package.get("location_id") or "")
+    table = {
+        "price": _PRICE_INTERACTION_BY_LOCATION,
+        "pay": _PAY_INTERACTION_BY_LOCATION,
+        "social": _SOCIAL_INTERACTION_BY_LOCATION,
+    }[kind]
+    interaction_id = table.get(location)
+    if not interaction_id:
+        return None
+    return _interaction_by_id(package, interaction_id)
 
 
 def interpret_deterministic_normal(
@@ -76,23 +81,38 @@ def interpret_deterministic_normal(
     folded = fold_social_text(text)
     subject_re = scene_subject_re_for_package(package)
     cs = language == "cs"
+    player = text.strip()
 
     if is_ask_price_inquiry(folded, subject_re=subject_re):
-        row = _interaction_row(package, "ask_", "price")
+        row = _scene_interaction(package, "price")
         if row:
             return StructuredActionProposal(
                 interaction_id=row["interaction_id"],
-                normalized_action=row.get("suggested_action_text") or text.strip(),
+                normalized_action=player,
                 intent_kind="talk",
                 confidence=0.86,
             )
 
+    if is_conditional_intent(folded) and _PAY_HINT_RE.search(folded):
+        question = (
+            "To zní jako podmínka — chceš teď zaplatit, zeptat se na cenu, nebo vyjednávat?"
+            if cs
+            else "That sounds conditional — do you want to pay now, ask the price, or negotiate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=player,
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+
     if is_explicit_pay_consent(folded, subject_re=subject_re):
-        row = _interaction_row(package, "pay", "bribe")
+        row = _scene_interaction(package, "pay")
         if row:
             return StructuredActionProposal(
                 interaction_id=row["interaction_id"],
-                normalized_action=row.get("suggested_action_text") or text.strip(),
+                normalized_action=player,
                 intent_kind="talk",
                 confidence=0.88,
             )
@@ -105,7 +125,7 @@ def interpret_deterministic_normal(
         )
         return StructuredActionProposal(
             interaction_id=None,
-            normalized_action=text.strip(),
+            normalized_action=player,
             needs_clarification=True,
             clarification_question=question,
             confidence=0.5,
@@ -114,7 +134,7 @@ def interpret_deterministic_normal(
     if not is_shared_social_attempt(folded, package):
         return None
 
-    row = _interaction_row(package, "persuade", "bluff", "negotiate", "social")
+    row = _scene_interaction(package, "social")
     if not row:
         return None
 
@@ -127,20 +147,28 @@ def interpret_deterministic_normal(
         )
         return StructuredActionProposal(
             interaction_id=None,
-            normalized_action=text.strip(),
+            normalized_action=player,
             needs_clarification=True,
             clarification_question=question,
             confidence=0.45,
             approach="ambiguous",
         )
 
+    evidence = claimed_social_evidence(text)
     return StructuredActionProposal(
         interaction_id=row["interaction_id"],
-        normalized_action=_normalized_persuade_action(row, skill, cs=cs),
+        normalized_action=player,
         intent_kind="talk",
         confidence=0.84,
         ability=skill,
+        item_reference=evidence,
     )
+
+
+_PAY_HINT_RE = re.compile(
+    r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b",
+    re.I,
+)
 
 _RETRYABLE = RETRYABLE_PROVIDER_ERRORS + (httpx.ConnectError, httpx.ReadError)
 
@@ -197,13 +225,14 @@ def _proposal_from_llm_content(
     iid = data.get("interaction_id")
     if not iid or iid not in allowed:
         return None
-    row = next(r for r in package["interactions"] if r["interaction_id"] == iid)
-    action = row.get("suggested_action_text") or text.strip()
     approach = data.get("approach")
+    skill = resolve_social_skill(text, package)
     return StructuredActionProposal(
         interaction_id=iid,
-        normalized_action=action,
+        normalized_action=text.strip(),
         approach=str(approach).strip() if approach else None,
+        ability=skill,
+        item_reference=claimed_social_evidence(text),
         confidence=float(data.get("confidence") or 0.7),
     )
 

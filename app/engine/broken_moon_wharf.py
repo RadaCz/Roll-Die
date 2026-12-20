@@ -139,7 +139,7 @@ def try_inquire_crate_hush_price(character: CharacterState, action: str) -> Turn
         [
             f"Sera names crate hush without warmth: {cost} gp buys the last broken-moon crate"
             f"{_crate_hush_quote_hint(flags)}. "
-            f"A real Persuasion attempt is DC {dc}. "
+            f"A real social attempt is DC {dc}. "
             "Say you pay if you agree, investigate the seals, or draw steel."
         ],
         False,
@@ -291,8 +291,11 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
     if not flags.get(FLAG_WHARF_KNOWN) or sera_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(persuade|negotiate|convince|reason|přesvědč|presvedc)\b",
+    from .social_inquiry import resolve_social_skill
+
+    method_skill = resolve_social_skill(folded)
+    if not method_skill and not re.search(
+        r"\b(persuade|negotiate|convince|reason|přesvědč|presvedc|bluff|intimid\w*|oklam|zastraš)\b",
         folded,
     ):
         return None
@@ -326,7 +329,7 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
         engine,
         character,
         action,
-        skill="Persuasion",
+        skill=method_skill or "Persuasion",
         dc=dc,
         challenge_id="broken_moon_sera_persuade",
         fail_flag=FLAG_SERA_PERSUADE_FAILED,

@@ -16,7 +16,12 @@ from .open_intent_engine import (
     meta_inquire_clarification_copy,
     should_meta_inquire_clarification,
 )
-from app.engine.social_inquiry import TOLL_SUBJECT_RE
+from app.engine.social_inquiry import (
+    TOLL_SUBJECT_RE,
+    claimed_social_evidence,
+    is_conditional_intent,
+    social_method_hint,
+)
 
 LANDING = "The Moonbroken Landing"
 
@@ -107,8 +112,10 @@ def classify_landing_approach(text: str) -> str | None:
         hits.append("pay")
     if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
         hits.append("ask_price")
-    if _SOCIAL_VERB_RE.search(folded) and (
-        _SOCIAL_TARGET_RE.search(folded) or re.search(r"\brell\b", folded)
+    method_hint = social_method_hint(folded)
+    if (
+        (_SOCIAL_VERB_RE.search(folded) or method_hint)
+        and (_SOCIAL_TARGET_RE.search(folded) or re.search(r"\brell\b", folded))
     ):
         hits.append("social")
     if _FIGHT_RE.search(folded):
@@ -219,13 +226,26 @@ def landing_open_intent_proposal(
             return None
         return StructuredActionProposal(
             interaction_id=_ASK_PRICE_ID,
-            normalized_action=row.get("suggested_action_text") or _ACTION_ASK_PRICE,
+            normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_ASK_PRICE,
             intent_kind="talk",
             confidence=0.86,
             target_refs=(),
         )
 
     if approach == "pay":
+        if is_conditional_intent(folded):
+            question = (
+                "To zní jako podmínka — chceš teď zaplatit mýto, nebo nejdřív vyjednávat?"
+                if cs
+                else "That sounds conditional — do you want to pay the toll now, or negotiate first?"
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.5,
+            )
         row = interactions.get(_PAY_ID)
         if not row:
             question = (
@@ -242,7 +262,7 @@ def landing_open_intent_proposal(
             )
         return StructuredActionProposal(
             interaction_id=_PAY_ID,
-            normalized_action=row.get("suggested_action_text") or _ACTION_PAY,
+            normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_PAY,
             intent_kind="talk",
             confidence=0.88,
             target_refs=(),
@@ -301,16 +321,12 @@ def landing_open_intent_proposal(
             confidence=0.45,
             approach="ambiguous",
         )
-    normalized = row.get("suggested_action_text") or _ACTION_PERSUADE
-    if skill == "Deception" and re.search(r"\b(bluff|lie|pretend|courier|messenger|oklam|posel)\b", folded):
-        normalized = "bluff Rell as a Green Hand courier" if not cs else "oklamat Rella jako posla"
-    elif skill == "Intimidation":
-        normalized = "intimidate Rell to drop the false toll"
     return StructuredActionProposal(
         interaction_id=_PERSUADE_ID,
-        normalized_action=normalized,
+        normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_PERSUADE,
         intent_kind="talk",
         confidence=0.88,
         target_refs=(),
         ability=skill,
+        item_reference=claimed_social_evidence(text),
     )

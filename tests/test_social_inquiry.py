@@ -38,6 +38,11 @@ def test_shared_pay_consent_landing_phrases():
         assert not is_ask_price_inquiry(folded, subject_re=TOLL_SUBJECT_RE)
 
 
+def test_conditional_pay_is_not_consent():
+    folded = fold_social_text("I will pay Rell's toll if he drops the rope first")
+    assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
+
+
 def test_shared_price_inquiry_wharf_phrases():
     for phrase in (
         "how much does Sera want for crate hush",
@@ -129,3 +134,4 @@ def test_normal_deterministic_goal_method_binds_persuade_chip():
     assert proposal is not None
     assert proposal.interaction_id == "landing.persuade_rell"
     assert proposal.ability == "Intimidation"
+    assert "cold stare" in (proposal.normalized_action or "").casefold()

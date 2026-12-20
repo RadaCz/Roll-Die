@@ -139,6 +139,20 @@ def test_natural_investigate_exposes_for_caldus(monkeypatch):
     assert any("Caldus" in e for e in result.events)
 
 
+def test_cold_stare_keeps_sera_method_and_intimidation():
+    _, hero = _hero_at_wharf("fighter")
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "I fix Sera with a cold stare until she releases the crate",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "wharf.persuade_sera"
+    assert proposal.ability == "Intimidation"
+    assert "cold stare" in (proposal.normalized_action or "").casefold()
+
+
 def test_ambiguous_wharf_clarifies_without_mutation():
     game, hero = _hero_at_wharf()
     before = dict(hero.quest_flags)

@@ -509,7 +509,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         elif flags.get("moonbroken_landing_surveyed"):
             objective_hint = (
                 f"Rell holds a false Green Hand toll at Moonbroken Landing. "
-                f"Persuade him once, pay {toll_cost} gp, or cut the rope to open the courier trail."
+                f"Ask the price, persuade him once, pay {toll_cost} gp, or cut the rope to open the courier trail."
             )
         else:
             objective_hint = (

@@ -90,6 +90,142 @@ def test_echo_bound_lowers_toll_gold():
     assert toll_gold_gp({"echo_ward_silenced": True}) == TOLL_GOLD_GP - 2
 
 
+def test_cold_stare_uses_intimidation_and_keeps_fail_forward(monkeypatch):
+    game = GameEngine(random.Random(2))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    seen: list[str] = []
+
+    def capture(_hero, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (2,), 0, 2), False, ""
+
+    monkeypatch.setattr(game, "skill_check", capture)
+    result, _ = game.resolve_action(
+        hero,
+        "I fix Rell with a cold stare until he drops the false toll",
+        None,
+    )
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    joined = " ".join(result.events).casefold()
+    assert "pay" in joined and "cut the rope" in joined
+
+    retry, _ = game.resolve_action(
+        hero,
+        "intimidate Rell to drop the false toll",
+        None,
+    )
+    assert not retry.state_changed
+    assert "will not work again" in " ".join(retry.events).casefold()
+
+
+def test_missing_courier_mark_does_not_spend_the_toll_attempt():
+    game = GameEngine(random.Random(4))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "bluff Rell by showing the courier mark I do not have",
+        None,
+    )
+    assert result.action_rejected
+    assert not result.state_changed
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert "no Green Hand courier mark" in " ".join(result.events)
+
+
+def test_echo_silence_changes_landing_toll_price_and_survives_reload():
+    from app.campaign_facts import hydrate_campaign_facts_on_load, record_fact_for_quest_flag
+    from app.director.scene_package import build_scene_package
+    from app.engine.green_hand_arc import toll_gold_gp
+
+    game = GameEngine(random.Random(5))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    base = toll_gold_gp(hero.quest_flags)
+
+    hero.quest_flags["echo_ward_silenced"] = True
+    record_fact_for_quest_flag(hero, "echo_ward_silenced")
+    cheaper = toll_gold_gp(hero.quest_flags)
+    assert cheaper == base - 2
+
+    ask, _ = game.resolve_action(hero, "how much does the toll cost at the pier", None)
+    assert not ask.state_changed
+    assert f"{cheaper} gp" in " ".join(ask.events)
+    assert "echo silence" in " ".join(ask.events).casefold()
+
+    hydrate_campaign_facts_on_load(hero)
+    assert hero.quest_flags.get("echo_ward_silenced")
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert any(
+        row.get("fact_id") == "story:hero:echo_ward_silenced"
+        for row in (hero.campaign_facts or [])
+    )
+    again, _ = game.resolve_action(hero, "ask about the toll price", None)
+    assert f"{cheaper} gp" in " ".join(again.events)
+
+
+def test_conditional_pay_does_not_spend_toll_gold():
+    game = GameEngine(random.Random(6))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    gold_before = hero.gold
+    result, _ = game.resolve_action(
+        hero,
+        "I will pay Rell's toll if he drops the rope first",
+        None,
+    )
+    assert hero.gold == gold_before
+    assert not hero.quest_flags.get(FLAG_TOLL_PAID)
+    joined = " ".join(result.events).casefold()
+    assert "not yet a payment" in joined or "conditional" in joined or "podmín" in joined
+
+
+def test_echo_silence_closes_waterway_bargain_after_reload():
+    from app.campaign_facts import hydrate_campaign_facts_on_load, record_fact_for_quest_flag
+    from app.engine.waterway_silt_breach import (
+        breach_bargain_available,
+        try_waterway_silt_breach_arc,
+    )
+
+    game = GameEngine()
+    hero = game.create_character(8, "Echo Residue", "human", "cleric")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "silt_heart_echo_settled": True,
+            "waterway_silt_breach_known": True,
+            "waterway_silt_breach_scouted": True,
+            "waterway_market_gossip_sealed": True,
+        }
+    )
+    record_fact_for_quest_flag(hero, "echo_ward_silenced")
+    hero.location = "The Underground River"
+    assert breach_bargain_available(hero.quest_flags) is False
+    hydrate_campaign_facts_on_load(hero)
+    assert hero.quest_flags.get("echo_ward_silenced")
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "negotiate with the kobolds about the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    assert "will not bargain" in " ".join(result.events).casefold()
+
+
 def test_intimidate_rell_uses_intimidation_skill(monkeypatch):
     game = GameEngine(random.Random(2))
     hero = _hero_after_ch1_coda(game)

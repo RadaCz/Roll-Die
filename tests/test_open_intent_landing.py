@@ -70,6 +70,38 @@ def test_intimidate_proposal_carries_intimidation_skill():
     assert proposal.ability == "Intimidation"
 
 
+def test_cold_stare_keeps_player_method_and_intimidation():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = landing_open_intent_proposal(
+        "I fix Rell with a cold stare until he drops the false toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == _PERSUADE
+    assert proposal.ability == "Intimidation"
+    assert "cold stare" in (proposal.normalized_action or "").casefold()
+    assert proposal.needs_clarification is False
+
+
+def test_ambiguous_rogue_social_asks_for_method():
+    game = GameEngine()
+    hero = game.create_character(4, "Rogue Ask", "human", "rogue")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    pkg = build_scene_package(hero)
+    proposal = landing_open_intent_proposal(
+        "talk to Rell about dropping the false toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+
+
 def test_toll_price_inquiry_binds_chip_not_clarify():
     _, hero = _hero_at_landing()
     pkg = build_scene_package(hero)

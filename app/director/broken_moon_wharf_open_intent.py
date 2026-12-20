@@ -16,7 +16,11 @@ from .open_intent_engine import (
     meta_inquire_clarification_copy,
     should_meta_inquire_clarification,
 )
-from app.engine.social_inquiry import CRATE_HUSH_SUBJECT_RE
+from app.engine.social_inquiry import (
+    CRATE_HUSH_SUBJECT_RE,
+    claimed_social_evidence,
+    social_method_hint,
+)
 
 WHARF = "The Broken Moon Wharf"
 
@@ -120,11 +124,10 @@ def classify_wharf_approach(text: str) -> str | None:
         hits.append("investigate")
     if _REPORT_RE.search(folded):
         hits.append("report")
-    if _SOCIAL_VERB_RE.search(folded) and (
+    method_hint = social_method_hint(folded)
+    if (_SOCIAL_VERB_RE.search(folded) or method_hint) and (
         _SOCIAL_TARGET_RE.search(folded) or re.search(r"\bsera\b", folded)
     ):
-        hits.append("social")
-    elif _SOCIAL_VERB_RE.search(folded) and re.search(r"\bsera\b", folded):
         hits.append("social")
     if _FIGHT_RE.search(folded):
         hits.append("fight")
@@ -216,7 +219,7 @@ def broken_moon_wharf_open_intent_proposal(
             )
         return StructuredActionProposal(
             interaction_id=_ASK_PRICE_ID,
-            normalized_action=row.get("suggested_action_text") or _ACTION_ASK_PRICE,
+            normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_ASK_PRICE,
             intent_kind="talk",
             confidence=0.88,
             target_refs=(),
@@ -285,7 +288,7 @@ def broken_moon_wharf_open_intent_proposal(
             )
         return StructuredActionProposal(
             interaction_id=_HUSH_ID,
-            normalized_action=row.get("suggested_action_text") or _ACTION_HUSH,
+            normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_HUSH,
             intent_kind="talk",
             confidence=0.9,
             target_refs=(),
@@ -367,16 +370,12 @@ def broken_moon_wharf_open_intent_proposal(
             confidence=0.45,
             approach="ambiguous",
         )
-    normalized = row.get("suggested_action_text") or _ACTION_PERSUADE
-    if skill == "Deception":
-        normalized = "bluff Sera about the crate ledger" if not cs else "oklamat Seru ohledně knihy"
-    elif skill == "Intimidation":
-        normalized = "intimidate Sera to release the crate"
     return StructuredActionProposal(
         interaction_id=_PERSUADE_ID,
-        normalized_action=normalized,
+        normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_PERSUADE,
         intent_kind="talk",
         confidence=0.88,
         target_refs=(),
         ability=skill,
+        item_reference=claimed_social_evidence(text),
     )

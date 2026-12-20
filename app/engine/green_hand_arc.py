@@ -13,6 +13,7 @@ from .models import CharacterState, TurnResult
 from .social_inquiry import (
     TOLL_SUBJECT_RE,
     is_ask_price_inquiry,
+    is_conditional_intent,
     is_explicit_pay_consent,
 )
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
@@ -124,9 +125,10 @@ def _folded(action: str) -> str:
 
 
 def _toll_social_skill(folded: str) -> str:
+    from .social_inquiry import resolve_social_skill
     from .skill_challenges import social_skill_from_intent
 
-    return social_skill_from_intent(folded) or "Persuasion"
+    return resolve_social_skill(folded) or social_skill_from_intent(folded) or "Persuasion"
 
 
 def _echo_toll_success_tail(flags: dict) -> list[str]:
@@ -245,14 +247,26 @@ def try_persuade_green_hand_toll(
     if character.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(persuade|convince|talk\s+(?:to\s+)?rell|negotiate|reason|bluff|intimid\w*|threaten\w*|"
+    from .social_inquiry import claimed_social_evidence, resolve_social_skill
+
+    method_skill = resolve_social_skill(folded)
+    if not method_skill and not re.search(
+        r"\b(persuade|convince|negotiate|reason|bluff|intimid\w*|threaten\w*|"
         r"přesvědč|presvedc|oklam|zastraš\w*|zastras\w*)\b",
         folded,
     ):
         # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
-        if not re.search(r"\btalk\s+to\s+rell\b", folded):
-            return None
+        if re.search(r"\btalk\s+to\s+rell\b", folded):
+            return TurnResult(
+                action,
+                [
+                    "Rell waits on the method. "
+                    "Persuade him, bluff with real proof, intimidate him, ask the price, pay, or cut the rope."
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
 
     from .story_beat_common import is_persuasion_inquiry
 
@@ -282,6 +296,23 @@ def try_persuade_green_hand_toll(
             False,
             costs_adventure_mana=False,
         )
+
+    evidence = claimed_social_evidence(folded)
+    if evidence == "courier_mark" and not flags.get(FLAG_COURIER_MET) and not flags.get(
+        FLAG_TOLL_PERSUADED
+    ):
+        inventory = [str(item).casefold() for item in (character.inventory or [])]
+        if not any("mark" in item or "brand" in item for item in inventory):
+            return TurnResult(
+                action,
+                [
+                    "You have no Green Hand courier mark to show. "
+                    "Rell wants the toll in gold, steel, or a real argument — not an empty claim."
+                ],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            )
 
     dc = persuasion_dc(flags)
     toll_skill = _toll_social_skill(folded)
@@ -349,6 +380,21 @@ def try_inquire_or_pay_green_hand_toll(
                 f"Rell names the price without warmth: {cost} gp buys silence"
                 f"{persuasion_dc_hint(character.quest_flags)}. "
                 "Say you pay the toll if you agree — or walk away."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    if is_conditional_intent(folded) and re.search(
+        r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b", folded
+    ):
+        cost = toll_gold_gp(character.quest_flags)
+        return TurnResult(
+            action,
+            [
+                "That is not yet a payment. "
+                f"Say you pay the {cost} gp toll if you agree now, or negotiate first — "
+                "Rell will not drop the rope on a condition."
             ],
             False,
             costs_adventure_mana=False,
