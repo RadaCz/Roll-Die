@@ -52,7 +52,7 @@ _RUMORMONGER_RE = re.compile(
 _NIB_SOCIAL_CHIP_RE = re.compile(
     r"^(?:"
     r"persuade|bluff|threaten|"
-    r"přesvědč\w*|presvedc\w*|oklamat|zastraš\w*|zastras\w*"
+    r"přesvědč\w*|presvedc\w*|oklamat|obelh\w*|zastraš\w*|zastras\w*"
     r")\s+nib\w*\.?$",
     re.I,
 )
