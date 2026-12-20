@@ -39,8 +39,8 @@ _STING_RUMORMONGER = "market.sting_ferry_rumormonger"
 _RUMORMONGER_RE = re.compile(
     r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
     r"\b(sting|expose|confront|catch|unmask|intimidate|prove|odhal|chyt)\b.{0,48}"
-    r"\b(rumor|gossip|chalk|claw|ferry|grease|hawker|fence|nib)\b|"
-    r"\b(grease|chain scrape|third link|claw grease)\b.{0,40}\b(rumor|hawker|seller|fence|nib|market)\b",
+    r"\b(rumor|gossip|claw|ferry|grease|hawker|pomlouva\w*|drb)\b|"
+    r"\b(grease|chain scrape|third link|claw grease)\b.{0,40}\b(rumor|hawker|seller|fence|market)\b",
     re.I,
 )
 
@@ -333,6 +333,11 @@ def classify_market_approach(text: str) -> str | None:
     # Prefer ledger confront over bare talk.
     if ("confront_ledger" in hits or "demand_gold" in hits or "potion_discount" in hits) and "talk_nib" in hits:
         hits = [h for h in hits if h != "talk_nib"]
+    # Ferry sting must not steal ledger confront or refuse-IOU phrasing that names Nib.
+    if "confront_ledger" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
+    if "press_refuse_iou" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
 
     if len(hits) > 1:
         return "ambiguous"
