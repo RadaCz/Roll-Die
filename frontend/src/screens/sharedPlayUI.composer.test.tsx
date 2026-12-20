@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
+import { ActionComposer, PlayCharacterStatusRail, PlayCoachingStrip } from './sharedPlayUI';
 import type { Character, JournalEvent, Spell } from '../types';
 
 const hero: Character = {
@@ -310,5 +310,39 @@ describe('ActionComposer mobile UX', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+});
+
+describe('PlayCoachingStrip class capability', () => {
+  it('shows wizard crypt hint when persistent scene suppresses scene prompt', () => {
+    const character: Character = {
+      ...hero,
+      level: 3,
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'crypt',
+        location_id: 'The Forgotten Crypt',
+        ui_suggestions: [
+          {
+            interaction_id: 'crypt.detect_magic_echo_ward',
+            label_key: 'Cast Detect Magic',
+            action: 'cast detect magic on the echo ward',
+            priority: 50,
+          },
+        ],
+      },
+    };
+    const events: JournalEvent[] = [
+      { id: 1, action: 'travel', result: 'You enter the crypt.', created_at: '2025-01-01T00:00:00Z' },
+    ];
+    render(
+      <LocaleProvider>
+        <PlayCoachingStrip character={character} events={events} suppressScenePrompt />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('play-class-capability-hint')).toHaveTextContent(/Detect Magic/i);
   });
 });

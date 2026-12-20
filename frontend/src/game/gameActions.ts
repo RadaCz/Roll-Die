@@ -1042,6 +1042,9 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  const classCapability = scoreClassCapabilityChip(character, chip);
+  if (classCapability > 0) return classCapability;
+
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
   const ferryRumormongerPending = Boolean(
     flags.waterway_market_gossip_sealed
@@ -1261,6 +1264,95 @@ export function primaryPlayChipKey(
   const focused = chips.find(c => c.key !== 'explore' && c.key !== 'explore.survey' && !c.key.startsWith('explore.'));
   if (focused) return focused.key;
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
+}
+
+/** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
+export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
+  const klass = String(character.character_class || '').toLowerCase();
+  const key = chip.key.toLowerCase();
+  const flags = character.quest_flags ?? {};
+  const skills = new Set(character.skill_proficiencies ?? []);
+  const byClass: Record<string, string[]> = {
+    fighter: ['cellar.panel_force', 'bandit.attack_captain'],
+    rogue: ['cellar.panel_thieves_tools', 'bandit.sneak_sentries', 'crypt.pick_echo_glyph_tools'],
+    cleric: ['cellar.panel_guidance'],
+    wizard: ['cellar.panel_mage_hand', 'crypt.detect_magic_echo_ward', 'crypt.mage_hand_echo_glyph'],
+  };
+  if (byClass[klass]?.includes(key)) return 922;
+  if (key === 'crypt.study_echo_ward' && klass === 'wizard' && skills.has('Arcana')) return 921;
+  if (key === 'crypt.study_echo_ward' && klass === 'rogue' && skills.has('Investigation')) return 921;
+  if (key === 'bandit.bluff_captain') {
+    if (klass === 'rogue' && skills.has('Deception')) return 921;
+    if (klass === 'fighter' && skills.has('Intimidation')) return 921;
+    if (klass === 'cleric' && skills.has('Persuasion')) return 921;
+  }
+  if (
+    key === 'corridor.face_stalker'
+    || key === 'corridor.face_stalker_light'
+    || key === 'corridor.listen_water'
+  ) {
+    if (klass === 'rogue' && skills.has('Stealth')) return 921;
+  }
+  if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
+  if (flags.bandit_stealth_challenge_done || flags.bandit_social_challenge_done) return 0;
+  return 0;
+}
+
+/** Ongoing exploration — class tools the ScenePackage already exposes (not first-turn only). */
+export function explorationClassCapabilityHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  if (character.in_combat || character.hp <= 0) return null;
+  const flags = character.quest_flags ?? {};
+  const interactions = character.scene_package?.interactions;
+  const available = (id: string) => !interactions || interactions.some(item => item.interaction_id === id);
+  const loc = character.location;
+
+  if (loc === 'The Whispering Cellar' && !flags.cellar_panel_opened) {
+    return classOpeningAbilityHint(character, t);
+  }
+  if (
+    loc === 'The Forgotten Crypt'
+    && flags.echo_ward_quest_accepted
+    && !flags.echo_ward_complete
+  ) {
+    const klass = String(character.character_class || '').toLowerCase();
+    if (klass === 'wizard' && available('crypt.detect_magic_echo_ward')) {
+      return t('A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.');
+    }
+    if (klass === 'rogue' && available('crypt.pick_echo_glyph_tools')) {
+      return t('A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.');
+    }
+    if (klass === 'cleric' && available('crypt.bind_echo_ward')) {
+      return t('A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.');
+    }
+    if (klass === 'fighter' && available('crypt.fight_echo_ward')) {
+      return t('A Fighter can silence the ward by steel if study and spells are not your path.');
+    }
+    if (available('crypt.study_echo_ward')) {
+      return t('Study the Echo Ward before you touch it — Investigation or Arcana applies.');
+    }
+  }
+  if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
+    const klass = String(character.character_class || '').toLowerCase();
+    if (!flags.bandit_stealth_challenge_done && available('bandit.sneak_sentries') && klass === 'rogue') {
+      return t('A Rogue can sneak past the sentries before the captain notices.');
+    }
+    if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {
+      const social = preferredBanditSocialAction(character).split(' ')[0];
+      if (social === 'intimidate') {
+        return t('Your trained Intimidation can talk past the captain — or sneak and fight remain options.');
+      }
+      if (social === 'bluff') {
+        return t('Your trained Deception can bluff the captain — sneak and steel stay on the table.');
+      }
+      if (social === 'persuade') {
+        return t('Your trained Persuasion can reason with the captain — other approaches still exist.');
+      }
+    }
+  }
+  return null;
 }
 
 /** Class-shaped first glance — what this hero's tools mean before the shrine quest opens. */

@@ -14,6 +14,7 @@ import {
   type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
+  explorationClassCapabilityHint,
   firstSessionPlayHint,
   scenePrompt,
 } from '../game/gameActions';
@@ -584,10 +585,11 @@ export function PlayCoachingStrip({
   const firstHint = events.length === 0 && !character.in_combat
     ? firstSessionPlayHint(character, t)
     : null;
+  const classCapability = explorationClassCapabilityHint(character, t);
   const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
-  const prompt = sceneLine ?? firstHint;
+  const prompt = sceneLine ?? firstHint ?? (suppressScenePrompt ? classCapability : null);
   if (!prompt && !levelNotice) return null;
   const showQuestLink = Boolean(
     onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
@@ -599,7 +601,16 @@ export function PlayCoachingStrip({
       aria-label={t('Scene coaching')}
     >
       {prompt ? (
-        <p className="play-coaching-text" data-testid={events.length === 0 ? 'play-first-turn-hint' : undefined}>
+        <p
+          className="play-coaching-text"
+          data-testid={
+            events.length === 0
+              ? 'play-first-turn-hint'
+              : classCapability && !sceneLine && suppressScenePrompt
+                ? 'play-class-capability-hint'
+                : undefined
+          }
+        >
           {prompt}
         </p>
       ) : null}

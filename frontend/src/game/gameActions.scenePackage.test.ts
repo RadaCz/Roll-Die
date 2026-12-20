@@ -5,12 +5,15 @@ import {
   echoPilgrimPierPending,
   waterwayFenceLinePending,
   waterwaySiltHeartReportPending,
+  explorationClassCapabilityHint,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
   resolveBanditCampChips,
   resolveCryptRelicChips,
   resolveQuestTravelAction,
+  scoreClassCapabilityChip,
+  scorePlayChip,
 } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
@@ -1969,5 +1972,64 @@ describe('playActionChips quest priority contract', () => {
     const fightIdx = chips.findIndex(c => c.key === 'wharf.fight_sera');
     expect(invIdx).toBeLessThan(payIdx);
     expect(fightIdx).toBeLessThan(payIdx);
+  });
+
+  it('scores wizard Detect Magic ahead of generic echo ward study', () => {
+    const character = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.study_echo_ward',
+          label_key: 'Study the Echo Ward',
+          action: 'study the echo ward',
+          priority: 50,
+        },
+        {
+          interaction_id: 'crypt.detect_magic_echo_ward',
+          label_key: 'Cast Detect Magic',
+          action: 'cast detect magic on the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    const pkg = character.scene_package!;
+    const study = {
+      key: 'crypt.study_echo_ward',
+      action: 'study the echo ward',
+      label: 'Study the Echo Ward',
+      afford: true,
+    };
+    const detect = {
+      key: 'crypt.detect_magic_echo_ward',
+      action: 'cast detect magic on the echo ward',
+      label: 'Cast Detect Magic',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, detect)).toBe(922);
+    expect(scorePlayChip(detect, character, pkg)).toBeGreaterThan(scorePlayChip(study, character, pkg));
+    const chips = playActionChips(character, [{} as never], [], t, false, false);
+    const dmIdx = chips.findIndex(c => c.key === 'crypt.detect_magic_echo_ward');
+    const studyIdx = chips.findIndex(c => c.key === 'crypt.study_echo_ward');
+    expect(dmIdx).toBeGreaterThanOrEqual(0);
+    expect(dmIdx).toBeLessThan(studyIdx);
+  });
+
+  it('surfaces crypt class capability hint for active echo ward quest', () => {
+    const character = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.detect_magic_echo_ward',
+          label_key: 'Cast Detect Magic',
+          action: 'cast detect magic on the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/Detect Magic/i);
   });
 });
