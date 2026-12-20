@@ -35,7 +35,7 @@ Do **not** add ad-hoc `z-index` or combat-only `pointer-events` hacks in TSX or 
 On **`.combat-screen`** / **`.combat-fantasy-screen`**:
 
 1. Sticky **`.play-immersive-bar`** is a display-only turn-status banner; hero identity and vitals appear once in **`.combat-hero-strip`** below the arena, the location appears in the world stage, and foe vitals appear in the arena.
-2. The combat screen is the single vertical scroll owner between the sticky status banner and the sticky action deck. On a new beat, the latest outcome is moved into that visible band; prior turns remain in the folded chronicle. At ≤430px with a resolved **Turn outcome** card, the duplicate world-stage band hides, the arena compacts, and **`.combat-v2-story`** keeps a minimum height so **Turn outcome** stays above **`.combat-action-deck`**.
+2. The combat screen is the single vertical scroll owner between the sticky status banner and the sticky action deck. On a new beat, the latest outcome is moved into that visible band; prior turns remain in the folded chronicle. At ≤430px with a resolved **Turn outcome** card, the duplicate world-stage band hides (except when **`.play-situation.is-combat-readonly`** carries pit scene context — location + Scene Context stay visible; illustration compacts), the arena compacts, and **`.combat-v2-story`** keeps a minimum height so **Turn outcome** stays above **`.combat-action-deck`**.
 3. The latest resolved turn outcome is the first content in **`.combat-v2-story`**.
 4. Sticky **`.play-immersive-bar`** must not intercept taps meant for **`.combat-action-deck`**.
 5. **`.combat-action-deck`** tier ≥ combat sticky chrome tier.

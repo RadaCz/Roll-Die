@@ -4240,8 +4240,15 @@
   }
 
   /* After a resolved beat: reclaim vertical space for Turn outcome above the deck. */
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .play-world-stage-combat {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
+    .play-world-stage-combat:not(:has(.play-situation.is-combat-readonly)) {
     display: none;
+  }
+
+  /* Pit boss: keep read-only Scene Context visible; compact illustration only. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
+    .play-world-stage-combat:has(.play-situation.is-combat-readonly) [data-testid='play-scene-illustration'] {
+    max-height: min(20vh, 108px);
   }
 
   .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) {
