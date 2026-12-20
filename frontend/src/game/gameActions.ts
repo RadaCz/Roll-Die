@@ -1315,17 +1315,16 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     const preferred = preferredBanditSocialAction(character).toLowerCase();
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
   }
-  if (
-    key === 'corridor.face_stalker'
-    || key === 'corridor.face_stalker_light'
-    || key === 'corridor.listen_water'
-  ) {
-    if (skills.has('Stealth')) return 921;
-  }
-  if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
   if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
     return 922;
   }
+  if (
+    (key === 'corridor.face_stalker' || key === 'corridor.listen_water')
+    && skills.has('Stealth')
+  ) {
+    return 921;
+  }
+  if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
   return 0;
 }
 

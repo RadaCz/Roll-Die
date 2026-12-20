@@ -2071,6 +2071,29 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreClassCapabilityChip(character, listenChip)).toBe(0);
   });
 
+  it('prefers Light stalker chip over Stealth when both are available', () => {
+    const character = stub({
+      character_class: 'rogue',
+      location: 'The Sunken Corridor',
+      known_spells: ['Light'],
+      skill_proficiencies: ['Stealth', 'Perception'],
+    });
+    const lightChip = {
+      key: 'corridor.face_stalker_light',
+      action: 'reveal the waterway stalker with Light',
+      label: 'Light',
+      afford: true,
+    };
+    const stealthChip = {
+      key: 'corridor.face_stalker',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, lightChip)).toBe(922);
+    expect(scoreClassCapabilityChip(character, stealthChip)).toBe(921);
+  });
+
   it('boosts bandit social chip only when action matches trained skill preference, not class', () => {
     const fighter = stub({
       character_class: 'fighter',
