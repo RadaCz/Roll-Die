@@ -208,6 +208,14 @@ def test_echo_bound_lowers_scout_dc_and_uses_religion_on_listen():
     assert scout_breach_skill({"echo_ward_bound": True}, "scout the ferry breach") == "Survival"
 
 
+def test_scout_breach_rogue_hide_listens_with_stealth():
+    folded = "hide in the chain shadow and listen at the ferry silt breach"
+    assert (
+        scout_breach_skill({}, folded, character_class="rogue") == "Stealth"
+    )
+    assert scout_breach_skill({}, folded, character_class="cleric") == "Survival"
+
+
 def test_scout_hush_completes_breach(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,

@@ -126,11 +126,22 @@ def scout_breach_dc(flags: dict) -> int:
     return max(8, dc)
 
 
-def scout_breach_skill(flags: dict, folded: str) -> str:
-    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+def scout_breach_skill(
+    flags: dict,
+    folded: str,
+    *,
+    character_class: str | None = None,
+) -> str:
+    if re.search(r"\b(investigation|investigate|prozkoumej|arcane|study)\b", folded):
         return "Investigation"
+    cls = (character_class or "").casefold()
+    if cls == "rogue" and re.search(
+        r"\b(stealth|hide|sneak|creep|shadow|plíž|pliz|náhle|nahle|schovat)\b",
+        folded,
+    ):
+        return "Stealth"
     if (flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")) and re.search(
-        r"\b(listen|hear|pulse|commune|naslouchej|poslouchej|srdce|siltu)\b",
+        r"\b(listen|hear|pulse|commune|heartbeat|naslouchej|poslouchej|srdce|siltu)\b",
         folded,
     ):
         return "Religion"
@@ -876,7 +887,7 @@ def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, actio
         return None
     flags = character.quest_flags
     dc = scout_breach_dc(flags)
-    skill = scout_breach_skill(flags, folded)
+    skill = scout_breach_skill(flags, folded, character_class=character.character_class)
     check, success, lucky = engine.skill_check(character, skill, dc)
     skill_facts = {
         "skill": skill,
