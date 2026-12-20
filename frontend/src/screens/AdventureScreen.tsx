@@ -24,6 +24,7 @@ import {
   capScrollDeltaForAnchor,
   replyScrollDelta,
   replyScrollDeltaSceneFirst,
+  scrollDeltaKeepingPlateAndReply,
   type ReplyRevealState,
 } from './adventureReplyReveal';
 import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
@@ -239,8 +240,17 @@ export function AdventureScreen(props: PlayScreenProps) {
       ? replyScrollDeltaSceneFirst(viewport, replyBounds)
       : replyScrollDelta(viewport, replyBounds);
     if (mobileSceneFirstScroll && delta > 0) {
+      // Keep a glance of the painted plate, not only the situation card under it.
+      const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
       const stage = scene.querySelector('.play-world-stage');
-      if (stage instanceof HTMLElement) {
+      if (plate instanceof HTMLElement) {
+        delta = scrollDeltaKeepingPlateAndReply(
+          delta,
+          viewport,
+          plate.getBoundingClientRect(),
+          replyBounds,
+        );
+      } else if (stage instanceof HTMLElement) {
         delta = capScrollDeltaForAnchor(delta, viewport, stage.getBoundingClientRect(), 72);
       }
     }
@@ -249,7 +259,7 @@ export function AdventureScreen(props: PlayScreenProps) {
 
   return (
     <section
-      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout"
+      className={`screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout${events.length > 0 ? ' play-has-story-beat' : ''}`}
       data-play-composition="scene-dominant"
     >
       <PlayAdventureTopBar placeName={placeName} character={character} />

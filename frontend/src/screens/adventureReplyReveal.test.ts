@@ -4,6 +4,7 @@ import {
   capScrollDeltaForAnchor,
   replyScrollDelta,
   replyScrollDeltaSceneFirst,
+  scrollDeltaKeepingPlateAndReply,
   type ReplyRevealState,
 } from './adventureReplyReveal';
 
@@ -58,5 +59,28 @@ describe('adventure reply reveal', () => {
     const anchor = { top: 80, bottom: 220 };
     expect(capScrollDeltaForAnchor(200, viewport, anchor, 72)).toBe(48);
     expect(capScrollDeltaForAnchor(30, viewport, anchor, 72)).toBe(30);
+  });
+
+  it('caps downward scroll against the painted plate rather than the taller stage', () => {
+    const viewport = { top: 79, bottom: 448 };
+    const plate = { top: 79, bottom: 207 };
+    const stage = { top: 79, bottom: 309 };
+    expect(capScrollDeltaForAnchor(158, viewport, stage, 72)).toBe(158);
+    expect(capScrollDeltaForAnchor(158, viewport, plate, 72)).toBe(56);
+  });
+
+  it('keeps a plate glance when the reply still starts inside the scrollport', () => {
+    const viewport = { top: 79, bottom: 448 };
+    const plate = { top: 79, bottom: 207 };
+    const reply = { top: 250, bottom: 360 };
+    expect(scrollDeltaKeepingPlateAndReply(158, viewport, plate, reply)).toBe(56);
+  });
+
+  it('scrolls further on a short phone if a 72px plate glance would clip the reply', () => {
+    const viewport = { top: 79, bottom: 280 };
+    const plate = { top: 79, bottom: 207 };
+    const reply = { top: 220, bottom: 360 };
+    expect(capScrollDeltaForAnchor(158, viewport, plate, 72)).toBe(56);
+    expect(scrollDeltaKeepingPlateAndReply(158, viewport, plate, reply)).toBe(92);
   });
 });

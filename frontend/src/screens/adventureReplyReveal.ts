@@ -87,3 +87,22 @@ export function capScrollDeltaForAnchor(
   if (anchorBottomAfter >= minBottom) return delta;
   return Math.max(0, anchor.bottom - minBottom);
 }
+
+/**
+ * Keep a painted-plate glance after a reply, but still bring the latest beat
+ * into the scrollport on short phones where a 72px plate cap would hide it.
+ */
+export function scrollDeltaKeepingPlateAndReply(
+  delta: number,
+  viewport: { top: number; bottom: number },
+  plate: { top: number; bottom: number },
+  reply: { top: number; bottom: number },
+  plateGlancePx = 72,
+  plateFloorPx = 36,
+): number {
+  if (delta <= 0) return delta;
+  const plateSafe = capScrollDeltaForAnchor(delta, viewport, plate, plateGlancePx);
+  const replyBottomAfter = reply.bottom - plateSafe;
+  if (replyBottomAfter <= viewport.bottom - 8) return plateSafe;
+  return capScrollDeltaForAnchor(delta, viewport, plate, plateFloorPx);
+}

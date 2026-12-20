@@ -5300,6 +5300,20 @@
   }
 }
 
+/* Short phones: after a beat, keep a plate strip so the latest reply can share the scrollport. */
+@media (max-height: 580px) {
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage {
+    max-height: min(34vh, 156px);
+  }
+
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-illustration,
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-dominant .play-scene-illustration {
+    min-height: 56px;
+    max-height: 64px;
+    height: 64px;
+  }
+}
+
 .play-chapter-foot {
   display: flex;
   flex-direction: column;
