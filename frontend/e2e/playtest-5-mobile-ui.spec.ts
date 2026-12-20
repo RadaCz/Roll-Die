@@ -8,7 +8,7 @@ import {
 } from './telegram.ts';
 
 const WIDTHS = [320, 375, 430] as const;
-const STORY_SPELL_LABEL = /jen v příběhu|story only in play/i;
+const STORY_SPELL_LABEL = /Zatím nelze seslat|Not castable yet/i;
 
 test.describe.configure({ mode: 'parallel' });
 
