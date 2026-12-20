@@ -622,9 +622,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"inspect the brass token in the silt", re.I),
             re.compile(r"study the brass token in the silt", re.I),
+            re.compile(r"Prozkoumat mosazný žeton v bahně", re.I),
             re.compile(
-                r"(?:prohl[eé]d|inspect|examine|study).{0,24}"
-                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|silt)",
+                r"(?:prohl[eé]d|prozkoum|inspect|examine|study).{0,24}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|mosaz|silt|bahno)",
                 re.I,
             ),
         ),
@@ -633,9 +634,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.ask_mara_brass_token",
         (
             re.compile(r"ask Mara about the brass token", re.I),
+            re.compile(r"Zeptat se Mary na mosazný žeton", re.I),
             re.compile(
-                r"(?:ask|zeptej).{0,24}(?:Mara|Mař|Mar).{0,40}"
-                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic)",
+                r"(?:ask|zeptat|zeptej).{0,24}(?:Mara|Mař|Mary).{0,40}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|mosaz)",
                 re.I,
             ),
         ),
@@ -644,9 +646,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.follow_brass_token_to_market",
         (
             re.compile(r"Follow the broken-moon mark toward the Market", re.I),
+            re.compile(r"Sledovat pečeť zlomeného měsíce k Tržišti", re.I),
             re.compile(
-                r"(?:follow|sleduj).{0,40}(?:broken.?moon|brass|token|moon).{0,40}"
-                r"(?:market|trh|nib|shrine|svatyn)",
+                r"(?:follow|sleduj|sledovat).{0,40}"
+                r"(?:broken.?moon|brass|token|moon|pečeť|pecet|zlomen).{0,40}"
+                r"(?:market|trh|tržišt|nib|shrine|svatyn)",
                 re.I,
             ),
         ),
@@ -1311,10 +1315,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "corridor.talk_mara",
         (
-            re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]", re.I),
+            re.compile(
+                r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]"
+                r"(?!.*(?:brass|mosaz|žeton|zeton|broken.?moon|zlomen))",
+                re.I,
+            ),
             re.compile(
                 r"(?:zept|promluv|mluv|chci se).{0,24}mar[aoy].{0,40}"
-                r"(?:nebezpeč|nebezpec|stopy|vod|stalker|pronásledovatel|pronasledovatel)",
+                r"(?:nebezpeč|nebezpec|stopy|vod|stalker|pronásledovatel|pronasledovatel)"
+                r"(?!.*(?:brass|mosaz|žeton|zeton|broken.?moon|zlomen))",
                 re.I,
             ),
             re.compile(r"talk to mara", re.I),
