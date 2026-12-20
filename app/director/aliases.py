@@ -1199,6 +1199,23 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.ask_mara_pilgrims_fear",
+        (
+            re.compile(
+                r"(?:ask|zept).{0,32}mara.{0,48}(?:pilgrim|poutník|poutnik).{0,40}"
+                r"(?:fear|fright|dread|worry)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:ask|zept).{0,40}(?:what|co).{0,32}(?:still\s+)?(?:fear|fright|frighten|dread|worry).{0,32}"
+                r"(?:pilgrim|poutník|poutnik|ferry|shrine)",
+                re.I,
+            ),
+            re.compile(r"ask\s+mara\s+what\s+pilgrims?\s+still\s+fear", re.I),
+            re.compile(r"pilgrims?\s+still\s+fear.{0,32}(?:shrine|ferry|road)", re.I),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
             re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]", re.I),

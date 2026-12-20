@@ -188,6 +188,34 @@ def test_market_invent_class_chip_phrases(character_class):
     assert not proposal.narrative_only
 
 
+def _post_brass_corridor_hero(character_class: str = "cleric"):
+    _game, hero = _post_invent_hero(character_class)
+    hero.quest_flags["waterway_brass_invent_scheme_done"] = True
+    hero.location = "The Sunken Corridor"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "ask Mara what pilgrims still fear on the shrine road",
+        "ask Mara what still frightens pilgrims near the ferry",
+        "what still frightens pilgrims on the ferry road",
+    ],
+)
+def test_corridor_mara_pilgrims_fear_typed_send(phrase):
+    _game, hero = _post_brass_corridor_hero("fighter")
+    pkg = build_scene_package(hero)
+    assert "corridor.ask_mara_pilgrims_fear" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.ask_mara_pilgrims_fear"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
 def test_market_rumormonger_wizard_paraphrase():
     _game, hero = _post_gossip_hero(
         waterway_silt_breach_complete=True,

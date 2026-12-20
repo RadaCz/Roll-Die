@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .aliases import match_interaction_ids
 from .models import StructuredActionProposal
 
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
@@ -221,7 +222,25 @@ def npc_open_intent_proposal(
         == f"talk_{npc_id}"
     ]
     preserve_player_question = len(generic_talks) == 1
-    if len(generic_talks) == 1:
+    if len(generic_talks) == 1 and len(candidates) > 1:
+        topical_ids = [
+            row["interaction_id"]
+            for row in candidates
+            if str(row.get("interaction_id") or "").casefold().rsplit(".", 1)[-1]
+            != f"talk_{npc_id}"
+        ]
+        topical_hits = match_interaction_ids(text, topical_ids)
+        if len(topical_hits) == 1:
+            row = next(r for r in candidates if r["interaction_id"] == topical_hits[0][0])
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=topical_hits[0][1],
+                target_refs=(npc_id,),
+            )
+        if len(topical_hits) > 1:
+            return None
         candidates = generic_talks
     if not candidates:
         question = (

@@ -712,7 +712,9 @@ def _is_post_brass_creative_river(folded: str) -> bool:
 def _is_post_brass_creative_mara(folded: str) -> bool:
     if not re.search(r"\b(mara|pilgrim|shrine|ferry)\b", folded):
         return False
-    return bool(re.search(r"\b(ask|what|fear|dread|still|whisper|worry)\b", folded))
+    return bool(
+        re.search(r"\b(ask|what|fear|fright|dread|still|whisper|worry)\b", folded)
+    )
 
 
 def try_post_brass_creative_intent(

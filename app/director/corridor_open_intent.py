@@ -20,6 +20,7 @@ _FOLLOW_TRAIL = "corridor.follow_stalker_trail"
 _FOLLOW_TRACKS = "corridor.follow_tracks_to_shrine"
 _FOLLOW_WATERWAY = "corridor.follow_waterway"
 _PILGRIM_WATCH = "corridor.pilgrim_watch_patrol"
+_MARA_PILGRIMS_FEAR = "corridor.ask_mara_pilgrims_fear"
 
 _TRACKS_RE = re.compile(
     r"(?:footprint|track|stopy|stopa|šlépěj|slepej|otisk|"
@@ -68,6 +69,16 @@ _FOLLOW_WATERWAY_RE = re.compile(
     r"(?:jdi|půjdu|pujdu).{0,32}(?:k )?(?:řece|rece|river)|"
     r"travel.{0,40}(?:underground )?river|"
     r"po vodní cestě|po vodni ceste)",
+    re.I,
+)
+
+_MARA_PILGRIMS_FEAR_RE = re.compile(
+    r"(?:ask|zept).{0,32}mara.{0,48}(?:pilgrim|poutník|poutnik).{0,40}"
+    r"(?:fear|fright|dread|worry)|"
+    r"(?:what|co).{0,32}(?:still\s+)?(?:fear|fright|frighten|dread|worry).{0,32}"
+    r"(?:pilgrim|poutník|poutnik).{0,32}(?:ferry|shrine|road|řek|rece)|"
+    r"(?:pilgrim|poutník|poutnik).{0,32}(?:still\s+)?(?:fear|fright|dread).{0,32}"
+    r"(?:ferry|shrine|road|řek|rece)",
     re.I,
 )
 
@@ -127,6 +138,8 @@ def classify_corridor_approach(text: str) -> str | None:
         hits.append("follow_waterway")
     if _PILGRIM_WATCH_RE.search(folded):
         hits.append("pilgrim_watch")
+    if _MARA_PILGRIMS_FEAR_RE.search(folded):
+        hits.append("mara_pilgrims_fear")
 
     # Post-ledger corridor beat — do not treat pilgrim watch as bare water listen.
     if "pilgrim_watch" in hits and "listen_water" in hits:
@@ -182,6 +195,7 @@ def corridor_open_intent_proposal(
         "follow_tracks": _FOLLOW_TRACKS,
         "follow_waterway": _FOLLOW_WATERWAY,
         "pilgrim_watch": _PILGRIM_WATCH,
+        "mara_pilgrims_fear": _MARA_PILGRIMS_FEAR,
     }
 
     if approach == "ambiguous":
@@ -200,6 +214,10 @@ def corridor_open_intent_proposal(
             options.append("jít po vodní cestě k řece" if cs else "follow the waterway to the river")
         if _PILGRIM_WATCH in interactions:
             options.append("projít poutnickou hlídku" if cs else "walk the pilgrim watch")
+        if _MARA_PILGRIMS_FEAR in interactions:
+            options.append(
+                "zeptat se Mary, čeho se poutníci bojí" if cs else "ask Mara what pilgrims still fear"
+            )
         if not options:
             return StructuredActionProposal(
                 interaction_id=None,
@@ -258,6 +276,11 @@ def corridor_open_intent_proposal(
                 if cs
                 else "The pilgrim watch is not offered here — close the river ledger with Caldus first."
             ),
+            "mara_pilgrims_fear": (
+                "Mara tu neřekne, čeho se poutníci bojí — nejdřív uzavři mosaznou cestu v trhu."
+                if cs
+                else "Mara won't name pilgrim fears here yet — finish the brass market beat first."
+            ),
         }
         if approach == "follow_trail" and _mentions_stalker(text):
             if _FOLLOW_TRACKS in interactions:
@@ -291,6 +314,8 @@ def corridor_open_intent_proposal(
         if approach in ("follow_trail", "follow_tracks", "follow_waterway")
         else "explore"
         if approach == "pilgrim_watch"
+        else "talk"
+        if approach == "mara_pilgrims_fear"
         else "inspect"
     )
     if approach == "stalker":
