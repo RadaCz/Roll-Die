@@ -4239,32 +4239,45 @@
     overflow: visible;
   }
 
+  /* Paralyzed Continue must fit without page scroll — drop decorative world stage. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has(.combat-action-deck-paralyzed) .play-world-stage-combat {
+    display: none;
+  }
+
   /* After a resolved beat: reclaim vertical space for Turn outcome above the deck. */
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
-    .play-world-stage-combat:not(:has(.play-situation.is-combat-readonly)) {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .play-world-stage-combat:not(:has([data-testid='play-scene-illustration'][data-location-key*='pit'])) {
     display: none;
   }
 
   /* Pit boss: keep read-only Scene Context visible; compact illustration only. */
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
-    .play-world-stage-combat:has(.play-situation.is-combat-readonly) [data-testid='play-scene-illustration'] {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .play-world-stage-combat:has([data-testid='play-scene-illustration'][data-location-key*='pit']) [data-testid='play-scene-illustration'] {
     max-height: min(20vh, 108px);
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) {
     overflow: hidden;
     flex: 1 1 0;
     min-height: 0;
     max-height: 100%;
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-arena {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-arena {
     flex: 0 1 auto;
     max-height: min(34vh, 220px);
     overflow-y: auto;
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-v2-story {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-v2-story {
     flex: 0 1 auto;
     min-height: min(24vh, 132px);
     max-height: min(30vh, 168px);
@@ -4272,20 +4285,25 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-hero-strip,
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .turn-delta-strip {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-hero-strip,
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .turn-delta-strip {
     flex: 0 0 auto;
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
-    .combat-action-deck:not(.combat-action-deck-paralyzed) {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-action-deck {
     position: relative;
     bottom: auto;
     flex: 0 0 auto;
     margin-top: 0;
   }
 
-  /* Paralyzed: pin Continue via flex; cap story height so 320px fits without page scroll. */
+  /* Paralyzed + outcome: tighter bands so Continue stays in the 740px viewport at 320px width. */
   .combat-screen.combat-v2:has(.combat-action-deck-paralyzed):has([data-testid="combat-latest-outcome"]) .combat-v2-story {
     min-height: 0;
     max-height: min(18vh, 104px);
