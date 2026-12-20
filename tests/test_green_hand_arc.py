@@ -539,6 +539,12 @@ def test_scene_package_at_landing():
     assert "landing.pay_toll" in ids
     assert "landing.ask_toll_price" in ids
     assert "landing.cut_toll_rope" in ids
+    assert any(npc.get("npc_id") == "rell" for npc in package.get("npcs_present") or [])
+    assert any(
+        obj.get("object_id") == "landing_false_toll_rope"
+        for obj in package.get("objects") or []
+    )
+    assert any(risk.get("risk_id") == "landing_false_toll" for risk in package.get("risks") or [])
 
 
 def test_caldus_follow_up_names_green_hand_road():
@@ -564,3 +570,181 @@ def test_encode_decode_preserves_green_hand_flags():
     again = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
     assert again.quest_flags.get(FLAG_TOLL_PAID)
     assert again.quest_flags.get(FLAG_COURIER_MET)
+
+
+def _succeed_landing_social(monkeypatch, game, hero, phrase):
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda *_a, **_k: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
+    result, _ = game.resolve_action(hero, phrase, None)
+    assert result.state_changed
+    return result
+
+
+def test_intimidate_success_changes_soft_ledger_and_vex_dc(monkeypatch):
+    from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
+    from app.engine.green_hand_brass_yard import persuade_vex_dc
+
+    game = GameEngine(random.Random(11))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch, game, hero, "intimidate Rell to drop the false toll"
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_INTIMIDATED)
+    assert any(COURIER_MARK_ITEM.casefold() in item.casefold() for item in hero.inventory)
+
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    courier, _ = game.resolve_action(hero, "ask about the green hand courier", None)
+    assert "knife" in " ".join(courier.events).casefold()
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    read, _ = game.resolve_action(hero, "read the soft ledger", None)
+    assert read.state_changed
+    assert hero.quest_flags.get("green_hand_north_yard_known")
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    assert hero.quest_flags.get("green_hand_partial_intel")
+    threatened = persuade_vex_dc(hero.quest_flags)
+    trusted = persuade_vex_dc({"green_hand_named_fence": True})
+    assert threatened > trusted
+
+
+def test_deceive_success_denies_named_fence_and_raises_vex_dc(monkeypatch):
+    from app.engine.green_hand_arc import FLAG_TOLL_DECEIVED
+    from app.engine.green_hand_brass_yard import persuade_vex_dc
+
+    game = GameEngine(random.Random(12))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch,
+        game,
+        hero,
+        "bluff Rell as a Green Hand courier and convince him to drop the toll",
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_DECEIVED)
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    game.resolve_action(hero, "ask about the green hand courier", None)
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    game.resolve_action(hero, "read the soft ledger", None)
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    bluffed = persuade_vex_dc(hero.quest_flags)
+    named = persuade_vex_dc({"green_hand_named_fence": True})
+    assert bluffed > named
+
+
+def test_guidance_without_the_cantrip_does_not_spend_rells_attempt():
+    game = GameEngine(random.Random(13))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert result.action_rejected
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
+def test_inspect_toll_rope_names_the_pier_and_survives_survey():
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine(random.Random(14))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(hero, "inspect the toll rope", None)
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_LANDING_SURVEYED)
+    assert "cracked shrine bells" in " ".join(result.events).casefold()
+    package = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in package.get("interactions") or []}
+    assert "landing.inspect_toll_rope" in ids
+
+
+def test_showing_courier_mark_opens_soft_ledger_after_intimidation(monkeypatch):
+    from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
+
+    game = GameEngine(random.Random(15))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch, game, hero, "intimidate Rell to drop the false toll"
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_INTIMIDATED)
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    game.resolve_action(hero, "ask about the green hand courier", None)
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    shown, _ = game.resolve_action(hero, "show the courier mark to the ledger keepers", None)
+    assert shown.state_changed
+    assert hero.quest_flags.get("soft_ledger_cut_read")
+    assert hero.quest_flags.get("green_hand_partial_intel")
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    assert any(COURIER_MARK_ITEM.casefold() in item.casefold() for item in hero.inventory)
+
+
+def test_empty_courier_mark_claim_does_not_open_vex():
+    from app.engine.green_hand_brass_yard import FLAG_NORTH_YARD_KNOWN
+
+    game = GameEngine(random.Random(16))
+    hero = _hero_after_ch1_coda(game)
+    hero.location = "The North Brass Yard"
+    hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
+    result, _ = game.resolve_action(hero, "show Vex the courier mark", None)
+    assert result.action_rejected
+    assert not hero.quest_flags.get("green_hand_vex_persuade_failed")
+
+
+def test_cleric_guidance_adds_to_rell_check_and_ends():
+    game = GameEngine(random.Random(17))
+    hero = game.create_character(
+        2,
+        "Mira",
+        "human",
+        "cleric",
+        abilities={
+            "strength": 10,
+            "dexterity": 10,
+            "constitution": 12,
+            "intelligence": 10,
+            "wisdom": 16,
+            "charisma": 12,
+        },
+    )
+    hero.level = 3
+    hero.location = LANDING
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        "caldus_warden_victory_reported": True,
+        FLAG_QUEST_ACCEPTED: True,
+        FLAG_LANDING_SURVEYED: True,
+    }
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    joined = " ".join(result.events)
+    assert "Guidance +" in joined
+    assert not hero.concentration_effect
+    assert result.state_changed
+
+
+def test_intimidation_is_steel_not_quiet_at_caldus_coda():
+    from app.engine.green_hand_coda import quiet_path_score, steel_path_score
+
+    frightened = {
+        "green_hand_toll_persuaded": True,
+        "green_hand_toll_intimidated": True,
+    }
+    trusted = {"green_hand_toll_persuaded": True}
+    assert quiet_path_score(frightened) == 0
+    assert steel_path_score(frightened) == 1
+    assert quiet_path_score(trusted) == 1
+    assert steel_path_score(trusted) == 0

@@ -62,7 +62,8 @@ _INVESTIGATE_RE = re.compile(
 
 _PRESENT_PROOF_RE = re.compile(
     r"(?:present|show|wave|flaunt|hold\s+up|předlož|predloz|ukaž|ukaz).{0,40}"
-    r"(?:ledger|manifest|proof|důkaz|dukaz|scrap|document|soft\s+ledger|rell)",
+    r"(?:ledger|manifest|proof|důkaz|dukaz|scrap|document|soft\s+ledger|rell|"
+    r"courier\s+mark|green\s*hand\s+mark|brand|znak)",
     re.I,
 )
 
@@ -353,16 +354,14 @@ def brass_yard_open_intent_proposal(
             confidence=0.45,
             approach="ambiguous",
         )
-    normalized = row.get("suggested_action_text") or _ACTION_PERSUADE
-    if skill == "Deception" and re.search(r"\b(bluff|lie|pretend|pose|messenger|courier|oklam|posel)\b", folded):
-        normalized = "bluff Vex as a Green Hand courier" if not cs else "oklamat Vexe jako posla"
-    elif skill == "Intimidation":
-        normalized = "intimidate Vex to stop the brass wagons"
     return StructuredActionProposal(
         interaction_id=_PERSUADE_ID,
-        normalized_action=normalized,
+        normalized_action=text.strip() or row.get("suggested_action_text") or _ACTION_PERSUADE,
         intent_kind="talk",
         confidence=0.88,
         target_refs=(),
         ability=skill,
+        item_reference="courier_mark" if _PRESENT_PROOF_RE.search(folded) and re.search(
+            r"\b(mark|brand|znak)\b", folded
+        ) else None,
     )

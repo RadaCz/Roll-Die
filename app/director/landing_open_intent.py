@@ -26,6 +26,7 @@ from app.engine.social_inquiry import (
 LANDING = "The Moonbroken Landing"
 
 _SURVEY_ID = "landing.survey"
+_INSPECT_ROPE_ID = "landing.inspect_toll_rope"
 _PERSUADE_ID = "landing.persuade_rell"
 _ASK_PRICE_ID = "landing.ask_toll_price"
 _PAY_ID = "landing.pay_toll"
@@ -36,6 +37,13 @@ _ACTION_PERSUADE = "persuade Rell to drop the toll"
 _ACTION_ASK_PRICE = "ask about the toll price"
 _ACTION_PAY = "pay the green hand toll"
 _ACTION_FIGHT = "cut the toll rope"
+
+_INSPECT_ROPE_RE = re.compile(
+    r"(?:inspect|examine|study|look\s+at|prohléd|prohled|prozkoum).{0,40}"
+    r"(?:rope|bells?|lano|zvony?)|"
+    r"(?:rope|bells?|lano).{0,24}(?:inspect|examine|prohléd|prohled)",
+    re.I,
+)
 
 _SURVEY_RE = re.compile(
     r"(?:survey|scout|search|look\s+around|inspect|study|examine|"
@@ -97,7 +105,7 @@ def _fold(text: str) -> str:
 
 
 def classify_landing_approach(text: str) -> str | None:
-    """Return survey|social|pay|ask_price|fight|ambiguous|None."""
+    """Return inspect_rope|survey|social|pay|ask_price|fight|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -106,7 +114,9 @@ def classify_landing_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
-    if _SURVEY_RE.search(folded):
+    if _INSPECT_ROPE_RE.search(folded):
+        hits.append("inspect_rope")
+    elif _SURVEY_RE.search(folded):
         hits.append("survey")
     if _PAY_RE.search(folded):
         hits.append("pay")
@@ -206,6 +216,18 @@ def landing_open_intent_proposal(
             clarification_question=question,
             confidence=0.45,
             approach="ambiguous",
+        )
+
+    if approach == "inspect_rope":
+        row = interactions.get(_INSPECT_ROPE_ID) or interactions.get(_SURVEY_ID)
+        if not row:
+            return None
+        return StructuredActionProposal(
+            interaction_id=row.get("interaction_id") or _INSPECT_ROPE_ID,
+            normalized_action=text.strip() or "inspect the toll rope",
+            intent_kind="inspect",
+            confidence=0.88,
+            target_refs=(),
         )
 
     if approach == "survey":

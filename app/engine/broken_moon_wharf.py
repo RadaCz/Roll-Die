@@ -76,6 +76,10 @@ def persuade_sera_dc(flags: dict) -> int:
         dc += 1
     if flags.get("mc_river_chain_secured") or flags.get("river_chain_secured"):
         dc -= 1
+    if flags.get("green_hand_toll_intimidated"):
+        dc += 1
+    if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+        dc += 1
     return max(8, dc)
 
 
@@ -100,6 +104,8 @@ def crate_hush_gp(flags: dict) -> int:
     if flags.get("green_hand_safe_passage") or flags.get(FLAG_MC_HELPED_BANDIT):
         cost = max(6, cost - 3)
     if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        cost += 1
+    if flags.get("green_hand_toll_intimidated"):
         cost += 1
     return cost
 

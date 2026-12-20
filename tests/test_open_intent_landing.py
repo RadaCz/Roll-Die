@@ -33,6 +33,7 @@ def _hero_at_landing():
         ("how much does the toll cost", "ask_price"),
         ("cut the toll rope", "fight"),
         ("survey the landing for false toll marks", "survey"),
+        ("inspect the toll rope", "inspect_rope"),
     ],
 )
 def test_classify_landing_approach(phrase, approach):

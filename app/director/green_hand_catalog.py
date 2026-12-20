@@ -1416,7 +1416,7 @@ def landing_interactions(
             out.append(
                 interaction_to_dict(
                     interaction_id="landing.persuade_rell",
-                    label="Persuade Rell to drop the false toll",
+                    label="Talk Rell down from the false toll",
                     category="talk",
                     suggested_action_text="persuade Rell to drop the toll",
                     preconditions={
@@ -1429,8 +1429,8 @@ def landing_interactions(
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                     outcomes_summary=(
-                        "Persuasion DC uses Chapter One mc_helped_bandit / abandon residue; "
-                        "one attempt only."
+                        "One social attempt. Persuasion can name a fence later; "
+                        "intimidation or a bluff still opens the pier, but Vex and Caldus remember the method."
                     ),
                 )
             )
@@ -1480,6 +1480,18 @@ def landing_interactions(
                     "Engage Rell's hired blade; only defeating that blade ends the toll. "
                     "Flee leaves the quest open."
                 ),
+            )
+        )
+    if flags.get(FLAG_LANDING_SURVEYED) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="landing.inspect_toll_rope",
+                label="Inspect the false toll rope",
+                category="inspect",
+                suggested_action_text="inspect the toll rope",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "inspect"},
+                outcomes_summary="See whether the cracked bells still bar the pier.",
             )
         )
     if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:

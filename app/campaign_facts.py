@@ -253,6 +253,38 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_toll_intimidated",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_intimidated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="intimidated_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The North Brass Yard",
+            ),
+        ),
+    ),
+    (
+        "green_hand_toll_deceived",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_deceived",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="deceived_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The North Brass Yard",
+            ),
+        ),
+    ),
+    (
         "green_hand_toll_paid",
         CampaignFact(
             fact_id="story:hero:green_hand_toll_paid",
@@ -1619,6 +1651,14 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:green_hand_toll_intimidated": (
+        "You frightened Rell into dropping the false toll — the courier mark is real, "
+        "but Green Hand fences remember the threat."
+    ),
+    "story:hero:green_hand_toll_deceived": (
+        "You bluffed Rell with a courier story — the mark opens one door, "
+        "and Vex will test whether the introduction was true."
     ),
     "story:hero:green_hand_coda_ready": (
         "The brass road from landing to river is broken — Caldus waits to close the Green Hand war."

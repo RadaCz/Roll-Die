@@ -509,7 +509,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         elif flags.get("moonbroken_landing_surveyed"):
             objective_hint = (
                 f"Rell holds a false Green Hand toll at Moonbroken Landing. "
-                f"Ask the price, persuade him once, pay {toll_cost} gp, or cut the rope to open the courier trail."
+                f"Ask the price, talk him down, bluff or threaten once, pay {toll_cost} gp, or cut the rope."
             )
         else:
             objective_hint = (
@@ -529,7 +529,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_label": "Find the Green Hand courier",
             "objective_hint": (
                 "Return to the Goblin Market and seek the Green Hand courier — "
-                "how you silenced Rell changes whether you meet a contact, a customer tip, or heat."
+                "honest words, a frightened brand, a courier lie, coin, or steel each change the welcome."
             ),
             "objective_location": _MARKET,
         }
@@ -537,8 +537,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         return {
             "objective_label": "Read the Soft Ledger Cut",
             "objective_hint": (
-                "Travel to the Soft Ledger Cut under the market. The pages name the North Brass Yard — "
-                "persuade/pay/fight at the landing change what intel and standing you gain."
+                "Travel to the Soft Ledger Cut under the market. Show the courier mark or read the pages — "
+                "how you dealt with Rell changes whether Vex hears a named fence or tests a lie."
             ),
             "objective_location": "The Soft Ledger Cut",
         }

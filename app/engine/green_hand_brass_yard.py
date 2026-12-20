@@ -79,6 +79,10 @@ def persuade_vex_dc(flags: dict) -> int:
         dc += 2
     if flags.get(FLAG_PARTIAL_INTEL) or flags.get("soft_ledger_cut_heat"):
         dc += 2
+    if flags.get("green_hand_toll_deceived") and not flags.get(FLAG_NAMED_FENCE):
+        dc += 1
+    if flags.get("green_hand_toll_intimidated"):
+        dc += 1
     if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
         dc += 1
     return max(8, dc)
@@ -106,6 +110,8 @@ def vex_hush_gp(flags: dict) -> int:
         cost = max(cost, VEX_HUSH_GP_ALTAR_HEAT)
     if flags.get(FLAG_SAFE_PASSAGE):
         cost = max(8, cost - 4)
+    if flags.get("green_hand_toll_intimidated"):
+        cost += 1
     return cost
 
 
@@ -284,9 +290,33 @@ def try_persuade_vex(
     if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(
+    from .social_inquiry import claimed_social_evidence, resolve_social_skill
+
+    method_skill = resolve_social_skill(folded)
+    showing_mark = claimed_social_evidence(folded) == "courier_mark" or bool(
+        re.search(
+            r"\b(show|present|wave|hold\s+up|uka[zž]|předlož|predloz).{0,40}"
+            r"(mark|brand|znak)\b",
+            folded,
+        )
+    )
+    if showing_mark and not any(
+        "green hand courier mark" in str(item).casefold()
+        for item in (character.inventory or [])
+    ):
+        return TurnResult(
+            action,
+            [
+                "You have no Green Hand courier mark to show Vex. "
+                "An empty claim will not open the yard — deal, pay hush, investigate, or fight."
+            ],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        )
+    if not method_skill and not showing_mark and not re.search(
         r"\b(persuade|negotiate|talk\s+to\s+vex|convince|reason|"
-        r"přesvědč|presvedc|mluv)\b",
+        r"přesvědč|presvedc|bluff|intimid\w*|oklam|zastraš)\b",
         folded,
     ):
         return None
@@ -296,10 +326,11 @@ def try_persuade_vex(
     if is_persuasion_inquiry(folded, subjects=("vex", "fence", "yard", "brass")):
         dc = persuade_vex_dc(flags)
         cost = vex_hush_gp(flags)
+        skill_name = method_skill or "Persuasion"
         return TurnResult(
             action,
             [
-                f"Vex runs the North Brass Yard fence — a real Persuasion attempt is DC {dc}. "
+                f"Vex runs the North Brass Yard fence — a real {skill_name} attempt is DC {dc}. "
                 f"Name persuading him when you mean it, pay {cost} gp hush, or draw steel."
             ],
             False,
@@ -323,9 +354,16 @@ def try_persuade_vex(
             costs_adventure_mana=False,
         )
     dc = persuade_vex_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
+    if showing_mark and flags.get(FLAG_NAMED_FENCE):
+        dc = max(8, dc - 1)
+    vex_skill = method_skill or (
+        "Deception"
+        if showing_mark and flags.get("green_hand_toll_deceived") and not flags.get(FLAG_NAMED_FENCE)
+        else "Persuasion"
+    )
+    check, success, lucky = engine.skill_check(character, vex_skill, dc)
     skill_facts = {
-        "skill": "Persuasion",
+        "skill": vex_skill,
         "dc": dc,
         "total": check.total,
         "success": success,
@@ -336,7 +374,7 @@ def try_persuade_vex(
         return TurnResult(
             action,
             [
-                f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
+                f"{vex_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
                 "Vex laughs. Coin or steel — not empty courtesy.",
             ],
             True,
@@ -345,10 +383,15 @@ def try_persuade_vex(
         )
     flags[FLAG_VEX_PERSUADED] = True
     events = [
-        f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
+        f"{vex_skill} check: {check.total} vs DC {dc} — success.{lucky}",
         "Vex lowers his blade. The named fence and your road debts buy a truce — "
         "shrine brass stops moving north under false bells.",
     ]
+    if showing_mark:
+        events.insert(
+            1,
+            "You show the Green Hand courier mark. Vex weighs the brand against the road you actually walked.",
+        )
     if flags.get(FLAG_NAMED_FENCE):
         events.insert(1, "Rell's brand opens Vex's ear — a stranger would never have been heard.")
     if flags.get(FLAG_SAFE_PASSAGE):

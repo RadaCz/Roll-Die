@@ -4863,6 +4863,30 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "hostile",
             }
         )
+    elif loc == LANDING:
+        flags = character.quest_flags
+        rope_open = bool(
+            flags.get("green_hand_toll_persuaded")
+            or flags.get("green_hand_toll_paid")
+            or flags.get("green_hand_toll_fought")
+        )
+        objects.append(
+            {
+                "object_id": "landing_false_toll_rope",
+                "label": "Rope of cracked shrine bells",
+                "inspectable": True,
+                "state": "cut" if rope_open else "barring the pier",
+            }
+        )
+    elif loc == WHARF and character.quest_flags.get("broken_moon_wharf_known"):
+        objects.append(
+            {
+                "object_id": "wharf_broken_moon_crate",
+                "label": "Last shrine-brass crate under a broken-moon mark",
+                "inspectable": True,
+                "state": "released" if character.quest_flags.get("broken_moon_wharf_complete") else "guarded",
+            }
+        )
     return objects
 
 
@@ -5029,6 +5053,18 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     ),
                 }
             )
+    if loc == LANDING and flags.get("green_hand_quest_accepted") and not flags.get(
+        "green_hand_quest_complete"
+    ):
+        risks.append(
+            {
+                "risk_id": "landing_false_toll",
+                "summary": (
+                    "Rell's false toll bars the pier. Asking the price spends no gold. "
+                    "A social attempt is one try — words, coin, or steel after that."
+                ),
+            }
+        )
     return risks
 
 
@@ -5238,6 +5274,42 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "talk_action_hint": _mara_talk_action_hint(character),
             }
         )
+    elif loc == LANDING and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
+            npcs.append(
+                {
+                    "npc_id": "rell",
+                    "display_name": "Rell",
+                    "role": "toll collector",
+                    "talk_available": not flags.get("green_hand_toll_persuade_failed"),
+                    "talk_action_hint": "ask Rell the toll price",
+                }
+            )
+    elif loc == BRASS_YARD and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+            npcs.append(
+                {
+                    "npc_id": "vex",
+                    "display_name": "Vex",
+                    "role": "brass fence",
+                    "talk_available": not flags.get("green_hand_vex_persuade_failed"),
+                    "talk_action_hint": "talk to Vex about the shrine brass",
+                }
+            )
+    elif loc == WHARF and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("broken_moon_wharf_known") and not flags.get("broken_moon_wharf_complete"):
+            npcs.append(
+                {
+                    "npc_id": "sera",
+                    "display_name": "Sera",
+                    "role": "crate guard",
+                    "talk_available": not flags.get("broken_moon_sera_persuade_failed"),
+                    "talk_action_hint": "ask Sera the crate hush price",
+                }
+            )
     return npcs
 
 

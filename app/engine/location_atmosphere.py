@@ -574,6 +574,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Cracked shrine bells lie scattered in the mud where you cut Rell's rope. "
                 "The crooked pier breathes easier without the false toll."
             )
+        if flags.get("green_hand_toll_intimidated"):
+            return (
+                "The toll rope sags slack from fear, not trust. Rell's booth stays half-shuttered, "
+                "and Green Hand chalk still watches who threatened this pier."
+            )
+        if flags.get("green_hand_toll_deceived"):
+            return (
+                "The toll rope sags slack on a courier lie. Rell bought the story; "
+                "the Soft Ledger and Vex may still test the brand in your pack."
+            )
         if flags.get("green_hand_toll_persuaded") or flags.get("green_hand_toll_paid"):
             return (
                 "The toll rope sags slack — Rell let you pass, whether by words or gold. "
@@ -623,6 +633,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "the ledger hints at a north yard fence."
             )
         if flags.get("green_hand_courier_met"):
+            if flags.get("green_hand_toll_intimidated"):
+                return (
+                    "Damp culvert air; the courier's chalk is cold. "
+                    "Show the frightened brand or read the ledger — neither will buy you a friendly fence."
+                )
+            if flags.get("green_hand_toll_deceived"):
+                return (
+                    "Damp culvert air; a courier's chalk still frames the cut. "
+                    "The brand in your pack can open the ledger once, if the lie still holds."
+                )
             return (
                 "Damp culvert air; a courier's chalk still frames the narrow cut. "
                 "The soft-bound ledger waits if you mean to read it."
@@ -656,6 +676,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "copy manifests for Caldus, or call steel."
             )
         if flags.get("green_hand_north_yard_known"):
+            if flags.get("green_hand_toll_intimidated"):
+                return (
+                    "Wagon ruts pack green-hand chalk around stacked shrine brass. "
+                    "Vex has heard the pier was threatened — deal harder, show no empty brand, or fight."
+                )
+            if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+                return (
+                    "Wagon ruts pack green-hand chalk around stacked shrine brass. "
+                    "Vex will test a courier brand that never came with a true introduction."
+                )
             return (
                 "Wagon ruts pack green-hand chalk around stacked shrine brass. "
                 "Vex watches alarms and manifests — disable, deal, investigate, or fight."
@@ -684,6 +714,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "investigate seals, or fight for the broken-moon proof."
             )
         if flags.get("broken_moon_wharf_known"):
+            if flags.get("green_hand_toll_intimidated"):
+                return (
+                    "Broken-moon chalk marks a warehouse above black water. Sera heard the landing "
+                    "was threatened — her crate price and patience both run harder."
+                )
+            if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+                return (
+                    "Broken-moon chalk marks a warehouse above black water. Sera has heard a courier "
+                    "story from the landing and will test it before she bargains."
+                )
             return (
                 "Broken-moon chalk marks a warehouse above black water. Sera guards shrine brass "
                 "in a pier crate — bargain, buy, investigate, or steel."

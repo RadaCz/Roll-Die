@@ -163,6 +163,15 @@ def test_persuade_dc_drops_after_quiet_vex():
     assert persuade_sera_dc(quiet) < persuade_sera_dc(heat)
 
 
+def test_landing_intimidation_and_bluff_raise_sera_dc_and_hush():
+    base = {}
+    threatened = {"green_hand_toll_intimidated": True}
+    bluffed = {"green_hand_toll_deceived": True}
+    assert persuade_sera_dc(threatened) > persuade_sera_dc(base)
+    assert persuade_sera_dc(bluffed) > persuade_sera_dc(base)
+    assert crate_hush_gp(threatened) == crate_hush_gp(base) + 1
+
+
 def test_wharf_catalog_chips_when_known():
     game = GameEngine(random.Random(1))
     hero = _wharf_ready(game)

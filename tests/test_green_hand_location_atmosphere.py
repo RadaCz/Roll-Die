@@ -24,6 +24,18 @@ def test_moonbroken_surveyed_atmosphere_names_toll_rope():
     assert "crooked pier" in line.casefold()
 
 
+def test_moonbroken_intimidation_atmosphere_names_fear_not_trust():
+    hero = _hero(
+        "The Moonbroken Landing",
+        green_hand_quest_accepted=True,
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+    )
+    line = location_arrival_atmosphere(hero)
+    assert "fear" in line.casefold()
+    assert "trust" in line.casefold()
+
+
 def test_moonbroken_persuade_failed_points_to_gold_or_steel():
     hero = _hero(
         "The Moonbroken Landing",
