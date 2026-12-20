@@ -14,6 +14,7 @@ from typing import Any
 from app.engine.skill_challenges import social_skill_from_intent
 
 from .models import StructuredActionProposal
+from .open_intent_engine import matches_brass_invent_open_intent
 
 MARKET = "The Goblin Market"
 
@@ -35,6 +36,7 @@ _COLLECT_SILT_HUSH = "market.collect_silt_ledger_hush"
 _FENCE_LINE = "market.waterway_fence_line"
 _SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
 _STING_RUMORMONGER = "market.sting_ferry_rumormonger"
+_INVENT_BRASS = "market.invent_brass_scheme"
 
 _RUMORMONGER_RE = re.compile(
     r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
@@ -287,6 +289,8 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("collect_silt_hush")
     if _FENCE_LINE_RE.search(folded):
         hits.append("waterway_fence_line")
+    if matches_brass_invent_open_intent(text):
+        hits.append("invent_brass_scheme")
     if _SEARCH_FENCE_CHALK_RE.search(folded):
         hits.append("search_fence_chalk")
     if _RUMORMONGER_RE.search(folded):
@@ -310,7 +314,12 @@ def classify_market_approach(text: str) -> str | None:
         "waterway_fence_line",
         "search_fence_chalk",
         "sting_rumormonger",
+        "invent_brass_scheme",
     }
+    if "invent_brass_scheme" in hits and "search_fence_chalk" in hits:
+        hits = [h for h in hits if h != "search_fence_chalk"]
+    if "invent_brass_scheme" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
     if "search_fence_chalk" in hits and "search_runner" in hits:
@@ -357,12 +366,22 @@ def market_open_intent_proposal(
     if package.get("location_id") != MARKET:
         return None
 
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _INVENT_BRASS in interactions and matches_brass_invent_open_intent(text):
+        row = interactions[_INVENT_BRASS]
+        return StructuredActionProposal(
+            interaction_id=_INVENT_BRASS,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="skill",
+            confidence=0.9,
+            target_refs=(),
+        )
+
     approach = classify_market_approach(text)
     if approach is None:
         return None
 
     cs = language == "cs"
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "ask_bell": _ASK_BELL,
         "ledger_trade_bell": _LEDGER_TRADE_BELL,
@@ -379,6 +398,7 @@ def market_open_intent_proposal(
         "waterway_fence_line": _FENCE_LINE,
         "search_fence_chalk": _SEARCH_FENCE_CHALK,
         "sting_rumormonger": _STING_RUMORMONGER,
+        "invent_brass_scheme": _INVENT_BRASS,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -422,6 +442,10 @@ def market_open_intent_proposal(
             options.append("hledat mokrou mosazovou křídu" if cs else "search the fence board for wet brass chalk")
         if _STING_RUMORMONGER in interactions:
             options.append("chytit pomlouvače u přívozu" if cs else "sting the ferry rumormonger")
+        if _INVENT_BRASS in interactions:
+            options.append(
+                "vymyslet plán pro mosazové překupníky" if cs else "invent a scheme against the brass smugglers"
+            )
         if _SPEAK_NIB in interactions:
             options.append("promluvit s Nibem" if cs else "talk to Nib")
         if not options:
@@ -559,6 +583,11 @@ def market_open_intent_proposal(
                 if cs
                 else "Stinging the ferry rumormonger is not available yet — stand watch at the quiet ferry first."
             ),
+            "invent_brass_scheme": (
+                "Plán pro mosazové překupníky tu teď není — nejdřív chyť pomlouvače u plotu."
+                if cs
+                else "Inventing a brass smuggler scheme is not available yet — sting the ferry rumormonger first."
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -583,8 +612,9 @@ def market_open_intent_proposal(
         "press_refuse_iou",
         "press_runner_slip",
         "sting_rumormonger",
+        "invent_brass_scheme",
     ):
-        intent_kind = "talk"
+        intent_kind = "talk" if approach != "invent_brass_scheme" else "skill"
     return StructuredActionProposal(
         interaction_id=interaction_id,
         normalized_action=row.get("suggested_action_text") or text.strip(),

@@ -4,7 +4,10 @@ import pytest
 
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
-from app.engine.waterway_silt_breach import preferred_ferry_rumormonger_action
+from app.engine.waterway_silt_breach import (
+    preferred_brass_invent_scheme_action,
+    preferred_ferry_rumormonger_action,
+)
 from tests.test_waterway_silt_breach import _post_gossip_hero
 from tests.test_waterway_silt_coda import _post_silt_hero
 
@@ -140,6 +143,48 @@ def test_market_rumormonger_class_phrases(character_class):
     proposal = lite_interpret(phrase, pkg, language="en")
     assert proposal is not None
     assert proposal.interaction_id == "market.sting_ferry_rumormonger"
+    assert not proposal.narrative_only
+
+
+def _post_invent_hero(character_class: str = "rogue"):
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+        waterway_ferry_rumormonger_stung=True,
+    )
+    hero.character_class = character_class
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "invent my next move against the smugglers",
+        "trace the brass chalk smugglers at Nib fence using my ferry grease read",
+        "case the brass chalk trail at Nib's fence board",
+    ],
+)
+def test_market_invent_brass_typed_send(phrase):
+    _game, hero = _post_invent_hero("cleric")
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.invent_brass_scheme"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+@pytest.mark.parametrize("character_class", ["rogue", "fighter", "cleric", "wizard"])
+def test_market_invent_class_chip_phrases(character_class):
+    _game, hero = _post_invent_hero(character_class)
+    pkg = build_scene_package(hero)
+    phrase = preferred_brass_invent_scheme_action(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.invent_brass_scheme"
     assert not proposal.narrative_only
 
 

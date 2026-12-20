@@ -10,8 +10,10 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
+from .open_intent_engine import matches_brass_invent_open_intent
 
 SHRINE = "The Shrine of the Forgotten"
+_INVENT_BRASS = "shrine.invent_brass_scheme"
 _PRESENT_BANDIT_LEDGER = "shrine.present_bandit_ledger"
 _REPORT_SILT_STILLED = "shrine.report_silt_heart_stilled"
 _SEAL_WATERWAY_GOSSIP = "shrine.seal_waterway_gossip"
@@ -93,11 +95,21 @@ def shrine_open_intent_proposal(
     if package.get("location_id") != SHRINE:
         return None
 
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _INVENT_BRASS in interactions and matches_brass_invent_open_intent(text):
+        row = interactions[_INVENT_BRASS]
+        return StructuredActionProposal(
+            interaction_id=_INVENT_BRASS,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="skill",
+            confidence=0.9,
+            target_refs=(),
+        )
+
     approach = classify_shrine_approach(text)
     if approach is None:
         return None
 
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     if approach == "report_silt_stilled":
         if _REPORT_SILT_STILLED not in interactions:
             cs = language == "cs"
