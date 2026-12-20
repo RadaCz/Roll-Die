@@ -4277,11 +4277,25 @@
     flex: 0 0 auto;
   }
 
-  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-action-deck {
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"])
+    .combat-action-deck:not(.combat-action-deck-paralyzed) {
     position: relative;
     bottom: auto;
     flex: 0 0 auto;
     margin-top: 0;
+  }
+
+  /* Paralyzed: pin Continue via flex; cap story height so 320px fits without page scroll. */
+  .combat-screen.combat-v2:has(.combat-action-deck-paralyzed):has([data-testid="combat-latest-outcome"]) .combat-v2-story {
+    min-height: 0;
+    max-height: min(18vh, 104px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .combat-screen.combat-v2:has(.combat-action-deck-paralyzed):has([data-testid="combat-latest-outcome"]) .combat-arena {
+    max-height: min(28vh, 176px);
+    overflow-y: auto;
   }
 }
 
