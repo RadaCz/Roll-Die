@@ -244,3 +244,225 @@ async def test_interpret_player_text_normalizes_full_cs_travel_chips(
     assert interpreted.proposal is not None
     assert interpreted.proposal.interaction_id == interaction_id
     assert interpreted.action_text == expected_action
+
+
+def _market_hero(quest_flags: dict):
+    from app.engine.green_hand_arc import MARKET
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 3
+    hero.location = MARKET
+    hero.quest_flags = quest_flags
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Travel to the Moonbroken Landing", "en"),
+        ("Cesta do Přístaviště zlomeného měsíce", "cs"),
+        ("Travel to Přístaviště zlomeného měsíce", "cs"),
+    ],
+)
+def test_lite_maps_moonbroken_landing_travel_chip_labels(phrase, language):
+    from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
+
+    game, hero = _market_hero(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            FLAG_QUEST_ACCEPTED: True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "market.travel_moonbroken_landing"
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == LANDING
+    assert travel.state_changed
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,expected_location",
+    [
+        (
+            "Travel to the Soft Ledger Cut",
+            "market.travel_soft_ledger_cut",
+            "The Soft Ledger Cut",
+        ),
+        (
+            "Cesta do Výřezu měkké účetní knihy",
+            "market.travel_soft_ledger_cut",
+            "The Soft Ledger Cut",
+        ),
+        (
+            "Travel to the Broken Moon Wharf",
+            "market.travel_broken_moon_wharf",
+            "The Broken Moon Wharf",
+        ),
+        (
+            "Cesta na Molo zlomeného měsíce",
+            "market.travel_broken_moon_wharf",
+            "The Broken Moon Wharf",
+        ),
+        (
+            "Travel to the Bandit Camp fallout",
+            "market.travel_bandit_camp_fallout",
+            "The Bandit Camp",
+        ),
+        (
+            "Cesta do Tábora loupežníků — dopady",
+            "market.travel_bandit_camp_fallout",
+            "The Bandit Camp",
+        ),
+        (
+            "Travel to Tábor loupežníků fallout",
+            "market.travel_bandit_camp_fallout",
+            "The Bandit Camp",
+        ),
+    ],
+)
+def test_lite_maps_green_hand_market_travel_chip_labels(
+    phrase, interaction_id, expected_location,
+):
+    from app.engine.bandit_camp_fallout import FLAG_FALLOUT_KNOWN
+    from app.engine.broken_moon_wharf import FLAG_WHARF_KNOWN
+    from app.engine.green_hand_arc import FLAG_COURIER_MET, FLAG_QUEST_COMPLETE
+
+    game, hero = _market_hero(
+        {
+            "chapter_one_complete": True,
+            FLAG_QUEST_COMPLETE: True,
+            FLAG_COURIER_MET: True,
+            FLAG_WHARF_KNOWN: True,
+            FLAG_FALLOUT_KNOWN: True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == expected_location
+    assert travel.state_changed
+
+
+def test_lite_maps_soft_ledger_brass_yard_travel_chips():
+    from app.engine.green_hand_arc import FLAG_NORTH_YARD_KNOWN, SOFT_LEDGER
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 3
+    hero.location = SOFT_LEDGER
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_NORTH_YARD_KNOWN: True,
+    }
+    pkg = build_scene_package(hero)
+    for phrase, iid in (
+        ("Travel to the North Brass Yard", "soft_ledger.travel_brass_yard"),
+        ("Cesta na Severní mosazný dvůr", "soft_ledger.travel_brass_yard"),
+        ("Travel to Severní mosazný dvůr", "soft_ledger.travel_brass_yard"),
+    ):
+        proposal = lite_interpret(phrase, pkg, language="cs")
+        assert proposal is not None
+        assert proposal.interaction_id == iid
+    proposal = lite_interpret(
+        "Cesta na Severní mosazný dvůr", pkg, language="cs"
+    )
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == "The North Brass Yard"
+    assert travel.state_changed
+
+
+def test_lite_maps_shrine_toward_underground_river_chip():
+    from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_RIVER_KNOWN: True,
+    }
+    pkg = build_scene_package(hero)
+    for phrase in (
+        "Travel toward the Underground River",
+        "Směr k Podzemní řece",
+        "Travel toward Podzemní řeka",
+    ):
+        proposal = lite_interpret(phrase, pkg, language="cs")
+        assert proposal is not None
+        assert proposal.interaction_id == "shrine.travel_underground_river"
+    proposal = lite_interpret("Směr k Podzemní řece", pkg, language="cs")
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == "The Sunken Corridor"
+    assert travel.state_changed
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language,expected_location",
+    [
+        (
+            "Travel to the Bandit Camp fallout",
+            "en",
+            "The Bandit Camp",
+        ),
+        (
+            "Cesta do Tábora loupežníků — dopady",
+            "cs",
+            "The Bandit Camp",
+        ),
+        (
+            "Travel to Přístaviště zlomeného měsíce",
+            "cs",
+            "The Moonbroken Landing",
+        ),
+    ],
+)
+async def test_interpret_player_text_normalizes_green_hand_travel_chips(
+    phrase, language, expected_location,
+):
+    from app.engine.bandit_camp_fallout import FLAG_FALLOUT_KNOWN
+    from app.engine.broken_moon_wharf import FLAG_WHARF_KNOWN
+    from app.engine.green_hand_arc import (
+        FLAG_COURIER_MET,
+        FLAG_QUEST_ACCEPTED,
+        FLAG_QUEST_COMPLETE,
+    )
+
+    if expected_location == "The Moonbroken Landing":
+        game, hero = _market_hero(
+            {
+                "chapter_one_complete": True,
+                "caldus_warden_victory_reported": True,
+                FLAG_QUEST_ACCEPTED: True,
+            }
+        )
+    else:
+        game, hero = _market_hero(
+            {
+                "chapter_one_complete": True,
+                FLAG_QUEST_COMPLETE: True,
+                FLAG_COURIER_MET: True,
+                FLAG_WHARF_KNOWN: True,
+                FLAG_FALLOUT_KNOWN: True,
+            }
+        )
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    travel, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.location == expected_location
+    assert travel.state_changed

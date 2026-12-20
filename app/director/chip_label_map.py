@@ -53,6 +53,26 @@ _TRAVEL_CHIP_LABEL_TO_ACTION: dict[str, str] = {
     _fold("Travel to Underground River"): "travel to The Underground River",
     _fold("Travel to Podzemní řeka"): "travel to The Underground River",
     _fold("Travel to Bell Warden's Pit"): "travel to The Bell Warden's Pit",
+    # Green Hand / post–Chapter One catalog travel chips (EN + CS fallbacks).
+    _fold("Travel to the Moonbroken Landing"): "travel to The Moonbroken Landing",
+    _fold("Travel to Moonbroken Landing"): "travel to The Moonbroken Landing",
+    _fold("Cesta do Přístaviště zlomeného měsíce"): "travel to The Moonbroken Landing",
+    _fold("Travel to Přístaviště zlomeného měsíce"): "travel to The Moonbroken Landing",
+    _fold("Travel to the Soft Ledger Cut"): "travel to The Soft Ledger Cut",
+    _fold("Travel to Soft Ledger Cut"): "travel to The Soft Ledger Cut",
+    _fold("Cesta do Výřezu měkké účetní knihy"): "travel to The Soft Ledger Cut",
+    _fold("Travel to Výřez měkké účetní knihy"): "travel to The Soft Ledger Cut",
+    _fold("Travel to the Broken Moon Wharf"): "travel to The Broken Moon Wharf",
+    _fold("Travel to Broken Moon Wharf"): "travel to The Broken Moon Wharf",
+    _fold("Cesta na Molo zlomeného měsíce"): "travel to The Broken Moon Wharf",
+    _fold("Travel to Molo zlomeného měsíce"): "travel to The Broken Moon Wharf",
+    _fold("Travel to the North Brass Yard"): "travel to The North Brass Yard",
+    _fold("Travel to North Brass Yard"): "travel to The North Brass Yard",
+    _fold("Cesta na Severní mosazný dvůr"): "travel to The North Brass Yard",
+    _fold("Travel to Severní mosazný dvůr"): "travel to The North Brass Yard",
+    _fold("Travel to Bandit Camp"): "travel to The Bandit Camp",
+    _fold("Cesta do Tábora loupežníků"): "travel to The Bandit Camp",
+    _fold("Travel to Tábor loupežníků"): "travel to The Bandit Camp",
 }
 
 # Visible chip label (EN label_key + CS gameDisplay) → interaction_id when present in scene.
@@ -61,6 +81,19 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Sledovat mokré stopy ke svatyni"): "corridor.follow_tracks_to_shrine",
     _fold("Follow the waterway to the Underground River"): "corridor.follow_waterway",
     _fold("Následovat tok vody do Podzemní řeky"): "corridor.follow_waterway",
+    # Label text ≠ destination phrase — bind by visible chip copy.
+    _fold("Travel to the Bandit Camp fallout"): "market.travel_bandit_camp_fallout",
+    _fold("Cesta do Tábora loupežníků — dopady"): "market.travel_bandit_camp_fallout",
+    _fold("Travel to Tábor loupežníků fallout"): "market.travel_bandit_camp_fallout",
+    _fold("Travel toward the Underground River"): "shrine.travel_underground_river",
+    _fold("Směr k Podzemní řece"): "shrine.travel_underground_river",
+    _fold("Travel toward Podzemní řeka"): "shrine.travel_underground_river",
+    _fold("Reach the Underground River via the shrine"): "market.travel_shrine_for_river",
+    _fold("K Podzemní řece přes svatyni"): "market.travel_shrine_for_river",
+    _fold("Return to the Goblin Market"): "soft_ledger.travel_market",
+    _fold("Zpět na Gobliní trh"): "soft_ledger.travel_market",
+    _fold("Return to the Soft Ledger Cut"): "brass_yard.travel_soft_ledger",
+    _fold("Zpět do Výřezu měkké účetní knihy"): "brass_yard.travel_soft_ledger",
 }
 
 
@@ -104,17 +137,6 @@ def match_live_ui_chip_label(
                 confidence=0.98,
             )
 
-    travel_action = _TRAVEL_CHIP_LABEL_TO_ACTION.get(folded)
-    if travel_action:
-        row = _row_for_travel_action(interactions, travel_action)
-        if row:
-            return StructuredActionProposal(
-                interaction_id=row["interaction_id"],
-                normalized_action=row.get("suggested_action_text") or travel_action,
-                intent_kind="travel",
-                confidence=0.98,
-            )
-
     target_iid = _EXACT_CHIP_LABEL_TO_INTERACTION.get(folded)
     if target_iid:
         row = next(
@@ -135,16 +157,28 @@ def match_live_ui_chip_label(
                 confidence=0.98,
             )
 
+    travel_action = _TRAVEL_CHIP_LABEL_TO_ACTION.get(folded)
+    if travel_action:
+        row = _row_for_travel_action(interactions, travel_action)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or travel_action,
+                intent_kind="travel",
+                confidence=0.98,
+            )
+
     for row in interactions:
         label = _fold(str(row.get("label") or ""))
         if label != folded:
             continue
         iid = str(row.get("interaction_id") or "")
-        if iid == "explore.survey" or iid.startswith("travel."):
+        category = str(row.get("category") or "")
+        if iid == "explore.survey" or category == "travel" or iid.startswith("travel."):
             return StructuredActionProposal(
                 interaction_id=iid,
                 normalized_action=row.get("suggested_action_text") or text.strip(),
-                intent_kind="travel" if iid.startswith("travel.") else None,
+                intent_kind="travel" if category == "travel" or iid.startswith("travel.") else None,
                 confidence=0.96,
             )
 
