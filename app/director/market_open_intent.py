@@ -579,9 +579,10 @@ def market_open_intent_proposal(
         ask_row = interactions.get(_ASK_BELL)
         outcomes = str(ask_row.get("outcomes_summary") or "") if ask_row else ""
         if ask_row and "No roll" in outcomes:
+            canonical = (ask_row.get("suggested_action_text") or "").strip() or "ask Nib about the shrine bell"
             return StructuredActionProposal(
                 interaction_id=_ASK_BELL,
-                normalized_action=text.strip(),
+                normalized_action=canonical,
                 intent_kind="talk",
                 confidence=0.9,
             )

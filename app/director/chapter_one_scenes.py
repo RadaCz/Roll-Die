@@ -274,7 +274,7 @@ def suggestions_for_market(character: CharacterState) -> list[UiSuggestion]:
             UiSuggestion(
                 interaction_id="market.ask_nib_bell",
                 label_key="Ask Nib to honor the proof",
-                action="ask Nib about the shrine bell; persuade",
+                action="ask Nib about the shrine bell",
                 priority=102,
             )
         )

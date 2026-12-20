@@ -231,7 +231,15 @@ def validate_proposal(
         else:
             player = (proposal.normalized_action or "").strip()
             suggested = (row.get("suggested_action_text") or "").strip()
-            if player and suggested and player.casefold() != suggested.casefold():
+            outcomes = str(row.get("outcomes_summary") or "")
+            if (
+                proposal.interaction_id == "market.ask_nib_bell"
+                and "No roll" in outcomes
+                and suggested
+            ):
+                # Proof-honor generic ask must reach the engine quest resolver.
+                canonical = suggested
+            elif player and suggested and player.casefold() != suggested.casefold():
                 # Keep the player's wording so method, item, and evidence survive.
                 canonical = player
             else:
