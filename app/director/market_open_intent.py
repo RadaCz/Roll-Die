@@ -576,6 +576,15 @@ def market_open_intent_proposal(
         )
 
     if approach == "ask_bell":
+        ask_row = interactions.get(_ASK_BELL)
+        outcomes = str(ask_row.get("outcomes_summary") or "") if ask_row else ""
+        if ask_row and "No roll" in outcomes:
+            return StructuredActionProposal(
+                interaction_id=_ASK_BELL,
+                normalized_action=text.strip(),
+                intent_kind="talk",
+                confidence=0.9,
+            )
         return _nib_bell_social_clarification(text, interactions, language=language)
 
     interaction_id = id_by_approach[approach]

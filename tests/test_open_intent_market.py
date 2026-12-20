@@ -79,6 +79,25 @@ def test_lite_maps_natural_nib_bell_phrases(phrase):
     assert "persuade" in proposal.clarification_question.casefold() or "přesvěd" in proposal.clarification_question.casefold()
 
 
+def test_lite_generic_ask_bell_routes_to_honor_when_proof_pressed():
+    _, hero = _hero_at_market(
+        bell_quest_accepted=True,
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+        nib_bell_persuasion_failed=True,
+    )
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("ask Nib about the shrine bell", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.ask_nib_bell"
+    assert proposal.needs_clarification is False
+
+    vague = lite_interpret("Zeptám se Niba na ukradený zvon.", pkg, language="cs")
+    assert vague is not None
+    assert vague.interaction_id == "market.ask_nib_bell"
+    assert vague.needs_clarification is False
+
+
 def test_lite_maps_ask_bell_and_inspect_when_available():
     _, hero = _hero_at_market(bell_quest_accepted=True)
     pkg = build_scene_package(hero)
