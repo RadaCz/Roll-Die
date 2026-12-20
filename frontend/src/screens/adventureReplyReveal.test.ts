@@ -41,11 +41,16 @@ describe('adventure reply reveal', () => {
     expect(replyScrollDelta(viewport, { top: 120, bottom: 120 })).toBe(0);
   });
 
-  it('scene-first scroll keeps the plate: headline visible means no jump', () => {
+  it('scene-first scroll fits a beat that is shorter than the scrollport', () => {
     const viewport = { top: 100, bottom: 300 };
-    expect(replyScrollDeltaSceneFirst(viewport, { top: 180, bottom: 720 })).toBe(0);
     expect(replyScrollDeltaSceneFirst(viewport, { top: 120, bottom: 250 })).toBe(0);
-    expect(replyScrollDeltaSceneFirst(viewport, { top: 320, bottom: 720 })).toBe(36);
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 200, bottom: 350 })).toBe(66);
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 320, bottom: 720 })).toBe(220);
+  });
+
+  it('scene-first scroll aligns tall beats at the top instead of bottom-flush', () => {
+    const viewport = { top: 100, bottom: 300 };
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 180, bottom: 720 })).toBe(80);
   });
 
   it('caps downward scroll so the world stage stays partially visible', () => {

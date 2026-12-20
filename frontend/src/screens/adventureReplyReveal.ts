@@ -36,9 +36,21 @@ export function replyScrollDelta(
   return 0;
 }
 
+export function replyVisibleRatio(
+  viewport: { top: number; bottom: number },
+  reply: { top: number; bottom: number },
+  paddingBottom = 16,
+): number {
+  if (reply.bottom <= reply.top) return 1;
+  const fold = viewport.bottom - paddingBottom;
+  const visibleTop = Math.max(reply.top, viewport.top);
+  const visibleBottom = Math.min(reply.bottom, fold);
+  return Math.max(0, visibleBottom - visibleTop) / (reply.bottom - reply.top);
+}
+
 /**
- * Mobile scene-dominant: keep the world-stage glance on screen.
- * Scroll only until the reply headline enters the viewport — not until long prose fits.
+ * Mobile scene-dominant: keep world-stage glance visible when possible, but show the
+ * full latest beat when it fits (or align its top when prose scrolls inside the beat).
  */
 export function replyScrollDeltaSceneFirst(
   viewport: { top: number; bottom: number },
@@ -47,10 +59,19 @@ export function replyScrollDeltaSceneFirst(
 ): number {
   if (viewport.bottom <= viewport.top || reply.bottom <= reply.top) return 0;
   const fold = viewport.bottom - paddingBottom;
-  if (reply.top >= viewport.top && reply.top <= fold) return 0;
-  if (reply.top > fold) return reply.top - fold;
+  if (replyVisibleRatio(viewport, reply, paddingBottom) >= 0.99) return 0;
+
+  const height = reply.bottom - reply.top;
+  const viewportSpan = fold - viewport.top;
+  if (height <= viewportSpan) {
+    if (reply.bottom > fold) return reply.bottom - fold;
+    if (reply.top < viewport.top) return reply.top - viewport.top;
+    return 0;
+  }
+
+  if (reply.top > viewport.top) return reply.top - viewport.top;
   if (reply.top < viewport.top) return reply.top - viewport.top;
-  return 0;
+  return reply.bottom - fold;
 }
 
 /** Cap a downward scroll so at least `minVisiblePx` of the anchor element stays in view. */
