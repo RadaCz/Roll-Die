@@ -18,6 +18,7 @@ from app.engine.intent import (
 )
 
 from .aliases import match_interaction_ids
+from .chip_label_map import match_live_ui_chip_label
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
 from .open_intent import (
@@ -188,6 +189,10 @@ def lite_interpret(
     exact = _exact_interaction_match(text, interactions)
     if exact:
         return exact
+
+    chip_label = match_live_ui_chip_label(text, interactions)
+    if chip_label:
+        return chip_label
 
     early_npc = npc_open_intent_early(text, package, language=language)
     if early_npc:

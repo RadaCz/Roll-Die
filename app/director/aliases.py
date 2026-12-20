@@ -523,7 +523,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "explore.survey",
         (
-            re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room)", re.I),
+            re.compile(r"^Survey the area$", re.I),
+            re.compile(r"^Prozkoumat okolí$", re.I),
+            re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room|okol)", re.I),
         ),
     ),
     (
