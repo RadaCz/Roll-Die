@@ -302,8 +302,8 @@ const cs: Record<string, string> = {
   'Open spell rules reference': 'Otevřit pravidla kouzel',
   'This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.':
     'Tato třída v aktuální kapitole nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
-  'Your hero has no prepared spells yet. Level up or learn spells through play when the engine grants them.':
-    'Hrdina zatím nemá naučená kouzla. Získáš je postupem ve hře, až je engine přidělí při level-upu.',
+  'Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.':
+    'Hrdina zatím nemá naučená kouzla. Získáš je postupem — při level-upu nebo v dobrodružství.',
   'Join me in Doupě Draka — a solo fantasy adventure in Telegram. Tap the link to start your own hero.':
     'Přidej se ke mně v Doupě Draka — solo fantasy v Telegramu. Odkaz otevře tvou vlastní hru.',
   'Share Doupě Draka with friends. Referral rewards are not implemented yet — this link simply opens the Mini App.':
@@ -662,10 +662,12 @@ const cs: Record<string, string> = {
   'How spells work here': 'Jak tu fungují kouzla',
   'Spell levels 1–9 cost spell slots. Cantrips (level 0) do not spend slots in this MVP.':
     'Kouzla 1.–9. úrovně spotřebují sloty. Triky (0. úroveň) v tomto MVP slot neberou.',
-  'Known spells live on your character. Some classes prepare a daily list; others know spells permanently. The engine accepts either list when you cast.':
-    'Známá kouzla jsou na postavě. Některé třídy si denně připravují seznam, jiné je znají natrvalo. Při seslání engine akceptuje oba seznamy.',
-  'When you cast, the game engine rolls attacks or saves, spends a slot when appropriate, and returns facts. The narrator describes only what the engine confirms.':
-    'Při seslání engine hodí útok nebo záchranu, případně vezme slot a vrátí fakta. Vypravěč popíše jen to, co engine potvrdí.',
+  'Known spells live on your character. Some classes prepare a daily list; others know a fixed spellbook.':
+    'Známá kouzla jsou na postavě. Některé třídy si denně připravují seznam, jiné mají pevnou knihu kouzel.',
+  'When you cast, the game rolls attacks or saves, spends a slot when needed, and updates HP and state. Story text never overrides those results.':
+    'Při seslání hra hodí útok nebo záchranu, případně vezme slot a aktualizuje životy a stav. Příběh tyto výsledky nepřepíše.',
+  'On your spell list, slot cost shows what you can cast today. “Not castable yet” spells are rulebook reference only — no slot is spent and no effect applies.':
+    'Na listu kouzel ukazuje cena slotu, co dnes můžeš seslat. „Zatím nelze seslat“ jsou jen z pravidel — slot se nebere a efekt neplatí.',
   Targeting: 'Cílení',
   'Damage spells in combat need a target. The action is sent as “cast Fire Bolt at Goblin scout”. Healing and utility spells omit a target unless the scene requires one.':
     'Útočná kouzla v boji potřebují cíl. Akce jde jako „cast Fire Bolt at Goblin scout“. Léčení a užitková kouzla cíl vynechají, pokud scéna nevyžaduje jinak.',
@@ -689,8 +691,9 @@ const cs: Record<string, string> = {
     'Každá hodnota dává bonus nebo postih: (hodnota − 10) ÷ 2, zaokrouhleno dolů.',
   'Daily pool for leveled spells. Cantrips ignore slots. Spent slots return on rest when the engine allows.':
     'Denní zásoba pro kouzla s úrovní. Triky slot neberou. Sloty se po odpočinku obnoví, pokud to engine umožní.',
-  'Full SRD reference for study. Your spellbook tab shows only what your hero knows. Catalog spells may lack engine support.':
-    'Úplný přehled SRD ke studiu. Záložka Grimoár ukazuje jen to, co hrdina zná. Katalogová kouzla nemusí mít podporu v enginu.',
+  'Full SRD reference for study. Your spellbook tab shows only what your hero knows. Catalog entries may not be castable yet.':
+    'Úplný přehled SRD ke studiu. Grimoár ukazuje jen to, co hrdina zná. Položky z katalogu nemusí jít zatím seslat.',
+  'Story scenes only — vision rules are not enforced yet.': 'Zatím jen v příběhu — pravidla vidění se neuplatňují.',
   'Choose or create an adventurer to open a spellbook.': 'Vyber nebo vytvoř hrdinu, aby se otevřel grimoár.',
   'Wait for your turn in combat before drinking a potion.':
     'Na lektvar počkej na svůj tah v souboji.',
@@ -1356,8 +1359,9 @@ const cs: Record<string, string> = {
   'Search the cellar': 'Prohledat sklep',
   'Listen for movement': 'Naslouchat pohybu',
   Planned: 'Připravováno',
-  'Ability score bonuses from your species are applied at creation. Traits marked “Active in engine” are enforced by the game rules.':
-    'Bonusy k vlastnostem z rasy se započítají při tvorbě postavy. Schopnosti označené „Platí ve hře“ uplatňují herní pravidla.',
+  'Ability score bonuses from your species are applied at creation. Traits marked “Affects your hero” change rolls and rules in play.':
+    'Bonusy k vlastnostem z rasy se započítají při tvorbě postavy. Vlastnosti „Ovlivňuje postavu“ mění hody a pravidla ve hře.',
+  'Affects your hero': 'Ovlivňuje postavu',
   'Racial traits': 'Rasové vlastnosti',
   'Ability increases': 'Navýšení vlastností',
   STR: 'SIL',

@@ -19,11 +19,15 @@ export function spellCostLabel(spell: Spell, t: (key: string) => string): string
   return t('Uses a level {level} spell slot').replace('{level}', String(spell.level));
 }
 
-export function spellWorksInPlayLabel(spell: Spell, character: Character, t: (key: string) => string): string {
+/** Status chip when cost alone is not enough (e.g. blocked or catalog). */
+export function spellWorksInPlayLabel(spell: Spell, character: Character, t: (key: string) => string): string | null {
+  if (!spell.effect_modeled) {
+    return t('Not castable yet');
+  }
   if (!spellEffectModeledForPlay(character, spell)) {
     return t('Not castable yet');
   }
-  return t('Works in play');
+  return null;
 }
 
 export function spellEffectSupportLine(spell: Spell, t: (key: string) => string): string {

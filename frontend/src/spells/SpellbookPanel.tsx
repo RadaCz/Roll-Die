@@ -112,6 +112,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
           {items.map(({ spell, known, prepared }) => {
             const block = castBlockReasonKey(character, spell, busy);
             const ready = spell.effect_modeled && block === null;
+            const statusLabel = spellWorksInPlayLabel(spell, character, t);
             return (
               <li key={spell.name}>
                 <button
@@ -129,8 +130,10 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   <span className="spellbook-badges">
                     {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
                     {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
-                    <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character, t)}</span>
                     <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                    {statusLabel && (
+                      <span className="char-v2-tag warn">{statusLabel}</span>
+                    )}
                     {spellCombatTimingHint(spell, t) && (
                       <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
                     )}

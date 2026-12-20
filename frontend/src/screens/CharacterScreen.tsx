@@ -470,7 +470,7 @@ export function CharacterScreen({
                 {formatWizardSpeedFt(character.race_features.darkvision_ft, locale)}
               </strong>
               {locale === 'cs' ? '. ' : ' — '}
-              <span className="char-v2-muted-hint">{t('Used when the engine models light and vision.')}</span>
+              <span className="char-v2-muted-hint">{t('Story scenes only — vision rules are not enforced yet.')}</span>
             </p>
           )}
           <ul className="char-v2-spell-list">
@@ -540,7 +540,7 @@ export function CharacterScreen({
           <div className="spell-empty-state">
             <p>
               {hasSpellcasting
-                ? t('Your hero has no prepared spells yet. Level up or learn spells through play when the engine grants them.')
+                ? t('Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.')
                 : t('This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.')}
             </p>
             {onOpenTools && (
@@ -566,7 +566,6 @@ export function CharacterScreen({
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                        <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character!, t)}</span>
                         <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
                         <span className="char-v2-tag prepared">{t('Ready now')}</span>
                         {spellCombatTimingHint(spell, t) && (
@@ -588,6 +587,7 @@ export function CharacterScreen({
                 <ul className="char-v2-spell-list">
                   {modeledNotReadyRows.map(({ spell, known, prepared }) => {
                     const block = character ? castBlockReasonKey(character, spell, false) : null;
+                    const statusLabel = spellWorksInPlayLabel(spell, character!, t);
                     return (
                       <li key={spell.name} className="char-v2-spell-row muted">
                         <div className="char-v2-spell-head">
@@ -598,8 +598,10 @@ export function CharacterScreen({
                         <div className="char-v2-spell-tags">
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                          <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character!, t)}</span>
                           <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                          {statusLabel && (
+                            <span className="char-v2-tag warn">{statusLabel}</span>
+                          )}
                           {spellCombatTimingHint(spell, t) && (
                             <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
                           )}

@@ -7,8 +7,8 @@ export function SpellRulesPanel() {
       <section>
         <h2 className="char-v2-section-title">{t('How spells work here')}</h2>
         <p>{t('Spell levels 1–9 cost spell slots. Cantrips (level 0) do not spend slots in this MVP.')}</p>
-        <p>{t('Known spells live on your character. Some classes prepare a daily list; others know spells permanently. The engine accepts either list when you cast.')}</p>
-        <p>{t('When you cast, the game engine rolls attacks or saves, spends a slot when appropriate, and returns facts. The narrator describes only what the engine confirms.')}</p>
+        <p>{t('Known spells live on your character. Some classes prepare a daily list; others know a fixed spellbook.')}</p>
+        <p>{t('When you cast, the game rolls attacks or saves, spends a slot when needed, and updates HP and state. Story text never overrides those results.')}</p>
       </section>
       <section>
         <h2 className="char-v2-section-title">{t('Targeting')}</h2>
@@ -16,7 +16,7 @@ export function SpellRulesPanel() {
       </section>
       <section>
         <h2 className="char-v2-section-title">{t('What you can cast')}</h2>
-        <p>{t('Spells marked “Works in play” follow the rules above — cantrips cost no slot; leveled spells spend slots when cast. “Not castable yet” entries are in the rulebook and on your sheet for reference; the game will not spend a slot or apply their effect until support is added.')}</p>
+        <p>{t('On your spell list, slot cost shows what you can cast today. “Not castable yet” spells are rulebook reference only — no slot is spent and no effect applies.')}</p>
       </section>
     </div>
   );

@@ -688,7 +688,7 @@ function RaceTraitsPanel({
         {t('Racial traits')}
       </h2>
       <p className="muted-copy">
-        {t('Ability score bonuses from your species are applied at creation. Traits marked “Active in engine” are enforced by the game rules.')}
+        {t('Ability score bonuses from your species are applied at creation. Traits marked “Affects your hero” change rolls and rules in play.')}
       </p>
       <p className="wizard-note">
         <strong>{t('Ability increases')}:</strong> {abilityText(race.ability_increase)}
