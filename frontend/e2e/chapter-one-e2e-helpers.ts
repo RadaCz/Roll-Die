@@ -2260,17 +2260,6 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
       await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
       return 'acted';
     }
-    if (
-      criticalHp
-      && !combatFlags.action_used
-      && !(await bellWardenActionUsable(ctx.page, 'potion'))
-      && await bellWardenActionUsable(ctx.page, 'defend')
-    ) {
-      await logBellWardenTurnChoice(ctx, state, 'fighter_defend_critical');
-      state = await bwClickActionId(ctx, state, 'defend');
-      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
-      return 'acted';
-    }
     if (fighterShouldSecondWind && await bellWardenActionUsable(ctx.page, 'second_wind')) {
       await logBellWardenTurnChoice(ctx, state, 'fighter_second_wind');
       state = await bwClickActionId(ctx, state, 'second_wind');

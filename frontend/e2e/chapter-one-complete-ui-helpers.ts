@@ -2699,8 +2699,8 @@ export async function assertAbandonedPitDivergenceViaUi(
   await syncPlayScreen(page);
   state = await fetchCharacterState(request, token, characterId);
   if (state.in_combat) {
-    // Divergence read — not boss engage; clear travel ambushes without full map-hop combat loops.
-    await leaveCombatIfNeeded(request, token, characterId, 40);
+    // Divergence read — not boss engage; UI-resolve travel ambushes (API leaveCombat loops desync Play).
+    await resolveOpenCombatViaUi(page, request, token, characterId, 24);
     await syncPlayScreen(page);
     state = await fetchCharacterState(request, token, characterId);
   }
