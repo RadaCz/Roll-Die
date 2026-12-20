@@ -356,6 +356,13 @@ def classify_market_approach(text: str) -> str | None:
         hits = [h for h in hits if h != "sting_rumormonger"]
     if "press_refuse_iou" in hits and "sting_rumormonger" in hits:
         hits = [h for h in hits if h != "sting_rumormonger"]
+    # Evidence confront chips beat generic post-brass "press Nib" casing reads.
+    if "post_brass_fence_read" in hits and {
+        "confront_ledger",
+        "press_runner_slip",
+        "press_refuse_iou",
+    } & set(hits):
+        hits = [h for h in hits if h != "post_brass_fence_read"]
 
     if len(hits) > 1:
         return "ambiguous"
