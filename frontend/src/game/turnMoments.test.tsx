@@ -49,7 +49,7 @@ describe('LevelUpModal ability improvement', () => {
     const { onChoose, onDismiss } = renderChoice();
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /You reached level 4/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Apply growth' })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Strength, score 10/ })).toBeEnabled();
     const wisdom = screen.getByRole('button', { name: 'Wisdom, score 16, modifier +3' });

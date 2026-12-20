@@ -437,7 +437,7 @@ describe('Telegram Mini App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
 
     const growthDialog = await screen.findByRole('dialog');
-    expect(within(growthDialog).getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(within(growthDialog).getByRole('heading', { name: /You reached level 4/i })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your action' })).toBeEnabled());
     expect(within(growthDialog).getByRole('button', { name: /strength, score 16/i })).toBeEnabled();
     expect(requests.filter(item => (
@@ -450,7 +450,7 @@ describe('Telegram Mini App', () => {
     });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /You reached level 4/i })).toBeInTheDocument();
     expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1);
     unmount();
   });
