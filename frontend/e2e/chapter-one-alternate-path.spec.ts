@@ -115,6 +115,9 @@ async function runAlternateThroughSocial(
   expect(state.quest_flags?.mc_helped_bandit).toBe(true);
   expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
 
+  // Mercy spends the market potion — restock before vault descent and Bell Warden.
+  await buyHealingPotionAtMarketViaUi(page, request, token, characterId!);
+
   await claimBanditMercyRunnerCacheViaUi(page, request, token, characterId!);
   phase('runner_cache');
   state = await fetchCharacterState(request, token, characterId!);
