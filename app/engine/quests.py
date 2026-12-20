@@ -485,26 +485,31 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
-        from .green_hand_arc import FLAG_TOLL_PERSUADE_FAILED, TOLL_GOLD_GP, green_hand_toll_cleared
+        from .green_hand_arc import (
+            FLAG_TOLL_PERSUADE_FAILED,
+            green_hand_toll_cleared,
+            toll_gold_gp,
+        )
 
+        toll_cost = toll_gold_gp(flags)
         if flags.get(FLAG_TOLL_PERSUADE_FAILED) and not green_hand_toll_cleared(flags):
             gold = character.gold or 0
-            if gold < TOLL_GOLD_GP:
+            if gold < toll_cost:
                 toll_hint = (
                     f"Rell already refused persuasion at Moonbroken Landing. "
-                    f"Cut the false toll rope with steel — the {TOLL_GOLD_GP} gp buy-in waits until you have coin."
+                    f"Cut the false toll rope with steel — the {toll_cost} gp buy-in waits until you have coin."
                 )
             else:
                 toll_hint = (
                     f"Rell already refused persuasion at Moonbroken Landing. "
-                    f"Pay the {TOLL_GOLD_GP} gp toll or cut the false toll rope with steel — "
+                    f"Pay the {toll_cost} gp toll or cut the false toll rope with steel — "
                     "words will not work again."
                 )
             objective_hint = toll_hint
         elif flags.get("moonbroken_landing_surveyed"):
             objective_hint = (
                 f"Rell holds a false Green Hand toll at Moonbroken Landing. "
-                f"Persuade him once, pay {TOLL_GOLD_GP} gp, or cut the rope to open the courier trail."
+                f"Persuade him once, pay {toll_cost} gp, or cut the rope to open the courier trail."
             )
         else:
             objective_hint = (

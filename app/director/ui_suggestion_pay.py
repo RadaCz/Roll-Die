@@ -5,13 +5,13 @@ from __future__ import annotations
 from app.director.chapter_one_scenes import UiSuggestion
 from app.engine.bandit_camp_fallout import fallout_payoff_gp
 from app.engine.broken_moon_wharf import crate_hush_gp
-from app.engine.green_hand_arc import TOLL_GOLD_GP
+from app.engine.green_hand_arc import toll_gold_gp
 from app.engine.green_hand_brass_yard import vex_hush_gp
 from app.engine.models import CharacterState
 from app.engine.river_brass_scavenge import river_payoff_gp
 
 _PAY_PRICE: dict[str, object] = {
-    "landing.pay_toll": lambda c: TOLL_GOLD_GP,
+    "landing.pay_toll": lambda c: toll_gold_gp(c.quest_flags),
     "brass_yard.buy_hush": lambda c: vex_hush_gp(c.quest_flags),
     "wharf.buy_hush": lambda c: crate_hush_gp(c.quest_flags),
     "river.pay_scavengers": lambda c: river_payoff_gp(c.quest_flags),

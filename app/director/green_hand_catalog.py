@@ -1441,7 +1441,7 @@ def landing_interactions(
         out.append(
             interaction_to_dict(
                 interaction_id="landing.pay_toll",
-                label="Pay the Green Hand toll (8 gp)",
+                label="Pay the Green Hand toll",
                 category="talk",
                 suggested_action_text="pay the green hand toll",
                 preconditions={

@@ -65,10 +65,30 @@ def green_hand_toll_cleared(flags: dict) -> bool:
 
 def persuasion_dc(flags: dict) -> int:
     if flags.get(FLAG_MC_HELPED_BANDIT):
-        return PERSUASION_DC_MERCY
-    if flags.get("mc_abandoned_prisoner"):
-        return PERSUASION_DC_HARD
-    return PERSUASION_DC_BASE
+        dc = PERSUASION_DC_MERCY
+    elif flags.get("mc_abandoned_prisoner"):
+        dc = PERSUASION_DC_HARD
+    else:
+        dc = PERSUASION_DC_BASE
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc = max(8, dc - 2)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(8, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return dc
+
+
+def toll_gold_gp(flags: dict) -> int:
+    """Gold to buy the false toll — Echo rite residue changes the quote, not narrator-only."""
+    cost = TOLL_GOLD_GP
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        cost = max(5, cost - 2)
+    elif flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        cost = max(6, cost - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        cost += 1
+    return cost
 
 
 def persuasion_dc_hint(flags: dict) -> str:
@@ -78,6 +98,12 @@ def persuasion_dc_hint(flags: dict) -> str:
         notes.append("camp mercy softens Rell")
     if flags.get("mc_abandoned_prisoner"):
         notes.append("abandoned prisoner hardens him")
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        notes.append("echo silence eases the pier")
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        notes.append("bound ward memory opens his ear")
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        notes.append("steel at the Echo Ward hardens his price")
     if not notes:
         return ""
     return " (" + "; ".join(notes) + ")."
@@ -90,6 +116,28 @@ def landing_travel_unlocked(flags: dict) -> bool:
 
 def _folded(action: str) -> str:
     return re.sub(r"\s+", " ", (action or "").casefold()).strip()
+
+
+def _toll_social_skill(folded: str) -> str:
+    if re.search(r"\b(intimidat\w*|threaten\w*|bully\w*|zastraš\w*|zastras\w*)\b", folded):
+        return "Intimidation"
+    if re.search(r"\b(bluff|deceive|deception|lie|courier|messenger|oklam|posel)\b", folded):
+        return "Deception"
+    return "Persuasion"
+
+
+def _echo_toll_success_tail(flags: dict) -> list[str]:
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        return [
+            "Rell recognizes the bound ward hum from your Echo rite — shrine quiet buys one pier without steel."
+        ]
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        return ["Crypt silence follows you — Rell will not ring false bells twice tonight."]
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        return [
+            "He still flinches at your steel-scarred voice — the toll breaks, but Green Hand ledgers mark you loud."
+        ]
+    return []
 
 
 def _is_price_inquiry(folded: str) -> bool:
@@ -215,8 +263,8 @@ def try_persuade_green_hand_toll(
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(persuade|convince|talk\s+(?:to\s+)?rell|negotiate|reason|"
-        r"přesvědč|presvedc)\b",
+        r"\b(persuade|convince|talk\s+(?:to\s+)?rell|negotiate|reason|bluff|intimid\w*|threaten\w*|"
+        r"přesvědč|presvedc|oklam|zastraš\w*|zastras\w*)\b",
         folded,
     ):
         # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
@@ -225,21 +273,22 @@ def try_persuade_green_hand_toll(
 
     from .story_beat_common import is_persuasion_inquiry
 
+    flags = character.quest_flags
+    toll_skill = _toll_social_skill(folded)
     if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
-        flags = character.quest_flags
         dc = persuasion_dc(flags)
+        cost = toll_gold_gp(flags)
         return TurnResult(
             action,
             [
-                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}"
+                f"Rell's false toll is a Green Hand shakedown — a real {toll_skill} attempt is DC {dc}"
                 f"{persuasion_dc_hint(flags)} "
-                f"Name persuading him to drop the rope when you mean it, pay {TOLL_GOLD_GP} gp, or cut the rope with steel."
+                f"Name persuading him to drop the rope when you mean it, pay {cost} gp, or cut the rope with steel."
             ],
             False,
             costs_adventure_mana=False,
         )
 
-    flags = character.quest_flags
     if flags.get(FLAG_TOLL_PERSUADE_FAILED):
         return TurnResult(
             action,
@@ -252,9 +301,10 @@ def try_persuade_green_hand_toll(
         )
 
     dc = persuasion_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
+    toll_skill = _toll_social_skill(folded)
+    check, success, lucky = engine.skill_check(character, toll_skill, dc)
     skill_facts = {
-        "skill": "Persuasion",
+        "skill": toll_skill,
         "dc": dc,
         "total": check.total,
         "success": success,
@@ -264,7 +314,7 @@ def try_persuade_green_hand_toll(
         flags[FLAG_TOLL_PERSUADED] = True
         flags[FLAG_QUEST_COMPLETE] = True
         events = [
-            f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
+            f"{toll_skill} check: {check.total} vs DC {dc} — success.{lucky}",
             "Rell cuts the toll rope. The cracked bells fall silent.",
             "He presses a smudged courier mark into your palm — a Green Hand contact at the Goblin Market "
             "will answer that brand once.",
@@ -275,14 +325,16 @@ def try_persuade_green_hand_toll(
                 1,
                 "Your mercy at the bandit camp opens Rell's ear — the collector stands down without a fight.",
             )
+        events.extend(_echo_toll_success_tail(flags))
         return TurnResult(
             action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
         )
     flags[FLAG_TOLL_PERSUADE_FAILED] = True
     flags[FLAG_TOLL_BRIBE_OFFERED] = True
+    cost = toll_gold_gp(flags)
     events = [
-        f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-        "Rell sneers: pay the toll in gold, or cut the rope with steel. Words will not work twice.",
+        f"{toll_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
+        f"Rell sneers: pay {cost} gp for the toll, or cut the rope with steel. Words will not work twice.",
     ]
     return TurnResult(
         action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
@@ -307,10 +359,12 @@ def try_inquire_or_pay_green_hand_toll(
         and re.search(r"\b(gold|gp|zl)\b", folded)
         and not _is_pay_toll_consent(folded)
     ):
+        cost = toll_gold_gp(character.quest_flags)
         return TurnResult(
             action,
             [
-                f"Rell names the price without warmth: {TOLL_GOLD_GP} gp buys silence. "
+                f"Rell names the price without warmth: {cost} gp buys silence"
+                f"{persuasion_dc_hint(character.quest_flags)}. "
                 "Say you pay the toll if you agree — or walk away."
             ],
             False,
@@ -321,24 +375,27 @@ def try_inquire_or_pay_green_hand_toll(
         return None
 
     flags = character.quest_flags
+    cost = toll_gold_gp(flags)
     gold = int(getattr(character, "gold", 0) or 0)
-    if gold < TOLL_GOLD_GP:
+    if gold < cost:
         return TurnResult(
             action,
-            [f"You need {TOLL_GOLD_GP} gp to buy the toll silence — you have {gold} gp."],
+            [f"You need {cost} gp to buy the toll silence — you have {gold} gp."],
             False,
             costs_adventure_mana=False,
         )
-    character.gold = gold - TOLL_GOLD_GP
+    character.gold = gold - cost
     flags[FLAG_TOLL_PAID] = True
     flags[FLAG_QUEST_COMPLETE] = True
+    events = [
+        f"You count out {cost} gp. Rell pockets the coin and drops the bell rope.",
+        "The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.",
+        "Quest complete.",
+    ]
+    events.extend(_echo_toll_success_tail(flags))
     return TurnResult(
         action,
-        [
-            f"You count out {TOLL_GOLD_GP} gp. Rell pockets the coin and drops the bell rope.",
-            "The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.",
-            "Quest complete.",
-        ],
+        events,
         True,
         costs_adventure_mana=False,
     )

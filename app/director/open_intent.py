@@ -49,6 +49,7 @@ from .brass_yard_open_intent import brass_yard_open_intent_proposal  # noqa: E40
 from .broken_moon_wharf_open_intent import (  # noqa: E402
     broken_moon_wharf_open_intent_proposal,
 )
+from .landing_open_intent import landing_open_intent_proposal  # noqa: E402
 from .cellar_open_intent import cellar_open_intent_proposal as _cellar_hook  # noqa: E402
 from .corridor_open_intent import corridor_open_intent_proposal  # noqa: E402
 from .crypt_open_intent import crypt_open_intent_proposal  # noqa: E402
@@ -63,6 +64,7 @@ OPEN_INTENT_HOOKS_BEFORE_ENGINE_INTENT: tuple[OpenIntentHook, ...] = (
     bandit_open_intent_proposal,
     brass_yard_open_intent_proposal,
     broken_moon_wharf_open_intent_proposal,
+    landing_open_intent_proposal,
     corridor_open_intent_proposal,
 )
 

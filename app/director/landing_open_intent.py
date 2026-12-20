@@ -1,0 +1,320 @@
+"""Moonbroken Landing open-intent: natural language → Rell toll conflict handlers.
+
+Maps free text onto survey, persuade, pay, price-inquire, and cut-rope fight chips.
+Never rolls dice or mutates world state — only proposes ScenePackage interaction IDs.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from .models import StructuredActionProposal
+from .open_intent_engine import classify_social_skill
+
+LANDING = "The Moonbroken Landing"
+
+_SURVEY_ID = "landing.survey"
+_PERSUADE_ID = "landing.persuade_rell"
+_ASK_PRICE_ID = "landing.ask_toll_price"
+_PAY_ID = "landing.pay_toll"
+_FIGHT_ID = "landing.cut_toll_rope"
+
+_ACTION_SURVEY = "survey the area"
+_ACTION_PERSUADE = "persuade Rell to drop the toll"
+_ACTION_ASK_PRICE = "ask about the toll price"
+_ACTION_PAY = "pay the green hand toll"
+_ACTION_FIGHT = "cut the toll rope"
+
+_SURVEY_RE = re.compile(
+    r"(?:survey|scout|search|look\s+around|inspect|study|examine|"
+    r"prohléd|prohled|prohlédnu|prohlednu|hledej|hledám|hledam|zkoum).{0,48}"
+    r"(?:landing|pier|dock|mooring|toll|rell|booth|rope|mýt|myt|přístav|pristav)|"
+    r"(?:false\s+)?toll.{0,32}(?:survey|search|scout|trace|stop)",
+    re.I,
+)
+
+_PAY_RE = re.compile(
+    r"(?:pay|count\s+out|hand\s+over|slip|offer|buy|"
+    r"zaplat|zaplatím|zaplatim|odměn|odmen|zlat|zlato|mince).{0,48}"
+    r"(?:toll|mýt|myto|green\s*hand|rell|rope|silence|hush)|"
+    r"(?:toll|mýt|myto|green\s*hand).{0,32}(?:pay|zaplat|gold|gp)",
+    re.I,
+)
+
+_PRICE_RE = re.compile(
+    r"\b(?:"
+    r"how\s+(?:much|many)|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
+    r"kolik|jak\s+(?:mnoho|moc|stojí|stoji)|cena|price"
+    r")\b",
+    re.I,
+)
+
+_SOCIAL_VERB_RE = re.compile(
+    r"(?:persuade|negotiate|convince|reason|talk\s+to\s+rell|bluff|lie|intimid|threaten|"
+    r"přesvědč|presved|domluv|vyjedn|oklam|mluv|zastraš|zastras|"
+    r"drop\s+the\s+toll|cut\s+a\s+deal)",
+    re.I,
+)
+
+_SOCIAL_TARGET_RE = re.compile(
+    r"(?:rell|toll|mýt|myto|green\s*hand|rope|collector|pier|landing|přístav|pristav)",
+    re.I,
+)
+
+_FIGHT_RE = re.compile(
+    r"(?:attack|fight|strike|assault|draw\s+steel|cut\s+the\s+(?:rope|toll)|challenge|"
+    r"zaútoč|zautoc|bojuj|prořízni|prorizni|sekni).{0,32}(?:rell|rope|toll|blade|mýt|myto)|"
+    r"(?:rell|rope|toll|hired\s+blade).{0,24}(?:attack|fight|strike|cut)",
+    re.I,
+)
+
+_NEGATE_RE = re.compile(
+    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
+    r"(?:attack|fight|pay|persuade|survey|toll|rell)",
+    re.I,
+)
+
+_AMBIGUOUS_RE = re.compile(
+    r"(?:něco (?:s |se )?(?:rell|toll|landing|pier)|"
+    r"what should i do.{0,32}(?:landing|rell|toll)|"
+    r"co (?:mám|mam) (?:udělat|udelat).{0,32}(?:landing|rell|mýt|myt))",
+    re.I,
+)
+
+_INQUIRE_RE = re.compile(
+    r"\b(?:"
+    r"what\s+(?:is|are|about|much)|how\s+(?:much|can|do|does|should|would|could)\b|"
+    r"can\s+i\b|could\s+i\b|may\s+i\b|should\s+i\b|"
+    r"co\s+(?:je|to|stojí|stoji)|jak\s+(?:to|funguje|můžu|muzu|mám|mam|mnoho)\b|"
+    r"můžu\b|muzu\b"
+    r")\b",
+    re.I,
+)
+
+
+def _fold(text: str) -> str:
+    return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def classify_landing_approach(text: str) -> str | None:
+    """Return survey|social|pay|ask_price|fight|ambiguous|None."""
+    folded = _fold(text)
+    if not folded:
+        return None
+
+    if _NEGATE_RE.search(folded):
+        return "ambiguous"
+
+    hits: list[str] = []
+    if _SURVEY_RE.search(folded):
+        hits.append("survey")
+    if _PAY_RE.search(folded):
+        hits.append("pay")
+    if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
+        hits.append("ask_price")
+    if _SOCIAL_VERB_RE.search(folded) and (
+        _SOCIAL_TARGET_RE.search(folded) or re.search(r"\brell\b", folded)
+    ):
+        hits.append("social")
+    if _FIGHT_RE.search(folded):
+        hits.append("fight")
+
+    if len(hits) > 1:
+        if "pay" in hits and "social" in hits and len(hits) == 2:
+            return "pay"
+        if "fight" in hits and len(hits) == 2 and ("social" in hits or "survey" in hits):
+            return "fight"
+        if "ask_price" in hits and len(hits) == 2 and "social" in hits:
+            return "ask_price"
+        return "ambiguous"
+    if len(hits) == 1:
+        return hits[0]
+    if _AMBIGUOUS_RE.search(folded):
+        return "ambiguous"
+    return None
+
+
+def _clarify_options(interactions: dict[str, Any], *, cs: bool) -> list[str]:
+    options: list[str] = []
+    if _SURVEY_ID in interactions:
+        options.append("prohlédnout přístaviště" if cs else "survey the landing")
+    if _PERSUADE_ID in interactions:
+        options.append("přesvědčit Rella" if cs else "persuade Rell")
+    if _PAY_ID in interactions:
+        options.append("zaplatit mýto" if cs else "pay the toll")
+    if _FIGHT_ID in interactions:
+        options.append("přeťát lano" if cs else "cut the rope")
+    return options
+
+
+def landing_open_intent_proposal(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    if package.get("location_id") != LANDING:
+        return None
+
+    cs = language == "cs"
+    folded = _fold(text)
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+
+    if _INQUIRE_RE.search(folded) and re.search(
+        r"\b(rell|toll|mýt|myto|green\s*hand|persuade|pay|rope|fight|dc)\b", folded
+    ):
+        question = (
+            "Zeptej se na cenu nebo DC — to nic nezmění. Chceš zaplatit, vyjednat, nebo přeťát lano?"
+            if cs
+            else "Asking price or DC changes nothing by itself. "
+            "Do you pay the toll, negotiate with Rell, or cut the rope?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.4,
+        )
+
+    approach = classify_landing_approach(text)
+    if approach is None:
+        return None
+
+    if approach == "ambiguous":
+        options = _clarify_options(interactions, cs=cs)
+        if not options:
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                narrative_only=True,
+                confidence=0.3,
+            )
+        question = (
+            "Jak to chceš zkusit u Rella: " + ", nebo ".join(options) + "?"
+            if cs
+            else "How do you want to try with Rell: " + ", or ".join(options) + "?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.45,
+            approach="ambiguous",
+        )
+
+    if approach == "survey":
+        row = interactions.get(_SURVEY_ID)
+        if not row:
+            return None
+        return StructuredActionProposal(
+            interaction_id=_SURVEY_ID,
+            normalized_action=row.get("suggested_action_text") or _ACTION_SURVEY,
+            intent_kind="explore",
+            confidence=0.88,
+            target_refs=(),
+        )
+
+    if approach == "ask_price":
+        row = interactions.get(_ASK_PRICE_ID)
+        if not row:
+            return None
+        return StructuredActionProposal(
+            interaction_id=_ASK_PRICE_ID,
+            normalized_action=row.get("suggested_action_text") or _ACTION_ASK_PRICE,
+            intent_kind="talk",
+            confidence=0.86,
+            target_refs=(),
+        )
+
+    if approach == "pay":
+        row = interactions.get(_PAY_ID)
+        if not row:
+            question = (
+                "Mýto už je zaplacené nebo vyřešené."
+                if cs
+                else "The toll is already paid or settled."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.5,
+            )
+        return StructuredActionProposal(
+            interaction_id=_PAY_ID,
+            normalized_action=row.get("suggested_action_text") or _ACTION_PAY,
+            intent_kind="talk",
+            confidence=0.88,
+            target_refs=(),
+        )
+
+    if approach == "fight":
+        row = interactions.get(_FIGHT_ID)
+        if not row:
+            question = (
+                "Rell už nemá co bránit — pokračuj po Green Hand stezce."
+                if cs
+                else "Rell has nothing left to guard — continue the Green Hand trail."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.5,
+            )
+        return StructuredActionProposal(
+            interaction_id=_FIGHT_ID,
+            normalized_action=row.get("suggested_action_text") or _ACTION_FIGHT,
+            intent_kind="attack",
+            confidence=0.88,
+            target_refs=(),
+        )
+
+    # social — persuade chip; optional explicit skill
+    row = interactions.get(_PERSUADE_ID)
+    if not row:
+        question = (
+            "S Relle už nemluvíš — zaplať mýto nebo přeřež lano."
+            if cs
+            else "Talking to Rell is closed — pay the toll or cut the rope."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+    skill = classify_social_skill(text, package)
+    if skill is None:
+        question = (
+            "Chceš Rella přesvědčit, oklamat, nebo zastrašit?"
+            if cs
+            else "Do you want to persuade, bluff, or intimidate Rell?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.45,
+            approach="ambiguous",
+        )
+    normalized = row.get("suggested_action_text") or _ACTION_PERSUADE
+    if skill == "Deception" and re.search(r"\b(bluff|lie|pretend|courier|messenger|oklam|posel)\b", folded):
+        normalized = "bluff Rell as a Green Hand courier" if not cs else "oklamat Rella jako posla"
+    elif skill == "Intimidation":
+        normalized = "intimidate Rell to drop the false toll"
+    return StructuredActionProposal(
+        interaction_id=_PERSUADE_ID,
+        normalized_action=normalized,
+        intent_kind="talk",
+        confidence=0.88,
+        target_refs=(),
+        ability=skill,
+    )
