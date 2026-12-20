@@ -26,6 +26,8 @@ export const E2E_TELEGRAM_ID = {
   characterToAdventure: 775_000_000,
   classIdentity: 776_000_000,
   banditCamp: 777_000_000,
+  /** Bandit UI agency: fighter with Deception + Intimidation — bluff not class-default intimidate. */
+  banditFighterDeceptionAgency: 777_000_050,
   backgroundFeatures: 778_000_000,
   rogueCunning: 779_000_000,
   clericChannel: 779_100_000,

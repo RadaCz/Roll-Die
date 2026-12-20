@@ -263,6 +263,7 @@ export type CharacterSnapshot = {
   prepared_spells?: string[];
   spell_slots?: Record<string, number>;
   expertise_skills?: string[];
+  skill_proficiencies?: string[];
   concentration_spell?: string;
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
@@ -273,6 +274,7 @@ export type CharacterSnapshot = {
     description_facts?: string[];
     objects?: Array<{ object_id?: string; label?: string }>;
     ui_suggestions?: Array<{ interaction_id?: string; label?: string }>;
+    interactions?: Array<{ interaction_id?: string; suggested_action_text?: string }>;
   } | null;
 };
 
