@@ -16,6 +16,9 @@ const ROLE_LABELS: Record<string, string> = {
   caretaker: 'Caretaker',
   trader: 'Trader',
   scavenger: 'Scavenger',
+  'toll collector': 'Toll collector',
+  'brass fence': 'Brass fence',
+  'crate guard': 'Crate guard',
 };
 
 const STATE_LABELS: Record<string, string> = {
@@ -45,6 +48,10 @@ const STATE_LABELS: Record<string, string> = {
   ominous: 'ominous',
   smeared: 'smeared',
   ruined: 'ruined',
+  'barring the pier': 'barring the pier',
+  cut: 'cut',
+  guarded: 'guarded',
+  released: 'released',
 };
 
 function localizeFact(
@@ -343,6 +350,12 @@ export function AdventureSceneContext({
           <div className="play-situation-collapsed-glance">
             {situationTitle ? (
               <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
+            ) : null}
+            {focalNpc ? (
+              <p className="play-situation-npc" data-testid="play-situation-npc">
+                {t(focalNpc.name)}
+                {focalNpc.role ? ` · ${t(ROLE_LABELS[focalNpc.role] ?? focalNpc.role)}` : ''}
+              </p>
             ) : null}
             {view.atmosphere ? (
               <p className="play-situation-atmosphere-line" data-testid="play-situation-atmosphere">

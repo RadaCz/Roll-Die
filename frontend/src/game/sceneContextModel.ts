@@ -91,6 +91,8 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   vault_captive: ['vault.free_prisoner'],
   vault_scribe_chalk_trail: ['vault.study_scribe_chalk'],
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
+  landing_false_toll_rope: ['landing.inspect_toll_rope'],
+  wharf_broken_moon_crate: ['wharf.investigate'],
 };
 
 const MARKET_BELL_APPROACH_IDS = new Set([

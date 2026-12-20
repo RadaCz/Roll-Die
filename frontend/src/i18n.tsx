@@ -801,6 +801,19 @@ const cs: Record<string, string> = {
   Caretaker: 'Správce',
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',
+  'Toll collector': 'Výběrčí mýta',
+  'Brass fence': 'Překupník mosazi',
+  'Crate guard': 'Stráž bedny',
+  'barring the pier': 'přehrázuje přístaviště',
+  cut: 'přeťaté',
+  guarded: 'hlídaná',
+  released: 'uvolněná',
+  'Rope of cracked shrine bells': 'Lano s prasklými svatynními zvony',
+  'Last shrine-brass crate under a broken-moon mark': 'Poslední bedna se svatynní mosazí pod znakem zlomeného měsíce',
+  'Inspect the false toll rope': 'Prohlédnout lano falešného mýta',
+  'Talk Rell down from the false toll': 'Přemluvit Rella, ať pustí falešné mýto',
+  "Rell's false toll bars the pier. Asking the price spends no gold. A social attempt is one try — words, coin, or steel after that.":
+    'Rellovo falešné mýto blokuje přístaviště. Zeptat se na cenu nestojí zlato. Společenský pokus je jen jeden — potom slova, mince, nebo ocel.',
   'Wet footprints': 'Mokré stopy',
   Cookfire: 'Ohniště',
   'Hanging bells': 'Visící zvony',
@@ -1950,6 +1963,14 @@ const cs: Record<string, string> = {
     'Falešné mýto ztichlo — cesta kampaně za trhem zůstává otevřená.',
   'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, persuade, pay, or cut the rope.':
     'Falešné mýto Zelené ruky stále zní u Přístaviště — zeptej se na cenu, přesvědč, zaplať, nebo přeřízni lano.',
+  'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, talk him down, bluff or threaten once, pay, or cut the rope.':
+    'Falešné mýto Zelené ruky stále zní u Přístaviště — zeptej se na cenu, přemluv ho, jednou zkus bluf nebo hrozbu, zaplať, nebo přeřízni lano.',
+  'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay the toll, or cut the rope.':
+    'Rell drží falešné mýto Zelené ruky u Přístaviště. Zeptej se na cenu, přemluv ho, jednou zkus bluf nebo hrozbu, zaplať mýto, nebo přeřízni lano.',
+  'Fear opened the Moonbroken pier. Show the courier mark at Soft Ledger or Vex, but Green Hand fences remember the threat.':
+    'Strach otevřel Přístaviště. Ukaž poselský znak u Soft Ledgeru nebo Vexe, ale překupníci Zelené ruky si hrozbu pamatují.',
+  'A courier lie opened the Moonbroken pier. Show the mark at Soft Ledger, but Vex will test whether the introduction was true.':
+    'Poselská lež otevřela Přístaviště. Ukaž znak u Soft Ledgeru, ale Vex ověří, jestli doporučení bylo pravé.',
   'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
     'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':

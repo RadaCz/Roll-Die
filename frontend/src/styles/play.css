@@ -579,6 +579,13 @@
   line-height: 1.25;
 }
 
+.play-situation-npc {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 72%, var(--text));
+}
+
 .play-situation-lede {
   margin: 4px 0 0;
   font-size: 0.82rem;
@@ -5404,7 +5411,8 @@
 }
 
 .play-situation-compact-closed-row .play-situation-title,
-.play-situation-compact-closed-row .play-situation-lede {
+.play-situation-compact-closed-row .play-situation-lede,
+.play-situation-compact-closed-row .play-situation-npc {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.25;
