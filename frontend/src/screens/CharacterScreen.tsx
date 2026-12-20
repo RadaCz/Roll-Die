@@ -34,6 +34,12 @@ import {
   heroSpellRows,
   heroStoryOnlySpellRows,
 } from '../spells/spellbook';
+import {
+  SPELL_SECTION_LEAD,
+  spellCombatTimingHint,
+  spellCostLabel,
+  spellWorksInPlayLabel,
+} from '../spells/spellPlayerCopy';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -71,10 +77,6 @@ export function CharacterScreen({
 }) {
   const { t, locale } = useI18n();
   const mobileSheet = useMobilePlayLatestPrimary();
-  const engineSpellTag = mobileSheet ? t('Ready in combat') : t('Engine modeled');
-  const spellSectionLead = mobileSheet
-    ? t('Ready in combat spells use slots and change fights through the game engine.')
-    : t('Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.');
 
   const stillOpenObjective = useMemo(
     () => (character ? visibleQuestTimelineForCharacter(character).active : null),
@@ -548,7 +550,7 @@ export function CharacterScreen({
         ) : (
           <>
             <p className="char-v2-section-lead char-v2-spell-section-lead">
-              {spellSectionLead}
+              {t(SPELL_SECTION_LEAD)}
             </p>
             {castableSpellRows.length > 0 ? (
               <>
@@ -564,7 +566,12 @@ export function CharacterScreen({
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                        <span className="char-v2-tag">{engineSpellTag}</span>
+                        <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character!, t)}</span>
+                        <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                        <span className="char-v2-tag prepared">{t('Ready now')}</span>
+                        {spellCombatTimingHint(spell, t) && (
+                          <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -591,7 +598,11 @@ export function CharacterScreen({
                         <div className="char-v2-spell-tags">
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                          <span className="char-v2-tag">{engineSpellTag}</span>
+                          <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character!, t)}</span>
+                          <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                          {spellCombatTimingHint(spell, t) && (
+                            <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                          )}
                           {block && <span className="char-v2-tag warn">{t(CAST_BLOCK_MESSAGES[block])}</span>}
                         </div>
                       </li>

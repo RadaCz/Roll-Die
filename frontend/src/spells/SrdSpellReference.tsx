@@ -54,7 +54,7 @@ export function SrdSpellReference({ character, spells }: { character: Character 
                 <strong>{displaySpellName(spell.name, locale, t)}</strong>
                 <small>{t(titleCase(spell.school))} · {spell.range}</small>
               </span>
-              {spell.effect_modeled ? <span className="char-v2-tag">{t('Engine modeled')}</span> : <SpellNarrativeOnlyTag />}
+              {spell.effect_modeled ? <span className="char-v2-tag">{t('Works in play')}</span> : <SpellNarrativeOnlyTag />}
             </summary>
             <p>{spell.text}</p>
           </details>

@@ -16,6 +16,12 @@ import {
 import { SpellDetailSheet } from './SpellDetailSheet';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
 import { displaySpellName } from './spellDisplay';
+import {
+  SPELLBOOK_SLOTS_NOTE,
+  spellCombatTimingHint,
+  spellCostLabel,
+  spellWorksInPlayLabel,
+} from './spellPlayerCopy';
 
 type Props = {
   character: Character;
@@ -123,8 +129,12 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   <span className="spellbook-badges">
                     {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
                     {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
-                    <span className="char-v2-tag">{t('Engine modeled')}</span>
-                    {ready && <span className="char-v2-tag">{t('Ready to cast')}</span>}
+                    <span className="char-v2-tag">{spellWorksInPlayLabel(spell, character, t)}</span>
+                    <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                    {spellCombatTimingHint(spell, t) && (
+                      <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                    )}
+                    {ready && <span className="char-v2-tag prepared">{t('Ready now')}</span>}
                   </span>
                 </button>
               </li>
@@ -141,11 +151,11 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
         <p className="spellbook-slots-label">{t('Spell slots')}</p>
         <strong><SpellSlots character={character} t={t} /></strong>
         <p className="spellbook-slots-note">
-          {t('Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.')}
+          {t(SPELLBOOK_SLOTS_NOTE)}
         </p>
         {modeledReady.length > 0 && (
           <p className="spellbook-slots-note">
-            {t('Ready in combat')}: {modeledReady.map(s => s.name).join(', ')}
+            {t('Ready now')}: {modeledReady.map(s => displaySpellName(s.name, locale, t)).join(', ')}
           </p>
         )}
       </div>

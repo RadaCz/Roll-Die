@@ -15,8 +15,8 @@ export function SpellRulesPanel() {
         <p>{t('Damage spells in combat need a target. The action is sent as “cast Fire Bolt at Goblin scout”. Healing and utility spells omit a target unless the scene requires one.')}</p>
       </section>
       <section>
-        <h2 className="char-v2-section-title">{t('Modeled vs catalog')}</h2>
-        <p>{t('“Engine modeled” spells have deterministic effects in Doupě Draka. Spells marked “Story only in play” appear in the SRD and on your sheet but refuse casting without spending slots — same as typing them in the adventure composer.')}</p>
+        <h2 className="char-v2-section-title">{t('What you can cast')}</h2>
+        <p>{t('Spells marked “Works in play” follow the rules above — cantrips cost no slot; leveled spells spend slots when cast. “Not castable yet” entries are in the rulebook and on your sheet for reference; the game will not spend a slot or apply their effect until support is added.')}</p>
       </section>
     </div>
   );

@@ -9,6 +9,7 @@ import {
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
 import { displaySpellName } from './spellDisplay';
+import { spellEffectSupportLine } from './spellPlayerCopy';
 
 const KIND_LABEL: Record<string, string> = {
   attack: 'Attack spell',
@@ -58,8 +59,8 @@ export function SpellDetailSheet({
           <div><dt>{t('Type in Doupě Draka')}</dt><dd>{t(KIND_LABEL[kind])}</dd></div>
           <div><dt>{t('SRD description')}</dt><dd>{spell.text || t('No description in the reference yet.')}</dd></div>
           <div>
-            <dt>{t('Engine support')}</dt>
-            <dd>{spell.effect_modeled ? t('Modeled — slots and effects resolve in play.') : t('Story only in play — no slot spent; no mechanical effect yet.')}</dd>
+            <dt>{t('In this game')}</dt>
+            <dd>{spellEffectSupportLine(spell, t)}</dd>
           </div>
           {spell.level > 0 && (
             <div><dt>{t('Slot cost')}</dt><dd>{t('Level')} {spell.level}</dd></div>

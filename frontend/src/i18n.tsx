@@ -580,6 +580,26 @@ const cs: Record<string, string> = {
   'SRD reference': 'Přehled SRD',
   'Your spellbook, rules help, and planning utilities.': 'Tvůj grimoár, nápověda k pravidlům a plánovací nástroje.',
   'Search your spellbook…': 'Hledat v grimoáru…',
+  'Spells you can cast here work in adventure and combat. Cantrips never use a spell slot. Leveled spells spend a slot of that level or higher.':
+    'Kouzla, která tu můžeš seslat, fungují v dobrodružství i v boji. Triky nikdy neberou slot. Kouzla s úrovní spotřebují slot té úrovně nebo vyšší.',
+  'Cantrips never use a spell slot. Each leveled spell spends one slot at that level or higher when you cast it.':
+    'Triky nikdy neberou slot. Každé kouzlo s úrovní při seslání spotřebuje jeden slot té úrovně nebo vyšší.',
+  'Cantrip — no spell slot': 'Trik — bez slotu',
+  'Uses a level {level} spell slot': 'Spotřebuje slot úrovně {level}',
+  'Rulebook only — not castable yet': 'Jen v pravidlech — zatím nelze seslat',
+  'Works in play': 'Funguje ve hře',
+  'Not castable yet': 'Zatím nelze seslat',
+  'Ready now': 'Připraveno',
+  'Bonus action to cast': 'Seslání jako bonusová akce',
+  'Reaction when you are hit': 'Reakce při zásahu',
+  'In this game': 'V této hře',
+  'Resolves in play — no spell slot.': 'Ve hře se vyřeší — bez slotu.',
+  'Resolves in play — spends a spell slot when cast.': 'Ve hře se vyřeší — při seslání vezme slot.',
+  'Rulebook only — casting does not change the game yet.':
+    'Jen v pravidlech — seslání zatím hru nemění.',
+  'What you can cast': 'Co můžeš seslat',
+  'Spells marked “Works in play” follow the rules above — cantrips cost no slot; leveled spells spend slots when cast. “Not castable yet” entries are in the rulebook and on your sheet for reference; the game will not spend a slot or apply their effect until support is added.':
+    'Kouzla „Funguje ve hře“ platí pravidla výše — triky neberou slot, kouzla s úrovní při seslání slot spotřebují. Položky „Zatím nelze seslat“ jsou v pravidlech a na listu jen pro přehled; hra nebere slot ani neaplikuje efekt, dokud nepřibude podpora.',
   'Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.':
     'Pouze kouzla označená „Modelováno enginem“ spotřebovávají sloty a mění HP nebo boj přes herní engine.',
   'Ready in combat': 'Připraveno v boji',
@@ -633,6 +653,8 @@ const cs: Record<string, string> = {
   'Slot cost': 'Spotřeba slotu',
   'Wait until the current action finishes.': 'Počkej, až se dokončí probíhající akce.',
   'Your hero has not learned or prepared this spell.': 'Hrdina toto kouzlo nezná ani nemá připravené.',
+  'This spell is not castable yet — it is rulebook-only and does not change the game when you try to cast it.':
+    'Kouzlo zatím nelze seslat — je jen v pravidlech a při pokusu o seslání hru nemění.',
   'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.':
     'Kouzlo je jen v katalogu SRD. Engine zatím nebere slot ani neaplikuje efekt.',
   'You have no spell slots available for this spell level.': 'Nemáš volný slot pro tuto úroveň kouzla.',

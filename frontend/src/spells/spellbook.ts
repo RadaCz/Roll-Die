@@ -254,7 +254,7 @@ export function spellPickerBlockReasonKey(
 export const CAST_BLOCK_MESSAGES: Record<Exclude<CastBlockReasonKey, null>, string> = {
   busy: 'Wait until the current action finishes.',
   not_learned: 'Your hero has not learned or prepared this spell.',
-  not_modeled: 'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.',
+  not_modeled: 'This spell is not castable yet — it is rulebook-only and does not change the game when you try to cast it.',
   no_slots: 'You have no spell slots available for this spell level.',
   enemy_turn: 'Wait for your turn in combat before casting.',
   reaction_only: 'Shield is available only during an enemy attack reaction window.',
