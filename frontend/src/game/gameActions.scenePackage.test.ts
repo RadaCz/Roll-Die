@@ -422,7 +422,7 @@ describe('playActionChips scene package slice', () => {
       {
         interaction_id: 'market.ask_nib_bell',
         label_key: 'Persuade Nib',
-        action: 'ask Nib about the shrine bell',
+        action: 'ask Nib about the shrine bell; persuade',
         priority: 90,
       },
       {
@@ -1327,7 +1327,7 @@ describe('playActionChips quest priority contract', () => {
         {
           interaction_id: 'market.ask_nib_bell',
           label_key: 'Ask Nib about the shrine bell',
-          action: 'ask Nib about the shrine bell',
+          action: 'ask Nib about the shrine bell; persuade',
           priority: 100,
         },
         {

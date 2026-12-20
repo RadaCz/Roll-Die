@@ -298,7 +298,9 @@ def test_market_bell_ask_only_after_quest_accepted():
     pkg2 = build_scene_package(hero)
     assert "market.ask_nib_bell" in _ui_ids(pkg2)
     proposal = lite_interpret("ask Nib about the shrine bell", pkg2)
-    assert proposal and proposal.interaction_id == "market.ask_nib_bell"
+    assert proposal and proposal.needs_clarification and proposal.interaction_id is None
+    persuade_chip = lite_interpret("ask Nib about the shrine bell; persuade", pkg2)
+    assert persuade_chip and persuade_chip.interaction_id == "market.ask_nib_bell"
 
 
 def test_vault_prisoner_ui_follows_hazard_flag():

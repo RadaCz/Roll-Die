@@ -25,7 +25,7 @@ def test_chapter_one_bell_quest_unlocks_vault(monkeypatch):
     assert hero.quest_flags.get("bell_quest_accepted")
 
     hero.location = "The Goblin Market"
-    nib, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    nib, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert nib.state_changed
     assert hero.quest_flags.get("bell_acquired") or hero.quest_flags.get("bell_found")
     assert any("bell" in item.casefold() for item in hero.inventory)

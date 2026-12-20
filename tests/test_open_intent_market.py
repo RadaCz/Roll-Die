@@ -73,8 +73,10 @@ def test_lite_maps_natural_nib_bell_phrases(phrase):
     lang = "cs" if any(c in phrase for c in "ěščřžýáíéúůďťň") else "en"
     proposal = lite_interpret(phrase, pkg, language=lang)
     assert proposal is not None
-    assert proposal.interaction_id == "market.ask_nib_bell"
-    assert proposal.needs_clarification is False
+    assert proposal.interaction_id is None
+    assert proposal.needs_clarification is True
+    assert proposal.clarification_question
+    assert "persuade" in proposal.clarification_question.casefold() or "přesvěd" in proposal.clarification_question.casefold()
 
 
 def test_lite_maps_ask_bell_and_inspect_when_available():
@@ -82,8 +84,17 @@ def test_lite_maps_ask_bell_and_inspect_when_available():
     pkg = build_scene_package(hero)
     ask = lite_interpret("Zeptám se Niba na ukradený zvon.", pkg, language="cs")
     assert ask is not None
-    assert ask.interaction_id == "market.ask_nib_bell"
-    assert ask.needs_clarification is False
+    assert ask.needs_clarification is True
+    assert ask.interaction_id is None
+
+    persuade = lite_interpret(
+        "Přesvědčím Niba, aby vrátil chrámový zvon.",
+        pkg,
+        language="cs",
+    )
+    assert persuade is not None
+    assert persuade.interaction_id == "market.ask_nib_bell"
+    assert persuade.needs_clarification is False
 
     inspect = lite_interpret("I'll inspect Nib's stall carefully.", pkg, language="en")
     assert inspect is not None

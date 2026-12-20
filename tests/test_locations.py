@@ -131,7 +131,7 @@ def test_bell_quest_branch_resolves_in_order(monkeypatch):
     assert accept.state_changed
 
     hero.location = "The Goblin Market"
-    find, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    find, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert hero.quest_flags.get("bell_found")
     assert hero.quest_flags.get("bell_acquired")
     assert "Shrine bell" in hero.inventory

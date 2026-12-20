@@ -36,7 +36,7 @@ def test_bell_quest_chain_survives_reload_and_informs_dossier(monkeypatch):
     assert hero.location == "The Shrine of the Forgotten"
 
     hero.location = "The Goblin Market"
-    nib, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    nib, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert nib.state_changed
     assert hero.quest_flags.get("bell_acquired")
     assert any(item.casefold() == "shrine bell" for item in hero.inventory)

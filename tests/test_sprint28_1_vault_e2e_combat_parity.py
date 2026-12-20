@@ -17,7 +17,7 @@ def _bell_arc_to_vault_unlocked(game: GameEngine, hero) -> None:
     game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
     hero.location = "The Goblin Market"
     game.resolve_action(hero, "confront Nib with the broken-moon brass token", None)
-    game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     hero.location = "The Shrine of the Forgotten"
     game.resolve_action(hero, "return the shrine bell to Caldus", None)
     game.resolve_action(hero, "talk to Caldus about the vault of echoes", None)

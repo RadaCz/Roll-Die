@@ -62,7 +62,7 @@ def test_lite_market_nib_bell_requires_quest_accepted():
     hero.quest_flags["bell_quest_accepted"] = True
     pkg = build_scene_package(hero)
     proposal = lite_interpret("Zeptám se Niba, jestli mi zvon neprodá.", pkg)
-    assert proposal and proposal.interaction_id == "market.ask_nib_bell"
+    assert proposal and proposal.needs_clarification and proposal.interaction_id is None
 
 
 def test_lite_listen_for_movement_is_narrative_not_unsupported():

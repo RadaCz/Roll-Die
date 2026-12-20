@@ -97,7 +97,7 @@ describe('AdventureSceneContext', () => {
           display_name: 'Nib',
           role: 'trader',
           talk_available: true,
-          talk_action_hint: 'ask Nib about the shrine bell',
+          talk_action_hint: 'ask Nib about the shrine bell; persuade',
         },
       ],
       interactions: [
@@ -105,7 +105,7 @@ describe('AdventureSceneContext', () => {
           interaction_id: 'market.ask_nib_bell',
           label: 'Persuade Nib',
           category: 'quest',
-          suggested_action_text: 'ask Nib about the shrine bell',
+          suggested_action_text: 'ask Nib about the shrine bell; persuade',
           outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
         },
         {

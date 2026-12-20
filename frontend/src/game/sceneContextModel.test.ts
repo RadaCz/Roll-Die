@@ -42,7 +42,7 @@ describe('buildSceneContextView', () => {
             interaction_id: 'market.ask_nib_bell',
             label: 'Persuade Nib',
             category: 'quest',
-            suggested_action_text: 'ask Nib about the shrine bell',
+            suggested_action_text: 'ask Nib about the shrine bell; persuade',
             outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
           },
           {
@@ -96,7 +96,7 @@ describe('buildSceneContextView', () => {
         interactionId: 'market.ask_nib_bell',
         label: 'Persuade Nib',
         summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
-        action: 'ask Nib about the shrine bell',
+        action: 'ask Nib about the shrine bell; persuade',
       },
       {
         interactionId: 'market.bluff_nib_bell',
@@ -525,7 +525,7 @@ describe('buildSceneContextView', () => {
             display_name: 'Nib',
             role: 'trader',
             talk_available: true,
-            talk_action_hint: 'ask Nib about the shrine bell',
+            talk_action_hint: 'ask Nib about the shrine bell; persuade',
           },
         ],
         interactions: [
@@ -533,7 +533,7 @@ describe('buildSceneContextView', () => {
             interaction_id: 'market.ask_nib_bell',
             label: 'Ask Nib about the shrine bell',
             category: 'quest',
-            suggested_action_text: 'ask Nib about the shrine bell',
+            suggested_action_text: 'ask Nib about the shrine bell; persuade',
           },
         ],
         quest_context: {
@@ -545,7 +545,7 @@ describe('buildSceneContextView', () => {
     });
 
     const view = buildSceneContextView(character);
-    expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell');
+    expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell; persuade');
     expect(view?.objective?.id).toBe('bell_acquired');
   });
 

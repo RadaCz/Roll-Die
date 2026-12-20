@@ -103,7 +103,7 @@ describe('playActionChips market integration', () => {
         scene_id: 'market_test',
         location_id: 'The Goblin Market',
         ui_suggestions: [
-          { interaction_id: 'market.ask_nib_bell', label_key: 'Ask Nib about the bell', action: 'ask Nib about the shrine bell', priority: 90 },
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Ask Nib about the bell', action: 'ask Nib about the shrine bell; persuade', priority: 90 },
           { interaction_id: 'market.talk_nib', label_key: 'Talk to Nib', action: 'talk to Nib', priority: 80 },
           { interaction_id: 'market.stall_a', label_key: 'Browse stall', action: 'browse the stall', priority: 70 },
           { interaction_id: 'market.stall_b', label_key: 'Check ledger', action: 'check the ledger', priority: 60 },

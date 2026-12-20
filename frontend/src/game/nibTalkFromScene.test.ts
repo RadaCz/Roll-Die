@@ -25,7 +25,7 @@ function marketPkg(overrides: Partial<ScenePackage> = {}): ScenePackage {
         display_name: 'Nib',
         role: 'trader',
         talk_available: true,
-        talk_action_hint: 'ask Nib about the shrine bell',
+        talk_action_hint: 'ask Nib about the shrine bell; persuade',
       },
     ],
     interactions: [
@@ -50,7 +50,7 @@ describe('nibTalkFromScene', () => {
       location: 'The Goblin Market',
       scene_package: marketPkg(),
     });
-    expect(nibTalkActionHintFromScene(character)).toBe('ask Nib about the shrine bell');
+    expect(nibTalkActionHintFromScene(character)).toBe('ask Nib about the shrine bell; persuade');
   });
 
   it('uses interaction label and outcomes_summary when present', () => {

@@ -174,7 +174,7 @@ def test_valid_quest_chain_still_works():
     hero.location = "The Goblin Market"
     proof, _ = game.resolve_action(hero, "confront Nib with the broken-moon brass token", None)
     assert proof.state_changed and hero.quest_flags.get("corridor_brass_moon_pressed_on_nib")
-    find, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    find, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert find.state_changed
     hero.location = "The Shrine of the Forgotten"
     complete, _ = game.resolve_action(hero, "return the shrine bell to Caldus", None)
