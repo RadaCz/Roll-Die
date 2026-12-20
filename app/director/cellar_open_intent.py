@@ -15,11 +15,22 @@ CELLAR = "The Whispering Cellar"
 PANEL_OBJECT_ID = "cellar_stone_panel"
 
 # Cellar has no authored wine furniture — searching bottles/racks is still a survey beat.
+# Word-bound verbs/furniture so substrings (surviving, tracker) and panel inspect are not stolen.
+_CELLAR_SEARCH_VERB_RE = (
+    r"(?:\bsearch\b|\binspect\b|\bexamine\b|"
+    r"prohled\w*|prohlédn\w*|prohlíž\w*|"
+    r"\blook\b|zkoum\w*|\bbehind\b|\bza\b)"
+)
+_CELLAR_WINE_FURNITURE_RE = (
+    r"(?:\bwine\b|\bvín\w*|\bvin\b|"
+    r"\bbarrel\w*|\bsud\w*|"
+    r"\brack\b|\bregál\w*|\bregal\w*|"
+    r"\bbottle\w*|\bláhev\w*|\blahev\w*|"
+    r"\bshelf\w*|\búlož\w*|\buloz\w*)"
+)
 _CELLAR_AMBIENT_SEARCH_RE = re.compile(
-    r"(?:search|inspect|examine|prohled|prohléd|prohled|look|zkoum).{0,40}"
-    r"(?:wine|vín|vin|barrel|sud|rack|regál|regal|bottle|láhev|lahev|shelf|úlož|uloz)|"
-    r"(?:wine|vín|vin|barrel|sud|rack|regál|regal|bottle|láhev|lahev).{0,32}"
-    r"(?:search|inspect|examine|prohled|prohléd|behind|za)",
+    rf"{_CELLAR_SEARCH_VERB_RE}.{{0,40}}{_CELLAR_WINE_FURNITURE_RE}|"
+    rf"{_CELLAR_WINE_FURNITURE_RE}.{{0,32}}{_CELLAR_SEARCH_VERB_RE}",
     re.I,
 )
 
@@ -331,19 +342,8 @@ def cellar_open_intent_proposal(
 
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
-    if _CELLAR_AMBIENT_SEARCH_RE.search(folded):
-        row = interactions.get("explore.survey")
-        if row:
-            return StructuredActionProposal(
-                interaction_id=row["interaction_id"],
-                normalized_action=row.get("suggested_action_text") or "search The Whispering Cellar",
-                intent_kind="explore",
-                confidence=0.85,
-            )
 
     approach = classify_cellar_panel_approach(text, in_cellar=True)
-    if approach is None:
-        return None
 
     cs = language == "cs"
     inv = _inventory_labels(package, inventory)
@@ -572,5 +572,15 @@ def cellar_open_intent_proposal(
             ability="Athletics",
             confidence=0.85,
         )
+
+    if approach is None and _CELLAR_AMBIENT_SEARCH_RE.search(folded):
+        row = interactions.get("explore.survey")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or "search The Whispering Cellar",
+                intent_kind="explore",
+                confidence=0.85,
+            )
 
     return None

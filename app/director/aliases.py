@@ -1335,6 +1335,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:za |k |to )?mar[aou]\w*",
                 re.I,
             ),
+            re.compile(r"\bapproach\b.{0,32}\bmar[aoy]\w*", re.I),
         ),
     ),
     (
