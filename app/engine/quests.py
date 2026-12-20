@@ -366,7 +366,11 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 }
             if breach_needs_scout(flags):
                 echo_tail = ""
-                if flags.get("echo_ward_silenced"):
+                if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+                    echo_tail = (
+                        " Bound Echo memory — listen for the silt heartbeat (Religion check, softer DC)."
+                    )
+                elif flags.get("echo_ward_silenced"):
                     echo_tail = " Crypt silence may let you scout without waking the nest."
                 return {
                     "objective_label": "Scout the ferry silt breach",

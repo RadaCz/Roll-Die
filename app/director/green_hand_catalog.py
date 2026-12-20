@@ -959,19 +959,30 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
 
     if silt_breach_eligible(flags) and not character.in_combat:
         if breach_needs_scout(flags):
+            echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
+            scout_summary = (
+                "Listen for the silt heartbeat (Religion, softer DC when Echo Ward was bound) "
+                "or scout/search with Survival/Investigation; Mara briefing still helps."
+                if echo_bound
+                else "Survival or Investigation under the ferry chain; Mara briefing softens the read."
+            )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.scout_silt_breach",
                     label="Scout the ferry silt breach",
                     category="inspect",
-                    suggested_action_text="scout the ferry silt breach under the chain",
+                    suggested_action_text=(
+                        "listen to the heartbeat under the ferry silt breach"
+                        if echo_bound
+                        else "scout the ferry silt breach under the chain"
+                    ),
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": ["waterway_silt_breach_known"],
                         "quest_flags_absent": ["waterway_silt_breach_scouted"],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "explore"},
-                    outcomes_summary="Survival or Investigation under the ferry chain; Mara briefing softens the read.",
+                    outcomes_summary=scout_summary,
                 )
             )
         if breach_needs_river_resolution(flags):

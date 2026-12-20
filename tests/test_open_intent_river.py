@@ -293,3 +293,34 @@ def test_silt_heart_open_intent_maps(phrase, interaction_id):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert not proposal.needs_clarification
+
+
+def test_scout_breach_listen_text_survives_chip_validation():
+    """Chip validation must not replace typed listen with scout-only suggested text."""
+    from app.director.models import StructuredActionProposal
+    from app.director.validator import validate_proposal
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE
+    from app.engine.waterway_silt_breach import FLAG_BREACH_KNOWN
+
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "waterway_market_gossip_sealed": True,
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_bound": True,
+            FLAG_RIVER_COMPLETE: True,
+            "echo_ward_complete": True,
+            "waterway_silt_heart_named": True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    phrase = "listen to the heartbeat under the ferry silt breach"
+    proposal = StructuredActionProposal(
+        interaction_id="river.scout_silt_breach",
+        normalized_action=phrase,
+        intent_kind="explore",
+        confidence=0.9,
+    )
+    validated = validate_proposal(proposal, pkg, hero)
+    assert "listen" in validated.normalized_action.casefold()
+    assert "heartbeat" in validated.normalized_action.casefold()

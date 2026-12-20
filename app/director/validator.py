@@ -9,6 +9,27 @@ from app.engine.models import CharacterState
 
 from .models import StructuredActionProposal
 
+_LISTEN_SCOUT_RE = re.compile(
+    r"\b(listen|hear|heartbeat|pulse|commune|naslouchej|poslouchej)\b",
+    re.I,
+)
+
+
+def _canonical_chip_action(
+    proposal: StructuredActionProposal, row: dict[str, Any]
+) -> str:
+    """Catalog suggested text for chip clicks; keep player verbs when they change mechanics."""
+    player = (proposal.normalized_action or "").strip()
+    suggested = row.get("suggested_action_text") or ""
+    if (
+        proposal.interaction_id == "river.scout_silt_breach"
+        and player
+        and _LISTEN_SCOUT_RE.search(player)
+    ):
+        return player
+    return suggested or player
+
+
 _ALLOWED_APPROACHES = frozenset(
     {
         "inspect",
@@ -197,7 +218,7 @@ def validate_proposal(
         elif ability:
             canonical = proposal.normalized_action or row.get("suggested_action_text") or ""
         else:
-            canonical = row.get("suggested_action_text") or proposal.normalized_action
+            canonical = _canonical_chip_action(proposal, row)
         return StructuredActionProposal(
             interaction_id=proposal.interaction_id,
             normalized_action=canonical,
