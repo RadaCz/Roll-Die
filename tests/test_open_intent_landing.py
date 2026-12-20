@@ -1,0 +1,70 @@
+"""Open Intent — Moonbroken Landing Rell toll conflict."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.director.landing_open_intent import classify_landing_approach, landing_open_intent_proposal
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
+from app.engine.service import GameEngine
+
+_PERSUADE = "landing.persuade_rell"
+_PAY = "landing.pay_toll"
+_FIGHT = "landing.cut_toll_rope"
+
+
+def _hero_at_landing():
+    game = GameEngine()
+    hero = game.create_character(1, "Landing Intent", "human", "fighter")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,approach",
+    [
+        ("intimidate Rell to drop the false toll", "social"),
+        ("pay the green hand toll", "pay"),
+        ("how much does the toll cost", "ask_price"),
+        ("cut the toll rope", "fight"),
+        ("survey the landing for false toll marks", "survey"),
+    ],
+)
+def test_classify_landing_approach(phrase, approach):
+    assert classify_landing_approach(phrase) == approach
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("intimidate Rell to drop the false toll", _PERSUADE),
+        ("pay the green hand toll", _PAY),
+        ("draw steel and cut the toll rope", _FIGHT),
+    ],
+)
+def test_landing_natural_phrases_bind(phrase, interaction_id):
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+
+
+def test_intimidate_proposal_carries_intimidation_skill():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = landing_open_intent_proposal(
+        "intimidate Rell to drop the false toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == _PERSUADE
+    assert proposal.ability == "Intimidation"

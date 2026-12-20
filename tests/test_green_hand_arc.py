@@ -77,6 +77,42 @@ def test_persuasion_dc_uses_authoritative_helped_bandit_flag():
     assert persuasion_dc({}) == 14
 
 
+def test_echo_silence_lowers_toll_persuasion_dc():
+    base = persuasion_dc({})
+    quiet = persuasion_dc({"echo_ward_silenced": True, "echo_ward_complete": True})
+    assert quiet <= base - 2
+
+
+def test_echo_bound_lowers_toll_gold():
+    from app.engine.green_hand_arc import toll_gold_gp
+
+    assert toll_gold_gp({"echo_ward_bound": True}) == TOLL_GOLD_GP - 1
+    assert toll_gold_gp({"echo_ward_silenced": True}) == TOLL_GOLD_GP - 2
+
+
+def test_intimidate_rell_uses_intimidation_skill(monkeypatch):
+    game = GameEngine(random.Random(2))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+
+    seen: list[str] = []
+
+    def capture(_hero, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (18,), 0, 18), True, ""
+
+    monkeypatch.setattr(game, "skill_check", capture)
+    result, _ = game.resolve_action(
+        hero,
+        "intimidate Rell to drop the false toll",
+        None,
+    )
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
 def test_moonbroken_cz_survey_free_text():
     """Representative CZ free-text agency at the landing (no per-class matrix)."""
     game = GameEngine(random.Random(3))
