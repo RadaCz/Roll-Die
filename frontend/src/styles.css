@@ -2235,6 +2235,21 @@ summary:focus-visible {
   justify-content: center;
 }
 
+@media (max-width: 430px) {
+  .level-up-card h2 {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .turn-moment-card .primary {
+    min-height: 48px;
+  }
+
+  .ability-choice-card .ability-choice-grid button {
+    min-height: 48px;
+  }
+}
+
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -4341,7 +4356,10 @@ summary:focus-visible {
   z-index: 1200;
   display: grid;
   place-items: center;
-  padding: 24px 18px calc(24px + var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  padding:
+    calc(24px + var(--app-safe-top, env(safe-area-inset-top, 0px)))
+    18px
+    calc(24px + var(--tg-safe-bottom, var(--app-safe-bottom, env(safe-area-inset-bottom, 0px))));
   background: rgba(8, 12, 10, 0.55);
   backdrop-filter: blur(4px);
 }

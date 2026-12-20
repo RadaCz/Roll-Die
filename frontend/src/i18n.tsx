@@ -53,6 +53,7 @@ const cs: Record<string, string> = {
   'Linking…': 'Propojuji…',
   'Link Telegram now': 'Propojit Telegram teď',
   HP: 'ŽP',
+  XP: 'ZK',
   vs: 'proti',
   'Hit points short': 'Životy',
   'Close help': 'Zavřít nápovědu',
@@ -582,6 +583,10 @@ const cs: Record<string, string> = {
   'Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.':
     'Pouze kouzla označená „Modelováno enginem“ spotřebovávají sloty a mění HP nebo boj přes herní engine.',
   'Ready in combat': 'Připraveno v boji',
+  'Ready in combat spells use slots and change fights through the game engine.':
+    'Kouzla označená „Připraveno v boji“ spotřebují sloty a mění boj přes herní engine.',
+  'You reached level {level}.': 'Nová úroveň {level}',
+  'Share this beat': 'Sdílet tento zápis',
   'Prepared spells': 'Připravená kouzla',
   'Engine modeled': 'Modelováno enginem',
   'Story only in play': 'Jen v příběhu',

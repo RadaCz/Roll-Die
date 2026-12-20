@@ -89,6 +89,15 @@ export function JournalBeatCard({
           resolution={event.resolution}
         />
       </div>
+      {playFeedCompact && isLatestPlayBeat && character && (
+        <div className="play-feed-latest-share" data-testid="play-latest-beat-share">
+          <ShareButton
+            message={buildJournalShareMessage(character, journalExcerpt(event.result), event.action)}
+            className="share-chip share-chip-gold"
+            label={t('Share this beat')}
+          />
+        </div>
+      )}
     </article>
   );
 }

@@ -1,8 +1,36 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import type { JournalEvent } from '../types';
+import type { Character, JournalEvent } from '../types';
 import { JournalChronicle } from './JournalChronicle';
+
+const shareHero: Character = {
+  id: '1',
+  name: 'Test',
+  race: 'human',
+  character_class: 'fighter',
+  level: 1,
+  abilities: { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 },
+  hp: 10,
+  max_hp: 10,
+  armor_class: 10,
+  mana: 0,
+  max_mana: 0,
+  xp: 0,
+  gold: 0,
+  inventory: [],
+  location: 'Cellar',
+  in_combat: false,
+  spell_slots: {},
+  max_spell_slots: {},
+  known_spells: [],
+  prepared_spells: [],
+  spellcasting_ability: 'int',
+  difficulty: 'normal',
+  tone: 'balanced',
+  humor: 'rare',
+  verbose: false,
+};
 
 const events: JournalEvent[] = [
   {
@@ -29,5 +57,15 @@ describe('JournalChronicle play feed', () => {
     expect(screen.getByTestId('play-earlier-beats-fold')).toBeInTheDocument();
     expect(screen.getByText(/The stone panel hums softly/)).toBeInTheDocument();
     expect(screen.queryByText(/You find chalk marks/)).not.toBeVisible();
+  });
+
+  it('shows share on the latest play peek beat', () => {
+    render(
+      <LocaleProvider>
+        <JournalChronicle events={events} mode="play" latestPrimary character={shareHero} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('play-latest-beat-share')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Share this beat/i })).toBeInTheDocument();
   });
 });

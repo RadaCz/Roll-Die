@@ -36,7 +36,8 @@
 .app-shell.play-active .bottom-nav {
   position: relative;
   z-index: 5;
-  min-height: calc(48px + var(--safe-bottom, 0px));
+  min-height: calc(48px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  padding-bottom: calc(4px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   border-top: 1px solid color-mix(in srgb, #000 55%, transparent);
   background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, #000);
   opacity: 0.96;
@@ -2512,6 +2513,18 @@
   display: none;
 }
 
+.play-feed-pacing .play-feed-latest-share {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.play-feed-pacing .play-feed-latest-share .share-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+
 .play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-beat:not(:last-child) {
   margin-bottom: 0;
 }
@@ -2700,6 +2713,20 @@
 
   .action-composer-immersive .composer-sheet-backdrop {
     touch-action: none;
+  }
+
+  .composer-spell-sheet-list button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: 52px;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .composer-spell-sheet-list small {
+    font-size: 0.78rem;
+    line-height: 1.25;
   }
 }
 
@@ -5727,20 +5754,22 @@
   }
 
   .adventure-screen .explore-dice-chip {
-    height: 100%;
-    padding: 2px 4px;
-    gap: 4px;
+    min-height: 44px;
+    height: auto;
+    padding: 6px 8px;
+    gap: 6px;
     border: 1px solid #96723f;
     border-radius: 7px;
     background: #25201c;
     color: #f3deaf;
-    font-size: 0.76rem;
-    line-height: 1.12;
+    font-size: 0.78rem;
+    line-height: 1.2;
   }
 
   .adventure-screen .explore-dice-face {
-    flex-basis: 24px;
-    height: 26px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
   }
 
   .adventure-screen .explore-dice-label {

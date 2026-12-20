@@ -607,6 +607,60 @@
   .char-v2-return-fight {
     min-height: 44px;
   }
+
+  .char-v2-inventory-shortcut {
+    min-height: 44px;
+  }
+
+  .char-market-trade .play-npc-topic {
+    min-height: 44px;
+  }
+
+  .char-v2-combat-basics-fold {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+    background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 70%, transparent);
+  }
+
+  .char-v2-combat-basics-fold summary {
+    cursor: pointer;
+    list-style: none;
+    font-weight: 650;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .char-v2-combat-basics-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .char-v2-spell-section-lead {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .char-v2-spell-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .char-v2-spell-text {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .char-v2-spell-tags {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .char-v2-tag {
+    font-size: 0.68rem;
+  }
 }
 
 .char-v2-combat-interrupt .char-v2-condition {
