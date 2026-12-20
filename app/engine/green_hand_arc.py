@@ -124,11 +124,9 @@ def _folded(action: str) -> str:
 
 
 def _toll_social_skill(folded: str) -> str:
-    if re.search(r"\b(intimidat\w*|threaten\w*|bully\w*|zastraš\w*|zastras\w*)\b", folded):
-        return "Intimidation"
-    if re.search(r"\b(bluff|deceive|deception|lie|courier|messenger|oklam|posel)\b", folded):
-        return "Deception"
-    return "Persuasion"
+    from .skill_challenges import social_skill_from_intent
+
+    return social_skill_from_intent(folded) or "Persuasion"
 
 
 def _echo_toll_success_tail(flags: dict) -> list[str]:

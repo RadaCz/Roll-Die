@@ -10,7 +10,8 @@ from app.api import app
 from app.director.chapter_one_scenes import SHRINE
 from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
-from app.director.normal_interpreter import interpret_with_llm
+from app.director.normal_interpreter import interpret_deterministic_normal, interpret_with_llm
+from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
 from app.director.models import StructuredActionProposal
 from app.director.scene_package import build_scene_package
 from app.director.validator import validate_proposal
@@ -399,6 +400,58 @@ async def test_normal_llm_narrative_only(monkeypatch):
     )
     assert result.kind == "narrative"
     assert "still" in result.player_message.lower()
+
+
+@pytest.mark.asyncio
+async def test_normal_deterministic_goal_method_before_llm(monkeypatch):
+    game = GameEngine()
+    hero = game.create_character(2, "Fighter NL", "human", "fighter")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+
+    monkeypatch.setattr(
+        "app.director.interpret.lite_interpret",
+        lambda *_a, **_k: StructuredActionProposal(
+            interaction_id=None,
+            normalized_action="I fix Rell with a cold stare until he drops the false toll",
+            narrative_only=True,
+            confidence=0.35,
+        ),
+    )
+    llm = AsyncMock(return_value=None)
+    monkeypatch.setattr("app.director.interpret.interpret_with_llm", llm)
+    result = await interpret_player_text(
+        "I fix Rell with a cold stare until he drops the false toll",
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+    )
+    llm.assert_not_called()
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "landing.persuade_rell"
+    assert result.proposal.ability == "Intimidation"
+
+
+def test_interpret_deterministic_rogue_defaults_deception():
+    game = GameEngine()
+    hero = game.create_character(3, "Rogue NL", "human", "rogue")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    proposal = interpret_deterministic_normal(
+        "pose as a Green Hand courier and convince Rell to drop the toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "landing.persuade_rell"
+    assert proposal.ability == "Deception"
 
 
 @pytest.mark.asyncio

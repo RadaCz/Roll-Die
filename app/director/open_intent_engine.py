@@ -83,7 +83,12 @@ def meta_inquire_clarification_copy(*, cs: bool, en_options: str, cs_options: st
 
 def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> str | None:
     """Engine-owned social skills — do not duplicate verb vocab in location hooks."""
-    del package
+    if package:
+        from app.engine.social_inquiry import resolve_social_skill
+
+        resolved = resolve_social_skill(text, package)
+        if resolved:
+            return resolved
     return social_skill_from_intent(text)
 
 

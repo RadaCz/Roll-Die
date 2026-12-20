@@ -22,8 +22,125 @@ from app.ai.registry import narration_gateway_for
 from app.settings import Settings
 
 from .models import StructuredActionProposal
+from app.engine.social_inquiry import (
+    fold_social_text,
+    is_ask_price_inquiry,
+    is_explicit_pay_consent,
+    is_refuse_pay_at_scene,
+    is_shared_social_attempt,
+    resolve_social_skill,
+    scene_subject_re_for_package,
+)
 
 logger = logging.getLogger(__name__)
+
+
+def _interaction_row(package: dict[str, Any], *needles: str) -> dict[str, Any] | None:
+    for row in package.get("interactions") or []:
+        iid = str(row.get("interaction_id") or "").casefold()
+        if any(needle in iid for needle in needles):
+            return row
+    return None
+
+
+def _normalized_persuade_action(
+    row: dict[str, Any],
+    skill: str,
+    *,
+    cs: bool,
+) -> str:
+    base = str(row.get("suggested_action_text") or "").strip()
+    folded = base.casefold()
+    if skill == "Intimidation":
+        if "rell" in folded:
+            return "intimidate Rell to drop the false toll"
+        if "sera" in folded:
+            return "intimidate Sera to release the crate"
+        return base or "intimidate to end the standoff"
+    if skill == "Deception":
+        if "rell" in folded:
+            return "bluff Rell as a Green Hand courier" if not cs else "oklamat Rella jako posla"
+        if "sera" in folded:
+            return "bluff Sera about the crate ledger" if not cs else "oklamat Seru ohledně knihy"
+        return base or "bluff through the conflict"
+    return base or "persuade to resolve the standoff"
+
+
+def interpret_deterministic_normal(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    """Goal+method binding for Normal tier using the same ScenePackage + engine skills as Lite."""
+    folded = fold_social_text(text)
+    subject_re = scene_subject_re_for_package(package)
+    cs = language == "cs"
+
+    if is_ask_price_inquiry(folded, subject_re=subject_re):
+        row = _interaction_row(package, "ask_", "price")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=0.86,
+            )
+
+    if is_explicit_pay_consent(folded, subject_re=subject_re):
+        row = _interaction_row(package, "pay", "bribe")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=0.88,
+            )
+
+    if is_refuse_pay_at_scene(folded, package):
+        question = (
+            "Nechceš platit — chceš vyjednávat, nebo jít do konfliktu?"
+            if cs
+            else "You refuse to pay — do you want to negotiate or escalate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+
+    if not is_shared_social_attempt(folded, package):
+        return None
+
+    row = _interaction_row(package, "persuade", "bluff", "negotiate", "social")
+    if not row:
+        return None
+
+    skill = resolve_social_skill(text, package)
+    if skill is None:
+        question = (
+            "Chceš přesvědčit, oklamat, nebo zastrašit?"
+            if cs
+            else "Do you want to persuade, bluff, or intimidate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.45,
+            approach="ambiguous",
+        )
+
+    return StructuredActionProposal(
+        interaction_id=row["interaction_id"],
+        normalized_action=_normalized_persuade_action(row, skill, cs=cs),
+        intent_kind="talk",
+        confidence=0.84,
+        ability=skill,
+    )
 
 _RETRYABLE = RETRYABLE_PROVIDER_ERRORS + (httpx.ConnectError, httpx.ReadError)
 

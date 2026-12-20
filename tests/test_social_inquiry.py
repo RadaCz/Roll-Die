@@ -7,7 +7,11 @@ from app.engine.social_inquiry import (
     fold_social_text,
     is_ask_price_inquiry,
     is_explicit_pay_consent,
+    is_refuse_pay_at_scene,
+    is_shared_social_attempt,
+    resolve_social_skill,
 )
+from app.director.normal_interpreter import interpret_deterministic_normal
 from app.engine.service import GameEngine
 from app.engine.broken_moon_wharf import try_inquire_crate_hush_price
 from app.director.lite_interpreter import lite_interpret
@@ -78,3 +82,50 @@ def test_wharf_engine_quote_echo_steel():
     joined = " ".join(result.events)
     assert "gp" in joined
     assert "Persuasion" in joined or "DC" in joined
+
+
+def test_shared_social_goal_method_intimidate_at_landing():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    folded = fold_social_text(
+        "I fix Rell with a cold stare until he drops the false toll"
+    )
+    assert is_shared_social_attempt(folded, pkg)
+    assert resolve_social_skill(
+        "I fix Rell with a cold stare until he drops the false toll", pkg
+    ) == "Intimidation"
+
+
+def _hero_at_landing():
+    game = GameEngine()
+    hero = game.create_character(1, "Landing Intent", "human", "fighter")
+    hero.location = "The Moonbroken Landing"
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags["green_hand_quest_accepted"] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    return game, hero
+
+
+def test_refuse_pay_at_landing_clarifies():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    folded = fold_social_text("I won't pay Rell's toll — not a single coin")
+    assert is_refuse_pay_at_scene(folded, pkg)
+    proposal = interpret_deterministic_normal(
+        "I won't pay Rell's toll — not a single coin", pkg, language="en"
+    )
+    assert proposal is not None
+    assert proposal.needs_clarification
+
+
+def test_normal_deterministic_goal_method_binds_persuade_chip():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = interpret_deterministic_normal(
+        "I fix Rell with a cold stare until he drops the false toll",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "landing.persuade_rell"
+    assert proposal.ability == "Intimidation"

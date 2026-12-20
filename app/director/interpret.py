@@ -37,7 +37,7 @@ from .impossible import is_clearly_impossible
 from .lite_interpreter import lite_interpret
 from .models import InterpretResult, StructuredActionProposal
 from .narrative_fallback import narrative_scene_response
-from .normal_interpreter import interpret_with_llm
+from .normal_interpreter import interpret_deterministic_normal, interpret_with_llm
 from .scene_package import build_scene_package
 from .validator import validate_proposal
 
@@ -122,7 +122,15 @@ async def interpret_player_text(
             and not proposal.needs_clarification
             and not proposal.unsupported
         )
-        if proposal is None or soft_narrative:
+        needs_normal_bind = proposal is None or soft_narrative
+        if needs_normal_bind:
+            deterministic = interpret_deterministic_normal(
+                stripped, package, language=language
+            )
+            if deterministic is not None:
+                proposal = deterministic
+                needs_normal_bind = False
+        if needs_normal_bind:
             llm_proposal = await interpret_with_llm(stripped, package, settings=settings)
             if llm_proposal is not None:
                 proposal = llm_proposal
