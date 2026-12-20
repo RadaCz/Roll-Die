@@ -136,7 +136,7 @@ def run_natural_chapter_closure(character_class: str, seed: int) -> tuple[GameEn
         "talk to Caldus about the shrine bell",
         "travel to The Goblin Market",
         "confront Nib with the broken-moon brass token",
-        "ask Nib about the shrine bell; persuade",
+        "ask Nib about the shrine bell",
         f"travel to {SHRINE}",
         "return the shrine bell to Caldus",
         "talk to Caldus about the vault of echoes",

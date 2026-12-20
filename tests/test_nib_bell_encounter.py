@@ -100,6 +100,7 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
         if row["interaction_id"] == "market.ask_nib_bell"
     )
     assert offered["label"] == "Ask Nib to honor the proof"
+    assert offered["suggested_action_text"] == "ask Nib about the shrine bell"
     assert "No roll" in offered["outcomes_summary"]
     assert "market.ask_nib_bell" in {
         row["interaction_id"] for row in package_after_proof["ui_suggestions"]

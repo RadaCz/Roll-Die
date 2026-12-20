@@ -96,6 +96,12 @@ def test_lite_generic_ask_bell_routes_to_honor_when_proof_pressed():
     assert vague is not None
     assert vague.interaction_id == "market.ask_nib_bell"
     assert vague.needs_clarification is False
+    assert vague.normalized_action == "ask Nib about the shrine bell"
+
+    recover = lite_interpret("Znovu požádám Niba o chrámový zvon.", pkg, language="cs")
+    assert recover is not None
+    assert recover.interaction_id == "market.ask_nib_bell"
+    assert recover.normalized_action == "ask Nib about the shrine bell"
 
 
 def test_lite_maps_ask_bell_and_inspect_when_available():

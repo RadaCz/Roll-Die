@@ -112,7 +112,7 @@ def _bell_arc(game: GameEngine, hero) -> None:
         game, hero, "confront Nib with the broken-moon brass token", None,
     )
     assert proof.state_changed and hero.quest_flags.get("corridor_brass_moon_pressed_on_nib")
-    nib, _ = resolve_action_with_pending_ability_choice(game, hero, "ask Nib about the shrine bell; persuade", None)
+    nib, _ = resolve_action_with_pending_ability_choice(game, hero, "ask Nib about the shrine bell", None)
     assert nib.state_changed
     assert hero.quest_flags.get("bell_acquired") or hero.quest_flags.get("bell_found")
     _travel(game, hero, SHRINE)
