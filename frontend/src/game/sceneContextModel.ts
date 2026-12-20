@@ -105,6 +105,49 @@ const MARKET_BELL_APPROACH_IDS = new Set([
   'market.press_green_hand_brand',
 ]);
 
+/** Post-war waterway / brass beats — engine-authored class skills and DCs in outcomes_summary. */
+const MARKET_WATERWAY_APPROACH_IDS = new Set([
+  'market.waterway_fence_line',
+  'market.search_waterway_fence_chalk',
+  'market.search_runner_cache',
+  'market.invent_brass_scheme',
+  'market.sting_ferry_rumormonger',
+]);
+
+const MARKET_SCENE_APPROACH_IDS = new Set([
+  ...MARKET_BELL_APPROACH_IDS,
+  ...MARKET_WATERWAY_APPROACH_IDS,
+]);
+
+/** Shrine talk/study beats with readable costs (not generic travel). */
+const SHRINE_SCENE_APPROACH_IDS = new Set([
+  'shrine.talk_caldus_bell',
+  'shrine.seal_waterway_gossip',
+  'shrine.study_map_fragment',
+  'shrine.collect_pilgrim_favor',
+  'shrine.altar_take',
+  'shrine.altar_respect',
+]);
+
+function buildSceneApproaches(
+  interactions: ScenePackageInteraction[],
+  allowedIds: Set<string>,
+): SceneContextApproachView[] {
+  return interactions
+    .filter(
+      interaction => allowedIds.has(interaction.interaction_id)
+        && Boolean(interaction.outcomes_summary?.trim())
+        && interaction.category !== 'travel'
+        && interaction.category !== 'explore_survey',
+    )
+    .map(interaction => ({
+      interactionId: interaction.interaction_id,
+      label: interaction.label,
+      summary: interaction.outcomes_summary!.trim(),
+      action: interaction.suggested_action_text?.trim() || null,
+    }));
+}
+
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
   if (!npc.talk_available) return null;
   const hint = (npc.talk_action_hint || '').trim();
@@ -304,18 +347,10 @@ export function buildSceneContextView(
           action: interaction.suggested_action_text?.trim() || null,
         }))
       : pkg.location_id === 'The Goblin Market'
-        ? interactions
-          .filter(interaction => (
-            MARKET_BELL_APPROACH_IDS.has(interaction.interaction_id)
-            && Boolean(interaction.outcomes_summary?.trim())
-          ))
-          .map(interaction => ({
-            interactionId: interaction.interaction_id,
-            label: interaction.label,
-            summary: interaction.outcomes_summary!.trim(),
-            action: interaction.suggested_action_text?.trim() || null,
-          }))
-    : [];
+        ? buildSceneApproaches(interactions, MARKET_SCENE_APPROACH_IDS)
+        : pkg.location_id === 'The Shrine of the Forgotten'
+          ? buildSceneApproaches(interactions, SHRINE_SCENE_APPROACH_IDS)
+          : [];
 
   return {
     locationId: pkg.location_id,
