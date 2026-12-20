@@ -1689,8 +1689,14 @@
     color: #402414;
   }
 
-  .adventure-screen .play-situation-compact-closed-row .play-situation-risk {
+  .adventure-screen .play-situation-compact-closed-row .play-situation-npc {
+    grid-column: 1 / -1;
     grid-row: 3;
+    min-width: 0;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-risk {
+    grid-row: 4;
   }
 
   .adventure-screen .play-situation-compact-closed-row :is(.play-situation-glyph, .play-situation-echo-kicker) {
@@ -1698,8 +1704,15 @@
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-echo {
-    grid-row: 4;
+    grid-row: 5;
     margin-top: 4px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-hint-collapsed {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .adventure-scene-place {
@@ -5923,6 +5936,8 @@
     padding: 2px 6px 3px;
     margin-inline: -7px;
     font-size: 0.82rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   /* The details button already provides the row height. A wrapped title

@@ -811,6 +811,19 @@ const cs: Record<string, string> = {
   'Rope of cracked shrine bells': 'Lano s prasklými svatynními zvony',
   'Last shrine-brass crate under a broken-moon mark': 'Poslední bedna se svatynní mosazí pod znakem zlomeného měsíce',
   'Inspect the false toll rope': 'Prohlédnout lano falešného mýta',
+  'Search the fence board for wet brass chalk': 'Prohledat prkno plotu kvůli mokré mosazné křídě',
+  'Fence runners still flinch from the landing steel — the board is harder to lift.':
+    'Plotoví běžci se stále lekají oceli z přístaviště — prkno jde zvednout hůř.',
+  'The courier lie is still being tested — Nib\'s fence does not loosen for a bluff.':
+    'Lež o kurýrovi se stále zkouší — Nibův plot se kvůli blufu neuvolní.',
+  'Quiet landing trust loosens Nib\'s fence a notch.':
+    'Klidná důvěra z přístaviště povolí Nibův plot o stupínek.',
+  'The real courier mark eases the fence runners.':
+    'Skutečný kurýrský znak uklidní běžce u plotu.',
+  'You still carry Rell\'s courier mark — show it at the fence board to ease the search.':
+    'Pořád neseš Rellův kurýrský znak — ukaž ho u prkna plotu a hledání bude snazší.',
+  'Wet brass chalk still waits behind Nib\'s loose fence board — search it before pilgrims copy the rumor.':
+    'Mokrá mosazná křída pořád čeká za Nibovým uvolněným prknem — prohledej ho, než poutníci tu fámu opíšou.',
   'Talk Rell down from the false toll': 'Přemluvit Rella, ať pustí falešné mýto',
   "Rell's false toll bars the pier. Asking the price spends no gold. A social attempt is one try — words, coin, or steel after that.":
     'Rellovo falešné mýto blokuje přístaviště. Zeptat se na cenu nestojí zlato. Společenský pokus je jen jeden — potom slova, mince, nebo ocel.',
