@@ -31,6 +31,9 @@ _PRESS_REFUSE_IOU = "market.press_refuse_iou"
 _SEARCH_RUNNER = "market.search_runner_cache"
 _PRESS_RUNNER_SLIP = "market.press_runner_slip"
 _SPEAK_NIB = "market.speak_nib"
+_COLLECT_SILT_HUSH = "market.collect_silt_ledger_hush"
+_FENCE_LINE = "market.waterway_fence_line"
+_SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
 
 _ASK_BELL_RE = re.compile(
     r"(?:ask|press|demand|zept|vypt|vyzvídej|vyzvidej|dopt).{0,40}"
@@ -107,6 +110,29 @@ _PRESS_REFUSE_IOU_RE = re.compile(
     r"(?:nib|him).{0,32}(?:pay|vymáh|vymah).{0,40}"
     r"(?:bloody|bloodstained|debt|scrap|iou|úpis|upis|dluh)|"
     r"(?:bloody|bloodstained).{0,24}(?:debt|scrap|iou|úpis)",
+    re.I,
+)
+
+_SOFT_LEDGER_HUSH_RE = re.compile(
+    r"(?:nib|him|ho).{0,56}(?:soft\s+ledger|silt).{0,40}hush|"
+    r"hush.{0,40}(?:soft\s+ledger|silt).{0,40}(?:nib|market)|"
+    r"collect.{0,32}(?:soft\s+ledger|silt).{0,32}hush",
+    re.I,
+)
+
+_FENCE_LINE_RE = re.compile(
+    r"(?:nib|him|ho).{0,56}(?:fence\s*line|market\s*fence|fence\s*gossip|runner\s*gossip)|"
+    r"(?:fence\s*line|market\s*fence|runner\s*gossip).{0,48}(?:nib|gossip|rumou?r)|"
+    r"talk to nib about the market fence line",
+    re.I,
+)
+
+_SEARCH_FENCE_CHALK_RE = re.compile(
+    r"(?:wet\s+)?brass\s+chalk|fence\s+chalk|post-war\s+chalk|mosaz\w*\s+kř\w*d\w*|"
+    r"(?:pick|pry|search|inspect|examine|prohledej|prohléd|vypáč|vypac).{0,48}"
+    r"(?:chalk|kř\w*d\w*|krid\w*).{0,40}(?:fence|board|plank|prkno|plot|deska)|"
+    r"(?:fence|board|plank|prkno|plot|deska).{0,40}(?:chalk|kř\w*d\w*|krid\w*)|"
+    r"(?:search|pry|pick).{0,40}(?:loose\s+)?fence\s+board.{0,40}chalk",
     re.I,
 )
 
@@ -248,6 +274,12 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("search_runner")
     if _PRESS_RUNNER_SLIP_RE.search(folded):
         hits.append("press_runner_slip")
+    if _SOFT_LEDGER_HUSH_RE.search(folded):
+        hits.append("collect_silt_hush")
+    if _FENCE_LINE_RE.search(folded):
+        hits.append("waterway_fence_line")
+    if _SEARCH_FENCE_CHALK_RE.search(folded):
+        hits.append("search_fence_chalk")
     if _TALK_NIB_RE.search(folded):
         hits.append("talk_nib")
 
@@ -257,9 +289,22 @@ def classify_market_approach(text: str) -> str | None:
     if "potion_discount" in hits and "confront_ledger" in hits:
         hits = [h for h in hits if h != "confront_ledger"]
     # Prefer aftermath chips over bare talk / ledger 5gp demand.
-    aftermath = {"claim_favor", "wash_coins", "press_refuse_iou", "search_runner", "press_runner_slip"}
+    aftermath = {
+        "claim_favor",
+        "wash_coins",
+        "press_refuse_iou",
+        "search_runner",
+        "press_runner_slip",
+        "collect_silt_hush",
+        "waterway_fence_line",
+        "search_fence_chalk",
+    }
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
+    if "search_fence_chalk" in hits and "search_runner" in hits:
+        hits = [h for h in hits if h != "search_runner"]
+    if "waterway_fence_line" in hits and "talk_nib" in hits:
+        hits = [h for h in hits if h != "talk_nib"]
     # Wash verbs + pilgrim/nib must not also claim pilgrim favor (mutual exclusive chips).
     if "wash_coins" in hits and "claim_favor" in hits:
         hits = [h for h in hits if h != "claim_favor"]
@@ -313,6 +358,9 @@ def market_open_intent_proposal(
         "press_refuse_iou": _PRESS_REFUSE_IOU,
         "search_runner": _SEARCH_RUNNER,
         "press_runner_slip": _PRESS_RUNNER_SLIP,
+        "collect_silt_hush": _COLLECT_SILT_HUSH,
+        "waterway_fence_line": _FENCE_LINE,
+        "search_fence_chalk": _SEARCH_FENCE_CHALK,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -348,6 +396,12 @@ def market_open_intent_proposal(
             options.append(
                 "ukázat Nibovi balicí lístek" if cs else "show Nib the runner's packing slip"
             )
+        if _COLLECT_SILT_HUSH in interactions:
+            options.append("zeptat se Niba na Soft Ledger hush" if cs else "talk to Nib about the Soft Ledger hush")
+        if _FENCE_LINE in interactions:
+            options.append("zeptat se Niba na plot gossip" if cs else "talk to Nib about the market fence line")
+        if _SEARCH_FENCE_CHALK in interactions:
+            options.append("hledat mokrou mosazovou křídu" if cs else "search the fence board for wet brass chalk")
         if _SPEAK_NIB in interactions:
             options.append("promluvit s Nibem" if cs else "talk to Nib")
         if not options:
@@ -465,6 +519,21 @@ def market_open_intent_proposal(
                 if cs
                 else "Nib is not available to talk right now."
             ),
+            "collect_silt_hush": (
+                "Soft Ledger hush u Niba teď není k sebrání."
+                if cs
+                else "Collecting the Soft Ledger hush at Nib is not available right now."
+            ),
+            "waterway_fence_line": (
+                "Plot gossip u Niba teď není k vyslechnutí."
+                if cs
+                else "Hearing Nib's market fence line is not available right now."
+            ),
+            "search_fence_chalk": (
+                "Mokrá mosazová křída za plotem teď není k hledání."
+                if cs
+                else "Searching for wet brass chalk behind the fence board is not available right now."
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -474,7 +543,11 @@ def market_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "talk" if approach not in {"inspect_stall", "search_runner"} else "inspect"
+    intent_kind = (
+        "inspect"
+        if approach in {"inspect_stall", "search_runner", "search_fence_chalk"}
+        else "talk"
+    )
     if approach in (
         "demand_gold",
         "potion_discount",

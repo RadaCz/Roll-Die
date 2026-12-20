@@ -19,6 +19,7 @@ _FACE_STALKER = "corridor.face_stalker"
 _FOLLOW_TRAIL = "corridor.follow_stalker_trail"
 _FOLLOW_TRACKS = "corridor.follow_tracks_to_shrine"
 _FOLLOW_WATERWAY = "corridor.follow_waterway"
+_PILGRIM_WATCH = "corridor.pilgrim_watch_patrol"
 
 _TRACKS_RE = re.compile(
     r"(?:footprint|track|stopy|stopa|šlépěj|slepej|otisk|"
@@ -70,6 +71,16 @@ _FOLLOW_WATERWAY_RE = re.compile(
     re.I,
 )
 
+_PILGRIM_WATCH_RE = re.compile(
+    r"(?:pilgrim watch|walk the watch|walk the pilgrim watch|patrol the corridor|"
+    r"watch the corridor|listen for pilgrims|poutnick\w* hlíd|poutnick\w* hlid|"
+    r"projít hlídku|projit hlidku|vyraz na hlídku|vyraz na hlidku)|"
+    r"(?:walk|patrol|listen).{0,40}(?:pilgrim|poutnick).{0,40}"
+    r"(?:watch|patrol|corridor|chodb)|"
+    r"(?:pilgrim|poutnick).{0,32}watch",
+    re.I,
+)
+
 _AMBIGUOUS_RE = re.compile(
     r"(?:něco (?:s |se )?(?:vod|chodb|tunel)|"
     r"zkusím (?:tu |tady )?(?:něco|neco)|"
@@ -114,7 +125,12 @@ def classify_corridor_approach(text: str) -> str | None:
         hits.append("follow_trail")
     if _FOLLOW_WATERWAY_RE.search(folded):
         hits.append("follow_waterway")
+    if _PILGRIM_WATCH_RE.search(folded):
+        hits.append("pilgrim_watch")
 
+    # Post-ledger corridor beat — do not treat pilgrim watch as bare water listen.
+    if "pilgrim_watch" in hits and "listen_water" in hits:
+        hits = [h for h in hits if h != "listen_water"]
     # Prefer stalker over generic listen-water when both match (post-warning phrasing).
     if "stalker" in hits and "listen_water" in hits:
         hits = [h for h in hits if h != "listen_water"]
@@ -165,6 +181,7 @@ def corridor_open_intent_proposal(
         "follow_trail": _FOLLOW_TRAIL,
         "follow_tracks": _FOLLOW_TRACKS,
         "follow_waterway": _FOLLOW_WATERWAY,
+        "pilgrim_watch": _PILGRIM_WATCH,
     }
 
     if approach == "ambiguous":
@@ -181,6 +198,8 @@ def corridor_open_intent_proposal(
             options.append("následovat mokré otisky ke svatyni" if cs else "follow the wet footprints to the shrine")
         if _FOLLOW_WATERWAY in interactions:
             options.append("jít po vodní cestě k řece" if cs else "follow the waterway to the river")
+        if _PILGRIM_WATCH in interactions:
+            options.append("projít poutnickou hlídku" if cs else "walk the pilgrim watch")
         if not options:
             return StructuredActionProposal(
                 interaction_id=None,
@@ -234,6 +253,11 @@ def corridor_open_intent_proposal(
                 if cs
                 else "The waterway travel option is not available — Mara's warning may be required first."
             ),
+            "pilgrim_watch": (
+                "Poutnická hlídka tu teď není — nejdřív uzavři říční deník u Calduse."
+                if cs
+                else "The pilgrim watch is not offered here — close the river ledger with Caldus first."
+            ),
         }
         if approach == "follow_trail" and _mentions_stalker(text):
             if _FOLLOW_TRACKS in interactions:
@@ -265,6 +289,8 @@ def corridor_open_intent_proposal(
     intent_kind = (
         "travel"
         if approach in ("follow_trail", "follow_tracks", "follow_waterway")
+        else "explore"
+        if approach == "pilgrim_watch"
         else "inspect"
     )
     if approach == "stalker":

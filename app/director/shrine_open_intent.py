@@ -13,6 +13,8 @@ from .models import StructuredActionProposal
 
 SHRINE = "The Shrine of the Forgotten"
 _PRESENT_BANDIT_LEDGER = "shrine.present_bandit_ledger"
+_REPORT_SILT_STILLED = "shrine.report_silt_heart_stilled"
+_SEAL_WATERWAY_GOSSIP = "shrine.seal_waterway_gossip"
 
 _CALDUS_RE = re.compile(r"caldus", re.I)
 _LEDGER_TOPIC_RE = re.compile(
@@ -26,6 +28,30 @@ _PRESENT_LEDGER_NOUN_RE = re.compile(
     r"(?:show|present|hand|give|dej|dám|dam|předlož|predloz|předám|predam|ukaz|ukaž|ukáž)",
     re.I,
 )
+_REPORT_SILT_TOPIC_RE = re.compile(
+    r"\b(silt[-\s]*heart|heart\s+pulse|river\s+pulse|river\s+ledger|pulse\s+in\s+the\s+silt|"
+    r"siltov\w+\s+srdc\w+|srdc\w+\s+siltu|underground\s+river)\b",
+    re.I,
+)
+_REPORT_SILT_STATE_RE = re.compile(
+    r"\b(stilled|still|quiet|settled|went\s+still|matches?\s+your|echo\s+ward|ztiš|ztis|"
+    r"utich|spalo|uklidnil)\b",
+    re.I,
+)
+_REPORT_SILT_VERB_RE = re.compile(
+    r"\b(tell|report|brief|update|explain|close|sděl|sdel|řekn|rekn|promluv|mluv|talk)\b",
+    re.I,
+)
+_SEAL_GOSSIP_RE = re.compile(
+    r"(?:caldus|němu|nemu).{0,72}"
+    r"(?:seal|burn|close|utech|uťeh|zapečet|zapecet|utech|uhas).{0,48}"
+    r"(?:gossip|rumou?r|fence|market|chalk|scrap)|"
+    r"(?:seal|burn|close).{0,48}(?:market|fence).{0,40}(?:gossip|rumou?r|chalk).{0,48}"
+    r"(?:caldus|him|němu|nemu)|"
+    r"(?:wet\s+)?brass\s+chalk.{0,56}(?:gossip|rumou?r|seal|ledger).{0,40}(?:caldus|him)|"
+    r"(?:tell|ask|řekn|rekn).{0,32}caldus.{0,72}(?:seal|gossip|rumou?r|chalk|fence\s+board)",
+    re.I,
+)
 
 
 def _fold(text: str) -> str:
@@ -33,10 +59,16 @@ def _fold(text: str) -> str:
 
 
 def classify_shrine_approach(text: str) -> str | None:
-    """Return ``present_ledger`` when text targets Caldus bandit-ledger briefing."""
+    """Return shrine Caldus talk targets: silt report, gossip seal, or bandit ledger."""
     folded = _fold(text)
     if not _CALDUS_RE.search(folded):
         return None
+    if _SEAL_GOSSIP_RE.search(folded):
+        return "seal_gossip"
+    if _REPORT_SILT_TOPIC_RE.search(folded) and (
+        _REPORT_SILT_STATE_RE.search(folded) or _REPORT_SILT_VERB_RE.search(folded)
+    ):
+        return "report_silt_stilled"
     if not _LEDGER_TOPIC_RE.search(folded):
         return None
     # Chip: "talk to Caldus about the bandit ledger" — accept telegraphic Caldus+ledger combos.
@@ -66,6 +98,50 @@ def shrine_open_intent_proposal(
         return None
 
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if approach == "report_silt_stilled":
+        if _REPORT_SILT_STILLED not in interactions:
+            cs = language == "cs"
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=(
+                    "Hlášení o utichlém siltovém srdci u Calduse teď není dostupné."
+                    if cs
+                    else "Reporting the stilled silt-heart to Caldus is not available right now."
+                ),
+                confidence=0.4,
+            )
+        row = interactions[_REPORT_SILT_STILLED]
+        canonical = (row.get("suggested_action_text") or row.get("action") or text).strip()
+        return StructuredActionProposal(
+            interaction_id=_REPORT_SILT_STILLED,
+            normalized_action=canonical,
+            intent_kind="talk",
+            confidence=0.93,
+        )
+    if approach == "seal_gossip":
+        if _SEAL_WATERWAY_GOSSIP not in interactions:
+            cs = language == "cs"
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=(
+                    "Pečetění tržního drbu u Calduse teď není dostupné — nejdřív mosazná křída z plotu."
+                    if cs
+                    else "Sealing market gossip with Caldus is not available yet — recover the fence chalk first."
+                ),
+                confidence=0.4,
+            )
+        row = interactions[_SEAL_WATERWAY_GOSSIP]
+        canonical = (row.get("suggested_action_text") or row.get("action") or text).strip()
+        return StructuredActionProposal(
+            interaction_id=_SEAL_WATERWAY_GOSSIP,
+            normalized_action=canonical,
+            intent_kind="talk",
+            confidence=0.92,
+        )
     if approach == "present_ledger":
         if _PRESENT_BANDIT_LEDGER not in interactions:
             cs = language == "cs"
