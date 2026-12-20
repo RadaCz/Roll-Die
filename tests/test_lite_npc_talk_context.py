@@ -48,6 +48,43 @@ def test_fresh_shrine_generic_talk_selects_active_bell_quest(phrase):
     assert not proposal.needs_clarification
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "offer to find the shrine bell",
+        "accept the quest to recover the bell",
+        "volunteer to hunt down the thieves",
+        "ask Caldus where the bell went",
+        "Nabídnu, že najdu ukradený zvon.",
+        "Přijmu úkol vrátit zvon.",
+    ],
+)
+def test_shrine_quest_acceptance_phrases_map_to_caldus_bell(phrase):
+    _, hero = _hero(SHRINE)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        phrase,
+        pkg,
+        language="cs" if any(c in phrase for c in "ěščřžýáíéúůďťňĚŠČŘŽÝÁÍÉÚŮĎŤŇ") else "en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.talk_caldus_bell"
+    assert not proposal.narrative_only
+
+
+def test_corridor_mara_natural_approach_phrases():
+    _, hero = _hero(CORRIDOR)
+    pkg = build_scene_package(hero)
+    for phrase, lang in (
+        ("help Mara with the wounded", "en"),
+        ("jdu za Marou", "cs"),
+    ):
+        proposal = lite_interpret(phrase, pkg, language=lang)
+        assert proposal is not None, phrase
+        assert proposal.interaction_id == "corridor.talk_mara", phrase
+        assert not proposal.narrative_only
+
+
 def test_specific_bell_vault_ledger_commands_stay_precise():
     _, hero = _hero(SHRINE)
     pkg = build_scene_package(hero)

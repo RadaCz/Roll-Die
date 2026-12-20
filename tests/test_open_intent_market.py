@@ -49,10 +49,32 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Vyměním ledger za zvon.", "ledger_trade_bell"),
         ("demand the bell in exchange for the ledger", "ledger_trade_bell"),
         ("wave the ledger and demand the bell from Nib", "ledger_trade_bell"),
+        ("get the shrine bell back from Nib", "ask_bell"),
+        ("talk to Nib about the stolen bell", "ask_bell"),
+        ("recover the stolen shrine bell from Nib", "ask_bell"),
+        ("chci zpět ukradený zvon od Niba", "ask_bell"),
     ],
 )
 def test_classify_market_approaches_cs_en(phrase, approach):
     assert classify_market_approach(phrase) == approach
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "get the shrine bell back from Nib",
+        "I need Nib to return the shrine bell",
+        "promluvit s Nibem o kradeném zvonu",
+    ],
+)
+def test_lite_maps_natural_nib_bell_phrases(phrase):
+    _, hero = _hero_at_market(bell_quest_accepted=True)
+    pkg = build_scene_package(hero)
+    lang = "cs" if any(c in phrase for c in "ěščřžýáíéúůďťň") else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.interaction_id == "market.ask_nib_bell"
+    assert proposal.needs_clarification is False
 
 
 def test_lite_maps_ask_bell_and_inspect_when_available():
