@@ -65,6 +65,31 @@ def test_brass_yard_alarm_disabled_atmosphere():
     assert "vex" in line.casefold()
 
 
+def test_market_fence_chalk_atmosphere_remembers_landing_method():
+    trusted = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+    )
+    frightened = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+    )
+    quiet = location_arrival_atmosphere(trusted).casefold()
+    steel = location_arrival_atmosphere(frightened).casefold()
+    assert "quiet landing" in quiet
+    assert "landing steel" in steel
+    assert quiet != steel
+
+
 def test_wharf_known_atmosphere_names_sera_and_crate():
     hero = _hero("The Broken Moon Wharf", broken_moon_wharf_known=True)
     line = location_arrival_atmosphere(hero)

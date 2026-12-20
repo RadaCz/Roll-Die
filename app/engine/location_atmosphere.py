@@ -198,6 +198,32 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "you scraped muted brass from a haunt you broke in steel, not rite."
             )
         if flags.get("green_hand_campaign_complete"):
+            from .waterway_silt_coda import waterway_fence_chalk_pending
+
+            if waterway_fence_chalk_pending(flags):
+                if flags.get("green_hand_toll_intimidated") or flags.get("green_hand_toll_fought"):
+                    return (
+                        "Nib's claws stay tight — fence runners still watch your landing steel, "
+                        "and the loose board behind his stall smells of rusted nails."
+                    )
+                if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+                    return (
+                        "Nib will not look you in the eye — the courier story from the landing "
+                        "is still being weighed behind his stall."
+                    )
+                if flags.get("green_hand_named_fence") or (
+                    flags.get("green_hand_toll_persuaded")
+                    and not flags.get("green_hand_toll_intimidated")
+                    and not flags.get("green_hand_toll_deceived")
+                ):
+                    return (
+                        "Nib's stall stays open to a quiet landing name — wet brass chalk still waits "
+                        "behind the loose fence board if you search it."
+                    )
+                return (
+                    "Nib taps the loose fence board behind his stall — post-war pilgrims still buy "
+                    "rumors written in wet brass chalk."
+                )
             if flags.get("green_hand_lasting_steel_heat"):
                 return (
                     "Nib's claws tighten on his counter — Caldus closed the brass war counting your steel, "

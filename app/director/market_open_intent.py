@@ -642,9 +642,13 @@ def market_open_intent_proposal(
         "post_brass_fence_read",
     ):
         intent_kind = "talk" if approach not in {"invent_brass_scheme", "post_brass_fence_read"} else "skill"
+    action_text = row.get("suggested_action_text") or text.strip()
+    if approach == "search_fence_chalk" and text.strip():
+        # Keep mark, Guidance, tools, and pry wording so the engine can check them.
+        action_text = text.strip()
     return StructuredActionProposal(
         interaction_id=interaction_id,
-        normalized_action=row.get("suggested_action_text") or text.strip(),
+        normalized_action=action_text,
         intent_kind=intent_kind,
         confidence=0.88,
         target_refs=(),

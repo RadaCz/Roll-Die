@@ -93,6 +93,7 @@ def test_market_fence_line_typed_send():
     [
         "search the fence board for wet brass chalk",
         "pry the loose plank behind Nib for brass chalk",
+        "show the courier mark and search the fence board for wet brass chalk",
     ],
 )
 def test_market_fence_chalk_typed_send(phrase):
@@ -109,6 +110,11 @@ def test_market_fence_chalk_typed_send(phrase):
     assert proposal.interaction_id == "market.search_waterway_fence_chalk"
     assert not proposal.needs_clarification
     assert not proposal.narrative_only
+    if "courier mark" in phrase:
+        from app.director.validator import validate_proposal
+
+        validated = validate_proposal(proposal, pkg, hero)
+        assert "courier mark" in (validated.normalized_action or "").casefold()
 
 
 def test_river_quiet_ferry_watch_without_brass_scavenge_flag():

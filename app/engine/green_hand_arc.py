@@ -148,14 +148,28 @@ def _echo_toll_success_tail(flags: dict) -> list[str]:
     return []
 
 
-def _has_courier_mark(character: CharacterState) -> bool:
+def has_courier_mark(character: CharacterState) -> bool:
+    """Inventory string remains the save-compatible identity; instances stay in sync."""
     needle = COURIER_MARK_ITEM.casefold()
-    return any(needle in str(item).casefold() for item in (character.inventory or []))
+    if any(needle in str(item).casefold() for item in (character.inventory or [])):
+        return True
+    return any(
+        needle in str(entry.get("name", "")).casefold()
+        for entry in (character.item_instances or [])
+        if isinstance(entry, dict)
+    )
+
+
+def _has_courier_mark(character: CharacterState) -> bool:
+    return has_courier_mark(character)
 
 
 def _grant_courier_mark(character: CharacterState) -> None:
     if not _has_courier_mark(character):
         character.inventory.append(COURIER_MARK_ITEM)
+        from .equipment import sync_item_instances
+
+        sync_item_instances(character)
 
 
 def _is_price_inquiry(folded: str) -> bool:
@@ -379,9 +393,10 @@ def try_persuade_green_hand_toll(
         )
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     if re.search(r"\bguidance\b", folded):
         from .cellar_passage import knows_guidance
-        from .concentration import EFFECT_GUIDANCE, start_concentration
+        from .concentration import EFFECT_GUIDANCE
 
         if not knows_guidance(character):
             return TurnResult(
@@ -391,13 +406,13 @@ def try_persuade_green_hand_toll(
                 costs_adventure_mana=False,
                 action_rejected=True,
             )
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        # Shared cast path: pending Guidance is spent by skill_check, not recast.
+        if character.concentration_effect != EFFECT_GUIDANCE:
+            cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+            if not cast_result.state_changed:
+                return cast_result
+            guidance_prelude.extend(cast_result.events)
+            spell_facts = dict(cast_result.spell_facts or {})
 
     dc = persuasion_dc(flags)
     toll_skill = _toll_social_skill(folded)
@@ -444,29 +459,39 @@ def try_persuade_green_hand_toll(
                 "The Green Hand will hear that this road answers to the shrine's quiet now — quest complete.",
             ]
         events = [
-            f"{toll_skill} check: {check.total} vs DC {dc} — success.{lucky}",
             *guidance_prelude,
+            f"{toll_skill} check: {check.total} vs DC {dc} — success.{lucky}",
             *method_lines,
         ]
         if flags.get(FLAG_MC_HELPED_BANDIT):
             events.insert(
-                1,
+                1 if not guidance_prelude else len(guidance_prelude) + 1,
                 "Your mercy at the bandit camp opens Rell's ear — the collector stands down without a fight.",
             )
         events.extend(_echo_toll_success_tail(flags))
         return TurnResult(
-            action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            spell_facts=spell_facts,
+            costs_adventure_mana=False,
         )
     flags[FLAG_TOLL_PERSUADE_FAILED] = True
     flags[FLAG_TOLL_BRIBE_OFFERED] = True
     cost = toll_gold_gp(flags)
     events = [
-        f"{toll_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
         *guidance_prelude,
+        f"{toll_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
         f"Rell sneers: pay {cost} gp for the toll, or cut the rope with steel. Words will not work twice.",
     ]
     return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        action,
+        events,
+        True,
+        save_facts={"skill": skill_facts},
+        spell_facts=spell_facts,
+        costs_adventure_mana=False,
     )
 
 

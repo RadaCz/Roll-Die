@@ -1542,14 +1542,32 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             tools_help = carries_thieves_tools(character)
             fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
             cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
+            from app.engine.waterway_silt_coda import (
+                default_fence_chalk_approach,
+                fence_chalk_dc,
+            )
+
+            chalk_approach = default_fence_chalk_approach(character)
+            chalk_dc = fence_chalk_dc(flags, chalk_approach)
             if tools_help:
-                chalk_summary = "Investigation DC 10 with thieves' tools — wet brass chalk scrap; miss avoids the nail snag."
+                chalk_summary = (
+                    f"Investigation DC {chalk_dc} with thieves' tools — wet brass chalk scrap; "
+                    "miss avoids the nail snag."
+                )
             elif fighter_force:
-                chalk_summary = "Athletics DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+                chalk_summary = (
+                    f"Athletics DC {chalk_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+                )
             elif cleric_guide:
-                chalk_summary = "Guidance then Investigation DC 12 — wet brass chalk scrap."
+                chalk_summary = f"Guidance then Investigation DC {chalk_dc} — wet brass chalk scrap."
             else:
-                chalk_summary = "Investigation DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+                chalk_summary = (
+                    f"Investigation DC {chalk_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+                )
+            from app.engine.green_hand_arc import has_courier_mark
+
+            if has_courier_mark(character):
+                chalk_summary += " Show the courier mark to ease the board."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.search_waterway_fence_chalk",
@@ -4306,6 +4324,24 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
                 )
+            from app.engine.waterway_silt_coda import (
+                fence_chalk_landing_note,
+                waterway_fence_chalk_pending,
+            )
+            from app.engine.green_hand_arc import has_courier_mark
+
+            if waterway_fence_chalk_pending(flags):
+                landing_note = fence_chalk_landing_note(flags)
+                if landing_note:
+                    facts.append(landing_note)
+                else:
+                    facts.append(
+                        "Wet brass chalk still waits behind Nib's loose fence board — search it before pilgrims copy the rumor."
+                    )
+                if has_courier_mark(character):
+                    facts.append(
+                        "You still carry Rell's courier mark — show it at the fence board to ease the search."
+                    )
             # Stack independent moral axes (prisoner ≠ bandit) — same contract as Nib talk coda.
             if flags.get("mc_freed_prisoner"):
                 facts.append(
@@ -5050,6 +5086,31 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     "summary": (
                         f"Mara's secured ferry softens Nib — healing potions are "
                         f"{WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp cheaper while that route holds."
+                    ),
+                }
+            )
+    if loc == MARKET:
+        from app.engine.waterway_silt_coda import (
+            default_fence_chalk_approach,
+            fence_chalk_dc,
+            waterway_fence_chalk_pending,
+        )
+
+        if waterway_fence_chalk_pending(flags):
+            approach = default_fence_chalk_approach(character)
+            dc = fence_chalk_dc(flags, approach)
+            skill = "Athletics" if approach == "athletics" else "Investigation"
+            nail = (
+                "A miss avoids the nail snag."
+                if approach == "thieves_tools"
+                else "A miss can snag a rusted nail (−1 HP)."
+            )
+            risks.append(
+                {
+                    "risk_id": "market_waterway_fence_chalk",
+                    "summary": (
+                        f"{skill} DC {dc} on Nib's loose fence board. {nail} "
+                        "Landing method changes the DC; show a real courier mark to ease it."
                     ),
                 }
             )

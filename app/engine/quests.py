@@ -333,7 +333,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_label": "Recover Nib's wet brass chalk",
                 "objective_hint": (
                     "At the Goblin Market, search the loose fence board behind Nib's stall — "
-                    "runners still copy rumors that shrine brass died in the silt."
+                    "runners still copy rumors that shrine brass died in the silt. "
+                    "Landing method changes the DC; a real courier mark eases the board."
                     + echo_tail
                 ),
                 "objective_location": _MARKET,

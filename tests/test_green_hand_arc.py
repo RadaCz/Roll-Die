@@ -701,8 +701,7 @@ def test_empty_courier_mark_claim_does_not_open_vex():
     assert not hero.quest_flags.get("green_hand_vex_persuade_failed")
 
 
-def test_cleric_guidance_adds_to_rell_check_and_ends():
-    game = GameEngine(random.Random(17))
+def _cleric_at_landing(game: GameEngine):
     hero = game.create_character(
         2,
         "Mira",
@@ -725,6 +724,12 @@ def test_cleric_guidance_adds_to_rell_check_and_ends():
         FLAG_QUEST_ACCEPTED: True,
         FLAG_LANDING_SURVEYED: True,
     }
+    return hero
+
+
+def test_cleric_guidance_adds_to_rell_check_and_ends():
+    game = GameEngine(random.Random(17))
+    hero = _cleric_at_landing(game)
     result, _ = game.resolve_action(
         hero,
         "persuade Rell with Guidance to drop the false toll",
@@ -732,8 +737,76 @@ def test_cleric_guidance_adds_to_rell_check_and_ends():
     )
     joined = " ".join(result.events)
     assert "Guidance +" in joined
+    assert joined.index("Guidance:") < joined.index("Persuasion check")
     assert not hero.concentration_effect
     assert result.state_changed
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    skill = (result.save_facts or {}).get("skill") or {}
+    assert "Guidance +" in joined
+    assert skill.get("total") is not None
+
+
+def test_rell_guidance_uses_pending_die_without_recast():
+    game = GameEngine(random.Random(21))
+    hero = _cleric_at_landing(game)
+    game._cast_spell(hero, "cast Guidance", None)
+    pending = hero.concentration_bonus
+    assert pending > 0
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    joined = " ".join(result.events)
+    assert f"Guidance +{pending}" in joined
+    assert "replaced by Guidance" not in joined
+    assert not hero.concentration_effect
+    leftover = game.skill_check(hero, "Persuasion", 10)
+    assert "Guidance +" not in leftover[2]
+
+
+def test_rell_guidance_reject_does_not_spend_the_toll_attempt():
+    game = GameEngine(random.Random(4))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert result.action_rejected
+    assert not result.state_changed
+    assert not hero.concentration_effect
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+
+
+def test_rell_guidance_consumes_on_failure_and_reload_keeps_no_bonus():
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    game = GameEngine(random.Random(9))
+    hero = _cleric_at_landing(game)
+    hero.abilities = dict(hero.abilities)
+    hero.abilities["charisma"] = 6
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert "Guidance +" in " ".join(result.events)
+    assert not hero.concentration_effect
+    if not result.save_facts.get("skill", {}).get("success"):
+        assert hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    leftover = game.skill_check(hero, "Persuasion", 10)
+    assert "Guidance +" not in leftover[2]
+    payload = encode_character_state(asdict(hero))
+    reloaded = load_character_state(decode_character_state(payload))
+    assert not reloaded.concentration_effect
+    assert reloaded.concentration_bonus == 0
 
 
 def test_intimidation_is_steel_not_quiet_at_caldus_coda():

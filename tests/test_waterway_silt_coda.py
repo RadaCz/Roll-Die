@@ -199,6 +199,56 @@ def test_fence_chalk_cleric_guidance_chip_casts_before_check(monkeypatch):
     assert hero.quest_flags.get(FLAG_CHALK_SECURED)
 
 
+def test_fence_chalk_guidance_uses_shared_cast_and_consumes():
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+    from app.engine.spells import spell_is_castable
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+
+    game, _unused = _chalk_ready_hero(green_hand_toll_persuaded=True)
+    hero = game.create_character(1, "Pulse", "human", "cleric")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+            "silt_heart_echo_quiet": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+            "soft_ledger_silt_crossing_hush": True,
+            "soft_ledger_silt_market_hush_collected": True,
+            "waterway_market_fence_line_heard": True,
+            "green_hand_toll_persuaded": True,
+        }
+    )
+    hero.location = "The Goblin Market"
+    hero.inventory = [
+        item for item in (hero.inventory or []) if "thieves" not in str(item).casefold()
+    ]
+    from app.engine.equipment import sync_item_instances
+
+    sync_item_instances(hero)
+    assert spell_is_castable(hero, "Guidance")
+    result = try_search_waterway_fence_chalk(
+        game, hero, "search the fence board for wet brass chalk with Guidance"
+    )
+    assert result is not None
+    joined = " ".join(result.events)
+    assert "Guidance" in joined
+    assert "Guidance +" in joined
+    assert joined.index("Guidance") < joined.index("Investigation check")
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    assert not hero.concentration_effect
+    leftover = game.skill_check(hero, "Investigation", 10)
+    assert "Guidance +" not in leftover[2]
+    payload = encode_character_state(asdict(hero))
+    reloaded = load_character_state(decode_character_state(payload))
+    assert not reloaded.concentration_effect
+    assert reloaded.concentration_bonus == 0
+
+
 def test_fence_chalk_search_and_gossip_seal_objectives(monkeypatch):
     from app.engine.waterway_silt_coda import (
         FLAG_CHALK_SECURED,
@@ -240,3 +290,136 @@ def test_fence_chalk_search_and_gossip_seal_objectives(monkeypatch):
     assert hero.quest_flags.get("waterway_silt_breach_known")
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Scout the ferry silt breach"
+
+
+def _chalk_ready_hero(**extra):
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+        **extra,
+    )
+    hero.location = "The Goblin Market"
+    hero.inventory = [
+        item for item in (hero.inventory or []) if "thieves" not in str(item).casefold()
+    ]
+    from app.engine.equipment import sync_item_instances
+
+    sync_item_instances(hero)
+    return game, hero
+
+
+def test_fence_chalk_dc_differs_for_persuade_and_intimidate():
+    from app.engine.waterway_silt_coda import fence_chalk_dc
+
+    trusted = {
+        "green_hand_toll_persuaded": True,
+        "silt_heart_echo_quiet": True,
+        "soft_ledger_silt_crossing_hush": True,
+        "waterway_pilgrim_watch_complete": True,
+    }
+    frightened = {
+        **trusted,
+        "green_hand_toll_intimidated": True,
+    }
+    assert fence_chalk_dc(trusted, "investigation") == 9
+    assert fence_chalk_dc(frightened, "investigation") == 11
+    assert fence_chalk_dc(trusted, "investigation", showing_mark=True) == 8
+
+
+def test_fence_chalk_search_uses_landing_dc_and_courier_mark(monkeypatch):
+    from app.engine.green_hand_arc import COURIER_MARK_ITEM
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    seen: dict[str, int] = {}
+
+    def _capture(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        seen["dc"] = dc
+        seen["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    game, trusted = _chalk_ready_hero(green_hand_toll_persuaded=True)
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    result = try_search_waterway_fence_chalk(
+        game, trusted, "search the loose fence board for wet brass chalk"
+    )
+    assert result is not None
+    assert seen["dc"] == 9
+    assert "Quiet landing trust" in " ".join(result.events)
+
+    game, frightened = _chalk_ready_hero(
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+    )
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    scared = try_search_waterway_fence_chalk(
+        game, frightened, "search the loose fence board for wet brass chalk"
+    )
+    assert scared is not None
+    assert seen["dc"] == 11
+    assert "landing steel" in " ".join(scared.events)
+
+    game, marked = _chalk_ready_hero(green_hand_toll_persuaded=True)
+    marked.inventory.append(COURIER_MARK_ITEM)
+    from app.engine.equipment import sync_item_instances
+
+    sync_item_instances(marked)
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    shown = try_search_waterway_fence_chalk(
+        game,
+        marked,
+        "show the courier mark and search the fence board for wet brass chalk",
+    )
+    assert shown is not None
+    assert seen["dc"] == 8
+    assert "courier mark" in " ".join(shown.events).casefold()
+
+    payload = encode_character_state(asdict(marked))
+    reloaded = load_character_state(decode_character_state(payload))
+    assert reloaded.quest_flags.get("waterway_fence_chalk_secured")
+    assert any(COURIER_MARK_ITEM.casefold() in item.casefold() for item in reloaded.inventory)
+
+
+def test_empty_courier_mark_claim_does_not_search_fence():
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+
+    game, hero = _chalk_ready_hero(green_hand_toll_persuaded=True)
+    hp_before = hero.hp
+    result = try_search_waterway_fence_chalk(
+        game,
+        hero,
+        "show the courier mark and search the fence board for wet brass chalk",
+    )
+    assert result is not None
+    assert result.action_rejected
+    assert not result.state_changed
+    assert hero.hp == hp_before
+    assert not hero.quest_flags.get("waterway_fence_chalk_secured")
+
+
+def test_fence_chalk_miss_still_costs_hp_and_keeps_board_open(monkeypatch):
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+
+    game, hero = _chalk_ready_hero(green_hand_toll_intimidated=True)
+
+    def _always_fail(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=1), False, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_fail.__get__(game, GameEngine))
+    hp_before = hero.hp
+    result = try_search_waterway_fence_chalk(
+        game, hero, "search the loose fence board for wet brass chalk"
+    )
+    assert result is not None and result.state_changed
+    assert hero.hp == hp_before - 1
+    assert not hero.quest_flags.get("waterway_fence_chalk_secured")
