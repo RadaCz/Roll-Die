@@ -111,6 +111,8 @@ def test_lite_generic_ask_bell_routes_to_honor_when_proof_pressed():
         ("bluff Nib", "Deception", "market.bluff_nib_bell"),
         ("threaten Nib", "Intimidation", "market.intimidate_nib_bell"),
         ("Přesvědčit Niba", "Persuasion", "market.ask_nib_bell"),
+        ("Obelhat Niba", "Deception", "market.bluff_nib_bell"),
+        ("Zastrašit Niba", "Intimidation", "market.intimidate_nib_bell"),
     ],
 )
 def test_lite_maps_nib_social_chip_labels_not_narrative_only(phrase, skill, interaction_id):
