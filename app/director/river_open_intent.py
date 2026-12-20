@@ -24,6 +24,8 @@ _BARGAIN_SCAV = "river.bargain_scavengers"
 _PAY_SCAV = "river.pay_scavengers"
 _RECOVER_SEALS = "river.recover_seals"
 _FIGHT_SCAV = "river.fight_scavengers"
+_LISTEN_SILT = "river.listen_silt_heart_echo"
+_FIGHT_SILT = "river.fight_silt_heart_echo"
 
 _BARGAIN_SCAV_RE = re.compile(
     r"(?:bargain|negotiate|deal|domluv|vyjedn).{0,48}"
@@ -45,6 +47,18 @@ _RECOVER_SEALS_RE = re.compile(
 )
 _FIGHT_SCAV_RE = re.compile(
     r"(?:attack|fight|strike|charge|zaútoč|zautoc|bojuj).{0,32}(?:scavenger|reclaim)",
+    re.I,
+)
+_LISTEN_SILT_RE = re.compile(
+    r"(?:listen|hear|answer|focus|commune|naslouch\w*|poslouch\w*).{0,48}"
+    r"(?:silt[-\s]*heart|heart\s+pulse|pulse\s+in\s+the\s+silt|siltov\w+\s+srdc\w+|srdc\w+\s+siltu)|"
+    r"(?:listen|hear)\s+to\s+the\s+silt[-\s]*heart",
+    re.I,
+)
+_FIGHT_SILT_RE = re.compile(
+    r"(?:attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|bojuj).{0,48}"
+    r"(?:silt[-\s]*heart|heart\s+surge|srdc\w+\s+siltu|vlnu\s+siltov\w+\s+srdc\w+)|"
+    r"attack\s+the\s+silt[-\s]*heart",
     re.I,
 )
 
@@ -120,7 +134,7 @@ def _fold(text: str) -> str:
 
 
 def classify_river_approach(text: str) -> str | None:
-    """Return inspect|secure|balance|echo_shard|travel_crypt|bargain_scav|pay_scav|recover_seals|fight_scav|ambiguous|None."""
+    """Return river approach slug or ambiguous|None (ferry, scavengers, silt-heart)."""
     folded = _fold(text)
     if not folded:
         return None
@@ -136,6 +150,10 @@ def classify_river_approach(text: str) -> str | None:
         hits.append("recover_seals")
     if _FIGHT_SCAV_RE.search(folded):
         hits.append("fight_scav")
+    if _LISTEN_SILT_RE.search(folded):
+        hits.append("listen_silt")
+    if _FIGHT_SILT_RE.search(folded):
+        hits.append("fight_silt")
     if _INSPECT_RE.search(folded):
         hits.append("inspect")
     if _SECURE_RE.search(folded):
@@ -189,6 +207,8 @@ def river_open_intent_proposal(
         "pay_scav": _PAY_SCAV,
         "recover_seals": _RECOVER_SEALS,
         "fight_scav": _FIGHT_SCAV,
+        "listen_silt": _LISTEN_SILT,
+        "fight_silt": _FIGHT_SILT,
     }
 
     if approach == "ambiguous":
@@ -209,6 +229,10 @@ def river_open_intent_proposal(
             options.append("zaplatit vykradače" if cs else "pay the scavengers off")
         if _RECOVER_SEALS in interactions:
             options.append("sebrat pečetě pro Calduse" if cs else "recover the river seals")
+        if _LISTEN_SILT in interactions:
+            options.append("naslouchat pulzu siltového srdce" if cs else "listen to the silt-heart pulse")
+        if _FIGHT_SILT in interactions:
+            options.append("zaútočit na vlnu siltového srdce" if cs else "attack the silt-heart surge")
         if not options:
             return StructuredActionProposal(
                 interaction_id=None,
@@ -326,6 +350,16 @@ def river_open_intent_proposal(
                 if cs
                 else "You cannot start a fight with the scavengers here."
             ),
+            "listen_silt": (
+                "Pulz siltového srdce teď neuslyšíš — nejdřív dokonči mosaz u řeky a Echo Ward."
+                if cs
+                else "The silt-heart pulse is not listening here yet — finish river brass and the Echo Ward first.",
+            ),
+            "fight_silt": (
+                "Na siltové srdce teď nezaútočíš."
+                if cs
+                else "You cannot strike the silt-heart surge here yet.",
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -345,6 +379,8 @@ def river_open_intent_proposal(
         "pay_scav": "talk",
         "recover_seals": "explore",
         "fight_scav": "attack",
+        "listen_silt": "explore",
+        "fight_silt": "explore",
     }[approach]
     return StructuredActionProposal(
         interaction_id=interaction_id,

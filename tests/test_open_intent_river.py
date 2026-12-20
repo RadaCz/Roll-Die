@@ -252,3 +252,44 @@ def test_river_brass_scavenge_open_intent_maps(phrase, interaction_id):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert not proposal.needs_clarification
+
+
+def _hero_silt_heart_pulse() -> CharacterState:
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE
+    from app.engine.silt_heart_echo import FLAG_SETTLED
+
+    _, hero = _hero_river_scavenge()
+    hero.quest_flags.update(
+        {
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "waterway_silt_heart_named": True,
+            FLAG_RIVER_COMPLETE: True,
+        }
+    )
+    hero.quest_flags.pop(FLAG_SETTLED, None)
+    hero.inventory = ["Echo warning charm"]
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("listen to the silt-heart pulse", "river.listen_silt_heart_echo"),
+        ("Naslouchám pulzu siltového srdce u řeky.", "river.listen_silt_heart_echo"),
+        ("attack the silt-heart surge", "river.fight_silt_heart_echo"),
+        ("Zaútočím na vlnu siltového srdce.", "river.fight_silt_heart_echo"),
+    ],
+)
+def test_silt_heart_open_intent_maps(phrase, interaction_id):
+    hero = _hero_silt_heart_pulse()
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(
+        phrase,
+        pkg,
+        language="cs" if "Naslouch" in phrase or "Zaútoč" in phrase else "en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
