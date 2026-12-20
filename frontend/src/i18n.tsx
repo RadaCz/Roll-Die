@@ -169,6 +169,24 @@ const cs: Record<string, string> = {
     'Trénink v oklamání může velitele obalamutit — plížení i ocel zůstávají na stole.',
   'Your trained Persuasion can reason with the captain — other approaches still exist.':
     'Trénink v přesvědčování může velitele usmířit — ostatní přístupy pořád existují.',
+  'Thieves\' tools lift the loose board cleanly — show the courier mark if you carry one to ease the DC.':
+    'Zlodějské nářadí zvedne volnou desku čistě — máš-li poselskou značku, ukaž ji a usnadníš si hod.',
+  'Thieves\' tools lift the loose board cleanly — fighters pry and clerics often cast Guidance first.':
+    'Zlodějské nářadí zvedne volnou desku čistě — bojovníci páčí a klerici často nejdřív sesílají Vedení.',
+  'A Fighter can pry the wet brass chalk free with Strength — thieves\' tools, Guidance, or Investigation remain options.':
+    'Bojovník může mokrý mosazný křídu vypáčit silou — zlodějské nářadí, Vedení nebo vyšetřování zůstávají možnosti.',
+  'Guidance steadies the fence-board search — thieves\' tools or a careful Investigation still work.':
+    'Vedení stabilizuje hledání za plotem — zlodějské nářadí nebo pečlivé vyšetřování pořád fungují.',
+  'Investigation finds the wet brass chalk — fighters pry, rogues use tools, divine casters often cast Guidance first.':
+    'Vyšetřování najde mokrý mosazný kříd — bojovníci páčí, tuláci používají nářadí, kněží často nejdřív Vedení.',
+  'Nib should honor your shrine proof for the bell — bluff and threats stay unspent if you prefer.':
+    'Nib by měl uctít tvůj důkaz ze svatyně ohledně zvonu — blafování a výhrůžky zůstávají nevyčerpané, pokud chceš.',
+  'Your trained Deception can bluff Nib for the bell — Persuasion, threats, or later proof remain options.':
+    'Trénink v oklamání může Niba obalamutit kvůli zvonu — přesvědčování, výhrůžky nebo pozdější důkaz zůstávají možnosti.',
+  'Your trained Intimidation can threaten Nib for the bell — persuasion, bluff, or proof stay on the table.':
+    'Trénink v zastrašování může Niba vyděsit kvůli zvonu — přesvědčování, blaf a důkazy zůstávají na stole.',
+  'Your trained Persuasion can reason with Nib for the bell — deception, threats, and proof paths still exist.':
+    'Trénink v přesvědčování může s Nibem jednat o zvon — oklamání, výhrůžky a cesty důkazem pořád existují.',
   'Mage Hand can reach the glyph trap from safety — study the ward first if you want a read on the magic.':
     'Mágova ruka dosáhne na glyfovou past z bezpečné dálky — chceš-li nejdřív pochopit kouzla, prostuduj bariéru.',
   'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':

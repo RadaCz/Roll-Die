@@ -2141,6 +2141,67 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreClassCapabilityChip(character, stealthChip)).toBe(921);
   });
 
+  it('surfaces Goblin Market fence-chalk class coaching from scene package', () => {
+    const character = stub({
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: { waterway_market_fence_line_heard: true },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.search_waterway_fence_chalk',
+          label_key: 'Search fence chalk',
+          action: 'pry the fence board for wet brass chalk',
+          priority: 90,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/pry the wet brass chalk/i);
+    const chalkChip = {
+      key: 'market.search_waterway_fence_chalk',
+      action: 'pry the fence board for wet brass chalk',
+      label: 'Chalk',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, chalkChip)).toBe(922);
+  });
+
+  it('boosts Nib bell social chips by trained skill, not class', () => {
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Stealth', 'Deception'],
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label_key: 'Bluff Nib',
+          action: 'ask Nib about the shrine bell; bluff',
+          priority: 88,
+        },
+        {
+          interaction_id: 'market.intimidate_nib_bell',
+          label_key: 'Threaten Nib',
+          action: 'ask Nib about the shrine bell; threaten',
+          priority: 86,
+        },
+      ]),
+    });
+    const bluff = {
+      key: 'market.bluff_nib_bell',
+      action: 'ask Nib about the shrine bell; bluff',
+      label: 'Bluff',
+      afford: true,
+    };
+    const threaten = {
+      key: 'market.intimidate_nib_bell',
+      action: 'ask Nib about the shrine bell; threaten',
+      label: 'Threaten',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(rogue, bluff)).toBe(921);
+    expect(scoreClassCapabilityChip(rogue, threaten)).toBe(0);
+    expect(explorationClassCapabilityHint(rogue, t)).toMatch(/Deception can bluff Nib/i);
+  });
+
   it('boosts bandit social chip only when action matches trained skill preference, not class', () => {
     const fighter = stub({
       character_class: 'fighter',

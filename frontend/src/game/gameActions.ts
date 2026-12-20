@@ -1312,6 +1312,14 @@ export function scenePackageExposesInteraction(
   return false;
 }
 
+function carriesThievesTools(character: Character): boolean {
+  return (character.inventory ?? []).some(item => String(item).toLowerCase().includes('thieves'));
+}
+
+function knowsGuidance(character: Character): boolean {
+  return accessibleSpellNames(character).has('Guidance');
+}
+
 /** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
 export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
   const klass = String(character.character_class || '').toLowerCase();
@@ -1343,6 +1351,15 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     return 921;
   }
   if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
+  if (key === 'market.bluff_nib_bell' && skills.has('Deception')) return 921;
+  if (key === 'market.intimidate_nib_bell' && skills.has('Intimidation')) return 921;
+  if (key === 'market.ask_nib_bell' && skills.has('Persuasion')) return 921;
+  if (key === 'market.search_waterway_fence_chalk') {
+    if (carriesThievesTools(character)) return 922;
+    if (klass === 'fighter') return 922;
+    if (knowsGuidance(character)) return 922;
+    if (skills.has('Investigation')) return 921;
+  }
   return 0;
 }
 
@@ -1433,6 +1450,64 @@ export function explorationClassCapabilityHint(
       if (available('corridor.face_stalker') && skills.has('Stealth')) {
         return t(
           'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.',
+        );
+      }
+    }
+  }
+  if (loc === GOBLIN_MARKET) {
+    const skills = new Set(character.skill_proficiencies ?? []);
+    const klass = String(character.character_class || '').toLowerCase();
+    if (available('market.search_waterway_fence_chalk')) {
+      const chalkIx = pkg?.interactions?.find(
+        ix => ix.interaction_id === 'market.search_waterway_fence_chalk',
+      );
+      const markNote = chalkIx?.outcomes_summary?.toLowerCase().includes('courier mark');
+      if (carriesThievesTools(character)) {
+        return t(
+          markNote
+            ? 'Thieves\' tools lift the loose board cleanly — show the courier mark if you carry one to ease the DC.'
+            : 'Thieves\' tools lift the loose board cleanly — fighters pry and clerics often cast Guidance first.',
+        );
+      }
+      if (klass === 'fighter') {
+        return t(
+          'A Fighter can pry the wet brass chalk free with Strength — thieves\' tools, Guidance, or Investigation remain options.',
+        );
+      }
+      if (knowsGuidance(character)) {
+        return t(
+          'Guidance steadies the fence-board search — thieves\' tools or a careful Investigation still work.',
+        );
+      }
+      return t(
+        'Investigation finds the wet brass chalk — fighters pry, rogues use tools, divine casters often cast Guidance first.',
+      );
+    }
+    const askBell = pkg?.interactions?.find(ix => ix.interaction_id === 'market.ask_nib_bell');
+    const bellBeatOpen = Boolean(
+      askBell
+        || available('market.bluff_nib_bell')
+        || available('market.intimidate_nib_bell'),
+    );
+    if (bellBeatOpen) {
+      if (askBell?.outcomes_summary?.includes('No roll')) {
+        return t(
+          'Nib should honor your shrine proof for the bell — bluff and threats stay unspent if you prefer.',
+        );
+      }
+      if (available('market.bluff_nib_bell') && skills.has('Deception')) {
+        return t(
+          'Your trained Deception can bluff Nib for the bell — Persuasion, threats, or later proof remain options.',
+        );
+      }
+      if (available('market.intimidate_nib_bell') && skills.has('Intimidation')) {
+        return t(
+          'Your trained Intimidation can threaten Nib for the bell — persuasion, bluff, or proof stay on the table.',
+        );
+      }
+      if (available('market.ask_nib_bell') && skills.has('Persuasion')) {
+        return t(
+          'Your trained Persuasion can reason with Nib for the bell — deception, threats, and proof paths still exist.',
         );
       }
     }
