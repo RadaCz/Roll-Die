@@ -39,6 +39,17 @@ _SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
 _STING_RUMORMONGER = "market.sting_ferry_rumormonger"
 _INVENT_BRASS = "market.invent_brass_scheme"
 _POST_BRASS_FENCE_READ = "market.post_brass_fence_read"
+_PRESS_BRASS_MOON_TOKEN = "market.press_brass_moon_token"
+
+# Live UI chip labels (scene label_key + i18n) — players type the chip they see, not suggested_action_text.
+_NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED = frozenset(
+    {
+        "show nib the broken-moon token",
+        "ukaž nibovi žeton s rozlomeným měsícem",
+        "confront nib with the broken-moon token",
+        "konfrontovat niba žetonem zlomeného měsíce",
+    }
+)
 
 _RUMORMONGER_RE = re.compile(
     r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
@@ -231,6 +242,10 @@ _TRADE_VERB_RE = re.compile(
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def _matches_nib_broken_moon_token_chip(text: str) -> bool:
+    return _fold(text) in _NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED
 
 
 def _nib_bell_social_clarification(
@@ -444,6 +459,28 @@ def market_open_intent_proposal(
         return None
 
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _matches_nib_broken_moon_token_chip(text):
+        row = interactions.get(_PRESS_BRASS_MOON_TOKEN)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_PRESS_BRASS_MOON_TOKEN,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=1.0,
+                target_refs=(),
+            )
+        question = (
+            "Žeton zlomeného měsíce teď nelze Nibovi předložit — možná ještě chybí důkaz z chodby."
+            if language == "cs"
+            else "Pressing the broken-moon token on Nib is not available right now — corridor proof may be missing."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
     if _INVENT_BRASS in interactions and matches_brass_invent_open_intent(text):
         row = interactions[_INVENT_BRASS]
         return StructuredActionProposal(
