@@ -329,6 +329,57 @@ def test_fence_chalk_dc_differs_for_persuade_and_intimidate():
     assert fence_chalk_dc(trusted, "investigation", showing_mark=True) == 8
 
 
+def test_fence_chalk_generic_search_does_not_auto_use_thieves_tools(monkeypatch):
+    """Carrying tools must not force the thieves'-tools approach without explicit wording."""
+    from app.engine.cellar_passage import carries_thieves_tools
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+
+    seen: dict[str, object] = {}
+
+    def _capture(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        seen["skill"] = skill
+        seen["dc"] = dc
+        return SimpleNamespace(total=20), True, ""
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero.location = "The Goblin Market"
+    assert carries_thieves_tools(hero)
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    result = try_search_waterway_fence_chalk(
+        game, hero, "search the loose fence board for wet brass chalk"
+    )
+    assert result is not None
+    assert seen["skill"] == "Investigation"
+    # Post-coda quiet + pilgrim modifiers pull Investigation DC 12 down to 10; thieves'-tools would be 8.
+    assert seen["dc"] == 10
+
+    game2, hero2 = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero2.location = "The Goblin Market"
+    seen.clear()
+    monkeypatch.setattr(game2, "skill_check", _capture.__get__(game2, GameEngine))
+    try_search_waterway_fence_chalk(
+        game2,
+        hero2,
+        "pick the fence board for wet brass chalk with thieves' tools",
+    )
+    assert seen["skill"] == "Investigation"
+    assert seen["dc"] == 8
+
+
 def test_fence_chalk_search_uses_landing_dc_and_courier_mark(monkeypatch):
     from app.engine.green_hand_arc import COURIER_MARK_ITEM
     from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk

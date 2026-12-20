@@ -524,7 +524,10 @@ def try_search_waterway_fence_chalk(
 
     approach = "investigation"
     if carries_thieves_tools(character) and (
-        "thieves" in folded or "pick" in folded or approach == "investigation"
+        "thieves" in folded
+        or "zloděj" in folded
+        or "zlodej" in folded
+        or ("pick" in folded and ("fence" in folded or "board" in folded or "panel" in folded))
     ):
         approach = "thieves_tools"
     elif (character.character_class or "").casefold() == "fighter" and any(
