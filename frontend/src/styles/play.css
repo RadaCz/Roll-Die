@@ -4238,6 +4238,44 @@
     max-height: none;
     overflow: visible;
   }
+
+  /* After a resolved beat: reclaim vertical space for Turn outcome above the deck. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .play-world-stage-combat {
+    display: none;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) {
+    overflow: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-arena {
+    flex: 0 1 auto;
+    max-height: min(34vh, 220px);
+    overflow-y: auto;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-v2-story {
+    flex: 0 1 auto;
+    min-height: min(24vh, 132px);
+    max-height: min(30vh, 168px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-hero-strip,
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .turn-delta-strip {
+    flex: 0 0 auto;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]) .combat-action-deck {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 360px) {
