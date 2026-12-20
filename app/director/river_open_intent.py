@@ -1,7 +1,7 @@
 """Underground River open-intent: natural language → existing ScenePackage handlers.
 
 Maps free-text onto ferry-chain inspect / secure / balance, optional echo shard,
-and crypt-side travel after a successful crossing.
+crypt-side travel after a crossing, and Green Hand brass scavenger payoff beats.
 Never rolls dice or mutates world state — only proposes interaction IDs.
 """
 
@@ -20,6 +20,33 @@ _SECURE_GUIDANCE = "river.secure_chain_guidance"
 _BALANCE = "river.balance_chain"
 _ECHO = "river.use_echo_shard"
 _TRAVEL = "river.travel_crypt"
+_BARGAIN_SCAV = "river.bargain_scavengers"
+_PAY_SCAV = "river.pay_scavengers"
+_RECOVER_SEALS = "river.recover_seals"
+_FIGHT_SCAV = "river.fight_scavengers"
+
+_BARGAIN_SCAV_RE = re.compile(
+    r"(?:bargain|negotiate|deal|domluv|vyjedn).{0,48}"
+    r"(?:scavenger|vykrada\w*|reclaim|river\s+brass|brass\s+scrap|silt)|"
+    r"(?:scavenger|vykrada\w*|reclaim).{0,32}(?:bargain|negotiate|deal)|"
+    r"negotiate a deal about the river brass",
+    re.I,
+)
+_PAY_SCAV_RE = re.compile(
+    r"(?:pay|buy\s+off|bribe|slip|count\s+out|zaplat|podplat).{0,40}(?:scavenger|reclaim)|"
+    r"pay the scavengers(?:\s+off)?",
+    re.I,
+)
+_RECOVER_SEALS_RE = re.compile(
+    r"(?:recover|retrieve|gather|collect|seber|získ|zisk|získám|ziskam).{0,40}"
+    r"(?:seal|pečet|pecet|river|silt|brass)|"
+    r"recover the river seals",
+    re.I,
+)
+_FIGHT_SCAV_RE = re.compile(
+    r"(?:attack|fight|strike|charge|zaútoč|zautoc|bojuj).{0,32}(?:scavenger|reclaim)",
+    re.I,
+)
 
 _INSPECT_RE = re.compile(
     r"(?:inspect|examine|study|prohléd|prohled|prozkoum|zkoum).{0,40}"
@@ -93,7 +120,7 @@ def _fold(text: str) -> str:
 
 
 def classify_river_approach(text: str) -> str | None:
-    """Return inspect|secure|balance|echo_shard|travel_crypt|ambiguous|None."""
+    """Return inspect|secure|balance|echo_shard|travel_crypt|bargain_scav|pay_scav|recover_seals|fight_scav|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -101,6 +128,14 @@ def classify_river_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
+    if _BARGAIN_SCAV_RE.search(folded):
+        hits.append("bargain_scav")
+    if _PAY_SCAV_RE.search(folded):
+        hits.append("pay_scav")
+    if _RECOVER_SEALS_RE.search(folded):
+        hits.append("recover_seals")
+    if _FIGHT_SCAV_RE.search(folded):
+        hits.append("fight_scav")
     if _INSPECT_RE.search(folded):
         hits.append("inspect")
     if _SECURE_RE.search(folded):
@@ -150,6 +185,10 @@ def river_open_intent_proposal(
         "balance": _BALANCE,
         "echo_shard": _ECHO,
         "travel_crypt": _TRAVEL,
+        "bargain_scav": _BARGAIN_SCAV,
+        "pay_scav": _PAY_SCAV,
+        "recover_seals": _RECOVER_SEALS,
+        "fight_scav": _FIGHT_SCAV,
     }
 
     if approach == "ambiguous":
@@ -164,6 +203,12 @@ def river_open_intent_proposal(
             options.append("použít útržek echa na vodu" if cs else "use the echo shard to part the water")
         if _TRAVEL in interactions:
             options.append("jít do Zapomenuté krypty" if cs else "travel to the Forgotten Crypt")
+        if _BARGAIN_SCAV in interactions:
+            options.append("vyjednat s vykradači mosazi" if cs else "bargain with the scavengers")
+        if _PAY_SCAV in interactions:
+            options.append("zaplatit vykradače" if cs else "pay the scavengers off")
+        if _RECOVER_SEALS in interactions:
+            options.append("sebrat pečetě pro Calduse" if cs else "recover the river seals")
         if not options:
             return StructuredActionProposal(
                 interaction_id=None,
@@ -261,6 +306,26 @@ def river_open_intent_proposal(
                 if cs
                 else "The crypt crossing is not open yet — finish a river approach first."
             ),
+            "bargain_scav": (
+                "S vykradači mosazi teď nevyjednáváš — zaplať, seber pečetě, nebo bojuj."
+                if cs
+                else "Bargaining with scavengers is not offered — pay, recover seals, or fight."
+            ),
+            "pay_scav": (
+                "Výplata vykradačů teď není k dispozici."
+                if cs
+                else "Paying off the scavengers is not available here."
+            ),
+            "recover_seals": (
+                "Pečetě už máš nebo ještě nejsou k sebrání."
+                if cs
+                else "The seals are not available to recover here."
+            ),
+            "fight_scav": (
+                "Boj s vykradači tu teď nezačneš."
+                if cs
+                else "You cannot start a fight with the scavengers here."
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -276,6 +341,10 @@ def river_open_intent_proposal(
         "balance": "skill",
         "echo_shard": "use_item",
         "travel_crypt": "travel",
+        "bargain_scav": "talk",
+        "pay_scav": "talk",
+        "recover_seals": "explore",
+        "fight_scav": "attack",
     }[approach]
     return StructuredActionProposal(
         interaction_id=interaction_id,

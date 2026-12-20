@@ -9,6 +9,7 @@ from app.director.river_open_intent import classify_river_approach, river_open_i
 from app.director.scene_package import build_scene_package
 from app.engine.discoveries import FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED
 from app.engine.models import CharacterState
+from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
 from app.engine.service import GameEngine
 
 RIVER = "The Underground River"
@@ -222,3 +223,32 @@ def test_post_slip_guidance_retry_accepts_free_text_once(phrase, language):
     question = (spent.clarification_question or "").casefold()
     assert ("vyčerpaná" in question or "spent" in question)
     assert ("zranění" in question or "1d6" in question)
+
+
+def _hero_river_scavenge() -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Reclaim", "human", "rogue")
+    hero.location = RIVER
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_RIVER_KNOWN: True,
+        "green_hand_camp_fallout_complete": True,
+    }
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("pay the scavengers off with gold", "river.pay_scavengers"),
+        ("Vyjednám s vykradači mosazi u řeky.", "river.bargain_scavengers"),
+        ("recover the river seals for Caldus", "river.recover_seals"),
+        ("attack the scavengers blocking the silt", "river.fight_scavengers"),
+    ],
+)
+def test_river_brass_scavenge_open_intent_maps(phrase, interaction_id):
+    _, hero = _hero_river_scavenge()
+    proposal = lite_interpret(phrase, build_scene_package(hero))
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
