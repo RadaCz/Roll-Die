@@ -41,6 +41,7 @@ FLAG_STORY_XP_STING = "story_xp_waterway_ferry_rumormonger_awarded"
 FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
 FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
 FLAG_PILGRIM_FEAR_NAMED = "waterway_pilgrim_fear_named"
+FLAG_POST_BRASS_FENCE_CASED = "waterway_post_brass_fence_cased"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 FLAG_BREACH_WARDED = "waterway_silt_breach_warded"
 
@@ -639,6 +640,14 @@ def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str)
         dc = 15
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
         dc = max(10, dc - 1)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    if flags.get("waterway_market_fence_line_heard"):
+        dc = max(10, dc - 1)
+    if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+        dc = max(10, dc - 1)
     return skill, dc
 
 
@@ -790,6 +799,8 @@ def try_post_brass_creative_intent(
             dc -= 1
         if flags.get(FLAG_PILGRIM_FEAR_NAMED):
             dc -= 1
+        if flags.get(FLAG_POST_BRASS_FENCE_CASED):
+            dc -= 1
         if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
             dc = max(10, dc - 1)
         roll, success, detail = engine.skill_check(character, skill, dc)
@@ -849,7 +860,16 @@ def try_post_brass_creative_intent(
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "Nib's board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.",
         ]
-        if flags.get(FLAG_INVENT_SCHEME_DONE):
+        if not flags.get(FLAG_POST_BRASS_FENCE_CASED):
+            flags[FLAG_POST_BRASS_FENCE_CASED] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_POST_BRASS_FENCE_CASED)
+            events.append(
+                "You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River "
+                "and scout or listen; that read eases by one step while runners remember you cased the fence."
+            )
+        elif flags.get(FLAG_INVENT_SCHEME_DONE):
             events.append(
                 "You already cased the runner cache; today's read still lands — travel chips stay honest, "
                 "or keep inventing in free text."

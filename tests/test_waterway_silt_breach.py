@@ -14,6 +14,7 @@ from app.engine.waterway_silt_breach import (
     FLAG_GOSSIP_SEALED,
     FLAG_INVENT_SCHEME_DONE,
     FLAG_PILGRIM_FEAR_NAMED,
+    FLAG_POST_BRASS_FENCE_CASED,
     FLAG_RUMORMONGER_STUNG,
     try_post_brass_creative_intent,
     try_hush_silt_breach,
@@ -655,6 +656,7 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
         game, hero, "case Nib's fence for another runner angle"
     )
     assert market is not None and market.state_changed
+    assert hero.quest_flags.get(FLAG_POST_BRASS_FENCE_CASED)
     assert not any("bounty notice" in line for line in market.events)
 
     overlay = chapter_one_objective_overlay(hero)
@@ -856,3 +858,88 @@ def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
         "expose the claw rumor hawker to pilgrims at Nib's stall",
     )
     assert sting is not None and captured.get("skill") == "Persuasion"
+
+
+def test_post_brass_fence_cased_eases_river_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    market, _ = game.resolve_action(hero, "case Nib's fence for another runner angle", None)
+    assert market.state_changed and hero.quest_flags.get(FLAG_POST_BRASS_FENCE_CASED)
+
+    hero.location = "The Underground River"
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    scout, _ = game.resolve_action(hero, "scout the river bank for brass runners", None)
+    assert scout.state_changed
+    assert seen == [10]
+
+
+def test_market_post_brass_chip_hidden_after_fence_cased():
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "market.post_brass_fence_read" not in ids
+
+
+def test_echo_fought_raises_post_brass_market_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            "echo_ward_fought": True,
+        },
+    )
+    hero.character_class = "cleric"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags.pop("waterway_market_fence_line_heard", None)
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=18), False, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    result = try_post_brass_creative_intent(
+        game, hero, "case Nib's fence for another runner angle",
+    )
+    assert result is not None and seen == [14]

@@ -558,6 +558,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_post_brass_fence_cased",
+        CampaignFact(
+            fact_id="story:hero:waterway_post_brass_fence_cased",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cased_waterway_post_brass_fence",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market", "The Underground River"),
+        ),
+    ),
+    (
         "soft_ledger_silt_market_hush_collected",
         CampaignFact(
             fact_id="story:hero:soft_ledger_silt_market_hush_collected",
@@ -1673,6 +1684,9 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_pilgrim_fear_named": (
         "Mara named what pilgrims still fear after the brass road closed — empty ferry chains ease your river reads."
+    ),
+    "story:hero:waterway_post_brass_fence_cased": (
+        "You cased Nib's fence after the brass road closed — the lantern hook you traced eases ferry-chain scout and listen reads."
     ),
     "story:hero:soft_ledger_silt_market_hush_collected": (
         "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."

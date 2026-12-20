@@ -1651,10 +1651,15 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         from app.engine.waterway_silt_breach import (
             FLAG_INVENT_SCHEME_DONE,
+            FLAG_POST_BRASS_FENCE_CASED,
             waterway_brass_road_closed,
         )
 
-        if waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE):
+        if (
+            waterway_brass_road_closed(flags)
+            and flags.get(FLAG_INVENT_SCHEME_DONE)
+            and not flags.get(FLAG_POST_BRASS_FENCE_CASED)
+        ):
             out.append(
                 interaction_to_dict(
                     interaction_id="market.post_brass_fence_read",
@@ -1664,6 +1669,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                        "quest_flags_absent": [FLAG_POST_BRASS_FENCE_CASED],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "skill"},
                     requires_roll=True,
