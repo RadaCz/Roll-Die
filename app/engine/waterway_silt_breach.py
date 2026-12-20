@@ -112,6 +112,31 @@ def persuade_breach_dc(flags: dict) -> int:
     return max(8, dc)
 
 
+def scout_breach_dc(flags: dict) -> int:
+    """Scout check under the ferry chain — Echo Ward outcome shifts DC like river brass."""
+    dc = 12
+    if flags.get(FLAG_MARA_BRIEFED):
+        dc -= 2
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc -= 1
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc -= 2
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return max(8, dc)
+
+
+def scout_breach_skill(flags: dict, folded: str) -> str:
+    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+        return "Investigation"
+    if (flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")) and re.search(
+        r"\b(listen|hear|pulse|commune|naslouchej|poslouchej|srdce|siltu)\b",
+        folded,
+    ):
+        return "Religion"
+    return "Survival"
+
+
 def hush_breach_dc(flags: dict) -> int:
     dc = 14
     if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
@@ -849,15 +874,9 @@ def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, actio
         return None
     if not re.search(r"\b(breach|ferry|chain|kobold|silt|claw|nest|tunnel|crossing)\b", folded):
         return None
-    dc = 12
     flags = character.quest_flags
-    if flags.get(FLAG_MARA_BRIEFED):
-        dc -= 2
-    if flags.get("echo_ward_silenced"):
-        dc -= 1
-    skill = "Survival"
-    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
-        skill = "Investigation"
+    dc = scout_breach_dc(flags)
+    skill = scout_breach_skill(flags, folded)
     check, success, lucky = engine.skill_check(character, skill, dc)
     skill_facts = {
         "skill": skill,

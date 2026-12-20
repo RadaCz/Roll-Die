@@ -23,6 +23,8 @@ from app.engine.waterway_silt_breach import (
     try_quiet_ferry_standing,
     try_report_silt_breach_at_caldus,
     try_sting_ferry_rumormonger,
+    scout_breach_dc,
+    scout_breach_skill,
     try_scout_silt_breach,
     try_waterway_silt_breach_arc,
 )
@@ -161,6 +163,49 @@ def test_fight_chip_opens_story_combat_and_quells_on_victory():
     assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
     assert hero.quest_flags.get(FLAG_BREACH_FOUGHT)
     assert not hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
+
+
+def test_scout_breach_uses_religion_when_echo_bound_and_listening():
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.location = "The Underground River"
+    seen: list[tuple[str, int]] = []
+
+    def _check(self, character, skill, dc):
+        seen.append((skill, dc))
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=18), True, ""
+
+    game.skill_check = _check.__get__(game, GameEngine)
+    result = try_scout_silt_breach(
+        game, hero, "listen to the heartbeat under the ferry silt breach"
+    )
+    assert result is not None and result.state_changed
+    assert seen and seen[0][0] == "Religion"
+    assert seen[0][1] == scout_breach_dc(hero.quest_flags)
+
+
+def test_echo_bound_lowers_scout_dc_and_uses_religion_on_listen():
+    base = scout_breach_dc({FLAG_BREACH_KNOWN: True})
+    bound = scout_breach_dc(
+        {
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_bound": True,
+        }
+    )
+    steel = scout_breach_dc(
+        {
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_fought": True,
+        }
+    )
+    assert bound < base
+    assert steel > base
+    folded = "listen to the silt heartbeat under the ferry chain breach"
+    assert scout_breach_skill({"echo_ward_bound": True}, folded) == "Religion"
+    assert scout_breach_skill({"echo_ward_bound": True}, "scout the ferry breach") == "Survival"
 
 
 def test_scout_hush_completes_breach(monkeypatch):

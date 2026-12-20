@@ -74,6 +74,20 @@ def persuade_river_dc(flags: dict) -> int:
     return max(7, dc)
 
 
+def recover_seals_dc(flags: dict) -> int:
+    dc = 11
+    if flags.get("mc_river_chain_secured") or flags.get("river_chain_secured"):
+        dc -= 2
+    if flags.get("broken_moon_sera_exposed") or flags.get("green_hand_vex_exposed"):
+        dc -= 1
+    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
+        if flags.get("echo_ward_bound"):
+            dc -= 2
+        elif flags.get("echo_ward_silenced"):
+            dc += 1
+    return max(7, dc)
+
+
 def river_payoff_gp(flags: dict) -> int:
     if flags.get(FLAG_MC_HELPED_BANDIT) or flags.get("green_hand_camp_fallout_deal"):
         cost = PAYOFF_MERCY
@@ -298,16 +312,7 @@ def try_recover_river_seals(engine: GameEngine, character: CharacterState, actio
         folded,
     ):
         return None
-    dc = 11
-    if flags.get("mc_river_chain_secured") or flags.get("river_chain_secured"):
-        dc -= 2
-    if flags.get("broken_moon_sera_exposed") or flags.get("green_hand_vex_exposed"):
-        dc -= 1
-    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
-        if flags.get("echo_ward_bound"):
-            dc -= 2
-        elif flags.get("echo_ward_silenced"):
-            dc += 1
+    dc = recover_seals_dc(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {
         "skill": "Investigation",

@@ -11,6 +11,7 @@ from app.engine.river_brass_scavenge import (
     FLAG_RIVER_DEAL_FAILED,
     FLAG_RIVER_KNOWN,
     RIVER,
+    recover_seals_dc,
     river_payoff_gp,
 )
 from app.engine.models import RollResult
@@ -168,3 +169,22 @@ def test_river_bargain_chip_hidden_after_deal_failed():
     ids = {row["interaction_id"] for row in visible}
     assert "river.bargain_scavengers" not in ids
     assert "river.pay_scavengers" in ids
+
+
+def test_echo_bound_lowers_recover_seals_dc():
+    base = recover_seals_dc({})
+    named = recover_seals_dc(
+        {
+            "echo_ward_complete": True,
+            "waterway_silt_heart_named": True,
+        }
+    )
+    bound = recover_seals_dc(
+        {
+            "echo_ward_complete": True,
+            "waterway_silt_heart_named": True,
+            "echo_ward_bound": True,
+        }
+    )
+    assert named == base
+    assert bound == base - 2
