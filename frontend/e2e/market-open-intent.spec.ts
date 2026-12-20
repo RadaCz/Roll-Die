@@ -61,10 +61,20 @@ test('Market: natural Czech ask-bell maps to Nib quest step', async ({ request }
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, 'Zeptám se Niba na ukradený zvon.');
   let state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.bell_acquired).toBeFalsy();
+  expect(state.quest_flags?.nib_bell_persuasion_failed).toBeFalsy();
+  let events = await fetchCharacterEvents(request, token, id, 16);
+  expect(events.some((row) => /Persuasion check:/i.test(row.result ?? ''))).toBe(false);
+
+  await postGameAction(request, token, id, 'ask Nib about the shrine bell; persuade');
+  state = await fetchCharacterState(request, token, id);
   const failed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
   expect(state.quest_flags?.bell_acquired || failed).toBe(true);
-  const firstApproach = (await fetchCharacterEvents(request, token, id, 12))
-    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+  events = await fetchCharacterEvents(request, token, id, 20);
+  const firstApproach = events
+    .slice()
+    .reverse()
+    .find((row) => /Persuasion check:/i.test(row.result ?? ''));
   expect(firstApproach?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
   if (failed) {
     expect(state.quest_flags?.bell_acquired).toBeFalsy();

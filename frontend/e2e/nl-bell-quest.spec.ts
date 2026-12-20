@@ -57,10 +57,17 @@ test('natural language: Caldus bell quest through Nib acquisition', async ({ pag
 
   await submitNatural(page, 'zeptám se Niba na chrámový zvon');
   state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bell_acquired).toBeFalsy();
+  expect(state.quest_flags?.nib_bell_persuasion_failed).toBeFalsy();
+
+  await submitNatural(page, 'Přesvědčím Niba, aby vrátil chrámový zvon.');
+  state = await fetchCharacterState(request, token, characterId!);
   const firstApproachFailed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
   expect(state.quest_flags?.bell_acquired || firstApproachFailed).toBe(true);
-  const firstApproach = (await fetchCharacterEvents(request, token, characterId!, 12))
-    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+  const firstApproach = (await fetchCharacterEvents(request, token, characterId!, 16))
+    .slice()
+    .reverse()
+    .find((row) => /Persuasion check:/i.test(row.result ?? ''));
   expect(firstApproach?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
   if (firstApproachFailed) {
     expect(state.quest_flags?.bell_acquired).toBeFalsy();
