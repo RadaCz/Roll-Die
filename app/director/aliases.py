@@ -532,7 +532,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_dex",
         (
             re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
-            re.compile(r"(?:vypáč|vypac|pry).{0,32}(?:dýk|dyk|dagger|knife|blade|tools|páčidl|pacidl)", re.I),
+            re.compile(
+                r"(?:vypáč|vypac|pry).{0,32}(?:dýk|dyk|dagger|knife|blade|páčidl|pacidl|crowbar)",
+                re.I,
+            ),
             re.compile(r"(?:opatrn|šikovn|sikovn|prsty).{0,32}(?:panel|desku|mechanism)", re.I),
             re.compile(r"work the panel mechanism", re.I),
         ),
@@ -571,6 +574,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_thieves_tools",
         (
             re.compile(r"pick the panel with thieves['’]? tools", re.I),
+            re.compile(r"(?:vypáč|vypac|pry|pick).{0,48}thieves['’]?\s*tools", re.I),
             re.compile(
                 r"(?:thieves['’]?\s*tools|lockpick|pakl[ií][cč]|zlod[eě]jsk).{0,40}"
                 r"(?:panel|desku|stone|kamenn)",
@@ -1466,6 +1470,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
 )
 
 
+_CELLAR_THIEVES_TOOLS_MENTION = re.compile(
+    r"thieves['']?\s*tools|zlod[eě]jsk|pakl[ií][cč]",
+    re.I,
+)
+
+
 def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[str, float]]:
     allowed = set(allowed_ids)
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
@@ -1477,4 +1487,9 @@ def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[s
             if pattern.search(text) or pattern.search(folded):
                 hits.append((interaction_id, 0.85))
                 break
+    if _CELLAR_THIEVES_TOOLS_MENTION.search(text) or _CELLAR_THIEVES_TOOLS_MENTION.search(folded):
+        thieves = [row for row in hits if row[0] == "cellar.panel_thieves_tools"]
+        if thieves and "cellar.panel_thieves_tools" in allowed:
+            drops = {"cellar.panel_force", "cellar.panel_dex"}
+            hits = thieves + [row for row in hits if row[0] not in drops and row[0] != "cellar.panel_thieves_tools"]
     return hits
