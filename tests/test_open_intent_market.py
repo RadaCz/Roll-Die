@@ -129,6 +129,30 @@ def test_lite_maps_nib_social_chip_labels_not_narrative_only(phrase, skill, inte
     assert "ask Nib about the shrine bell" in proposal.normalized_action
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Show Nib the broken-moon token", "en"),
+        ("Ukaž Nibovi žeton s rozlomeným měsícem", "cs"),
+        ("Confront Nib with the broken-moon token", "en"),
+        ("Konfrontovat Niba žetonem zlomeného měsíce", "cs"),
+    ],
+)
+def test_lite_maps_live_broken_moon_token_chip_labels(phrase, language):
+    """Visible token chip text must press brass moon — same as clicking the chip."""
+    _, hero = _hero_at_market(
+        bell_quest_accepted=True,
+        disc_clue_sunken_corridor=True,
+    )
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "market.press_brass_moon_token"
+    assert proposal.normalized_action == "confront Nib with the broken-moon brass token"
+
+
 def test_lite_maps_ask_bell_and_inspect_when_available():
     _, hero = _hero_at_market(bell_quest_accepted=True)
     pkg = build_scene_package(hero)
