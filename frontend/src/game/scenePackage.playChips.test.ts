@@ -23,4 +23,34 @@ describe('playChipRowsFromScenePackage', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.interaction_id).toBe('crypt.revisit_claw_marks_after_echo');
   });
+
+  it('appends catalog interactions missing from ui_suggestions', () => {
+    const pkg: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_slice_v1',
+      scene_id: 'crypt',
+      location_id: 'The Forgotten Crypt',
+      ui_suggestions: [
+        {
+          interaction_id: 'crypt.study_echo_ward',
+          label_key: 'Study the Echo Ward',
+          action: 'study the echo ward',
+          priority: 50,
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'crypt.detect_magic_echo_ward',
+          label: 'Reveal the Echo Ward with Detect Magic',
+          category: 'cast',
+          suggested_action_text: 'reveal the Echo Ward with Detect Magic',
+        },
+      ],
+    };
+    const rows = playChipRowsFromScenePackage(pkg);
+    expect(rows.map(r => r.interaction_id)).toEqual([
+      'crypt.study_echo_ward',
+      'crypt.detect_magic_echo_ward',
+    ]);
+  });
 });

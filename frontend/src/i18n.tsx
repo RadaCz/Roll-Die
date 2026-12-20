@@ -147,6 +147,26 @@ const cs: Record<string, string> = {
     'Klerik si může při uvolňování mechanismu pomoci kouzlem Vedení.',
   'A Wizard can try Mage Hand on the mechanism from a distance.':
     'Čaroděj může na mechanismus dosáhnout kouzlem Mágova ruka.',
+  'A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.':
+    'Čaroděj může na Ozvěnovou bariéru použít Zjisti kouzla — nebo ji nejdřív prostudovat mystikou.',
+  'A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.':
+    'Tulák se zlodějským nářadím může glyfovou past řešit bezpečněji než holýma rukama.',
+  'A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.':
+    'Klerik může Ozvěnovou bariéru svázat, až je past vyřešená — Vedení pomůže u dřívějších hodů.',
+  'A Fighter can silence the ward by steel if study and spells are not your path.':
+    'Bojovník může bariéru umlčet ocelí, když studium a kouzla nejsou tvá cesta.',
+  'Study the Echo Ward before you touch it — Investigation or Arcana applies.':
+    'Než se Ozvěnové bariéry dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
+  'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.':
+    'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
+  'Your trained Intimidation can talk past the captain — or sneak and fight remain options.':
+    'Trénink v zastrašování může u velitele projít — plížení a boj pořád zůstávají možnosti.',
+  'Your trained Deception can bluff the captain — sneak and steel stay on the table.':
+    'Trénink v oklamání může velitele obalamutit — plížení i ocel zůstávají na stole.',
+  'Your trained Persuasion can reason with the captain — other approaches still exist.':
+    'Trénink v přesvědčování může velitele usmířit — ostatní přístupy pořád existují.',
+  'Mage Hand can reach the glyph trap from safety — study the ward first if you want a read on the magic.':
+    'Mágova ruka dosáhne na glyfovou past z bezpečné dálky — chceš-li nejdřív pochopit kouzla, prostuduj bariéru.',
   'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
     'Bojovník se může do zaseknuté desky opřít silou. Když ho hluk prozradí, má po ruce meč.',
   'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':

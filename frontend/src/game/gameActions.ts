@@ -17,6 +17,7 @@ import {
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
+import { accessibleSpellNames, detectMagicSceneModeled } from '../spells/spellbook';
 
 const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
 const SUNKEN_CORRIDOR = 'The Sunken Corridor';
@@ -1266,6 +1267,24 @@ export function primaryPlayChipKey(
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
+/** Frontend mirror of engine ``echo_detect_magic_eligible`` for coaching (not cast execution). */
+export function echoDetectMagicCoachingEligible(character: Character): boolean {
+  if (!detectMagicSceneModeled(character)) return false;
+  const slots = character.spell_slots ?? {};
+  return Number(slots['1'] ?? slots[1 as unknown as string] ?? 0) > 0;
+}
+
+/** True when the live scene package lists an interaction (DM catalog or UI suggestions). */
+export function scenePackageExposesInteraction(
+  pkg: Character['scene_package'],
+  interactionId: string,
+): boolean {
+  if (!pkg) return true;
+  if (pkg.interactions?.some(item => item.interaction_id === interactionId)) return true;
+  if (pkg.ui_suggestions?.some(item => item.interaction_id === interactionId)) return true;
+  return false;
+}
+
 /** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
 export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
   const klass = String(character.character_class || '').toLowerCase();
@@ -1274,27 +1293,27 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   const skills = new Set(character.skill_proficiencies ?? []);
   const byClass: Record<string, string[]> = {
     fighter: ['cellar.panel_force', 'bandit.attack_captain'],
-    rogue: ['cellar.panel_thieves_tools', 'bandit.sneak_sentries', 'crypt.pick_echo_glyph_tools'],
+    rogue: ['cellar.panel_thieves_tools', 'crypt.pick_echo_glyph_tools'],
     cleric: ['cellar.panel_guidance'],
     wizard: ['cellar.panel_mage_hand', 'crypt.detect_magic_echo_ward', 'crypt.mage_hand_echo_glyph'],
   };
   if (byClass[klass]?.includes(key)) return 922;
-  if (key === 'crypt.study_echo_ward' && klass === 'wizard' && skills.has('Arcana')) return 921;
-  if (key === 'crypt.study_echo_ward' && klass === 'rogue' && skills.has('Investigation')) return 921;
-  if (key === 'bandit.bluff_captain') {
-    if (klass === 'rogue' && skills.has('Deception')) return 921;
-    if (klass === 'fighter' && skills.has('Intimidation')) return 921;
-    if (klass === 'cleric' && skills.has('Persuasion')) return 921;
+  if (key === 'crypt.study_echo_ward' && (skills.has('Arcana') || skills.has('Investigation'))) return 921;
+  if (key === 'bandit.sneak_sentries' && !flags.bandit_stealth_challenge_done && skills.has('Stealth')) {
+    return 921;
+  }
+  if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
+    const preferred = preferredBanditSocialAction(character).toLowerCase();
+    if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
   }
   if (
     key === 'corridor.face_stalker'
     || key === 'corridor.face_stalker_light'
     || key === 'corridor.listen_water'
   ) {
-    if (klass === 'rogue' && skills.has('Stealth')) return 921;
+    if (skills.has('Stealth')) return 921;
   }
   if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
-  if (flags.bandit_stealth_challenge_done || flags.bandit_social_challenge_done) return 0;
   return 0;
 }
 
@@ -1305,8 +1324,8 @@ export function explorationClassCapabilityHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const flags = character.quest_flags ?? {};
-  const interactions = character.scene_package?.interactions;
-  const available = (id: string) => !interactions || interactions.some(item => item.interaction_id === id);
+  const pkg = character.scene_package;
+  const available = (id: string) => scenePackageExposesInteraction(pkg, id);
   const loc = character.location;
 
   if (loc === 'The Whispering Cellar' && !flags.cellar_panel_opened) {
@@ -1318,8 +1337,18 @@ export function explorationClassCapabilityHint(
     && !flags.echo_ward_complete
   ) {
     const klass = String(character.character_class || '').toLowerCase();
-    if (klass === 'wizard' && available('crypt.detect_magic_echo_ward')) {
-      return t('A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.');
+    if (klass === 'wizard') {
+      if (available('crypt.detect_magic_echo_ward') || echoDetectMagicCoachingEligible(character)) {
+        return t('A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.');
+      }
+      if (
+        (available('crypt.mage_hand_echo_glyph') || available('crypt.disarm_echo_glyph'))
+        && accessibleSpellNames(character).has('Mage Hand')
+      ) {
+        return t(
+          'Mage Hand can reach the glyph trap from safety — study the ward first if you want a read on the magic.',
+        );
+      }
     }
     if (klass === 'rogue' && available('crypt.pick_echo_glyph_tools')) {
       return t('A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.');
@@ -1335,9 +1364,15 @@ export function explorationClassCapabilityHint(
     }
   }
   if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
-    const klass = String(character.character_class || '').toLowerCase();
-    if (!flags.bandit_stealth_challenge_done && available('bandit.sneak_sentries') && klass === 'rogue') {
-      return t('A Rogue can sneak past the sentries before the captain notices.');
+    const skills = new Set(character.skill_proficiencies ?? []);
+    if (
+      !flags.bandit_stealth_challenge_done
+      && available('bandit.sneak_sentries')
+      && skills.has('Stealth')
+    ) {
+      return t(
+        'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
+      );
     }
     if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {
       const social = preferredBanditSocialAction(character).split(' ')[0];
@@ -1361,8 +1396,8 @@ function classOpeningAbilityHint(
   t: (value: string) => string,
 ): string | null {
   const klass = String(character.character_class || '').toLowerCase();
-  const interactions = character.scene_package?.interactions;
-  const available = (id: string) => !interactions || interactions.some(item => item.interaction_id === id);
+  const pkg = character.scene_package;
+  const available = (id: string) => scenePackageExposesInteraction(pkg, id);
   if (klass === 'fighter' && available('cellar.panel_force')) {
     return t(
       'A Fighter can use Strength to force the panel, but it may make noise.',

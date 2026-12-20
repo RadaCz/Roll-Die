@@ -2032,4 +2032,28 @@ describe('playActionChips quest priority contract', () => {
     });
     expect(explorationClassCapabilityHint(character, t)).toMatch(/Detect Magic/i);
   });
+
+  it('boosts bandit social chip only when action matches trained skill preference, not class', () => {
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Intimidation', 'Deception'],
+      quest_flags: {},
+    });
+    const intimidateChip = {
+      key: 'bandit.bluff_captain',
+      action: 'intimidate the bandit captain',
+      label: 'Intimidate',
+      afford: true,
+    };
+    const bluffChip = {
+      key: 'bandit.bluff_captain',
+      action: 'bluff the bandit captain',
+      label: 'Bluff',
+      afford: true,
+    };
+    expect(preferredBanditSocialAction(fighter)).toBe('bluff the bandit captain');
+    expect(scoreClassCapabilityChip(fighter, bluffChip)).toBe(921);
+    expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
+  });
 });

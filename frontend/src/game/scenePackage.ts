@@ -33,29 +33,30 @@ export function orderedSceneSuggestions(pkg: ScenePackage): ScenePackageUiSugges
   return [...pkg.ui_suggestions].sort((a, b) => b.priority - a.priority);
 }
 
-/** Play chips: engine ui_suggestions first; otherwise interaction rows from the same package. */
+/** Play chips: ui_suggestions first, then catalog interactions not already suggested (class tools). */
 export function playChipRowsFromScenePackage(
   pkg: ScenePackage,
 ): Array<{ interaction_id: string; label_key: string; action: string; priority: number }> {
   const suggestions = orderedSceneSuggestions(pkg);
-  if (suggestions.length > 0) {
-    return suggestions.map(s => ({
-      interaction_id: s.interaction_id,
-      label_key: s.label_key,
-      action: s.action,
-      priority: s.priority,
-    }));
+  const rows = suggestions.map(s => ({
+    interaction_id: s.interaction_id,
+    label_key: s.label_key,
+    action: s.action,
+    priority: s.priority,
+  }));
+  const seen = new Set(rows.map(row => row.interaction_id));
+  for (const ix of pkg.interactions ?? []) {
+    if (seen.has(ix.interaction_id)) continue;
+    const action = ix.suggested_action_text?.trim();
+    if (!action) continue;
+    rows.push({
+      interaction_id: ix.interaction_id,
+      label_key: ix.label,
+      action,
+      priority: 45,
+    });
+    seen.add(ix.interaction_id);
   }
-  return (pkg.interactions ?? [])
-    .map(ix => {
-      const action = ix.suggested_action_text?.trim();
-      if (!action) return null;
-      return {
-        interaction_id: ix.interaction_id,
-        label_key: ix.label,
-        action,
-        priority: 50,
-      };
-    })
-    .filter((row): row is NonNullable<typeof row> => row !== null);
+  if (rows.length > 0) return rows;
+  return [];
 }
