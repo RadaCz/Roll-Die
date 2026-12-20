@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advanceReplyReveal, replyScrollDelta, type ReplyRevealState } from './adventureReplyReveal';
+import {
+  advanceReplyReveal,
+  capScrollDeltaForAnchor,
+  replyScrollDelta,
+  replyScrollDeltaSceneFirst,
+  type ReplyRevealState,
+} from './adventureReplyReveal';
 
 const initial: ReplyRevealState = { heroId: 'hero-a', settledEventId: 1, submitted: false };
 
@@ -33,5 +39,19 @@ describe('adventure reply reveal', () => {
     expect(replyScrollDelta(viewport, { top: 70, bottom: 150 })).toBe(-30);
     expect(replyScrollDelta(viewport, { top: 120, bottom: 250 })).toBe(0);
     expect(replyScrollDelta(viewport, { top: 120, bottom: 120 })).toBe(0);
+  });
+
+  it('scene-first scroll keeps the plate: headline visible means no jump', () => {
+    const viewport = { top: 100, bottom: 300 };
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 180, bottom: 720 })).toBe(0);
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 120, bottom: 250 })).toBe(0);
+    expect(replyScrollDeltaSceneFirst(viewport, { top: 320, bottom: 720 })).toBe(36);
+  });
+
+  it('caps downward scroll so the world stage stays partially visible', () => {
+    const viewport = { top: 100, bottom: 400 };
+    const anchor = { top: 80, bottom: 220 };
+    expect(capScrollDeltaForAnchor(200, viewport, anchor, 72)).toBe(48);
+    expect(capScrollDeltaForAnchor(30, viewport, anchor, 72)).toBe(30);
   });
 });

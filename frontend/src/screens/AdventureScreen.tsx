@@ -19,7 +19,14 @@ import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import { playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
-import { advanceReplyReveal, replyScrollDelta, type ReplyRevealState } from './adventureReplyReveal';
+import {
+  advanceReplyReveal,
+  capScrollDeltaForAnchor,
+  replyScrollDelta,
+  replyScrollDeltaSceneFirst,
+  type ReplyRevealState,
+} from './adventureReplyReveal';
+import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
   const matches = [...eventResult.matchAll(/'([^']+)'/g)].map(m => m[1]);
@@ -193,6 +200,7 @@ export function AdventureScreen(props: PlayScreenProps) {
     && playActionChips(character, events, locations, t, props.spells.length > 0,
       character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
+  const mobileSceneFirstScroll = useMobilePlayLatestPrimary();
   const replyRef = useRef<HTMLDivElement>(null);
   const sceneScrollRef = useRef<HTMLDivElement>(null);
   const latestEvent = events[events.length - 1];
@@ -225,12 +233,19 @@ export function AdventureScreen(props: PlayScreenProps) {
     if (!revealTarget || !(revealTarget instanceof HTMLElement) || !revealTarget.clientHeight) return;
     const bounds = scene.getBoundingClientRect();
     const top = bounds.top + scene.clientTop;
-    const delta = replyScrollDelta(
-      { top, bottom: top + scene.clientHeight },
-      revealTarget.getBoundingClientRect(),
-    );
+    const viewport = { top, bottom: top + scene.clientHeight };
+    const replyBounds = revealTarget.getBoundingClientRect();
+    let delta = mobileSceneFirstScroll
+      ? replyScrollDeltaSceneFirst(viewport, replyBounds)
+      : replyScrollDelta(viewport, replyBounds);
+    if (mobileSceneFirstScroll && delta > 0) {
+      const stage = scene.querySelector('.play-world-stage');
+      if (stage instanceof HTMLElement) {
+        delta = capScrollDeltaForAnchor(delta, viewport, stage.getBoundingClientRect(), 72);
+      }
+    }
     if (delta !== 0) scene.scrollTop += delta;
-  }, [character.id, props.busy, latestEvent?.id, latestEvent?.result.length]);
+  }, [character.id, mobileSceneFirstScroll, props.busy, latestEvent?.id, latestEvent?.result.length]);
 
   return (
     <section

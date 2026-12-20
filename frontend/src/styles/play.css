@@ -5648,6 +5648,12 @@
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:last-child .journal-narration-prose {
     font-size: 0.94rem;
     line-height: 1.48;
+    /* Long replies scroll inside the beat so play-chapter-main does not shove the plate away. */
+    max-height: min(32vh, 10.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 4px;
   }
 
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary {

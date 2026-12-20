@@ -35,3 +35,34 @@ export function replyScrollDelta(
   if (reply.top < viewport.top) return reply.top - viewport.top;
   return 0;
 }
+
+/**
+ * Mobile scene-dominant: keep the world-stage glance on screen.
+ * Scroll only until the reply headline enters the viewport — not until long prose fits.
+ */
+export function replyScrollDeltaSceneFirst(
+  viewport: { top: number; bottom: number },
+  reply: { top: number; bottom: number },
+  paddingBottom = 16,
+): number {
+  if (viewport.bottom <= viewport.top || reply.bottom <= reply.top) return 0;
+  const fold = viewport.bottom - paddingBottom;
+  if (reply.top >= viewport.top && reply.top <= fold) return 0;
+  if (reply.top > fold) return reply.top - fold;
+  if (reply.top < viewport.top) return reply.top - viewport.top;
+  return 0;
+}
+
+/** Cap a downward scroll so at least `minVisiblePx` of the anchor element stays in view. */
+export function capScrollDeltaForAnchor(
+  delta: number,
+  viewport: { top: number; bottom: number },
+  anchor: { top: number; bottom: number },
+  minVisiblePx: number,
+): number {
+  if (delta <= 0 || minVisiblePx <= 0) return delta;
+  const anchorBottomAfter = anchor.bottom - delta;
+  const minBottom = viewport.top + minVisiblePx;
+  if (anchorBottomAfter >= minBottom) return delta;
+  return Math.max(0, anchor.bottom - minBottom);
+}
