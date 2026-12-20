@@ -7,6 +7,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
@@ -115,4 +116,110 @@ test('Green Hand: UI chips through Echo bind to Mara pilgrim pier', async ({ pag
     tokenRef: shrineTokenRef,
   });
   await assertEchoWarningCharmResiduePayoff(page, request, shrineTokenRef.current, characterId);
+});
+
+test('Green Hand landing: mobile agency, price ask, conditional pay', async ({ page, request }, testInfo) => {
+  test.setTimeout(240_000);
+  const telegramId = E2E_TELEGRAM_ID.greenHandAdventure + 40 + testInfo.workerIndex;
+  let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+
+  await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
+  await page.goto('/');
+  await completeWizardWizardCaster(page, 'Landing Agency UI');
+
+  const createResponse = await request.get(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const characters = (await createResponse.json()) as Array<{ id: string }>;
+  const characterId = characters[0]?.id;
+  expect(characterId).toBeTruthy();
+
+  // Post-coda seed is the existing GH entry harness; this path is not unseeded Ch1 proof.
+  const seed = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/green-hand-post-coda`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(seed.ok(), await seed.text()).toBeTruthy();
+
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Shrine of the Forgotten|Svatyn/i,
+  });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await waitForAdventureComposerReady(page);
+
+  await clickSuggestedChip(page, /Ask Caldus about the Green Hand|Zelen(é|e) ruk|green hand toll/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_quest_accepted);
+  }, { timeout: 90_000 }).toBe(true);
+
+  const streamMarket = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Goblin Market');
+  await page.getByRole('textbox').press('Enter');
+  await streamMarket;
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Goblin Market/i);
+
+  await clickSuggestedChip(page, /Moonbroken Landing|Přístavišt/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Moonbroken Landing|Přístavišt/i);
+
+  const streamSurvey = playStreamResponse(page);
+  await page.getByRole('textbox').fill('survey the landing for false toll marks');
+  await page.getByRole('textbox').press('Enter');
+  await streamSurvey;
+  await waitForAdventureComposerReady(page);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.moonbroken_landing_surveyed);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await expect(page.getByRole('textbox')).toBeVisible();
+  await expect(page.locator('button.suggested-chip[data-interaction-id="landing.ask_toll_price"]')).toBeVisible();
+  await expect(page.locator('button.suggested-chip[data-interaction-id="landing.persuade_rell"]')).toBeVisible();
+  await expect(page.locator('button.suggested-chip[data-interaction-id="landing.pay_toll"]')).toBeVisible();
+  await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
+
+  const goldBefore = (await fetchCharacterState(request, token, characterId)).gold ?? 0;
+  const streamAsk = playStreamResponse(page);
+  await page.getByRole('textbox').fill('how much does the toll cost at the pier');
+  await page.getByRole('textbox').press('Enter');
+  await streamAsk;
+  await waitForAdventureComposerReady(page);
+  const afterAsk = await fetchCharacterState(request, token, characterId);
+  expect(afterAsk.gold).toBe(goldBefore);
+  expect(afterAsk.quest_flags?.green_hand_toll_paid).toBeFalsy();
+  const askEvents = await fetchCharacterEvents(request, token, characterId, 12);
+  expect(askEvents.map(row => row.result).join('\n')).toMatch(/\d+\s*gp/i);
+  await expect(page.locator('.journal-scene').first()).toBeVisible();
+
+  const streamCond = playStreamResponse(page);
+  await page.getByRole('textbox').fill('I will pay Rell\'s toll if he drops the rope first');
+  await page.getByRole('textbox').press('Enter');
+  await streamCond;
+  await waitForAdventureComposerReady(page);
+  const afterCond = await fetchCharacterState(request, token, characterId);
+  expect(afterCond.gold).toBe(goldBefore);
+  expect(afterCond.quest_flags?.green_hand_toll_paid).toBeFalsy();
+  const condPanel = page.getByTestId('action-outcome-panel');
+  const condVisible = await condPanel.isVisible().catch(() => false);
+  if (!condVisible) {
+    const condEvents = await fetchCharacterEvents(request, token, characterId, 12);
+    expect(condEvents.map(row => row.result).join('\n')).toMatch(/not yet a payment|conditional|negotiate/i);
+  }
+
+  const reloadInit = signedTelegramInitData(telegramId);
+  const tokenRef = { current: token };
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Moonbroken Landing|Přístavišt/i,
+    initData: reloadInit,
+    tokenRef,
+  });
+  const reloaded = await fetchCharacterState(request, tokenRef.current, characterId);
+  expect(reloaded.quest_flags?.moonbroken_landing_surveyed).toBeTruthy();
+  expect(reloaded.gold).toBe(goldBefore);
 });

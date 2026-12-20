@@ -267,7 +267,7 @@ export const PHASE_TIMEOUT_MS = {
     // Natural social misses may restart the mercy→social journey (no forced rolls / no captain fight).
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
-  [DEDICATED_SPECS.greenHandAdventure]: 600_000,
+  [DEDICATED_SPECS.greenHandAdventure]: 840_000,
   [DEDICATED_SPECS.campaignContinuousSameHero]: 900_000,
   [DEDICATED_SPECS.campaignCh1Entry]: 660_000,
   [DEDICATED_SPECS.campaignCh1Silence]: 660_000,
