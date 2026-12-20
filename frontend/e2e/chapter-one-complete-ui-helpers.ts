@@ -2694,11 +2694,7 @@ export async function assertAbandonedPitDivergenceViaUi(
 ) {
   let state = await fetchCharacterState(request, token, characterId);
   if (!/Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
-    await submitAdventureAction(page, "travel to The Bell Warden's Pit");
-    await expect.poll(async () => {
-      const snap = await fetchCharacterState(request, token, characterId);
-      return /Bell Warden|Pit|Jáma/i.test(snap.location ?? '');
-    }, { timeout: 60_000 }).toBe(true);
+    await travelToPitHandlingCombat(page, request, token, characterId);
   }
   await syncPlayScreen(page);
   state = await fetchCharacterState(request, token, characterId);

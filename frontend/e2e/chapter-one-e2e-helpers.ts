@@ -1836,7 +1836,7 @@ export async function clickCombatActionIdAwaitState(
   }
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  const streamDone = playStreamResponse(page);
+  const streamDone = playStreamResponse(page, 25_000);
   await button.click();
   await streamDone;
   if (await continueAdventure.isVisible().catch(() => false)) {
@@ -2374,7 +2374,13 @@ export async function endCombatTurnViaUiIfSpent(
   if (!state.in_combat || state.combat_turn !== 'player') return false;
   if (!state.combat_flags?.action_used && !state.combat_flags?.bonus_action_used) return false;
   if (await combatActionIdEnabled(page, 'end_turn')) {
-    await clickCombatActionIdAwaitState(page, 'end_turn');
+    await clickCombatActionIdAwaitState(page, 'end_turn', {
+      request,
+      token,
+      characterId,
+      state,
+      label: 'end_turn_spent',
+    });
     return true;
   }
   const end = page.getByRole('group', { name: COMBAT_DECK }).getByRole('button', { name: END_TURN_BTN });
