@@ -417,6 +417,53 @@ describe('playActionChips scene package slice', () => {
     expect(chipsAfter.some(c => c.key === 'shrine.present_bandit_ledger')).toBe(false);
   });
 
+  it('keeps corridor brass-moon confront chip visible for Criminal rogues at Nib', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 88,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 86,
+      },
+      {
+        interaction_id: 'market.press_brass_moon_token',
+        label_key: 'Confront Nib with the broken-moon token',
+        action: 'confront Nib with the broken-moon brass token',
+        priority: 84,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    const character = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        disc_clue_sunken_corridor: true,
+      },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.press_brass_moon_token')).toBe(true);
+  });
+
   it('shows Nib ledger bargain chips before generic talk and hides after resolution', () => {
     const marketPkg = pkgFor('The Goblin Market', [
       {

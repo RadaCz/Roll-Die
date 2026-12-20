@@ -1100,6 +1100,24 @@ export function scorePlayChip(
   if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {
     return 950;
   }
+  // Evidence confront chips are alternate bell paths — must stay in the capped row beside
+  // Persuade/Bluff/Threaten even when a background feature (e.g. Criminal contact) scores 923.
+  if (
+    key === 'market.press_brass_moon_token'
+    && flags.disc_clue_sunken_corridor
+    && !flags.corridor_brass_moon_pressed_on_nib
+    && !flags.bell_acquired
+  ) {
+    return 951;
+  }
+  if (
+    key === 'market.press_camp_bounty'
+    && flags.bandit_bounty_read
+    && !flags.bandit_bounty_pressed_on_nib
+    && !flags.bell_acquired
+  ) {
+    return 951;
+  }
   if (/vault of echoes|ask.*vault|speak.*vault|komnat/.test(action) && flags.bell_quest_complete) return 940;
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
     return 930;
