@@ -403,3 +403,29 @@ def test_scout_breach_listen_text_survives_chip_validation():
     validated = validate_proposal(proposal, pkg, hero)
     assert "listen" in validated.normalized_action.casefold()
     assert "heartbeat" in validated.normalized_action.casefold()
+
+
+def test_silenced_breach_negotiate_clarifies_not_scavenger_bargain():
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+            "waterway_market_gossip_sealed": True,
+            "waterway_silt_breach_known": True,
+            "waterway_silt_breach_scouted": True,
+            "echo_ward_silenced": True,
+            "silt_heart_echo_quiet": True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    proposal = river_open_intent_proposal(
+        "negotiate with the kobolds about the silt breach",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None and proposal.needs_clarification
+    question = (proposal.clarification_question or "").casefold()
+    assert "will not bargain" in question
+    assert "scavenger" not in question

@@ -1019,6 +1019,48 @@ def _spawn_kobolds(character: CharacterState, *, ambush: bool, engine) -> tuple[
     )
 
 
+def try_reject_blocked_breach_resolution(
+    character: CharacterState, action: str
+) -> TurnResult | None:
+    """Typed bargain/hush must clarify when Echo outcomes removed those paths."""
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    folded = _folded(action)
+    bargain = re.search(
+        r"\b(deal|negotiate|persuade|bargain|přesvědč|presvedc)\b",
+        folded,
+    )
+    if bargain and not re.search(r"\b(pay|attack|fight|hush|stealth|hide)\b", folded):
+        if not breach_bargain_available(flags):
+            return TurnResult(
+                action,
+                [
+                    "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.",
+                    breach_resolution_hint(flags),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+    hush = re.search(
+        r"\b(hush|quiet|stealth|hide|sneak|mute|tiše|tise|plíž|pliz)\b",
+        folded,
+    )
+    if hush and not breach_hush_available(flags):
+        return TurnResult(
+            action,
+            [
+                "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.",
+                breach_resolution_hint(flags),
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    return None
+
+
 def try_fight_silt_breach(character: CharacterState, action: str, engine) -> tuple[TurnResult, object | None] | None:
     if character.location != RIVER or character.in_combat:
         return None
@@ -1316,6 +1358,9 @@ def try_waterway_silt_breach_arc(
     fight = try_fight_silt_breach(character, action, engine)
     if fight is not None:
         return fight
+    blocked = try_reject_blocked_breach_resolution(character, action)
+    if blocked is not None:
+        return blocked, monster
     return None
 
 

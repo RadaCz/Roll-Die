@@ -27,6 +27,17 @@ _FIGHT_SCAV = "river.fight_scavengers"
 _LISTEN_SILT = "river.listen_silt_heart_echo"
 _FIGHT_SILT = "river.fight_silt_heart_echo"
 _SCOUT_BREACH = "river.scout_silt_breach"
+_BREACH_BARGAIN = "river.bargain_silt_breach"
+_BREACH_HUSH = "river.hush_silt_breach"
+_BREACH_WARD = "river.ward_silt_breach"
+_BREACH_PAY = "river.pay_silt_breach"
+_BREACH_FIGHT = "river.fight_silt_breach"
+
+_BREACH_NEGOTIATE_RE = re.compile(
+    r"\b(negotiate|bargain|deal|persuade|přesvědč|presvedc|vyjedn\w*)\b.{0,64}"
+    r"\b(kobold|breach|silt|tunnel|ferry|nest|crossing)\b",
+    re.I,
+)
 
 _BARGAIN_SCAV_RE = re.compile(
     r"(?:bargain|negotiate|deal|domluv|vyjedn).{0,48}"
@@ -134,6 +145,90 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _breach_quell_open_intent(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    """Post-scout ferry breach — route typed quell verbs before brass-scavenger heuristics."""
+    from .aliases import match_interaction_ids
+    from app.engine.waterway_silt_breach import breach_resolution_hint
+
+    qc = package.get("quest_context") or {}
+    if not qc.get("waterway_silt_breach_quell_active"):
+        return None
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    normalized = text.strip()
+
+    def _propose(iid: str) -> StructuredActionProposal | None:
+        row = interactions.get(iid)
+        if not row:
+            return None
+        suggested = str(row.get("suggested_action_text") or normalized)
+        return StructuredActionProposal(
+            interaction_id=iid,
+            normalized_action=suggested if suggested.casefold() in normalized.casefold() else normalized,
+            intent_kind=str((row.get("resolution") or {}).get("intent_kind") or "explore"),
+            confidence=0.9,
+            target_refs=(),
+        )
+
+    def _clarify(message_en: str, message_cs: str) -> StructuredActionProposal:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=normalized,
+            needs_clarification=True,
+            clarification_question=message_cs if cs else message_en,
+            confidence=0.55,
+        )
+
+    if match_interaction_ids(text, [_BREACH_WARD]) or match_interaction_ids(text, [_BREACH_HUSH]):
+        for iid in (_BREACH_WARD, _BREACH_HUSH):
+            if match_interaction_ids(text, [iid]):
+                hit = _propose(iid)
+                if hit:
+                    return hit
+                if iid == _BREACH_HUSH and not qc.get("waterway_silt_breach_hush_available"):
+                    hint = breach_resolution_hint(
+                        {
+                            "waterway_silt_breach_scouted": True,
+                            "echo_ward_fought": True,
+                            "silt_heart_echo_steel": True,
+                        }
+                    )
+                    return _clarify(
+                        "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them. "
+                        + hint,
+                        "Ocel už jednou probudila tento silt — drápy zůstávají neklidné; samotné plížení je neuhasí. "
+                        + hint,
+                    )
+
+    if _BREACH_NEGOTIATE_RE.search(normalized) or match_interaction_ids(text, [_BREACH_BARGAIN]):
+        hit = _propose(_BREACH_BARGAIN)
+        if hit:
+            return hit
+        if not qc.get("waterway_silt_breach_bargain_available"):
+            hint = breach_resolution_hint(
+                {
+                    "waterway_silt_breach_scouted": True,
+                    "echo_ward_silenced": True,
+                }
+            )
+            return _clarify(
+                "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears. "
+                + hint,
+                "Hnízdo nevyjednává — tvoje kryptové ticho ještě zní v jejich křídou popsaných uších. "
+                + hint,
+            )
+
+    for iid in (_BREACH_PAY, _BREACH_FIGHT):
+        if match_interaction_ids(text, [iid]):
+            return _propose(iid)
+    return None
+
+
 def _scout_breach_open_intent(
     text: str,
     package: dict[str, Any],
@@ -235,6 +330,10 @@ def river_open_intent_proposal(
     scout_breach = _scout_breach_open_intent(text, package)
     if scout_breach:
         return scout_breach
+
+    quell = _breach_quell_open_intent(text, package, language=language)
+    if quell:
+        return quell
 
     approach = classify_river_approach(text)
     if approach is None:

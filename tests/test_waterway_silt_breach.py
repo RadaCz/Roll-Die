@@ -226,6 +226,51 @@ def test_ward_silt_breach_religion_completes_without_coin(monkeypatch):
     assert any("Religion check:" in line for line in result.events)
 
 
+def test_typed_bargain_clarifies_when_echo_silenced():
+    from app.engine.waterway_silt_breach import try_waterway_silt_breach_arc
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags["echo_ward_silenced"] = True
+    hero.location = "The Underground River"
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "negotiate with the kobolds about the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    joined = " ".join(result.events).casefold()
+    assert "will not bargain" in joined
+    assert "persuasion" not in joined
+
+
+def test_typed_hush_clarifies_when_echo_steel():
+    from app.engine.waterway_silt_breach import try_waterway_silt_breach_arc
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags["echo_ward_fought"] = True
+    hero.quest_flags["silt_heart_echo_steel"] = True
+    hero.location = "The Underground River"
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "hush the kobold tunnel with stealth at the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    joined = " ".join(result.events).casefold()
+    assert "steel already woke" in joined
+    assert "stealth check" not in joined
+
+
 def test_stealth_hush_not_misrouted_as_pay_quote(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,

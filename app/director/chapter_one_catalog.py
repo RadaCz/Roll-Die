@@ -5233,6 +5233,17 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     from app.engine.waterway_silt_breach import breach_needs_scout
 
     context["waterway_silt_breach_scout_active"] = breach_needs_scout(flags)
+    from app.engine.waterway_silt_breach import (
+        breach_bargain_available,
+        breach_hush_available,
+        breach_needs_river_resolution,
+        breach_ward_available,
+    )
+
+    context["waterway_silt_breach_quell_active"] = breach_needs_river_resolution(flags)
+    context["waterway_silt_breach_bargain_available"] = breach_bargain_available(flags)
+    context["waterway_silt_breach_hush_available"] = breach_hush_available(flags)
+    context["waterway_silt_breach_ward_available"] = breach_ward_available(flags)
     from app.engine.chapter_one_prep import caldus_ledger_prep_eligible
     from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
 
