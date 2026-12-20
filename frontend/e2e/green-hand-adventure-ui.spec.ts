@@ -183,6 +183,15 @@ test('Green Hand landing: mobile agency, price ask, conditional pay', async ({ p
   await expect(page.locator('button.suggested-chip[data-interaction-id="landing.persuade_rell"]')).toBeVisible();
   await expect(page.locator('button.suggested-chip[data-interaction-id="landing.pay_toll"]')).toBeVisible();
   await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
+  const scene = page.getByTestId('adventure-scene-context');
+  await expect(scene.getByTestId('play-situation-title')).toContainText(/cracked shrine bells/i);
+  await expect(scene.getByTestId('play-situation-npc')).toContainText('Rell');
+  await expect(scene.getByTestId('play-situation-risk')).toContainText(/false toll bars the pier/i);
+  const illustration = page.getByTestId('play-scene-illustration');
+  await illustration.scrollIntoViewIfNeeded();
+  await expect(illustration).toBeVisible();
+  const illustrationBox = await illustration.boundingBox();
+  expect(illustrationBox?.height ?? 0).toBeGreaterThanOrEqual(96);
 
   const goldBefore = (await fetchCharacterState(request, token, characterId)).gold ?? 0;
   const streamAsk = playStreamResponse(page);

@@ -123,7 +123,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     request,
     token,
     characterId,
-    /Persuade Rell|přesvědč|persuade Rell/i,
+    /Talk Rell down|Persuade Rell|přesvědč|persuade Rell/i,
     async () => {
       const s = await fetchCharacterState(request, token, characterId);
       return Boolean(
