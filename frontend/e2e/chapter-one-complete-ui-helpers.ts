@@ -20,6 +20,7 @@ import {
   completeBellWardenBossViaUI,
   executeBellWardenPlayerTurnFromLiveDeck,
   fetchCharacterState,
+  leaveCombatIfNeeded,
   clickCombatDeckButtonAwaitState,
   combatActionIdEnabled,
   discoverEnabledCombatActionIds,
@@ -2691,9 +2692,22 @@ export async function assertAbandonedPitDivergenceViaUi(
   token: string,
   characterId: string,
 ) {
-  await travelToPitHandlingCombat(page, request, token, characterId);
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!/Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
+    await submitAdventureAction(page, "travel to The Bell Warden's Pit");
+    await expect.poll(async () => {
+      const snap = await fetchCharacterState(request, token, characterId);
+      return /Bell Warden|Pit|Jáma/i.test(snap.location ?? '');
+    }, { timeout: 60_000 }).toBe(true);
+  }
   await syncPlayScreen(page);
-  const state = await fetchCharacterState(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    // Divergence read — not boss engage; clear travel ambushes without full map-hop combat loops.
+    await leaveCombatIfNeeded(request, token, characterId, 40);
+    await syncPlayScreen(page);
+    state = await fetchCharacterState(request, token, characterId);
+  }
   expect(/Bell Warden|Pit|Jáma/i.test(state.location ?? '')).toBeTruthy();
   expect(state.in_combat).toBeFalsy();
   expect(state.quest_flags?.mc_abandoned_prisoner).toBeTruthy();
@@ -2956,6 +2970,11 @@ export async function defeatBellWardenViaUiOnly(
     phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
 
     let probe = await fetchCharacterState(request, activeToken, characterId);
+    if (probe.in_combat && probe.combat_turn === 'player') {
+      await syncPlayScreen(page);
+      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+      probe = await fetchCharacterState(request, activeToken, characterId);
+    }
     if (probe.quest_flags?.chapter_one_complete) {
       break;
     }

@@ -30,9 +30,9 @@ import {
   assertBellWardenPitBossSceneOnCombatUi,
   assertWardenDefeatEchoAfterBellChorusBeat,
   clickOverviewResumeOrEnter,
+  defeatBellWardenViaUiOnly,
   expectAdventureJournalProse,
   reloadResumeSyncToken,
-  resolveOpenCombatViaUi,
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
@@ -402,8 +402,10 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
   await assertBellWardenPitBossSceneOnCombatUi(page);
   await shot(page, 'pit-boss-phase-one-combat');
 
-  const combatResult = await resolveOpenCombatViaUi(page, request, token, characterId, 56);
-  token = combatResult.token;
+  // Combat already engaged via pit.attack_warden — use boss loop with UI defeat recovery (not bare resolve).
+  token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData, 64, {
+    skipEngage: true,
+  });
   const final = await fetchCharacterState(request, token, characterId);
   expect(final.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(final.quest_flags?.mc_freed_prisoner).toBeTruthy();
