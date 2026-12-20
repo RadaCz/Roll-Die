@@ -1,0 +1,100 @@
+"""Live UI chip labels (EN label_key + CS i18n) must bind existing handlers in Lite."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.service import GameEngine
+
+
+def _hero(location: str = "The Sunken Corridor", *, background: str = "folk_hero", **flags: bool):
+    game = GameEngine()
+    hero = game.create_character(
+        1,
+        "Chip",
+        "human",
+        "fighter",
+        background=background,
+        class_skills=["Athletics", "Insight"],
+    )
+    hero.location = location
+    hero.quest_flags.update(flags)
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,language,interaction_id,expected_action",
+    [
+        (
+            "Prozkoumat okolí",
+            "cs",
+            "explore.survey",
+            "search The Sunken Corridor",
+        ),
+        (
+            "Survey the area",
+            "en",
+            "explore.survey",
+            "search The Sunken Corridor",
+        ),
+        (
+            "Cesta ke Svatyni zapomenutých",
+            "cs",
+            "travel.to_shrine_of_the_forgotten",
+            "travel to The Shrine of the Forgotten",
+        ),
+        (
+            "Travel to The Shrine of the Forgotten",
+            "en",
+            "travel.to_shrine_of_the_forgotten",
+            "travel to The Shrine of the Forgotten",
+        ),
+    ],
+)
+def test_lite_maps_survey_and_travel_chip_labels(
+    phrase, language, interaction_id, expected_action,
+):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == interaction_id
+    assert proposal.normalized_action == expected_action
+
+
+def test_lite_maps_hospitality_chip_labels_not_narrative_only():
+    _, hero = _hero(background="folk_hero")
+    pkg = build_scene_package(hero)
+    for phrase, language in (
+        ("Call on rustic hospitality", "en"),
+        ("Spolehnout na lidovou pohostinnost", "cs"),
+    ):
+        proposal = lite_interpret(phrase, pkg, language=language)
+        assert proposal is not None
+        assert proposal.narrative_only is False
+        assert proposal.normalized_action == "call on rustic hospitality"
+
+
+def test_lite_maps_cs_goblin_market_travel_from_shrine():
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags["bell_quest_accepted"] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("Cesta na Gobliní trh", pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == "travel.to_goblin_market"
+    assert proposal.normalized_action == "travel to The Goblin Market"
+
+
+def test_hospitality_chip_reaches_engine_for_folk_hero():
+    game, hero = _hero(background="folk_hero", mara_warned=True)
+    result, _ = game.resolve_action(hero, "Spolehnout na lidovou pohostinnost", None)
+    assert result.state_changed
+    assert hero.quest_flags.get("bg_folk_hero_hospitality_used")
