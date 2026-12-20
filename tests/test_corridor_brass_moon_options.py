@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.campaign_facts import record_fact_for_quest_flag
+from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.service import GameEngine
 
@@ -13,6 +16,61 @@ def _hero(location: str = "The Sunken Corridor", **flags: bool):
     hero.location = location
     hero.quest_flags.update(flags)
     return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,language,interaction_id,expected_action",
+    [
+        (
+            "Prozkoumat mosazný žeton v bahně",
+            "cs",
+            "corridor.inspect_brass_token",
+            "inspect the brass token in the silt",
+        ),
+        (
+            "Study the brass token in the silt",
+            "en",
+            "corridor.inspect_brass_token",
+            "inspect the brass token in the silt",
+        ),
+        (
+            "Sledovat pečeť zlomeného měsíce k Tržišti",
+            "cs",
+            "corridor.follow_brass_token_to_market",
+            None,
+        ),
+        (
+            "Follow the broken-moon mark toward the Market",
+            "en",
+            "corridor.follow_brass_token_to_market",
+            None,
+        ),
+        (
+            "Zeptat se Mary na mosazný žeton",
+            "cs",
+            "corridor.ask_mara_brass_token",
+            "ask Mara about the brass token",
+        ),
+    ],
+)
+def test_lite_maps_live_corridor_brass_chip_labels(
+    phrase, language, interaction_id, expected_action,
+):
+    """Visible CS/EN corridor brass chips typed verbatim must bind existing handlers."""
+    flags: dict[str, bool] = {}
+    if interaction_id != "corridor.inspect_brass_token":
+        flags["disc_clue_sunken_corridor"] = True
+    if interaction_id == "corridor.ask_mara_brass_token":
+        flags.update(mara_warned=True, heard_waterway_danger=True)
+    _, hero = _hero(**flags)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == interaction_id
+    if expected_action:
+        assert proposal.normalized_action == expected_action
 
 
 def test_inspect_brass_token_writes_fact_and_opens_mara_market_options():
