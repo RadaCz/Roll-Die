@@ -216,6 +216,26 @@ def test_scout_breach_rogue_hide_listens_with_stealth():
     assert scout_breach_skill({}, folded, character_class="cleric") == "Survival"
 
 
+def test_rogue_hide_listen_at_ferry_routes_to_stealth_scout_not_combat_hide(monkeypatch):
+    """Hide phrasing must not hit Cunning Action Hide while the ferry scout arc is active."""
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+    action = "I hide in the shadows and listen to the silt heartbeat"
+
+    def _stealth_scout(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Stealth"
+        return SimpleNamespace(total=16), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _stealth_scout.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert any("Stealth check:" in line for line in result.events)
+    assert not any("only Hide during combat" in line for line in result.events)
+    assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+
+
 def test_scout_hush_completes_breach(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,

@@ -19,6 +19,7 @@ from .intent import (
     EQUIP,
     EXPLORE,
     FLEE,
+    HIDE_COMBAT_PATTERN,
     IMBUE,
     QUEST,
     REJECTED,
@@ -227,6 +228,16 @@ class ActionRouter:
             return self._engine._equip_item(character, action, monster)
 
         if intent.kind == CLASS_FEATURE:
+            if (
+                not character.in_combat
+                and monster is None
+                and HIDE_COMBAT_PATTERN.search(action)
+            ):
+                from .waterway_silt_breach import try_scout_silt_breach
+
+                scout = try_scout_silt_breach(self._engine, character, action)
+                if scout is not None:
+                    return scout, monster
             return self._engine._resolve_class_feature(
                 character,
                 action,
