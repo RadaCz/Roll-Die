@@ -508,6 +508,7 @@ export const REGRESSION_PHASES = [
 /** Job C — Responsive layout usability 320–430 (+ combat deck tap authority on narrow widths). */
 export const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/mobile-play-ia-gaps.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
   ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
   ['--project=e2e-dedicated', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
