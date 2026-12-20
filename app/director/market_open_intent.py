@@ -54,7 +54,10 @@ _ASK_BELL_RE = re.compile(
     r"(?:bell|zvon|shrine brass|chrámov|chramov)|"
     r"(?:bell|zvon).{0,32}(?:nib|stall|stánek|stanek)|"
     r"(?:where|kde).{0,24}(?:bell|zvon)|"
-    r"(?:nib).{0,32}(?:bell|zvon)",
+    r"(?:nib).{0,32}(?:bell|zvon)|"
+    r"(?:get|bring|want|need|recover|return|vrátit|vratit|chci|získat|ziskat).{0,40}"
+    r"(?:bell|zvon|shrine bell).{0,32}(?:back|zpět|zpet)?.{0,24}(?:from|od)?\s*nib|"
+    r"(?:talk|speak|mluv|promluv).{0,24}nib.{0,40}(?:stolen|ukraden).{0,24}(?:bell|zvon)",
     re.I,
 )
 

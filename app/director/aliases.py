@@ -28,6 +28,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:vault|komnat).{0,24}(?:tag|štít|stit|cedul)",
                 re.I,
             ),
+            re.compile(
+                r"(?:ask|zept).{0,24}caldus.{0,40}(?:where|kde).{0,24}(?:bell|zvon)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:offer|volunteer|agree|accept|take on|přijmu|prijmu|nabídnu|nabidnu|vezmu|beru).{0,56}"
+                r"(?:quest|mission|task|úkol|ukol|hledání|hledani).{0,48}"
+                r"(?:bell|zvon|recover|stolen|shrine|ukraden)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:offer|volunteer|promise|agree|nabídnu|nabidnu|slibím|slibim).{0,56}"
+                r"(?:find|recover|bring back|return|hunt|track|najít|najit|najdu|vrátit|vratit|"
+                r"chytit|sledovat).{0,48}(?:bell|zvon|shrine bell|stolen|ukraden\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:volunteer|offer|nabídnu|nabidnu).{0,48}"
+                r"(?:hunt|track|find|chase|chytit|sledovat).{0,48}"
+                r"(?:thieves?|bandits?|lupič\w*|lupic\w*|zloděj\w*|zlodej\w*)",
+                re.I,
+            ),
         ),
     ),
     (
@@ -1303,6 +1325,16 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(r"talk to mara", re.I),
+            re.compile(
+                r"(?:help|assist|pomůžu|pomuzu|pomoc).{0,32}mar[aoy].{0,48}"
+                r"(?:wound|hurt|injur|zraněn|zranen|raněn|ranen)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:jdu|půjdu|pujdu|vyrazím|vyrazim|najdu|go|head).{0,24}"
+                r"(?:za |k |to )?mar[aou]\w*",
+                re.I,
+            ),
         ),
     ),
     (
