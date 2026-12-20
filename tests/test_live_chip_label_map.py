@@ -165,3 +165,82 @@ async def test_interpret_player_text_normalizes_hospitality_chip_not_narrative()
         )
         assert interpreted.kind == "normalized"
         assert interpreted.action_text == "call on rustic hospitality"
+
+
+@pytest.mark.parametrize(
+    "phrase,location,interaction_id,expected_action",
+    [
+        (
+            "Cesta do Šeptajícího sklepa",
+            "The Sunken Corridor",
+            "travel.to_whispering_cellar",
+            "travel to The Whispering Cellar",
+        ),
+        (
+            "Cesta k Podzemní řece",
+            "The Sunken Corridor",
+            "travel.to_underground_river",
+            "travel to The Underground River",
+        ),
+        (
+            "Cesta do Zapomenuté krypty",
+            "The Underground River",
+            "travel.to_forgotten_crypt",
+            "travel to The Forgotten Crypt",
+        ),
+    ],
+)
+def test_lite_maps_full_cs_travel_chip_labels(phrase, location, interaction_id, expected_action):
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = location
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+    assert proposal.normalized_action == expected_action
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,location,interaction_id,expected_action",
+    [
+        (
+            "Cesta do Šeptajícího sklepa",
+            "The Sunken Corridor",
+            "travel.to_whispering_cellar",
+            "travel to The Whispering Cellar",
+        ),
+        (
+            "Cesta k Podzemní řece",
+            "The Sunken Corridor",
+            "travel.to_underground_river",
+            "travel to The Underground River",
+        ),
+        (
+            "Cesta do Zapomenuté krypty",
+            "The Underground River",
+            "travel.to_forgotten_crypt",
+            "travel to The Forgotten Crypt",
+        ),
+    ],
+)
+async def test_interpret_player_text_normalizes_full_cs_travel_chips(
+    phrase, location, interaction_id, expected_action,
+):
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = location
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == interaction_id
+    assert interpreted.action_text == expected_action

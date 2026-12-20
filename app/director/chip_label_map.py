@@ -33,8 +33,11 @@ _TRAVEL_CHIP_LABEL_TO_ACTION: dict[str, str] = {
     _fold("Travel to The Bell Warden's Pit"): "travel to The Bell Warden's Pit",
     _fold("Cesta do Jámy strážce zvonu"): "travel to The Bell Warden's Pit",
     _fold("Travel to The Whispering Cellar"): "travel to The Whispering Cellar",
+    _fold("Cesta do Šeptajícího sklepa"): "travel to The Whispering Cellar",
     _fold("Travel to The Forgotten Crypt"): "travel to The Forgotten Crypt",
+    _fold("Cesta do Zapomenuté krypty"): "travel to The Forgotten Crypt",
     _fold("Travel to The Underground River"): "travel to The Underground River",
+    _fold("Cesta k Podzemní řece"): "travel to The Underground River",
     # Catalog label_key uses short place names (no "The") — CS may fall back to mixed EN+CS.
     _fold("Travel to Sunken Corridor"): "travel to The Sunken Corridor",
     _fold("Travel to Potopená chodba"): "travel to The Sunken Corridor",
