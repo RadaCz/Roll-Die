@@ -15,12 +15,14 @@ from .open_intent_engine import classify_social_skill
 WHARF = "The Broken Moon Wharf"
 
 _PERSUADE_ID = "wharf.persuade_sera"
+_ASK_PRICE_ID = "wharf.ask_crate_hush_price"
 _HUSH_ID = "wharf.buy_hush"
 _INVESTIGATE_ID = "wharf.investigate"
 _FIGHT_ID = "wharf.fight_sera"
 _REPORT_ID = "wharf.report_caldus"
 
 _ACTION_PERSUADE = "persuade Sera to release the crate"
+_ACTION_ASK_PRICE = "ask about crate hush price"
 _ACTION_HUSH = "pay Sera crate hush gold"
 _ACTION_INVESTIGATE = "investigate the crate seals"
 _ACTION_FIGHT = "attack Sera"
@@ -50,7 +52,7 @@ _SOCIAL_VERB_RE = re.compile(
 )
 
 _SOCIAL_TARGET_RE = re.compile(
-    r"(?:sera|seru|sere|crate|bedn|wharf|pier|dock|broken\s*moon|nábřež|nabrez|nabrezi|tough)",
+    r"(?:sera|seru|sere|sery|crate|bedn|wharf|pier|dock|broken\s*moon|nábřež|nabrez|nabrezi|tough|výkup|vykup)",
     re.I,
 )
 
@@ -92,13 +94,21 @@ _INQUIRE_RE = re.compile(
     re.I,
 )
 
+_PRICE_RE = re.compile(
+    r"\b(?:"
+    r"how\s+(?:much|many)|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
+    r"kolik|jak\s+(?:mnoho|moc|stojí|stoji)|cena|price"
+    r")\b",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
 def classify_wharf_approach(text: str) -> str | None:
-    """Return social|bribe|investigate|fight|report|ambiguous|None."""
+    """Return social|bribe|ask_price|investigate|fight|report|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -107,6 +117,8 @@ def classify_wharf_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
+    if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
+        hits.append("ask_price")
     if _BRIBE_RE.search(folded):
         hits.append("bribe")
     if _INVESTIGATE_RE.search(folded):
@@ -123,6 +135,10 @@ def classify_wharf_approach(text: str) -> str | None:
         hits.append("fight")
 
     if len(hits) > 1:
+        if "ask_price" in hits and "bribe" in hits and not re.search(
+            r"\b(pay|zaplat|hand\s+over|count\s+out|podplat)\b", folded
+        ):
+            return "ask_price"
         if "bribe" in hits and len(hits) == 2 and "social" in hits:
             return "bribe"
         if "fight" in hits and len(hits) == 2 and ("social" in hits or "investigate" in hits):
@@ -164,8 +180,9 @@ def broken_moon_wharf_open_intent_proposal(
     cs = language == "cs"
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    approach = classify_wharf_approach(text)
 
-    if _INQUIRE_RE.search(folded) and re.search(
+    if approach != "ask_price" and _INQUIRE_RE.search(folded) and re.search(
         r"\b(sera|crate|wharf|hush|seal|fight|persuade)\b", folded
     ):
         question = (
@@ -183,9 +200,31 @@ def broken_moon_wharf_open_intent_proposal(
             confidence=0.4,
         )
 
-    approach = classify_wharf_approach(text)
     if approach is None:
         return None
+
+    if approach == "ask_price":
+        row = interactions.get(_ASK_PRICE_ID)
+        if not row:
+            question = (
+                "U Sery už není co vyjednávat — pečeti nebo návrat."
+                if cs
+                else "Sera has nothing left to quote — take seals or move on."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.5,
+            )
+        return StructuredActionProposal(
+            interaction_id=_ASK_PRICE_ID,
+            normalized_action=row.get("suggested_action_text") or _ACTION_ASK_PRICE,
+            intent_kind="talk",
+            confidence=0.88,
+            target_refs=(),
+        )
 
     if approach == "ambiguous":
         options = _clarify_options(interactions, cs=cs)

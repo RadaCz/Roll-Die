@@ -169,6 +169,7 @@ def test_wharf_catalog_chips_when_known():
     chips = wharf_interactions(hero, survey_ix=_survey_ix)
     ids = {c.get("interaction_id") or c.get("id") for c in chips}
     assert "wharf.persuade_sera" in ids
+    assert "wharf.ask_crate_hush_price" in ids
     assert "wharf.buy_hush" in ids
     assert "wharf.investigate" in ids
     assert "wharf.fight_sera" in ids

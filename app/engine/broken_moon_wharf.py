@@ -98,7 +98,62 @@ def crate_hush_gp(flags: dict) -> int:
         cost = max(cost, CRATE_HUSH_ALTAR)
     if flags.get("green_hand_safe_passage") or flags.get(FLAG_MC_HELPED_BANDIT):
         cost = max(6, cost - 3)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        cost += 1
     return cost
+
+
+def _crate_hush_quote_hint(flags: dict) -> str:
+    notes: list[str] = []
+    if flags.get("green_hand_customer_rate") or flags.get("green_hand_vex_bought_off"):
+        notes.append("customer rate from the Soft Ledger")
+    if flags.get(FLAG_MC_HELPED_BANDIT) or flags.get("green_hand_safe_passage"):
+        notes.append("camp mercy eases the pier")
+    if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
+        notes.append("altar heat raises her price")
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        notes.append("Echo Ward steel hardens her ask")
+    if not notes:
+        return ""
+    return " (" + "; ".join(notes) + ")."
+
+
+def _is_crate_hush_price_inquiry(folded: str) -> bool:
+    if re.search(
+        r"\b(how\s+much|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
+        r"price\s+(?:of|for)|cost\s+of|kolik|cena|ask\s+(?:about\s+)?(?:crate\s+)?hush)\b",
+        folded,
+    ):
+        return bool(re.search(r"\b(sera|crate|hush|wharf|pier)\b", folded))
+    return bool(
+        re.search(r"\b(hush|crate)\b", folded)
+        and re.search(r"\b(price|cost|gold|gp|zl)\b", folded)
+        and not re.search(r"\b(pay|bribe|buy|zapla[tť])\b", folded)
+    )
+
+
+def try_inquire_crate_hush_price(character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != WHARF or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_WHARF_KNOWN) or sera_resolved(flags):
+        return None
+    folded = _folded(action)
+    if not _is_crate_hush_price_inquiry(folded):
+        return None
+    cost = crate_hush_gp(flags)
+    dc = persuade_sera_dc(flags)
+    return TurnResult(
+        action,
+        [
+            f"Sera names crate hush without warmth: {cost} gp buys the last broken-moon crate"
+            f"{_crate_hush_quote_hint(flags)}. "
+            f"A real Persuasion attempt is DC {dc}. "
+            "Say you pay if you agree, investigate the seals, or draw steel."
+        ],
+        False,
+        costs_adventure_mana=False,
+    )
 
 
 def wharf_should_ambush(flags: dict) -> bool:
@@ -453,6 +508,10 @@ def try_broken_moon_wharf_arc(engine: GameEngine, character: CharacterState, act
     persuade = try_persuade_sera(engine, character, action)
     if persuade is not None:
         return persuade, monster
+
+    inquire = try_inquire_crate_hush_price(character, action)
+    if inquire is not None:
+        return inquire, monster
 
     buy = try_buy_crate_hush(character, action, engine._level_up)
     if buy is not None:

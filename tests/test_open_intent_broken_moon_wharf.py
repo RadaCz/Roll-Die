@@ -45,6 +45,8 @@ def _hero_at_wharf(klass: str = "rogue", **flags) -> tuple[GameEngine, object]:
         ("Attack Sera's dock toughs.", "fight"),
         ("Vezmu pečete k Caldusovi na svatyni.", "report"),
         ("Zkusím tu něco se Serou.", "ambiguous"),
+        ("How much does Sera's crate hush cost?", "ask_price"),
+        ("Kolik stojí výkupné za bednu u Sery?", "ask_price"),
         ("travel to The Goblin Market", None),
     ],
 )
@@ -72,6 +74,30 @@ def test_lite_maps_wharf_open_intent(phrase, interaction_id, language):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.needs_clarification is False
+
+
+def test_crate_hush_price_inquiry_binds_chip_not_clarify():
+    _, hero = _hero_at_wharf(silt_heart_echo_steel=True)
+    pkg = build_scene_package(hero)
+    assert "wharf.ask_crate_hush_price" in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = broken_moon_wharf_open_intent_proposal(
+        "how much does Sera want for crate hush gold",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "wharf.ask_crate_hush_price"
+    assert proposal.needs_clarification is False
+
+
+def test_crate_hush_price_inquiry_quotes_echo_steel():
+    game, hero = _hero_at_wharf(silt_heart_echo_steel=True)
+    result, _ = game.resolve_action(hero, "ask about crate hush price", None)
+    assert result is not None
+    assert not result.state_changed
+    joined = " ".join(result.events)
+    assert str(crate_hush_gp(hero.quest_flags)) in joined
+    assert "Echo Ward steel" in joined or "DC" in joined
 
 
 def test_natural_bribe_completes_wharf_and_river_travel_chip():

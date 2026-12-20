@@ -1306,6 +1306,17 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
         )
         out.append(
             interaction_to_dict(
+                interaction_id="wharf.ask_crate_hush_price",
+                label="Ask Sera the crate hush price",
+                category="talk",
+                suggested_action_text="ask about crate hush price",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Learn crate hush gold and negotiation DC without paying.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
                 interaction_id="wharf.buy_hush",
                 label="Pay Sera crate hush gold",
                 category="talk",
