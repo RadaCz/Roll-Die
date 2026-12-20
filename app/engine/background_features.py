@@ -75,7 +75,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Bandit Camp",
         FLAG_SOLDIER,
         re.compile(
-            r"\b(?:invoke|use|claim)\b.{0,32}\b(?:military rank|vojenskou hodnost)\b",
+            r"\b(?:invoke|use|claim|uplatn\w*|vyzvedn\w*|prokáž\w*|prokaz\w*)\b"
+            r".{0,40}\b(?:military rank|vojensk\w* hodnost\w*)\b",
             re.IGNORECASE,
         ),
         "invoke military rank",

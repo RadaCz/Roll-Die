@@ -283,6 +283,12 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
     if character.location != BANDIT_CAMP:
         return None
 
+    from .background_features import feature_for_action
+
+    bg_spec = feature_for_action(action)
+    if bg_spec is not None and character.location == bg_spec.location:
+        return None
+
     flags = character.quest_flags
     if flags.get(FLAG_EVIDENCE):
         stash = try_bandit_captain_stash(character, action)
