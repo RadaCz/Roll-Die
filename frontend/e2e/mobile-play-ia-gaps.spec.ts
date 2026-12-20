@@ -37,7 +37,7 @@ for (const width of WIDTHS) {
 
     const earlier = page.getByTestId('play-earlier-beats-fold');
     await expect(earlier).toBeVisible({ timeout: 30_000 });
-    const share = page.getByTestId('play-latest-beat-share').getByRole('button', { name: /Share this beat|Sdílet tento zápis/i });
+    const share = page.getByTestId('play-latest-beat-share').getByRole('button', { name: /^Share\b|^Sdílet\b/i });
     await expect(share).toBeVisible();
     const box = await share.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

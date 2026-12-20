@@ -65,7 +65,7 @@ describe('JournalChronicle play feed', () => {
         <JournalChronicle events={events} mode="play" latestPrimary character={shareHero} />
       </LocaleProvider>,
     );
-    expect(screen.queryByTestId('play-latest-beat-share')).not.toBeInTheDocument();
+    expect(screen.getByTestId('play-latest-beat-share')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Share' })).toHaveLength(1);
   });
 });

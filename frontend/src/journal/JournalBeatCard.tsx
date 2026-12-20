@@ -65,7 +65,7 @@ export function JournalBeatCard({
           <span className="journal-beat-category-label">{t(categoryLabelKey(category))}</span>
         </span>
         {timeLabel && <time dateTime={event.created_at}>{timeLabel}</time>}
-        {character && (!playFeedCompact || isLatestPlayBeat) && (
+        {character && !playFeedCompact && (
           <ShareButton
             message={buildJournalShareMessage(character, journalExcerpt(event.result), event.action)}
           />
@@ -89,6 +89,13 @@ export function JournalBeatCard({
           resolution={event.resolution}
         />
       </div>
+      {playFeedCompact && isLatestPlayBeat && character && (
+        <div className="play-feed-latest-share" data-testid="play-latest-beat-share">
+          <ShareButton
+            message={buildJournalShareMessage(character, journalExcerpt(event.result), event.action)}
+          />
+        </div>
+      )}
     </article>
   );
 }
