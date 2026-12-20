@@ -328,6 +328,11 @@ def _hero_scout_breach_objective() -> CharacterState:
         ("listen to the heartbeat under the ferry silt breach", "en"),
         ("Naslouchám srdci v siltu u převozu.", "cs"),
         ("hide in the chain shadow and listen at the ferry silt breach", "en"),
+        (
+            "study the arcane resonance at the ferry silt breach and listen for what moves below",
+            "en",
+        ),
+        ("pull and wrench the ferry chain to scout the silt breach under the hooks", "en"),
     ],
 )
 def test_lite_maps_listen_breach_when_scout_objective(phrase, language):
@@ -338,7 +343,15 @@ def test_lite_maps_listen_breach_when_scout_objective(phrase, language):
     assert proposal is not None
     assert proposal.interaction_id == "river.scout_silt_breach"
     assert not proposal.narrative_only
-    assert "listen" in proposal.normalized_action.casefold() or "naslouch" in proposal.normalized_action.casefold()
+    norm = proposal.normalized_action.casefold()
+    assert (
+        "listen" in norm
+        or "naslouch" in norm
+        or "arcane" in norm
+        or "resonance" in norm
+        or "pull" in norm
+        or "scout" in norm
+    )
 
 
 def test_lite_maps_listen_breach_without_scout_chip_visible():

@@ -228,6 +228,30 @@ def test_scout_breach_fighter_chain_pull_uses_athletics():
     assert scout_breach_skill({}, folded, character_class="wizard") == "Investigation"
 
 
+def test_echo_bound_fighter_pull_still_uses_athletics_not_religion():
+    folded = "pull and wrench the ferry chain to scout the silt breach under the hooks"
+    flags = {"echo_ward_bound": True, "silt_heart_echo_memory": True}
+    assert scout_breach_skill(flags, folded, character_class="fighter") == "Athletics"
+
+
+def test_preferred_scout_chip_fighter_pull_when_echo_bound():
+    from app.engine.models import CharacterState
+    from app.engine.waterway_silt_breach import preferred_scout_silt_breach_action
+
+    hero = CharacterState(
+        id="x",
+        owner_id="y",
+        name="T",
+        race="human",
+        character_class="fighter",
+        location="The Underground River",
+    )
+    flags = {"echo_ward_bound": True}
+    text = preferred_scout_silt_breach_action(hero, flags)
+    assert "pull" in text.casefold()
+    assert "listen" not in text.casefold()
+
+
 def test_wizard_arcane_scout_routes_through_resolve_action(monkeypatch):
     game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
     hero.location = "The Underground River"

@@ -164,9 +164,6 @@ def scout_breach_skill(
 
 
 def preferred_scout_silt_breach_action(character: CharacterState, flags: dict) -> str:
-    echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
-    if echo_bound:
-        return "listen to the heartbeat under the ferry silt breach"
     cls = (character.character_class or "").casefold()
     if cls == "rogue":
         return "hide in the chain shadow and listen at the ferry silt breach"
@@ -174,6 +171,9 @@ def preferred_scout_silt_breach_action(character: CharacterState, flags: dict) -
         return "study the arcane resonance at the ferry silt breach"
     if cls == "fighter":
         return "pull the ferry chain aside and inspect the silt breach"
+    echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
+    if echo_bound:
+        return "listen to the heartbeat under the ferry silt breach"
     return "scout the ferry silt breach under the chain"
 
 
@@ -683,6 +683,8 @@ def try_post_brass_creative_intent(
     if character.in_combat:
         return None
     flags = character.quest_flags
+    if breach_needs_scout(flags):
+        return None
     if not waterway_brass_road_closed(flags):
         return None
     folded = _folded(action)

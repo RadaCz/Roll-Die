@@ -1261,6 +1261,21 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat).{0,48}"
+                r"(?:listen|hear|naslouch\w*|poslouch\w*|srdc\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:arcane|arcana|arkan|resonance|čarov|carov).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:pull|wrench|brace|pry).{0,48}"
+                r"(?:chain|ferry).{0,48}(?:breach|silt|scout)",
+                re.I,
+            ),
+            re.compile(
                 r"(?:prohlédn|prohled|prozkoumej|search|inspect).{0,48}"
                 r"(?:breach|ferry|kobold|silt|tunnel|chain|převoz|privoz)",
                 re.I,

@@ -154,7 +154,14 @@ def _scout_breach_open_intent(
     normalized = text.strip()
     if row and row.get("suggested_action_text"):
         suggested = str(row["suggested_action_text"])
-        if re.search(r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", normalized, re.I):
+        class_shaped = re.search(
+            r"\b(arcane|arcana|resonance|pull|wrench|brace|pry|hide|sneak|stealth|plíž|pliz)\b",
+            normalized,
+            re.I,
+        )
+        if class_shaped or re.search(
+            r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", normalized, re.I
+        ):
             pass
         elif suggested.casefold() not in normalized.casefold():
             normalized = normalized or suggested
