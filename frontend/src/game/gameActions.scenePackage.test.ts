@@ -2150,7 +2150,7 @@ describe('playActionChips quest priority contract', () => {
         {
           interaction_id: 'market.search_waterway_fence_chalk',
           label_key: 'Search fence chalk',
-          action: 'pry the fence board for wet brass chalk',
+          action: 'search the loose fence board for wet brass chalk',
           priority: 90,
         },
       ]),
@@ -2158,7 +2158,7 @@ describe('playActionChips quest priority contract', () => {
     expect(explorationClassCapabilityHint(character, t)).toMatch(/pry the wet brass chalk/i);
     const chalkChip = {
       key: 'market.search_waterway_fence_chalk',
-      action: 'pry the fence board for wet brass chalk',
+      action: 'search the loose fence board for wet brass chalk',
       label: 'Chalk',
       afford: true,
     };
