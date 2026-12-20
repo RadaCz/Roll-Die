@@ -59,13 +59,22 @@ describe('JournalChronicle play feed', () => {
     expect(screen.queryByText(/You find chalk marks/)).not.toBeVisible();
   });
 
-  it('keeps a quiet share control on the latest play peek beat head', () => {
+  it('does not put share on the play peek (journal page keeps share in beat head)', () => {
     render(
       <LocaleProvider>
         <JournalChronicle events={events} mode="play" latestPrimary character={shareHero} />
       </LocaleProvider>,
     );
-    expect(screen.getByTestId('play-latest-beat-share')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Share' })).toHaveLength(1);
+    expect(screen.queryByTestId('play-latest-beat-share')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+  });
+
+  it('shows share on journal page beats', () => {
+    render(
+      <LocaleProvider>
+        <JournalChronicle events={events} mode="page" character={shareHero} />
+      </LocaleProvider>,
+    );
+    expect(screen.getAllByRole('button', { name: 'Share' }).length).toBeGreaterThan(0);
   });
 });

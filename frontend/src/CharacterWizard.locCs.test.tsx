@@ -51,7 +51,7 @@ const EN_DOC_KEYS = [
   'Stonecunning',
   'Halfling Nimbleness',
   'Trance',
-  'Active in engine',
+  'Affects your hero',
   'Reference only',
   'Deferred in MVP',
   'One extra language of your choice.',

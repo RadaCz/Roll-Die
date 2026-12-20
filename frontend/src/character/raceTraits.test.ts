@@ -5,7 +5,7 @@ const t = (label: string) => label;
 
 describe('raceTraits', () => {
   it('labels modeled vs story-only traits', () => {
-    expect(raceTraitStatus({ modeled: true, name: 'Lucky' }, t)).toBe('Active in engine');
+    expect(raceTraitStatus({ modeled: true, name: 'Lucky' }, t)).toBe('Affects your hero');
     expect(raceTraitStatus({ modeled: false, name: 'Brave' }, t)).toBe('Reference only');
   });
 

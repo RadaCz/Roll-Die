@@ -126,8 +126,8 @@ describe('AC18-1 Character sheet (cs)', () => {
         onCreate={() => undefined}
       />,
     );
-    expect(screen.getByText('Platí ve hře')).toBeInTheDocument();
+    expect(screen.getByText('Ovlivňuje postavu')).toBeInTheDocument();
     expect(screen.getByText('Jen v příběhu')).toBeInTheDocument();
-    expect(screen.queryByText(/Active in engine|Reference only/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Active in engine|Platí ve hře|Reference only/i)).not.toBeInTheDocument();
   });
 });
