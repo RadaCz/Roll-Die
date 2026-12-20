@@ -1043,6 +1043,15 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  const bgSpec = backgroundFeatureFor(character);
+  if (
+    bgSpec
+    && backgroundFeatureAvailable(character, bgSpec)
+    && action === bgSpec.chipAction.toLowerCase()
+  ) {
+    return 923;
+  }
+
   const classCapability = scoreClassCapabilityChip(character, chip);
   if (classCapability > 0) return classCapability;
 
