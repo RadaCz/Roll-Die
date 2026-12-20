@@ -1365,15 +1365,6 @@ export function explorationClassCapabilityHint(
   }
   if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
     const skills = new Set(character.skill_proficiencies ?? []);
-    if (
-      !flags.bandit_stealth_challenge_done
-      && available('bandit.sneak_sentries')
-      && skills.has('Stealth')
-    ) {
-      return t(
-        'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
-      );
-    }
     if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {
       const social = preferredBanditSocialAction(character).split(' ')[0];
       if (social === 'intimidate') {
@@ -1385,6 +1376,15 @@ export function explorationClassCapabilityHint(
       if (social === 'persuade') {
         return t('Your trained Persuasion can reason with the captain — other approaches still exist.');
       }
+    }
+    if (
+      !flags.bandit_stealth_challenge_done
+      && available('bandit.sneak_sentries')
+      && skills.has('Stealth')
+    ) {
+      return t(
+        'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
+      );
     }
   }
   return null;
