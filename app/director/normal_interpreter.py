@@ -1,4 +1,10 @@
-"""Optional LLM intent interpreter for Normal tier (constrained JSON)."""
+"""Optional LLM intent interpreter for Normal tier (constrained JSON).
+
+Deterministic goal+method binding for social/exploration verbs lives in
+``lite_interpreter`` + location open-intent hooks backed by
+``app.engine.social_inquiry`` and ``open_intent_engine`` — same engine resolvers
+for Lite and Normal. This module only upgrades soft narrative stubs via LLM.
+"""
 
 from __future__ import annotations
 

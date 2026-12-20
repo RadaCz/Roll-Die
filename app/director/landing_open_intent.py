@@ -10,7 +10,13 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
-from .open_intent_engine import classify_social_skill
+from .open_intent_engine import (
+    OPEN_INTENT_PRICE_RE,
+    classify_social_skill,
+    meta_inquire_clarification_copy,
+    should_meta_inquire_clarification,
+)
+from app.engine.social_inquiry import TOLL_SUBJECT_RE
 
 LANDING = "The Moonbroken Landing"
 
@@ -42,11 +48,10 @@ _PAY_RE = re.compile(
     re.I,
 )
 
-_PRICE_RE = re.compile(
-    r"\b(?:"
-    r"how\s+(?:much|many)|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
-    r"kolik|jak\s+(?:mnoho|moc|stojí|stoji)|cena|price"
-    r")\b",
+_PRICE_RE = OPEN_INTENT_PRICE_RE
+
+_LANDING_CONTEXT_RE = re.compile(
+    r"\b(rell|toll|mýt|myto|green\s*hand|persuade|pay|rope|fight|dc)\b",
     re.I,
 )
 
@@ -81,17 +86,6 @@ _AMBIGUOUS_RE = re.compile(
     r"co (?:mám|mam) (?:udělat|udelat).{0,32}(?:landing|rell|mýt|myt))",
     re.I,
 )
-
-_INQUIRE_RE = re.compile(
-    r"\b(?:"
-    r"what\s+(?:is|are|about|much)|how\s+(?:much|can|do|does|should|would|could)\b|"
-    r"can\s+i\b|could\s+i\b|may\s+i\b|should\s+i\b|"
-    r"co\s+(?:je|to|stojí|stoji)|jak\s+(?:to|funguje|můžu|muzu|mám|mam|mnoho)\b|"
-    r"můžu\b|muzu\b"
-    r")\b",
-    re.I,
-)
-
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -162,14 +156,16 @@ def landing_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     approach = classify_landing_approach(text)
 
-    if approach != "ask_price" and _INQUIRE_RE.search(folded) and re.search(
-        r"\b(rell|toll|mýt|myto|green\s*hand|persuade|pay|rope|fight|dc)\b", folded
+    if should_meta_inquire_clarification(
+        approach,
+        folded,
+        subject_re=TOLL_SUBJECT_RE,
+        context_keyword_re=_LANDING_CONTEXT_RE,
     ):
-        question = (
-            "Zeptej se na cenu nebo DC — to nic nezmění. Chceš zaplatit, vyjednat, nebo přeťát lano?"
-            if cs
-            else "Asking price or DC changes nothing by itself. "
-            "Do you pay the toll, negotiate with Rell, or cut the rope?"
+        question = meta_inquire_clarification_copy(
+            cs=cs,
+            en_options="pay the toll, negotiate with Rell, or cut the rope",
+            cs_options="zaplatit, vyjednat, nebo přeťát lano",
         )
         return StructuredActionProposal(
             interaction_id=None,

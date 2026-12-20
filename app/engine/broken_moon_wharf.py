@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from .chapter_one_progression import grant_idempotent_story_xp
 from .models import CharacterState, TurnResult
+from .social_inquiry import CRATE_HUSH_SUBJECT_RE, is_ask_price_inquiry
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 if TYPE_CHECKING:
@@ -119,17 +120,7 @@ def _crate_hush_quote_hint(flags: dict) -> str:
 
 
 def _is_crate_hush_price_inquiry(folded: str) -> bool:
-    if re.search(
-        r"\b(how\s+much|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
-        r"price\s+(?:of|for)|cost\s+of|kolik|cena|ask\s+(?:about\s+)?(?:crate\s+)?hush)\b",
-        folded,
-    ):
-        return bool(re.search(r"\b(sera|crate|hush|wharf|pier)\b", folded))
-    return bool(
-        re.search(r"\b(hush|crate)\b", folded)
-        and re.search(r"\b(price|cost|gold|gp|zl)\b", folded)
-        and not re.search(r"\b(pay|bribe|buy|zapla[tť])\b", folded)
-    )
+    return is_ask_price_inquiry(folded, subject_re=CRATE_HUSH_SUBJECT_RE)
 
 
 def try_inquire_crate_hush_price(character: CharacterState, action: str) -> TurnResult | None:

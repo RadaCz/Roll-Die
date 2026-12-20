@@ -10,6 +10,11 @@ import re
 from typing import TYPE_CHECKING
 
 from .models import CharacterState, TurnResult
+from .social_inquiry import (
+    TOLL_SUBJECT_RE,
+    is_ask_price_inquiry,
+    is_explicit_pay_consent,
+)
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 if TYPE_CHECKING:
@@ -141,32 +146,12 @@ def _echo_toll_success_tail(flags: dict) -> list[str]:
 
 
 def _is_price_inquiry(folded: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(how\s+much|what\s+(?:does|is)\s+(?:the\s+)?(?:toll|price|cost)|"
-            r"price\s+(?:of|for)|cost\s+of|kolik|cena|ask\s+(?:about\s+)?(?:the\s+)?(?:toll\s+)?price)\b",
-            folded,
-        )
-        or (
-            re.search(r"\b(toll|mýt|myto)\b", folded)
-            and re.search(r"\b(price|cost|gold|gp|zl)\b", folded)
-            and not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded)
-        )
-    )
+    return is_ask_price_inquiry(folded, subject_re=TOLL_SUBJECT_RE)
 
 
 def _is_pay_toll_consent(folded: str) -> bool:
     """True only for explicit payment consent — not bare 'gold' or price questions."""
-    if _is_price_inquiry(folded):
-        return False
-    if re.search(r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b", folded):
-        return False
-    # Explicit consent: pay/bribe tied to the toll — not bare "gold".
-    if re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded) and re.search(
-        r"\b(toll|rell|collector|green\s*hand|8\s*gp|mýt|myto)\b", folded
-    ):
-        return True
-    return False
+    return is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
 
 
 def try_accept_green_hand_quest(

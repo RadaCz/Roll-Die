@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from app.engine.skill_challenges import social_skill_from_intent
+from app.engine.social_inquiry import fold_social_text, is_ask_price_inquiry
 
 # Mechanical allowlist — must match files under app/director/*_open_intent.py
 OPEN_INTENT_HOOK_ALLOWLIST = frozenset(
@@ -29,7 +30,55 @@ OPEN_INTENT_HOOK_SUFFIX = "_open_intent.py"
 
 
 def fold_open_intent_text(text: str) -> str:
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+    return fold_social_text(text)
+
+
+OPEN_INTENT_PRICE_RE = re.compile(
+    r"\b(?:"
+    r"how\s+(?:much|many)|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
+    r"kolik|jak\s+(?:mnoho|moc|stojí|stoji)|cena|price"
+    r")\b",
+    re.I,
+)
+
+OPEN_INTENT_META_INQUIRE_RE = re.compile(
+    r"\b(?:"
+    r"what\s+(?:is|are|about|much)|how\s+(?:much|can|do|does|should|would|could)\b|"
+    r"can\s+i\b|could\s+i\b|may\s+i\b|should\s+i\b|"
+    r"co\s+(?:je|to|stojí|stoji)|jak\s+(?:to|funguje|můžu|muzu|mám|mam|mnoho)\b|"
+    r"můžu\b|muzu\b"
+    r")\b",
+    re.I,
+)
+
+
+def should_meta_inquire_clarification(
+    approach: str | None,
+    folded: str,
+    *,
+    subject_re: re.Pattern[str],
+    context_keyword_re: re.Pattern[str],
+) -> bool:
+    """Block vague 'how much / can I' asks — but not real price inquiries."""
+    if approach == "ask_price":
+        return False
+    if is_ask_price_inquiry(folded, subject_re=subject_re):
+        return False
+    if not OPEN_INTENT_META_INQUIRE_RE.search(folded):
+        return False
+    return bool(context_keyword_re.search(folded))
+
+
+def meta_inquire_clarification_copy(*, cs: bool, en_options: str, cs_options: str) -> str:
+    if cs:
+        return (
+            "Zeptej se na cenu nebo DC — to nic nezmění. "
+            f"Chceš {cs_options}?"
+        )
+    return (
+        "Asking price or DC changes nothing by itself. "
+        f"Do you {en_options}?"
+    )
 
 
 def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> str | None:

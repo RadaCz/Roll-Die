@@ -10,7 +10,13 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
-from .open_intent_engine import classify_social_skill
+from .open_intent_engine import (
+    OPEN_INTENT_PRICE_RE,
+    classify_social_skill,
+    meta_inquire_clarification_copy,
+    should_meta_inquire_clarification,
+)
+from app.engine.social_inquiry import CRATE_HUSH_SUBJECT_RE
 
 WHARF = "The Broken Moon Wharf"
 
@@ -84,21 +90,10 @@ _AMBIGUOUS_RE = re.compile(
     re.I,
 )
 
-_INQUIRE_RE = re.compile(
-    r"\b(?:"
-    r"what\s+(?:is|are|about|much)|how\s+(?:much|can|do|does|should|would|could)\b|"
-    r"can\s+i\b|could\s+i\b|may\s+i\b|should\s+i\b|"
-    r"co\s+(?:je|to|stojí|stoji)|jak\s+(?:to|funguje|můžu|muzu|mám|mam|mnoho)\b|"
-    r"můžu\b|muzu\b"
-    r")\b",
-    re.I,
-)
+_PRICE_RE = OPEN_INTENT_PRICE_RE
 
-_PRICE_RE = re.compile(
-    r"\b(?:"
-    r"how\s+(?:much|many)|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
-    r"kolik|jak\s+(?:mnoho|moc|stojí|stoji)|cena|price"
-    r")\b",
+_WHARF_CONTEXT_RE = re.compile(
+    r"\b(sera|crate|wharf|hush|seal|fight|persuade)\b",
     re.I,
 )
 
@@ -182,15 +177,16 @@ def broken_moon_wharf_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     approach = classify_wharf_approach(text)
 
-    if approach != "ask_price" and _INQUIRE_RE.search(folded) and re.search(
-        r"\b(sera|crate|wharf|hush|seal|fight|persuade)\b", folded
+    if should_meta_inquire_clarification(
+        approach,
+        folded,
+        subject_re=CRATE_HUSH_SUBJECT_RE,
+        context_keyword_re=_WHARF_CONTEXT_RE,
     ):
-        question = (
-            "Zeptej se na cenu nebo DC — to nic nezmění. Chceš zaplatit, vyjednat, "
-            "prozkoumat pečeti, nebo bojovat?"
-            if cs
-            else "Asking price or DC changes nothing by itself. "
-            "Do you pay crate hush, negotiate, investigate seals, or fight?"
+        question = meta_inquire_clarification_copy(
+            cs=cs,
+            en_options="pay crate hush, negotiate, investigate seals, or fight",
+            cs_options="zaplatit, vyjednat, prozkoumat pečeti, nebo bojovat",
         )
         return StructuredActionProposal(
             interaction_id=None,
