@@ -130,6 +130,30 @@ def test_lite_maps_cellar_furniture_search_to_survey(phrase):
 
 
 @pytest.mark.parametrize(
+    "phrase",
+    [
+        "inspect the surviving rats",
+        "search the footprint tracker in the corner",
+    ],
+)
+def test_lite_cellar_ambient_search_does_not_match_unrelated_words(phrase):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is None or proposal.interaction_id != "explore.survey"
+
+
+def test_lite_panel_and_wine_phrasing_prefers_panel_inspect():
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("look at the panel and the wine bottles", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id != "explore.survey"
+    assert proposal.approach == "inspect"
+    assert "panel" in proposal.normalized_action.casefold()
+
+
+@pytest.mark.parametrize(
     "phrase,expected_approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),

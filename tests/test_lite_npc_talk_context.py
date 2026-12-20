@@ -78,11 +78,13 @@ def test_corridor_mara_natural_approach_phrases():
     for phrase, lang in (
         ("help Mara with the wounded", "en"),
         ("jdu za Marou", "cs"),
+        ("approach Mara quietly", "en"),
     ):
         proposal = lite_interpret(phrase, pkg, language=lang)
         assert proposal is not None, phrase
         assert proposal.interaction_id == "corridor.talk_mara", phrase
         assert not proposal.narrative_only
+        assert proposal.ability is None
 
 
 def test_specific_bell_vault_ledger_commands_stay_precise():
