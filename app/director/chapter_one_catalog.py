@@ -5230,6 +5230,9 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     overlay = chapter_one_objective_overlay(character)
     if overlay:
         context.update(overlay)
+    from app.engine.waterway_silt_breach import breach_needs_scout
+
+    context["waterway_silt_breach_scout_active"] = breach_needs_scout(flags)
     from app.engine.chapter_one_prep import caldus_ledger_prep_eligible
     from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
 

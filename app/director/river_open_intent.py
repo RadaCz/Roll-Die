@@ -26,6 +26,7 @@ _RECOVER_SEALS = "river.recover_seals"
 _FIGHT_SCAV = "river.fight_scavengers"
 _LISTEN_SILT = "river.listen_silt_heart_echo"
 _FIGHT_SILT = "river.fight_silt_heart_echo"
+_SCOUT_BREACH = "river.scout_silt_breach"
 
 _BARGAIN_SCAV_RE = re.compile(
     r"(?:bargain|negotiate|deal|domluv|vyjedn).{0,48}"
@@ -133,6 +134,39 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _scout_breach_open_intent(
+    text: str,
+    package: dict[str, Any],
+) -> StructuredActionProposal | None:
+    """Typed listen/scout at the ferry breach — no chip click required when the arc is active."""
+    from .aliases import match_interaction_ids
+
+    qc = package.get("quest_context") or {}
+    if not (
+        qc.get("waterway_silt_breach_scout_active")
+        or qc.get("objective_label") == "Scout the ferry silt breach"
+    ):
+        return None
+    if not match_interaction_ids(text, [_SCOUT_BREACH]):
+        return None
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    row = interactions.get(_SCOUT_BREACH)
+    normalized = text.strip()
+    if row and row.get("suggested_action_text"):
+        suggested = str(row["suggested_action_text"])
+        if re.search(r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", normalized, re.I):
+            pass
+        elif suggested.casefold() not in normalized.casefold():
+            normalized = normalized or suggested
+    return StructuredActionProposal(
+        interaction_id=_SCOUT_BREACH,
+        normalized_action=normalized,
+        intent_kind="explore",
+        confidence=0.9,
+        target_refs=(),
+    )
+
+
 def classify_river_approach(text: str) -> str | None:
     """Return river approach slug or ambiguous|None (ferry, scavengers, silt-heart)."""
     folded = _fold(text)
@@ -190,6 +224,10 @@ def river_open_intent_proposal(
 ) -> StructuredActionProposal | None:
     if package.get("location_id") != RIVER:
         return None
+
+    scout_breach = _scout_breach_open_intent(text, package)
+    if scout_breach:
+        return scout_breach
 
     approach = classify_river_approach(text)
     if approach is None:

@@ -172,6 +172,17 @@ def validate_proposal(
 
     interactions = {row["interaction_id"]: row for row in package.get("interactions") or []}
     if proposal.interaction_id and proposal.interaction_id not in interactions:
+        qc = package.get("quest_context") or {}
+        if proposal.interaction_id == "river.scout_silt_breach" and (
+            qc.get("waterway_silt_breach_scout_active")
+            or qc.get("objective_label") == "Scout the ferry silt breach"
+        ):
+            return StructuredActionProposal(
+                interaction_id=proposal.interaction_id,
+                normalized_action=proposal.normalized_action,
+                intent_kind=proposal.intent_kind or "explore",
+                confidence=proposal.confidence,
+            )
         return StructuredActionProposal(
             interaction_id=None,
             normalized_action=proposal.normalized_action,

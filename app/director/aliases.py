@@ -1254,8 +1254,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "river.scout_silt_breach",
         (
-            re.compile(r"scout.{0,40}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
-            re.compile(r"listen.{0,40}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+            re.compile(r"scout.{0,48}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
+            re.compile(
+                r"(?:listen|hear|naslouch\w*|poslouch\w*).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat|srdc\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:prohlédn|prohled|prozkoumej|search|inspect).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|převoz|privoz)",
+                re.I,
+            ),
         ),
     ),
     (

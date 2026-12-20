@@ -295,6 +295,72 @@ def test_silt_heart_open_intent_maps(phrase, interaction_id):
     assert not proposal.needs_clarification
 
 
+def _hero_scout_breach_objective() -> CharacterState:
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE, FLAG_RIVER_KNOWN
+    from app.engine.waterway_silt_coda import FLAG_CHALK_SECURED, FLAG_GOSSIP_SEALED
+    from app.engine.waterway_silt_breach import FLAG_BREACH_KNOWN
+
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "silt_heart_echo_settled": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+            "soft_ledger_silt_market_hush_collected": True,
+            "waterway_market_fence_line_heard": True,
+            FLAG_CHALK_SECURED: True,
+            FLAG_GOSSIP_SEALED: True,
+            FLAG_BREACH_KNOWN: True,
+            FLAG_RIVER_KNOWN: True,
+            FLAG_RIVER_COMPLETE: True,
+        }
+    )
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("listen to the heartbeat in the silt", "en"),
+        ("listen to the heartbeat under the ferry silt breach", "en"),
+        ("Naslouchám srdci v siltu u převozu.", "cs"),
+        ("hide in the chain shadow and listen at the ferry silt breach", "en"),
+    ],
+)
+def test_lite_maps_listen_breach_when_scout_objective(phrase, language):
+    hero = _hero_scout_breach_objective()
+    pkg = build_scene_package(hero)
+    assert build_scene_package(hero)["quest_context"]["objective_label"] == "Scout the ferry silt breach"
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "river.scout_silt_breach"
+    assert not proposal.narrative_only
+    assert "listen" in proposal.normalized_action.casefold() or "naslouch" in proposal.normalized_action.casefold()
+
+
+def test_lite_maps_listen_breach_without_scout_chip_visible():
+    """Objective may bind before the scout chip is filtered into the interaction list."""
+    from app.director.validator import validate_proposal
+
+    hero = _hero_scout_breach_objective()
+    from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
+
+    hero.quest_flags.pop(FLAG_RIVER_KNOWN, None)
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    phrase = "listen to the heartbeat in the silt"
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.scout_silt_breach"
+    if "river.scout_silt_breach" not in ids:
+        validated = validate_proposal(proposal, pkg, hero)
+        assert validated.interaction_id == "river.scout_silt_breach"
+        assert not validated.unsupported
+
+
 def test_scout_breach_listen_text_survives_chip_validation():
     """Chip validation must not replace typed listen with scout-only suggested text."""
     from app.director.models import StructuredActionProposal

@@ -962,9 +962,13 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
             echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
             scout_summary = (
                 "Listen for the silt heartbeat (Religion, softer DC when Echo Ward was bound) "
-                "or scout/search with Survival/Investigation; Mara briefing still helps."
+                "or scout/search with Survival/Investigation; rogues can hide and listen with Stealth; "
+                "Mara briefing still helps."
                 if echo_bound
-                else "Survival or Investigation under the ferry chain; Mara briefing softens the read."
+                else (
+                    "Survival or Investigation under the ferry chain; rogues can scout from shadow "
+                    "with Stealth; Mara briefing softens the read."
+                )
             )
             out.append(
                 interaction_to_dict(

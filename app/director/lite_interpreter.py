@@ -86,7 +86,15 @@ def _proposal_from_hits(
         )
     iid, conf = hits[0]
     row = next(r for r in interactions if r["interaction_id"] == iid)
-    action = row.get("suggested_action_text") or text.strip()
+    player = text.strip()
+    suggested = row.get("suggested_action_text") or ""
+    action = suggested or player
+    if (
+        iid == "river.scout_silt_breach"
+        and player
+        and re.search(r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", player, re.I)
+    ):
+        action = player
     return StructuredActionProposal(
         interaction_id=iid,
         normalized_action=action,
