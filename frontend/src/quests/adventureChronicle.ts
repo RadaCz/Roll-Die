@@ -914,8 +914,8 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
           : 'Rell already refused persuasion at Moonbroken Landing. Pay the toll or cut the false toll rope with steel — words will not work again.'
       : flags.moonbroken_landing_surveyed
         ? tollGp != null
-          ? `Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay ${tollGp} gp, or cut the rope to open the courier trail.`
-          : 'Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay the toll, or cut the rope to open the courier trail.'
+          ? `Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, persuade him once, pay ${tollGp} gp, or cut the rope to open the courier trail.`
+          : 'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, persuade him once, pay the toll, or cut the rope to open the courier trail.'
         : 'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.';
     return {
       id: 'lead.green_hand_brass_proof',

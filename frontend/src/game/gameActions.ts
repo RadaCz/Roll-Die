@@ -1156,6 +1156,12 @@ export function scorePlayChip(
   if (isGreenHandEvidenceChip(key)) {
     return 945;
   }
+  if (key === 'landing.ask_toll_price' || key === 'wharf.ask_crate_hush_price') {
+    return 944;
+  }
+  if (key === 'landing.pay_toll' && !flags.green_hand_toll_persuade_failed) {
+    return 943;
+  }
   if (flags.green_hand_toll_persuade_failed && key === 'landing.cut_toll_rope') {
     return scenePayAffordable(character, 'landing.pay_toll') === false ? 949 : 947;
   }

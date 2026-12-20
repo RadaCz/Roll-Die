@@ -98,7 +98,7 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'The false toll is quiet — follow the courier, ledger, and yard before the wharf.';
   }
   if (flags.green_hand_quest_accepted) {
-    return 'False Green Hand tolls still ring at the Moonbroken Landing — persuade, pay, or cut the rope.';
+    return 'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, persuade, pay, or cut the rope.';
   }
   if (flags.caldus_warden_victory_reported) {
     return 'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.';
