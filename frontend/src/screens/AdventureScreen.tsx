@@ -229,7 +229,13 @@ export function AdventureScreen(props: PlayScreenProps) {
     // Scroll the latest narration beat — not the whole peek box — so mobile full-chronicle
     // feeds still bring the new reply into the play-chapter-main scrollport.
     const replyRoot = replyRef.current;
-    const revealTarget = replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
+    const proseNodes = replyRoot
+      ? Array.from(replyRoot.querySelectorAll(
+        '.journal-beat:last-child .journal-narration-prose, .journal-beat:last-child .journal-prose',
+      )).filter((node): node is HTMLElement => node instanceof HTMLElement && node.clientHeight > 0)
+      : [];
+    const revealTarget = proseNodes[proseNodes.length - 1]
+      ?? replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
       ?? replyRoot;
     if (!revealTarget || !(revealTarget instanceof HTMLElement) || !revealTarget.clientHeight) return;
     const bounds = scene.getBoundingClientRect();

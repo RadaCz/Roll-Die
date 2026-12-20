@@ -101,8 +101,15 @@ export function scrollDeltaKeepingPlateAndReply(
   plateFloorPx = 36,
 ): number {
   if (delta <= 0) return delta;
+  const replyStartsInScrollport = (applied: number) =>
+    reply.top - applied < viewport.bottom - 8;
   const plateSafe = capScrollDeltaForAnchor(delta, viewport, plate, plateGlancePx);
   const replyBottomAfter = reply.bottom - plateSafe;
-  if (replyBottomAfter <= viewport.bottom - 8) return plateSafe;
-  return capScrollDeltaForAnchor(delta, viewport, plate, plateFloorPx);
+  if (replyBottomAfter <= viewport.bottom - 8 && replyStartsInScrollport(plateSafe)) {
+    return plateSafe;
+  }
+  const plateFloor = capScrollDeltaForAnchor(delta, viewport, plate, plateFloorPx);
+  // A plate glance is useful only while the latest reply still starts in the scrollport.
+  if (replyStartsInScrollport(plateFloor)) return plateFloor;
+  return delta;
 }

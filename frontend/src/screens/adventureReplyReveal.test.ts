@@ -83,4 +83,12 @@ describe('adventure reply reveal', () => {
     expect(capScrollDeltaForAnchor(158, viewport, plate, 72)).toBe(56);
     expect(scrollDeltaKeepingPlateAndReply(158, viewport, plate, reply)).toBe(92);
   });
+
+  it('reveals the reply when a plate floor would leave it below the scrollport', () => {
+    const viewport = { top: 146, bottom: 538 };
+    const plate = { top: 146, bottom: 326 };
+    const reply = { top: 685, bottom: 801 };
+    expect(capScrollDeltaForAnchor(279, viewport, plate, 36)).toBe(144);
+    expect(scrollDeltaKeepingPlateAndReply(279, viewport, plate, reply)).toBe(279);
+  });
 });
