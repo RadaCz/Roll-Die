@@ -79,6 +79,11 @@ for (const width of WIDTHS) {
     const padTop = await page.locator('.play-adventure-top-bar').evaluate(
       el => parseFloat(getComputedStyle(el).paddingTop),
     );
-    expect(padTop).toBeGreaterThanOrEqual(32);
+    const safeTop = await page.evaluate(() => {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue('--app-safe-top').trim();
+      return raw.endsWith('px') ? parseFloat(raw) : 0;
+    });
+    // Matches play.css: calc(3px + var(--app-safe-top)) on ≤430px adventure top bar.
+    expect(padTop).toBeGreaterThanOrEqual(safeTop + 3);
   });
 }

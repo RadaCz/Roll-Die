@@ -46,6 +46,10 @@ for (const build of CLASS_BUILDS) {
     await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
     await expect(page.getByRole('heading', { name: build.name })).toBeVisible();
     await expect(page.getByText(/Combat basics|Základy boje/i)).toBeVisible();
+    const combatFold = page.getByTestId('char-combat-basics-fold');
+    if (await combatFold.count()) {
+      await combatFold.locator('summary').click();
+    }
     await expect(page.getByText(/Proficiency bonus|Bonus zdatnosti/i)).toBeVisible();
     if ('sheetSkill' in build && build.sheetSkill) {
       await expect(page.getByText(build.sheetSkill)).toBeVisible();
