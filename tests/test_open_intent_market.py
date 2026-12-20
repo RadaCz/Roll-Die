@@ -104,6 +104,29 @@ def test_lite_generic_ask_bell_routes_to_honor_when_proof_pressed():
     assert recover.normalized_action == "ask Nib about the shrine bell"
 
 
+@pytest.mark.parametrize(
+    "phrase,skill,interaction_id",
+    [
+        ("Persuade Nib", "Persuasion", "market.ask_nib_bell"),
+        ("bluff Nib", "Deception", "market.bluff_nib_bell"),
+        ("threaten Nib", "Intimidation", "market.intimidate_nib_bell"),
+        ("Přesvědčit Niba", "Persuasion", "market.ask_nib_bell"),
+    ],
+)
+def test_lite_maps_nib_social_chip_labels_not_narrative_only(phrase, skill, interaction_id):
+    """Chip label typed verbatim must roll / clarify — not Lite narrative_only."""
+    _, hero = _hero_at_market(bell_quest_accepted=True)
+    pkg = build_scene_package(hero)
+    lang = "cs" if any(c in phrase for c in "ěščřžýáíéúůďťň") else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+    assert proposal.ability == skill
+    assert proposal.needs_clarification is False
+    assert "ask Nib about the shrine bell" in proposal.normalized_action
+
+
 def test_lite_maps_ask_bell_and_inspect_when_available():
     _, hero = _hero_at_market(bell_quest_accepted=True)
     pkg = build_scene_package(hero)

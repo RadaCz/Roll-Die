@@ -48,6 +48,15 @@ _RUMORMONGER_RE = re.compile(
     re.I,
 )
 
+# Exact quest-chip labels (EN/CS) — players often type the chip text, not full suggested_action_text.
+_NIB_SOCIAL_CHIP_RE = re.compile(
+    r"^(?:"
+    r"persuade|bluff|threaten|"
+    r"přesvědč\w*|presvedc\w*|oklamat|zastraš\w*|zastras\w*"
+    r")\s+nib\w*\.?$",
+    re.I,
+)
+
 _ASK_BELL_RE = re.compile(
     r"(?:ask|press|demand|zept|vypt|vyzvídej|vyzvidej|dopt).{0,40}"
     r"(?:nib|him|ho|něj|nej)?.{0,24}"
@@ -296,6 +305,8 @@ def classify_market_approach(text: str) -> str | None:
     folded = _fold(text)
     if not folded:
         return None
+    if _NIB_SOCIAL_CHIP_RE.match(folded):
+        return "ask_bell"
     # Junk behind the stalls is a spare find, not the stall-clue inspect.
     if re.search(r"\b(?:junk|copper\s+scales|harampád\w*|harampad\w*|veteš\w*|vetes\w*)\b", folded, re.I):
         return None
