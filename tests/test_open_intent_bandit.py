@@ -104,6 +104,10 @@ def test_ambiguous_bandit_intent_asks_without_mutation():
         ("draw steel on the captain's second", "bandit.fallout_fight"),
         ("Vyjednáme podíl na Green Hand mosazi v táboře.", "bandit.fallout_deal"),
         ("Zaplatím camp heat, ať tábor utichne.", "bandit.fallout_pay"),
+        (
+            "intimidate the camp into sharing the Green Hand brass purse",
+            "bandit.fallout_deal",
+        ),
     ],
 )
 def test_lite_maps_bandit_fallout_paraphrases(phrase, interaction_id):
@@ -129,6 +133,23 @@ def test_lite_maps_bandit_fallout_paraphrases(phrase, interaction_id):
 )
 def test_classify_fallout_approach(phrase, approach):
     assert classify_fallout_approach(phrase) == approach
+
+
+def test_fallout_deal_intimidate_binds_not_captain_bluff():
+    import random
+
+    game = GameEngine(random.Random(2))
+    hero = _camp_ready(game, mercy=True)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "intimidate the camp into sharing the Green Hand brass purse",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "bandit.fallout_deal"
+    assert proposal.ability == "Intimidation"
+    assert proposal.interaction_id != "bandit.bluff_captain"
 
 
 def test_engine_resolves_normalized_sneak_from_open_intent():

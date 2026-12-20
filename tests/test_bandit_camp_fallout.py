@@ -106,6 +106,34 @@ def test_pay_camp_heat():
     assert hero.gold == before - cost
 
 
+def test_echo_silence_lowers_fallout_deal_dc():
+    game = GameEngine(random.Random(1))
+    hero = _camp_ready(game, mercy=True)
+    base = persuade_fallout_dc(hero.quest_flags)
+    hero.quest_flags["echo_ward_silenced"] = True
+    hero.quest_flags["echo_ward_complete"] = True
+    quiet = persuade_fallout_dc(hero.quest_flags)
+    assert quiet <= base - 2
+
+
+def test_intimidate_deal_uses_intimidation_skill():
+    game = GameEngine(random.Random(5))
+    hero = _camp_ready(game, mercy=True)
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        skill,
+    )
+    result, _ = game.resolve_action(
+        hero,
+        "intimidate the camp into sharing the Green Hand brass purse",
+        None,
+    )
+    assert hero.quest_flags.get(FLAG_FALLOUT_DEAL)
+    skill = (result.save_facts or {}).get("skill") or {}
+    assert skill.get("skill") == "Intimidation"
+
+
 def test_heat_path_ambushes_on_camp_arrival():
     game = GameEngine(random.Random(9))
     hero = _camp_ready(game, mercy=False, heat=True)

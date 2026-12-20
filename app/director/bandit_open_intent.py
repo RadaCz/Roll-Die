@@ -89,7 +89,9 @@ _FALLOUT_TOPIC_RE = re.compile(
 )
 _FALLOUT_DEAL_RE = re.compile(
     r"\b(deal|negotiate|persuade|bargain|cut\s+a\s+deal|"
-    r"přesvědč|presvedc|přesvěd|presved|vyjedná|vyjedna|vyjedn)\w*\b",
+    r"intimidat\w*|threaten\w*|bully\w*|menac\w*|"
+    r"přesvědč|presvedc|přesvěd|presved|vyjedná|vyjedna|vyjedn|"
+    r"zastraš\w*|zastras\w*)\w*\b",
     re.I,
 )
 _FALLOUT_PAY_RE = re.compile(
@@ -242,14 +244,25 @@ def bandit_open_intent_proposal(
             row = interactions.get(interaction_id)
             if row:
                 kind = "attack" if fallout == "fight" else "talk"
+                deal_skill = None
+                if fallout == "deal":
+                    deal_skill = (
+                        "Intimidation"
+                        if re.search(
+                            r"\b(intimidat\w*|threaten\w*|bully\w*|menac\w*|"
+                            r"zastraš\w*|zastras\w*)\b",
+                            folded,
+                        )
+                        else "Persuasion"
+                    )
                 return StructuredActionProposal(
                     interaction_id=interaction_id,
-                    normalized_action=row.get("suggested_action_text") or text.strip(),
+                    normalized_action=text.strip(),
                     intent_kind=kind,
                     confidence=0.9,
                     target_refs=(),
                     approach="observe",
-                    ability="Persuasion" if fallout == "deal" else None,
+                    ability=deal_skill,
                 )
             unavailable = {
                 "deal": (
