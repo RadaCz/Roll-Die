@@ -2033,6 +2033,44 @@ describe('playActionChips quest priority contract', () => {
     expect(explorationClassCapabilityHint(character, t)).toMatch(/Detect Magic/i);
   });
 
+  it('surfaces corridor Light capability hint when waterway stalker challenge is active', () => {
+    const character = stub({
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      known_spells: ['Light', 'Guidance', 'Sacred Flame'],
+      quest_flags: { mara_warned: true },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.face_stalker_light',
+          label_key: 'Reveal the stalker with Light',
+          action: 'reveal the waterway stalker with Light',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.face_stalker',
+          label_key: 'Listen for stalker',
+          action: 'listen for the waterway stalker',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/Light can reveal/i);
+    const lightChip = {
+      key: 'corridor.face_stalker_light',
+      action: 'reveal the waterway stalker with Light',
+      label: 'Light',
+      afford: true,
+    };
+    const listenChip = {
+      key: 'corridor.face_stalker',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, lightChip)).toBe(922);
+    expect(scoreClassCapabilityChip(character, listenChip)).toBe(0);
+  });
+
   it('boosts bandit social chip only when action matches trained skill preference, not class', () => {
     const fighter = stub({
       character_class: 'fighter',

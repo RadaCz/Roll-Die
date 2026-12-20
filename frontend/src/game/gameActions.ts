@@ -1323,6 +1323,9 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     if (skills.has('Stealth')) return 921;
   }
   if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
+  if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
+    return 922;
+  }
   return 0;
 }
 
@@ -1394,6 +1397,27 @@ export function explorationClassCapabilityHint(
       return t(
         'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
       );
+    }
+  }
+  if (loc === 'The Sunken Corridor') {
+    const stalkerActive = Boolean(flags.mara_warned || flags.heard_waterway_danger)
+      && !flags.stalker_trail_found
+      && !flags.corridor_stalker_spooked;
+    if (stalkerActive) {
+      const skills = new Set(character.skill_proficiencies ?? []);
+      if (
+        available('corridor.face_stalker_light')
+        && accessibleSpellNames(character).has('Light')
+      ) {
+        return t(
+          'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.',
+        );
+      }
+      if (available('corridor.face_stalker') && skills.has('Stealth')) {
+        return t(
+          'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.',
+        );
+      }
     }
   }
   return null;

@@ -159,6 +159,10 @@ const cs: Record<string, string> = {
     'Než se Ozvěnové bariéry dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
   'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.':
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
+  'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.':
+    'Světlo může vodního otravce odhalit jistěji — holé poslouchání nebo opatrný přístup pořád zůstávají možnosti.',
+  'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.':
+    'Trénink v plížení pomůže k vodnímu otravci potichu — Světlo nebo přímé poslechnutí jsou pořád možnosti.',
   'Your trained Intimidation can talk past the captain — or sneak and fight remain options.':
     'Trénink v zastrašování může u velitele projít — plížení a boj pořád zůstávají možnosti.',
   'Your trained Deception can bluff the captain — sneak and steel stay on the table.':
