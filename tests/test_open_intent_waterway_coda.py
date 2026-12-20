@@ -216,6 +216,60 @@ def test_corridor_mara_pilgrims_fear_typed_send(phrase):
     assert not proposal.needs_clarification
 
 
+def _post_brass_market_hero(character_class: str = "rogue"):
+    _game, hero = _post_invent_hero(character_class)
+    hero.quest_flags["waterway_brass_invent_scheme_done"] = True
+    return _game, hero
+
+
+def _post_brass_river_hero(character_class: str = "cleric"):
+    _game, hero = _post_brass_market_hero(character_class)
+    hero.location = "The Underground River"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "eavesdrop on Nib fence gossip about brass",
+        "watch the fence board for runners",
+        "lean on Nib stall and listen for rumor",
+    ],
+)
+def test_market_post_brass_fence_read_typed_send(phrase):
+    _game, hero = _post_brass_market_hero("fighter")
+    pkg = build_scene_package(hero)
+    assert "market.post_brass_fence_read" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.post_brass_fence_read"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "scout the river bank for brass runners",
+        "listen at the ferry chain for gossip traders",
+        "watch the silt for smuggler signs",
+    ],
+)
+def test_river_post_brass_buyer_read_typed_send(phrase):
+    _game, hero = _post_brass_river_hero("wizard")
+    pkg = build_scene_package(hero)
+    assert "river.post_brass_buyer_read" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.post_brass_buyer_read"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
 def test_market_rumormonger_wizard_paraphrase():
     _game, hero = _post_gossip_hero(
         waterway_silt_breach_complete=True,

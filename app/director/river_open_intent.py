@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.waterway_silt_breach import post_brass_river_read_matches
+
 from .models import StructuredActionProposal
 
 RIVER = "The Underground River"
@@ -33,6 +35,7 @@ _BREACH_WARD = "river.ward_silt_breach"
 _BREACH_PAY = "river.pay_silt_breach"
 _BREACH_FIGHT = "river.fight_silt_breach"
 _QUIET_FERRY = "river.quiet_ferry_watch"
+_POST_BRASS_BUYER_READ = "river.post_brass_buyer_read"
 
 _QUIET_FERRY_RE = re.compile(
     r"(?:stand|keep|hold|guard|watch|hlíd|hlid|střež|strez|post).{0,40}"
@@ -366,6 +369,17 @@ def river_open_intent_proposal(
 ) -> StructuredActionProposal | None:
     if package.get("location_id") != RIVER:
         return None
+
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _POST_BRASS_BUYER_READ in interactions and post_brass_river_read_matches(text):
+        row = interactions[_POST_BRASS_BUYER_READ]
+        return StructuredActionProposal(
+            interaction_id=_POST_BRASS_BUYER_READ,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="explore",
+            confidence=0.88,
+            target_refs=(),
+        )
 
     quiet_ferry = _quiet_ferry_open_intent(text, package, language=language)
     if quiet_ferry:

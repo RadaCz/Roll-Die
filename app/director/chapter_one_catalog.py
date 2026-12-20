@@ -1649,6 +1649,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary=invent_summary,
                 )
             )
+        from app.engine.waterway_silt_breach import (
+            FLAG_INVENT_SCHEME_DONE,
+            waterway_brass_road_closed,
+        )
+
+        if waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.post_brass_fence_read",
+                    label="Case Nib's fence for runner gossip",
+                    category="explore",
+                    suggested_action_text="case Nib's fence for another runner angle",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "skill"},
+                    requires_roll=True,
+                    outcomes_summary=(
+                        "Repeatable class read — Nib's board carries pilgrim fear, not fresh brass runners."
+                    ),
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")

@@ -742,15 +742,19 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
     if character.in_combat:
         return out
     from app.engine.waterway_silt_breach import (
+        FLAG_INVENT_SCHEME_DONE,
         breach_report_pending,
         ferry_standing_pending,
         silt_breach_eligible,
+        waterway_brass_road_closed,
     )
 
+    post_brass_river_reads = waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE)
     waterway_tail = (
         silt_breach_eligible(flags)
         or breach_report_pending(flags)
         or ferry_standing_pending(flags)
+        or post_brass_river_reads
     )
     if not flags.get(FLAG_RIVER_KNOWN) and not waterway_tail:
         return out
@@ -1099,6 +1103,24 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         )
     else:
         out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
+    if post_brass_river_reads:
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.post_brass_buyer_read",
+                label="Search for leftover brass buyers",
+                category="explore",
+                suggested_action_text="search the river for leftover brass buyers",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                requires_roll=True,
+                outcomes_summary=(
+                    "Perception or Survival at the ferry chain — no fresh buyers after the gossip chalk burned."
+                ),
+            )
+        )
     return out
 
 

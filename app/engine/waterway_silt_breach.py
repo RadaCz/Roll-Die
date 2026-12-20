@@ -717,6 +717,19 @@ def _is_post_brass_creative_mara(folded: str) -> bool:
     )
 
 
+def post_brass_market_read_matches(text: str) -> bool:
+    """Repeatable fence read phrasing after the invent one-shot — open-intent gate."""
+    folded = _folded(text)
+    if _is_invent_scheme_action(folded):
+        return False
+    return _is_post_brass_creative_market(folded)
+
+
+def post_brass_river_read_matches(text: str) -> bool:
+    """Repeatable river read phrasing after brass-road closure — open-intent gate."""
+    return _is_post_brass_creative_river(_folded(text))
+
+
 def try_post_brass_creative_intent(
     engine: "GameEngine", character: CharacterState, action: str
 ) -> TurnResult | None:

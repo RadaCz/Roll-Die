@@ -1216,6 +1216,47 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.post_brass_fence_read",
+        (
+            re.compile(
+                r"\b(eavesdrop|overhear|listen|lean|watch|case).{0,48}"
+                r"(?:nib|fence|board|stall).{0,40}(?:brass|chalk|runner|gossip|rumor)",
+                re.I,
+            ),
+            re.compile(
+                r"\b(case|watch).{0,32}(?:nib|fence).{0,32}(?:runner|angle|gossip)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "river.post_brass_buyer_read",
+        (
+            re.compile(
+                r"\b(search|scout|listen|watch|study).{0,40}"
+                r"(?:river|ferry|chain|silt|bank).{0,40}(?:brass|buyer|runner|smuggl|gossip)",
+                re.I,
+            ),
+            re.compile(
+                r"\b(brass|buyer|runner|smuggl).{0,32}(?:river|ferry|chain|crossing)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "crypt.revisit_claw_marks_after_echo",
+        (
+            re.compile(
+                r"(?:claw|scratch).{0,32}(?:lid|after|echo|again)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:study|inspect).{0,32}claw.{0,32}(?:echo|ward|after|lid)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
             re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]", re.I),

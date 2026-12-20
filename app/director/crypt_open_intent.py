@@ -16,6 +16,25 @@ CRYPT = "The Forgotten Crypt"
 
 _INSPECT = "crypt.inspect_sarcophagus"
 _INVESTIGATE = "crypt.investigate_relic"
+_REVISIT_CLAW = "crypt.revisit_claw_marks_after_echo"
+_REVISIT_SARCOPHAGUS = "crypt.revisit_sarcophagus_after_echo"
+
+_REVISIT_CLAW_RE = re.compile(
+    r"(?:claw|scratch|scratch(?:es|ed)?).{0,40}(?:lid|sarcophag|sarkof|coffin|rakev)|"
+    r"(?:study|inspect|examine|look|prohléd|prohled).{0,32}(?:claw|scratch).{0,32}"
+    r"(?:lid|mark|after|echo)|"
+    r"(?:after|po).{0,24}echo\s+ward.{0,32}(?:claw|mark|scratch)|"
+    r"(?:claw|mark).{0,24}(?:left|remain).{0,24}echo",
+    re.I,
+)
+
+_REVISIT_SARC_RE = re.compile(
+    r"(?:inspect|examine|prohléd|prohled|look|kouk).{0,40}"
+    r"(?:cracked|empty|spent).{0,24}(?:sarcophag|sarkof|coffin|rakev|niche|tomb)|"
+    r"(?:sarcophag|sarkof|coffin|rakev|niche).{0,32}(?:again|znovu|still|empty|spent)|"
+    r"(?:confirm|check).{0,24}(?:empty\s+niche|cracked\s+sarcophagus)",
+    re.I,
+)
 
 # Players often say coffin/rakev; chip copy says sarcophagus/sarkofág.
 _INSPECT_RE = re.compile(
@@ -346,6 +365,26 @@ def crypt_open_intent_proposal(
     echo = _echo_ward_open_intent(text, interactions, language=language)
     if echo is not None:
         return echo
+
+    folded = _fold(text)
+    if _REVISIT_CLAW in interactions and _REVISIT_CLAW_RE.search(folded):
+        row = interactions[_REVISIT_CLAW]
+        return StructuredActionProposal(
+            interaction_id=_REVISIT_CLAW,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="inspect",
+            confidence=0.9,
+            target_refs=(),
+        )
+    if _REVISIT_SARCOPHAGUS in interactions and _REVISIT_SARC_RE.search(folded):
+        row = interactions[_REVISIT_SARCOPHAGUS]
+        return StructuredActionProposal(
+            interaction_id=_REVISIT_SARCOPHAGUS,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="inspect",
+            confidence=0.88,
+            target_refs=(),
+        )
 
     approach = classify_crypt_approach(text)
     if approach is None:

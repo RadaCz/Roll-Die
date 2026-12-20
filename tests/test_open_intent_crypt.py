@@ -178,6 +178,39 @@ def test_explicit_relic_skill_survives_validation(phrase, skill):
     assert _skill_for_action(validated.normalized_action.casefold()) == skill
 
 
+def test_echo_aftermath_revisit_claw_marks_paraphrase():
+    _, hero = _hero_at_crypt(echo_ward_complete=True)
+    pkg = build_scene_package(hero)
+    assert "crypt.revisit_claw_marks_after_echo" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    for phrase in (
+        "study the claw marks left after the Echo Ward",
+        "look at the claw scratches on the lid again",
+    ):
+        proposal = lite_interpret(phrase, pkg, language="en")
+        assert proposal is not None
+        assert proposal.interaction_id == "crypt.revisit_claw_marks_after_echo"
+        assert not proposal.needs_clarification
+        assert not proposal.narrative_only
+
+
+def test_echo_aftermath_revisit_sarcophagus_paraphrase():
+    _, hero = _hero_at_crypt(echo_ward_complete=True)
+    pkg = build_scene_package(hero)
+    assert "crypt.revisit_sarcophagus_after_echo" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(
+        "confirm the empty niche in the cracked sarcophagus",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "crypt.revisit_sarcophagus_after_echo"
+    assert not proposal.needs_clarification
+
+
 def test_detect_magic_on_crypt_wards_does_not_fall_back_to_skill_check():
     game = GameEngine()
     hero = game.create_character(1, "Caster", "human", "wizard")

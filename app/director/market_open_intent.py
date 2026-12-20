@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from app.engine.skill_challenges import social_skill_from_intent
+from app.engine.waterway_silt_breach import post_brass_market_read_matches
 
 from .models import StructuredActionProposal
 from .open_intent_engine import matches_brass_invent_open_intent
@@ -37,6 +38,7 @@ _FENCE_LINE = "market.waterway_fence_line"
 _SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
 _STING_RUMORMONGER = "market.sting_ferry_rumormonger"
 _INVENT_BRASS = "market.invent_brass_scheme"
+_POST_BRASS_FENCE_READ = "market.post_brass_fence_read"
 
 _RUMORMONGER_RE = re.compile(
     r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
@@ -287,8 +289,10 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("press_runner_slip")
     if _SOFT_LEDGER_HUSH_RE.search(folded):
         hits.append("collect_silt_hush")
-    if _FENCE_LINE_RE.search(folded):
+    if _FENCE_LINE_RE.search(folded) and not post_brass_market_read_matches(text):
         hits.append("waterway_fence_line")
+    if post_brass_market_read_matches(text):
+        hits.append("post_brass_fence_read")
     if matches_brass_invent_open_intent(text):
         hits.append("invent_brass_scheme")
     if _SEARCH_FENCE_CHALK_RE.search(folded):
@@ -315,7 +319,12 @@ def classify_market_approach(text: str) -> str | None:
         "search_fence_chalk",
         "sting_rumormonger",
         "invent_brass_scheme",
+        "post_brass_fence_read",
     }
+    if "post_brass_fence_read" in hits and "waterway_fence_line" in hits:
+        hits = [h for h in hits if h != "waterway_fence_line"]
+    if "post_brass_fence_read" in hits and "invent_brass_scheme" in hits:
+        hits = [h for h in hits if h != "invent_brass_scheme"]
     if "invent_brass_scheme" in hits and "search_fence_chalk" in hits:
         hits = [h for h in hits if h != "search_fence_chalk"]
     if "invent_brass_scheme" in hits and "sting_rumormonger" in hits:
@@ -376,6 +385,15 @@ def market_open_intent_proposal(
             confidence=0.9,
             target_refs=(),
         )
+    if _POST_BRASS_FENCE_READ in interactions and post_brass_market_read_matches(text):
+        row = interactions[_POST_BRASS_FENCE_READ]
+        return StructuredActionProposal(
+            interaction_id=_POST_BRASS_FENCE_READ,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="skill",
+            confidence=0.88,
+            target_refs=(),
+        )
 
     approach = classify_market_approach(text)
     if approach is None:
@@ -399,6 +417,7 @@ def market_open_intent_proposal(
         "search_fence_chalk": _SEARCH_FENCE_CHALK,
         "sting_rumormonger": _STING_RUMORMONGER,
         "invent_brass_scheme": _INVENT_BRASS,
+        "post_brass_fence_read": _POST_BRASS_FENCE_READ,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -613,8 +632,9 @@ def market_open_intent_proposal(
         "press_runner_slip",
         "sting_rumormonger",
         "invent_brass_scheme",
+        "post_brass_fence_read",
     ):
-        intent_kind = "talk" if approach != "invent_brass_scheme" else "skill"
+        intent_kind = "talk" if approach not in {"invent_brass_scheme", "post_brass_fence_read"} else "skill"
     return StructuredActionProposal(
         interaction_id=interaction_id,
         normalized_action=row.get("suggested_action_text") or text.strip(),
