@@ -13,7 +13,9 @@ from app.engine.waterway_silt_breach import (
     FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
     FLAG_INVENT_SCHEME_DONE,
+    FLAG_PILGRIM_FEAR_NAMED,
     FLAG_RUMORMONGER_STUNG,
+    try_post_brass_creative_intent,
     try_hush_silt_breach,
     INVENT_SCHEME_GP,
     STING_GP,
@@ -748,22 +750,83 @@ def test_corridor_surfaces_mara_pilgrims_fear_chip_post_brass(monkeypatch):
 
     from types import SimpleNamespace
 
-    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
-
     def _always_pass(self, character, skill, dc):
         return SimpleNamespace(total=20), True, ""
 
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
     chip_text = by_id["corridor.ask_mara_pilgrims_fear"]["suggested_action_text"]
     result = try_post_brass_creative_intent(game, hero, chip_text)
     assert result is not None and result.state_changed
     assert any("Mara names what pilgrims still fear" in line for line in result.events)
-    assert not any(" check:" in line.casefold() for line in result.events)
+    assert any(" check:" in line.casefold() for line in result.events)
+    assert hero.quest_flags.get(FLAG_PILGRIM_FEAR_NAMED)
+    assert "corridor.ask_mara_pilgrims_fear" not in {
+        ix["interaction_id"] for ix in build_available_interactions(hero)
+    }
 
-    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    game2, hero2 = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero2.location = "The Sunken Corridor"
+    hero2.character_class = "cleric"
+    monkeypatch.setattr(game2, "skill_check", _always_pass.__get__(game2, GameEngine))
+    captured: dict[str, str] = {}
+
+    def _capture(self, _character, skill, _dc):
+        captured["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game2, "skill_check", _capture.__get__(game2, GameEngine))
     result_free = try_post_brass_creative_intent(
-        game, hero, "ask Mara what still frightens pilgrims near the ferry"
+        game2, hero2, "ask Mara what still frightens pilgrims near the ferry"
     )
     assert result_free is not None and any(" check:" in line.casefold() for line in result_free.events)
+    assert captured.get("skill") == "Religion"
+
+
+def test_mara_pilgrim_fear_success_eases_post_brass_river_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Sunken Corridor"
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    fear, _ = game.resolve_action(
+        hero, "ask Mara what pilgrims still fear on the shrine road", None
+    )
+    assert fear.state_changed
+    assert hero.quest_flags.get(FLAG_PILGRIM_FEAR_NAMED)
+
+    hero.location = "The Underground River"
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    scout, _ = game.resolve_action(hero, "scout the river bank for brass runners", None)
+    assert scout.state_changed
+    assert seen == [10]
 
 
 def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):

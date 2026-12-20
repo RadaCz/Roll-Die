@@ -547,6 +547,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_pilgrim_fear_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_fear_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_pilgrim_fear",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor", "The Underground River"),
+        ),
+    ),
+    (
         "soft_ledger_silt_market_hush_collected",
         CampaignFact(
             fact_id="story:hero:soft_ledger_silt_market_hush_collected",
@@ -1659,6 +1670,9 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_pilgrim_watch_complete": (
         "You walked Caldus's pilgrim watch and read wet chalk where runners still cross the flood."
+    ),
+    "story:hero:waterway_pilgrim_fear_named": (
+        "Mara named what pilgrims still fear after the brass road closed — empty ferry chains ease your river reads."
     ),
     "story:hero:soft_ledger_silt_market_hush_collected": (
         "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."

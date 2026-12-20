@@ -40,6 +40,7 @@ FLAG_RUMORMONGER_STUNG = "waterway_ferry_rumormonger_stung"
 FLAG_STORY_XP_STING = "story_xp_waterway_ferry_rumormonger_awarded"
 FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
 FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
+FLAG_PILGRIM_FEAR_NAMED = "waterway_pilgrim_fear_named"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 FLAG_BREACH_WARDED = "waterway_silt_breach_warded"
 
@@ -579,6 +580,41 @@ def _is_invent_scheme_action(folded: str) -> bool:
     return has_topic and (has_verb or re.search(r"\b(smuggl|runner|hawker|fence board)\b", folded))
 
 
+def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
+    """Class-shaped read of what pilgrims still fear after the brass coda."""
+    cls = (character.character_class or "").casefold()
+    if cls == "cleric":
+        skill = "Religion"
+        dc = 12
+    elif cls == "rogue":
+        skill = (
+            "Deception"
+            if re.search(r"\b(bluff|lie|pretend|fake|oklam)\b", folded)
+            else "Insight"
+        )
+        dc = 12
+    elif cls == "fighter":
+        skill = (
+            "Intimidation"
+            if re.search(r"\b(press|intimid|threat|demand|zastras)\b", folded)
+            else "Persuasion"
+        )
+        dc = 13
+    elif cls == "wizard":
+        skill = "Arcana" if re.search(r"\b(magic|arcane|ward|echo|kouz)\b", folded) else "Investigation"
+        dc = 13
+    else:
+        skill = "Insight"
+        dc = 14
+    if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return skill, dc
+
+
 def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
     cls = (character.character_class or "").casefold()
     level = int(character.level or 1)
@@ -752,6 +788,8 @@ def try_post_brass_creative_intent(
         dc = 12
         if flags.get(FLAG_INVENT_SCHEME_DONE):
             dc -= 1
+        if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+            dc -= 1
         if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
             dc = max(10, dc - 1)
         roll, success, detail = engine.skill_check(character, skill, dc)
@@ -821,16 +859,18 @@ def try_post_brass_creative_intent(
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location == CORRIDOR and _is_post_brass_creative_mara(folded):
-        chip_phrase = "ask mara what pilgrims still fear on the shrine road"
-        if folded == chip_phrase:
-            events = [
-                "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
-                "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
-            ]
-            return TurnResult(action, events, True, costs_adventure_mana=False)
+        if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+            return TurnResult(
+                action,
+                [
+                    "Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.",
+                    "Stand at the Underground River and scout or listen; her worry eases those reads by one step.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
 
-        skill = "Insight"
-        dc = 12
+        skill, dc = _pilgrim_fear_skill_dc(character, flags, folded)
         roll, success, detail = engine.skill_check(character, skill, dc)
         skill_facts = {
             "skill": skill,
@@ -850,10 +890,15 @@ def try_post_brass_creative_intent(
                 save_facts={"skill": skill_facts},
                 costs_adventure_mana=False,
             )
+        flags[FLAG_PILGRIM_FEAR_NAMED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_PILGRIM_FEAR_NAMED)
         events = [
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
-            "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
+            "She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one "
+            "while pilgrims still trust empty hooks.",
         ]
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
