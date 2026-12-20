@@ -919,6 +919,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         breach_needs_scout,
         breach_report_pending,
         ferry_standing_pending,
+        preferred_scout_silt_breach_action,
         silt_breach_eligible,
     )
 
@@ -962,12 +963,14 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
             echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
             scout_summary = (
                 "Listen for the silt heartbeat (Religion, softer DC when Echo Ward was bound) "
-                "or scout/search with Survival/Investigation; rogues can hide and listen with Stealth; "
+                "or scout/search with Survival/Investigation; rogues hide-listen with Stealth; "
+                "arcane casters read resonance with Arcana; fighters wrench the chain with Athletics; "
                 "Mara briefing still helps."
                 if echo_bound
                 else (
-                    "Survival or Investigation under the ferry chain; rogues can scout from shadow "
-                    "with Stealth; Mara briefing softens the read."
+                    "Survival or Investigation under the ferry chain; rogues scout from shadow with "
+                    "Stealth; wizards study arcane resonance with Arcana; fighters pull the chain with "
+                    "Athletics; Mara briefing softens the read."
                 )
             )
             out.append(
@@ -975,11 +978,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     interaction_id="river.scout_silt_breach",
                     label="Scout the ferry silt breach",
                     category="inspect",
-                    suggested_action_text=(
-                        "listen to the heartbeat under the ferry silt breach"
-                        if echo_bound
-                        else "scout the ferry silt breach under the chain"
-                    ),
+                    suggested_action_text=preferred_scout_silt_breach_action(character, flags),
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": ["waterway_silt_breach_known"],

@@ -126,26 +126,55 @@ def scout_breach_dc(flags: dict) -> int:
     return max(8, dc)
 
 
+_ARCANE_CASTER_CLASSES = frozenset({"wizard", "sorcerer", "warlock"})
+
+
 def scout_breach_skill(
     flags: dict,
     folded: str,
     *,
     character_class: str | None = None,
 ) -> str:
-    if re.search(r"\b(investigation|investigate|prozkoumej|arcane|study)\b", folded):
-        return "Investigation"
     cls = (character_class or "").casefold()
     if cls == "rogue" and re.search(
         r"\b(stealth|hide|sneak|creep|shadow|plíž|pliz|náhle|nahle|schovat)\b",
         folded,
     ):
         return "Stealth"
+    if cls in _ARCANE_CASTER_CLASSES and re.search(
+        r"\b(arcana|arkan|arcane|rune|glyph|resonance|magical|magic|čarov|carov)\b",
+        folded,
+    ):
+        return "Arcana"
+    if cls == "fighter" and re.search(
+        r"\b(athletics|force|pull|wrench|brace|pry|lift|hold|secure|lash|síla|sila)\b",
+        folded,
+    ):
+        return "Athletics"
+    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+        return "Investigation"
+    if re.search(r"\b(study|examine|inspect)\b", folded):
+        return "Investigation"
     if (flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")) and re.search(
         r"\b(listen|hear|pulse|commune|heartbeat|naslouchej|poslouchej|srdce|siltu)\b",
         folded,
     ):
         return "Religion"
     return "Survival"
+
+
+def preferred_scout_silt_breach_action(character: CharacterState, flags: dict) -> str:
+    echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
+    if echo_bound:
+        return "listen to the heartbeat under the ferry silt breach"
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        return "hide in the chain shadow and listen at the ferry silt breach"
+    if cls in _ARCANE_CASTER_CLASSES:
+        return "study the arcane resonance at the ferry silt breach"
+    if cls == "fighter":
+        return "pull the ferry chain aside and inspect the silt breach"
+    return "scout the ferry silt breach under the chain"
 
 
 def hush_breach_dc(flags: dict) -> int:

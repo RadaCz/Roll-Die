@@ -216,6 +216,37 @@ def test_scout_breach_rogue_hide_listens_with_stealth():
     assert scout_breach_skill({}, folded, character_class="cleric") == "Survival"
 
 
+def test_scout_breach_wizard_arcane_resonance_uses_arcana():
+    folded = "study the arcane resonance at the ferry silt breach"
+    assert scout_breach_skill({}, folded, character_class="wizard") == "Arcana"
+    assert scout_breach_skill({}, folded, character_class="fighter") == "Investigation"
+
+
+def test_scout_breach_fighter_chain_pull_uses_athletics():
+    folded = "pull the ferry chain aside and inspect the silt breach"
+    assert scout_breach_skill({}, folded, character_class="fighter") == "Athletics"
+    assert scout_breach_skill({}, folded, character_class="wizard") == "Investigation"
+
+
+def test_wizard_arcane_scout_routes_through_resolve_action(monkeypatch):
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+    hero.character_class = "wizard"
+    action = "study the arcane resonance at the ferry silt breach"
+
+    def _arcana_scout(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Arcana"
+        return SimpleNamespace(total=17), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _arcana_scout.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert any("Arcana check:" in line for line in result.events)
+    assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+
+
 def test_rogue_hide_listen_at_ferry_routes_to_stealth_scout_not_combat_hide(monkeypatch):
     """Hide phrasing must not hit Cunning Action Hide while the ferry scout arc is active."""
     game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
