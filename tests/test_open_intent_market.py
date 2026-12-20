@@ -153,6 +153,29 @@ def test_lite_maps_live_broken_moon_token_chip_labels(phrase, language):
     assert proposal.normalized_action == "confront Nib with the broken-moon brass token"
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Ask Nib to honor the proof", "en"),
+        ("Požádat Niba, aby uznal důkaz", "cs"),
+    ],
+)
+def test_lite_maps_live_honor_proof_chip_labels(phrase, language):
+    """After token press, visible honor chip must grant bell without clarifying to speak_nib."""
+    _, hero = _hero_at_market(
+        bell_quest_accepted=True,
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+    )
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "market.ask_nib_bell"
+    assert proposal.normalized_action == "ask Nib about the shrine bell"
+
+
 def test_lite_maps_ask_bell_and_inspect_when_available():
     _, hero = _hero_at_market(bell_quest_accepted=True)
     pkg = build_scene_package(hero)
