@@ -1537,33 +1537,16 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
         if waterway_fence_chalk_pending(flags):
             chalk_action = preferred_waterway_fence_chalk_action(character)
-            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
+            from app.engine.waterway_silt_coda import fence_chalk_dc
 
-            tools_help = carries_thieves_tools(character)
-            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
-            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
-            from app.engine.waterway_silt_coda import (
-                default_fence_chalk_approach,
-                fence_chalk_dc,
+            inv_dc = fence_chalk_dc(flags, "investigation")
+            tools_dc = fence_chalk_dc(flags, "thieves_tools")
+            ath_dc = fence_chalk_dc(flags, "athletics")
+            chalk_summary = (
+                f"Investigation DC {inv_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP). "
+                f"Name thieves' tools (DC {tools_dc}), pry (Athletics DC {ath_dc}), or Guidance "
+                "in your action to use those approaches."
             )
-
-            chalk_approach = default_fence_chalk_approach(character)
-            chalk_dc = fence_chalk_dc(flags, chalk_approach)
-            if tools_help:
-                chalk_summary = (
-                    f"Investigation DC {chalk_dc} with thieves' tools — wet brass chalk scrap; "
-                    "miss avoids the nail snag."
-                )
-            elif fighter_force:
-                chalk_summary = (
-                    f"Athletics DC {chalk_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP)."
-                )
-            elif cleric_guide:
-                chalk_summary = f"Guidance then Investigation DC {chalk_dc} — wet brass chalk scrap."
-            else:
-                chalk_summary = (
-                    f"Investigation DC {chalk_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP)."
-                )
             from app.engine.green_hand_arc import has_courier_mark
 
             if has_courier_mark(character):
@@ -5091,25 +5074,20 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
             )
     if loc == MARKET:
         from app.engine.waterway_silt_coda import (
-            default_fence_chalk_approach,
             fence_chalk_dc,
             waterway_fence_chalk_pending,
         )
 
         if waterway_fence_chalk_pending(flags):
-            approach = default_fence_chalk_approach(character)
-            dc = fence_chalk_dc(flags, approach)
-            skill = "Athletics" if approach == "athletics" else "Investigation"
-            nail = (
-                "A miss avoids the nail snag."
-                if approach == "thieves_tools"
-                else "A miss can snag a rusted nail (−1 HP)."
-            )
+            inv_dc = fence_chalk_dc(flags, "investigation")
+            tools_dc = fence_chalk_dc(flags, "thieves_tools")
             risks.append(
                 {
                     "risk_id": "market_waterway_fence_chalk",
                     "summary": (
-                        f"{skill} DC {dc} on Nib's loose fence board. {nail} "
+                        f"Investigation DC {inv_dc} on Nib's loose fence board by default; "
+                        f"thieves' tools DC {tools_dc}; pry uses Athletics. "
+                        "A miss can snag a rusted nail (−1 HP) unless you name tools. "
                         "Landing method changes the DC; show a real courier mark to ease it."
                     ),
                 }

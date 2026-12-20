@@ -456,14 +456,8 @@ def _add_chalk_item(character: CharacterState) -> None:
 
 
 def preferred_waterway_fence_chalk_action(character: CharacterState) -> str:
-    from .cellar_passage import carries_thieves_tools, knows_guidance
-
-    if carries_thieves_tools(character):
-        return "pick the fence board for wet brass chalk with thieves' tools"
-    if (character.character_class or "").casefold() == "fighter":
-        return "pry the fence board for wet brass chalk"
-    if knows_guidance(character):
-        return "search the fence board for wet brass chalk with Guidance"
+    """Chip / catalog send text — neutral search; player names tools, pry, or Guidance."""
+    _ = character
     return "search the loose fence board for wet brass chalk"
 
 

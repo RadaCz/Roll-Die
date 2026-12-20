@@ -329,6 +329,20 @@ def test_fence_chalk_dc_differs_for_persuade_and_intimidate():
     assert fence_chalk_dc(trusted, "investigation", showing_mark=True) == 8
 
 
+def test_preferred_fence_chalk_chip_text_is_neutral_for_all_classes():
+    from app.engine.waterway_silt_coda import preferred_waterway_fence_chalk_action
+
+    game = GameEngine()
+    rogue = game.create_character(1, "R", "human", "rogue")
+    fighter = game.create_character(2, "F", "human", "fighter")
+    cleric = game.create_character(3, "C", "human", "cleric")
+    cleric.known_spells = ["Guidance"]
+    neutral = "search the loose fence board for wet brass chalk"
+    assert preferred_waterway_fence_chalk_action(rogue) == neutral
+    assert preferred_waterway_fence_chalk_action(fighter) == neutral
+    assert preferred_waterway_fence_chalk_action(cleric) == neutral
+
+
 def test_fence_chalk_generic_search_does_not_auto_use_thieves_tools(monkeypatch):
     """Carrying tools must not force the thieves'-tools approach without explicit wording."""
     from app.engine.cellar_passage import carries_thieves_tools
