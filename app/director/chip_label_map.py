@@ -35,6 +35,29 @@ _TRAVEL_CHIP_LABEL_TO_ACTION: dict[str, str] = {
     _fold("Travel to The Whispering Cellar"): "travel to The Whispering Cellar",
     _fold("Travel to The Forgotten Crypt"): "travel to The Forgotten Crypt",
     _fold("Travel to The Underground River"): "travel to The Underground River",
+    # Catalog label_key uses short place names (no "The") — CS may fall back to mixed EN+CS.
+    _fold("Travel to Sunken Corridor"): "travel to The Sunken Corridor",
+    _fold("Travel to Potopená chodba"): "travel to The Sunken Corridor",
+    _fold("Travel to Shrine of the Forgotten"): "travel to The Shrine of the Forgotten",
+    _fold("Travel to Svatyně zapomenutých"): "travel to The Shrine of the Forgotten",
+    _fold("Travel to Goblin Market"): "travel to The Goblin Market",
+    _fold("Travel to Gobliní trh"): "travel to The Goblin Market",
+    _fold("Travel to Whispering Cellar"): "travel to The Whispering Cellar",
+    _fold("Travel to Šeptající sklep"): "travel to The Whispering Cellar",
+    _fold("Travel to Forgotten Crypt"): "travel to The Forgotten Crypt",
+    _fold("Travel to Zapomenutá krypta"): "travel to The Forgotten Crypt",
+    _fold("Travel to Vault of Echoes"): "travel to The Vault of Echoes",
+    _fold("Travel to Underground River"): "travel to The Underground River",
+    _fold("Travel to Podzemní řeka"): "travel to The Underground River",
+    _fold("Travel to Bell Warden's Pit"): "travel to The Bell Warden's Pit",
+}
+
+# Visible chip label (EN label_key + CS gameDisplay) → interaction_id when present in scene.
+_EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
+    _fold("Follow the wet tracks to the shrine"): "corridor.follow_tracks_to_shrine",
+    _fold("Sledovat mokré stopy ke svatyni"): "corridor.follow_tracks_to_shrine",
+    _fold("Follow the waterway to the Underground River"): "corridor.follow_waterway",
+    _fold("Následovat tok vody do Podzemní řeky"): "corridor.follow_waterway",
 }
 
 
@@ -86,6 +109,26 @@ def match_live_ui_chip_label(
                 interaction_id=row["interaction_id"],
                 normalized_action=row.get("suggested_action_text") or travel_action,
                 intent_kind="travel",
+                confidence=0.98,
+            )
+
+    target_iid = _EXACT_CHIP_LABEL_TO_INTERACTION.get(folded)
+    if target_iid:
+        row = next(
+            (r for r in interactions if r.get("interaction_id") == target_iid),
+            None,
+        )
+        if row:
+            kind = (
+                "travel"
+                if str(target_iid).startswith("travel.")
+                or target_iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}
+                else None
+            )
+            return StructuredActionProposal(
+                interaction_id=target_iid,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind=kind,
                 confidence=0.98,
             )
 

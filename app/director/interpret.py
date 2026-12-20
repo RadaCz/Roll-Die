@@ -78,6 +78,7 @@ def _proposal_is_scene_bound(proposal: StructuredActionProposal) -> bool:
         or proposal.needs_clarification
         or proposal.unsupported
         or proposal.narrative_only
+        or proposal.intent_kind == "background_feature"
     )
 
 
