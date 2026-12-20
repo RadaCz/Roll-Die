@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.director.bandit_open_intent import bandit_open_intent_proposal, classify_bandit_approach
+from app.director.bandit_open_intent import (
+    bandit_open_intent_proposal,
+    classify_bandit_approach,
+    classify_fallout_approach,
+)
+from tests.test_bandit_camp_fallout import _camp_ready
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.models import CharacterState
@@ -86,6 +91,44 @@ def test_ambiguous_bandit_intent_asks_without_mutation():
     assert not hero.quest_flags.get(FLAG_STEALTH_DONE)
     assert not hero.quest_flags.get(FLAG_EVIDENCE)
     assert game is not None
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("negotiate a deal about the Green Hand brass", "bandit.fallout_deal"),
+        ("pay camp heat gold", "bandit.fallout_pay"),
+        ("attack the captain's second", "bandit.fallout_fight"),
+        ("persuade the camp to share the Green Hand runner purse", "bandit.fallout_deal"),
+        ("bribe them to forget the pier brass", "bandit.fallout_pay"),
+        ("draw steel on the captain's second", "bandit.fallout_fight"),
+        ("Vyjednáme podíl na Green Hand mosazi v táboře.", "bandit.fallout_deal"),
+        ("Zaplatím camp heat, ať tábor utichne.", "bandit.fallout_pay"),
+    ],
+)
+def test_lite_maps_bandit_fallout_paraphrases(phrase, interaction_id):
+    import random
+
+    game = GameEngine(random.Random(2))
+    hero = _camp_ready(game, mercy=True)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs" if any(ord(c) > 127 for c in phrase) else "en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+@pytest.mark.parametrize(
+    "phrase,approach",
+    [
+        ("persuade the camp to share the Green Hand runner purse", "deal"),
+        ("bribe them to forget the pier brass", "pay"),
+        ("draw steel on the captain's second", "fight"),
+    ],
+)
+def test_classify_fallout_approach(phrase, approach):
+    assert classify_fallout_approach(phrase) == approach
 
 
 def test_engine_resolves_normalized_sneak_from_open_intent():

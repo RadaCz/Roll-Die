@@ -385,6 +385,39 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "bandit.fallout_deal",
+        (
+            re.compile(
+                r"(?:deal|negotiate|persuade|bargain|vyjedná|vyjedna).{0,48}"
+                r"(?:green\s+hand|brass|mosaz|runner|pier|camp)",
+                re.I,
+            ),
+            re.compile(r"negotiate a deal about the Green Hand brass", re.I),
+        ),
+    ),
+    (
+        "bandit.fallout_pay",
+        (
+            re.compile(
+                r"(?:pay|bribe|zapla\w*|uplác\w*).{0,40}"
+                r"(?:camp\s+heat|heat\s+gold|brass|pier|tábor|tabor)",
+                re.I,
+            ),
+            re.compile(r"pay camp heat gold", re.I),
+        ),
+    ),
+    (
+        "bandit.fallout_fight",
+        (
+            re.compile(
+                r"(?:attack|fight|draw\s+steel|zaútoč|zautoc).{0,40}"
+                r"(?:captain'?s?\s+second|camp\s+second)",
+                re.I,
+            ),
+            re.compile(r"attack the captain's second", re.I),
+        ),
+    ),
+    (
         "shrine.altar_take",
         (
             re.compile(r"\btake gold\b", re.I),

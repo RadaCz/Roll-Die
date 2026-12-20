@@ -19,6 +19,9 @@ BANDIT_CAMP = "The Bandit Camp"
 
 _SNEAK_ID = "bandit.sneak_sentries"
 _BLUFF_ID = "bandit.bluff_captain"
+_FALLOUT_DEAL_ID = "bandit.fallout_deal"
+_FALLOUT_PAY_ID = "bandit.fallout_pay"
+_FALLOUT_FIGHT_ID = "bandit.fallout_fight"
 
 _ACTION_STEALTH = "sneak past the bandit sentries"
 _ACTION_BLUFF = "bluff the bandit captain"
@@ -78,9 +81,66 @@ _CLASS_POWER_CLAIM_RE = re.compile(
     re.I,
 )
 
+# Green Hand camp fallout — distinct from sentry sneak / captain bluff.
+_FALLOUT_TOPIC_RE = re.compile(
+    r"(?:green\s+hand|brass|mosaz|pier|wharf|camp\s+heat|runner\s+purse|"
+    r"captain'?s?\s+second|heat\s+gold|fallout|tents?\s+quiet|tábor|tabor)",
+    re.I,
+)
+_FALLOUT_DEAL_RE = re.compile(
+    r"\b(deal|negotiate|persuade|bargain|cut\s+a\s+deal|"
+    r"přesvědč|presvedc|přesvěd|presved|vyjedná|vyjedna|vyjedn)\w*\b",
+    re.I,
+)
+_FALLOUT_PAY_RE = re.compile(
+    r"\b(pay|bribe|buy\s+off|count\s+out|zapla\w*|uplác\w*|uplac\w*|heat\s+gold)\b",
+    re.I,
+)
+_FALLOUT_FIGHT_RE = re.compile(
+    r"\b(attack|fight|strike|challenge|draw\s+steel|draw\s+blade|"
+    r"zaútoč|zautoc|bojuj|vytáh|vytah)\b",
+    re.I,
+)
+_FALLOUT_FIGHT_SECOND_RE = re.compile(
+    r"(?:captain'?s?\s+second|second\s+at\s+the\s+camp|camp\s+second|"
+    r"velitel[aů]v?\s+druh[yý])",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def classify_fallout_approach(text: str) -> str | None:
+    """Return ``deal``, ``pay``, ``fight``, ``ambiguous``, or None when not fallout-shaped."""
+    folded = _fold(text)
+    if not folded:
+        return None
+
+    deal = bool(_FALLOUT_DEAL_RE.search(folded))
+    pay = bool(_FALLOUT_PAY_RE.search(folded))
+    fight = bool(_FALLOUT_FIGHT_RE.search(folded))
+    if deal and re.search(r"\b(pay|bribe|attack|fight|zapla[tť])\b", folded):
+        deal = False
+    if pay and re.search(r"\b(attack|fight|zaútoč|zautoc|bojuj)\b", folded):
+        pay = False
+
+    topic = bool(_FALLOUT_TOPIC_RE.search(folded))
+    second_target = bool(_FALLOUT_FIGHT_SECOND_RE.search(folded))
+    if fight and not (topic or second_target):
+        fight = False
+    if deal and not topic and not re.search(r"\b(camp|tent|tábor|tabor)\b", folded):
+        deal = False
+    if pay and not topic and not re.search(r"\b(camp|heat|tent|tábor|tabor|them|nich)\b", folded):
+        pay = False
+
+    hits = [name for name, on in (("deal", deal), ("pay", pay), ("fight", fight)) if on]
+    if len(hits) > 1:
+        return "ambiguous"
+    if len(hits) == 1:
+        return hits[0]
+    return None
 
 
 def classify_bandit_approach(text: str) -> str | None:
@@ -100,6 +160,10 @@ def classify_bandit_approach(text: str) -> str | None:
         else:
             # Verb alone still binds in camp (ScenePackage location is Bandit Camp).
             stealth = True
+
+    # Fallout negotiations use the dedicated deal chip, not captain bluff.
+    if classify_fallout_approach(text) is not None:
+        return None
 
     social = bool(_SOCIAL_VERB_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded))
     # "přesvědčím ho" / "talk my way through" without naming captain — still social at camp.
@@ -142,11 +206,79 @@ def bandit_open_intent_proposal(
     if _CLASS_POWER_CLAIM_RE.search(folded):
         return None
 
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    fallout_ids = (_FALLOUT_DEAL_ID, _FALLOUT_PAY_ID, _FALLOUT_FIGHT_ID)
+    if any(iid in interactions for iid in fallout_ids):
+        fallout = classify_fallout_approach(text)
+        if fallout == "ambiguous":
+            options: list[str] = []
+            if _FALLOUT_DEAL_ID in interactions:
+                options.append("vyjednat podíl na mosazné cestě" if cs else "negotiate a brass share deal")
+            if _FALLOUT_PAY_ID in interactions:
+                options.append("zaplatit camp heat zlato" if cs else "pay camp heat gold")
+            if _FALLOUT_FIGHT_ID in interactions:
+                options.append("zaútočit na kapitánova zástupce" if cs else "attack the captain's second")
+            if options:
+                question = (
+                    "Jak chceš uzavřít camp fallout: " + ", nebo ".join(options) + "?"
+                    if cs
+                    else "How do you want to settle the camp fallout: " + ", or ".join(options) + "?"
+                )
+                return StructuredActionProposal(
+                    interaction_id=None,
+                    normalized_action=text.strip(),
+                    needs_clarification=True,
+                    clarification_question=question,
+                    confidence=0.45,
+                    approach="ambiguous",
+                )
+        if fallout in ("deal", "pay", "fight"):
+            id_by_fallout = {
+                "deal": _FALLOUT_DEAL_ID,
+                "pay": _FALLOUT_PAY_ID,
+                "fight": _FALLOUT_FIGHT_ID,
+            }
+            interaction_id = id_by_fallout[fallout]
+            row = interactions.get(interaction_id)
+            if row:
+                kind = "attack" if fallout == "fight" else "talk"
+                return StructuredActionProposal(
+                    interaction_id=interaction_id,
+                    normalized_action=row.get("suggested_action_text") or text.strip(),
+                    intent_kind=kind,
+                    confidence=0.9,
+                    target_refs=(),
+                    approach="observe",
+                    ability="Persuasion" if fallout == "deal" else None,
+                )
+            unavailable = {
+                "deal": (
+                    "Vyjednávání o mosazné cestě tu už není — zaplať nebo bojuj."
+                    if cs
+                    else "A brass deal is no longer on the table — pay camp heat or fight."
+                ),
+                "pay": (
+                    "Platba camp heat tu už není k dispozici."
+                    if cs
+                    else "Paying camp heat is no longer available here."
+                ),
+                "fight": (
+                    "Souboj se zástupcem tu už nelze znovu otevřít."
+                    if cs
+                    else "Fighting the captain's second is no longer available."
+                ),
+            }
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=unavailable[fallout],
+                confidence=0.5,
+            )
+
     approach = classify_bandit_approach(text)
     if approach is None:
         return None
-
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
 
     if approach == "ambiguous":
         options: list[str] = []
