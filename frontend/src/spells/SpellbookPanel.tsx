@@ -15,7 +15,7 @@ import {
 } from './spellbook';
 import { SpellDetailSheet } from './SpellDetailSheet';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellName, displaySpellRange } from './spellDisplay';
 import {
   SPELLBOOK_SLOTS_NOTE,
   spellCombatTimingHint,
@@ -87,7 +87,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                 <span className="spellbook-row-copy">
                   <strong>{displaySpellName(spell.name, locale, t)}</strong>
                   <small>
-                    {t(titleCase(spell.school))} · {spell.range}
+                    {t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}
                   </small>
                 </span>
                 <span className="spellbook-badges">
@@ -124,7 +124,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   <span className="spellbook-row-copy">
                     <strong>{displaySpellName(spell.name, locale, t)}</strong>
                     <small>
-                      {t(titleCase(spell.school))} · {spell.range}
+                      {t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}
                     </small>
                   </span>
                   <span className="spellbook-badges">

@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { titleCase } from '../components/characterVitals';
 import { highestSpellLevel } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellDescription, displaySpellName } from './spellDisplay';
+import { displaySpellDescription, displaySpellName, displaySpellRange } from './spellDisplay';
 import { spellCostLabel } from './spellPlayerCopy';
 
 export function SrdSpellReference({ character, spells }: { character: Character | null; spells: Spell[] }) {
@@ -53,7 +53,7 @@ export function SrdSpellReference({ character, spells }: { character: Character 
               <span className="spell-level">{spell.level === 0 ? 'C' : spell.level}</span>
               <span className="spell-name">
                 <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                <small>{t(titleCase(spell.school))} · {spell.range}</small>
+                <small>{t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}</small>
               </span>
               {spell.effect_modeled ? (
                 <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>

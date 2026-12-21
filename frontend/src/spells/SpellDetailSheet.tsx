@@ -8,7 +8,7 @@ import {
   spellEngineKind,
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellDescription, displaySpellName } from './spellDisplay';
+import { displaySpellCastingTime, displaySpellDescription, displaySpellName, displaySpellRange } from './spellDisplay';
 import { spellEffectSupportLine } from './spellPlayerCopy';
 
 const KIND_LABEL: Record<string, string> = {
@@ -54,7 +54,7 @@ export function SpellDetailSheet({
             </>
           )}
         </h2>
-        <p className="char-v2-item-type">{t(titleCase(spell.school))} · {spell.range}</p>
+        <p className="char-v2-item-type">{t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}</p>
         <dl className="spell-detail-meta">
           <div><dt>{t('Type in Doupě Draka')}</dt><dd>{t(KIND_LABEL[kind])}</dd></div>
           <div><dt>{t('SRD description')}</dt><dd>{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</dd></div>
@@ -69,7 +69,7 @@ export function SpellDetailSheet({
             <div><dt>{t('Concentration')}</dt><dd>{spell.concentration ? t('Yes') : t('No')}</dd></div>
           )}
           {spell.casting_time && (
-            <div><dt>{t('Casting time')}</dt><dd>{t(titleCase(spell.casting_time))}</dd></div>
+            <div><dt>{t('Casting time')}</dt><dd>{displaySpellCastingTime(spell.casting_time, locale, t)}</dd></div>
           )}
         </dl>
         {blockMessage && <p className="spellbook-block-reason" role="status">{blockMessage}</p>}
