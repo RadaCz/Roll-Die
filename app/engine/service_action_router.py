@@ -117,12 +117,23 @@ class ActionRouter:
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 
+            spell_facts: dict = {}
             choice_result = try_moral_choice(
-                character, action, level_up=self._engine._level_up, engine=self._engine
+                character,
+                action,
+                level_up=self._engine._level_up,
+                engine=self._engine,
+                spell_facts_out=spell_facts,
             )
             if choice_result is not None:
                 _accepted, message, changed = choice_result
-                return TurnResult(action, [message], changed, costs_adventure_mana=False), None
+                return TurnResult(
+                    action,
+                    [message],
+                    changed,
+                    spell_facts=spell_facts,
+                    costs_adventure_mana=False,
+                ), None
 
             from .bandit_moral_aftermath import try_bandit_moral_aftermath
 

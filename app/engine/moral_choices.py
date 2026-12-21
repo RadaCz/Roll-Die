@@ -313,6 +313,7 @@ def try_moral_choice(
     action: str,
     level_up=None,
     engine=None,
+    spell_facts_out: dict | None = None,
 ) -> tuple[bool, str, bool] | None:
     """
     Check if a moral choice is pending for the current location and the action
@@ -320,6 +321,8 @@ def try_moral_choice(
 
     Pass ``level_up`` (GameEngine._level_up) so reward XP can cross level thresholds.
     Pass ``engine`` so vault force-free can roll Athletics (quiet free stays a decision).
+    ``spell_facts_out`` lets the action router preserve structured facts when a
+    vault approach casts Guidance while retaining the legacy three-tuple API.
     """
     choice = get_moral_choice_for_location(character.location)
     if choice is None:
@@ -454,6 +457,8 @@ def try_moral_choice(
                     cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
                     if not cast_result.state_changed:
                         return False, " ".join(cast_result.events), False
+                    if spell_facts_out is not None:
+                        spell_facts_out.update(cast_result.spell_facts or {})
                     guidance_note = " ".join(cast_result.events)
                 roll, success, detail = engine.skill_check(
                     character, "Athletics", VAULT_FORCE_FREE_DC
