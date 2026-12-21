@@ -60,6 +60,7 @@ _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "shield": ("reaction_shield", "", None, None),
     "misty-step": ("teleport", "30", None, None),
     "faerie-fire": ("faerie_fire", "", "dexterity", "none"),
+    "charm-person": ("charm_person", "", "wisdom", "none"),
 }
 
 _CONCENTRATION_BUFF_INDEX: dict[str, str] = {
@@ -106,6 +107,7 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Light",
     "Mage Hand",
     "Faerie Fire",
+    "Charm Person",
     "Acid Splash",
     "Chill Touch",
     "Poison Spray",

@@ -78,6 +78,18 @@ class SpellcastingPipeline:
             return build_monster(character.difficulty, key)
         return None
 
+    @staticmethod
+    def named_npc_target(character: CharacterState, target: str) -> str | None:
+        """Resolve a Charm Person target against an NPC present at this location."""
+        from .npc_interactions import NPC_HOME
+
+        target_key = re.sub(r"\s+", " ", target.strip()).casefold()
+        for npc_id, home in NPC_HOME.items():
+            if target_key == npc_id or target_key == home.casefold():
+                if str(character.location or "").casefold() == home.casefold():
+                    return npc_id
+        return None
+
     def cast_spell(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
@@ -304,6 +316,7 @@ class SpellcastingPipeline:
                 kind, dice, save_ability, save_on_success = remodeled
     
         damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep", "faerie_fire"}
+        npc_id: str | None = None
         if damage_kind:
             if monster and target_name and not SpellcastingPipeline.enemy_matches_target(monster, target_name):
                 facts = {
@@ -341,6 +354,30 @@ class SpellcastingPipeline:
                         "target_hp_after": None, "save_result": None,
                     },
                 ), None
+        elif kind == "charm_person":
+            if not target_name:
+                return TurnResult(
+                    action,
+                    ["Charm Person needs a named NPC target. No spell slot was spent."],
+                    False,
+                    spell_facts={
+                        "spell_name": selected, "spell_level": level, "slot_level": None,
+                        "slot_consumed": False, "effect": {"type": "unavailable"},
+                        "target_hp_after": None, "save_result": None,
+                    },
+                ), monster
+            npc_id = self.named_npc_target(character, target_name)
+            if npc_id is None:
+                return TurnResult(
+                    action,
+                    ["Charm Person needs a named NPC present here. No spell slot was spent."],
+                    False,
+                    spell_facts={
+                        "spell_name": selected, "spell_level": level, "slot_level": None,
+                        "slot_consumed": False, "effect": {"type": "unavailable"},
+                        "target_hp_after": None, "save_result": None,
+                    },
+                ), monster
         elif target_name and target_name.casefold() not in {
             "self", "you", "me", "myself", character.name.casefold()
         }:
@@ -750,6 +787,24 @@ class SpellcastingPipeline:
                 "target": monster.name,
                 "applied": not save_outcome.success,
             }
+        elif kind == "charm_person":
+            target_label = target_name.strip()
+            character.quest_flags["charm_person_ready"] = True
+            character.quest_flags["charm_person_target"] = npc_id
+            effect_facts.update({
+                "target": target_label,
+                "target_id": npc_id,
+                "social_advantage": True,
+            })
+            spell_outcome = {
+                "target": target_label,
+                "target_id": npc_id,
+                "social_advantage": True,
+            }
+            events.append(
+                f"Charm Person takes hold on {target_label}. "
+                "Your next Persuasion, Deception, or Intimidation check with them has advantage."
+            )
         elif kind == "concentration_buff":
             from .concentration import (
                 EFFECT_BLESS,

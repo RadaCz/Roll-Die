@@ -169,6 +169,7 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Light": {"concentration": False, "casting_time": "action"},
     "Mage Hand": {"concentration": False, "casting_time": "action"},
     "Faerie Fire": {"concentration": True, "casting_time": "action"},
+    "Charm Person": {"concentration": False, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}

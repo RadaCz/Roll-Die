@@ -30,6 +30,7 @@ export const SPELL_NAMES_CS_KEYS = [
   'Shocking Grasp',
   'Burning Hands',
   'Faerie Fire',
+  'Charm Person',
   'Mage Armor',
   'Magic Missile',
   'Shield',

@@ -694,6 +694,7 @@ const cs: Record<string, string> = {
   'Shocking Grasp': 'Šokující úchop',
   'Burning Hands': 'Hořící ruce',
   'Faerie Fire': 'Vířící světlo',
+  'Charm Person': 'Očarování osoby',
   'Mage Armor': 'Mágova zbroj',
   'Magic Missile': 'Magická střela',
   Sleep: 'Spánek',

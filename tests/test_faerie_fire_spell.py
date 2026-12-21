@@ -53,3 +53,22 @@ def test_faerie_fire_condition_survives_character_reload():
 
     assert restored.combatant is not None
     assert restored.combatant["conditions"][0]["condition_id"] == "faerie_fire"
+
+
+def test_charm_person_turns_an_present_npc_into_a_real_social_opening():
+    game, hero, _ = _bard()
+    hero.location = "The Sunken Corridor"
+    hero.known_spells = list(hero.known_spells) + ["Charm Person"]
+
+    result, _ = game.resolve_action(hero, "cast Charm Person at Mara", None)
+
+    assert result.state_changed
+    assert result.spell_facts["effect"]["social_advantage"] is True
+    assert hero.spell_slots == {1: 1}
+    assert hero.quest_flags["charm_person_target"] == "mara"
+    assert any("next Persuasion" in line for line in result.events)
+
+    game.rng.randint = lambda lower, upper: 1
+    _, _, note = game.skill_check(hero, "Persuasion", 30)
+    assert "Charm Person — advantage" in note
+    assert "charm_person_ready" not in hero.quest_flags

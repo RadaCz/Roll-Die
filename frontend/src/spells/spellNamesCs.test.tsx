@@ -22,6 +22,7 @@ const EXPECTED_CS: Record<string, string> = {
   'Shocking Grasp': 'Šokující úchop',
   'Burning Hands': 'Hořící ruce',
   'Faerie Fire': 'Vířící světlo',
+  'Charm Person': 'Očarování osoby',
   'Mage Armor': 'Mágova zbroj',
   'Magic Missile': 'Magická střela',
   Shield: 'Magický štít',
@@ -59,7 +60,7 @@ describe('Czech spell display names (playtest-6)', () => {
   it('localizes all playtest spell names in cs', () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
     const { t, locale } = result.current;
-    expect(SPELL_NAMES_CS_KEYS).toHaveLength(31);
+    expect(SPELL_NAMES_CS_KEYS).toHaveLength(32);
     for (const en of SPELL_NAMES_CS_KEYS) {
       expect(displaySpellName(en, locale, t)).toBe(EXPECTED_CS[en]);
     }

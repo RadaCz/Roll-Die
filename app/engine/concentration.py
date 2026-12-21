@@ -177,6 +177,9 @@ def clear_resting_cantrip_benefits(character: CharacterState) -> list[str]:
         notes.append("The conjured light fades.")
     if character.quest_flags.pop("mage_hand_ready", None):
         notes.append("Mage Hand fades.")
+    if character.quest_flags.pop("charm_person_ready", None):
+        character.quest_flags.pop("charm_person_target", None)
+        notes.append("Charm Person's influence fades.")
     return notes
 
 
