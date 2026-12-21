@@ -82,8 +82,12 @@ class SpellcastingPipeline:
     def named_npc_target(character: CharacterState, target: str) -> str | None:
         """Resolve a Charm Person target against an NPC present at this location."""
         from .npc_interactions import NPC_HOME
+        from .skill_challenges import BANDIT_CAMP
 
         target_key = re.sub(r"\s+", " ", target.strip()).casefold()
+        if target_key in {"captain", "bandit captain", "bandit commander"}:
+            if str(character.location or "").casefold() == BANDIT_CAMP.casefold():
+                return "bandit_captain"
         for npc_id, home in NPC_HOME.items():
             if target_key == npc_id or target_key == home.casefold():
                 if str(character.location or "").casefold() == home.casefold():

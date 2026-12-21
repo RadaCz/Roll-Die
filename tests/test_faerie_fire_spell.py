@@ -72,3 +72,15 @@ def test_charm_person_turns_an_present_npc_into_a_real_social_opening():
     _, _, note = game.skill_check(hero, "Persuasion", 30)
     assert "Charm Person — advantage" in note
     assert "charm_person_ready" not in hero.quest_flags
+
+
+def test_charm_person_can_open_the_existing_bandit_captain_social_route():
+    game, hero, _ = _bard()
+    hero.location = "The Bandit Camp"
+    hero.known_spells = list(hero.known_spells) + ["Charm Person"]
+
+    result, _ = game.resolve_action(hero, "cast Charm Person at bandit captain", None)
+
+    assert result.state_changed
+    assert result.spell_facts["effect"]["target_id"] == "bandit_captain"
+    assert any("next Persuasion" in line for line in result.events)
