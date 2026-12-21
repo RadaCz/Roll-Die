@@ -27,6 +27,7 @@ def _hero_at_crypt(**flags: bool) -> tuple[GameEngine, CharacterState]:
 @pytest.mark.parametrize(
     "phrase,approach",
     [
+        ("podívat se na sarkofág", "inspect"),
         ("Prohlédnu si prasklý sarkofág.", "inspect"),
         ("Prozkoumám tu hrobku.", "inspect"),
         ("Prohlédnu rakev ozvěny", "inspect"),

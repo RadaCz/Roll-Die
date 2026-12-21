@@ -30,6 +30,7 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Zeptám se Niba na ukradený zvon.", "ask_bell"),
         ("Where did the shrine bell go, Nib?", "ask_bell"),
         ("Ask Nib about the shrine bell.", "ask_bell"),
+        ("podívat se na Nibův stánek", "inspect_stall"),
         ("Prohlédnu si Nibův stánek.", "inspect_stall"),
         ("I'll inspect Nib's stall carefully.", "inspect_stall"),
         ("Look over the wares on the counter.", "inspect_stall"),
