@@ -5,6 +5,7 @@ from pathlib import Path
 
 from app.display_localization import (
     catalog_for_tests,
+    display_arrival_beat,
     display_creature,
     display_location,
     display_spell,
@@ -54,6 +55,25 @@ def test_market_bell_objective_hints_cs_ui_catalog():
     assert "Niba" in display_ui_chip_label(press, "cs")
     assert "Gobliní trh" in display_ui_chip_label(travel, "cs")
     assert display_ui_chip_label(press, "en") == press
+
+
+def test_first_path_corridor_brass_object_and_silt_cs_catalog():
+    label = "Brass token stamped with a broken moon"
+    cs_label = display_ui_chip_label(label, "cs")
+    assert "mosazný žeton" in cs_label.lower()
+    assert "Brass token" not in cs_label
+    assert display_ui_chip_label("silt", "cs") == "bahno"
+
+
+def test_corridor_mara_arrival_beat_cs_diacritics():
+    beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
+    cs = display_arrival_beat(beat, "cs")
+    assert "lucernou" in cs
+    assert "že" in cs
+    assert "něco kráčí" in cs
+    assert "ze neco sleduje" not in cs
+    ui = display_ui_chip_label(beat, "cs")
+    assert ui == cs
 
 
 def test_combat_opening_cs_uses_localized_names():

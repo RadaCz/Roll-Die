@@ -171,6 +171,51 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('localizes corridor brass-token focal title and silt state for CS', () => {
+    const character = characterStub({
+      id: 'corridor-brass-cs',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Sunken Corridor',
+      scene_package: {
+        ...cellarPkg(),
+        scene_id: 'the_sunken_corridor.default',
+        location_id: 'The Sunken Corridor',
+        description_facts: [
+          'Mara, a lantern-bearing scavenger, warns that something follows the waterway.',
+        ],
+        objects: [
+          {
+            object_id: 'corridor_broken_moon_brass_token',
+            label: 'Brass token stamped with a broken moon',
+            state: 'silt',
+            inspectable: true,
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.inspect_brass_token',
+            label: 'Study the brass token in the silt',
+            category: 'inspect',
+            suggested_action_text: 'inspect the brass token in the silt',
+          },
+        ],
+        npcs_present: [],
+        risks: [],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={vi.fn()} />);
+
+    const title = screen.getByTestId('play-situation-title');
+    expect(title).toHaveTextContent(/mosazný žeton/i);
+    expect(title).toHaveTextContent(/bahno/i);
+    expect(title).not.toHaveTextContent(/Brass token stamped/i);
+    expect(title).not.toHaveTextContent(/\bsilt\b/i);
+    const inspect = screen.getByRole('button', { name: /^Prozkoumat$/i });
+    expect(inspect).toHaveAttribute('data-action', 'inspect the brass token in the silt');
+  });
+
   it('shows localized cellar costs before choosing an approach', () => {
     const onAction = vi.fn();
     const pkg = cellarPkg();
