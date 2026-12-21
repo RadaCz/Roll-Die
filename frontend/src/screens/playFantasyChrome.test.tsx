@@ -193,7 +193,7 @@ describe('Fantasy Play chrome hierarchy', () => {
       hp: 12,
       max_hp: 12,
       location: 'The Whispering Cellar',
-      quest_flags: { bell_quest_accepted: true },
+      quest_flags: {},
       scene_package: cellarPkg(),
     });
     const props: PlayScreenProps = {
@@ -217,7 +217,11 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
     expect(screen.getByTestId('play-top-quest')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
-    expect(screen.getByTestId('play-first-turn-hint').textContent).toMatch(/čip|chip/i);
+    const hintText = screen.getByTestId('play-first-turn-hint').textContent ?? '';
+    expect(hintText).toMatch(/čip d6/i);
+    expect(hintText).toMatch(/cestovním čipem ke svatyni/i);
+    expect(hintText).not.toMatch(/follow Travel toward the shrine/i);
+    expect(hintText).not.toMatch(/coins or danger —/i);
     expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
   });
 

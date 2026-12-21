@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { firstSessionPlayHint } from './gameActions';
 import type { Character } from '../types';
+import { LocaleProvider, useI18n } from '../i18n';
 
 const cellarHero: Character = {
   id: '1',
@@ -81,6 +84,47 @@ describe('firstSessionPlayHint', () => {
     );
     expect(hint).toMatch(/Ask Caldus about the Echo Ward/i);
     expect(hint).toMatch(/Green Hand coin/i);
+  });
+
+  function csTWrapper() {
+    localStorage.setItem('app_locale', 'cs');
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(LocaleProvider, null, children);
+    const { result } = renderHook(() => useI18n(), { wrapper });
+    return result.current.t;
+  }
+
+  it('localizes the live first-session Whispering Cellar hint for CS', () => {
+    const t = csTWrapper();
+    const scene = {
+      schema_version: 1,
+      content_version: 'chapter_one_slice_v1',
+      scene_id: 'cellar',
+      location_id: cellarHero.location,
+      ui_suggestions: [],
+      interactions: [
+        { interaction_id: 'cellar.panel_force', label: 'Force', category: 'manipulate' },
+      ],
+    };
+    const hint = firstSessionPlayHint(
+      { ...cellarHero, scene_package: scene },
+      t,
+    );
+    expect(hint).toMatch(/Bojovník může desku vypáčit silou/i);
+    expect(hint).toMatch(/čip d6/i);
+    expect(hint).toMatch(/cestovním čipem ke svatyni/i);
+    expect(hint).not.toMatch(/follow Travel toward the shrine/i);
+    expect(hint).not.toMatch(/coins or danger —/i);
+  });
+
+  it('localizes the first-session Sunken Corridor hint for CS', () => {
+    const t = csTWrapper();
+    const hint = firstSessionPlayHint(
+      { ...cellarHero, location: 'The Sunken Corridor' },
+      t,
+    );
+    expect(hint).toMatch(/Chodba svažuje ke Caldovi/i);
+    expect(hint).not.toMatch(/use Travel or a scene chip when you are ready/i);
   });
 
   it.each([
