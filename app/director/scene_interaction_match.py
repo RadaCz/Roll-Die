@@ -64,6 +64,25 @@ _TALK_ASK_MOTION_RE = re.compile(
     re.I,
 )
 
+_TALK_GENERIC_TOKENS = frozenset(
+    {
+        "talk",
+        "ask",
+        "speak",
+        "tell",
+        "show",
+        "promluvit",
+        "promluv",
+        "zeptej",
+        "zeptam",
+        "zeptám",
+        "požádat",
+        "pozadat",
+        "požádej",
+        "pozadej",
+    }
+)
+
 # Named-spell panel manipulate — catalog spell names, not per-sentence chip maps.
 _SPELL_PANEL_OBJECT_RE = re.compile(
     r"(?:panel|desku|deska|desk\w*|kamen\w*|stone|slab)",
@@ -273,21 +292,36 @@ def interaction_row_is_talk(row: dict[str, Any]) -> bool:
     return suggested.startswith(("ask ", "talk ", "speak "))
 
 
+def _collapsed_token_hits(tokens: set[str], folded: str) -> list[str]:
+    """Count overlapping name/inflection variants as one hit (caldus/calduse)."""
+    hits = sorted((tok for tok in tokens if tok in folded), key=len, reverse=True)
+    kept: list[str] = []
+    for tok in hits:
+        if any(tok in prev or prev in tok for prev in kept):
+            continue
+        kept.append(tok)
+    return kept
+
+
 def player_text_matches_talk_row(
     text: str,
     row: dict[str, Any],
     *,
     extra_labels: tuple[str, ...] = (),
 ) -> bool:
-    """Social ask verb + enough token overlap with a scene talk interaction row."""
+    """Social ask verb + enough topic overlap with a scene talk interaction row."""
     folded = fold_text(text)
     if not _TALK_ASK_MOTION_RE.search(folded):
         return False
-    pkg_tokens = package_inspect_tokens(row, extra_labels=extra_labels)
+    pkg_tokens = {
+        tok
+        for tok in package_inspect_tokens(row, extra_labels=extra_labels)
+        if tok not in _TALK_GENERIC_TOKENS
+    }
     if not pkg_tokens:
         return False
-    hits = sum(1 for tok in pkg_tokens if tok in folded)
-    return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
+    hits = _collapsed_token_hits(pkg_tokens, folded)
+    return len(hits) >= 2
 
 
 def match_talk_interaction_ids(
