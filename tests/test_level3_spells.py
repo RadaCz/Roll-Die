@@ -39,6 +39,11 @@ class TestLevel3SpellCatalog:
         assert save_ability == "dexterity"
         assert save_on_success == "none"
 
+    def test_hunger_of_hadar_engine_only_override_has_a_castable_level(self):
+        # It is deliberately absent from the pinned 2014 dump, but its manual
+        # engine effect still needs the same level contract as catalog spells.
+        assert spell_level("Hunger of Hadar") == 3
+
     def test_fireball_spell_level_is_3(self):
         level = spell_level("Fireball")
         assert level == 3
@@ -62,6 +67,40 @@ class TestLevel3SpellCatalog:
 
     def test_druid_has_call_lightning_in_level3_list(self):
         assert "Call Lightning" in LEVEL_THREE_SPELL_LISTS.get("druid", ())
+
+
+def test_hunger_of_hadar_manual_override_casts_and_spends_level_three_slot():
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Mara", "human", "warlock")
+    hero.level = 5
+    hero.known_spells = ["Hunger of Hadar"]
+    hero.prepared_spells = ["Hunger of Hadar"]
+    hero.spell_slots = {3: 1}
+    hero.max_spell_slots = {3: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=100,
+        max_hp=100,
+        armor_class=12,
+        saving_throws={"dexterity": -5},
+    )
+    game.rng.randint = lambda low, high: low
+
+    result, returned = game.resolve_action(
+        hero,
+        "cast Hunger of Hadar at Goblin scout",
+        monster,
+    )
+
+    assert result.state_changed
+    assert returned is monster
+    assert result.spell_facts["spell_name"] == "Hunger of Hadar"
+    assert result.spell_facts["slot_level"] == 3
+    assert result.spell_facts["slot_consumed"] is True
+    assert result.spell_facts["effect"]["damage"] > 0
+    assert monster.hp < 100
 
 
 class TestFireballCast:

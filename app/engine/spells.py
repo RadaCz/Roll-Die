@@ -87,6 +87,13 @@ LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "wizard": ("Fireball", "Lightning Bolt"),
 }
 
+# A small number of modeled engine effects are intentionally outside the
+# pinned 2014 reference dump. Keep their level explicit rather than letting a
+# manual effect override become an uncastable name at the service boundary.
+ENGINE_ONLY_SPELL_LEVELS: dict[str, int] = {
+    "hunger of hadar": 3,
+}
+
 LEVEL_TWO_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "bard": ("Invisibility",),
     "cleric": ("Prayer of Healing", "Aid"),
@@ -177,7 +184,9 @@ _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for
 
 def spell_level(name: str) -> int | None:
     spell = _SPELL_NAMES.get(re.sub(r"\s+", " ", name.strip()).casefold())
-    return int(spell["level"]) if spell else None
+    if spell:
+        return int(spell["level"])
+    return ENGINE_ONLY_SPELL_LEVELS.get(re.sub(r"\s+", " ", name.strip()).casefold())
 
 
 def _full_caster_slots(level: int) -> dict[int, int]:
