@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n';
+import { displayInventoryLabel } from '../i18n/gameDisplay';
 
 /** Non-breaking space before Czech metre suffix (prevents mid-value wraps in combat UI). */
 export const CS_METRE_SUFFIX = '\u00A0m';
@@ -78,4 +79,18 @@ export function formatAbilityIncreases(
   return Object.entries(values)
     .map(([ability, value]) => formatAbilityIncreaseLabel(ability, value, t))
     .join(' · ');
+}
+
+/** Engine inventory token (may include a quantity prefix) → player-facing label. */
+export function formatEquipmentPackageItem(item: string, locale: Locale): string {
+  const trimmed = item.trim();
+  const qty = /^(\d+)\s+(.+)$/.exec(trimmed);
+  if (qty) {
+    return `${qty[1]} ${displayInventoryLabel(qty[2], locale)}`;
+  }
+  return displayInventoryLabel(trimmed, locale);
+}
+
+export function formatEquipmentPackageList(items: string[], locale: Locale): string {
+  return items.map(entry => formatEquipmentPackageItem(entry, locale)).join(', ');
 }

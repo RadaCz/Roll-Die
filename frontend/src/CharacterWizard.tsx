@@ -19,6 +19,7 @@ import { displayRaceTraits, raceTraitStatus } from './character/raceTraits';
 import {
   formatAbilityIncreaseLabel,
   formatAbilityIncreases,
+  formatEquipmentPackageList,
   formatWizardSpeedFt,
 } from './character/wizardDisplay';
 import { displaySpellName } from './spells/spellDisplay';
@@ -518,7 +519,7 @@ export function CharacterWizard({
               onClick={() => setEquipmentPackage(key)}
             >
               <strong>{t(key)}</strong>
-              <small>{items.join(', ')}</small>
+              <small>{formatEquipmentPackageList(items, locale)}</small>
             </button>
           ))}
         </div>
