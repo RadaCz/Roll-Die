@@ -200,4 +200,31 @@ describe('QuestChronicle adventure sections', () => {
     expect(screen.getByText(/honored your potion discount|slevu na lektvar/i)).toBeInTheDocument();
     expect(screen.queryByText(/discount is still available|stále dluží.*slevu/i)).not.toBeInTheDocument();
   });
+
+  it('localizes quest journal action snippets in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const character = {
+      ...hero(2),
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true },
+    } as Character;
+    const journalEvents = [
+      {
+        id: 1,
+        action: 'travel to The Goblin Market',
+        result: 'You return the shrine bell to Caldus.',
+        created_at: '2025-01-01T00:00:00Z',
+      },
+      {
+        id: 2,
+        action: 'talk to Caldus about the shrine bell',
+        result: 'Caldus says the bell is missing.',
+        created_at: '2025-01-02T00:00:00Z',
+      },
+    ];
+    renderQuest(<QuestChronicle character={character} journalEvents={journalEvents} />);
+    expect(screen.getByText('Cesta: Gobliní trh')).toBeInTheDocument();
+    expect(screen.getByText('Promluvit s Caldusem o chrámovém zvonu')).toBeInTheDocument();
+    expect(screen.queryByText(/travel to The/i)).not.toBeInTheDocument();
+  });
 });
