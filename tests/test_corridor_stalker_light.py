@@ -55,6 +55,25 @@ def test_wizard_light_stalker_marks_trail_and_survives_reload(monkeypatch):
     assert "corridor.follow_stalker_trail" in ids_after
 
 
+def test_typed_cs_light_intent_resolves_same_as_chip(monkeypatch):
+    from app.director.lite_interpreter import lite_interpret
+
+    game, hero = _wizard_corridor()
+    pkg = build_scene_package(hero)
+    phrase = "posvítím Světlem do vody, ať uvidím, co tam číhá"
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.face_stalker_light"
+
+    def lit_pass(self, character, skill, dc, **kw):
+        return RollResult("1d20", (14, 8), 3, 14), True, " (Light — advantage)"
+
+    monkeypatch.setattr(GameEngine, "skill_check", lit_pass)
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_STALKER_TRAIL_FOUND)
+
+
 def test_fighter_has_no_light_stalker_chip_and_dex_path_can_damage(monkeypatch):
     game = GameEngine(random.Random(62))
     fighter = game.create_character(1, "Bram", "human", "fighter")

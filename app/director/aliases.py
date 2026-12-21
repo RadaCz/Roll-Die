@@ -726,8 +726,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"reveal the waterway stalker with light", re.I),
             re.compile(
-                r"(?:reveal|light|světlo|svetlo).{0,40}"
-                r"(?:stalker|pronásledovatel|pronasledovatel|waterway|flooded)",
+                r"(?:reveal|light|světlo|svetlo|světlem|svetlem|posvít|posvit|osvětl|osvetl).{0,48}"
+                r"(?:stalker|pronásledovatel|pronasledovatel|waterway|flooded|"
+                r"vod[aěuyí]?|vody|číh|cih|lurk|hid)",
                 re.I,
             ),
             re.compile(

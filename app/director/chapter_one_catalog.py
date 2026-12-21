@@ -4995,10 +4995,19 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == CORRIDOR and (
         flags.get("mara_warned") or flags.get("heard_waterway_danger")
     ) and not stalker_challenge_resolved(flags):
+        from app.engine.waterway_arc import knows_light
+
+        if knows_light(character):
+            summary = (
+                "Light grants Perception advantage DC 13 on the flooded stalker; "
+                "listening for the stalker triggers a DEX save DC 13 (1d4 on failure)."
+            )
+        else:
+            summary = "Listening for the stalker triggers a DEX save DC 13 (1d4 on failure)."
         risks.append(
             {
                 "risk_id": "corridor_stalker",
-                "summary": "Listening for the stalker triggers a DEX save DC 13 (1d4 on failure).",
+                "summary": summary,
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):

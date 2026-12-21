@@ -62,6 +62,11 @@ def _hero_at_corridor(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("listen for voices in the corridor", "ambiguous"),
         ("poslouchat hlasy", "ambiguous"),
         ("lean in and listen for whispers", "ambiguous"),
+        (
+            "posvítím Světlem do vody, ať uvidím, co tam číhá",
+            "stalker_light",
+        ),
+        ("I'll shine Light into the water to see what lurks", "stalker_light"),
     ],
 )
 def test_classify_corridor_approaches_cs_en(phrase, approach):
@@ -94,6 +99,46 @@ def test_lite_maps_stalker_and_waterway_after_mara_warning():
     river = lite_interpret("Půjdu po vodní cestě k řece.", pkg, language="cs")
     assert river is not None
     assert river.interaction_id == "corridor.follow_waterway"
+
+
+def test_wizard_natural_light_stalker_intent_after_mara_warning():
+    game = GameEngine()
+    wizard = game.create_character(1, "Lyra", "elf", "wizard")
+    wizard.location = CORRIDOR
+    wizard.quest_flags["mara_warned"] = True
+    pkg = build_scene_package(wizard)
+    assert "corridor.face_stalker_light" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+
+    cs_phrase = "posvítím Světlem do vody, ať uvidím, co tam číhá"
+    proposal = lite_interpret(cs_phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.face_stalker_light"
+    assert proposal.normalized_action == "reveal the waterway stalker with Light"
+    assert proposal.narrative_only is False
+
+    en_phrase = "I'll cast Light into the water to see what lurks there"
+    proposal_en = lite_interpret(en_phrase, pkg, language="en")
+    assert proposal_en is not None
+    assert proposal_en.interaction_id == "corridor.face_stalker_light"
+
+
+def test_fighter_light_phrase_does_not_bind_light_stalker_chip():
+    game = GameEngine()
+    fighter = game.create_character(1, "Bram", "human", "fighter")
+    fighter.location = CORRIDOR
+    fighter.quest_flags["mara_warned"] = True
+    pkg = build_scene_package(fighter)
+    assert "corridor.face_stalker_light" not in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(
+        "posvítím Světlem do vody, ať uvidím, co tam číhá",
+        pkg,
+        language="cs",
+    )
+    assert proposal is None or proposal.interaction_id != "corridor.face_stalker_light"
 
 
 def test_ambiguous_corridor_intent_asks_without_mutation():

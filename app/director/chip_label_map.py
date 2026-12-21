@@ -83,6 +83,8 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Sledovat mokré stopy ke svatyni"): "corridor.follow_tracks_to_shrine",
     _fold("Follow the waterway to the Underground River"): "corridor.follow_waterway",
     _fold("Následovat tok vody do Podzemní řeky"): "corridor.follow_waterway",
+    _fold("Follow the stalker's trail toward the shrine"): "corridor.follow_stalker_trail",
+    _fold("Sledovat stopu otravce ke svatyni"): "corridor.follow_stalker_trail",
     # Label text ≠ destination phrase — bind by visible chip copy.
     _fold("Travel to the Bandit Camp fallout"): "market.travel_bandit_camp_fallout",
     _fold("Cesta do Tábora loupežníků — dopady"): "market.travel_bandit_camp_fallout",

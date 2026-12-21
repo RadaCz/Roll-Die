@@ -16,6 +16,7 @@ CORRIDOR = "The Sunken Corridor"
 _INSPECT_TRACKS = "corridor.inspect_tracks"
 _LISTEN_WATER = "corridor.listen_water"
 _FACE_STALKER = "corridor.face_stalker"
+_FACE_STALKER_LIGHT = "corridor.face_stalker_light"
 _FOLLOW_TRAIL = "corridor.follow_stalker_trail"
 _FOLLOW_TRACKS = "corridor.follow_tracks_to_shrine"
 _FOLLOW_WATERWAY = "corridor.follow_waterway"
@@ -115,6 +116,18 @@ _LISTEN_VOICES_RE = re.compile(
     re.I,
 )
 
+# Light + water/lurk phrasing when the Light stalker chip is on offer (wizard knows Light).
+_LIGHT_SPELL_RE = re.compile(
+    r"(?:\blight\b|cast light|světlo|svetlo|světlem|svetlem|"
+    r"posvít|posvit|osvětl|osvetl|illuminat)",
+    re.I,
+)
+_LIGHT_TARGET_RE = re.compile(
+    r"(?:\bwater\b|waterway|flooded|vod[aěuyí]?|vody|ve vodě|ve vode|"
+    r"stalker|pronásled|pronasled|číh|cih|lurk|lurks|hid|hide|skrý|skry)",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -122,6 +135,11 @@ def _fold(text: str) -> str:
 
 def _mentions_stalker(text: str) -> bool:
     return bool(re.search(r"(?:stalker|pronásledovatel|pronasledovatel)", _fold(text)))
+
+
+def _wants_light_stalker_reveal(text: str) -> bool:
+    folded = _fold(text)
+    return bool(_LIGHT_SPELL_RE.search(folded) and _LIGHT_TARGET_RE.search(folded))
 
 
 def classify_corridor_approach(text: str) -> str | None:
@@ -149,6 +167,8 @@ def classify_corridor_approach(text: str) -> str | None:
         hits.append("pilgrim_watch")
     if _MARA_PILGRIMS_FEAR_RE.search(folded):
         hits.append("mara_pilgrims_fear")
+    if _wants_light_stalker_reveal(folded):
+        hits.append("stalker_light")
 
     # Post-ledger corridor beat — do not treat pilgrim watch as bare water listen.
     if "pilgrim_watch" in hits and "listen_water" in hits:
@@ -156,6 +176,8 @@ def classify_corridor_approach(text: str) -> str | None:
     # Prefer stalker over generic listen-water when both match (post-warning phrasing).
     if "stalker" in hits and "listen_water" in hits:
         hits = [h for h in hits if h != "listen_water"]
+    if "stalker_light" in hits:
+        hits = [h for h in hits if h not in ("stalker", "listen_water")]
     # "follow the stalker's trail" is travel, not the stalker save.
     if "follow_trail" in hits and "stalker" in hits:
         hits = [h for h in hits if h != "stalker"]
@@ -202,6 +224,7 @@ def corridor_open_intent_proposal(
         "tracks": _INSPECT_TRACKS,
         "listen_water": _LISTEN_WATER,
         "stalker": _FACE_STALKER,
+        "stalker_light": _FACE_STALKER_LIGHT,
         "follow_trail": _FOLLOW_TRAIL,
         "follow_tracks": _FOLLOW_TRACKS,
         "follow_waterway": _FOLLOW_WATERWAY,
@@ -250,6 +273,8 @@ def corridor_open_intent_proposal(
         )
 
     interaction_id = id_by_approach[approach]
+    if approach == "stalker_light" and _FACE_STALKER_LIGHT not in interactions:
+        return None
     if approach == "follow_trail":
         if not _mentions_stalker(text) and _FOLLOW_TRACKS in interactions:
             interaction_id = _FOLLOW_TRACKS
@@ -329,7 +354,7 @@ def corridor_open_intent_proposal(
         if approach == "mara_pilgrims_fear"
         else "inspect"
     )
-    if approach == "stalker":
+    if approach in ("stalker", "stalker_light"):
         intent_kind = "skill"
     return StructuredActionProposal(
         interaction_id=interaction_id,
