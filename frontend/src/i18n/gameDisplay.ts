@@ -65,6 +65,15 @@ const ITEM_LABEL_CS: Record<string, string> = {
   'shrine bell': 'chrámový zvon',
   'echo shard': 'střep ozvěny',
   shield: 'štít',
+  shortbow: 'krátký luk',
+  'light crossbow': 'lehká kuše',
+  'heavy crossbow': 'těžká kuše',
+  handaxe: 'ruční sekera',
+  spear: 'kopí',
+  javelin: 'oštěp',
+  quarterstaff: 'hůl',
+  'studded leather': 'kůže s cvočky',
+  'scale mail': 'šupinová zbroj',
   'chain mail': 'kroužková zbroj',
   "artisan's tools": 'řemeslnické nářadí',
   'common clothes': 'obyčejné oblečení',
@@ -332,6 +341,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Získáváš 50 XP za odhalení cesty do krypta.',
   "You gain 85 XP for surviving the vault's first descent.":
     'Získáváš 85 XP za přežití prvního sestupu do krypta.',
+  'You agree to recover the stolen shrine bell. Caldus says Nib at the Goblin Market may know where it went.':
+    'Souhlasíš, že získáš ukradený chrámový zvon. Caldus říká, že Nib na Gobliním trhu možná ví, kam zmizel.',
+  'His sanction cools the market heat — Nib\'s potion surcharge for unsanctioned brass gossip ends.':
+    'Jeho souhlas zklidní trh — Nib už nepřipočítává přirážku za lektvary kvůli neoprávněným klepům o mosazi.',
 };
 
 const BELL_WARDEN_LEVEL_BLOCK =
@@ -391,6 +404,18 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^You travel to (.+)\.$/i,
     (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+  ],
+  [
+    /^(.+?) is defeated\. You gain (\d+) XP\.?$/i,
+    (name, amount) => `${displayCreature(name.trim(), 'cs')} je poražen. Získáváš ${amount} XP.`,
+  ],
+  [
+    /^You gain (\d+) XP(?: for (.+?))?\.?$/i,
+    (amount, reason) => {
+      if (!reason) return `Získáváš ${amount} XP.`;
+      const localized = localizeMechanicsLine(reason, 'cs');
+      return `Získáváš ${amount} XP za ${localized.replace(/\.$/, '')}.`;
+    },
   ],
   [
     /^Strength Drain: your Strength drops by (\d+) \(now (\d+)\)\.$/i,

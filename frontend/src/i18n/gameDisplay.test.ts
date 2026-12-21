@@ -113,6 +113,7 @@ describe('gameDisplay', () => {
 
   it('localizes inventory labels', () => {
     expect(displayInventoryLabel('shortsword', 'cs')).toBe('krátký meč');
+    expect(displayInventoryLabel('shortbow', 'cs')).toBe('krátký luk');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');
   });
 

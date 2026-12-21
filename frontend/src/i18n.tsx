@@ -1000,7 +1000,7 @@ const cs: Record<string, string> = {
   'QUICK START': 'RYCHLÝ START',
   'Meet your first hero': 'Poznej svého prvního hrdinu',
   'Build your own': 'Vytvořit vlastní',
-  'A quiet moment is a good time to review your sheet, campaign mood or spell references.': 'V klidne chvili si prohledni postavu, naladu kampaně nebo kouzla.',
+  'A quiet moment is a good time to review your sheet, campaign mood or spell references.': 'V klidné chvíli si prohlédni postavu, náladu kampaně nebo kouzla.',
   'DANGER': 'NEBEZPECI',
   'A chill stirs beneath the old stone. Your next move is yours.': 'Pod starým kamenem se mihne chlad. Další tah je na tobě.',
   'A hostile creature is in front of you. Fight or make a run for it.': 'Před tebou stoji nepřítel. Bojuj, nebo se pokus o útěk.',
