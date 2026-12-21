@@ -790,12 +790,25 @@ export function playActionChips(
   };
   /** Authored object inspect beats — stay tappable while legal, not crowded out by Nib social caps. */
   const isPinnedSceneInspectChip = (chip: PlayActionChip) => chip.key === 'market.inspect_stall';
+  const isNibBellSocialChip = (chip: PlayActionChip) => {
+    const flags = character.quest_flags ?? {};
+    if (!flags.bell_quest_accepted || flags.bell_acquired || flags.bell_found) return false;
+    switch (chip.key.toLowerCase()) {
+      case 'market.ask_nib_bell':
+      case 'market.bluff_nib_bell':
+      case 'market.intimidate_nib_bell':
+        return true;
+      default:
+        return false;
+    }
+  };
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
   const marketTrade = out.filter(isMarketTradeChip);
   // Pinned explore d6 row — never drop generic survey when ScenePackage still offers it.
   const explorePinned = out.filter(chip => isExploreDiceChip(chip));
   const inspectPinned = out.filter(isPinnedSceneInspectChip);
+  const nibBellPinned = out.filter(isNibBellSocialChip);
   const contextual = out.filter(
     chip =>
       !isRecoveryChip(chip)
@@ -803,6 +816,7 @@ export function playActionChips(
       && !isMarketTradeChip(chip)
       && !isExploreDiceChip(chip)
       && !isPinnedSceneInspectChip(chip)
+      && !isNibBellSocialChip(chip)
       && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
@@ -825,6 +839,7 @@ export function playActionChips(
     .map(entry => entry.chip);
   const row = [
     ...selected,
+    ...nibBellPinned.filter(chip => !selected.some(selectedChip => selectedChip.key === chip.key)),
     ...inspectPinned.slice(0, 1),
     ...marketTrade,
     ...recovery,

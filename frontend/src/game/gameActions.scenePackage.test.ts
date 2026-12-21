@@ -417,6 +417,83 @@ describe('playActionChips scene package slice', () => {
     expect(chipsAfter.some(c => c.key === 'shrine.present_bandit_ledger')).toBe(false);
   });
 
+  it('keeps Persuade/Bluff/Threaten visible for Criminal rogues with brass press and contact', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell; persuade',
+        priority: 100,
+      },
+      {
+        interaction_id: 'market.press_brass_moon_token',
+        label_key: 'Confront Nib with the broken-moon token',
+        action: 'confront Nib with the broken-moon brass token',
+        priority: 99,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 95,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 55,
+      },
+      {
+        interaction_id: 'travel.to_shrine_of_the_forgotten',
+        label_key: 'Travel to Shrine of the Forgotten',
+        action: 'travel to The Shrine of the Forgotten',
+        priority: 45,
+      },
+      {
+        interaction_id: 'travel.to_bandit_camp',
+        label_key: 'Travel to Bandit Camp',
+        action: 'travel to The Bandit Camp',
+        priority: 40,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 5,
+      },
+    ]);
+    marketPkg.interactions = [
+      {
+        interaction_id: 'market.inspect_stall',
+        label: "Inspect Nib's stall",
+        category: 'inspect',
+        suggested_action_text: "inspect Nib's stall",
+        outcomes_summary: 'Spot brass heat on the counter.',
+      },
+    ];
+    const character = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        disc_clue_sunken_corridor: true,
+      },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.ask_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.key === 'market.bluff_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.key === 'market.intimidate_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.action === 'use criminal contact')).toBe(true);
+  });
+
   it('keeps corridor brass-moon confront chip visible for Criminal rogues at Nib', () => {
     const marketPkg = pkgFor('The Goblin Market', [
       {
