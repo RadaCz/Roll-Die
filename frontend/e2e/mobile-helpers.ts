@@ -156,6 +156,40 @@ export async function scrollPlayFeedProseIntoViewport(locator: Locator, minRatio
   }).toBeGreaterThanOrEqual(minRatio);
 }
 
+/** Mirror AdventureScreen compact-opening scroll nudge after layout-affecting DOM changes (e.g. font stress). */
+export async function alignPlayCompactOpeningStake(page: Page, opts?: { keepPlateGlance?: boolean }) {
+  const keepPlateGlance = opts?.keepPlateGlance !== false;
+  await page.evaluate((keepGlance) => {
+    const scene = document.querySelector('.play-chapter-main') as HTMLElement | null;
+    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+    const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
+    const risk = scene.querySelector('[data-testid="play-situation-risk"]');
+    const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
+    const anchor = risk ?? objective;
+    if (!(anchor instanceof HTMLElement)) return;
+    const bounds = scene.getBoundingClientRect();
+    const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
+    const anchorBox = anchor.getBoundingClientRect();
+    let delta = 0;
+    const overflow = anchorBox.bottom - viewport.bottom;
+    if (overflow > 0.25) {
+      delta = overflow + 8;
+    } else if (anchorBox.top < viewport.top + 4) {
+      delta = anchorBox.top - viewport.top - 4;
+    }
+    if (delta <= 0) return;
+    if (keepGlance && plate instanceof HTMLElement) {
+      const plateBox = plate.getBoundingClientRect();
+      const plateTopAfter = plateBox.top - delta;
+      const plateFloor = viewport.top + 12;
+      if (plateTopAfter < plateFloor) {
+        delta = Math.max(0, plateBox.top - plateFloor);
+      }
+    }
+    if (delta !== 0) scene.scrollTop += delta;
+  }, keepPlateGlance);
+}
+
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */
 export async function expectPlayCurrentObjectiveVisible(page: Page) {
   const topQuest = page.getByTestId('play-top-quest');

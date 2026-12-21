@@ -10,6 +10,7 @@ import {
   assertBottomNavVisible,
   assertComposerAboveBottomNav,
   assertNoHorizontalOverflow,
+  alignPlayCompactOpeningStake,
   assertPlayStoryFillsMiddle,
   simulateMobileKeyboard,
 } from './mobile-helpers.ts';
@@ -120,13 +121,13 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       /\/locations\/whispering-cellar\.webp$/,
     );
     const main = page.locator('.play-chapter-main');
-    const rail = page.getByTestId('play-character-rail');
-    await expect(rail).toBeVisible();
     await expect(page.getByTestId('play-hero-hp')).toBeVisible();
     const composition = await page.evaluate(() => {
       const body = document.querySelector('.play-chapter-body')!;
       const scene = document.querySelector('.play-chapter-main')!;
-      const hero = document.querySelector('.play-character-rail')!;
+      const hero =
+        document.querySelector('.play-adventure-top-bar .play-hero-row')
+        || document.querySelector('.play-character-rail')!;
       return {
         bodyWidth: body.getBoundingClientRect().width,
         sceneWidth: scene.getBoundingClientRect().width,
@@ -136,6 +137,12 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     });
     expect(composition.sceneWidth).toBeGreaterThanOrEqual(composition.bodyWidth - 2);
     expect(composition.heroBottom).toBeLessThanOrEqual(composition.sceneTop + 1);
+    if (viewport.width > 430) {
+      await expect(page.getByTestId('play-character-rail')).toBeVisible();
+    } else {
+      await expect(page.getByTestId('play-hero-hud')).toBeVisible();
+      await expect(page.getByTestId('play-character-rail')).toBeHidden();
+    }
     await expect(main).toBeVisible();
 
     const artBox = await illustration.boundingBox();
@@ -188,11 +195,18 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     if (viewport.width === 320) {
       // Wider fallback metrics can add a line to both the title and the action row.
       const fallback = await page.addStyleTag({ content: `
-        .adventure-screen .play-situation-title { font-family: "DejaVu Serif", Georgia, serif; }
+        .adventure-screen .play-situation-title {
+          font-family: "DejaVu Serif", Georgia, serif;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 1;
+          overflow: hidden;
+        }
         .adventure-screen .play-situation-toggle-sole,
         .adventure-screen .suggested-chip-label { font-family: "DejaVu Sans", Verdana, sans-serif; }
       ` });
       await page.screenshot({ path: testInfo.outputPath('wide-type.png'), scale: 'css' });
+      await alignPlayCompactOpeningStake(page, { keepPlateGlance: false });
       await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
       await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
       assertComposerGroundTruth(await page.evaluate(collectComposerGroundTruthSource), viewport.width);
