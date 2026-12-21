@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import pytest
 
+from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
 from app.director.market_open_intent import classify_market_approach, market_open_intent_proposal
 from app.director.scene_package import build_scene_package
 from app.engine.models import CharacterState
 from app.engine.service import GameEngine
+from app.settings import get_settings
 
 MARKET = "The Goblin Market"
 
@@ -136,6 +138,8 @@ def test_lite_maps_nib_social_chip_labels_not_narrative_only(phrase, skill, inte
         ("Ukaž Nibovi žeton s rozlomeným měsícem", "cs"),
         ("Confront Nib with the broken-moon token", "en"),
         ("Konfrontovat Niba žetonem zlomeného měsíce", "cs"),
+        ("předlož Nibovi mosazný žeton", "cs"),
+        ("present the brass token to Nib", "en"),
     ],
 )
 def test_lite_maps_live_broken_moon_token_chip_labels(phrase, language):
@@ -151,6 +155,25 @@ def test_lite_maps_live_broken_moon_token_chip_labels(phrase, language):
     assert proposal.needs_clarification is False
     assert proposal.interaction_id == "market.press_brass_moon_token"
     assert proposal.normalized_action == "confront Nib with the broken-moon brass token"
+
+
+@pytest.mark.asyncio
+async def test_interpret_player_text_natural_brass_token_press():
+    _, hero = _hero_at_market(
+        bell_quest_accepted=True,
+        disc_clue_sunken_corridor=True,
+    )
+    interpreted = await interpret_player_text(
+        "předlož Nibovi mosazný žeton",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "market.press_brass_moon_token"
+    assert interpreted.proposal.narrative_only is False
 
 
 @pytest.mark.parametrize(

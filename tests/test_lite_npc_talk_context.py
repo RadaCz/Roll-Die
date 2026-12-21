@@ -51,6 +51,23 @@ def test_fresh_shrine_generic_talk_selects_active_bell_quest(phrase):
 @pytest.mark.parametrize(
     "phrase",
     [
+        "chci najít ukradený zvon",
+        "kde je zvon ze svatyně",
+        "pomůžu ti najít zvon",
+    ],
+)
+def test_shrine_unauthored_quest_hooks_map_to_caldus_bell(phrase):
+    _, hero = _hero(SHRINE)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.talk_caldus_bell"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
         "offer to find the shrine bell",
         "accept the quest to recover the bell",
         "volunteer to hunt down the thieves",
@@ -79,6 +96,8 @@ def test_corridor_mara_natural_approach_phrases():
         ("help Mara with the wounded", "en"),
         ("jdu za Marou", "cs"),
         ("approach Mara quietly", "en"),
+        ("Přistoupit k Maře tiše", "cs"),
+        ("creep up to Mara without alerting anyone", "en"),
     ):
         proposal = lite_interpret(phrase, pkg, language=lang)
         assert proposal is not None, phrase
