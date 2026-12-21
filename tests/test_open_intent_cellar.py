@@ -48,6 +48,8 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
     "phrase,approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("podívat se na škrábance", "inspect"),
+        ("look at the scratches", "inspect"),
         ("I examine the scratches around the panel.", "inspect"),
         ("Přiložím ucho ke škvíře.", "listen"),
         ("I press my ear to the crack by the panel.", "listen"),
@@ -157,6 +159,7 @@ def test_lite_panel_and_wine_phrasing_prefers_panel_inspect():
     "phrase,expected_approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("podívat se na škrábance", "inspect"),
         ("Přiložím ucho ke škvíře u desky.", "listen"),
         ("Zkusím ji vypáčit dýkou.", "pry"),
         ("Zatlačím na desku celou vahou.", "force"),
@@ -327,6 +330,27 @@ async def test_czech_inspect_reaches_engine_and_marks_panel():
     assert hero.quest_flags.get("cellar_panel_marked")
     joined = " ".join(turn.events).casefold()
     assert "panel" in joined or "scratch" in joined
+
+
+@pytest.mark.asyncio
+async def test_czech_infinitive_scratch_inspect_reaches_engine_and_marks_panel():
+    game, hero = _hero(marked=False, dagger=False)
+    result = await interpret_player_text(
+        "podívat se na škrábance",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.inspect_panel"
+    assert result.proposal.approach == "inspect"
+    assert not result.proposal.narrative_only
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert hero.quest_flags.get("cellar_panel_marked")
+    joined = " ".join(turn.events).casefold()
+    assert "panel" in joined or "scratch" in joined or "škráb" in joined
 
 
 @pytest.mark.asyncio
