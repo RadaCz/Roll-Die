@@ -733,7 +733,7 @@ async def test_interpret_player_text_prep_and_inspect_visible_chips(phrase, inte
 
 
 def test_lite_maps_pit_embedded_prep_bandit_via_route():
-    from app.display_localization import _embed_location_names_in_label
+    from app.display_localization import display_ui_chip_label
 
     game = GameEngine()
     hero = game.create_character(1, "Chip", "human", "fighter")
@@ -741,7 +741,7 @@ def test_lite_maps_pit_embedded_prep_bandit_via_route():
     hero.location = "The Bell Warden's Pit"
     hero.quest_flags["vault_unlocked"] = True
     pkg = build_scene_package(hero)
-    visible = _embed_location_names_in_label("Press the Bandit Camp via Vault of Echoes")
+    visible = display_ui_chip_label("Press the Bandit Camp via Vault of Echoes", "cs")
     proposal = lite_interpret(visible, pkg, language="cs")
     assert proposal is not None
     assert proposal.narrative_only is False
@@ -783,4 +783,121 @@ async def test_interpret_landing_rell_persuade_visible_cs_chip():
     assert interpreted.proposal is not None
     assert interpreted.proposal.interaction_id == "landing.persuade_rell"
     assert interpreted.proposal.ability == "Persuasion"
+    assert interpreted.proposal.narrative_only is False
+
+
+@pytest.mark.parametrize(
+    "location,phrase_en,phrase_cs,interaction_id",
+    [
+        (
+            "The Moonbroken Landing",
+            "Ask Rell the toll price",
+            "Zeptat se Rella na cenu mýta",
+            "landing.ask_toll_price",
+        ),
+        (
+            "The Moonbroken Landing",
+            "Pay the Green Hand toll",
+            "Zaplatit mýto Zelené ruky",
+            "landing.pay_toll",
+        ),
+        (
+            "The Moonbroken Landing",
+            "Cut the false toll rope",
+            "Přeříznout lano falešného mýta",
+            "landing.cut_toll_rope",
+        ),
+        (
+            "The Goblin Market",
+            "Inspect Nib's stall",
+            "Prohlédnout Nibův stánek",
+            "market.inspect_stall",
+        ),
+        (
+            "The Sunken Corridor",
+            "Listen at the water",
+            "Poslouchat u vody",
+            "corridor.listen_water",
+        ),
+        (
+            "The Underground River",
+            "Inspect the broken ferry chain",
+            "Prohlédnout přetržený přívozní řetěz",
+            "river.inspect_chain",
+        ),
+        (
+            "The Bell Warden's Pit",
+            "Press the Bandit Camp via Vault of Echoes",
+            "Prozkoumej Tábor loupežníků přes Komnatu ozvěn",
+            "prep.seek_bandit_camp_via_route",
+        ),
+    ],
+)
+def test_lite_maps_remaining_cs_visible_chip_labels(
+    location, phrase_en, phrase_cs, interaction_id,
+):
+    from app.display_localization import display_ui_chip_label
+    from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 2 if location == "The Bell Warden's Pit" else 1
+    hero.location = location
+    if location in {LANDING, "The Moonbroken Landing"}:
+        hero.quest_flags["chapter_one_complete"] = True
+        hero.quest_flags["caldus_warden_victory_reported"] = True
+        hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    if location == "The Bell Warden's Pit":
+        hero.quest_flags["vault_unlocked"] = True
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    for phrase, language in ((phrase_en, "en"), (phrase_cs, "cs")):
+        if language == "cs":
+            assert display_ui_chip_label(phrase_en, "cs") == phrase_cs
+        proposal = lite_interpret(phrase, pkg, language=language)
+        assert proposal is not None, phrase
+        assert proposal.narrative_only is False, phrase
+        assert proposal.interaction_id == interaction_id, phrase
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "location,phrase_cs,interaction_id",
+    [
+        ("The Moonbroken Landing", "Zeptat se Rella na cenu mýta", "landing.ask_toll_price"),
+        ("The Goblin Market", "Prohlédnout Nibův stánek", "market.inspect_stall"),
+        ("The Sunken Corridor", "Poslouchat u vody", "corridor.listen_water"),
+        ("The Underground River", "Prohlédnout přetržený přívozní řetěz", "river.inspect_chain"),
+        (
+            "The Bell Warden's Pit",
+            "Prozkoumej Tábor loupežníků přes Komnatu ozvěn",
+            "prep.seek_bandit_camp_via_route",
+        ),
+    ],
+)
+async def test_interpret_player_text_remaining_cs_visible_chips(
+    location, phrase_cs, interaction_id,
+):
+    from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 2 if location == "The Bell Warden's Pit" else 1
+    hero.location = location
+    if location == LANDING:
+        hero.quest_flags["chapter_one_complete"] = True
+        hero.quest_flags["caldus_warden_victory_reported"] = True
+        hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    if location == "The Bell Warden's Pit":
+        hero.quest_flags["vault_unlocked"] = True
+    interpreted = await interpret_player_text(
+        phrase_cs,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == interaction_id
     assert interpreted.proposal.narrative_only is False
