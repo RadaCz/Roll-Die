@@ -297,6 +297,25 @@ class SpellcastingPipeline:
             ), monster
     
         kind, dice, save_ability, save_on_success = modeled
+        # Casting time is an engine rule, not a UI hint.  Validate it before
+        # any no-op branch (full-health healing, standing Spare the Dying, ...)
+        # so a slow spell cannot appear usable in combat merely because it
+        # would have had no effect.
+        from .spell_cast_rules import validate_spell_turn_pairing
+
+        ok_pair, pair_reason = validate_spell_turn_pairing(character, selected)
+        if not ok_pair:
+            pair_facts = {
+                "spell_name": selected,
+                "spell_level": level,
+                "slot_level": None,
+                "slot_consumed": False,
+                "effect": {"type": "action_denied"},
+                "target_hp_after": monster.hp if monster else None,
+                "save_result": None,
+            }
+            return combat_action_denied(action, pair_reason, spell_facts=pair_facts), monster
+
         if selected == "Shield":
             return (
                 TurnResult(
@@ -478,29 +497,6 @@ class SpellcastingPipeline:
                     "target_hp_after": character.hp,
                     "save_result": None,
                 },
-                costs_adventure_mana=False,
-            ), monster
-    
-        from .spell_cast_rules import validate_spell_turn_pairing
-    
-        ok_pair, pair_reason = validate_spell_turn_pairing(character, selected)
-        if not ok_pair:
-            pair_facts = {
-                "spell_name": selected,
-                "spell_level": level,
-                "slot_level": None,
-                "slot_consumed": False,
-                "effect": {"type": "action_denied"},
-                "target_hp_after": monster.hp if monster else None,
-                "save_result": None,
-            }
-            if character.in_combat:
-                return combat_action_denied(action, pair_reason, spell_facts=pair_facts), monster
-            return TurnResult(
-                action,
-                [pair_reason],
-                False,
-                spell_facts=pair_facts,
                 costs_adventure_mana=False,
             ), monster
     

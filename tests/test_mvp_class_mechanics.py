@@ -232,6 +232,19 @@ def test_prayer_of_healing_cannot_be_cast_during_combat():
     assert "10 minutes" in result.events[0]
 
 
+def test_prayer_of_healing_reports_casting_time_before_full_health_noop():
+    game, cleric = _cleric(level=3)
+    cleric.spell_slots = {1: 4, 2: 2}
+    cleric.in_combat = True
+    cleric.combat_turn = "player"
+    cleric.prepared_spells = list(cleric.prepared_spells) + ["Prayer of Healing"]
+
+    result, _ = game.resolve_action(cleric, "cast Prayer of Healing", MonsterState())
+
+    assert not result.state_changed
+    assert "10 minutes" in result.events[0]
+
+
 def test_rogue_default_expertise_includes_stealth():
     game = GameEngine(random.Random(7))
     rogue = game.create_character(
