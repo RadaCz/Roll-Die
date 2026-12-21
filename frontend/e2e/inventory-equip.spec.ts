@@ -34,7 +34,7 @@ test('character inventory shows wielded weapon without redundant equip action', 
   await waitForCharacterInventoryIdle(page);
   await expect(acVital).toHaveText('16', { timeout: 20_000 });
 
-  await page.getByRole('button', { name: /Shortsword: shortsword/i }).click();
+  await page.getByRole('button', { name: /shortsword|krátký meč/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByText('This weapon is currently wielded.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Equip$/i })).toHaveCount(0);
