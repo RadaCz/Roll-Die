@@ -162,6 +162,7 @@ def test_spell_library_endpoint():
     assert by_name["Guiding Bolt"]["effect_modeled"] is True
     assert by_name["Magic Missile"]["effect_modeled"] is True
     assert by_name["Cure Wounds"]["effect_modeled"] is True
+    assert by_name["Faerie Fire"]["effect_modeled"] is True
 
 
 def test_combat_calculator_endpoint():

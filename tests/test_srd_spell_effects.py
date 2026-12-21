@@ -84,7 +84,7 @@ def test_pin_coverage_counts():
     assert report.spell_count == 319
     assert report.generic_tuple >= 60
     assert report.generic_combat_only >= 55
-    assert report.engine_modeled_in_registry == 34
+    assert report.engine_modeled_in_registry == 35
     assert report.neither_mapped + report.generic_tuple == report.spell_count
 
 

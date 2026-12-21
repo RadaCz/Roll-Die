@@ -105,6 +105,7 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Spare the Dying",
     "Light",
     "Mage Hand",
+    "Faerie Fire",
     "Acid Splash",
     "Chill Touch",
     "Poison Spray",
