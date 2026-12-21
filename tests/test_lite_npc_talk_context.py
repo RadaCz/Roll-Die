@@ -95,6 +95,10 @@ def test_corridor_mara_natural_approach_phrases():
     for phrase, lang in (
         ("help Mara with the wounded", "en"),
         ("jdu za Marou", "cs"),
+        ("přistoupit k Maře", "cs"),
+        ("jít k Maře", "cs"),
+        ("jít za Marou", "cs"),
+        ("walk up to Mara", "en"),
         ("approach Mara quietly", "en"),
         ("Přistoupit k Maře tiše", "cs"),
         ("creep up to Mara without alerting anyone", "en"),
