@@ -68,8 +68,9 @@ describe('explore dice onboarding coach', () => {
     const tip = screen.getByTestId('explore-dice-onboarding');
     expect(tip).toContainElement(screen.getByTestId('play-first-turn-hint'));
     expect(tip.textContent?.match(/d6/gi)).toHaveLength(1);
-    expect(tip.closest('.play-chapter-main')).not.toBeNull();
-    expect(tip.closest('.play-chapter-foot')).toBeNull();
+    expect(tip.closest('.play-chapter-foot')).not.toBeNull();
+    expect(screen.getByTestId('play-foot-coaching')).toContainElement(tip);
+    expect(tip.closest('.play-chapter-main')).toBeNull();
     fireEvent.click(tip.querySelector('button')!);
     expect(screen.queryByTestId('explore-dice-onboarding')).not.toBeInTheDocument();
     expect(screen.queryByTestId('play-first-turn-hint')).not.toBeInTheDocument();
