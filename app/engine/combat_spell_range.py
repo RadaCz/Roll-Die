@@ -23,7 +23,9 @@ SPELLS_SKIP_ENEMY_RANGE = frozenset(
     }
 )
 
-ENEMY_DAMAGE_KINDS = frozenset({"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"})
+ENEMY_DAMAGE_KINDS = frozenset(
+    {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep", "faerie_fire"}
+)
 
 _SPELL_RANGE_RAW = {spell["name"]: spell.get("range", "") for spell in SPELLS}
 

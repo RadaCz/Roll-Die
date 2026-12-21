@@ -26,7 +26,14 @@ def _wizard_in_combat(distance_ft: int):
     from app.engine.class_features import mark_player_turn_start
 
     mark_player_turn_start(hero)
-    grant_wizard_spell(hero, "Fire Bolt", "Magic Missile", "Burning Hands", "Scorching Ray")
+    grant_wizard_spell(
+        hero,
+        "Fire Bolt",
+        "Magic Missile",
+        "Burning Hands",
+        "Scorching Ray",
+        "Faerie Fire",
+    )
     hero.spell_slots = {1: 2, 2: 1}
     monster = MonsterState(
         name="Goblin scout",
@@ -59,17 +66,17 @@ def _cleric_in_combat(distance_ft: int):
     return hero, monster
 
 
-@pytest.mark.parametrize("spell", ["Fire Bolt", "Magic Missile", "Scorching Ray"])
+@pytest.mark.parametrize("spell", ["Fire Bolt", "Magic Missile", "Scorching Ray", "Faerie Fire"])
 def test_offensive_spell_within_range(game: GameEngine, spell: str):
     force_high_rolls(game)
-    hero, monster = _wizard_in_combat(120)
+    hero, monster = _wizard_in_combat(60 if spell == "Faerie Fire" else 120)
     result, _ = game.resolve_action(hero, f"cast {spell}", monster)
     assert result.state_changed
 
 
-@pytest.mark.parametrize("spell", ["Fire Bolt", "Magic Missile", "Scorching Ray"])
+@pytest.mark.parametrize("spell", ["Fire Bolt", "Magic Missile", "Scorching Ray", "Faerie Fire"])
 def test_offensive_spell_beyond_range_no_cost(game: GameEngine, spell: str):
-    hero, monster = _wizard_in_combat(121)
+    hero, monster = _wizard_in_combat(61 if spell == "Faerie Fire" else 121)
     slots_before = dict(hero.spell_slots)
     result, _ = game.resolve_action(hero, f"cast {spell}", monster)
     assert not result.state_changed
