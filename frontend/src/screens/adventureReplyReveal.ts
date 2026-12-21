@@ -121,17 +121,30 @@ export function compactOpeningSituationScrollDelta(
   anchor: { top: number; bottom: number },
   minPlateTopInset = 12,
 ): number {
+  const stakeMargin = 8;
   let delta = 0;
-  const overflow = anchor.bottom - viewport.bottom;
+  const stakeBottomLimit = viewport.bottom - stakeMargin;
+  const overflow = anchor.bottom - stakeBottomLimit;
   if (overflow > 0.25) {
-    delta = overflow + 8;
+    delta = overflow;
   } else if (anchor.top < viewport.top + 4) {
     delta = anchor.top - viewport.top - 4;
   }
   if (delta <= 0) return 0;
-  const plateTopAfter = plate.top - delta;
-  const plateFloor = viewport.top + minPlateTopInset;
-  if (plateTopAfter >= plateFloor) return delta;
-  if (overflow > 0 && overflow <= 1.5) return overflow + 1;
-  return Math.max(0, plate.top - plateFloor);
+
+  const stakeFits = (applied: number) => anchor.bottom - applied <= stakeBottomLimit;
+
+  const plateTopFloor = viewport.top + minPlateTopInset;
+  if (plate.top - delta >= plateTopFloor && stakeFits(delta)) return delta;
+
+  const plateGlance = capScrollDeltaForAnchor(delta, viewport, plate, 72);
+  if (stakeFits(plateGlance)) return plateGlance;
+
+  const plateTopCap = Math.max(0, plate.top - plateTopFloor);
+  if (stakeFits(plateTopCap)) return Math.min(delta, plateTopCap);
+
+  const plateStrip = capScrollDeltaForAnchor(delta, viewport, plate, 36);
+  if (stakeFits(plateStrip)) return plateStrip;
+
+  return Math.min(delta, plateTopCap);
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceReplyReveal,
   capScrollDeltaForAnchor,
+  compactOpeningSituationScrollDelta,
   replyScrollDelta,
   replyScrollDeltaSceneFirst,
   scrollDeltaKeepingPlateAndReply,
@@ -90,5 +91,14 @@ describe('adventure reply reveal', () => {
     const reply = { top: 685, bottom: 801 };
     expect(capScrollDeltaForAnchor(279, viewport, plate, 36)).toBe(144);
     expect(scrollDeltaKeepingPlateAndReply(279, viewport, plate, reply)).toBe(279);
+  });
+
+  it('scrolls further when a plate-top cap would still clip compact-opening stakes', () => {
+    const viewport = { top: 120, bottom: 340 };
+    const plate = { top: 120, bottom: 340 };
+    const stake = { top: 300, bottom: 365 };
+    const delta = compactOpeningSituationScrollDelta(viewport, plate, stake);
+    expect(stake.bottom - delta).toBeLessThanOrEqual(viewport.bottom - 8);
+    expect(delta).toBeGreaterThan(plate.top - (viewport.top + 12));
   });
 });

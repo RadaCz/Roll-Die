@@ -1676,6 +1676,17 @@ summary:focus-visible {
   }
 }
 
+/* Narrow tall phones (e.g. 375×812): CS risk copy wraps to three lines — cap the plate
+   between the short-phone budget and the full tall-phone frame so stakes stay in glance. */
+@media (max-width: 379px) and (min-height: 701px) and (max-height: 820px) {
+  .game-screen.text-first.play-scene-dominant.adventure-screen .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 140px;
+    height: clamp(140px, 21vh, 196px);
+    max-height: min(27vh, 200px);
+  }
+}
+
 .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
   flex: 0 1 auto;
   min-height: 56px;

@@ -272,14 +272,21 @@ export function AdventureScreen(props: PlayScreenProps) {
       const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
       const risk = scene.querySelector('[data-testid="play-situation-risk"]');
       const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
-      const anchor = objective instanceof HTMLElement ? objective : risk;
-      if (!(plate instanceof HTMLElement && anchor instanceof HTMLElement)) return;
+      const stakeNodes = [risk, objective].filter((node): node is HTMLElement => node instanceof HTMLElement);
+      if (!(plate instanceof HTMLElement) || stakeNodes.length === 0) return;
+      const anchorRect = stakeNodes.reduce(
+        (box, node) => {
+          const r = node.getBoundingClientRect();
+          return { top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) };
+        },
+        stakeNodes[0]!.getBoundingClientRect(),
+      );
       const bounds = scene.getBoundingClientRect();
       const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
       const delta = compactOpeningSituationScrollDelta(
         viewport,
         plate.getBoundingClientRect(),
-        anchor.getBoundingClientRect(),
+        anchorRect,
       );
       if (delta !== 0) scene.scrollTop += delta;
     };
