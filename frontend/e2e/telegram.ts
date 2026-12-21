@@ -369,7 +369,7 @@ const WIZARD_CARD_LOCALIZED_LABELS: Record<string, readonly string[]> = {
   rogue: ['Rogue', 'Tulák'],
   cleric: ['Cleric', 'Klerik'],
   wizard: ['Wizard', 'Čaroděj'],
-  ranger: ['Ranger', 'Hranicar'],
+  ranger: ['Ranger', 'Hraničář'],
   barbarian: ['Barbarian', 'Barbar'],
   'folk hero': ['Folk Hero', 'Lidový hrdina'],
   soldier: ['Soldier', 'Voják'],
