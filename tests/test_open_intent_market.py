@@ -302,6 +302,23 @@ def _hero_market_take_rumor_live() -> tuple[GameEngine, CharacterState]:
     )
 
 
+def _hero_at_shrine(**flags: bool) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Shrine Intent", "human", "rogue")
+    hero.location = SHRINE
+    for key, value in flags.items():
+        hero.quest_flags[key] = value
+    return game, hero
+
+
+def _hero_shrine_sanction_live() -> tuple[GameEngine, CharacterState]:
+    return _hero_at_shrine(
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+        bell_market_rumor=True,
+    )
+
+
 @pytest.mark.parametrize(
     ("phrase", "language"),
     [
@@ -361,6 +378,51 @@ async def test_take_brass_rumor_travels_via_shrine_hop(phrase, language):
 
     restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
     assert restored.location == SHRINE
+
+
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("požádám Calduse o požehnání tržních mosazných klepů", "cs"),
+        ("Požádat Calduse o požehnání tržních mosazných klepů", "cs"),
+        ("Ask Caldus to sanction the market brass rumor", "en"),
+        ("zeptám se Calduse na mosazné klepy z trhu", "cs"),
+    ],
+)
+def test_lite_maps_caldus_sanction_natural_phrases(phrase, language):
+    _, hero = _hero_shrine_sanction_live()
+    pkg = build_scene_package(hero)
+    assert "shrine.talk_caldus_bell" in {row["interaction_id"] for row in pkg["interactions"]}
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "shrine.talk_caldus_bell"
+    assert proposal.normalized_action == "ask Caldus about the market brass rumor"
+
+
+@pytest.mark.asyncio
+async def test_caldus_sanction_natural_phrase_accepts_quest_via_play_path():
+    game, hero = _hero_shrine_sanction_live()
+    before_flags = dict(hero.quest_flags)
+
+    interpreted = await interpret_player_text(
+        "požádám Calduse o požehnání tržních mosazných klepů",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "shrine.talk_caldus_bell"
+    assert interpreted.action_text == "ask Caldus about the market brass rumor"
+
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert turn.state_changed
+    assert hero.quest_flags.get("bell_quest_accepted")
+    assert before_flags.get("bell_quest_accepted") is not True
 
 
 @pytest.mark.parametrize(
