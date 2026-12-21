@@ -1444,6 +1444,12 @@ const cs: Record<string, string> = {
     'Ve Svatyni zapomenutých promluv s Caldusem o zvonu.',
   'Travel to the Goblin Market and ask Nib about the shrine bell.':
     'Dojdi na Gobliní trh a zeptej se Niba na chrámový zvon.',
+  'Travel to the Goblin Market and press Nib for the stolen shrine bell.':
+    'Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.',
+  'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.':
+    'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.',
+  'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.':
+    'Než se u Niba zmíníš o krádeži, promluv s Caldusem ve svatyni — přines mu klepy o mosazi, ať ti povolí pátrání.',
   'Return to the shrine and give the bell back to Caldus.':
     'Vrať se do svatyně a odevzdej zvon Caldovi.',
   'Return to the Shrine of the Forgotten and speak with Caldus again. After the bell is returned, he reveals the path to the Vault of Echoes.':

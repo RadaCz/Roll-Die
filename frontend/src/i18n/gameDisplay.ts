@@ -322,6 +322,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Něco těžkého šplouchá o kameny po proudu.',
   "Nib's stall smells of tarnished brass — gossip says a shrine bell changed hands here.":
     'Nibův stánek páchl po matné mosazi — povídá se, že tu změnil majitele chrámový zvon.',
+  'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.':
+    'Než se u Niba zmíníš o krádeži, promluv s Caldusem ve svatyni — přines mu klepy o mosazi, ať ti povolí pátrání.',
   'Behind a cracked sarcophagus you find an echo shard and 15 gold from a forgotten burial.':
     'Za prasklým sarkofágem najdeš střep ozvěny a 15 zlatých z dávno zapomenutého pohřbu.',
   'You gain 10 XP for uncovering the relic.':
@@ -531,6 +533,11 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^Nib keeps his distance\. The shrine bell affair is closed\.(.*)$/i,
     (_rest) => `Nib si drží odstup. Záležitost s chrámovým zvonem je uzavřená.${_rest || ''}`,
+  ],
+  [
+    /^Nib smells unsanctioned brass gossip — healing potions are (\d+) gp \(\+(\d+) gp heat\) until Caldus trusts the recovery\.$/,
+    (price, surcharge) =>
+      `Nib cítí neschválené klepy o mosazi — léčivé lektvary stojí ${price} zl (+${surcharge} zl přirážka), dokud Caldus neposvětí záchranu zvonu.`,
   ],
   [
     /^Caldus smiles quietly\. The vault route is open; the Bell Warden still waits in the pit\.$/i,
@@ -985,6 +992,10 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Caldus přikývne nad mosazným žetonem s rozlomeným měsícem z bahna Potopené chodby. Je to značka překupníka z Gobliního trhu; ukaž ji Nibovi, nebo požádej Calduse, aby ti povolil pátrání.',
   'Caldus heard you pressed Nib with the broken-moon brass token — the fence admission from that silt stamp still holds.':
     'Caldus slyšel, že jsi Niba přitlačil mosazným žetonem s rozlomeným měsícem. Překupníkovo přiznání potvrzené značkou z bahna stále platí.',
+  'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.':
+    'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.',
+  'Travel to the Goblin Market and press Nib for the stolen shrine bell.':
+    'Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.',
 };
 
 /** Localize known story clauses inside compound NPC lines without changing their facts. */
