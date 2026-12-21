@@ -231,3 +231,50 @@ test('Market UI: typed Czech take brass rumor travels via shrine hop', async ({ 
     initData,
   });
 });
+
+test('Market UI: typed Czech Caldus sanction accepts quest at shrine', async ({ page, request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.marketOpenIntent + 160 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  const token = await apiTelegramToken(request, initData);
+  const id = await createFighter(request, token, 'Market Caldus Sanction UI');
+
+  await reachMarketBrassRumorPressed(request, token, id);
+  await postGameAction(request, token, id, 'vezmu ty mosazné klepy k Caldusovi');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return /Shrine of the Forgotten|Svatyně zapomenutých/i.test(snap.location ?? '');
+  }, { timeout: 60_000 }).toBe(true);
+
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/?dev=1&lite=1');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, id, {
+    expectLocation: /Shrine of the Forgotten|Svatyně zapomenutých/i,
+    initData,
+  });
+  await waitForAdventureComposerReady(page);
+  await setPlayLanguage(page, 'cs');
+  await waitForAdventureComposerReady(page);
+
+  await sendComposer(page, 'požádám Calduse o požehnání tržních mosazných klepů');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bell_quest_accepted);
+  }, { timeout: 60_000 }).toBe(true);
+
+  const journalText = await page.locator('.journal-action, .journal-narration').allTextContents();
+  const joined = journalText.join(' ');
+  expect(joined).toMatch(/souhlas|požehnání|heat|příplatek|klep/i);
+  expect(joined).not.toMatch(/Nic se v pravidlech hry nemění/i);
+
+  await page.reload();
+  await mockTelegramWebApp(page, initData);
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, id, {
+    expectLocation: /Shrine of the Forgotten|Svatyně zapomenutých/i,
+    initData,
+  });
+  const afterReload = await fetchCharacterState(request, token, id);
+  expect(afterReload.quest_flags?.bell_quest_accepted).toBe(true);
+});
