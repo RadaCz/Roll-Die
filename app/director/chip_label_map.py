@@ -95,6 +95,16 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Travel toward Podzemní řeka"): "shrine.travel_underground_river",
     _fold("Reach the Underground River via the shrine"): "market.travel_shrine_for_river",
     _fold("K Podzemní řece přes svatyni"): "market.travel_shrine_for_river",
+    _fold("Return to the shrine to tell Caldus the Warden fell"): "coda.return_report_caldus",
+    _fold("Vrať se do svatyně a řekni Caldusovi, že Strážce padl"): "coda.return_report_caldus",
+    _fold("Return toward the shrine via Goblin Market"): "coda.return_report_caldus",
+    _fold("Zpět ke svatyni přes Gobliní trh"): "coda.return_report_caldus",
+    _fold("Return toward the shrine via Sunken Corridor"): "coda.return_report_caldus",
+    _fold("Zpět ke svatyni přes Potopenou chodbu"): "coda.return_report_caldus",
+    _fold("Return toward the shrine via Underground River"): "coda.return_report_caldus",
+    _fold("Zpět ke svatyni přes Podzemní řeku"): "coda.return_report_caldus",
+    _fold("Return toward the shrine via Vault of Echoes"): "coda.return_report_caldus",
+    _fold("Zpět ke svatyni přes Komnatu ozvěn"): "coda.return_report_caldus",
 }
 
 
@@ -206,7 +216,11 @@ def match_live_ui_chip_label(
             kind = (
                 "travel"
                 if str(target_iid).startswith("travel.")
-                or target_iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}
+                or target_iid in {
+                    "corridor.follow_tracks_to_shrine",
+                    "corridor.follow_waterway",
+                    "coda.return_report_caldus",
+                }
                 else None
             )
             return StructuredActionProposal(
