@@ -952,6 +952,24 @@ function AppContent() {
         if (reason instanceof ApiError && reason.status === 402) {
           setShowEnergyExhaustedModal(true);
           if (pendingReceipt) setLastRetryableTurn(pendingReceipt);
+        } else if (
+          reason instanceof ApiError
+          && reason.status === 409
+          && message === 'That scene interaction is no longer available; refresh the scene.'
+        ) {
+          // A stale scene click is not retryable: repeating the same ID would
+          // deterministically produce the same 409. Drop its receipt and load
+          // the authoritative ScenePackage before the player chooses again.
+          clearPendingAction();
+          setPendingTurn(null);
+          setLastRetryableTurn(null);
+          setTurnPhase('idle');
+          setError(presentError(message));
+          try {
+            await refreshCharacter(character.id);
+          } catch {
+            // Keep the explicit stale-scene message if the refresh itself is offline.
+          }
         } else if (reason instanceof ApiError && reason.status === 409 && isFallenError(message)) {
           setError(null);
           try {

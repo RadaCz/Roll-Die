@@ -8,6 +8,7 @@ export const PLAYER_FACING_API_ERRORS: Record<string, string> = {
   'Action cannot be empty': 'Action cannot be empty',
   'Character not found': 'Character not found',
   'Character state changed during the turn; retry': 'Character state changed during the turn; retry',
+  'That scene interaction is no longer available; refresh the scene.': 'That scene interaction is no longer available; refresh the scene.',
   'Character changed while saving settings; retry': 'Character changed while saving settings; retry',
   'Character changed while updating; retry': 'Character changed while updating; retry',
   'Character changed while reviving; retry': 'Character changed while reviving; retry',
