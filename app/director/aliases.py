@@ -50,6 +50,22 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:thieves?|bandits?|lupič\w*|lupic\w*|zloděj\w*|zlodej\w*)",
                 re.I,
             ),
+            re.compile(
+                r"(?:chci|chtěl|chtel|pomůžu|pomuzu|pomoc).{0,40}"
+                r"(?:najít|najit|najdu|hledat|hledám|hledam|vrátit|vratit).{0,40}"
+                r"(?:ukraden\w*|stolen).{0,24}(?:zvon|bell|shrine bell)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:pomůžu|pomuzu).{0,24}(?:ti|vám|vam)?.{0,24}"
+                r"(?:najít|najit|hledat).{0,32}(?:zvon|bell|shrine bell)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kde|where).{0,32}(?:je|is|skončil|skoncil|zmizel|went).{0,32}"
+                r"(?:zvon|bell|shrine bell)",
+                re.I,
+            ),
         ),
     ),
     (
@@ -662,8 +678,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"confront Nib with the broken-moon brass token", re.I),
             re.compile(
-                r"(?:confront|press|ukáž|ukaz|konfront).{0,40}(?:Nib|him).{0,40}"
-                r"(?:broken.?moon|brass|token|moon|žeton|zeton)",
+                r"(?:confront|press|ukáž|ukaz|konfront|předlož|predloz|present|show|d[eé]j).{0,40}"
+                r"(?:Nib|him|ho|něj|překupník\w*|prekupnik\w*).{0,40}"
+                r"(?:broken.?moon|brass|token|moon|žeton|zeton|mosaz)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:broken.?moon|brass|žeton|zeton|mosaz).{0,40}"
+                r"(?:nib|překupník|prekupnik|něj)",
                 re.I,
             ),
         ),
@@ -1318,7 +1340,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.talk_mara",
         (
             re.compile(
-                r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]"
+                r"(?:talk|speak|mluv|promluv|zept).{0,24}ma[rř]\w*"
                 r"(?!.*(?:brass|mosaz|žeton|zeton|broken.?moon|zlomen))",
                 re.I,
             ),
@@ -1336,10 +1358,19 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             ),
             re.compile(
                 r"(?:jdu|půjdu|pujdu|vyrazím|vyrazim|najdu|go|head).{0,24}"
-                r"(?:za |k |to )?mar[aou]\w*",
+                r"(?:za |k |to )?ma[rř]\w*",
                 re.I,
             ),
-            re.compile(r"\bapproach\b.{0,32}\bmar[aoy]\w*", re.I),
+            re.compile(r"\bapproach\b.{0,32}\bma[rř]\w*", re.I),
+            re.compile(
+                r"(?:přistoup|pribliz|priblíž|přiblíž).{0,32}ma[rř]\w*.{0,40}(?:tiše|tise|quiet)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:tiše|tise|quiet).{0,32}(?:přiblíž|pribliz|přistoup|approach|creep|sneak).{0,32}ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(r"\b(?:creep|sneak)\b.{0,48}\bma[rř]\w*", re.I),
         ),
     ),
     (

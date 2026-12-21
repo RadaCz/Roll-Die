@@ -255,6 +255,48 @@ def _matches_nib_broken_moon_token_chip(text: str) -> bool:
     return _fold(text) in _NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED
 
 
+_PRESS_BRASS_MOON_NATURAL_RE = re.compile(
+    r"(?:confront|press|ukáž|ukaz|konfront|předlož|predloz|present|show|d[eé]j).{0,40}"
+    r"(?:nib|překupník\w*|prekupnik\w*|him|ho|něj).{0,40}"
+    r"(?:broken.?moon|brass|žeton|zeton|mosaz|moon)|"
+    r"(?:broken.?moon|brass|žeton|zeton|mosaz).{0,40}(?:nib|překupník|prekupnik|něj)",
+    re.I,
+)
+
+
+def _matches_press_brass_moon_token_natural(text: str) -> bool:
+    return bool(_PRESS_BRASS_MOON_NATURAL_RE.search(_fold(text)))
+
+
+def _proposal_press_brass_moon_token(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    row = interactions.get(_PRESS_BRASS_MOON_TOKEN)
+    if row:
+        return StructuredActionProposal(
+            interaction_id=_PRESS_BRASS_MOON_TOKEN,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="talk",
+            confidence=0.92,
+            target_refs=(),
+        )
+    question = (
+        "Žeton zlomeného měsíce teď nelze Nibovi předložit — možná ještě chybí důkaz z chodby."
+        if language == "cs"
+        else "Pressing the broken-moon token on Nib is not available right now — corridor proof may be missing."
+    )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.55,
+    )
+
+
 def _matches_nib_honor_proof_chip(text: str) -> bool:
     return _fold(text) in _NIB_HONOR_PROOF_CHIP_FOLDED
 
@@ -492,6 +534,8 @@ def market_open_intent_proposal(
             clarification_question=question,
             confidence=0.55,
         )
+    if _matches_press_brass_moon_token_natural(text):
+        return _proposal_press_brass_moon_token(text, interactions, language=language)
     if _matches_nib_honor_proof_chip(text):
         row = interactions.get(_ASK_BELL)
         honor_canonical = "ask Nib about the shrine bell"
@@ -773,6 +817,11 @@ def market_open_intent_proposal(
                 "Plán pro mosazové překupníky tu teď není — nejdřív chyť pomlouvače u plotu."
                 if cs
                 else "Inventing a brass smuggler scheme is not available yet — sting the ferry rumormonger first."
+            ),
+            "post_brass_fence_read": (
+                "Pressing Nib on brass smuggler gossip is not available right now."
+                if not cs
+                else "Vyžadovat od Niba mosazné drby teď nejde."
             ),
         }
         return StructuredActionProposal(

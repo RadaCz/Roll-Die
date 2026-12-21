@@ -49,6 +49,12 @@ _SPECIFIC_TOPIC_RE = re.compile(
     r"victory|fell|padl|poraz)\b",
     re.I,
 )
+# Show/press/present to an NPC is a concrete scene action — not generic small talk.
+_EVIDENCE_PRESENT_RE = re.compile(
+    r"\b(?:show|present|press|confront|hand|give|wave|d[eé]j|dám|dam|předlož|predloz|"
+    r"předám|predam|ukáz|ukaž|ukaz|konfront)\b",
+    re.I,
+)
 
 
 def _exact_interaction_match(text: str, interactions: list[dict[str, Any]]) -> StructuredActionProposal | None:
@@ -130,6 +136,8 @@ def _mentioned_npc_token(text: str, package: dict[str, Any]) -> str | None:
 def _is_generic_npc_talk(text: str, intent_kind: str | None) -> bool:
     """True when the player asks to talk without naming a specific quest topic."""
     if _SPECIFIC_TOPIC_RE.search(text):
+        return False
+    if _EVIDENCE_PRESENT_RE.search(text):
         return False
     if intent_kind == TALK:
         return True
