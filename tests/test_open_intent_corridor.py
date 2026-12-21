@@ -10,6 +10,7 @@ import pytest
 from app.director.corridor_open_intent import (
     classify_corridor_approach,
 )
+from app.director.scene_interaction_match import player_follows_broken_moon_mark_to_market
 from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
@@ -289,6 +290,53 @@ def test_engine_resolves_normalized_listen_from_open_intent():
     assert result.state_changed
     assert hero.quest_flags.get("heard_waterway_danger") or hero.quest_flags.get("mara_warned")
     assert game is not None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,expected",
+    [
+        ("půjdu podle té pečeti zlomeného měsíce k trhu", True),
+        ("Sledovat pečeť zlomeného měsíce k Tržišti", True),
+        ("Follow the broken-moon mark toward the Market", True),
+        ("zeptám se Mary, co znamená ta pečeť zlomeného měsíce na žetonu", False),
+        ("Prohlédnu mosazný žeton v bahně", False),
+    ],
+)
+def test_player_follows_broken_moon_mark_matcher(phrase, expected):
+    assert player_follows_broken_moon_mark_to_market(phrase) is expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("půjdu podle té pečeti zlomeného měsíce k trhu", "cs"),
+        ("Sledovat pečeť zlomeného měsíce k Tržišti", "cs"),
+        ("Follow the broken-moon mark toward the Market", "en"),
+    ],
+)
+async def test_follow_broken_moon_mark_travels_via_shrine_hop(phrase, language):
+    game, hero = _hero_at_corridor(disc_clue_sunken_corridor=True)
+    before_location = hero.location
+
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "corridor.follow_brass_token_to_market"
+    assert interpreted.action_text == "travel to The Shrine of the Forgotten"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+
+    assert turn.state_changed
+    assert before_location == CORRIDOR
+    assert hero.location == "The Shrine of the Forgotten"
 
 
 @pytest.mark.asyncio
