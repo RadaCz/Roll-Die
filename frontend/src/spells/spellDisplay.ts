@@ -23,6 +23,8 @@ export const SPELL_NAMES_CS_KEYS = [
   'Cure Wounds',
   'Healing Word',
   'Shield of Faith',
+  'Guiding Bolt',
+  'Inflict Wounds',
 ] as const;
 
 const SHIELD_SPELL_I18N_KEY = 'Spell · Shield';
