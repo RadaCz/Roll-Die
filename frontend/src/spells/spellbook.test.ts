@@ -3,6 +3,7 @@ import type { Character, Spell } from '../types';
 import {
   buildCastAction,
   castBlockReasonKey,
+  callLightningStormActive,
   castSpellAction,
   detectMagicSceneModeled,
   heroModeledSpellRows,
@@ -203,6 +204,27 @@ describe('spellbook', () => {
   it('reports slot availability', () => {
     expect(slotAvailableForSpell({ ...wizard, spell_slots: { 1: 0 } }, 1)).toBe(false);
     expect(slotAvailableForSpell(wizard, 0)).toBe(true);
+  });
+
+  it('keeps an active Call Lightning storm castable after its slot is spent', () => {
+    const storm: Spell = {
+      name: 'Call Lightning', level: 3, school: 'conjuration', range: '120 feet', text: '', effect_modeled: true,
+    };
+    const caster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      concentration_spell: 'Call Lightning',
+      concentration_effect: 'call_lightning',
+      known_spells: ['Call Lightning'],
+      prepared_spells: ['Call Lightning'],
+      spell_slots: {},
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+    } as Character;
+    expect(callLightningStormActive(caster)).toBe(true);
+    expect(castBlockReasonKey(caster, storm, false)).toBeNull();
+    expect(callLightningStormActive({ ...caster, concentration_effect: 'bless' })).toBe(false);
+    expect(castBlockReasonKey({ ...caster, concentration_effect: 'bless' }, storm, false)).toBe('no_slots');
   });
 
   it('lists hero spell rows', () => {

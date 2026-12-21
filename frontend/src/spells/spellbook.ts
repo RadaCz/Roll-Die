@@ -30,6 +30,16 @@ export const TARGETED_COMBAT_SPELLS = new Set([
 export const DAMAGE_TARGET_SPELLS = TARGETED_COMBAT_SPELLS;
 
 const CHARM_PERSON = 'Charm Person';
+const CALL_LIGHTNING = 'Call Lightning';
+
+/** A druid may call another bolt from an active storm without another slot. */
+export function callLightningStormActive(character: Character): boolean {
+  return Boolean(
+    character.in_combat
+    && character.concentration_spell === CALL_LIGHTNING
+    && character.concentration_effect === 'call_lightning',
+  );
+}
 
 /** A scene may auto-target Charm Person only when exactly one usable NPC is present. */
 function sceneCharmPersonNpc(character: Character): ScenePackageNpc | undefined {
@@ -255,7 +265,11 @@ export function castBlockReasonKey(
   const reactionWindow = character.in_combat && character.combat_turn === 'reaction';
   if (spell.name === 'Shield' && !reactionWindow) return 'reaction_only';
   if (reactionWindow && spell.name !== 'Shield') return 'reaction_window';
-  if (spell.level > 0 && !slotAvailableForSpell(character, spell.level)) return 'no_slots';
+  if (
+    spell.level > 0
+    && !(spell.name === CALL_LIGHTNING && callLightningStormActive(character))
+    && !slotAvailableForSpell(character, spell.level)
+  ) return 'no_slots';
   if (
     TARGETED_COMBAT_SPELLS.has(spell.name)
     && character.in_combat

@@ -1,7 +1,12 @@
 import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import type { Locale } from '../i18n';
 import { displaySpell } from '../i18n/gameDisplay';
-import { slotAvailableForSpell, spellEngineKind, type SpellEngineKind } from '../spells/spellbook';
+import {
+  callLightningStormActive,
+  slotAvailableForSpell,
+  spellEngineKind,
+  type SpellEngineKind,
+} from '../spells/spellbook';
 import type { Character, Spell } from '../types';
 import { readCombatEconomy } from './combatEconomy';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
@@ -54,7 +59,9 @@ function firstViableRangedSpell(
     const engineKind = kind ? spellEngineKind(kind) : 'attack';
     if (!RANGED_HINT_KINDS.has(engineKind)) continue;
     const level = spellLevelFromCatalog(row.name, spells);
-    if (!slotAvailableForSpell(character, level)) continue;
+    if (!slotAvailableForSpell(character, level) && !(
+      row.name === 'Call Lightning' && callLightningStormActive(character)
+    )) continue;
     return { name: row.name };
   }
   return null;
