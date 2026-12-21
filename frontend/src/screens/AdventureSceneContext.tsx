@@ -374,13 +374,27 @@ export function AdventureSceneContext({
                 {localizeFact(echoSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
-            {view.objective?.hint ? (
-              <p
-                className="play-situation-objective-hint play-situation-objective-hint-collapsed"
-                data-testid="play-situation-objective-hint"
+            {view.objective ? (
+              <section
+                className="play-situation-objective play-situation-objective-compact-collapsed"
+                aria-label={t('CURRENT OBJECTIVE')}
+                data-testid="adventure-scene-objective"
+                data-what-next="true"
+                data-still-open="true"
               >
-                {t(view.objective.hint)}
-              </p>
+                <p
+                  className="play-situation-objective-hint play-situation-objective-hint-collapsed"
+                  data-testid="play-situation-objective-hint"
+                >
+                  <span className="play-situation-objective-label">{t(view.objective.label)}</span>
+                  {view.objective.hint ? (
+                    <>
+                      {' '}
+                      {t(view.objective.hint)}
+                    </>
+                  ) : null}
+                </p>
+              </section>
             ) : null}
             {!situationTitle && factSummary ? (
               <p className="play-situation-lede">{localizeFact(factSummary, locale, t, campaignRecall)}</p>

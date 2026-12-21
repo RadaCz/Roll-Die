@@ -25,6 +25,7 @@ import {
   replyScrollDelta,
   replyScrollDeltaSceneFirst,
   scrollDeltaKeepingPlateAndReply,
+  compactOpeningSituationScrollDelta,
   type ReplyRevealState,
 } from './adventureReplyReveal';
 import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
@@ -262,6 +263,45 @@ export function AdventureScreen(props: PlayScreenProps) {
     }
     if (delta !== 0) scene.scrollTop += delta;
   }, [character.id, mobileSceneFirstScroll, props.busy, latestEvent?.id, latestEvent?.result.length]);
+
+  useLayoutEffect(() => {
+    if (events.length > 0) return;
+    const alignCompactSituation = () => {
+      const scene = sceneScrollRef.current;
+      if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+      const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
+      const risk = scene.querySelector('[data-testid="play-situation-risk"]');
+      const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
+      const anchor = objective instanceof HTMLElement ? objective : risk;
+      if (!(plate instanceof HTMLElement && anchor instanceof HTMLElement)) return;
+      const bounds = scene.getBoundingClientRect();
+      const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
+      const delta = compactOpeningSituationScrollDelta(
+        viewport,
+        plate.getBoundingClientRect(),
+        anchor.getBoundingClientRect(),
+      );
+      if (delta !== 0) scene.scrollTop += delta;
+    };
+    alignCompactSituation();
+    const scene = sceneScrollRef.current;
+    if (!scene) return;
+    const observed = [
+      scene.querySelector('[data-testid="adventure-scene-context"]'),
+      scene.querySelector('[data-testid="play-scene-illustration"]'),
+    ].filter((node): node is HTMLElement => node instanceof HTMLElement);
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+        alignCompactSituation();
+      })
+      : null;
+    for (const node of observed) observer?.observe(node);
+    requestAnimationFrame(() => {
+      alignCompactSituation();
+      requestAnimationFrame(alignCompactSituation);
+    });
+    return () => observer?.disconnect();
+  }, [events.length, hasPersistentScene, character.id, character.location]);
 
   return (
     <section

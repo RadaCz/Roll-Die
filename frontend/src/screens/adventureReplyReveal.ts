@@ -113,3 +113,25 @@ export function scrollDeltaKeepingPlateAndReply(
   if (replyStartsInScrollport(plateFloor)) return plateFloor;
   return delta;
 }
+
+/** Opening compact scene: nudge play-chapter-main so stakes stay in the mobile scrollport. */
+export function compactOpeningSituationScrollDelta(
+  viewport: { top: number; bottom: number },
+  plate: { top: number; bottom: number },
+  anchor: { top: number; bottom: number },
+  minPlateTopInset = 12,
+): number {
+  let delta = 0;
+  const overflow = anchor.bottom - viewport.bottom;
+  if (overflow > 0.25) {
+    delta = overflow + 8;
+  } else if (anchor.top < viewport.top + 4) {
+    delta = anchor.top - viewport.top - 4;
+  }
+  if (delta <= 0) return 0;
+  const plateTopAfter = plate.top - delta;
+  const plateFloor = viewport.top + minPlateTopInset;
+  if (plateTopAfter >= plateFloor) return delta;
+  if (overflow > 0 && overflow <= 1.5) return overflow + 1;
+  return Math.max(0, plate.top - plateFloor);
+}
