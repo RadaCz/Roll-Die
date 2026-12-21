@@ -44,6 +44,16 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
     return game, hero
 
 
+def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Lyra Mage", "elf", "wizard")
+    hero.location = "The Whispering Cellar"
+    if marked:
+        hero.quest_flags["cellar_panel_marked"] = True
+    assert "Mage Hand" in hero.known_spells
+    return game, hero
+
+
 @pytest.mark.parametrize(
     "phrase,approach",
     [
@@ -92,10 +102,90 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("rozeber dýku", None),
         ("break down the dagger", None),
         ("break down the stone panel", "force"),
+        ("otevřu desku kouzlem Mágova ruka", "mage_hand"),
+        ("použiju Mágovu ruku na desku", "mage_hand"),
+        ("cast Mage Hand on the stone slab", "mage_hand"),
+        ("vynutím otevření kamenné desky", "force"),
+        ("otevřu desku", "force"),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):
     assert classify_cellar_panel_approach(phrase, in_cellar=True) == approach
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("otevřu desku kouzlem Mágova ruka", "cs"),
+        ("Otevřít desku kouzlem Mágova ruka", "cs"),
+        ("použiju Mágovu ruku na desku", "cs"),
+        ("cast Mage Hand on the stone slab", "en"),
+    ],
+)
+def test_lite_named_mage_hand_binds_panel_interaction(phrase, language):
+    _, hero = _wizard_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language, inventory=list(hero.inventory))
+    assert proposal is not None
+    assert proposal.interaction_id == "cellar.panel_mage_hand"
+    if not phrase.startswith("Otevřít"):
+        assert proposal.approach == "mage_hand"
+    assert proposal.ability in ("Dexterity", None)
+
+
+@pytest.mark.asyncio
+async def test_named_mage_hand_force_negative_stays_athletics():
+    _, hero = _wizard_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "vynutím otevření kamenné desky",
+        pkg,
+        language="cs",
+        inventory=list(hero.inventory),
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "cellar.panel_force"
+    assert proposal.approach == "force"
+    assert proposal.ability == "Athletics"
+
+
+@pytest.mark.asyncio
+async def test_generic_open_without_spell_name_stays_force_not_mage_hand():
+    _, hero = _wizard_hero()
+    result = await interpret_player_text(
+        "otevřu desku",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.panel_force"
+    assert result.proposal.interaction_id != "cellar.panel_mage_hand"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("otevřu desku kouzlem Mágova ruka", "cs"),
+        ("cast Mage Hand on the stone slab", "en"),
+    ],
+)
+async def test_interpret_named_mage_hand_reaches_panel_mage_hand(phrase, language):
+    _, hero = _wizard_hero()
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.panel_mage_hand"
+    assert result.proposal.approach == "mage_hand"
 
 
 def test_cellar_dismantle_stays_craft():
