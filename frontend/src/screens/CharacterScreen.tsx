@@ -4,7 +4,7 @@ import type { Character, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { displayInventoryLabel, displayLocation } from '../i18n/gameDisplay';
 import { formatWizardSpeedFt } from '../character/wizardDisplay';
-import { displaySpellName } from '../spells/spellDisplay';
+import { displaySpellDescription, displaySpellName } from '../spells/spellDisplay';
 import { IconChevron, IconCheck, IconShield, IconWeapon } from '../components/characterIcons';
 import { HpBar, SpellSlots, titleCase } from '../components/characterVitals';
 import { CharacterInventoryPanel } from '../character/CharacterInventoryPanel';
@@ -562,7 +562,7 @@ export function CharacterScreen({
                         <strong>{displaySpellName(spell.name, locale, t)}</strong>
                         <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                       </div>
-                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
@@ -594,7 +594,7 @@ export function CharacterScreen({
                           <strong>{displaySpellName(spell.name, locale, t)}</strong>
                           <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                         </div>
-                        <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                        <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                         <div className="char-v2-spell-tags">
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
@@ -623,7 +623,7 @@ export function CharacterScreen({
                         <strong>{displaySpellName(spell.name, locale, t)}</strong>
                         <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                       </div>
-                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}

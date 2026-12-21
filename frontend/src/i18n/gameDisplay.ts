@@ -126,6 +126,24 @@ export function displayCreature(name: string, locale: Locale): string {
   return CREATURE_CS[name] ?? CREATURE_CS[name.trim()] ?? name;
 }
 
+/** SRD encounter planner monster id — generic Czech labels, not campaign combat names. */
+const ENCOUNTER_PLANNER_MONSTER_CS: Record<string, string> = {
+  kobold: 'Kobold',
+  goblin: 'Goblin',
+  wolf: 'Vlk',
+  bandit: 'Bandita',
+  ghoul: 'Ghúl',
+  ogre: 'Obr',
+};
+
+export function displayEncounterPlannerMonster(id: string, locale: Locale): string {
+  if (locale !== 'cs') {
+    const trimmed = id.trim();
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  }
+  return ENCOUNTER_PLANNER_MONSTER_CS[normalizeKey(id)] ?? id;
+}
+
 export function displayInventoryLabel(canonical: string, locale: Locale): string {
   if (locale !== 'cs') return canonical;
   const key = normalizeKey(canonical);

@@ -8,7 +8,7 @@ import {
   spellEngineKind,
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellDescription, displaySpellName } from './spellDisplay';
 import { spellEffectSupportLine } from './spellPlayerCopy';
 
 const KIND_LABEL: Record<string, string> = {
@@ -57,7 +57,7 @@ export function SpellDetailSheet({
         <p className="char-v2-item-type">{t(titleCase(spell.school))} · {spell.range}</p>
         <dl className="spell-detail-meta">
           <div><dt>{t('Type in Doupě Draka')}</dt><dd>{t(KIND_LABEL[kind])}</dd></div>
-          <div><dt>{t('SRD description')}</dt><dd>{spell.text || t('No description in the reference yet.')}</dd></div>
+          <div><dt>{t('SRD description')}</dt><dd>{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</dd></div>
           <div>
             <dt>{t('In this game')}</dt>
             <dd>{spellEffectSupportLine(spell, t)}</dd>

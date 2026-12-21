@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Character, ReferenceCatalog, Spell } from '../types';
 import { useI18n } from '../i18n';
-import { displayCreature } from '../i18n/gameDisplay';
+import { displayEncounterPlannerMonster } from '../i18n/gameDisplay';
 import { titleCase } from '../components/characterVitals';
 import { SpellbookPanel } from '../spells/SpellbookPanel';
 import { RulesGlossaryPanel, SpellRulesPanel } from '../spells/SpellRulesPanel';
@@ -37,8 +37,7 @@ export function ToolsScreen({
   const { t, locale } = useI18n();
 
   function monsterLabel(id: string): string {
-    const titled = id.charAt(0).toUpperCase() + id.slice(1);
-    return displayCreature(titled, locale);
+    return displayEncounterPlannerMonster(id, locale);
   }
 
   function formatEncounterXpSummary(adjustedXp: unknown, multiplier: unknown): string {

@@ -1,7 +1,13 @@
 import type { Locale } from '../i18n';
+import chapterCatalog from '../../../localization/chapter_one_display.json';
+
+const SPELL_DESC_CS: Record<string, string> =
+  (chapterCatalog as { spell_descriptions_cs?: Record<string, string> }).spell_descriptions_cs ?? {};
 
 /** SRD spell names localized in playtest-6 (engine actions stay EN). */
 export const SPELL_NAMES_CS_KEYS = [
+  'Acid Splash',
+  'Chill Touch',
   'Dancing Lights',
   'Fire Bolt',
   'Light',
@@ -9,11 +15,16 @@ export const SPELL_NAMES_CS_KEYS = [
   'Mending',
   'Message',
   'Minor Illusion',
+  'Poison Spray',
   'Prestidigitation',
+  'Ray of Frost',
+  'Shocking Grasp',
   'Burning Hands',
   'Mage Armor',
   'Magic Missile',
   'Shield',
+  'Sleep',
+  'Thunderwave',
   'Guidance',
   'Resistance',
   'Sacred Flame',
@@ -38,4 +49,15 @@ export function displaySpellName(name: string, locale: Locale, t: (label: string
 
 export function shieldSpellI18nKey(): string {
   return SHIELD_SPELL_I18N_KEY;
+}
+
+/** Czech player-facing SRD blurbs for starting-list spells; engine text stays EN. */
+export function displaySpellDescription(
+  name: string,
+  englishText: string,
+  locale: Locale,
+): string {
+  if (locale !== 'cs' || !englishText.trim()) return englishText;
+  const trimmed = name.trim();
+  return SPELL_DESC_CS[trimmed] ?? englishText;
 }

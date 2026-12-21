@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { titleCase } from '../components/characterVitals';
 import { highestSpellLevel } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellDescription, displaySpellName } from './spellDisplay';
 import { spellCostLabel } from './spellPlayerCopy';
 
 export function SrdSpellReference({ character, spells }: { character: Character | null; spells: Spell[] }) {
@@ -61,7 +61,7 @@ export function SrdSpellReference({ character, spells }: { character: Character 
                 <SpellNarrativeOnlyTag />
               )}
             </summary>
-            <p>{spell.text}</p>
+            <p>{displaySpellDescription(spell.name, spell.text, locale)}</p>
           </details>
         ))}
         {!filtered.length && <p className="empty-note">{t('No spells match that search. Try another name or level.')}</p>}
