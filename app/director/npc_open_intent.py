@@ -41,8 +41,9 @@ _AMBIGUOUS_NPC_RE = re.compile(
 
 _DIRECT_ADDRESS_QUESTION_RE = re.compile(
     r"^(?:mara|mary|marou|mare|maru|maro|caldus|calduse|caldusem|caldusa|caldusovi|"
-    r"nib|niba|nibem|nibovi)\b\s*[:,]\s*"
-    r"(?:what|why|where|when|who|how|co|pro[cč]|kde|kdy|kdo|jak|"
+    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])\s*"
+    r"(?:what|why|where|when|who|how|can|could|may|co|pro[cč]|kde|kdy|kdo|jak|"
+    r"m[uů]že[sš]?|muze[sš]?|dok[aá]že[sš]?|dokaze[sš]?|"
     r"tell|řek|rek|vysv[eě]|explain|objasn)",
     re.I,
 )
