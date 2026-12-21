@@ -12,7 +12,11 @@ from typing import Any
 from app.engine.cellar_passage import mentions_thieves_tools
 
 from .models import StructuredActionProposal
-from .scene_interaction_match import player_method_is_uncommitted, player_text_has_goal
+from .scene_interaction_match import (
+    player_method_is_uncommitted,
+    player_text_has_goal,
+    player_text_names_spell,
+)
 
 CRYPT = "The Forgotten Crypt"
 
@@ -102,6 +106,14 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _mentions_detect_magic(text: str) -> bool:
+    """Use the catalog's localized spell name as well as English aliases."""
+    folded = _fold(text)
+    return player_text_names_spell("Detect Magic", text) or bool(
+        re.search(r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b|\bodhal\w*\s+magie\b", folded)
+    )
+
+
 def _is_inquire_or_conditional(folded: str) -> bool:
     """Questions / capability checks — never rewrite into an attempt."""
     if _NEGATE_RE.search(folded):
@@ -124,7 +136,7 @@ def classify_crypt_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
-    if re.search(r"\bdetect magic\b|\bdetekc\w* magie\b|\bodhal\w* magii\b", folded) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
+    if _mentions_detect_magic(text) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
         if _is_inquire_or_conditional(folded):
             return "ambiguous"
         return "detect_magic"
@@ -215,7 +227,7 @@ def _echo_ward_open_intent(
         r"\b(echo|ward|glyph|trap|haunt|detect\s+magic|mage\s+hand|thieves|bind|silence)\b",
         folded,
     ):
-        if re.search(r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded):
+        if _mentions_detect_magic(text):
             if "crypt.detect_magic_echo_ward" in interactions:
                 q = (
                     "Detect Magic je připravené a máš slot — chceš ho teď seslat na Echo Ward?"
@@ -240,11 +252,9 @@ def _echo_ward_open_intent(
             return _echo_clarify(text, interactions, language=language, question=q)
         return _echo_clarify(text, interactions, language=language)
 
-    if "crypt.detect_magic_echo_ward" in interactions and re.search(
-        r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded
-    ):
+    if "crypt.detect_magic_echo_ward" in interactions and _mentions_detect_magic(text):
         # Attempt only: cast / reveal — not "can I cast".
-        if re.search(r"\b(cast|reveal|sense|odhal|sesl)\b", folded) or re.fullmatch(
+        if re.search(r"\b(cast|reveal|sense|odhal|sesl\w*|ses[ií]l\w*|zakl\w*)\b", folded) or re.fullmatch(
             r"detect\s+magic", folded
         ):
             if re.search(r"echo|ward|glyph|haunt|brass", folded) or "crypt.detect_magic_wards" not in interactions:

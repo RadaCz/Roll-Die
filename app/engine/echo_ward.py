@@ -101,7 +101,7 @@ def _wants_detect_magic(folded: str) -> bool:
         return False
     return bool(
         re.search(
-            r"\b(detect\s+magic|detekc\w*\s+magie|reveal.{0,24}(?:ward|echo).{0,16}magic|"
+            r"\b(detect\s+magic|detekc\w*\s+magie|odhal\w*\s+magie|reveal.{0,24}(?:ward|echo).{0,16}magic|"
             r"sense\s+magic.{0,24}(?:ward|echo))\b",
             folded,
         )

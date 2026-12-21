@@ -37,6 +37,7 @@ def hero_in_scene(location, klass="wizard"):
     (CELLAR, "cleric", "Otevřu desku kouzlem Vedení.", "cellar.panel_guidance"),
     (CELLAR, "cleric", "I open the panel using Guidance.", "cellar.panel_guidance"),
     (CELLAR, "wizard", "Otevřu desku Mágovou rukou.", "cellar.panel_mage_hand"),
+    (CELLAR, "wizard", "Sesílám Mágovu ruku na desku.", "cellar.panel_mage_hand"),
     (VAULT, "wizard", "Osvobodím vězně Mágovou rukou.", "vault.free_prisoner_mage_hand"),
     (VAULT, "wizard", "I unlock the captive's chains using Mage Hand.", "vault.free_prisoner_mage_hand"),
     (VAULT, "cleric", "Rozbiju řetězy kouzlem Vedení a osvobodím vězně.", "vault.free_prisoner_force_guidance"),
@@ -175,6 +176,46 @@ def test_spell_name_requires_whole_words_and_accepts_localized_single_word():
     assert not player_text_names_spell("Light", "I lightly open the panel.")
     assert player_text_names_spell("Guidance", "Otevřu desku Vedením.")
     assert player_text_names_spell("Guidance", "Otevru desku kouzlem Vedeni.")
+
+
+@pytest.mark.asyncio
+async def test_localized_first_person_detect_magic_reaches_crypt_handler():
+    engine, hero = hero_in_scene(CRYPT, "wizard")
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+    hero.known_spells = ["Detect Magic"]
+    hero.prepared_spells = ["Detect Magic"]
+    hero.spell_slots = {1: 1}
+    result = await interpret_player_text(
+        "Sesílám Odhalení magie na ochrany relikvie.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal.interaction_id == "crypt.detect_magic_wards"
+    assert result.action_text == "reveal the wards with Detect Magic"
+
+
+@pytest.mark.asyncio
+async def test_localized_first_person_detect_magic_reaches_echo_ward_handler():
+    engine = GameEngine(random.Random(11))
+    hero = engine.create_character(5, "Method", "human", "wizard")
+    hero.location = CRYPT
+    hero.quest_flags["echo_ward_quest_accepted"] = True
+    hero.known_spells = ["Detect Magic"]
+    hero.prepared_spells = ["Detect Magic"]
+    hero.spell_slots = {1: 1}
+    result = await interpret_player_text(
+        "Sesílám Odhalení magie na Echo Ward.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal.interaction_id == "crypt.detect_magic_echo_ward"
+    assert result.action_text == "reveal the Echo Ward with Detect Magic"
 
 
 @pytest.mark.parametrize("location,text,iid,flag", [

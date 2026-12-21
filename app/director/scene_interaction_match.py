@@ -93,7 +93,7 @@ _SPELL_PANEL_OBJECT_RE = re.compile(
     re.I,
 )
 _SPELL_PANEL_USE_RE = re.compile(
-    r"(?:\bcast\b|kouzlem|použij|pouzij|použív|pouziv|"
+    r"(?:\bcast\b|kouzlem|sesl\w*|ses[ií]l\w*|zakl\w*|použij|pouzij|použív|pouziv|"
     r"\bopen\b|otevř|otevr|open the panel with|na desku|"
     r"on the (?:stone )?(?:slab|panel))",
     re.I,
