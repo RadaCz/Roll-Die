@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
+from .scene_interaction_match import fold_text as _fold_scene, player_inspects_wet_tracks
 
 CORRIDOR = "The Sunken Corridor"
 
@@ -130,7 +131,7 @@ _LIGHT_TARGET_RE = re.compile(
 
 
 def _fold(text: str) -> str:
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+    return _fold_scene(text)
 
 
 def _mentions_stalker(text: str) -> bool:
@@ -151,7 +152,7 @@ def classify_corridor_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
-    if _TRACKS_RE.search(folded):
+    if _TRACKS_RE.search(folded) or player_inspects_wet_tracks(text):
         hits.append("tracks")
     if _FOLLOW_TRACKS_RE.search(folded):
         hits.append("follow_tracks")

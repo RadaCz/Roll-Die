@@ -35,6 +35,11 @@ def _hero_at_corridor(**flags: bool) -> tuple[GameEngine, CharacterState]:
     "phrase,approach",
     [
         ("Prohlédnu mokré stopy na kamenech.", "tracks"),
+        (
+            "skloním se ke mokrým stopám v chodbě a podívám se, kam vedou",
+            "tracks",
+        ),
+        ("prohlédnu mokré stopy", "tracks"),
         ("Studuju ty otisky u zdi.", "tracks"),
         ("I'll inspect the wet footprints.", "tracks"),
         ("I study the tracks along the flooded stones.", "tracks"),
@@ -85,6 +90,14 @@ def test_lite_maps_corridor_listen_and_tracks_before_warning():
     tracks = lite_interpret("I'll inspect the wet footprints.", pkg, language="en")
     assert tracks is not None
     assert tracks.interaction_id == "corridor.inspect_tracks"
+
+    natural_cs = lite_interpret(
+        "skloním se ke mokrým stopám v chodbě a podívám se, kam vedou",
+        pkg,
+        language="cs",
+    )
+    assert natural_cs is not None
+    assert natural_cs.interaction_id == "corridor.inspect_tracks"
 
 
 def test_lite_maps_stalker_and_waterway_after_mara_warning():
@@ -275,4 +288,27 @@ def test_engine_resolves_normalized_listen_from_open_intent():
     assert result is not None
     assert result.state_changed
     assert hero.quest_flags.get("heard_waterway_danger") or hero.quest_flags.get("mara_warned")
+    assert game is not None
+
+
+@pytest.mark.asyncio
+async def test_natural_cs_tracks_phrase_inspects_without_generic_quiet_fallback():
+    from app.engine.discoveries import try_focused_inspect
+
+    game, hero = _hero_at_corridor()
+    phrase = "skloním se ke mokrým stopám v chodbě a podívám se, kam vedou"
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "corridor.inspect_tracks"
+    result = try_focused_inspect(hero, interpreted.action_text)
+    assert result is not None
+    assert result.state_changed
+    assert hero.quest_flags.get("disc_track_sunken_corridor")
     assert game is not None
