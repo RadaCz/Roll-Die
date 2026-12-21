@@ -1061,6 +1061,13 @@ export function localizeMechanicsLine(line: string, locale: Locale): string {
     .replace(/\bd20\b/gi, 'k20')
     .replace(/\bhit\.?$/gi, 'zásah.')
     .replace(/\bmiss\.?$/gi, 'minutí.');
+  return localizeEmbeddedSceneNames(output, 'cs');
+}
+
+/** Replace embedded EN scene/creature/location tokens without re-matching Czech labels like Gobliní. */
+export function localizeEmbeddedSceneNames(text: string, locale: Locale): string {
+  if (locale !== 'cs' || !text.trim()) return text;
+  let output = text;
   output = output.replace(sceneNamePattern, (_, prefix: string, name: string) =>
     prefix + (sceneNames.get(name.toLowerCase()) ?? name));
   for (const [en, cs] of Object.entries(ITEM_LABEL_CS)) {

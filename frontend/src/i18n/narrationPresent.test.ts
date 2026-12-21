@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presentNarrationProse } from './narrationPresent';
+import { localizeEmbeddedCatalogNames, presentNarrationProse } from './narrationPresent';
 
 describe('narrationPresent', () => {
   it('strips English engine cooldown from CS prose display', () => {
@@ -29,5 +29,21 @@ describe('narrationPresent', () => {
   it('leaves EN prose unchanged', () => {
     const raw = 'You pause in The Sunken Corridor.';
     expect(presentNarrationProse(raw, 'en')).toBe(raw);
+  });
+
+  it('does not remangle already-Czech Gobliní trh / Gobliním trhu in journal prose', () => {
+    expect(presentNarrationProse('Cestuješ do místa Gobliní trh.', 'cs')).toBe(
+      'Cestuješ do místa Gobliní trh.',
+    );
+    const beat =
+      'Okamžik na Gobliním trhu se zastaví — i kapky vody znějí hlasitěji.';
+    expect(presentNarrationProse(beat, 'cs')).toBe(beat);
+    expect(presentNarrationProse(beat, 'cs')).not.toMatch(/zvěd/i);
+  });
+
+  it('still localizes standalone English Goblin tokens via catalog substitution', () => {
+    expect(localizeEmbeddedCatalogNames('A Goblin scout watches the stall.', 'cs')).toContain(
+      'Gobliní zvěd',
+    );
   });
 });
