@@ -1600,7 +1600,10 @@ _CELLAR_THIEVES_TOOLS_MENTION = re.compile(
 
 
 def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[str, float]]:
-    from .scene_interaction_match import player_inspects_wet_tracks
+    from .scene_interaction_match import (
+        player_follows_broken_moon_mark_to_market,
+        player_inspects_wet_tracks,
+    )
 
     allowed = set(allowed_ids)
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
@@ -1623,4 +1626,10 @@ def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[s
         and not any(row[0] == "corridor.inspect_tracks" for row in hits)
     ):
         hits.append(("corridor.inspect_tracks", 0.85))
+    if (
+        "corridor.follow_brass_token_to_market" in allowed
+        and player_follows_broken_moon_mark_to_market(text)
+        and not any(row[0] == "corridor.follow_brass_token_to_market" for row in hits)
+    ):
+        hits.append(("corridor.follow_brass_token_to_market", 0.85))
     return hits

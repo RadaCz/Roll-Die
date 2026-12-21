@@ -27,6 +27,31 @@ _FOLLOW_VERB_RE = re.compile(
     re.I,
 )
 
+_BROKEN_MOON_MARK_RE = re.compile(
+    r"(?:broken[\s-]*moon|zlomen\w*\s+m[eě]s\w*|"
+    r"pečet\w*|pecet\w*|mosazn\w*\s+žeton\w*|mosazn\w*\s+zeton\w*|"
+    r"brass\s+token|fence\s+mark)",
+    re.I,
+)
+
+_MARKET_DEST_RE = re.compile(
+    r"(?:\bgoblin\s+market\b|\bmarket\b|trh\w*|tržišt\w*|trzist\w*|\bnib\b)",
+    re.I,
+)
+
+_TRAVEL_FOLLOW_MOTION_RE = re.compile(
+    r"(?:follow|sleduj|sledovat|následuj|nasleduj|"
+    r"půjdu|pujdu|jdu|jít|jit|vyraz|head|go\b|travel|"
+    r"\bpodle\b|\balong\b|toward|towards|"
+    r"k\s+trh)",
+    re.I,
+)
+
+_SOCIAL_ASK_RE = re.compile(
+    r"(?:zept|ask|mluv|talk|promluv|co znamen|what does|mean|vysvět|vysvet)",
+    re.I,
+)
+
 
 def fold_text(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -74,3 +99,41 @@ def player_text_matches_inspect_row(
         return False
     hits = sum(1 for tok in pkg_tokens if tok in folded)
     return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 2)
+
+
+def player_follows_broken_moon_mark_to_market(text: str) -> bool:
+    """Travel/follow phrasing toward market using the logged broken-moon fence mark (CS/EN)."""
+    folded = fold_text(text)
+    if not folded or not _BROKEN_MOON_MARK_RE.search(folded):
+        return False
+    if not _TRAVEL_FOLLOW_MOTION_RE.search(folded):
+        return False
+    if _INSPECT_VERB_RE.search(folded) and not _MARKET_DEST_RE.search(folded):
+        if not re.search(r"(?:podle|along|toward|sleduj|follow|půjdu|pujdu|jdu)", folded):
+            return False
+    if _SOCIAL_ASK_RE.search(folded) and not _MARKET_DEST_RE.search(folded):
+        return False
+    if _MARKET_DEST_RE.search(folded):
+        return True
+    if re.search(r"(?:toward|mark).{0,24}(?:market|trh)|mark.{0,32}market", folded):
+        return True
+    return bool(
+        re.search(r"(?:sleduj|sledovat|follow).{0,40}(?:pečet|pecet|mark|moon|měs|mes)", folded)
+    )
+
+
+def player_text_matches_travel_row(
+    text: str,
+    row: dict[str, Any],
+    *,
+    extra_labels: tuple[str, ...] = (),
+) -> bool:
+    """Follow/travel verb + enough token overlap with a scene travel interaction row."""
+    folded = fold_text(text)
+    if not _TRAVEL_FOLLOW_MOTION_RE.search(folded):
+        return False
+    pkg_tokens = package_inspect_tokens(row, extra_labels=extra_labels)
+    if not pkg_tokens:
+        return False
+    hits = sum(1 for tok in pkg_tokens if tok in folded)
+    return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
