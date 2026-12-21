@@ -38,7 +38,7 @@ export function SpellDetailSheet({
   const { t, locale } = useI18n();
   const block = castBlockReasonKey(character, spell, Boolean(busy));
   const blockMessage = block ? t(CAST_BLOCK_MESSAGES[block]) : null;
-  const kind = spellEngineKind(spell);
+  const kind = spellEngineKind(spell, character);
   const action = buildCastAction(character, spell.name);
   const canCast = block === null;
 

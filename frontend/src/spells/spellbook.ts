@@ -203,8 +203,13 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Hunger of Hadar': 'save',
 };
 
-export function spellEngineKind(spell: Spell): SpellEngineKind {
-  if (!spell.effect_modeled) return 'unsupported';
+export function spellEngineKind(spell: Spell, character?: Character): SpellEngineKind {
+  // Detect Magic is intentionally scene-scoped: its utility effect is real in
+  // the Crypt/Vault contracts even though it is not a global combat effect in
+  // the catalog payload. Keep the detail sheet and scene spellbook honest.
+  if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
+    return 'unsupported';
+  }
   return ENGINE_KIND[spell.name] ?? 'utility';
 }
 
