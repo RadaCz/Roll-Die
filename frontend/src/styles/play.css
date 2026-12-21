@@ -5253,8 +5253,10 @@
 }
 
 .play-chapter-one-layout .play-world-stage-head {
-  display: block;
-  margin: 0 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin: 0 10px 4px;
   padding: 0 2px;
   min-width: 0;
 }
@@ -5462,10 +5464,6 @@
 
 .play-character-rail-link:disabled {
   opacity: 0.45;
-}
-
-.play-chapter-one-layout .play-world-stage-head {
-  display: none;
 }
 
 .play-situation-compact-closed {
