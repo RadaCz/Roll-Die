@@ -59,6 +59,7 @@ _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "mage-armor": ("mage_armor", "", None, None),
     "shield": ("reaction_shield", "", None, None),
     "misty-step": ("teleport", "30", None, None),
+    "faerie-fire": ("faerie_fire", "", "dexterity", "none"),
 }
 
 _CONCENTRATION_BUFF_INDEX: dict[str, str] = {

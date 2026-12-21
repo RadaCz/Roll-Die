@@ -303,7 +303,7 @@ class SpellcastingPipeline:
             if remodeled is not None:
                 kind, dice, save_ability, save_on_success = remodeled
     
-        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"}
+        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep", "faerie_fire"}
         if damage_kind:
             if monster and target_name and not SpellcastingPipeline.enemy_matches_target(monster, target_name):
                 facts = {
@@ -695,6 +695,61 @@ class SpellcastingPipeline:
                 events.append(
                     f"{selected} lets you briefly blink up to {distance_ft} feet through silver mist."
                 )
+        elif kind == "faerie_fire":
+            from .conditions import apply_monster_condition
+            from .concentration import EFFECT_FAERIE_FIRE, start_concentration
+            from .saving_throws import SavingThrowRequest, format_saving_throw_lines, perform_monster_saving_throw
+
+            dc = spell_save_dc(character)
+            save_outcome = perform_monster_saving_throw(
+                self._engine,
+                monster,
+                SavingThrowRequest(
+                    ability="dexterity",
+                    dc=dc,
+                    source="spell",
+                    source_id="faerie_fire",
+                ),
+            )
+            save_result = save_outcome.to_facts()
+            save_result["dc"] = dc
+            events.extend(
+                format_saving_throw_lines(
+                    save_outcome,
+                    context="You cast Faerie Fire.",
+                )
+            )
+            events.extend(
+                start_concentration(
+                    character,
+                    spell_name=selected,
+                    effect=EFFECT_FAERIE_FIRE,
+                )
+            )
+            if save_outcome.success:
+                events.append(f"{monster.name} slips free of the Faerie Fire glow.")
+            else:
+                apply_monster_condition(
+                    monster,
+                    "faerie_fire",
+                    "faerie_fire",
+                    applied_at_round=character.combat_round,
+                )
+                events.append(
+                    f"{monster.name} is outlined in Faerie Fire; attacks against it have advantage while you concentrate."
+                )
+            effect_facts.update({
+                "condition": "faerie_fire",
+                "concentration": selected,
+                "target": monster.name,
+                "applied": not save_outcome.success,
+            })
+            merged_save_facts = {"save": save_result, "spell": selected}
+            spell_outcome = {
+                "concentration_effect": EFFECT_FAERIE_FIRE,
+                "target": monster.name,
+                "applied": not save_outcome.success,
+            }
         elif kind == "concentration_buff":
             from .concentration import (
                 EFFECT_BLESS,

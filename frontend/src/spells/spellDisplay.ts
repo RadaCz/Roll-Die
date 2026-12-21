@@ -29,6 +29,7 @@ export const SPELL_NAMES_CS_KEYS = [
   'Ray of Frost',
   'Shocking Grasp',
   'Burning Hands',
+  'Faerie Fire',
   'Mage Armor',
   'Magic Missile',
   'Shield',

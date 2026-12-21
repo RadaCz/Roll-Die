@@ -13,8 +13,9 @@ if TYPE_CHECKING:
 EFFECT_BLESS = "bless"
 EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
 EFFECT_GUIDANCE = "guidance"
+EFFECT_FAERIE_FIRE = "faerie_fire"
 
-CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility", "Guidance"})
+CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility", "Guidance", "Faerie Fire"})
 
 
 def concentration_active(character: CharacterState) -> bool:
@@ -68,6 +69,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
     elif spell == "Invisibility" or effect == "invisible":
         character.invisible = False
         msg = "Invisibility ends."
+    elif effect == EFFECT_FAERIE_FIRE:
+        msg = "Faerie Fire ends — the outlined target loses its glow."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
     else:
@@ -103,6 +106,8 @@ def start_concentration(
         events.append(
             f"Shield of Faith: +2 AC while you concentrate (AC {character.armor_class})."
         )
+    elif effect == EFFECT_FAERIE_FIRE:
+        events.append("Faerie Fire: a failed Dexterity save outlines the target; attacks against it have advantage while you concentrate.")
     return events
 
 

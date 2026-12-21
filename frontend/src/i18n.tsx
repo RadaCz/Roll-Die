@@ -693,6 +693,7 @@ const cs: Record<string, string> = {
   'Ray of Frost': 'Paprsek mrazu',
   'Shocking Grasp': 'Šokující úchop',
   'Burning Hands': 'Hořící ruce',
+  'Faerie Fire': 'Vířící světlo',
   'Mage Armor': 'Mágova zbroj',
   'Magic Missile': 'Magická střela',
   Sleep: 'Spánek',
