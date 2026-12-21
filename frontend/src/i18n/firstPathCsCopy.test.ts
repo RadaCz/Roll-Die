@@ -51,6 +51,26 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(t('Healer')).not.toMatch(/^Lekar$/);
   });
 
+  it('localizes hero creation wizard and first-path hub strings', () => {
+    const t = csT();
+    expect(t('Home')).toBe('Úvod');
+    expect(t('Review')).toBe('Shrnutí');
+    expect(t('Campaign')).toBe('Kampaň');
+    expect(t('YOU COULD')).toBe('MŮŽEŠ ZKUSIT');
+    expect(t('Create a character to begin a campaign.')).toBe('Pro začátek kampaně vytvoř postavu.');
+    expect(t('Choose or create an adventurer to track quests.')).toBe(
+      'Pro sledování úkolů vyber nebo vytvoř dobrodružce.',
+    );
+    expect(t('Choose a ready-made adventurer or shape your own from the ground up.')).toMatch(
+      /od základu/,
+    );
+    const nibWhy = t(
+      'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.',
+    );
+    expect(nibWhy).toMatch(/obchoduje s tajemstvími/);
+    expect(nibWhy).not.toMatch(/obchoduje se tajemstvími/);
+  });
+
   it('localizes play journal fold and quest title with Czech diacritics', () => {
     const t = csT();
     expect(t('Earlier story')).toBe('Dřívější děj');
