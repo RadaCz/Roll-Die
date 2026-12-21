@@ -5,6 +5,7 @@ import {
   buildCastAction,
   castBlockReasonKey,
   CAST_BLOCK_MESSAGES,
+  spellEffectModeledForPlay,
   spellEngineKind,
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
@@ -47,7 +48,7 @@ export function SpellDetailSheet({
         <p className="spellbook-detail-eyebrow">{spell.level === 0 ? t('Cantrip') : `${t('Level')} ${spell.level}`}</p>
         <h2 id="spell-detail-title">
           {displaySpellName(spell.name, locale, t)}
-          {!spell.effect_modeled && (
+          {!spellEffectModeledForPlay(character, spell) && (
             <>
               {' '}
               <SpellNarrativeOnlyTag className="char-v2-tag warn spell-detail-tag" />
@@ -60,7 +61,7 @@ export function SpellDetailSheet({
           <div><dt>{t('SRD description')}</dt><dd>{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</dd></div>
           <div>
             <dt>{t('In this game')}</dt>
-            <dd>{spellEffectSupportLine(spell, t)}</dd>
+            <dd>{spellEffectSupportLine(spell, t, character)}</dd>
           </div>
           {spell.level > 0 && (
             <div><dt>{t('Slot cost')}</dt><dd>{t('Level')} {spell.level}</dd></div>

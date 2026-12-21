@@ -566,7 +566,7 @@ export function CharacterScreen({
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                        <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                        <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
                         <span className="char-v2-tag prepared">{t('Ready now')}</span>
                         {spellCombatTimingHint(spell, t) && (
                           <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
@@ -598,7 +598,7 @@ export function CharacterScreen({
                         <div className="char-v2-spell-tags">
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                          <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                          <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
                           {statusLabel && (
                             <span className="char-v2-tag warn">{statusLabel}</span>
                           )}

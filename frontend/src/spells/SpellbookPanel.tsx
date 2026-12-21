@@ -10,6 +10,7 @@ import {
   heroStoryOnlySpellRows,
   isCasterClass,
   modeledCombatSpells,
+  spellEffectModeledForPlay,
   spellEngineKind,
   usesPreparedSpells,
 } from './spellbook';
@@ -111,13 +112,13 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
         <ul className="spellbook-list">
           {items.map(({ spell, known, prepared }) => {
             const block = castBlockReasonKey(character, spell, busy);
-            const ready = spell.effect_modeled && block === null;
+            const ready = spellEffectModeledForPlay(character, spell) && block === null;
             const statusLabel = spellWorksInPlayLabel(spell, character, t);
             return (
               <li key={spell.name}>
                 <button
                   type="button"
-                  className={`spellbook-row${ready ? ' ready' : ''}${!spell.effect_modeled ? ' catalog-only' : ''}`}
+                className={`spellbook-row${ready ? ' ready' : ''}${!spellEffectModeledForPlay(character, spell) ? ' catalog-only' : ''}`}
                   onClick={() => setSelected(spell)}
                 >
                   <span className="spellbook-level">{spell.level === 0 ? 'C' : spell.level}</span>
@@ -130,7 +131,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   <span className="spellbook-badges">
                     {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
                     {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
-                    <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+                    <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
                     {statusLabel && (
                       <span className="char-v2-tag warn">{statusLabel}</span>
                     )}

@@ -9,8 +9,8 @@ export const SPELL_SECTION_LEAD =
 export const SPELLBOOK_SLOTS_NOTE =
   'Cantrips never use a spell slot. Each leveled spell spends one slot at that level or higher when you cast it.';
 
-export function spellCostLabel(spell: Spell, t: (key: string) => string): string {
-  if (!spell.effect_modeled) {
+export function spellCostLabel(spell: Spell, t: (key: string) => string, character?: Character): string {
+  if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
     return t('Rulebook only — not castable yet');
   }
   if (spell.level === 0) {
@@ -21,17 +21,14 @@ export function spellCostLabel(spell: Spell, t: (key: string) => string): string
 
 /** Status chip when cost alone is not enough (e.g. blocked or catalog). */
 export function spellWorksInPlayLabel(spell: Spell, character: Character, t: (key: string) => string): string | null {
-  if (!spell.effect_modeled) {
-    return t('Not castable yet');
-  }
   if (!spellEffectModeledForPlay(character, spell)) {
     return t('Not castable yet');
   }
   return null;
 }
 
-export function spellEffectSupportLine(spell: Spell, t: (key: string) => string): string {
-  if (!spell.effect_modeled) {
+export function spellEffectSupportLine(spell: Spell, t: (key: string) => string, character?: Character): string {
+  if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
     return t('Rulebook only — casting does not change the game yet.');
   }
   if (spell.level === 0) {

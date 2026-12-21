@@ -82,6 +82,8 @@ describe('spellbook', () => {
     expect(detectMagicSceneModeled(cryptWizard)).toBe(true);
     expect(spellEffectModeledForPlay(cryptWizard, detect)).toBe(true);
     expect(castBlockReasonKey(cryptWizard, detect, false)).toBeNull();
+    expect(heroModeledSpellRows(cryptWizard, spells).map(row => row.spell.name)).toContain('Detect Magic');
+    expect(heroStoryOnlySpellRows(cryptWizard, spells).map(row => row.spell.name)).not.toContain('Detect Magic');
   });
 
   it('respects the engine reaction-only Shield contract', () => {
