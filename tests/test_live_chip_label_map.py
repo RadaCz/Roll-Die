@@ -404,6 +404,127 @@ def test_lite_maps_shrine_toward_underground_river_chip():
     assert travel.state_changed
 
 
+def _green_hand_return_hero(location: str, *, coda: bool = False):
+    from app.engine.broken_moon_wharf import FLAG_WHARF_KNOWN
+
+    from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 3
+    hero.location = location
+    flags = {
+        "chapter_one_complete": True,
+        FLAG_QUEST_ACCEPTED: True,
+        FLAG_WHARF_KNOWN: True,
+    }
+    if coda:
+        flags["caldus_warden_victory_reported"] = False
+    else:
+        flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags = flags
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "location,phrase,interaction_id,expected_location",
+    [
+        (
+            "The Moonbroken Landing",
+            "Zpět na Gobliní trh",
+            "landing.travel_market",
+            "The Goblin Market",
+        ),
+        (
+            "The Moonbroken Landing",
+            "Return to the Goblin Market",
+            "landing.travel_market",
+            "The Goblin Market",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Zpět na Gobliní trh",
+            "wharf.travel_market",
+            "The Goblin Market",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Return to the Moonbroken Landing",
+            "wharf.travel_landing",
+            "The Moonbroken Landing",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Zpět na Přístaviště zlomeného měsíce",
+            "wharf.travel_landing",
+            "The Moonbroken Landing",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Return to Přístaviště zlomeného měsíce",
+            "wharf.travel_landing",
+            "The Moonbroken Landing",
+        ),
+    ],
+)
+def test_lite_maps_green_hand_return_travel_chip_labels(
+    location, phrase, interaction_id, expected_location,
+):
+    game, hero = _green_hand_return_hero(location)
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == expected_location
+    assert travel.state_changed
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "location,phrase,interaction_id,expected_location",
+    [
+        (
+            "The Moonbroken Landing",
+            "Zpět na Gobliní trh",
+            "landing.travel_market",
+            "The Goblin Market",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Zpět na Gobliní trh",
+            "wharf.travel_market",
+            "The Goblin Market",
+        ),
+        (
+            "The Broken Moon Wharf",
+            "Zpět na Přístaviště zlomeného měsíce",
+            "wharf.travel_landing",
+            "The Moonbroken Landing",
+        ),
+    ],
+)
+async def test_interpret_player_text_normalizes_green_hand_return_chips(
+    location, phrase, interaction_id, expected_location,
+):
+    game, hero = _green_hand_return_hero(location)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == interaction_id
+    travel, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.location == expected_location
+    assert travel.state_changed
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "phrase,language,expected_location",

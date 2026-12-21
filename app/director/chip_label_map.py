@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.display_localization import (
+    _embed_location_names_in_label,
+    display_travel_chip_label,
+)
+
 from .models import StructuredActionProposal
 
 def _fold(text: str) -> str:
@@ -90,11 +95,61 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Travel toward Podzemní řeka"): "shrine.travel_underground_river",
     _fold("Reach the Underground River via the shrine"): "market.travel_shrine_for_river",
     _fold("K Podzemní řece přes svatyni"): "market.travel_shrine_for_river",
-    _fold("Return to the Goblin Market"): "soft_ledger.travel_market",
-    _fold("Zpět na Gobliní trh"): "soft_ledger.travel_market",
-    _fold("Return to the Soft Ledger Cut"): "brass_yard.travel_soft_ledger",
-    _fold("Zpět do Výřezu měkké účetní knihy"): "brass_yard.travel_soft_ledger",
 }
+
+
+def _visible_chip_label_variants(en_label: str) -> set[str]:
+    """EN label_key, CS i18n, and mixed CS fallback players may type."""
+    if not en_label.strip():
+        return set()
+    en = en_label.strip()
+    variants = {en, display_travel_chip_label(en, "cs"), _embed_location_names_in_label(en)}
+    return {_fold(v) for v in variants if v}
+
+
+def _chip_label_bindable(row: dict[str, Any]) -> bool:
+    iid = str(row.get("interaction_id") or "")
+    category = str(row.get("category") or "")
+    if iid == "explore.survey":
+        return True
+    if category == "travel" or iid.startswith("travel.") or ".travel_" in iid:
+        return True
+    if iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}:
+        return True
+    return False
+
+
+def _proposal_for_chip_row(row: dict[str, Any], *, text: str) -> StructuredActionProposal:
+    iid = str(row.get("interaction_id") or "")
+    category = str(row.get("category") or "")
+    kind: str | None = None
+    if (
+        category == "travel"
+        or iid.startswith("travel.")
+        or ".travel_" in iid
+        or iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}
+    ):
+        kind = "travel"
+    return StructuredActionProposal(
+        interaction_id=iid,
+        normalized_action=row.get("suggested_action_text") or text.strip(),
+        intent_kind=kind,
+        confidence=0.98,
+    )
+
+
+def _match_scene_visible_chip_label(
+    folded: str,
+    interactions: list[dict[str, Any]],
+) -> StructuredActionProposal | None:
+    for row in interactions:
+        if not _chip_label_bindable(row):
+            continue
+        label = str(row.get("label") or "")
+        if folded not in _visible_chip_label_variants(label):
+            continue
+        return _proposal_for_chip_row(row, text=folded)
+    return None
 
 
 def _row_for_travel_action(
@@ -137,6 +192,10 @@ def match_live_ui_chip_label(
                 confidence=0.98,
             )
 
+    scene_chip = _match_scene_visible_chip_label(folded, interactions)
+    if scene_chip:
+        return scene_chip
+
     target_iid = _EXACT_CHIP_LABEL_TO_INTERACTION.get(folded)
     if target_iid:
         row = next(
@@ -166,20 +225,6 @@ def match_live_ui_chip_label(
                 normalized_action=row.get("suggested_action_text") or travel_action,
                 intent_kind="travel",
                 confidence=0.98,
-            )
-
-    for row in interactions:
-        label = _fold(str(row.get("label") or ""))
-        if label != folded:
-            continue
-        iid = str(row.get("interaction_id") or "")
-        category = str(row.get("category") or "")
-        if iid == "explore.survey" or category == "travel" or iid.startswith("travel."):
-            return StructuredActionProposal(
-                interaction_id=iid,
-                normalized_action=row.get("suggested_action_text") or text.strip(),
-                intent_kind="travel" if category == "travel" or iid.startswith("travel.") else None,
-                confidence=0.96,
             )
 
     from app.engine.background_features import feature_for_action
