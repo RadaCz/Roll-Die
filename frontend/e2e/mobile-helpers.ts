@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { compactOpeningSituationScrollDelta } from '../src/screens/adventureReplyReveal.ts';
 
 /** Approximate software keyboard shrinking the visual viewport on mobile WebViews. */
 export const MOBILE_KEYBOARD_VIEWPORT_RATIO = 0.52;
@@ -159,35 +160,41 @@ export async function scrollPlayFeedProseIntoViewport(locator: Locator, minRatio
 /** Mirror AdventureScreen compact-opening scroll nudge after layout-affecting DOM changes (e.g. font stress). */
 export async function alignPlayCompactOpeningStake(page: Page, opts?: { keepPlateGlance?: boolean }) {
   const keepPlateGlance = opts?.keepPlateGlance !== false;
-  await page.evaluate((keepGlance) => {
+  const layout = await page.evaluate(() => {
     const scene = document.querySelector('.play-chapter-main') as HTMLElement | null;
-    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return null;
     const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
     const risk = scene.querySelector('[data-testid="play-situation-risk"]');
     const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
-    const anchor = risk ?? objective;
-    if (!(anchor instanceof HTMLElement)) return;
+    const stakeNodes = [risk, objective].filter((node): node is HTMLElement => node instanceof HTMLElement);
+    if (!(plate instanceof HTMLElement) || stakeNodes.length === 0) return null;
+    const anchorRect = stakeNodes.reduce(
+      (box, node) => {
+        const r = node.getBoundingClientRect();
+        return { top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) };
+      },
+      stakeNodes[0]!.getBoundingClientRect(),
+    );
     const bounds = scene.getBoundingClientRect();
     const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
-    const anchorBox = anchor.getBoundingClientRect();
-    let delta = 0;
-    const overflow = anchorBox.bottom - viewport.bottom;
-    if (overflow > 0.25) {
-      delta = overflow + 8;
-    } else if (anchorBox.top < viewport.top + 4) {
-      delta = anchorBox.top - viewport.top - 4;
-    }
-    if (delta <= 0) return;
-    if (keepGlance && plate instanceof HTMLElement) {
-      const plateBox = plate.getBoundingClientRect();
-      const plateTopAfter = plateBox.top - delta;
-      const plateFloor = viewport.top + 12;
-      if (plateTopAfter < plateFloor) {
-        delta = Math.max(0, plateBox.top - plateFloor);
-      }
-    }
-    if (delta !== 0) scene.scrollTop += delta;
-  }, keepPlateGlance);
+    return {
+      viewport,
+      plate: plate.getBoundingClientRect(),
+      anchor: anchorRect,
+    };
+  });
+  if (!layout) return;
+  const delta = compactOpeningSituationScrollDelta(
+    layout.viewport,
+    layout.plate,
+    layout.anchor,
+    keepPlateGlance ? 12 : 0,
+  );
+  if (delta === 0) return;
+  await page.evaluate((scrollDelta) => {
+    const scene = document.querySelector('.play-chapter-main') as HTMLElement | null;
+    if (scene) scene.scrollTop += scrollDelta;
+  }, delta);
 }
 
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */
