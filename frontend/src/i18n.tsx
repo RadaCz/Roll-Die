@@ -765,12 +765,12 @@ const cs: Record<string, string> = {
   gp: 'zl',
   Inventory: 'Inventář',
   'Open inventory': 'Zobrazit inventář',
-  'Choose or create an adventurer to track quests.': 'Pro sledovani ukolu vyber nebo vytvoř dobrodruzce.',
-  'Home': 'Uvod',
+  'Choose or create an adventurer to track quests.': 'Pro sledování úkolů vyber nebo vytvoř dobrodružce.',
+  'Home': 'Úvod',
   'Lv.': 'Úroveň',
   'LV.': 'UROV.',
   'Tools': 'Nástroje',
-  'Campaign': 'Kampan',
+  'Campaign': 'Kampaň',
   'Settings': 'Nastavení',
   'Game sounds': 'Zvuky hry',
   'Short dice and combat cues when you roll or strike. Off automatically when reduced motion is on.':
@@ -1557,7 +1557,7 @@ const cs: Record<string, string> = {
   'Relic secured in the Forgotten Crypt.': 'Relikvie je zajištěna ve Zapomenuté kryptě.',
   'Inspect the stonework': 'Prozkoumat zdivo',
   'YOUR MOVE': 'TVŮJ TAH',
-  'YOU COULD': 'MUZES ZKUSIT',
+  'YOU COULD': 'MŮŽEŠ ZKUSIT',
   'Suggested next moves': 'Navrhované další tahy',
   'Play actions': 'Herní akce',
   'How actions and exploration work': 'Jak funguji akce a průzkum',
@@ -1581,7 +1581,7 @@ const cs: Record<string, string> = {
   'Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).':
     'Odmítnuté nebo upřesňující tahy nestojí kredity vypravěče, předměty ani štěstí. Slova v akci stále pomáhají u hodů: síla, plížení (obratnost), výdrž (odolnost), prohlížení (inteligence), všímání (moudrost), přesvědčování (charisma).',
   'In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.':
-    'V boji klepni na Útok nebo kouzlo a po utracení hlavní akce na Ukončit tah. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířené AI narraci.',
+    'V boji klepni na Útok nebo kouzlo a po utracení hlavní akce na Ukončit tah. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířeném AI vyprávění.',
   Map: 'Mapa',
   Journal: 'Deník',
   'You are here': 'Jsi tady',
@@ -1655,7 +1655,7 @@ const cs: Record<string, string> = {
   'ROSTER': 'DRUZINA',
   'Switch adventurer': 'Přepnout dobrodruha',
   'Your world awaits': 'Tvůj svět čeká',
-  'Create a character to begin a campaign.': 'Pro zacatek kampaně vytvoř postavu.',
+  'Create a character to begin a campaign.': 'Pro začátek kampaně vytvoř postavu.',
   'Your campaign': 'Tvoje kampan',
   'A persistent story shaped by your choices. Settings apply to this character.': 'Trvalý příběh utvářejí tvoje rozhodnutí. Nastavení platí pro tuto postavu.',
   'CURRENT LOCATION': 'AKTUÁLNÍ MÍSTO',
@@ -1757,10 +1757,10 @@ const cs: Record<string, string> = {
   'Race': 'Rasa',
   'Class': 'Povolání',
   'Identity': 'Identita',
-  'Review': 'Shrnuti',
+  'Review': 'Shrnutí',
   'Back': 'Zpět',
   'How do you want to begin?': 'Jak chceš začít?',
-  'Choose a ready-made adventurer or shape your own from the ground up.': 'Vyber si předpřipraveného dobrodruha nebo si vytvoř vlastního od zakladu.',
+  'Choose a ready-made adventurer or shape your own from the ground up.': 'Vyber si předpřipraveného dobrodruha nebo si vytvoř vlastního od základu.',
   'Create your own': 'Vytvořit vlastního',
   'Choose a species, class and the mood of your campaign.': 'Vyber si rasu, povolání a naladu kampaně.',
   'Every character is saved to your Telegram account.': 'Každá postava se ukládá k tvému účtu Telegram.',
@@ -1853,7 +1853,7 @@ const cs: Record<string, string> = {
   'A rules reference only — use your own judgment for encounters that depend on the scene or character abilities.': 'Jde pouze o přehled pravidel — u střetu zavislych na situaci nebo schopnostech postavy pouzij vlastní uvazeni.',
   'Medium': 'Stredni',
   'The thread of the weave has slipped.': 'Nit osudu se pretrhla.',
-  'The storyteller lost its connection. Check narrator tier and connection, then try again.': 'Vypravěč ztratil spojeni. Zkontroluj úroveň vypravěče a spojeni a zkus to znovu.',
+  'The storyteller lost its connection. Check narrator tier and connection, then try again.': 'Vypravěč ztratil spojení. Zkontroluj úroveň vypravěče a spojení a zkus to znovu.',
   'Open settings': 'Otevřit nastavení',
   'Try again': 'Zkusit znovu',
   Dismiss: 'Zavrít',
@@ -2118,7 +2118,7 @@ const cs: Record<string, string> = {
   'Caldus trusts you to recover sacred metal before the echoes worsen.':
     'Caldus ti věří, že vrátíš posvátný kov dřív, než ozvěny zesílí.',
   'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.':
-    'Nib obchoduje se tajemstvími stejně jako zbožím — zvon je důkaz, který Caldus potřebuje.',
+    'Nib obchoduje s tajemstvími stejně jako zbožím — zvon je důkaz, který Caldus potřebuje.',
   'Returning the bell restores the shrine and unlocks Caldus’s next counsel.':
     'Vrácení zvonu obnoví svatyni a odemkne Caldusovu další radu.',
   'Only Caldus knows how to reach the Vault once the bell rings true again.':
