@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
+from .scene_interaction_match import player_text_spell_manipulates_panel
 
 CELLAR = "The Whispering Cellar"
 PANEL_OBJECT_ID = "cellar_stone_panel"
@@ -313,6 +314,10 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
     if _PRY_VERB_RE.search(folded) and _TOOL_MENTION_RE.search(folded):
         if not _FORCE_STRONG_RE.search(folded):
             return "pry"
+    # Named Mage Hand on the panel beats generic open → strength (cellar.panel_mage_hand).
+    if about_panel and player_text_spell_manipulates_panel(text, spell_en="Mage Hand"):
+        return "mage_hand"
+
     # General pry / lever without a named tool = strength attempt (historical panel_force).
     if _PRY_VERB_RE.search(folded) and not _FORCE_STRONG_RE.search(folded):
         return "force"
@@ -558,6 +563,58 @@ def cellar_open_intent_proposal(
             item_reference=tool if proposal_approach in ("pry", "thieves_tools") else None,
             ability="Sleight of Hand" if proposal_approach == "thieves_tools" else "Dexterity",
             confidence=0.9 if row else 0.85,
+        )
+
+    if approach == "mage_hand":
+        caps = package.get("capabilities") or {}
+        known = {
+            str(s).casefold()
+            for s in (
+                *(caps.get("known_spells") or []),
+                *(caps.get("prepared_spells") or []),
+            )
+        }
+        if "mage hand" not in known:
+            message = (
+                "Mágovu ruku neznáš — bez toho kouzla desku takhle neotevřeš. Zkus jiný postup."
+                if cs
+                else "You do not know Mage Hand — you cannot open the panel that way. Choose another approach."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                intent_kind="cast",
+                target_refs=target,
+                approach="mage_hand",
+                confidence=0.9,
+                unsupported=True,
+                unsupported_message=message,
+            )
+        row = interactions.get("cellar.panel_mage_hand")
+        if not row:
+            message = (
+                "Mágovu ruku už jsi na desce zkusil(a) — zvol jiný postup."
+                if cs
+                else "You already spent the Mage Hand approach on this panel — choose another way."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                intent_kind="cast",
+                target_refs=target,
+                approach="mage_hand",
+                confidence=0.88,
+                unsupported=True,
+                unsupported_message=message,
+            )
+        return StructuredActionProposal(
+            interaction_id=row["interaction_id"],
+            normalized_action=row.get("suggested_action_text") or "open the panel with Mage Hand",
+            intent_kind="cast",
+            target_refs=target,
+            approach="mage_hand",
+            ability="Dexterity",
+            confidence=0.9,
         )
 
     if approach == "force":

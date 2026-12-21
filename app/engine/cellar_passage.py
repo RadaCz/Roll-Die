@@ -244,7 +244,9 @@ def _mage_hand_tokens(folded: str) -> bool:
             "kouzelna ruka",
             "kouzelná ruka",
         )
-    ) and _panel_tokens(folded)
+    ) and _panel_tokens(folded) or (
+        re.search(r"m[aá]gov\w*\s*ruk\w*", folded) is not None and _panel_tokens(folded)
+    )
 
 
 def _guidance_tokens(folded: str) -> bool:

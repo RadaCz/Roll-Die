@@ -64,6 +64,107 @@ _TALK_ASK_MOTION_RE = re.compile(
     re.I,
 )
 
+# Named-spell panel manipulate — catalog spell names, not per-sentence chip maps.
+_SPELL_PANEL_OBJECT_RE = re.compile(
+    r"(?:panel|desku|deska|desk\w*|kamen\w*|stone|slab)",
+    re.I,
+)
+_SPELL_PANEL_USE_RE = re.compile(
+    r"(?:\bcast\b|kouzlem|použij|pouzij|použív|pouziv|"
+    r"\bopen\b|otevř|otevr|open the panel with|na desku|"
+    r"on the (?:stone )?(?:slab|panel))",
+    re.I,
+)
+_MAGE_HAND_SPELL_RE = re.compile(
+    r"\bmage\s*hand\b|m[aá]gov\w*\s*ruk\w*|kouzeln\w*\s*ruk\w*",
+    re.I,
+)
+
+_SPELL_EN_FROM_SUGGESTED_RE = re.compile(r"\bwith\s+(.+?)\s*$", re.I)
+
+
+def spell_display_tokens(spell_en: str) -> set[str]:
+    """Significant tokens from EN spell name plus catalog CS display (e.g. Mage Hand → mágova, ruka)."""
+    from app.display_localization import _catalog
+
+    tokens: set[str] = set()
+    cs_name = str((_catalog().get("spells") or {}).get(spell_en) or "")
+    for blob in (spell_en, cs_name):
+        for word in re.findall(r"[a-záčďéěíňóřšťúůýž]{3,}", fold_text(blob)):
+            if word in {"the", "and", "with", "hand"} and blob == spell_en:
+                if word != "hand":
+                    continue
+            tokens.add(word)
+    return tokens
+
+
+def player_text_names_spell(spell_en: str, text: str) -> bool:
+    folded = fold_text(text)
+    if spell_en.casefold() == "mage hand":
+        if _MAGE_HAND_SPELL_RE.search(folded):
+            return True
+    tokens = spell_display_tokens(spell_en)
+    if not tokens:
+        return False
+    hits = sum(1 for tok in tokens if tok in folded)
+    return hits >= 2 or (hits >= 1 and len(tokens) == 1)
+
+
+def player_text_spell_manipulates_panel(text: str, *, spell_en: str) -> bool:
+    """True when the player names a spell and directs it at the stone panel (CS/EN)."""
+    folded = fold_text(text)
+    if not player_text_names_spell(spell_en, text):
+        return False
+    if not _SPELL_PANEL_OBJECT_RE.search(folded):
+        return False
+    return bool(_SPELL_PANEL_USE_RE.search(folded))
+
+
+def interaction_row_named_spell_en(row: dict[str, Any]) -> str | None:
+    suggested = str(row.get("suggested_action_text") or "").strip()
+    match = _SPELL_EN_FROM_SUGGESTED_RE.search(suggested)
+    if not match:
+        return None
+    return match.group(1).strip()
+
+
+def interaction_row_is_named_spell_manipulate(row: dict[str, Any]) -> bool:
+    if str(row.get("category") or "").casefold() != "manipulate":
+        return False
+    return interaction_row_named_spell_en(row) is not None
+
+
+def match_named_spell_manipulate_interaction_ids(
+    text: str,
+    allowed_ids: set[str],
+    interaction_rows: Iterable[dict[str, Any]],
+) -> list[tuple[str, float]]:
+    """Bind spell-named panel phrasing to live manipulate rows (catalog spell + chip label)."""
+    from app.display_localization import display_ui_chip_label
+
+    hits: list[tuple[str, float]] = []
+    for row in interaction_rows:
+        iid = str(row.get("interaction_id") or "")
+        if iid not in allowed_ids:
+            continue
+        if not interaction_row_is_named_spell_manipulate(row):
+            continue
+        spell_en = interaction_row_named_spell_en(row)
+        if not spell_en:
+            continue
+        en_label = str(row.get("label") or "")
+        extra = (display_ui_chip_label(en_label, "cs"),) if en_label else ()
+        pkg_tokens = package_inspect_tokens(row, extra_labels=extra)
+        spell_tokens = spell_display_tokens(spell_en)
+        if not player_text_spell_manipulates_panel(text, spell_en=spell_en):
+            continue
+        folded = fold_text(text)
+        row_hits = sum(1 for tok in pkg_tokens if tok in folded)
+        spell_hits = sum(1 for tok in spell_tokens if tok in folded)
+        if row_hits >= 1 or spell_hits >= 2:
+            hits.append((iid, 0.88))
+    return hits
+
 
 def fold_text(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()

@@ -38,6 +38,8 @@ _ALLOWED_APPROACHES = frozenset(
         "pry",
         "thieves_tools",
         "force",
+        "mage_hand",
+        "guidance",
         "find_support",
         "refuse_open",
         "ambiguous",

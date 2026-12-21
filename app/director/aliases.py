@@ -604,7 +604,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"open the panel with mage hand", re.I),
             re.compile(
-                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua]).{0,40}"
+                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua]|m[aá]gov\w*\s*ruk\w*).{0,40}"
                 r"(?:panel|desku|stone|kamenn)",
                 re.I,
             ),
@@ -1606,6 +1606,7 @@ def match_interaction_ids(
     interaction_rows: Iterable[dict[str, Any]] | None = None,
 ) -> list[tuple[str, float]]:
     from .scene_interaction_match import (
+        match_named_spell_manipulate_interaction_ids,
         match_talk_interaction_ids,
         match_travel_interaction_ids,
         player_follows_broken_moon_mark_to_market,
@@ -1649,4 +1650,12 @@ def match_interaction_ids(
             if iid not in existing:
                 hits.append((iid, score))
                 existing.add(iid)
+        spell_hits = match_named_spell_manipulate_interaction_ids(text, allowed, interaction_rows)
+        if spell_hits:
+            drops = {"cellar.panel_force"}
+            hits = [row for row in hits if row[0] not in drops]
+            for iid, score in spell_hits:
+                if iid not in existing:
+                    hits.append((iid, score))
+                    existing.add(iid)
     return hits
