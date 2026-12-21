@@ -1290,6 +1290,8 @@ const cs: Record<string, string> = {
   'Reach the Underground River via the shrine': 'K Podzemní řece přes svatyni',
   'Return to the Goblin Market': 'Zpět na Gobliní trh',
   'Return to the Soft Ledger Cut': 'Zpět do Výřezu měkké účetní knihy',
+  'Return to the Moonbroken Landing': 'Zpět na Přístaviště zlomeného měsíce',
+  'Return toward the shrine via Goblin Market': 'Zpět ke svatyni přes Gobliní trh',
   'Talk to Caldus': 'Promluvit s Caldusem',
   'Talk to Caldus about the shrine bell': 'Promluvit s Caldusem o chrámovém zvonu',
   'Talk to Caldus about the bell': 'Promluvit s Caldusem o zvonu',
