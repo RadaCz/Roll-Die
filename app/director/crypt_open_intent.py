@@ -47,7 +47,8 @@ _INSPECT_RE = re.compile(
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|hrobk|tomb|cracked)|"
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrobk).{0,24}"
     r"(?:inspect|examine|prohléd|prohled|prozkoum)|"
-    r"(?:look|kouk).{0,24}(?:at|na|over|inside|do|dovnitř|dovnitr).{0,24}"
+    r"(?:look|kouk|podívat|podivat|podív\w*|podiv\w*).{0,24}"
+    r"(?:at|na|over|inside|do|dovnitř|dovnitr|se\s+na).{0,24}"
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|cracked)|"
     r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|coffin|rakev|rakvi|hrob)",
     re.I,

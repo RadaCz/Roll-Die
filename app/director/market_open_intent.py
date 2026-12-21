@@ -91,8 +91,9 @@ _ASK_BELL_RE = re.compile(
 _INSPECT_STALL_RE = re.compile(
     r"(?:inspect|examine|search|prohléd|prohled|prozkoum|zkoum).{0,40}"
     r"(?:stall|stánek|stanek|booth|wares|zboží|zbozi|counter|pult)|"
-    r"(?:look|kouk).{0,24}(?:over|at|na).{0,24}"
-    r"(?:stall|stánek|stanek|wares|zboží|zbozi)",
+    r"(?:look|kouk|podívat|podivat|podív\w*|podiv\w*).{0,24}"
+    r"(?:over|at|na|se\s+na).{0,24}"
+    r"(?:nib\w*.{0,16})?(?:stall|stánek|stanek|wares|zboží|zbozi)",
     re.I,
 )
 

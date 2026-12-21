@@ -274,6 +274,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:sarkof|sarcophag|coffin|rakev|rakvi)",
                 re.I,
             ),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
+                r"(?:sarkof|sarcophag|coffin|rakev|rakvi)",
+                re.I,
+            ),
             re.compile(r"inspect the cracked sarcophagus", re.I),
             re.compile(r"examine the echo-touched coffin", re.I),
             re.compile(r"look inside the coffin", re.I),
@@ -492,6 +497,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.inspect_bowl",
         (
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:bowl|m[ií]s)", re.I),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
+                r"(?:bowl|m[ií]s[uy]?|ob[eě]t)",
+                re.I,
+            ),
             re.compile(r"inspect the offering bowl", re.I),
         ),
     ),
@@ -816,6 +826,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             # Stall wares only — bare "Nib" must not steal fence-board / packing-slip tips.
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|wares|zbož)", re.I),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
+                r"(?:nib\w*.{0,16})?(?:stall|stánek|stanek)",
+                re.I,
+            ),
             re.compile(r"inspect nib's stall", re.I),
         ),
     ),
