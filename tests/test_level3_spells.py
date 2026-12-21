@@ -2,6 +2,8 @@
 import random
 
 from app.engine.models import MonsterState
+from app.engine.combat_action_economy import reset_player_turn_economy
+from app.engine.concentration import clear_concentration
 from app.engine.service import GameEngine, XP_THRESHOLD
 from app.engine.spells import LEVEL_THREE_SPELL_LISTS, MODELED_SPELL_EFFECTS, spell_level
 from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
@@ -185,3 +187,49 @@ def test_call_lightning_starts_and_persists_concentration():
     assert hero.concentration_spell == "Call Lightning"
     assert hero.concentration_effect == "call_lightning"
     assert result.spell_facts["effect"]["concentration"] == "Call Lightning"
+
+
+def test_call_lightning_reuses_active_storm_without_slot_until_concentration_breaks():
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Mara", "elf", "druid")
+    hero.known_spells = ["Call Lightning"]
+    hero.prepared_spells = ["Call Lightning"]
+    hero.spell_slots = {3: 1}
+    hero.max_spell_slots = {3: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    monster = MonsterState(
+        name="Bell Warden",
+        hp=200,
+        max_hp=200,
+        armor_class=12,
+        saving_throws={"dexterity": -5},
+    )
+    game.rng.randint = lambda low, high: low
+
+    first, monster = game._cast_spell(hero, "cast Call Lightning at Bell Warden", monster)
+    assert first.state_changed
+    assert hero.spell_slots == {}
+    assert hero.concentration_spell == "Call Lightning"
+    assert monster is not None
+
+    # A new player turn may call the existing storm even though its slot is gone.
+    hero.combat_turn = "player"
+    reset_player_turn_economy(hero)
+    second, monster = game._cast_spell(hero, "cast Call Lightning at Bell Warden", monster)
+    assert second.state_changed
+    assert hero.spell_slots == {}
+    assert second.spell_facts["slot_consumed"] is False
+    assert second.spell_facts["effect"]["concentration_tick"] is True
+    assert any("no spell slot is spent" in line for line in second.events)
+    assert hero.concentration_spell == "Call Lightning"
+    assert hero.concentration_effect == "call_lightning"
+
+    # Once concentration is broken, the same no-slot cast is correctly denied.
+    clear_concentration(hero, reason="test break")
+    hero.combat_turn = "player"
+    reset_player_turn_economy(hero)
+    denied, _ = game._cast_spell(hero, "cast Call Lightning at Bell Warden", monster)
+    assert denied.state_changed is False
+    assert denied.spell_facts["slot_consumed"] is False
+    assert any("no level 3 spell slots" in line for line in denied.events)

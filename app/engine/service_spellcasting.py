@@ -292,8 +292,18 @@ class SpellcastingPipeline:
                 False,
                 spell_facts=facts,
             ), monster
+        # Call Lightning creates one concentration storm.  Later turns call
+        # lightning from that storm as an action; they do not spend another
+        # level-3 slot or restart concentration.  Keep this distinction in the
+        # engine so the UI can expose the same legal action when the slot is 0.
+        call_lightning_continuation = bool(
+            character.in_combat
+            and selected == "Call Lightning"
+            and character.concentration_spell == "Call Lightning"
+            and character.concentration_effect == "call_lightning"
+        )
         slot_level = None
-        if level > 0:
+        if level > 0 and not call_lightning_continuation:
             available_slots = {
                 int(slot): count for slot, count in character.spell_slots.items()
             }
@@ -926,7 +936,7 @@ class SpellcastingPipeline:
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
             merged_save_facts = {"save": save_result, "spell": selected}
-            if selected == "Call Lightning":
+            if selected == "Call Lightning" and not call_lightning_continuation:
                 from .concentration import EFFECT_CALL_LIGHTNING, start_concentration
 
                 events.extend(
@@ -938,6 +948,17 @@ class SpellcastingPipeline:
                 )
                 effect_facts["concentration"] = selected
                 spell_outcome = {"concentration_effect": EFFECT_CALL_LIGHTNING}
+            elif selected == "Call Lightning" and call_lightning_continuation:
+                from .concentration import EFFECT_CALL_LIGHTNING
+
+                effect_facts.update({
+                    "concentration": selected,
+                    "concentration_tick": True,
+                })
+                spell_outcome = {"concentration_effect": EFFECT_CALL_LIGHTNING}
+                events.append(
+                    "Call Lightning: you call another bolt from the storm; no spell slot is spent."
+                )
     
         if spell_outcome is not None:
             self._engine._commit_spell_effect(character, monster, selected, spell_outcome)
