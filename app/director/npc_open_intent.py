@@ -25,7 +25,9 @@ _TALK_VERB_RE = re.compile(
     r"mluv|promluv|zept|rek|rict|rekn|presved|varuj|porad|"
     r"vyjedn|domluv|chci\s+(?:si\s+)?(?:promluvit|mluvit)|"
     r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear)|"
-    r"remember|recall|pamatu|vzpom)",
+    r"remember|recall|pamatu|vzpom|"
+    r"\bjit\b|\bjdu\b|\bpujdu\b|\bvyrazim\b|head|\bgo\b|\bsee\b|"
+    r"pristoup|pribliz|approach|\bwalk\b|creep|sneak)",
     re.I,
 )
 

@@ -1357,11 +1357,19 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(
-                r"(?:jdu|půjdu|pujdu|vyrazím|vyrazim|najdu|go|head).{0,24}"
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|najdu|go|head).{0,24}"
                 r"(?:za |k |to )?ma[rř]\w*",
                 re.I,
             ),
             re.compile(r"\bapproach\b.{0,32}\bma[rř]\w*", re.I),
+            re.compile(
+                r"(?:walk|stroll).{0,24}(?:up )?(?:to )?ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(
+                r"(?:přistoup|pribliz|priblíž|přiblíž).{0,32}(?:k )?ma[rř]\w*",
+                re.I,
+            ),
             re.compile(
                 r"(?:přistoup|pribliz|priblíž|přiblíž).{0,32}ma[rř]\w*.{0,40}(?:tiše|tise|quiet)",
                 re.I,
@@ -1520,6 +1528,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"gossip|rumou?r|chalk|scrap|seal|burn))",
                 re.I,
             ),
+            re.compile(
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|go|head|přistoup|pribliz|priblíž|přiblíž|"
+                r"approach|walk).{0,24}(?:za |k |to )?caldus",
+                re.I,
+            ),
             re.compile(r"^talk to caldus$", re.I),
         ),
     ),
@@ -1530,6 +1543,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:talk|speak|mluv|promluv|zept).{0,40}nib"
                 r"(?!.*(?:bell|zvon|ledger|doklad|slip|lístek|listek|fence|prkno|"
                 r"pilgrim|poutnick|iou|úpis|upis))",
+                re.I,
+            ),
+            re.compile(
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|go|head|přistoup|pribliz|priblíž|přiblíž|"
+                r"approach|walk).{0,24}(?:za |k |to )?nib",
                 re.I,
             ),
             re.compile(r"^talk to nib$", re.I),
