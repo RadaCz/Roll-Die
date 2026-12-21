@@ -20,9 +20,11 @@ _REVISIT_CLAW = "crypt.revisit_claw_marks_after_echo"
 _REVISIT_SARCOPHAGUS = "crypt.revisit_sarcophagus_after_echo"
 
 _REVISIT_CLAW_RE = re.compile(
-    r"(?:claw|scratch|scratch(?:es|ed)?).{0,40}(?:lid|sarcophag|sarkof|coffin|rakev)|"
-    r"(?:study|inspect|examine|look|prohléd|prohled).{0,32}(?:claw|scratch).{0,32}"
-    r"(?:lid|mark|after|echo)|"
+    r"(?:claw|scratch|scratch(?:es|ed)?|škráb\w*|škrab\w*|skrab\w*).{0,40}"
+    r"(?:lid|vík\w*|vik\w*|sarcophag|sarkof|coffin|rakev)|"
+    r"(?:study|inspect|examine|look|prohléd|prohled|prozkoum|podívat|podivat).{0,32}"
+    r"(?:claw|scratch|škráb|škrab|skrab).{0,32}"
+    r"(?:lid|vík\w*|vik\w*|mark|after|echo)|"
     r"(?:after|po).{0,24}echo\s+ward.{0,32}(?:claw|mark|scratch)|"
     r"(?:claw|mark).{0,24}(?:left|remain).{0,24}echo",
     re.I,

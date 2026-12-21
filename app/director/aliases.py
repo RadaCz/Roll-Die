@@ -251,8 +251,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"inspect the claw marks on the sarcophagus lid", re.I),
             re.compile(r"Study the claw marks on the lid", re.I),
             re.compile(
-                r"(?:prohl[eé]d|inspect|examine|study|prozkoum).{0,40}"
-                r"(?:claw|marks|lid|drápy|drapy|víko|viko)",
+                r"(?:look at|glance at).{0,24}(?:the )?(?:claw|scratch).{0,24}(?:lid|marks)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|study|prozkoum|podívat|podivat).{0,40}"
+                r"(?:claw|scratch|škráb|škrab|skrab|marks|lid|drápy|drapy|víko|viko)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:na |at )?"
+                r"(?:škráb|škrab|skrab|claw|scratch).{0,32}(?:vík\w*|vik\w*|lid)",
                 re.I,
             ),
         ),
@@ -547,8 +556,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "cellar.inspect_panel",
         (
-            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn|škrab|skrab)", re.I),
-            re.compile(r"(?:co je|pod[ií]vej).{0,24}(?:panel|desku|kamenn|za desk)", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn|škráb|škrab|skrab|scratch)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:co je|pod[ií]vej|pod[ií]vat).{0,24}(?:panel|desku|kamenn|za desk|škráb|škrab|skrab|scratch)",
+                re.I,
+            ),
+            re.compile(r"(?:look at|glance at).{0,16}(?:the )?scratch(?:es)?", re.I),
             re.compile(r"inspect the stone panel", re.I),
         ),
     ),

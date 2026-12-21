@@ -35,7 +35,8 @@ _CELLAR_AMBIENT_SEARCH_RE = re.compile(
 )
 
 _PANEL_RE = re.compile(
-    r"(?:panel|desku|deska|desk(?:ou|ou|y)?|kamen|stone|škrab|skrab|scratch|"
+    r"(?:panel|desku|deska|desk(?:ou|ou|y)?|kamen|stone|"
+    r"škráb\w*|škrab\w*|skrab\w*|scratch(?:es|ed)?|"
     r"škvír|skvir|crack|slit|passage|průchod|pruchod)",
     re.I,
 )
@@ -58,7 +59,7 @@ _LISTEN_RE = re.compile(
 )
 _INSPECT_RE = re.compile(
     r"(?:prohléd|prohled|prohl[eé]dn|prozkoum|zkoum|inspect|examine|study|"
-    r"podív|podiv|look (?:at|over)|scratches|škrab|skrab|"
+    r"podívat|podivat|podív|podiv|look (?:at|over)|scratches|škráb|škrab|skrab|"
     r"nahléd|nahled|peer|peek|"
     r"co (?:je|je to).{0,24}(?:panel|desku|za desk)|"
     r"zjistit.{0,24}(?:za desk|behind)|"
@@ -321,7 +322,16 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
         return "force"
     # Inspect binds only with panel/scratch/crack cues — not bare "inspect the room".
     panel_inspect_cues = about_panel or about_crack or any(
-        token in folded for token in ("škrab", "skrab", "scratch", "behind", "za desk", "za kamen")
+        token in folded
+        for token in (
+            "škráb",
+            "škrab",
+            "skrab",
+            "scratch",
+            "behind",
+            "za desk",
+            "za kamen",
+        )
     )
     if (_INSPECT_RE.search(folded) or _SAFE_LOOK_RE.search(folded)) and panel_inspect_cues:
         return "inspect"
