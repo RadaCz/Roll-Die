@@ -63,3 +63,16 @@ export function presentJournalAction(action: string, locale: Locale): string {
 
   return raw;
 }
+
+/** Play/journal chip label — presentJournalAction plus scene t() fallback for CS commands. */
+export function presentJournalActionLabel(
+  action: string,
+  locale: Locale,
+  translate: (key: string) => string,
+): string {
+  const raw = action.trim();
+  const presented = presentJournalAction(raw, locale);
+  const key = presented.charAt(0).toUpperCase() + presented.slice(1);
+  const translated = locale === 'cs' && presented === raw ? translate(key) : key;
+  return translated === key ? presented : translated;
+}

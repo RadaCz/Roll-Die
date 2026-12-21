@@ -1,6 +1,7 @@
 import type { Character, JournalEvent, QuestCatalog } from '../types';
 import { combatInterruptView } from '../combat/combatInterruptCopy';
 import { useI18n } from '../i18n';
+import { presentJournalActionLabel } from '../i18n/journalActionPresent';
 import { displayLocation } from '../i18n/gameDisplay';
 import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
@@ -205,7 +206,9 @@ export function QuestChronicle({
           <ul className="quest-journal-snippets">
             {journalSnippets.map(event => (
               <li key={event.id}>
-                <span className="quest-journal-action">{event.action}</span>
+                <span className="quest-journal-action">
+                  {presentJournalActionLabel(event.action, locale, t)}
+                </span>
                 <p>{journalExcerpt(event.result, 160)}</p>
               </li>
             ))}
