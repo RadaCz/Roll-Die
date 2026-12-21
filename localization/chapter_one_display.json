@@ -291,7 +291,14 @@
     "Thaumaturgy": "Thaumaturgie",
     "Bless": "Požehnání",
     "Healing Word": "Léčivé slovo",
-    "Shield of Faith": "Štít víry"
+    "Shield of Faith": "Štít víry",
+    "Fireball": "Ohnivá koule",
+    "Lightning Bolt": "Bleskový výboj",
+    "Call Lightning": "Přivolání blesku",
+    "Hunger of Hadar": "Hadarův hlad",
+    "Mass Healing Word": "Hromadné léčivé slovo",
+    "Prayer of Healing": "Modlitba léčení",
+    "Aid": "Pomoc"
   },
   "spell_descriptions_cs": {
     "Acid Splash": "Vrhneš kyselinový paprsek na tvora do 18 m; při zásahu způsobí 1k6 kyselinového zranění.",

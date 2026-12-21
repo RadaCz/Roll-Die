@@ -47,6 +47,13 @@ export const SPELL_NAMES_CS_KEYS = [
   'Shield of Faith',
   'Guiding Bolt',
   'Inflict Wounds',
+  'Fireball',
+  'Lightning Bolt',
+  'Call Lightning',
+  'Hunger of Hadar',
+  'Mass Healing Word',
+  'Prayer of Healing',
+  'Aid',
 ] as const;
 
 const SHIELD_SPELL_I18N_KEY = 'Spell · Shield';
@@ -55,7 +62,9 @@ export function displaySpellName(name: string, locale: Locale, t: (label: string
   if (locale !== 'cs') return name;
   const key = name === 'Shield' ? SHIELD_SPELL_I18N_KEY : name;
   const translated = t(key);
-  return translated !== key ? translated : name;
+  if (translated !== key) return translated;
+  const catalogName = (chapterCatalog as { spells?: Record<string, string> }).spells?.[name];
+  return catalogName ?? name;
 }
 
 export function shieldSpellI18nKey(): string {

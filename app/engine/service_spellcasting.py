@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import TYPE_CHECKING
 
 from .srd_chapter_one_facts import BANDIT_CAPTAIN_FULL_TEMPLATE_KEY
@@ -52,11 +53,15 @@ class SpellcastingPipeline:
     @staticmethod
     def spell_action_parts(text: str) -> tuple[str, str | None]:
         action = re.sub(r"\s+", " ", text.strip())
-        match = re.match(r"^(?:cast|kouzli(?:t)?)\b\s*(.*)$", action, re.IGNORECASE)
+        match = re.match(
+            r"^(?:cast|kouzl\w*|sesl\w*|zakl\w*)\b\s*(.*)$",
+            action,
+            re.IGNORECASE,
+        )
         if not match:
             return "", None
         spell_and_target = match.group(1).strip()
-        target_match = re.search(r"\s+at\s+", spell_and_target, re.IGNORECASE)
+        target_match = re.search(r"\s+(?:at|na|do|proti)\s+", spell_and_target, re.IGNORECASE)
         if target_match:
             return spell_and_target[: target_match.start()].strip(), spell_and_target[target_match.end() :].strip()
         return spell_and_target, None
@@ -66,6 +71,38 @@ class SpellcastingPipeline:
         target_key = re.sub(r"\s+", " ", target.strip()).casefold()
         enemy_name = re.sub(r"\s+", " ", monster.name.strip()).casefold()
         return target_key in {enemy_name, enemy_name.split(" ", 1)[0]}
+
+    @staticmethod
+    def spell_name_matches(player_name: str, canonical_name: str) -> bool:
+        """Match an English engine id or the localized Czech name in normal inflection."""
+        normalize = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
+        if normalize(player_name) == normalize(canonical_name):
+            return True
+        from app.display_localization import display_spell
+
+        localized = display_spell(canonical_name, "cs")
+        if normalize(player_name) == normalize(localized):
+            return True
+        # Players naturally write the accusative ("kouzelnou střelu") while the
+        # catalog stores the nominative ("kouzelná střela"). Compare conservative
+        # Czech stems only for the localized display name; English ids stay exact.
+        def stem(token: str) -> str:
+            folded = "".join(
+                char
+                for char in unicodedata.normalize("NFD", token)
+                if unicodedata.category(char) != "Mn"
+            )
+            for suffix in ("ami", "emi", "ymi", "ou", "om", "em", "um", "u", "a", "e", "i", "o", "y"):
+                if len(folded) > len(suffix) + 2 and folded.endswith(suffix):
+                    return folded[: -len(suffix)]
+            return folded
+
+        raw_tokens = normalize(player_name).split(" ")
+        localized_tokens = normalize(localized).split(" ")
+        return len(raw_tokens) == len(localized_tokens) and all(
+            stem(raw) == stem(expected)
+            for raw, expected in zip(raw_tokens, localized_tokens)
+        )
 
 
     def named_spell_target(self, character: CharacterState, target: str) -> MonsterState | None:
@@ -163,9 +200,12 @@ class SpellcastingPipeline:
         from .spells import castable_spell_pool
 
         accessible = castable_spell_pool(character)
-        normalized_name = re.sub(r"\s+", " ", spell_name).casefold()
         selected = next(
-            (known for known in accessible if re.sub(r"\s+", " ", known).casefold() == normalized_name),
+            (
+                known
+                for known in accessible
+                if self.spell_name_matches(spell_name, known)
+            ),
             None,
         )
         if selected is None:

@@ -53,7 +53,10 @@ DECLINE_REACTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-CAST_PATTERN = re.compile(r"\b(cast|kouzl)\b", re.IGNORECASE)
+CAST_PATTERN = re.compile(
+    r"\b(?:cast|kouzl\w*|sesl\w*|zakl\w*)\b",
+    re.IGNORECASE,
+)
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
 REST_PATTERN = re.compile(
     r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
@@ -196,7 +199,7 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
-    CAST: ("cast", "kouzl"),
+    CAST: ("cast", "kouzl", "sesl", "zakl"),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
         "rest",
