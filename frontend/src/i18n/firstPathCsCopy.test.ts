@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { LocaleProvider, useI18n } from '../i18n';
 import { displayEncounterPlannerMonster, displayInventoryLabel } from './gameDisplay';
+import { displaySpellRange } from '../spells/spellDisplay';
 
 function csT() {
   localStorage.setItem('app_locale', 'cs');
@@ -132,6 +133,16 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(displayInventoryLabel('letter from a colleague', 'cs')).toBe('dopis od kolegy');
     expect(displayEncounterPlannerMonster('goblin', 'cs')).toBe('Goblin');
     expect(displayEncounterPlannerMonster('goblin', 'cs')).not.toBe('Gobliní zvěd');
+    expect(displayInventoryLabel('holy symbol', 'cs')).toBe('svatý symbol');
+    expect(displayInventoryLabel('pouch with 15 gp', 'cs')).toBe('měšec s 15 zl');
+    expect(t('+2 + spell level on Cure Wounds / Healing Word')).toMatch(/Léčení ran/);
+    expect(t('+2 + spell level on Cure Wounds / Healing Word')).not.toMatch(/Cure Wounds/);
+    expect(t('Scholarly training reveals lore in the Vault of Echoes.')).toMatch(/Komnatě ozvěn/);
+    expect(t('Search your spellbook')).toBe('Hledat v grimoáru');
+    expect(t('Casting time')).toBe('Doba vyvolávání');
+    expect(t('No')).toBe('Ne');
+    expect(displaySpellRange('Touch', 'cs')).toBe('Dotek');
+    expect(displaySpellRange('120 feet', 'cs')).not.toMatch(/feet/i);
   });
 
   it('uses diacritics on first-session Caldus and Nib flavor lines', () => {
