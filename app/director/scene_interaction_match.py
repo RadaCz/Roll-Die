@@ -6,7 +6,7 @@ Derived from catalog labels and suggested_action_text — not per-sentence chip 
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Iterable
 
 _INSPECT_VERB_RE = re.compile(
     r"(?:prohl[eé]d|prozkoum|inspect|examine|study|stud|podív|podivat|"
@@ -43,7 +43,13 @@ _TRAVEL_FOLLOW_MOTION_RE = re.compile(
     r"(?:follow|sleduj|sledovat|následuj|nasleduj|"
     r"půjdu|pujdu|jdu|jít|jit|vyraz|head|go\b|travel|"
     r"\bpodle\b|\balong\b|toward|towards|"
-    r"k\s+trh)",
+    r"k\s+trh|"
+    r"vezmu|beru|vzn[eé]st|vznes|vz[ií]t|vzit|take|bring|carry|dones|odnes)",
+    re.I,
+)
+
+_BRASS_RUMOR_OBJECT_RE = re.compile(
+    r"(?:rumor|gossip|klep\w*|mosaz\w*|brass)",
     re.I,
 )
 
@@ -122,18 +128,57 @@ def player_follows_broken_moon_mark_to_market(text: str) -> bool:
     )
 
 
+def interaction_row_is_travel(row: dict[str, Any]) -> bool:
+    category = str(row.get("category") or "").casefold()
+    if category == "travel":
+        return True
+    suggested = str(row.get("suggested_action_text") or "").casefold().strip()
+    return suggested.startswith("travel ")
+
+
 def player_text_matches_travel_row(
     text: str,
     row: dict[str, Any],
     *,
     extra_labels: tuple[str, ...] = (),
+    require_brass_rumor_object: bool = False,
 ) -> bool:
     """Follow/travel verb + enough token overlap with a scene travel interaction row."""
     folded = fold_text(text)
     if not _TRAVEL_FOLLOW_MOTION_RE.search(folded):
+        return False
+    if require_brass_rumor_object and not _BRASS_RUMOR_OBJECT_RE.search(folded):
         return False
     pkg_tokens = package_inspect_tokens(row, extra_labels=extra_labels)
     if not pkg_tokens:
         return False
     hits = sum(1 for tok in pkg_tokens if tok in folded)
     return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
+
+
+def match_travel_interaction_ids(
+    text: str,
+    allowed_ids: set[str],
+    interaction_rows: Iterable[dict[str, Any]],
+) -> list[tuple[str, float]]:
+    """Bind natural travel phrasing to live catalog travel rows (CS chip labels included)."""
+    from app.display_localization import display_ui_chip_label
+
+    hits: list[tuple[str, float]] = []
+    for row in interaction_rows:
+        iid = str(row.get("interaction_id") or "")
+        if iid not in allowed_ids:
+            continue
+        if not interaction_row_is_travel(row):
+            continue
+        en_label = str(row.get("label") or "")
+        extra = (display_ui_chip_label(en_label, "cs"),) if en_label else ()
+        require_rumor = iid == "market.take_rumor_to_caldus"
+        if player_text_matches_travel_row(
+            text,
+            row,
+            extra_labels=extra,
+            require_brass_rumor_object=require_rumor,
+        ):
+            hits.append((iid, 0.85))
+    return hits

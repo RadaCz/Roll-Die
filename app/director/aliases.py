@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from typing import Any, Iterable
 
 # (interaction_id, compiled patterns matching player text)
 _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
@@ -1599,8 +1599,14 @@ _CELLAR_THIEVES_TOOLS_MENTION = re.compile(
 )
 
 
-def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[str, float]]:
+def match_interaction_ids(
+    text: str,
+    allowed_ids: Iterable[str],
+    *,
+    interaction_rows: Iterable[dict[str, Any]] | None = None,
+) -> list[tuple[str, float]]:
     from .scene_interaction_match import (
+        match_travel_interaction_ids,
         player_follows_broken_moon_mark_to_market,
         player_inspects_wet_tracks,
     )
@@ -1632,4 +1638,10 @@ def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[s
         and not any(row[0] == "corridor.follow_brass_token_to_market" for row in hits)
     ):
         hits.append(("corridor.follow_brass_token_to_market", 0.85))
+    if interaction_rows:
+        existing = {row[0] for row in hits}
+        for iid, score in match_travel_interaction_ids(text, allowed, interaction_rows):
+            if iid not in existing:
+                hits.append((iid, score))
+                existing.add(iid)
     return hits

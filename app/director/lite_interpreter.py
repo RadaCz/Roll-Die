@@ -240,7 +240,7 @@ def lite_interpret(
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.
     allowed = [row["interaction_id"] for row in interactions]
-    alias_hits = match_interaction_ids(text, allowed)
+    alias_hits = match_interaction_ids(text, allowed, interaction_rows=interactions)
     alias_proposal = _proposal_from_hits(text, interactions, alias_hits, language=language)
     if alias_proposal:
         return alias_proposal
