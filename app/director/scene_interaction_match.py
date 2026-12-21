@@ -6,7 +6,11 @@ Derived from catalog labels and suggested_action_text — not per-sentence chip 
 from __future__ import annotations
 
 import re
-from typing import Any, Iterable
+import unicodedata
+from typing import TYPE_CHECKING, Any, Iterable
+
+if TYPE_CHECKING:
+    from .models import StructuredActionProposal
 
 _INSPECT_VERB_RE = re.compile(
     r"(?:prohl[eé]d|prozkoum|inspect|examine|study|stud|podív|podivat|"
@@ -118,15 +122,23 @@ def spell_display_tokens(spell_en: str) -> set[str]:
 
 
 def player_text_names_spell(spell_en: str, text: str) -> bool:
+    from app.display_localization import display_spell
+
     folded = fold_text(text)
     if spell_en.casefold() == "mage hand":
         if _MAGE_HAND_SPELL_RE.search(folded):
             return True
-    tokens = spell_display_tokens(spell_en)
-    if not tokens:
-        return False
-    hits = sum(1 for tok in tokens if tok in folded)
-    return hits >= 2 or (hits >= 1 and len(tokens) == 1)
+    def unaccent(value: str) -> str:
+        return "".join(c for c in unicodedata.normalize("NFKD", value) if not unicodedata.combining(c))
+
+    # Each language is an alternative name, not a bag requiring EN + CS together.
+    # EN needs whole words ("lightly" is not Light); CS also accepts instrumental -m.
+    folded = unaccent(folded)
+    for name, suffix in ((spell_en, ""), (display_spell(spell_en, "cs"), r"(?:m|em)?")):
+        tokens = re.findall(r"\w+", unaccent(name.casefold()))
+        if tokens and re.search(r"\b" + r"\s+".join(map(re.escape, tokens)) + suffix + r"\b", folded):
+            return True
+    return False
 
 
 def player_text_spell_manipulates_panel(text: str, *, spell_en: str) -> bool:
@@ -187,6 +199,97 @@ def match_named_spell_manipulate_interaction_ids(
 
 def fold_text(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+# Shared goal vocabulary; scene content declares the target and permitted method.
+# No class default, rolls, or state writes belong in this binding step.
+_METHOD_GOALS = {
+    "open": re.compile(r"\b(?:open\w*|otev[řr]\w*|unlock\w*|odemk\w*|pohn\w*)", re.I),
+    "free": re.compile(r"\b(?:free\w*|release\w*|rescue\w*|open\w*|unlock\w*|osvobod\w*|osvoboď\w*|pust\w*|otev[řr]\w*|odemk\w*)", re.I),
+    "force": re.compile(r"\b(?:force\w*|break\w*|cut\w*|rozbij\w*|rozlom\w*|vyrv\w*|vytrh\w*|p[řr]esek\w*|vynut\w*)", re.I),
+    "disarm": re.compile(r"\b(?:disarm\w*|disable\w*|lift\w*|raise\w*|zne[šs]kod\w*|zved\w*|nadzved\w*)", re.I),
+}
+_METHOD_USE_RE = re.compile(r"\b(?:cast\w*|use\w*|using|se[šs][lí]\w*|pou[žz]\w*)", re.I)
+_METHOD_UNCOMMITTED_RE = re.compile(
+    r"\b(?:not|never|don['’]?t|do not|won['’]?t|nechci|nebudu|maybe|perhaps|mo[žz]n[aá]|"
+    r"nepou[žz]\w*|nese[šs]\w*|neotev\w*|neosvobod\w*|nezved\w*|"
+    r"can i|could i|may i|should i|how|what if|m[ůu][žz]u|mohu|"
+    r"[šs]lo by|jak|co kdyby)\b",
+    re.I,
+)
+
+
+def bind_scene_spell_method(
+    text: str, package: dict[str, Any], *, language: str = "en"
+) -> StructuredActionProposal | None:
+    """Bind an explicit goal + target + spell to a live catalog action.
+
+    The catalog opts in through ``intent_binding``. Missing methods and uncertain
+    requests clarify rather than falling through to an unassisted action. Both
+    tiers use this before room hooks, so Normal cannot gain an extra mechanic.
+    """
+    from app.engine.reference import SPELLS
+    from app.engine.social_inquiry import is_conditional_intent
+    from .models import StructuredActionProposal
+
+    rows = [r for r in package.get("interactions") or [] if r.get("intent_binding")]
+    folded = fold_text(text)
+    targets = [
+        r for r in rows
+        if any(re.search(r"\b" + re.escape(term) + r"\w*", folded)
+               for term in r["intent_binding"]["target_terms"])
+    ]
+    if not targets:
+        return None
+    # Catalog spell names/localizations supply method vocabulary, not sentence aliases.
+    scene_spells = {r["intent_binding"]["spell"] for r in rows if r["intent_binding"].get("spell")}
+    # Recognize the requested method even when its interaction is absent (e.g.
+    # a fighter naming Mage Hand must not free a prisoner by another method).
+    names = scene_spells | {r["name"] for r in SPELLS}
+    spells = {name for name in names if player_text_names_spell(name, text)}
+    if not spells:
+        return None
+
+    def clarify(reason: str) -> StructuredActionProposal:
+        return StructuredActionProposal(
+            interaction_id=None, normalized_action=text.strip(),
+            needs_clarification=True, clarification_question=reason, confidence=0.5,
+        )
+
+    cs = language == "cs"
+    if ("?" in text or _METHOD_UNCOMMITTED_RE.search(folded)
+            or is_conditional_intent(folded)):
+        return clarify(
+            "Chceš tento postup teď opravdu zkusit? Zatím se nic nezměnilo."
+            if cs else "Do you want to attempt that method now? Nothing has changed yet."
+        )
+    if len({r["intent_binding"]["target"] for r in targets}) != 1:
+        return clarify("Na který cíl chceš působit jako první?" if cs else "Which target do you want to act on first?")
+    if len(spells) != 1:
+        return clarify("Které kouzlo chceš použít jako první?" if cs else "Which spell do you want to use first?")
+    spell = next(iter(spells))
+    goals = {goal for goal, pattern in _METHOD_GOALS.items() if pattern.search(folded)}
+    if not goals and re.search(r"\b(?:inspect\w*|study\w*|look\w*|prohl[ée]d\w*|prozkoum\w*)", folded):
+        return clarify("Chceš cíl jen prozkoumat, nebo na něj kouzlem působit?" if cs else "Do you want to inspect the target or act on it with the spell?")
+    # Breaking chains to free someone remains the noisy force method.
+    if "force" in goals:
+        goals.discard("free")
+    candidates = [
+        r for r in targets
+        if r["intent_binding"].get("spell") == spell
+        and (r["intent_binding"]["goal"] in goals or not goals and _METHOD_USE_RE.search(folded))
+    ]
+    if len(candidates) != 1:
+        return clarify(
+            "Tímto kouzlem tu tento postup teď není dostupný nebo není jasný cíl. Upřesni, co chceš udělat; jiný postup jsem neprovedl."
+            if cs else "That spell method is unavailable here or the goal is unclear. Specify what you want to do; no other method was attempted."
+        )
+    row = candidates[0]
+    return StructuredActionProposal(
+        interaction_id=row["interaction_id"],
+        normalized_action=row["suggested_action_text"], intent_kind="cast",
+        approach=spell.casefold().replace(" ", "_"), confidence=0.92,
+    )
 
 
 def player_inspects_wet_tracks(text: str) -> bool:

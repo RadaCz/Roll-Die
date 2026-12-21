@@ -74,6 +74,22 @@ RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
 
 
+# Content target names are shared by every method on that target. The binder
+# supplies reusable goal vocabulary and catalog/localized spell names.
+_METHOD_TARGET_TERMS = {
+    "panel": ("panel", "slab", "desk", "kamen"),
+    "captive": ("prisoner", "captive", "scribe", "chain", "vězn", "vezn", "zajat", "písař", "pisar", "řetěz", "retez", "okov"),
+    "glyph": ("glyph", "trap", "glyf", "past"),
+}
+
+
+def _spell_method_binding(goal: str, target: str, spell: str | None = None) -> dict[str, Any]:
+    binding = {"goal": goal, "target": target, "target_terms": _METHOD_TARGET_TERMS[target]}
+    if spell:
+        binding["spell"] = spell
+    return binding
+
+
 def _survey_ix(location: str, priority: int = 10, *, exhausted: bool = False) -> dict[str, Any]:
     label = "Look around again" if exhausted else "Survey the area"
     summary = (
@@ -895,6 +911,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.free_prisoner",
+                    intent_binding=_spell_method_binding('free', 'captive'),
                     label="Free the prisoner",
                     category="manipulate",
                     suggested_action_text="free the prisoner",
@@ -925,6 +942,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="vault.free_prisoner_mage_hand",
+                        intent_binding=_spell_method_binding('free', 'captive', 'Mage Hand'),
                         label="Free the prisoner with Mage Hand",
                         category="cast",
                         suggested_action_text="free the prisoner with Mage Hand",
@@ -940,6 +958,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.free_prisoner_force",
+                    intent_binding=_spell_method_binding('force', 'captive'),
                     label="Force the prisoner's chains",
                     category="manipulate",
                     suggested_action_text="force the prisoner's chains",
@@ -956,6 +975,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="vault.free_prisoner_force_guidance",
+                        intent_binding=_spell_method_binding('force', 'captive', 'Guidance'),
                         label="Force the chains with Guidance",
                         category="cast",
                         suggested_action_text="force the prisoner's chains with Guidance",
@@ -1252,6 +1272,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.disarm_echo_glyph",
+                        intent_binding=_spell_method_binding('disarm', 'glyph'),
                         label="Disarm the Echo Ward glyph trap",
                         category="manipulate",
                         suggested_action_text="disarm the glyph trap",
@@ -1284,6 +1305,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     out.append(
                         interaction_to_dict(
                             interaction_id="crypt.mage_hand_echo_glyph",
+                            intent_binding=_spell_method_binding('disarm', 'glyph', 'Mage Hand'),
                             label="Lift the glyph with Mage Hand",
                             category="cast",
                             suggested_action_text="lift the glyph trap with Mage Hand",
@@ -3178,6 +3200,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             if not flags.get(cellar_panel_attempt_flag("cellar_panel_force")):
                 panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_force",
+                    intent_binding=_spell_method_binding('open', 'panel'),
                     label="Force the stone panel",
                     category="manipulate",
                     suggested_action_text="force open the stone panel",
@@ -3211,6 +3234,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_mage_hand",
+                        intent_binding=_spell_method_binding('open', 'panel', 'Mage Hand'),
                         label="Open the panel with Mage Hand",
                         category="manipulate",
                         suggested_action_text="open the panel with Mage Hand",
@@ -3231,6 +3255,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_guidance",
+                        intent_binding=_spell_method_binding('open', 'panel', 'Guidance'),
                         label="Open the panel with Guidance",
                         category="manipulate",
                         suggested_action_text="open the panel with Guidance",

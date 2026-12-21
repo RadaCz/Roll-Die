@@ -1,0 +1,148 @@
+"""A player's explicit method survives scene binding and engine resolution."""
+
+from dataclasses import asdict
+import json
+import random
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from app.director.interpret import interpret_player_text
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.combat_effects import VAULT_HAZARD_FLAG
+from app.engine.equipment import load_character_state
+from app.engine.service import GameEngine
+from app.settings import get_settings
+
+CELLAR = "The Whispering Cellar"
+VAULT = "The Vault of Echoes"
+CRYPT = "The Forgotten Crypt"
+
+
+def hero_in_scene(location, klass="wizard"):
+    engine = GameEngine(random.Random(11))
+    hero = engine.create_character(1, "Method", "human", klass)
+    hero.location = location
+    if location == VAULT:
+        hero.quest_flags.update(vault_unlocked=True)
+        hero.quest_flags[VAULT_HAZARD_FLAG] = True
+    elif location == CRYPT:
+        hero.quest_flags.update(echo_ward_quest_accepted=True, echo_ward_studied=True)
+    return engine, hero
+
+
+@pytest.mark.parametrize("location,klass,text,iid", [
+    (CELLAR, "cleric", "Otevřu desku kouzlem Vedení.", "cellar.panel_guidance"),
+    (CELLAR, "cleric", "I open the panel using Guidance.", "cellar.panel_guidance"),
+    (CELLAR, "wizard", "Otevřu desku Mágovou rukou.", "cellar.panel_mage_hand"),
+    (VAULT, "wizard", "Osvobodím vězně Mágovou rukou.", "vault.free_prisoner_mage_hand"),
+    (VAULT, "wizard", "I unlock the captive's chains using Mage Hand.", "vault.free_prisoner_mage_hand"),
+    (VAULT, "cleric", "Rozbiju řetězy kouzlem Vedení a osvobodím vězně.", "vault.free_prisoner_force_guidance"),
+    (CRYPT, "wizard", "Zvednu glyf Mágovou rukou.", "crypt.mage_hand_echo_glyph"),
+    (CRYPT, "wizard", "I disable the glyph trap using Mage Hand.", "crypt.mage_hand_echo_glyph"),
+])
+@pytest.mark.parametrize("tier", ["lite", "normal"])
+@pytest.mark.asyncio
+async def test_goal_target_spell_uses_live_catalog_in_both_tiers(location, klass, text, iid, tier):
+    _, hero = hero_in_scene(location, klass)
+    before = asdict(hero)
+    with patch("app.director.interpret.interpret_with_llm", new_callable=AsyncMock) as llm:
+        result = await interpret_player_text(text, hero, narration_tier=tier, settings=get_settings(), language="cs")
+    assert result.kind == "normalized"
+    assert result.proposal.interaction_id == iid
+    row = next(r for r in build_scene_package(hero)["interactions"] if r["interaction_id"] == iid)
+    assert result.action_text == row["suggested_action_text"]
+    assert asdict(hero) == before
+    llm.assert_not_called()
+
+
+@pytest.mark.parametrize("location,klass,text", [
+    (CELLAR, "wizard", "Otevřu desku kouzlem Vedení."),
+    (CELLAR, "fighter", "Open the panel using Mage Hand."),
+    (VAULT, "fighter", "Osvobodím vězně Mágovou rukou."),
+    (VAULT, "cleric", "Osvobodím vězně Mágovou rukou."),
+    (CRYPT, "fighter", "Zvednu glyf Mágovou rukou."),
+    (CRYPT, "wizard", "Disarm the glyph using Fire Bolt."),
+    (CELLAR, "wizard", "Open the panel with Mage Armor."),
+    (VAULT, "wizard", "Break the chains using Mage Hand."),
+])
+@pytest.mark.parametrize("tier", ["lite", "normal"])
+@pytest.mark.asyncio
+async def test_unavailable_method_never_silently_substitutes(location, klass, text, tier):
+    engine, hero = hero_in_scene(location, klass)
+    before = asdict(hero)
+    rng_before = engine.rng.getstate()
+    result = await interpret_player_text(text, hero, narration_tier=tier, settings=get_settings(), language="cs")
+    assert result.kind == "clarification"
+    assert result.proposal.interaction_id is None
+    assert asdict(hero) == before
+    assert engine.rng.getstate() == rng_before
+
+
+@pytest.mark.parametrize("location,text", [
+    (CELLAR, "Can I open the panel with Mage Hand?"),
+    (CELLAR, "Pokud je to bezpečné, otevřu desku Mágovou rukou."),
+    (CELLAR, "Nechci otevřít desku Mágovou rukou."),
+    (CELLAR, "I inspect the panel with Mage Hand."),
+    (CELLAR, "I attack the panel with Mage Hand."),
+    (CELLAR, "Maybe I open the panel with Mage Hand."),
+    (VAULT, "I won't free the prisoner with Mage Hand."),
+    (VAULT, "Můžu osvobodit vězně Mágovou rukou?"),
+    (CRYPT, "If it is safe, lift the glyph using Mage Hand."),
+    (CRYPT, "Nesešlu Mágovu ruku na glyf."),
+    (CELLAR, "Open the panel with Mage Hand and Guidance."),
+])
+def test_inquiry_negation_condition_and_multiple_methods_do_not_attempt(location, text):
+    _, hero = hero_in_scene(location)
+    before = asdict(hero)
+    proposal = lite_interpret(text, build_scene_package(hero), language="cs")
+    assert proposal.needs_clarification
+    assert proposal.interaction_id is None
+    assert asdict(hero) == before
+
+
+def test_spent_spell_approach_is_not_replaced_by_strength():
+    _, hero = hero_in_scene(CELLAR)
+    hero.quest_flags["cellar_panel_mage_hand_spent"] = True
+    package = build_scene_package(hero)
+    assert "cellar.panel_mage_hand" not in {r["interaction_id"] for r in package["interactions"]}
+    proposal = lite_interpret("I open the panel using Mage Hand.", package)
+    assert proposal.needs_clarification and proposal.interaction_id is None
+
+
+@pytest.mark.parametrize("location,text,flag", [
+    (CELLAR, "Otevřu desku Mágovou rukou.", "cellar_panel_opened"),
+    (VAULT, "Osvobodím vězně Mágovou rukou.", "mc_freed_prisoner_mage_hand"),
+    (CRYPT, "Zvednu glyf Mágovou rukou.", "echo_ward_trap_disarmed"),
+])
+@pytest.mark.asyncio
+async def test_named_method_reaches_real_resolver_and_persists(location, text, flag):
+    engine, hero = hero_in_scene(location)
+    slots = dict(hero.spell_slots)
+    result = await interpret_player_text(text, hero, narration_tier="lite", settings=get_settings(), language="cs")
+    turn, _ = engine.resolve_action(hero, result.action_text, None)
+    assert turn.state_changed
+    assert hero.quest_flags.get(flag), turn.events
+    assert "Mage Hand" in " ".join(turn.events)
+    assert hero.spell_slots == slots  # cantrip, never a free substitute or a slot cast
+    restored = load_character_state(json.loads(json.dumps(asdict(hero))))
+    assert restored.quest_flags[flag]
+    assert restored.inventory == hero.inventory
+    assert restored.xp == hero.xp
+
+
+def test_bare_goal_does_not_pick_class_method_and_other_targets_are_not_hijacked():
+    _, hero = hero_in_scene(CELLAR)
+    proposal = lite_interpret("Otevřu desku", build_scene_package(hero), language="cs")
+    assert proposal.interaction_id == "cellar.panel_force"
+    proposal = lite_interpret("Cast Mage Hand on the shrine bell.", build_scene_package(hero))
+    assert not str(proposal.interaction_id).startswith("cellar.panel")
+
+
+def test_spell_name_requires_whole_words_and_accepts_localized_single_word():
+    from app.director.scene_interaction_match import player_text_names_spell
+
+    assert not player_text_names_spell("Light", "I lightly open the panel.")
+    assert player_text_names_spell("Guidance", "Otevřu desku Vedením.")
+    assert player_text_names_spell("Guidance", "Otevru desku kouzlem Vedeni.")

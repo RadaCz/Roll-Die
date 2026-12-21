@@ -21,6 +21,7 @@ from .aliases import match_interaction_ids
 from .chip_label_map import match_live_ui_chip_label
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
+from .scene_interaction_match import bind_scene_spell_method
 from .open_intent import (
     dispatch_open_intent_after_engine_intent,
     dispatch_open_intent_before_engine_intent,
@@ -201,6 +202,10 @@ def lite_interpret(
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:
         return chip_label
+
+    spell_method = bind_scene_spell_method(text, package, language=language)
+    if spell_method:
+        return spell_method
 
     early_npc = npc_open_intent_early(text, package, language=language)
     if early_npc:

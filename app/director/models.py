@@ -51,8 +51,9 @@ def interaction_to_dict(
     resolution: dict[str, Any] | None = None,
     requires_roll: bool = False,
     outcomes_summary: str = "",
+    intent_binding: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
+    row = {
         "interaction_id": interaction_id,
         "label": label,
         "category": category,
@@ -63,3 +64,6 @@ def interaction_to_dict(
         "requires_roll": requires_roll,
         "outcomes_summary": outcomes_summary,
     }
+    if intent_binding is not None:
+        row["intent_binding"] = intent_binding
+    return row
