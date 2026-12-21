@@ -26,6 +26,7 @@ import {
   nextReachableStepToward,
   reachableFromCurrent,
   sortPlacesByRelevance,
+  travelInteractionIdForDestination,
   travelEligibility,
   visibleChapterPlaces,
 } from './worldMap';
@@ -43,7 +44,7 @@ export function MapScreen({
   character: Character | null;
   locations: LocationReference[];
   busy?: boolean;
-  onTravel: (action: string) => void;
+  onTravel: (action: string, interactionId?: string) => void;
   onOpenQuests?: () => void;
   onOpenJournal?: () => void;
   onContinueAdventure?: () => void;
@@ -138,7 +139,10 @@ export function MapScreen({
       if (fight || busy) return;
       const elig = travelEligibility(place, character, locations);
       if (!elig.canTravel) return;
-      onTravel(buildTravelAction(place));
+      const action = buildTravelAction(place);
+      const interactionId = travelInteractionIdForDestination(character, place);
+      if (interactionId) onTravel(action, interactionId);
+      else onTravel(action);
       setSelected(null);
     },
     [busy, character, fight, locations, onTravel],
@@ -357,7 +361,12 @@ export function MapScreen({
                   className="primary"
                   data-testid="map-next-step-travel"
                   disabled={busy}
-                  onClick={() => onTravel(buildTravelAction(nextQuestStep))}
+                  onClick={() => {
+                    const action = buildTravelAction(nextQuestStep);
+                    const interactionId = travelInteractionIdForDestination(character, nextQuestStep);
+                    if (interactionId) onTravel(action, interactionId);
+                    else onTravel(action);
+                  }}
                 >
                   {t('Travel to the next stop')} <span aria-hidden="true">→</span>
                 </button>

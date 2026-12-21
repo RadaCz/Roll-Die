@@ -1427,12 +1427,12 @@ function AppContent() {
             character={character}
             locations={catalog?.locations ?? []}
             busy={busy}
-            onTravel={action => {
+            onTravel={(action, interactionId) => {
               // Land on Adventure (not Overview) after map travel so the journal
               // and quest chips remain the primary play surface.
               navStackRef.current = [];
               navigate('game');
-              void takeAction(action);
+              void takeAction(action, interactionId ?? null);
             }}
             onOpenQuests={() => navigate('quests')}
             onOpenJournal={() => navigate('journal')}

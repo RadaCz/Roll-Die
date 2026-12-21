@@ -7,6 +7,7 @@ import {
   nextReachableStepToward,
   reachableFromCurrent,
   sortPlacesByRelevance,
+  travelInteractionIdForDestination,
   travelEligibility,
   visibleChapterPlaces,
 } from './worldMap';
@@ -45,6 +46,27 @@ const hero = {
 describe('buildTravelAction', () => {
   it('uses engine travel wording', () => {
     expect(buildTravelAction('The Sunken Corridor')).toBe('travel to The Sunken Corridor');
+  });
+});
+
+describe('travelInteractionIdForDestination', () => {
+  it('uses the current ScenePackage identity for an authored route', () => {
+    const character = {
+      scene_package: {
+        interactions: [{
+          interaction_id: 'travel.to_sunken_corridor',
+          suggested_action_text: 'travel to The Sunken Corridor',
+        }],
+        ui_suggestions: [],
+      },
+    } as unknown as Character;
+    expect(travelInteractionIdForDestination(character, 'The Sunken Corridor'))
+      .toBe('travel.to_sunken_corridor');
+  });
+
+  it('returns no ID when the current package does not contain the route', () => {
+    expect(travelInteractionIdForDestination({ scene_package: null } as unknown as Character, 'The Sunken Corridor'))
+      .toBeNull();
   });
 });
 

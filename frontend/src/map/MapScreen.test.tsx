@@ -170,6 +170,29 @@ describe('MapScreen', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('passes the authored travel ID when the current scene exposes one', () => {
+    const onTravel = vi.fn();
+    const withTravelIdentity = {
+      ...hero,
+      scene_package: {
+        interactions: [{
+          interaction_id: 'travel.to_sunken_corridor',
+          suggested_action_text: 'travel to The Sunken Corridor',
+        }],
+        ui_suggestions: [],
+      },
+    } as unknown as Character;
+    renderMap(
+      <MapScreen character={withTravelIdentity} locations={locations} onTravel={onTravel} />,
+    );
+    const graph = within(screen.getByRole('region', { name: 'Campaign map' }));
+    fireEvent.click(graph.getByRole('button', { name: 'The Sunken Corridor · Available route' }));
+    expect(onTravel).toHaveBeenCalledWith(
+      'travel to The Sunken Corridor',
+      'travel.to_sunken_corridor',
+    );
+  });
+
   it('surfaces living campaign recall on map continue path', () => {
     localStorage.setItem('app_locale', 'cs');
     const withRecall = {
