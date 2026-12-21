@@ -268,12 +268,21 @@ export function AdventureScreen(props: PlayScreenProps) {
       className={`screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout${events.length > 0 ? ' play-has-story-beat' : ''}`}
       data-play-composition="scene-dominant"
     >
-      <PlayAdventureTopBar placeName={placeName} character={character} />
+      <PlayAdventureTopBar character={character} economy={economy} />
 
       <div className="play-chapter-body">
         <div ref={sceneScrollRef} className="play-chapter-main">
           {!character.in_combat ? (
             <div className="play-world-stage" data-testid="play-world-stage">
+              <div className="play-world-stage-head">
+                <h1
+                  className="play-world-location"
+                  id="play-scene-title"
+                  data-testid="play-world-location"
+                >
+                  {placeName}
+                </h1>
+              </div>
               <PlaySceneIllustration
                 location={character.location || 'The Whispering Cellar'}
                 atmosphere={atmosphereBeat}
@@ -303,29 +312,6 @@ export function AdventureScreen(props: PlayScreenProps) {
           <div ref={replyRef} className="game-play-story game-play-story-peek" data-testid="play-story-peek">
             <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
           </div>
-          {showExploreDiceCoach && (
-            <div
-              className="explore-dice-onboarding"
-              data-testid="explore-dice-onboarding"
-              role="complementary"
-              aria-label={t('Explore tip')}
-            >
-              {initialCellarTip ? coaching : (
-                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
-              )}
-              <button
-                type="button"
-                className="text-button explore-dice-onboarding-dismiss"
-                onClick={() => {
-                  dismissExploreDiceCoach(character.id);
-                  setDismissedCoachHero(character.id);
-                }}
-              >
-                {t('Got it')}
-              </button>
-            </div>
-          )}
-          {(!initialCellarTip || (!showExploreDiceCoach && !exploreDiceCoachDismissed(character.id))) && coaching}
         </div>
 
         <PlayCharacterStatusRail
@@ -360,6 +346,31 @@ export function AdventureScreen(props: PlayScreenProps) {
         />
         <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
         <ActionComposer {...props} />
+        <div className="play-chapter-foot-coaching" data-testid="play-foot-coaching">
+          {showExploreDiceCoach && (
+            <div
+              className="explore-dice-onboarding"
+              data-testid="explore-dice-onboarding"
+              role="complementary"
+              aria-label={t('Explore tip')}
+            >
+              {initialCellarTip ? coaching : (
+                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+              )}
+              <button
+                type="button"
+                className="text-button explore-dice-onboarding-dismiss"
+                onClick={() => {
+                  dismissExploreDiceCoach(character.id);
+                  setDismissedCoachHero(character.id);
+                }}
+              >
+                {t('Got it')}
+              </button>
+            </div>
+          )}
+          {(!initialCellarTip || (!showExploreDiceCoach && !exploreDiceCoachDismissed(character.id))) && coaching}
+        </div>
       </div>
     </section>
   );

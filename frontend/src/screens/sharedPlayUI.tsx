@@ -189,36 +189,85 @@ export function PlayWorldShortcuts({
   );
 }
 
-/** Chapter One adventure: location + active quest only (no hero strip). */
-export function PlayAdventureTopBar({
-  placeName,
+/** Hero HUD row — monogram, class·level, HP, AC (fantasy target: identity before place). */
+export function PlayHeroHudRow({
   character,
+  economy,
 }: {
-  placeName: string;
   character: Character;
+  economy?: Economy | null;
 }) {
-  const { t } = useI18n();
-  const questObjective = visibleQuestTimelineForCharacter(character).active;
+  const { t, locale } = useI18n();
+  const hpRatio = character.max_hp > 0
+    ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
+    : 0;
+  const liteNarratorOnly = isLiteOnlyNarration(economy);
+  const showHudCredits = economy && !liteNarratorOnly;
+  const manaLabel = economy ? economy.balance.toFixed(1) : '—';
+  const classKey = character.character_class || '';
+  const classLabel = t(classKey) !== classKey
+    ? t(classKey)
+    : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
+  const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
+
+  return (
+    <div className="play-hero-row" data-testid="play-hero-hud">
+      <div className="play-hero-identity">
+        <span className="play-hero-monogram" aria-hidden="true" data-testid="play-hero-monogram">{monogram}</span>
+        <div className="play-hero-copy">
+          <p className="play-hero-name" data-testid="play-hero-name">{character.name}</p>
+          <p className="play-hero-meta" data-testid="play-hero-meta">
+            <span>{classLabel}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{t('Level')} {character.level}</span>
+          </p>
+          <div
+            className="play-immersive-stat play-immersive-hp play-hero-hp"
+            role="group"
+            aria-label={t('Hit points')}
+          >
+            <span className="play-immersive-hp-track" aria-hidden="true">
+              <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
+            </span>
+            <span className="play-immersive-num tabular-nums" data-testid="play-hero-hp">
+              {character.hp}<span className="play-immersive-num-dim"> / {character.max_hp}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="play-immersive-vitals" role="group" aria-label={t('ARMOR CLASS')}>
+        <span className="play-immersive-stat play-immersive-ac" title={t('ARMOR CLASS')}>
+          <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
+          <span className="play-immersive-num tabular-nums" data-testid="play-hero-ac">{character.armor_class}</span>
+        </span>
+        {hasSpellSlots(character) && (
+          <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
+            <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
+            <SpellSlots character={character} t={t} />
+          </span>
+        )}
+        {showHudCredits && (
+          <span className="play-immersive-stat play-immersive-mana" title={t('NARRATOR CREDITS')}>
+            <span className="play-immersive-stat-glyph" aria-hidden="true">⚡</span>
+            <span className="play-immersive-num tabular-nums">{manaLabel}</span>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Chapter One adventure: hero HUD sticky strip (location lives on the world stage). */
+export function PlayAdventureTopBar({
+  character,
+  economy,
+}: {
+  character: Character;
+  economy?: Economy | null;
+}) {
   return (
     <header className="play-adventure-top-bar play-fantasy-chrome" role="banner">
-      <h1
-        className="play-adventure-top-location"
-        id="play-scene-title"
-        data-testid="play-world-location"
-      >
-        {placeName}
-      </h1>
-      {questObjective ? (
-        <section
-          className="play-adventure-top-quest"
-          role="region"
-          aria-label={t('CURRENT OBJECTIVE')}
-          data-testid="play-top-quest"
-        >
-          <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
-          <span className="play-adventure-top-quest-label">{t(questObjective.label)}</span>
-        </section>
-      ) : null}
+      <PlayHeroHudRow character={character} economy={economy} />
     </header>
   );
 }
@@ -257,7 +306,7 @@ export function PlayCharacterStatusRail({
     <aside className="play-character-rail" aria-label={t('Character')} data-testid="play-character-rail">
       <div className="play-character-rail-identity">
         <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
-        <p className="play-hero-name" data-testid="play-hero-name">{character.name}</p>
+        <p className="play-hero-name" data-testid="play-character-rail-name">{character.name}</p>
         <p className="play-character-rail-level tabular-nums">
           {t('Level')} {character.level}
         </p>
@@ -270,7 +319,7 @@ export function PlayCharacterStatusRail({
         <span className="play-immersive-hp-track" aria-hidden="true">
           <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
         </span>
-        <span className="play-immersive-num tabular-nums" data-testid="play-hero-hp">
+        <span className="play-immersive-num tabular-nums" data-testid="play-character-rail-hp">
           {character.hp}<span className="play-immersive-num-dim"> / {character.max_hp}</span>
         </span>
       </div>
@@ -358,71 +407,18 @@ export function PlaySceneChrome({
   /** When AdventureSceneContext shows the objective, skip the HUD quest strip. */
   suppressQuestStrip?: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const hpRatio = character.max_hp > 0
-    ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
-    : 0;
+  const { t } = useI18n();
   const liteNarratorOnly = isLiteOnlyNarration(economy);
   const combatTurnLine = combat
     ? combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly })
     : null;
-  const showHudCredits = economy && !liteNarratorOnly;
-  const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat
     ? visibleQuestTimelineForCharacter(character).active
     : null;
-  const classKey = character.character_class || '';
-  const classLabel = t(classKey) !== classKey
-    ? t(classKey)
-    : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
-  const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
-
   return (
     <header className="play-immersive-bar play-fantasy-chrome" role="banner">
       <div className="play-immersive-bar-inner">
-        {!combat ? <div className="play-hero-row">
-          <div className="play-hero-identity">
-            <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
-            <div className="play-hero-copy">
-              <p className="play-hero-name" data-testid="play-hero-name">{character.name}</p>
-              <p className="play-hero-meta">
-                <span>{classLabel}</span>
-                <span aria-hidden="true"> · </span>
-                <span>{t('Level')} {character.level}</span>
-              </p>
-              <div
-                className="play-immersive-stat play-immersive-hp play-hero-hp"
-                role="group"
-                aria-label={t('Hit points')}
-              >
-                <span className="play-immersive-hp-track" aria-hidden="true">
-                  <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
-                </span>
-                <span className="play-immersive-num tabular-nums" data-testid="play-hero-hp">
-                  {character.hp}<span className="play-immersive-num-dim"> / {character.max_hp}</span>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="play-immersive-vitals" role="group" aria-label={t('ARMOR CLASS')}>
-            <span className="play-immersive-stat play-immersive-ac" title={t('ARMOR CLASS')}>
-              <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
-              <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
-            </span>
-            {!combat && hasSpellSlots(character) && (
-              <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
-                <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
-                <SpellSlots character={character} t={t} />
-              </span>
-            )}
-            {showHudCredits && (
-              <span className="play-immersive-stat play-immersive-mana" title={t('NARRATOR CREDITS')}>
-                <span className="play-immersive-stat-glyph" aria-hidden="true">⚡</span>
-                <span className="play-immersive-num tabular-nums">{manaLabel}</span>
-              </span>
-            )}
-          </div>
-        </div> : null}
+        {!combat ? <PlayHeroHudRow character={character} economy={economy} /> : null}
         {combat && combatTurnLine ? (
           <p
             className={`combat-turn-banner${busy ? ' combat-turn-banner-busy' : ''}`}

@@ -963,9 +963,14 @@
 
 .play-situation-objective-hint-collapsed {
   margin: 0.25rem 0 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.35;
-  color: color-mix(in srgb, var(--text, #e8dcc8) 78%, transparent);
+  font-weight: 650;
+  color: color-mix(in srgb, var(--fantasy-parchment-ink, #2a1f14) 88%, #1a1208);
+}
+
+.adventure-screen .play-situation.adventure-scene-context .play-situation-objective-hint-collapsed {
+  color: #3f2c12;
 }
 
 .adventure-scene-quest-link-inline {
@@ -1713,6 +1718,9 @@
     grid-row: 6;
     min-width: 0;
     overflow-wrap: anywhere;
+    color: #3f2c12;
+    font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+    font-weight: 650;
   }
 
   .adventure-scene-place {
@@ -5220,7 +5228,7 @@
   z-index: 6;
   flex: 0 0 auto;
   margin: 0 -18px;
-  padding: calc(6px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 8px;
+  padding: calc(4px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 6px;
   border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
   background:
     linear-gradient(
@@ -5229,6 +5237,11 @@
       color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
     );
   backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, transparent);
+}
+
+.play-adventure-top-bar .play-hero-row {
+  gap: 6px 10px;
 }
 
 .play-adventure-top-location {
@@ -5237,6 +5250,13 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.02em;
+}
+
+.play-chapter-one-layout .play-world-stage-head {
+  display: block;
+  margin: 0 0 4px;
+  padding: 0 2px;
+  min-width: 0;
 }
 
 .play-adventure-top-quest {
@@ -5321,6 +5341,46 @@
   gap: 6px;
   flex: 0 0 auto;
   min-height: 0;
+}
+
+.play-chapter-foot-coaching {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.play-chapter-foot-coaching:empty {
+  display: none;
+}
+
+.play-chapter-foot-coaching .play-coaching-strip {
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.play-chapter-foot-coaching .play-coaching-text {
+  font-size: 0.78rem;
+  line-height: 1.32;
+  opacity: 0.92;
+}
+
+@media (max-width: 430px) {
+  .play-chapter-foot-coaching .explore-dice-onboarding {
+    order: 2;
+  }
+
+  .play-chapter-foot-coaching .play-coaching-strip {
+    order: 1;
+    border-top: none;
+    padding-top: 2px;
+  }
+}
+
+.play-chapter-one-layout .play-character-rail-identity,
+.play-chapter-one-layout .play-character-rail > .play-immersive-hp.play-hero-hp {
+  display: none;
 }
 
 .play-character-rail {
@@ -5543,49 +5603,12 @@
 @media (max-width: 430px) {
   .adventure-screen.play-chapter-one-layout .play-chapter-body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 6px;
   }
 
+  /* Hero HUD lives in the sticky top bar — avoid a duplicate vitals strip. */
   .adventure-screen.play-chapter-one-layout .play-character-rail {
-    grid-row: 1;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-    padding: 5px 8px;
-  }
-
-  .play-chapter-one-layout .play-character-rail-identity {
-    flex: 1 1 70px;
-    min-width: 0;
-    align-items: flex-start;
-    text-align: left;
-    gap: 1px;
-  }
-
-  .play-chapter-one-layout .play-character-rail .play-hero-monogram {
-    display: none;
-  }
-
-  .play-chapter-one-layout .play-character-rail .play-hero-hp {
-    flex: 1 1 70px;
-    width: auto;
-    min-width: 0;
-  }
-
-  .play-chapter-one-layout .play-character-rail-nav {
-    flex: 1 0 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
-    gap: 4px;
-    margin: 0;
-    min-width: 0;
-  }
-
-  /* The persistent bottom navigation owns these destinations. */
-  .adventure-screen.play-chapter-one-layout .play-character-rail-nav {
     display: none;
   }
 
@@ -5604,7 +5627,7 @@
   }
 
   .adventure-screen.play-chapter-one-layout .play-chapter-main {
-    grid-row: 2;
+    grid-row: 1;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
@@ -5753,20 +5776,24 @@
     padding: calc(3px + var(--app-safe-top, 0px)) 10px 4px;
   }
 
-  .screen.adventure-screen .play-adventure-top-location {
+  .adventure-screen .play-adventure-top-bar .play-hero-monogram {
+    width: 38px;
+    height: 38px;
+    font-size: 0.92rem;
+  }
+
+  .adventure-screen .play-world-stage-head .play-world-location {
     margin: 0;
-    font-size: clamp(1.05rem, 5.2vw, 1.3rem);
-    line-height: 1.17;
+    padding: 2px 0 4px;
+    font-size: clamp(1.08rem, 5.4vw, 1.35rem);
+    line-height: 1.15;
     color: var(--fantasy-gold-bright, #e8d5a3);
   }
 
-  .adventure-screen .play-adventure-top-quest {
-    margin: 2px 0 0;
-    font-size: 0.8rem;
-  }
-
-  .adventure-screen .play-adventure-top-quest .eyebrow {
-    display: none;
+  .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
+    min-height: clamp(148px, 30vh, 210px);
+    height: clamp(156px, 32vh, 220px);
+    max-height: min(36vh, 228px);
   }
 
   .adventure-screen .play-scene-illustration.has-photo .play-scene-illustration-vignette {
