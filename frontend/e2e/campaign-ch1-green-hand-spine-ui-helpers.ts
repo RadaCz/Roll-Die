@@ -86,7 +86,10 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   token: string,
   characterId: string,
 ) {
-  await clickSuggestedChip(page, /Ask Caldus about the Green Hand|Zelen(é|e) ruk|green hand toll/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.green_hand_quest_accepted) {
+    await clickSuggestedChip(page, /Ask Caldus about the Green Hand|Zelen(é|e) ruk|green hand toll/i);
+  }
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.green_hand_quest_accepted);
