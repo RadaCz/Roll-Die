@@ -131,8 +131,12 @@ const cs: Record<string, string> = {
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
+  'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.':
+    'Klepni na čip d6 — můžeš najít stopy, mince i nebezpečí. Až se otevře cesta, pokračuj cestovním čipem ke svatyni.',
   'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
     'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
+  'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.':
+    'Chodba svažuje ke Caldovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
