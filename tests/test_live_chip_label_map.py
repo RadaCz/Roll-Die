@@ -587,3 +587,66 @@ async def test_interpret_player_text_normalizes_green_hand_travel_chips(
     travel, _ = game.resolve_action(hero, interpreted.action_text, None)
     assert hero.location == expected_location
     assert travel.state_changed
+
+
+CODA_CS_DIRECT = "Vrať se do svatyně a řekni Caldusovi, že Strážce padl"
+SHRINE = "The Shrine of the Forgotten"
+
+
+def _coda_return_hero(location: str):
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = location
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = False
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "The Goblin Market",
+        "The Sunken Corridor",
+        "The Vault of Echoes",
+    ],
+)
+def test_lite_maps_cs_coda_direct_return_chip(location):
+    game, hero = _coda_return_hero(location)
+    pkg = build_scene_package(hero)
+    assert "coda.return_report_caldus" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(CODA_CS_DIRECT, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "coda.return_report_caldus"
+    travel, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.location == SHRINE
+    assert travel.state_changed
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "location",
+    [
+        "The Goblin Market",
+        "The Sunken Corridor",
+        "The Vault of Echoes",
+    ],
+)
+async def test_interpret_player_text_cs_coda_direct_return_chip(location):
+    game, hero = _coda_return_hero(location)
+    interpreted = await interpret_player_text(
+        CODA_CS_DIRECT,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "coda.return_report_caldus"
+    travel, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.location == SHRINE
+    assert travel.state_changed
