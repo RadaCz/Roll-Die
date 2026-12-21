@@ -167,6 +167,10 @@ const cs: Record<string, string> = {
     'Tulák se zlodějským nářadím může glyfovou past řešit bezpečněji než holýma rukama.',
   'A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.':
     'Klerik může Ozvěnovou bariéru svázat, až je past vyřešená — Vedení pomůže u dřívějších hodů.',
+  'Bind the echo with Religion': 'Svázat ozvěnu pomocí Náboženství',
+  'Bind the echo with History': 'Svázat ozvěnu pomocí Historie',
+  'Silence the echo with Arcana': 'Umlčet ozvěnu pomocí Mystiky',
+  'Silence the echo with Intimidation': 'Umlčet ozvěnu pomocí Zastrašování',
   'A Fighter can silence the ward by steel if study and spells are not your path.':
     'Bojovník může bariéru umlčet ocelí, když studium a kouzla nejsou tvá cesta.',
   'Study the Echo Ward before you touch it — Investigation or Arcana applies.':

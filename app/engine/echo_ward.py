@@ -543,7 +543,8 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
     if flags.get(FLAG_STUDIED):
         dc -= 1
 
-    skill = "Religion" if character.character_class in {"cleric", "paladin"} else "History"
+    # The player's declared method is authoritative. Do not silently turn a generic Echo chip into a class-selected skill: old saves still use the legacy interaction, whose canonical action remains neutral.
+    skill = "History"
     if re.search(r"\breligion\b|nábožen|nabozen", folded):
         skill = "Religion"
     elif re.search(r"\bhistory\b|histori", folded):
@@ -627,7 +628,8 @@ def try_silence_echo(engine: GameEngine, character: CharacterState, action: str)
     dc = SILENCE_DC
     if flags.get(FLAG_STUDIED):
         dc -= 1
-    skill = "Arcana" if character.character_class in {"wizard", "sorcerer", "warlock"} else "Intimidation"
+    # Class is flavour/context only; the player's explicit method wins.
+    skill = "Intimidation"
     if re.search(r"\barcana\b|arkan", folded):
         skill = "Arcana"
     elif re.search(r"\bintimidation\b|zastraš|zastras", folded):

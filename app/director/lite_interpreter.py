@@ -93,6 +93,21 @@ def _proposal_from_hits(
             confidence=0.4,
         )
     iid, conf = hits[0]
+    # Echo Ward exposes method-specific stable IDs. The generic alias matcher
+    # can still hit the legacy objective ID first, so prefer the explicit
+    # player method before resolving the canonical action text.
+    folded_player = text.casefold()
+    method_aliases = {
+        ("crypt.bind_echo_ward", "history"): "crypt.bind_echo_history",
+        ("crypt.bind_echo_ward", "religion"): "crypt.bind_echo_religion",
+        ("crypt.silence_echo_ward", "arcana"): "crypt.silence_echo_arcana",
+        ("crypt.silence_echo_ward", "intimidation"): "crypt.silence_echo_intimidation",
+    }
+    for (legacy_id, method), method_id in method_aliases.items():
+        if iid == legacy_id and re.search(rf"\b{method}\b", folded_player):
+            if any(str(row.get("interaction_id") or "") == method_id for row in interactions):
+                iid = method_id
+                break
     row = next(r for r in interactions if r["interaction_id"] == iid)
     player = text.strip()
     suggested = row.get("suggested_action_text") or ""

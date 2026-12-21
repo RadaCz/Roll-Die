@@ -175,7 +175,11 @@ def _echo_clarify(
             ("crypt.detect_magic_echo_ward", "Detect Magic" if not cs else "Detect Magic"),
             ("crypt.disarm_echo_glyph", "zneškodnit past" if cs else "disarm the glyph"),
             ("crypt.bind_echo_ward", "svázat ozvěnu" if cs else "bind the echo"),
+            ("crypt.bind_echo_religion", "svázat ozvěnu Religion" if cs else "bind with Religion"),
+            ("crypt.bind_echo_history", "svázat ozvěnu History" if cs else "bind with History"),
             ("crypt.silence_echo_ward", "umlčet ozvěnu" if cs else "silence the echo"),
+            ("crypt.silence_echo_arcana", "umlčet ozvěnu Arcana" if cs else "silence with Arcana"),
+            ("crypt.silence_echo_intimidation", "umlčet ozvěnu Intimidation" if cs else "silence with Intimidation"),
         ):
             if iid in interactions:
                 options.append(label)
@@ -213,7 +217,11 @@ def _echo_ward_open_intent(
             "crypt.detect_magic_echo_ward",
             "crypt.disarm_echo_glyph",
             "crypt.bind_echo_ward",
+            "crypt.bind_echo_religion",
+            "crypt.bind_echo_history",
             "crypt.silence_echo_ward",
+            "crypt.silence_echo_arcana",
+            "crypt.silence_echo_intimidation",
             "crypt.fight_echo_ward",
             "crypt.mage_hand_echo_glyph",
             "crypt.pick_echo_glyph_tools",
@@ -328,26 +336,36 @@ def _echo_ward_open_intent(
             target_refs=(),
         )
 
-    if "crypt.bind_echo_ward" in interactions and re.search(
+    bind_id = "crypt.bind_echo_ward"
+    if re.search(r"\b(religion|nábožen\w*|nabozen\w*)\b", folded) and "crypt.bind_echo_religion" in interactions:
+        bind_id = "crypt.bind_echo_religion"
+    elif re.search(r"\b(history|histor\w*)\b", folded) and "crypt.bind_echo_history" in interactions:
+        bind_id = "crypt.bind_echo_history"
+    if bind_id in interactions and re.search(
         r"\b(bind|preserve)\b.{0,24}\b(echo|ward)\b|\b(bind|preserve)\s+the\s+echo\b",
         folded,
     ):
-        row = interactions["crypt.bind_echo_ward"]
+        row = interactions[bind_id]
         return StructuredActionProposal(
-            interaction_id="crypt.bind_echo_ward",
+            interaction_id=bind_id,
             normalized_action=row.get("suggested_action_text") or text.strip(),
             intent_kind="talk",
             confidence=0.88,
             target_refs=(),
         )
 
-    if "crypt.silence_echo_ward" in interactions and re.search(
+    silence_id = "crypt.silence_echo_ward"
+    if re.search(r"\b(arcana|arkan\w*)\b", folded) and "crypt.silence_echo_arcana" in interactions:
+        silence_id = "crypt.silence_echo_arcana"
+    elif re.search(r"\b(intimidation|zastraš\w*|zastras\w*)\b", folded) and "crypt.silence_echo_intimidation" in interactions:
+        silence_id = "crypt.silence_echo_intimidation"
+    if silence_id in interactions and re.search(
         r"\b(silence|erase|banish)\b.{0,24}\b(echo|ward)\b|\bsilence\s+the\s+echo\b",
         folded,
     ):
-        row = interactions["crypt.silence_echo_ward"]
+        row = interactions[silence_id]
         return StructuredActionProposal(
-            interaction_id="crypt.silence_echo_ward",
+            interaction_id=silence_id,
             normalized_action=row.get("suggested_action_text") or text.strip(),
             intent_kind="talk",
             confidence=0.88,

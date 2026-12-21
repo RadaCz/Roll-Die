@@ -1345,11 +1345,26 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
                         outcomes_summary=(
-                            "History/Religion — preserve painful memory as pilgrim warning. "
+                            "Legacy default uses History; choose Religion explicitly when that is your method. "
                             "Cast Guidance first (concentration d4) — skill_check consumes it."
                         ),
                     )
                 )
+                for skill, label in (("Religion", "Bind the echo with Religion"), ("History", "Bind the echo with History")):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id=f"crypt.bind_echo_{skill.casefold()}",
+                            label=label,
+                            category="talk",
+                            suggested_action_text=f"bind the Echo Ward with {skill}",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "talk"},
+                            outcomes_summary=(
+                                f"Use {skill} to preserve the painful memory as a pilgrim warning. "
+                                "The chosen method stays explicit in the engine."
+                            ),
+                        )
+                    )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.silence_echo_ward",
@@ -1359,14 +1374,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
                         outcomes_summary=(
-                            "Arcana/Intimidation — erase the brass haunt. "
+                            "Legacy default uses Intimidation; choose Arcana explicitly when that is your method. "
                             "Cast Guidance first (concentration d4) — skill_check consumes it."
                         ),
                     )
                 )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="crypt.fight_echo_ward",
+                for skill, label in (("Arcana", "Silence the echo with Arcana"), ("Intimidation", "Silence the echo with Intimidation")):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id=f"crypt.silence_echo_{skill.casefold()}",
+                            label=label,
+                            category="talk",
+                            suggested_action_text=f"silence the Echo Ward with {skill}",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "talk"},
+                            outcomes_summary=(
+                                f"Use {skill} to erase the brass haunt. "
+                                "The chosen method stays explicit in the engine."
+                            ),
+                        )
+                    )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.fight_echo_ward",
                     label="Attack the brass echo",
                     category="combat",
                     suggested_action_text="attack the Echo Ward",

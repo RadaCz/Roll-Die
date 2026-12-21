@@ -69,6 +69,30 @@ def test_lite_maps_inspect_when_sarcophagus_available():
 
 
 @pytest.mark.parametrize(
+    "phrase,interaction_id,method",
+    [
+        ("bind the Echo Ward with Religion", "crypt.bind_echo_religion", "Religion"),
+        ("bind the Echo Ward with History", "crypt.bind_echo_history", "History"),
+        ("silence the Echo Ward with Arcana", "crypt.silence_echo_arcana", "Arcana"),
+        ("silence the Echo Ward with Intimidation", "crypt.silence_echo_intimidation", "Intimidation"),
+    ],
+)
+def test_echo_open_intent_keeps_explicit_player_method(phrase, interaction_id, method):
+    _, hero = _hero_at_crypt(
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+        echo_ward_quest_accepted=True,
+        echo_ward_trap_disarmed=True,
+    )
+    package = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in package["interactions"]}
+    proposal = lite_interpret(phrase, package, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert method in proposal.normalized_action
+
+
+@pytest.mark.parametrize(
     "phrase,language",
     [
         ("Examine the echo-touched coffin.", "en"),

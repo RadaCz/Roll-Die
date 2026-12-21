@@ -57,6 +57,13 @@ def test_market_bell_objective_hints_cs_ui_catalog():
     assert display_ui_chip_label(press, "en") == press
 
 
+def test_echo_method_chips_are_localized_cs():
+    assert display_ui_chip_label("Bind the echo with Religion", "cs") == "Svázat ozvěnu pomocí Náboženství"
+    assert display_ui_chip_label("Bind the echo with History", "cs") == "Svázat ozvěnu pomocí Historie"
+    assert display_ui_chip_label("Silence the echo with Arcana", "cs") == "Umlčet ozvěnu pomocí Mystiky"
+    assert display_ui_chip_label("Silence the echo with Intimidation", "cs") == "Umlčet ozvěnu pomocí Zastrašování"
+
+
 def test_first_path_corridor_brass_object_and_silt_cs_catalog():
     label = "Brass token stamped with a broken moon"
     cs_label = display_ui_chip_label(label, "cs")

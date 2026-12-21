@@ -49,6 +49,23 @@ def test_echo_ward_study_disarm_bind():
     assert ITEM_WARNING_CHARM in hero.inventory
 
 
+def test_echo_legacy_actions_do_not_select_skill_from_class():
+    captured: list[str] = []
+
+    for cls in ("cleric", "wizard"):
+        game = GameEngine(random.Random(101))
+        hero = _echo_hero(game, cls)
+        hero.quest_flags["echo_ward_trap_disarmed"] = True
+        game.skill_check = lambda character, skill, dc: (
+            captured.append(skill)
+            or (type("R", (), {"total": 20, "natural": 18, "modifier": 2})(), True, "")
+        )
+        game.resolve_action(hero, "bind the Echo Ward", None)
+        assert hero.quest_flags.get("echo_ward_bound")
+
+    assert captured == ["History", "History"]
+
+
 def test_accept_echo_ward_from_caldus():
     game = GameEngine(random.Random(2))
     hero = game.create_character(1, "Ask", "human", "wizard")
