@@ -100,6 +100,52 @@ def test_create_character_from_preset(auth):
     assert character["difficulty"] == "normal"
 
 
+def test_scene_interaction_id_resolves_engine_authored_action_text(auth):
+    created = client.post(
+        "/characters",
+        headers=auth,
+        json={"name": "Stable Intent", "race": "human", "character_class": "fighter"},
+    )
+    assert created.status_code == 201
+    character_id = created.json()["id"]
+
+    response = client.post(
+        f"/characters/{character_id}/actions",
+        headers={**auth, "Idempotency-Key": "stable-scene-interaction-1"},
+        json={
+            "action": "client label drift must not choose the resolver",
+            "interaction_id": "cellar.inspect_panel",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["resolution"]["interaction_id"] == "cellar.inspect_panel"
+    assert body["resolution"]["status"] == "resolved"
+    current = client.get(f"/characters/{character_id}", headers=auth).json()
+    assert current["quest_flags"]["cellar_panel_marked"] is True
+
+
+def test_stale_scene_interaction_id_is_rejected_without_state_change(auth):
+    created = client.post(
+        "/characters",
+        headers=auth,
+        json={"name": "Stale Intent", "race": "human", "character_class": "fighter"},
+    )
+    character_id = created.json()["id"]
+    before = client.get(f"/characters/{character_id}", headers=auth).json()
+
+    response = client.post(
+        f"/characters/{character_id}/actions",
+        headers={**auth, "Idempotency-Key": "stable-scene-interaction-stale-1"},
+        json={"action": "inspect the stone panel", "interaction_id": "cellar.no_longer_here"},
+    )
+
+    assert response.status_code == 409
+    after = client.get(f"/characters/{character_id}", headers=auth).json()
+    assert after["quest_flags"] == before["quest_flags"]
+
+
 def test_preset_route_is_not_shadowed_by_character_id(auth):
     """/characters/presets must not be parsed as a character id."""
     assert client.post("/characters/presets/tank", headers=auth).status_code == 201

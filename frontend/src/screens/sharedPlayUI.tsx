@@ -65,7 +65,7 @@ export interface PlayScreenProps {
   turnDelta?: string | null;
   actionFeedback?: ActionOutcomeFeedback | null;
   questToast?: string | null;
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
   onResumePending?: () => void;
   onOpenSheet: () => void;
   onOpenMap?: () => void;
@@ -486,7 +486,7 @@ export function PlayMarketTradeCard({
 }: {
   character: Character;
   busy: boolean;
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
 }) {
   const { t, locale } = useI18n();
   const chips = resolveMarketShopChips(character, t, locale);
@@ -529,7 +529,7 @@ export function PlayNpcTopicsCard({
 }: {
   character: Character;
   busy: boolean;
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
 }) {
   const { t } = useI18n();
   const topics = resolveNpcTopicChips(character, t);
@@ -553,7 +553,7 @@ export function PlayNpcTopicsCard({
             type="button"
             className="play-npc-topic"
             disabled={busy}
-            onClick={() => onAction(topic.action)}
+            onClick={() => onAction(topic.action, topic.key.includes('.') ? topic.key : undefined)}
           >
             <strong>{topic.label}</strong>
             <span>{topic.blurb}</span>
@@ -812,7 +812,7 @@ function ExploreDiceChipButton({
   busy: boolean;
   highlighted: boolean;
   events: JournalEvent[];
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
   characterId: string;
   t: (value: string) => string;
 }) {
@@ -866,7 +866,7 @@ function ExploreDiceChipButton({
     setPendingExplore(true);
     playExploreDiceRoll();
     // Submit immediately: animation must never queue an action across a scene change.
-    onAction(chip.action);
+    onAction(chip.action, chip.key.includes('.') ? chip.key : undefined);
   };
 
   const settled = landedRoll !== null;
@@ -1029,7 +1029,7 @@ export function ActionComposer(props: PlayScreenProps) {
     }
     if (chip.action) {
       setPendingChipKey(chip.key);
-      onAction(chip.action);
+      onAction(chip.action, chip.key.includes('.') ? chip.key : undefined);
     }
   };
 

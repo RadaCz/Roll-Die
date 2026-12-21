@@ -85,7 +85,7 @@ function MoralChoiceCard({
   locations: PlayScreenProps['locations'];
   spells: PlayScreenProps['spells'];
   latestResult: string;
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
   busy: boolean;
 }) {
   const { t, locale } = useI18n();

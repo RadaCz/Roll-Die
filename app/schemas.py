@@ -57,6 +57,10 @@ class CharacterTier(BaseModel):
 
 class ActionRequest(BaseModel):
     action: str = Field(min_length=1, max_length=1000)
+    # Optional engine-authored ScenePackage identity. Free text leaves this
+    # empty; contextual chips use it so label wording can never become the
+    # contract between Play and the resolver.
+    interaction_id: str | None = Field(default=None, max_length=128)
 
 class ActionResponse(BaseModel):
     events: list[str]

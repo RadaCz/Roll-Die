@@ -688,7 +688,16 @@ function AppContent() {
     }
   };
 
-  const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
+  const takeAction = async (
+    action: string,
+    retryHeldOrInteractionId: StoredPendingAction | string | null = null,
+  ) => {
+    const retryHeld = typeof retryHeldOrInteractionId === 'string'
+      ? null
+      : retryHeldOrInteractionId;
+    const interactionId = typeof retryHeldOrInteractionId === 'string'
+      ? retryHeldOrInteractionId
+      : retryHeld?.interaction_id;
     // React state can lag one frame — ref gate prevents silent no-op stream misses on combat deck taps.
     if (!character || busyRef.current) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
@@ -741,13 +750,16 @@ function AppContent() {
         const updatedCharacter = characterRef.current;
         if (updatedCharacter?.id === snapshot.id) snapshot = updatedCharacter;
       }
-      const pending = resolvePendingTurnKey(character.id, action, retryHeld);
+      const pending = resolvePendingTurnKey(character.id, action, retryHeld, interactionId);
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
       await streamRequest(`/characters/${character.id}/actions/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({
+          action,
+          ...(pending.interaction_id ? { interaction_id: pending.interaction_id } : {}),
+        }),
       }, event => {
         if (event.type === 'turn') {
           committed = true;

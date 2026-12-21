@@ -146,7 +146,7 @@ describe('AdventureSceneContext', () => {
     expect(approaches).not.toHaveTextContent(/Persuasion|Deception|\bDC\b/);
 
     fireEvent.click(screen.getByTestId('scene-approach-market.bluff_nib_bell'));
-    expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff');
+    expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff', 'market.bluff_nib_bell');
   });
 
   it('auto-opens place furniture after arrive so Inspect is not buried', () => {
@@ -269,7 +269,7 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent(/neúspěch vyčerpá tento postup/i);
 
     fireEvent.click(screen.getByTestId('scene-approach-cellar.panel_force'));
-    expect(onAction).toHaveBeenCalledWith('force open the stone panel');
+    expect(onAction).toHaveBeenCalledWith('force open the stone panel', 'cellar.panel_force');
   });
 
   it('updates the cellar risk after the tracks reveal a no-roll opening', () => {
@@ -402,7 +402,7 @@ describe('AdventureSceneContext', () => {
     const secureChoice = screen.getByTestId('scene-approach-river.secure_chain');
     expect(secureChoice).toHaveTextContent('Zajistit přívozní řetěz');
     fireEvent.click(secureChoice);
-    expect(onAction).toHaveBeenCalledWith('secure the ferry chain');
+    expect(onAction).toHaveBeenCalledWith('secure the ferry chain', 'river.secure_chain');
 
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy /></LocaleProvider>);
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>);

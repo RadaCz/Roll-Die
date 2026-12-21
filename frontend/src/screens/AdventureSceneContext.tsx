@@ -92,7 +92,7 @@ function SceneContextBody({
 }: {
   view: SceneContextView;
   busy: boolean;
-  onAction?: (action: string) => void;
+  onAction?: (action: string, interactionId?: string) => void;
   t: (value: string) => string;
   locale: string;
   campaignRecall: ScenePackageCampaignRecallFact[];
@@ -214,7 +214,7 @@ function SceneContextBody({
                     className="adventure-scene-approach-choice"
                     data-testid={`scene-approach-${approach.interactionId}`}
                     disabled={busy}
-                    onClick={() => onAction(approach.action!)}
+                    onClick={() => onAction(approach.action!, approach.interactionId)}
                   >
                     <span className="adventure-scene-approach-copy">
                       <strong>{presentFact(approach.label)}</strong>
@@ -271,7 +271,7 @@ export function AdventureSceneContext({
   atmosphereOnIllustration?: boolean;
   /** Combat scene mode: show stakes only — no inline scene actions. */
   readOnly?: boolean;
-  onAction?: (action: string) => void;
+  onAction?: (action: string, interactionId?: string) => void;
   onOpenQuests?: () => void;
 }) {
   const { t, locale } = useI18n();

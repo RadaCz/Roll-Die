@@ -5,6 +5,7 @@ export const PENDING_ACTION_KEY = 'pending_action_v1';
 export interface StoredPendingAction {
   characterId: string;
   action: string;
+  interaction_id?: string;
   idempotencyKey: string;
 }
 
@@ -43,14 +44,20 @@ export function resolvePendingTurnKey(
   characterId: string,
   action: string,
   held: StoredPendingAction | null,
+  interactionId?: string,
 ): StoredPendingAction {
-  if (held?.characterId === characterId && held.action === action) {
+  if (
+    held?.characterId === characterId
+    && held.action === action
+    && (held.interaction_id ?? '') === (interactionId ?? held.interaction_id ?? '')
+  ) {
     writePendingAction(held);
     return held;
   }
   const pending: StoredPendingAction = {
     characterId,
     action,
+    ...(interactionId ? { interaction_id: interactionId } : {}),
     idempotencyKey: mintIdempotencyKey(),
   };
   writePendingAction(pending);
