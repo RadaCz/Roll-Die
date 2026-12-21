@@ -15,4 +15,10 @@ describe('presentJournalAction', () => {
   it('passes through EN', () => {
     expect(presentJournalAction('search The Forgotten Crypt', 'en')).toBe('search The Forgotten Crypt');
   });
+
+  it('localizes travel to multi-word shrine destinations', () => {
+    expect(presentJournalAction('travel to The Shrine of the Forgotten', 'cs')).toBe(
+      'Cesta: Svatyně zapomenutých',
+    );
+  });
 });

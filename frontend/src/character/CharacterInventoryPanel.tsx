@@ -153,7 +153,11 @@ export function CharacterInventoryPanel({
                 key={label}
                 className={`inventory-item-card${slot ? ' equipped' : ''}`}
                 onClick={() => setSelected(label)}
-                aria-label={`${t(itemMeta.nameKey)}: ${label}`}
+                aria-label={
+                  count > 1
+                    ? `${displayInventoryLabel(label, locale)}, ${count}×`
+                    : displayInventoryLabel(label, locale)
+                }
               >
                 <span className="inventory-item-icon" aria-hidden="true">{itemMeta.icon}</span>
                 <span className="inventory-item-label">{displayInventoryLabel(label, locale)}</span>

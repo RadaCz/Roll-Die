@@ -40,7 +40,25 @@ function wrap(ui: ReactNode): RenderResult {
   return render(<LocaleProvider>{ui}</LocaleProvider>);
 }
 
+function wrapCs(ui: ReactNode): RenderResult {
+  localStorage.setItem('app_locale', 'cs');
+  return render(<LocaleProvider>{ui}</LocaleProvider>);
+}
+
 describe('CharacterInventoryPanel', () => {
+  it('uses Czech accessible names without English catalog ids', () => {
+    const fighterPack = {
+      ...base,
+      inventory: ['shortsword', 'chain mail', 'shield', "artisan's tools"],
+    };
+    wrapCs(<CharacterInventoryPanel character={fighterPack} onInventoryAction={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'krátký meč' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'kroužková zbroj' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'štít' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'řemeslnické nářadí' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /shortsword/i })).not.toBeInTheDocument();
+  });
+
   it('shows fantasy pack chrome and offers equip for wieldable weapons', () => {
     const onAction = vi.fn();
     wrap(<CharacterInventoryPanel character={base} onInventoryAction={onAction} />);

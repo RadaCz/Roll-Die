@@ -55,9 +55,10 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return `Útok: ${displayCreature(target, locale)}`;
   }
 
-  if (folded.startsWith('travel ') || folded.startsWith('go to ')) {
-    const place = resolveLocationToken(raw.split(/\s+/).slice(-3).join(' '));
-    return `Cesta: ${displayLocation(place, locale)}`;
+  const travelMatch = raw.match(/^travel\s+to\s+(.+)$/i) ?? raw.match(/^go\s+to\s+(.+)$/i);
+  if (travelMatch) {
+    const placeKey = resolveLocationToken(travelMatch[1]);
+    return `Cesta: ${displayLocation(placeKey, locale)}`;
   }
 
   return raw;
