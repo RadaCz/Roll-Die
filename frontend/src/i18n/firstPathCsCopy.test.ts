@@ -94,6 +94,25 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(t('YOUR DATA')).toBe('Tvá data');
   });
 
+  it('localizes wizard spells, tools chrome, and settings narrator copy', () => {
+    const t = csT();
+    expect(t('Cantrips and level-1 magic')).toBe('Triky a kouzla 1. úrovně');
+    expect(t('Guiding Bolt')).toBe('Usměrňující blesk');
+    expect(t('Inflict Wounds')).toBe('Zraňující rány');
+    expect(t('FIELD GUIDE')).toBe('PRŮVODCE');
+    expect(t('Combat balance')).toBe('Vyvazování boje');
+    expect(t('ENCOUNTER RATING')).toBe('HODNOCENÍ STŘETU');
+    expect(t('Deadly')).toBe('Smrtící');
+    expect(t('Choose a tool')).toBe('Vybrat nástroj');
+    expect(t('Number of monsters')).toMatch(/Počet nestvůr/);
+    expect(t('Manage how each adventure turn is narrated.')).not.toMatch(/vypraví/);
+    expect(t('Choose narration quality')).not.toMatch(/vypravení/);
+    expect(t('{adjustedXp} adjusted XP · {multiplier}× group multiplier').replace('{adjustedXp}', '50').replace('{multiplier}', '1'))
+      .toBe('50 upravených ZK · 1× násobitel skupiny');
+    expect(t('You are in the middle of a fight.')).toBe('Právě bojuješ.');
+    expect(t('Recent journal')).toBe('Nedávné záznamy');
+  });
+
   it('uses diacritics on first-session Caldus and Nib flavor lines', () => {
     const t = csT();
     const caldus = t('A quiet caretaker named Caldus asks you to return a stolen shrine bell.');

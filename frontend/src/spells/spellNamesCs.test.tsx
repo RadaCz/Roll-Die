@@ -28,6 +28,8 @@ const EXPECTED_CS: Record<string, string> = {
   'Cure Wounds': 'Léčení ran',
   'Healing Word': 'Léčivé slovo',
   'Shield of Faith': 'Štít víry',
+  'Guiding Bolt': 'Usměrňující blesk',
+  'Inflict Wounds': 'Zraňující rány',
 };
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -46,10 +48,10 @@ const wizardHero = {
 } as Character;
 
 describe('Czech spell display names (playtest-6)', () => {
-  it('localizes all 21 playtest spell names in cs', () => {
+  it('localizes all playtest spell names in cs', () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
     const { t, locale } = result.current;
-    expect(SPELL_NAMES_CS_KEYS).toHaveLength(21);
+    expect(SPELL_NAMES_CS_KEYS).toHaveLength(23);
     for (const en of SPELL_NAMES_CS_KEYS) {
       expect(displaySpellName(en, locale, t)).toBe(EXPECTED_CS[en]);
     }

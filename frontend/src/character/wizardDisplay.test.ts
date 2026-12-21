@@ -5,6 +5,7 @@ import {
   formatAbilityIncreaseLabel,
   formatBeyondTrackDistanceFt,
   formatWeaponRangeFromFt,
+  formatEquipmentPackageItem,
   formatEquipmentPackageList,
   formatWizardSpeedFt,
 } from './wizardDisplay';
@@ -63,7 +64,9 @@ describe('wizardDisplay', () => {
       ['longbow', 'shortsword', '20 arrows', "traveler's clothes"],
       'cs',
     );
-    expect(archer).toMatch(/20 šípy/);
+    expect(archer).toMatch(/20 šípů/);
     expect(archer).not.toMatch(/20 arrows/);
+    expect(formatEquipmentPackageItem('3 arrows', 'cs')).toBe('3 šípy');
+    expect(formatEquipmentPackageItem('1 arrows', 'cs')).toBe('1 šíp');
   });
 });
