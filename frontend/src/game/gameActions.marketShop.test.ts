@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { playActionChips, resolveMarketShopChips } from './gameActions';
 import type { Character } from '../types';
 
-const t = (s: string) => s;
+const enT = (s: string) => s;
+const csLabels: Record<string, string> = {
+  Buy: 'Koupit',
+  Sell: 'Prodat',
+  'Buy healing potion': 'Koupit lečivý lektvar',
+  'Sell healing potion': 'Prodat lečivý lektvar',
+};
+const csT = (s: string) => csLabels[s] ?? s;
 
 const base: Character = {
   id: '1',
@@ -50,12 +57,36 @@ const marketOffers = {
       price_gp: 95,
       afford: false,
     },
+    {
+      kind: 'sell' as const,
+      listing_key: 'shortsword',
+      action: 'sell shortsword',
+      display_name: 'Shortsword',
+      price_gp: 8,
+      afford: true,
+    },
+    {
+      kind: 'sell' as const,
+      listing_key: 'chain_mail',
+      action: 'sell chain mail',
+      display_name: 'Chain mail',
+      price_gp: 25,
+      afford: true,
+    },
+    {
+      kind: 'sell' as const,
+      listing_key: 'shield',
+      action: 'sell shield',
+      display_name: 'Shield',
+      price_gp: 5,
+      afford: true,
+    },
   ],
 };
 
 describe('resolveMarketShopChips', () => {
   it('surfaces engine gp prices from nib_shop_offers', () => {
-    const chips = resolveMarketShopChips({ ...base, ...marketOffers }, t);
+    const chips = resolveMarketShopChips({ ...base, ...marketOffers }, enT);
     const potion = chips.find(c => c.action === 'buy healing potion');
     expect(potion?.priceGp).toBe(45);
     expect(potion?.afford).toBe(true);
@@ -65,31 +96,48 @@ describe('resolveMarketShopChips', () => {
   });
 
   it('offers buy at Goblin Market', () => {
-    const chips = resolveMarketShopChips(base, t);
+    const chips = resolveMarketShopChips(base, enT);
     expect(chips.some(c => c.action === 'buy healing potion')).toBe(true);
   });
 
   it('offers sell when hero carries a potion', () => {
     const chips = resolveMarketShopChips(
       { ...base, inventory: ['healing potion'] },
-      t,
+      enT,
     );
     expect(chips.some(c => c.action === 'sell healing potion')).toBe(true);
   });
 
   it('offers sell for owned gear such as shortsword', () => {
-    const chips = resolveMarketShopChips({ ...base, inventory: ['shortsword'] }, t);
+    const chips = resolveMarketShopChips({ ...base, inventory: ['shortsword'] }, enT);
     expect(chips.some(c => c.action === 'sell shortsword')).toBe(true);
   });
 
   it('hides during combat', () => {
-    expect(resolveMarketShopChips({ ...base, in_combat: true }, t)).toEqual([]);
+    expect(resolveMarketShopChips({ ...base, in_combat: true }, enT)).toEqual([]);
+  });
+
+  it('localizes buy/sell chip labels for Czech locale', () => {
+    const chips = resolveMarketShopChips(
+      {
+        ...base,
+        ...marketOffers,
+        inventory: ['shortsword', 'chain mail', 'shield'],
+      },
+      csT,
+      'cs',
+    );
+    expect(chips.find(c => c.action === 'buy healing potion')?.label).toBe('Koupit lečivý lektvar');
+    expect(chips.find(c => c.action === 'buy shortsword +1')?.label).toBe('Koupit krátký meč +1');
+    expect(chips.find(c => c.action === 'sell shortsword')?.label).toBe('Prodat krátký meč');
+    expect(chips.find(c => c.action === 'sell chain mail')?.label).toBe('Prodat kroužková zbroj');
+    expect(chips.find(c => c.action === 'sell shield')?.label).toBe('Prodat štít');
   });
 });
 
 describe('playActionChips market integration', () => {
   it('includes buy chip at market in legacy mode', () => {
-    const chips = playActionChips(base, [], [], t, false, false);
+    const chips = playActionChips(base, [], [], enT, false, false);
     expect(chips.some(c => c.action === 'buy healing potion')).toBe(true);
   });
 
@@ -111,7 +159,7 @@ describe('playActionChips market integration', () => {
         ],
       },
     };
-    const chips = playActionChips(character, [], [], t, false, false);
+    const chips = playActionChips(character, [], [], enT, false, false);
     expect(chips.some(c => c.action === 'sell healing potion')).toBe(true);
   });
 });

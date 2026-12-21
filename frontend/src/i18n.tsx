@@ -478,6 +478,7 @@ const cs: Record<string, string> = {
     'Obchoduj s lečivými lektvary u Niba na Gobliním trhu.',
   'Buy potions or sell gear you carry — Nib trades at the Goblin Market.':
     'Kup lektvary nebo prodej vybavení z batohu — Nib obchoduje na Gobliním trhu.',
+  Buy: 'Koupit',
   Sell: 'Prodat',
   'Class abilities': 'Třídní schopnosti',
   'Adventure gear — read the description above. No equip or use action on this item in chapter one.':

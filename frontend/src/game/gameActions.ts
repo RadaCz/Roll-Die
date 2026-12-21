@@ -703,7 +703,7 @@ export function playActionChips(
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
     const questBoss = resolveQuestBossAction(character, t);
     if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
-    for (const shop of resolveMarketShopChips(character, t)) {
+    for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
   } else {
@@ -729,7 +729,7 @@ export function playActionChips(
       push(crypt.action, crypt.label, crypt.action);
     }
 
-    for (const shop of resolveMarketShopChips(character, t)) {
+    for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
 
