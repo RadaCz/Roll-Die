@@ -289,3 +289,95 @@ def test_ambiguous_market_intent_asks_without_mutation():
     assert proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game is not None
+
+
+SHRINE = "The Shrine of the Forgotten"
+
+
+def _hero_market_take_rumor_live() -> tuple[GameEngine, CharacterState]:
+    return _hero_at_market(
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+        bell_market_rumor=True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("vezmu ty mosazné klepy k Caldusovi", "cs"),
+        ("Vznést mosazné klepy k Caldusovi o požehnání", "cs"),
+        ("Take the brass rumor to Caldus for sanction", "en"),
+    ],
+)
+def test_lite_maps_take_brass_rumor_to_caldus_natural_phrases(phrase, language):
+    _, hero = _hero_market_take_rumor_live()
+    pkg = build_scene_package(hero)
+    ix_ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "market.take_rumor_to_caldus" in ix_ids
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "market.take_rumor_to_caldus"
+    assert proposal.normalized_action == "travel to The Shrine of the Forgotten"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("vezmu ty mosazné klepy k Caldusovi", "cs"),
+        ("Take the brass rumor to Caldus for sanction", "en"),
+    ],
+)
+async def test_take_brass_rumor_travels_via_shrine_hop(phrase, language):
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    game, hero = _hero_market_take_rumor_live()
+    before_location = hero.location
+
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "market.take_rumor_to_caldus"
+    assert interpreted.action_text == "travel to The Shrine of the Forgotten"
+
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert turn.state_changed
+    assert before_location == MARKET
+    assert hero.location == SHRINE
+    assert SHRINE in hero.visited_locations
+
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    assert restored.location == SHRINE
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "řeknu Caldusovi, že Nib uznal pečeť zlomeného měsíce",
+        "půjdu za Caldusem s tím, co Nib přiznal",
+        "zeptám se Niba, kde je ukradený zvon",
+    ],
+)
+def test_take_rumor_ambiguous_phrases_still_clarify_or_reject(phrase):
+    _, hero = _hero_market_take_rumor_live()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id != "market.take_rumor_to_caldus"
+    if proposal.needs_clarification:
+        assert proposal.narrative_only is False
+    else:
+        assert proposal.narrative_only is True or proposal.interaction_id is None
