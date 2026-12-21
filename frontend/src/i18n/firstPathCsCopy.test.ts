@@ -51,6 +51,16 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(t('Healer')).not.toMatch(/^Lekar$/);
   });
 
+  it('localizes play journal fold and quest title with Czech diacritics', () => {
+    const t = csT();
+    expect(t('Earlier story')).toBe('Dřívější děj');
+    expect(t('Earlier story')).not.toMatch(/^Earlier story$/);
+    expect(t('Recover the stolen shrine bell')).toBe('Získej ukradený chrámový zvon');
+    expect(t('Recover the stolen shrine bell')).toMatch(/Získej/);
+    expect(t('Concise')).toBe('Stručně');
+    expect(t('YOUR DATA')).toBe('Tvá data');
+  });
+
   it('uses diacritics on first-session Caldus and Nib flavor lines', () => {
     const t = csT();
     const caldus = t('A quiet caretaker named Caldus asks you to return a stolen shrine bell.');
