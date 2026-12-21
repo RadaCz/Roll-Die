@@ -370,6 +370,21 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^Perception check:? (\d+) vs DC (\d+) [-—] (success|failure)\.?(.*)$/i,
+    (total, dc, outcome, detail) => {
+      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const localizedDetail = detail
+        .replace(/ \(Light — advantage\)/gi, ' (Světlo — výhoda)')
+        .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
+        .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).')
+        .replace(
+          / \(Mara's bond — wet stones she showed you ease the dodge\)/gi,
+          ' (Mářino pouto — mokré kameny, které ti ukázala, usnadní záchranu)',
+        );
+      return `Test Vnímání: ${total} proti ST ${dc} — ${verdict}.${localizedDetail}`;
+    },
+  ],
+  [
     /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
     (skill, total, dc, outcome, detail) => {
       const skillName = {
@@ -909,6 +924,20 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Viděla, jak sis označil stopu číhajícího tvora u cesty ke svatyni. Podruhé tě stejný pohyb vody neoklame.',
   "She can tell the flooded stalker rattled you once — stay sharp if something springs in this corridor.":
     'Mara pozná, že tě tvor ve vodě vylekal. Radí ti dávat pozor, kdyby v chodbě něco zaútočilo.',
+  'Light: you touch a wet stone and bright light floods the flooded corridor. Your next Perception check has advantage.':
+    'Světlo: dotkneš se mokrého kamene a zatopenou chodbu zaplaví jas. Další test Vnímání máš s výhodou.',
+  'In the bright light, claw-wet prints race toward the Shrine of the Forgotten — you can follow that disturbance to the shrine doors.':
+    'V jasném světle mokré otisky drápů míří ke Svatyni zapomenutých — můžeš sledovat ten rušivý pohyb ke dveřím svatyně.',
+  'Mara will want to know you faced what follows the water.':
+    'Mara bude chtít vědět, že jsi čelil tomu, co sleduje vodu.',
+  'Even lit, the shape slips under black water before you pin its trail. You are rattled — the next time a random threat springs in this corridor, your first strike will be at disadvantage.':
+    'I když je voda osvětlená, stín sklouzne pod hladinu dřív, než mu připneš stopu. Vylekáš se — až v této chodbě náhodně něco vyskočí, první úder bude s nevýhodou.',
+  'Listening for the stalker triggers a DEX save DC 13 (1d4 on failure).':
+    'Poslouchání vodního otravce vyvolá záchranný hod na Obratnost ST 13 (1k4 při neúspěchu).',
+  'Light grants Perception advantage DC 13 on the flooded stalker; listening for the stalker triggers a DEX save DC 13 (1d4 on failure).':
+    'Světlo dává výhodu k Vnímání ST 13 proti zatopenému otravci; poslechnutí otravce vyvolá záchranný hod na Obratnost ST 13 (1k4 při neúspěchu).',
+  'Light grants Perception advantage DC 13 — mark the shrine trail; failure rattles without spray damage.':
+    'Světlo dává výhodu k Vnímání ST 13 — označí stopu ke svatyni; neúspěch tě vyleká bez postřikového poškození.',
   "Mara's lantern dips toward the black water. The Underground River crossing is already yours.":
     'Mara skloní lucernu k černé vodě. Cesta přes Podzemní řeku už je volná.',
   "Mara adjusts her lantern. She already warned you about the waterway.":

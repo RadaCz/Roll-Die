@@ -61,6 +61,10 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return `Cesta: ${displayLocation(placeKey, locale)}`;
   }
 
+  if (folded === 'reveal the waterway stalker with light') {
+    return 'Odhalit vodního otravce Světlem';
+  }
+
   return raw;
 }
 

@@ -1306,6 +1306,12 @@ const cs: Record<string, string> = {
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
+  "Follow the stalker's trail toward the shrine": 'Sledovat stopu otravce ke svatyni',
+  'Light grants Perception advantage DC 13 — mark the shrine trail; failure rattles without spray damage.':
+    'Světlo dává výhodu k Vnímání ST 13 — označí stopu ke svatyni; neúspěch tě vyleká bez postřikového poškození.',
+  'Light grants Perception advantage DC 13 on the flooded stalker; listening for the stalker triggers a DEX save DC 13 (1d4 on failure).':
+    'Světlo dává výhodu k Vnímání ST 13 proti zatopenému otravci; poslechnutí otravce vyvolá záchranný hod na Obratnost ST 13 (1k4 při neúspěchu).',
+  'reveal the waterway stalker with Light': 'Odhalit vodního otravce Světlem',
   "Force the prisoner's chains": 'Vynutit vězňovy řetězy',
   'Broken chains hang where you wrenched the captive free — the vault still rings from that noise.':
     'Zlomené řetězy visí tam, kde jsi vězně vytrhl silou — trezor z toho hluku ještě zní.',

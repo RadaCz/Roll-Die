@@ -17,6 +17,9 @@ describe('presentJournalAction', () => {
   });
 
   it('localizes travel to multi-word shrine destinations', () => {
+    expect(presentJournalAction('reveal the waterway stalker with Light', 'cs')).toBe(
+      'Odhalit vodního otravce Světlem',
+    );
     expect(presentJournalAction('travel to The Shrine of the Forgotten', 'cs')).toBe(
       'Cesta: Svatyně zapomenutých',
     );
