@@ -650,3 +650,137 @@ async def test_interpret_player_text_cs_coda_direct_return_chip(location):
     travel, _ = game.resolve_action(hero, interpreted.action_text, None)
     assert hero.location == SHRINE
     assert travel.state_changed
+
+
+def _underleveled_vault_hero():
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 2
+    hero.location = "The Vault of Echoes"
+    hero.quest_flags["vault_unlocked"] = True
+    return game, hero
+
+
+def _crypt_claw_marks_hero():
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = "The Forgotten Crypt"
+    hero.quest_flags["echo_ward_complete"] = True
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("Prozkoumat škrábance na víku", "crypt.revisit_claw_marks_after_echo"),
+        ("Study the claw marks on the lid", "crypt.revisit_claw_marks_after_echo"),
+    ],
+)
+def test_lite_maps_crypt_claw_mark_visible_chip(phrase, interaction_id):
+    _, hero = _crypt_claw_marks_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs" if "škr" in phrase else "en")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("Hledej kryptovou relikvii, abys zesílil", "prep.seek_crypt_relic_power"),
+        ("Seek the crypt relic to grow stronger", "prep.seek_crypt_relic_power"),
+        ("Prozkoumej okraj Jámy (souboj od 3. úrovně)", "prep.scout_pit_rim_underleveled"),
+        ("Scout the Pit rim (fight at level 3)", "prep.scout_pit_rim_underleveled"),
+    ],
+)
+def test_lite_maps_prep_visible_chip_labels(phrase, interaction_id):
+    _, hero = _underleveled_vault_hero()
+    pkg = build_scene_package(hero)
+    lang = "cs" if any(c in phrase for c in "ěščřžýáíéúůďťň") else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == interaction_id
+    assert proposal.intent_kind == "travel"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("Hledej kryptovou relikvii, abys zesílil", "prep.seek_crypt_relic_power"),
+        ("Prozkoumat škrábance na víku", "crypt.revisit_claw_marks_after_echo"),
+    ],
+)
+async def test_interpret_player_text_prep_and_inspect_visible_chips(phrase, interaction_id):
+    if interaction_id.startswith("crypt"):
+        game, hero = _crypt_claw_marks_hero()
+    else:
+        game, hero = _underleveled_vault_hero()
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == interaction_id
+    assert interpreted.proposal.narrative_only is False
+
+
+def test_lite_maps_pit_embedded_prep_bandit_via_route():
+    from app.display_localization import _embed_location_names_in_label
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 2
+    hero.location = "The Bell Warden's Pit"
+    hero.quest_flags["vault_unlocked"] = True
+    pkg = build_scene_package(hero)
+    visible = _embed_location_names_in_label("Press the Bandit Camp via Vault of Echoes")
+    proposal = lite_interpret(visible, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == "prep.seek_bandit_camp_via_route"
+
+
+def test_lite_maps_pit_toll_carving_visible_cs():
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.level = 2
+    hero.location = "The Bell Warden's Pit"
+    hero.quest_flags["vault_unlocked"] = True
+    pkg = build_scene_package(hero)
+    assert "pit.inspect_toll_carving" in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret("Prozkoumat rytinu mýta na stěně", pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.interaction_id == "pit.inspect_toll_carving"
+
+
+@pytest.mark.asyncio
+async def test_interpret_landing_rell_persuade_visible_cs_chip():
+    from app.engine.green_hand_arc import FLAG_QUEST_ACCEPTED, LANDING
+
+    game = GameEngine()
+    hero = game.create_character(1, "Chip", "human", "fighter")
+    hero.location = LANDING
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags["moonbroken_landing_surveyed"] = True
+    interpreted = await interpret_player_text(
+        "Přemluvit Rella, ať pustí falešné mýto",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "landing.persuade_rell"
+    assert interpreted.proposal.ability == "Persuasion"
+    assert interpreted.proposal.narrative_only is False
