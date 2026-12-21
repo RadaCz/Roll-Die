@@ -13,7 +13,9 @@ FLAG_ACTION_USED = "action_used"
 FLAG_BONUS_USED = "bonus_action_used"
 FLAG_REACTION_USED = "reaction_used"
 
-BONUS_ACTION_SPELLS = frozenset({"Healing Word", "Shield of Faith", "Misty Step"})
+BONUS_ACTION_SPELLS = frozenset(
+    {"Healing Word", "Mass Healing Word", "Shield of Faith", "Misty Step"}
+)
 REACTION_SPELLS = frozenset({"Shield"})
 
 FLAG_CAST_BONUS_SPELL = "cast_bonus_spell_turn"
@@ -119,7 +121,10 @@ def has_legitimate_bonus_action(character: CharacterState) -> bool:
                 return True
         return False
 
-    if character.hp < character.max_hp and "healing word" in spells and _has_slot(1):
+    if character.hp < character.max_hp and (
+        ("healing word" in spells and _has_slot(1))
+        or ("mass healing word" in spells and _has_slot(3))
+    ):
         return True
     if "shield of faith" in spells and _has_slot(1):
         return True

@@ -49,6 +49,7 @@ describe('combatEconomy', () => {
 
   it('classifies Healing Word as bonus', () => {
     expect(spellEconomySlot('Healing Word')).toBe('bonus');
+    expect(spellEconomySlot('Mass Healing Word')).toBe('bonus');
     expect(spellEconomySlot('Sacred Flame')).toBe('action');
   });
 });

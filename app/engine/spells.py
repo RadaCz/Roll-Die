@@ -167,6 +167,7 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Mage Armor": {"concentration": False, "casting_time": "action"},
     "Shield": {"concentration": False, "casting_time": "reaction"},
     "Healing Word": {"concentration": False, "casting_time": "bonus"},
+    "Mass Healing Word": {"concentration": False, "casting_time": "bonus"},
     "Misty Step": {"concentration": False, "casting_time": "bonus"},
     "Invisibility": {"concentration": True, "casting_time": "action"},
     "Prayer of Healing": {"concentration": False, "casting_time": "action"},

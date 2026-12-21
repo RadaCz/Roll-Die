@@ -574,7 +574,7 @@ class SpellcastingPipeline:
             effect_facts.update({"dice_result": self._engine._roll_facts(healing), "healing": amount})
             if life_bonus:
                 effect_facts["disciple_of_life"] = life_bonus
-            if selected == "Healing Word":
+            if selected in {"Healing Word", "Mass Healing Word"}:
                 effect_facts["action_cost"] = "bonus"
                 events.append(
                     f"{selected} restores {amount} HP (bonus action). Your HP: {character.hp}/{character.max_hp}."

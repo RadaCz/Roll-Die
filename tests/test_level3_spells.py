@@ -231,6 +231,29 @@ def test_call_lightning_starts_and_persists_concentration():
     assert result.spell_facts["effect"]["concentration"] == "Call Lightning"
 
 
+def test_mass_healing_word_uses_bonus_action_in_combat():
+    game = GameEngine(random.Random(4))
+    hero = game.create_character(1, "Mara", "human", "cleric")
+    hero.level = 5
+    hero.hp = max(1, hero.max_hp - 8)
+    hero.known_spells = ["Mass Healing Word"]
+    hero.prepared_spells = ["Mass Healing Word"]
+    hero.spell_slots = {3: 1}
+    hero.max_spell_slots = {3: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    monster = MonsterState(name="Goblin scout", hp=20, max_hp=20, armor_class=12)
+
+    result, _ = game.resolve_action(hero, "cast Mass Healing Word", monster)
+
+    assert result.state_changed
+    assert result.spell_facts["slot_consumed"] is True
+    assert result.spell_facts["effect"]["action_cost"] == "bonus"
+    assert hero.combat_flags.get("bonus_action_used") is True
+    assert not hero.combat_flags.get("action_used")
+    assert any("bonus action" in line for line in result.events)
+
+
 def test_known_caster_level_up_prioritizes_newly_unlocked_level_three_spells():
     """The level-5 spell tier cannot be permanently hidden by old random picks."""
     game = GameEngine(random.Random(13))
