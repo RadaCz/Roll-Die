@@ -5,6 +5,7 @@ import {
   formatAbilityIncreaseLabel,
   formatBeyondTrackDistanceFt,
   formatWeaponRangeFromFt,
+  formatEquipmentPackageList,
   formatWizardSpeedFt,
 } from './wizardDisplay';
 
@@ -48,5 +49,21 @@ describe('wizardDisplay', () => {
     expect(abilityAbbrevKey('strength')).toBe('STR');
     expect(formatAbilityIncreaseLabel('dexterity', 2, tCs)).toBe('OBR +2');
     expect(formatAbilityIncreaseLabel('constitution', 2, tCs)).toBe('ODL +2');
+  });
+
+  it('localizes equipment package inventory tokens for the custom wizard', () => {
+    const guardian = formatEquipmentPackageList(
+      ['shortsword', 'shield', "traveler's clothes"],
+      'cs',
+    );
+    expect(guardian).toMatch(/krátký meč/);
+    expect(guardian).toMatch(/štít/);
+    expect(guardian).not.toMatch(/shortsword/);
+    const archer = formatEquipmentPackageList(
+      ['longbow', 'shortsword', '20 arrows', "traveler's clothes"],
+      'cs',
+    );
+    expect(archer).toMatch(/20 šípy/);
+    expect(archer).not.toMatch(/20 arrows/);
   });
 });

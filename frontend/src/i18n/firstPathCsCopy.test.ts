@@ -64,6 +64,19 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(t('Choose a ready-made adventurer or shape your own from the ground up.')).toMatch(
       /od základu/,
     );
+    expect(t('Your campaign')).toBe('Tvoje kampaň');
+    expect(t('ROSTER')).toBe('DRUŽINA');
+    expect(t('YOUR CHOICES')).toBe('TVOJE ROZHODNUTÍ');
+    expect(t('easy')).toBe('lehká');
+    expect(t('hard')).toBe('těžká');
+    expect(t('guardian')).toBe('Strážce');
+    expect(t('duelist')).toBe('Duelista');
+    expect(t('archer')).toBe('Lučišník');
+    expect(t('scout')).toBe('Zvěd');
+    expect(t('warpriest')).toBe('Válečný kněz');
+    expect(t('scholar')).toBe('Učenec');
+    expect(t('Ranger')).toBe('Hraničář');
+    expect(t('Dismiss')).toBe('Zavřít');
     const nibWhy = t(
       'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.',
     );
