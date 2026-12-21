@@ -40,4 +40,24 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(line).toMatch(/něco kráčí/);
     expect(line).not.toMatch(/ze neco sleduje vodni cestu/);
   });
+
+  it('localizes hero-picker CS strings with diacritics', () => {
+    const t = csT();
+    expect(t('Ready when you are')).toBe('Až budeš připraven');
+    expect(t('QUICK START')).toBe('RYCHLÝ START');
+    expect(t('Healer')).toBe('Lékař');
+    expect(t('Ready when you are')).not.toMatch(/\bpripraven\b/i);
+    expect(t('QUICK START')).not.toMatch(/RYCHLY START/);
+    expect(t('Healer')).not.toMatch(/^Lekar$/);
+  });
+
+  it('uses diacritics on first-session Caldus and Nib flavor lines', () => {
+    const t = csT();
+    const caldus = t('A quiet caretaker named Caldus asks you to return a stolen shrine bell.');
+    expect(caldus).toMatch(/Tichý správce/);
+    expect(caldus).toMatch(/tě prosí/);
+    const nib = t('Goblin trader Nib watches from a stall of mismatched charms and stolen bells.');
+    expect(nib).toMatch(/plného amuletů/);
+    expect(nib).toMatch(/ukradených zvonů/);
+  });
 });
