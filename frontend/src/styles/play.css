@@ -6131,10 +6131,11 @@
     overflow: hidden;
   }
 
+  /* After a beat: keep a world-dominant plate strip (>=96px glance contract) on short phones. */
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat:has(.play-situation.is-collapsed) .play-scene-illustration {
-    min-height: 72px !important;
-    height: 72px !important;
-    max-height: 72px !important;
+    min-height: 100px !important;
+    height: 100px !important;
+    max-height: 100px !important;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {
@@ -6143,18 +6144,21 @@
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
-    max-height: min(18dvh, 92px);
+    max-height: min(22dvh, 118px);
     overflow: hidden;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
-    display: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-risk {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     overflow: hidden;
   }
 }
@@ -6164,11 +6168,11 @@
     height: 100px !important;
   }
 
-  /* After a beat, the later 100px plate must not let the situation card paint over the journal. */
+  /* After a beat on very short heights: smallest honest plate, still above keyboard-shrunk stub. */
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat:has(.play-situation.is-collapsed) .play-scene-illustration {
-    min-height: 72px !important;
-    height: 72px !important;
-    max-height: 72px !important;
+    min-height: 96px !important;
+    height: 96px !important;
+    max-height: 96px !important;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {
@@ -6177,18 +6181,21 @@
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
-    max-height: min(18dvh, 92px);
+    max-height: min(20dvh, 108px);
     overflow: hidden;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
-    display: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-risk {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     overflow: hidden;
   }
 }
