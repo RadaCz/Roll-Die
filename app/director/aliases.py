@@ -1606,6 +1606,7 @@ def match_interaction_ids(
     interaction_rows: Iterable[dict[str, Any]] | None = None,
 ) -> list[tuple[str, float]]:
     from .scene_interaction_match import (
+        match_talk_interaction_ids,
         match_travel_interaction_ids,
         player_follows_broken_moon_mark_to_market,
         player_inspects_wet_tracks,
@@ -1641,6 +1642,10 @@ def match_interaction_ids(
     if interaction_rows:
         existing = {row[0] for row in hits}
         for iid, score in match_travel_interaction_ids(text, allowed, interaction_rows):
+            if iid not in existing:
+                hits.append((iid, score))
+                existing.add(iid)
+        for iid, score in match_talk_interaction_ids(text, allowed, interaction_rows):
             if iid not in existing:
                 hits.append((iid, score))
                 existing.add(iid)

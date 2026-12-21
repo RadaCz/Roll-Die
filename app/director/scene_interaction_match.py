@@ -58,6 +58,12 @@ _SOCIAL_ASK_RE = re.compile(
     re.I,
 )
 
+_TALK_ASK_MOTION_RE = re.compile(
+    r"(?:zept|ask|mluv|talk|promluv|speak|sanction|bless|request|"
+    r"požád|pozad|požehn|pozehn|požádat|pozadat)",
+    re.I,
+)
+
 
 def fold_text(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -154,6 +160,55 @@ def player_text_matches_travel_row(
         return False
     hits = sum(1 for tok in pkg_tokens if tok in folded)
     return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
+
+
+def interaction_row_is_talk(row: dict[str, Any]) -> bool:
+    if interaction_row_is_travel(row):
+        return False
+    category = str(row.get("category") or "").casefold()
+    if category == "talk":
+        return True
+    suggested = str(row.get("suggested_action_text") or "").casefold().strip()
+    return suggested.startswith(("ask ", "talk ", "speak "))
+
+
+def player_text_matches_talk_row(
+    text: str,
+    row: dict[str, Any],
+    *,
+    extra_labels: tuple[str, ...] = (),
+) -> bool:
+    """Social ask verb + enough token overlap with a scene talk interaction row."""
+    folded = fold_text(text)
+    if not _TALK_ASK_MOTION_RE.search(folded):
+        return False
+    pkg_tokens = package_inspect_tokens(row, extra_labels=extra_labels)
+    if not pkg_tokens:
+        return False
+    hits = sum(1 for tok in pkg_tokens if tok in folded)
+    return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
+
+
+def match_talk_interaction_ids(
+    text: str,
+    allowed_ids: set[str],
+    interaction_rows: Iterable[dict[str, Any]],
+) -> list[tuple[str, float]]:
+    """Bind natural ask/talk phrasing to live catalog talk rows (CS chip labels included)."""
+    from app.display_localization import display_ui_chip_label
+
+    hits: list[tuple[str, float]] = []
+    for row in interaction_rows:
+        iid = str(row.get("interaction_id") or "")
+        if iid not in allowed_ids:
+            continue
+        if not interaction_row_is_talk(row):
+            continue
+        en_label = str(row.get("label") or "")
+        extra = (display_ui_chip_label(en_label, "cs"),) if en_label else ()
+        if player_text_matches_talk_row(text, row, extra_labels=extra):
+            hits.append((iid, 0.85))
+    return hits
 
 
 def match_travel_interaction_ids(
