@@ -464,6 +464,62 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(chip => chip.key === 'market.press_brass_moon_token')).toBe(true);
   });
 
+  it('keeps stall inspect visible when Nib bell social chips fill the contextual cap', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell; persuade',
+        priority: 100,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 95,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Talk to Nib',
+        action: 'talk to Nib',
+        priority: 70,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    marketPkg.interactions = [
+      ...(marketPkg.interactions ?? []),
+      {
+        interaction_id: 'market.inspect_stall',
+        label: "Inspect Nib's stall",
+        category: 'inspect',
+        suggested_action_text: "inspect Nib's stall",
+        outcomes_summary: 'Spot brass heat on the counter.',
+      },
+    ];
+    const character = stub({
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Persuasion', 'Deception', 'Intimidation'],
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'market.ask_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.bluff_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.intimidate_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.inspect_stall')).toBe(true);
+  });
+
   it('shows Nib ledger bargain chips before generic talk and hides after resolution', () => {
     const marketPkg = pkgFor('The Goblin Market', [
       {
