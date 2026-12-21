@@ -133,7 +133,7 @@ function SceneContextBody({
                       className="adventure-scene-inline-action"
                       disabled={busy}
                       data-action={npc.talkAction}
-                      onClick={() => onAction(npc.talkAction!)}
+                      onClick={() => onAction(npc.talkAction!, npc.talkInteractionId ?? undefined)}
                     >
                       {t('Talk')}
                     </button>
@@ -163,7 +163,7 @@ function SceneContextBody({
                       className="adventure-scene-inline-action"
                       disabled={busy}
                       data-action={object.inspectAction}
-                      onClick={() => onAction(object.inspectAction!)}
+                      onClick={() => onAction(object.inspectAction!, object.inspectInteractionId ?? undefined)}
                     >
                       {t(
                         object.actionVerb === 'free'

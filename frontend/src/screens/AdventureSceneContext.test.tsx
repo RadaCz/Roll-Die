@@ -600,7 +600,7 @@ describe('AdventureSceneContext', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
     expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent('Damp stone and a sealed panel wait in the dark.');
     fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
-    expect(onAction).toHaveBeenCalledWith('inspect the stone panel');
+    expect(onAction).toHaveBeenCalledWith('inspect the stone panel', 'cellar.inspect_panel');
     fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
   });
@@ -713,7 +713,7 @@ describe('AdventureSceneContext', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Free|Osvobodit/i }));
-    expect(onAction).toHaveBeenCalledWith('free the prisoner');
+    expect(onAction).toHaveBeenCalledWith('free the prisoner', 'vault.free_prisoner');
   });
 
   it('stays available after journal events and routes Talk through onAction', () => {
@@ -740,7 +740,7 @@ describe('AdventureSceneContext', () => {
     );
     expect(screen.getByTestId('play-situation-title')).toHaveTextContent('Caldus');
     fireEvent.click(screen.getByRole('button', { name: /Mluvit|Talk/i }));
-    expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell');
+    expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell', 'shrine.talk_caldus_bell');
   });
 
   it('keeps scene context on AdventureScreen after the first journal event', () => {
