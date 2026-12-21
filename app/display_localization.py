@@ -131,15 +131,22 @@ def _embed_location_names_in_label(label: str) -> str:
     return out
 
 
-def display_travel_chip_label(label: str, language: str) -> str:
+def display_ui_chip_label(label: str, language: str) -> str:
     """Visible suggestion chip text (mirrors Mini App t() + presentEngineEventLine fallback)."""
     if language != "cs" or not label.strip():
         return label
     key = label.strip()
-    direct = _catalog().get("travel_chip_labels_cs", {}).get(key)
-    if direct:
-        return direct
+    cat = _catalog()
+    for bucket in ("ui_chip_labels_cs", "travel_chip_labels_cs"):
+        direct = cat.get(bucket, {}).get(key)
+        if direct:
+            return direct
     return _embed_location_names_in_label(key)
+
+
+def display_travel_chip_label(label: str, language: str) -> str:
+    """Backward-compatible alias — prefer display_ui_chip_label for all chip types."""
+    return display_ui_chip_label(label, language)
 
 
 def display_arrival_beat(beat: str, language: str) -> str:

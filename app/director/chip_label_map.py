@@ -5,10 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.display_localization import (
-    _embed_location_names_in_label,
-    display_travel_chip_label,
-)
+from app.display_localization import _embed_location_names_in_label, display_ui_chip_label
 
 from .models import StructuredActionProposal
 
@@ -113,37 +110,78 @@ def _visible_chip_label_variants(en_label: str) -> set[str]:
     if not en_label.strip():
         return set()
     en = en_label.strip()
-    variants = {en, display_travel_chip_label(en, "cs"), _embed_location_names_in_label(en)}
+    cs = display_ui_chip_label(en, "cs")
+    embedded = _embed_location_names_in_label(en)
+    variants = {en, cs, embedded}
     return {_fold(v) for v in variants if v}
 
 
 def _chip_label_bindable(row: dict[str, Any]) -> bool:
+    """Any visible scene-package chip with a label (players type label text verbatim)."""
+    if not str(row.get("label") or "").strip():
+        return False
     iid = str(row.get("interaction_id") or "")
-    category = str(row.get("category") or "")
-    if iid == "explore.survey":
-        return True
-    if category == "travel" or iid.startswith("travel.") or ".travel_" in iid:
-        return True
-    if iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}:
-        return True
-    return False
+    # Survey handled by explicit frozenset above — still bindable here.
+    if iid.startswith("object."):
+        return False
+    return True
 
 
-def _proposal_for_chip_row(row: dict[str, Any], *, text: str) -> StructuredActionProposal:
+def _intent_kind_for_chip_row(row: dict[str, Any]) -> str | None:
+    resolution = row.get("resolution") or {}
+    if isinstance(resolution, dict) and resolution.get("intent_kind"):
+        return str(resolution["intent_kind"])
+    category = str(row.get("category") or "").casefold()
     iid = str(row.get("interaction_id") or "")
-    category = str(row.get("category") or "")
-    kind: str | None = None
-    if (
-        category == "travel"
-        or iid.startswith("travel.")
-        or ".travel_" in iid
-        or iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway"}
-    ):
-        kind = "travel"
+    if category == "travel" or iid.startswith("travel.") or ".travel_" in iid or iid.startswith("prep."):
+        return "travel"
+    if iid in {"corridor.follow_tracks_to_shrine", "corridor.follow_waterway", "coda.return_report_caldus"}:
+        return "travel"
+    if category in {"inspect", "investigate", "explore"}:
+        return "explore"
+    if category in {"talk", "quest"}:
+        return "talk"
+    if category == "combat":
+        return "attack"
+    if category == "rest":
+        return "rest"
+    return None
+
+
+_NAMED_CHIP_ABILITY: dict[str, str] = {
+    _fold("Persuade Nib"): "Persuasion",
+    _fold("Přesvědčit Niba"): "Persuasion",
+    _fold("Bluff Nib"): "Deception",
+    _fold("Obelhat Niba"): "Deception",
+    _fold("Threaten Nib"): "Intimidation",
+    _fold("Zastrašit Niba"): "Intimidation",
+    _fold("Talk Rell down from the false toll"): "Persuasion",
+    _fold("Přemluvit Rella, ať pustí falešné mýto"): "Persuasion",
+}
+
+
+def _ability_for_chip_row(row: dict[str, Any], *, folded_label: str) -> str | None:
+    folded_en = _fold(str(row.get("label") or ""))
+    cs_label = display_ui_chip_label(str(row.get("label") or ""), "cs")
+    folded_cs = _fold(cs_label)
+    if folded_label in {folded_en, folded_cs}:
+        return _NAMED_CHIP_ABILITY.get(folded_en) or _NAMED_CHIP_ABILITY.get(folded_cs)
+    return None
+
+
+def _proposal_for_chip_row(row: dict[str, Any], *, text: str, folded_label: str) -> StructuredActionProposal:
+    iid = str(row.get("interaction_id") or "")
+    kind = _intent_kind_for_chip_row(row)
+    ability = _ability_for_chip_row(row, folded_label=folded_label)
+    normalized = row.get("suggested_action_text") or text.strip()
+    if ability and iid == "market.ask_nib_bell":
+        verb = {"Persuasion": "persuade", "Deception": "bluff", "Intimidation": "threaten"}[ability]
+        normalized = f"ask Nib about the shrine bell; {verb}"
     return StructuredActionProposal(
         interaction_id=iid,
-        normalized_action=row.get("suggested_action_text") or text.strip(),
+        normalized_action=normalized,
         intent_kind=kind,
+        ability=ability,
         confidence=0.98,
     )
 
@@ -158,7 +196,7 @@ def _match_scene_visible_chip_label(
         label = str(row.get("label") or "")
         if folded not in _visible_chip_label_variants(label):
             continue
-        return _proposal_for_chip_row(row, text=folded)
+        return _proposal_for_chip_row(row, text=folded, folded_label=folded)
     return None
 
 
