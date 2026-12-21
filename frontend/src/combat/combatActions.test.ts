@@ -99,6 +99,25 @@ describe('combatActions', () => {
     expect(deck.tactics.some(a => a.id === 'flee')).toBe(false);
   });
 
+  it('disables spells whose casting time cannot complete during combat', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric' as const,
+      spell_slots: { 2: 1 },
+      max_spell_slots: { 2: 1 },
+      known_spells: ['Prayer of Healing'],
+      prepared_spells: ['Prayer of Healing'],
+    };
+    const deck = buildCombatActionDeck(
+      cleric,
+      [{ name: 'Prayer of Healing', level: 2, school: 'evocation', text: '', effect_modeled: true, casting_time: '10 minutes' }],
+      t,
+    );
+    const prayer = deck.abilityActions.find(action => action.id === 'spell-Prayer of Healing');
+    expect(prayer?.disabled).toBe(true);
+    expect(prayer?.disabledReason).toBe('This spell takes too long to cast during combat.');
+  });
+
   it('labels Destroy Undead for level 5+ cleric against undead', () => {
     const cleric = {
       ...fighter,

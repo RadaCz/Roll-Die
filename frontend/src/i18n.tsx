@@ -468,6 +468,7 @@ const cs: Record<string, string> = {
   'Pick a modeled spell or class feature.': 'Vyber modelované kouzlo nebo schopnost povolání.',
   'No modeled combat spells — class features may still be available.':
     'Žádná modelovaná bojová kouzla — schopnosti povolání mohou být dostupné.',
+  'This spell takes too long to cast during combat.': 'Toto kouzlo se v boji sesílá příliš dlouho.',
   'No modeled combat spells right now — try Attack or a class feature when available.':
     'Teď nemáš modelovaná bojová kouzla — zkus Útok nebo schopnost povolání.',
   'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',

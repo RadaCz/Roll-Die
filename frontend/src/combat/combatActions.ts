@@ -122,6 +122,13 @@ export function modeledCombatSpells(character: Character, spells: Spell[]): Spel
   return modeledSpellsFromBook(character, spells);
 }
 
+/** Keep the combat deck honest about SRD casting times. Missing metadata is
+ * treated as the normal one-action default used by older reference payloads. */
+function spellCanBeCastDuringCombat(spell: Spell): boolean {
+  const castingTime = String(spell.casting_time ?? '1 action').trim().toLowerCase();
+  return /^(?:1\s+)?(?:action|bonus action|reaction)$/.test(castingTime);
+}
+
 export { castSpellAction };
 
 export function hasHealingPotion(character: Character): boolean {
@@ -503,11 +510,14 @@ export function buildCombatActionDeck(
     ...modeled.map(spell => {
       const rangeRow = spellRangeRow(character, spell.name);
       const outOfRange = rangeRow?.can_cast === false;
+      const slowCasting = character.in_combat && !spellCanBeCastDuringCombat(spell);
       const needsSlot = (spell.level ?? 0) > 0;
       const noSlot = needsSlot && !hasLeveledSlot;
       let denyReason: string | undefined;
       if (outOfRange && rangeRow) {
         denyReason = formatSpellRangeDenial(rangeRow, locale, t, positioning?.distance_ft);
+      } else if (slowCasting) {
+        denyReason = t('This spell takes too long to cast during combat.');
       } else if (noSlot) {
         denyReason = t('No spell slots remaining.');
       }
@@ -525,7 +535,7 @@ export function buildCombatActionDeck(
           action: castSpellAction(spell.name, enemy),
           economySlot: spellEconomySlot(spell.name),
         },
-        outOfRange || noSlot,
+        outOfRange || slowCasting || noSlot,
         denyReason,
       );
     }),
