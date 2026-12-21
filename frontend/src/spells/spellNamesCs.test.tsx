@@ -7,6 +7,8 @@ import type { Character } from '../types';
 import { SPELL_NAMES_CS_KEYS, displaySpellName } from './spellDisplay';
 
 const EXPECTED_CS: Record<string, string> = {
+  'Acid Splash': 'Kyselinový střík',
+  'Chill Touch': 'Mrazivý dotek',
   'Dancing Lights': 'Tančící světla',
   'Fire Bolt': 'Ohnivá střela',
   Light: 'Světlo',
@@ -15,10 +17,15 @@ const EXPECTED_CS: Record<string, string> = {
   Message: 'Zpráva',
   'Minor Illusion': 'Drobná iluze',
   Prestidigitation: 'Kejkle',
+  'Poison Spray': 'Jedovatý sprej',
+  'Ray of Frost': 'Paprsek mrazu',
+  'Shocking Grasp': 'Šokující úchop',
   'Burning Hands': 'Hořící ruce',
   'Mage Armor': 'Mágova zbroj',
   'Magic Missile': 'Magická střela',
   Shield: 'Magický štít',
+  Sleep: 'Spánek',
+  Thunderwave: 'Hromová vlna',
   Guidance: 'Vedení',
   Resistance: 'Odolání',
   'Sacred Flame': 'Posvátný plamen',
@@ -51,7 +58,7 @@ describe('Czech spell display names (playtest-6)', () => {
   it('localizes all playtest spell names in cs', () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
     const { t, locale } = result.current;
-    expect(SPELL_NAMES_CS_KEYS).toHaveLength(23);
+    expect(SPELL_NAMES_CS_KEYS).toHaveLength(30);
     for (const en of SPELL_NAMES_CS_KEYS) {
       expect(displaySpellName(en, locale, t)).toBe(EXPECTED_CS[en]);
     }

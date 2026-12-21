@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createElement, type ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { LocaleProvider, useI18n } from '../i18n';
+import { displayEncounterPlannerMonster, displayInventoryLabel } from './gameDisplay';
 
 function csT() {
   localStorage.setItem('app_locale', 'cs');
@@ -97,6 +98,12 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
   it('localizes wizard spells, tools chrome, and settings narrator copy', () => {
     const t = csT();
     expect(t('Cantrips and level-1 magic')).toBe('Triky a kouzla 1. úrovně');
+    expect(t('Acid Splash')).toBe('Kyselinový střík');
+    expect(t('Sleep')).toBe('Spánek');
+    expect(t('Thunderwave')).toBe('Hromová vlna');
+    expect(t('Balance an encounter')).toBe('Vyvážit střet');
+    expect(t('Search spells, schools or descriptions…')).toMatch(/školy/);
+    expect(t('Cantrip')).toBe('Trik');
     expect(t('Guiding Bolt')).toBe('Usměrňující blesk');
     expect(t('Inflict Wounds')).toBe('Zraňující rány');
     expect(t('FIELD GUIDE')).toBe('PRŮVODCE');
@@ -111,6 +118,20 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
       .toBe('50 upravených ZK · 1× násobitel skupiny');
     expect(t('You are in the middle of a fight.')).toBe('Právě bojuješ.');
     expect(t('Recent journal')).toBe('Nedávné záznamy');
+  });
+
+  it('localizes cellar sealed-panel scene fact and sage background gear', () => {
+    const t = csT();
+    const sealed = t(
+      'A heavy stone panel sits sealed in the wall — cold draft and faint scratches mark the crack.',
+    );
+    expect(sealed).toMatch(/zapečetěná/);
+    expect(sealed).not.toMatch(/heavy stone panel sits sealed/i);
+    expect(displayInventoryLabel('ink', 'cs')).toBe('inkoust');
+    expect(displayInventoryLabel('quill', 'cs')).toBe('brko');
+    expect(displayInventoryLabel('letter from a colleague', 'cs')).toBe('dopis od kolegy');
+    expect(displayEncounterPlannerMonster('goblin', 'cs')).toBe('Goblin');
+    expect(displayEncounterPlannerMonster('goblin', 'cs')).not.toBe('Gobliní zvěd');
   });
 
   it('uses diacritics on first-session Caldus and Nib flavor lines', () => {
