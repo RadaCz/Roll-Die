@@ -12,6 +12,7 @@ import {
   modeledCombatSpells,
   slotAvailableForSpell,
   spellEffectModeledForPlay,
+  spellEngineKind,
   spellPickerBlockReasonKey,
 } from './spellbook';
 
@@ -97,6 +98,59 @@ describe('spellbook', () => {
     const inCombat = { ...wizard, in_combat: true, combat_turn: 'player', combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 } };
     expect(buildCastAction(inCombat, 'Fire Bolt')).toBe('cast Fire Bolt at Goblin');
     expect(castSpellAction('Magic Missile', 'Goblin')).toBe('cast Magic Missile at Goblin');
+  });
+
+  it('keeps new targeted and social spell contracts aligned with the engine', () => {
+    const faerieFire: Spell = {
+      name: 'Faerie Fire', level: 1, school: 'evocation', range: '60 feet', text: '', effect_modeled: true,
+    };
+    const charmPerson: Spell = {
+      name: 'Charm Person', level: 1, school: 'enchantment', range: '30 feet', text: '', effect_modeled: true,
+    };
+    const inCombat = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+    } as Character;
+    expect(spellEngineKind(faerieFire)).toBe('save');
+    expect(buildCastAction(inCombat, 'Faerie Fire')).toBe('cast Faerie Fire at Goblin scout');
+    expect(castBlockReasonKey(inCombat, faerieFire, false)).toBe('not_learned');
+
+    const marketWizard = {
+      ...wizard,
+      location: 'The Goblin Market',
+      known_spells: ['Charm Person'],
+      prepared_spells: ['Charm Person'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.default',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [],
+        npcs_present: [{
+          npc_id: 'nib',
+          display_name: 'Nib',
+          role: 'trader',
+          talk_available: true,
+        }],
+      },
+    } as Character;
+    expect(buildCastAction(marketWizard, 'Charm Person')).toBe('cast Charm Person at Nib');
+    expect(castBlockReasonKey(marketWizard, charmPerson, false)).toBeNull();
+    expect(modeledCombatSpells({ ...marketWizard, in_combat: true }, [charmPerson])).toEqual([]);
+  });
+
+  it('does not offer Charm Person without a present NPC target', () => {
+    const charmPerson: Spell = {
+      name: 'Charm Person', level: 1, school: 'enchantment', range: '30 feet', text: '', effect_modeled: true,
+    };
+    const caster = {
+      ...wizard,
+      known_spells: ['Charm Person'],
+      prepared_spells: ['Charm Person'],
+    } as Character;
+    expect(castBlockReasonKey(caster, charmPerson, false)).toBe('needs_npc_target');
   });
 
   it('blocks composer spell pick when main action is spent', () => {

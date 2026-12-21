@@ -749,6 +749,7 @@ const cs: Record<string, string> = {
     'Kouzlo je jen v katalogu SRD. Engine zatím nebere slot ani neaplikuje efekt.',
   'You have no spell slots available for this spell level.': 'Nemáš volný slot pro tuto úroveň kouzla.',
   'This spell needs an enemy target in combat.': 'V boji toto kouzlo potřebuje cíl — nepřítele.',
+  'Name one NPC who is present here before casting Charm Person.': 'Před sesláním Očarování osoby pojmenuj přítomné NPC.',
   'How spells work here': 'Jak tu fungují kouzla',
   'Spell levels 1–9 cost spell slots. Cantrips (level 0) do not spend slots in this MVP.':
     'Kouzla 1.–9. úrovně spotřebují sloty. Triky (0. úroveň) v tomto MVP slot neberou.',
