@@ -524,7 +524,7 @@ def try_search_waterway_fence_chalk(
         or ("pick" in folded and ("fence" in folded or "board" in folded or "panel" in folded))
     ):
         approach = "thieves_tools"
-    elif (character.character_class or "").casefold() == "fighter" and any(
+    elif any(
         token in folded for token in ("pry", "force", "wrench", "vypáč", "vypac")
     ):
         approach = "athletics"

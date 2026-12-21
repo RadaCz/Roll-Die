@@ -394,6 +394,37 @@ def test_fence_chalk_generic_search_does_not_auto_use_thieves_tools(monkeypatch)
     assert seen["dc"] == 8
 
 
+def test_fence_chalk_explicit_force_uses_athletics_for_any_class(monkeypatch):
+    from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
+
+    seen: dict[str, object] = {}
+
+    def _capture(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        seen["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero.character_class = "wizard"
+    hero.location = "The Goblin Market"
+    hero.inventory = [item for item in hero.inventory if "thieves" not in item.casefold()]
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+
+    result = try_search_waterway_fence_chalk(
+        game, hero, "force open the fence board for wet brass chalk"
+    )
+
+    assert result is not None
+    assert seen["skill"] == "Athletics"
+
+
 def test_fence_chalk_search_uses_landing_dc_and_courier_mark(monkeypatch):
     from app.engine.green_hand_arc import COURIER_MARK_ITEM
     from app.engine.waterway_silt_coda import try_search_waterway_fence_chalk
