@@ -368,28 +368,44 @@ def test_echo_bound_lowers_scout_dc_and_uses_religion_on_listen():
 
 def test_scout_breach_rogue_hide_listens_with_stealth():
     folded = "hide in the chain shadow and listen at the ferry silt breach"
-    assert (
-        scout_breach_skill({}, folded, character_class="rogue") == "Stealth"
-    )
-    assert scout_breach_skill({}, folded, character_class="cleric") == "Survival"
+    assert scout_breach_skill({}, folded, character_class="rogue") == "Stealth"
+    assert scout_breach_skill({}, folded, character_class="cleric") == "Stealth"
 
 
 def test_scout_breach_wizard_arcane_resonance_uses_arcana():
     folded = "study the arcane resonance at the ferry silt breach"
     assert scout_breach_skill({}, folded, character_class="wizard") == "Arcana"
-    assert scout_breach_skill({}, folded, character_class="fighter") == "Investigation"
+    assert scout_breach_skill({}, folded, character_class="fighter") == "Arcana"
 
 
 def test_scout_breach_fighter_chain_pull_uses_athletics():
     folded = "pull the ferry chain aside and inspect the silt breach"
     assert scout_breach_skill({}, folded, character_class="fighter") == "Athletics"
-    assert scout_breach_skill({}, folded, character_class="wizard") == "Investigation"
+    assert scout_breach_skill({}, folded, character_class="wizard") == "Athletics"
 
 
 def test_echo_bound_fighter_pull_still_uses_athletics_not_religion():
     folded = "pull and wrench the ferry chain to scout the silt breach under the hooks"
     flags = {"echo_ward_bound": True, "silt_heart_echo_memory": True}
     assert scout_breach_skill(flags, folded, character_class="fighter") == "Athletics"
+
+
+def test_waterway_coda_methods_ignore_character_class():
+    from app.engine.waterway_silt_breach import (
+        _invent_scheme_skill_dc,
+        _pilgrim_fear_skill_dc,
+        _rumormonger_skill_dc,
+    )
+
+    game, hero = _post_gossip_hero()
+    hero.character_class = "fighter"
+    assert _rumormonger_skill_dc(hero, {}, "study the claw marks")[0] == "Investigation"
+    assert _pilgrim_fear_skill_dc(hero, {}, "ask about the sacred fear")[0] == "Religion"
+    assert _invent_scheme_skill_dc(hero, {}, "trace the chalk with arcane study")[0] == "Arcana"
+    hero.character_class = "wizard"
+    assert _rumormonger_skill_dc(hero, {}, "study the claw marks")[0] == "Investigation"
+    assert _pilgrim_fear_skill_dc(hero, {}, "ask about the sacred fear")[0] == "Religion"
+    assert _invent_scheme_skill_dc(hero, {}, "trace the chalk with arcane study")[0] == "Arcana"
 
 
 def test_preferred_scout_chip_fighter_pull_when_echo_bound():
@@ -589,7 +605,7 @@ def test_invent_scheme_class_skill_wizard(monkeypatch):
         hero,
         "trace the brass chalk smugglers at Nib's fence with arcane study",
     )
-    assert result is not None and captured == ["Investigation"]
+    assert result is not None and captured == ["Arcana"]
     assert hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
 
 
@@ -942,4 +958,4 @@ def test_echo_fought_raises_post_brass_market_read_dc(monkeypatch):
     result = try_post_brass_creative_intent(
         game, hero, "case Nib's fence for another runner angle",
     )
-    assert result is not None and seen == [14]
+    assert result is not None and seen == [15]

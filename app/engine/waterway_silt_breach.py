@@ -171,18 +171,20 @@ def scout_breach_skill(
     *,
     character_class: str | None = None,
 ) -> str:
-    cls = (character_class or "").casefold()
-    if cls == "rogue" and re.search(
+    # The approach text is authoritative. character_class remains in the
+    # signature for save/API compatibility, but must never override a method
+    # the player actually named.
+    if re.search(
         r"\b(stealth|hide|sneak|creep|shadow|plíž|pliz|náhle|nahle|schovat)\b",
         folded,
     ):
         return "Stealth"
-    if cls in _ARCANE_CASTER_CLASSES and re.search(
+    if re.search(
         r"\b(arcana|arkan|arcane|rune|glyph|resonance|magical|magic|čarov|carov)\b",
         folded,
     ):
         return "Arcana"
-    if cls == "fighter" and re.search(
+    if re.search(
         r"\b(athletics|force|pull|wrench|brace|pry|lift|hold|secure|lash|síla|sila)\b",
         folded,
     ):
@@ -301,34 +303,19 @@ def preferred_brass_invent_scheme_action(character: CharacterState) -> str:
 
 
 def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
-    cls = (character.character_class or "").casefold()
     level = int(character.level or 1)
-    if cls == "rogue":
-        skill = (
-            "Deception"
-            if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded)
-            else "Stealth"
-        )
-        dc = 12 if level >= 5 else 14
-    elif cls == "fighter":
-        skill = "Intimidation"
-        dc = 13
-    elif cls == "cleric":
-        skill = (
-            "Persuasion"
-            if re.search(
-                r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b",
-                folded,
-            )
-            else "Insight"
-        )
-        dc = 13
-    elif cls == "wizard":
-        skill = "Investigation"
-        dc = 14
+    if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded):
+        skill, dc = "Deception", 12 if level >= 5 else 14
+    elif re.search(r"\b(sneak|stealth|shadow|plíž|pliz|schovat)\b", folded):
+        skill, dc = "Stealth", 12 if level >= 5 else 14
+    elif re.search(r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b", folded):
+        skill, dc = "Persuasion", 13
+    elif re.search(r"\b(insight|notice|read|vním|pozor|odhad)\b", folded):
+        skill, dc = "Insight", 13
+    elif re.search(r"\b(intimidat|threat|press|zastraš|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
     else:
-        skill = "Persuasion"
-        dc = 15
+        skill, dc = "Investigation", 14
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
         dc = max(10, dc - 1)
     return skill, dc
@@ -582,31 +569,19 @@ def _is_invent_scheme_action(folded: str) -> bool:
 
 
 def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
-    """Class-shaped read of what pilgrims still fear after the brass coda."""
-    cls = (character.character_class or "").casefold()
-    if cls == "cleric":
-        skill = "Religion"
-        dc = 12
-    elif cls == "rogue":
-        skill = (
-            "Deception"
-            if re.search(r"\b(bluff|lie|pretend|fake|oklam)\b", folded)
-            else "Insight"
-        )
-        dc = 12
-    elif cls == "fighter":
-        skill = (
-            "Intimidation"
-            if re.search(r"\b(press|intimid|threat|demand|zastras)\b", folded)
-            else "Persuasion"
-        )
-        dc = 13
-    elif cls == "wizard":
-        skill = "Arcana" if re.search(r"\b(magic|arcane|ward|echo|kouz)\b", folded) else "Investigation"
-        dc = 13
+    """Read the player's chosen approach, independent of character class."""
+    if re.search(r"\b(bluff|lie|pretend|fake|deceit|oklam)\b", folded):
+        skill, dc = "Deception", 12
+    elif re.search(r"\b(press|intimid|threat|demand|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
+    elif re.search(r"\b(magic|arcane|ward|echo|kouz|myst)\w*\b", folded):
+        skill, dc = "Arcana", 13
+    elif re.search(r"\b(religion|sacred|prayer|pilgrim|nábožen|nabozen)\w*\b", folded):
+        skill, dc = "Religion", 12
+    elif re.search(r"\b(persuade|reason|ask|talk|přesvědč|presvedc)\w*\b", folded):
+        skill, dc = "Persuasion", 13
     else:
-        skill = "Insight"
-        dc = 14
+        skill, dc = "Insight", 14
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
         dc = max(10, dc - 1)
     if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
@@ -617,27 +592,19 @@ def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) 
 
 
 def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
-    cls = (character.character_class or "").casefold()
     level = int(character.level or 1)
-    if cls == "rogue":
-        skill = (
-            "Stealth"
-            if re.search(r"\b(stealth|tail|shadow|sled|stalk|hide)\b", folded)
-            else "Investigation"
-        )
-        dc = 12 if level >= 5 else 14
-    elif cls == "fighter":
-        skill = "Intimidation"
-        dc = 13
-    elif cls == "cleric":
-        skill = "Insight"
-        dc = 13
-    elif cls == "wizard":
-        skill = "Investigation"
-        dc = 14
+    if re.search(r"\b(stealth|tail|shadow|sneak|stalk|hide|plíž|pliz)\b", folded):
+        skill, dc = "Stealth", 12 if level >= 5 else 14
+    elif re.search(r"\b(intimidat|threat|press|demand|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
+    elif re.search(r"\b(insight|read|notice|understand|vním|odhad)\w*\b", folded):
+        skill, dc = "Insight", 13
+    elif re.search(r"\b(arcana|arcane|magic|rune|glyph|kouz|myst)\w*\b", folded):
+        skill, dc = "Arcana", 14
+    elif re.search(r"\b(investigation|investigat|trace|case|study|map|track|prozkoum)\w*\b", folded):
+        skill, dc = "Investigation", 14
     else:
-        skill = "Investigation"
-        dc = 15
+        skill, dc = "Investigation", 14
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
         dc = max(10, dc - 1)
     if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
