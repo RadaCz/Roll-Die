@@ -20,6 +20,10 @@ export const TARGETED_COMBAT_SPELLS = new Set([
   'Poison Spray',
   'Ray of Frost',
   'Shocking Grasp',
+  'Fireball',
+  'Lightning Bolt',
+  'Call Lightning',
+  'Hunger of Hadar',
 ]);
 
 /** @deprecated Keep the old export for consumers outside the spellbook module. */
@@ -180,6 +184,13 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Poison Spray': 'save',
   'Ray of Frost': 'attack',
   'Shocking Grasp': 'attack',
+  Fireball: 'save',
+  'Lightning Bolt': 'save',
+  'Call Lightning': 'save',
+  'Mass Healing Word': 'healing',
+  'Prayer of Healing': 'healing',
+  Aid: 'utility',
+  'Hunger of Hadar': 'save',
 };
 
 export function spellEngineKind(spell: Spell): SpellEngineKind {

@@ -158,3 +158,30 @@ class TestFireballCast:
         game, hero = self._wizard_level5()
         accessible = set(hero.known_spells) | set(hero.prepared_spells)
         assert "Fireball" in accessible or hero.spell_slots.get(3, 0) > 0
+
+
+def test_call_lightning_starts_and_persists_concentration():
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Mara", "elf", "druid")
+    hero.known_spells = ["Call Lightning"]
+    hero.prepared_spells = ["Call Lightning"]
+    hero.spell_slots = {3: 1}
+    hero.max_spell_slots = {3: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    monster = MonsterState(
+        name="Bell Warden",
+        hp=80,
+        max_hp=80,
+        armor_class=12,
+        saving_throws={"dexterity": -5},
+    )
+    game.rng.randint = lambda low, high: low
+
+    result, _ = game.resolve_action(hero, "cast Call Lightning at Bell Warden", monster)
+
+    assert result.state_changed
+    assert hero.spell_slots.get(3, 0) == 0
+    assert hero.concentration_spell == "Call Lightning"
+    assert hero.concentration_effect == "call_lightning"
+    assert result.spell_facts["effect"]["concentration"] == "Call Lightning"

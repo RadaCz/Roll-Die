@@ -926,6 +926,18 @@ class SpellcastingPipeline:
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
             merged_save_facts = {"save": save_result, "spell": selected}
+            if selected == "Call Lightning":
+                from .concentration import EFFECT_CALL_LIGHTNING, start_concentration
+
+                events.extend(
+                    start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_CALL_LIGHTNING,
+                    )
+                )
+                effect_facts["concentration"] = selected
+                spell_outcome = {"concentration_effect": EFFECT_CALL_LIGHTNING}
     
         if spell_outcome is not None:
             self._engine._commit_spell_effect(character, monster, selected, spell_outcome)

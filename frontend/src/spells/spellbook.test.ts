@@ -153,6 +153,42 @@ describe('spellbook', () => {
     expect(castBlockReasonKey(caster, charmPerson, false)).toBe('needs_npc_target');
   });
 
+  it('keeps level-three modeled spells targetable and correctly typed in Play', () => {
+    const combatCaster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+      known_spells: ['Fireball', 'Lightning Bolt', 'Call Lightning', 'Hunger of Hadar'],
+      prepared_spells: ['Fireball', 'Lightning Bolt', 'Call Lightning', 'Hunger of Hadar'],
+      spell_slots: { 3: 1 },
+      max_spell_slots: { 3: 1 },
+    } as Character;
+    const offensive: Spell[] = [
+      { name: 'Fireball', level: 3, school: 'evocation', range: '150 feet', text: '', effect_modeled: true },
+      { name: 'Lightning Bolt', level: 3, school: 'evocation', range: '100 feet', text: '', effect_modeled: true },
+      { name: 'Call Lightning', level: 3, school: 'conjuration', range: '120 feet', text: '', effect_modeled: true },
+      { name: 'Hunger of Hadar', level: 3, school: 'conjuration', range: '150 feet', text: '', effect_modeled: true },
+    ];
+    expect(offensive.map(spell => spellEngineKind(spell))).toEqual(['save', 'save', 'save', 'save']);
+    expect(offensive.map(spell => buildCastAction(combatCaster, spell.name))).toEqual([
+      'cast Fireball at Bell Warden',
+      'cast Lightning Bolt at Bell Warden',
+      'cast Call Lightning at Bell Warden',
+      'cast Hunger of Hadar at Bell Warden',
+    ]);
+    expect(modeledCombatSpells(combatCaster, offensive).map(spell => spell.name)).toEqual(
+      offensive.map(spell => spell.name).sort(),
+    );
+
+    const healing: Spell[] = [
+      { name: 'Mass Healing Word', level: 3, school: 'evocation', range: '60 feet', text: '', effect_modeled: true },
+      { name: 'Prayer of Healing', level: 2, school: 'evocation', range: '30 feet', text: '', effect_modeled: true },
+      { name: 'Aid', level: 2, school: 'abjuration', range: '30 feet', text: '', effect_modeled: true },
+    ];
+    expect(healing.map(spell => spellEngineKind(spell))).toEqual(['healing', 'healing', 'utility']);
+  });
+
   it('blocks composer spell pick when main action is spent', () => {
     const inCombat: Character = {
       ...wizard,

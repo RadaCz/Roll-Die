@@ -14,8 +14,11 @@ EFFECT_BLESS = "bless"
 EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
 EFFECT_GUIDANCE = "guidance"
 EFFECT_FAERIE_FIRE = "faerie_fire"
+EFFECT_CALL_LIGHTNING = "call_lightning"
 
-CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility", "Guidance", "Faerie Fire"})
+CONCENTRATION_SPELLS = frozenset(
+    {"Bless", "Shield of Faith", "Invisibility", "Guidance", "Faerie Fire", "Call Lightning"}
+)
 
 
 def concentration_active(character: CharacterState) -> bool:
@@ -71,6 +74,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
         msg = "Invisibility ends."
     elif effect == EFFECT_FAERIE_FIRE:
         msg = "Faerie Fire ends — the outlined target loses its glow."
+    elif effect == EFFECT_CALL_LIGHTNING:
+        msg = "Call Lightning ends — the storm's charge fades."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
     else:
@@ -108,6 +113,8 @@ def start_concentration(
         )
     elif effect == EFFECT_FAERIE_FIRE:
         events.append("Faerie Fire: a failed Dexterity save outlines the target; attacks against it have advantage while you concentrate.")
+    elif effect == EFFECT_CALL_LIGHTNING:
+        events.append("Call Lightning: the storm remains charged while you concentrate.")
     return events
 
 
