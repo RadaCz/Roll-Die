@@ -54,7 +54,7 @@ class SpellcastingPipeline:
     def spell_action_parts(text: str) -> tuple[str, str | None]:
         action = re.sub(r"\s+", " ", text.strip())
         match = re.match(
-            r"^(?:cast|kouzl\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b\s*(.*)$",
+            r"^(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b\s*(.*)$",
             action,
             re.IGNORECASE,
         )

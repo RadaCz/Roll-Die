@@ -106,6 +106,29 @@ def test_hunger_of_hadar_manual_override_casts_and_spends_level_three_slot():
     assert result.spell_facts["effect"]["concentration"] == "Hunger of Hadar"
 
 
+def test_hunger_of_hadar_respects_engine_only_150_foot_range_before_costs():
+    game = GameEngine(random.Random(2))
+    hero = game.create_character(1, "Mara", "human", "warlock")
+    hero.level = 5
+    hero.known_spells = ["Hunger of Hadar"]
+    hero.prepared_spells = ["Hunger of Hadar"]
+    hero.spell_slots = {3: 1}
+    hero.max_spell_slots = {3: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 151
+    monster = MonsterState(name="Goblin scout", hp=100, max_hp=100, armor_class=12)
+    slots_before = dict(hero.spell_slots)
+
+    result, _ = game.resolve_action(hero, "cast Hunger of Hadar at Goblin scout", monster)
+
+    assert not result.state_changed
+    assert result.action_rejected
+    assert hero.spell_slots == slots_before
+    assert not hero.combat_flags.get("action_used")
+    assert "150 ft" in " ".join(result.events)
+
+
 class TestFireballCast:
     def _wizard_level5(self, seed: int = 42) -> tuple[GameEngine, object]:
         game = GameEngine(random.Random(seed))

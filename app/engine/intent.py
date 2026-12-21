@@ -57,7 +57,10 @@ CAST_PATTERN = re.compile(
     # Include both infinitive ``seslat`` and the ordinary first-person form
     # ``sesílám``.  The latter is what players naturally type in free text;
     # matching only the unaccented stem silently routed the action to prose.
-    r"\b(?:cast|kouzl\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
+    # ``kouzlem`` is the Czech instrumental in phrases such as "očaruj meč
+    # kouzlem ...", not a cast verb.  Keeping it out prevents imbue from
+    # becoming an artificial cast+imbue conflict.
+    r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)

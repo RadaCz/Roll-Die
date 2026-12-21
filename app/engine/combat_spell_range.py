@@ -28,6 +28,9 @@ ENEMY_DAMAGE_KINDS = frozenset(
 )
 
 _SPELL_RANGE_RAW = {spell["name"]: spell.get("range", "") for spell in SPELLS}
+# Engine-only spells are not part of the pinned catalog, but they still need
+# the same authoritative combat range contract as every SRD-backed spell.
+_ENGINE_ONLY_SPELL_RANGE_FT = {"Hunger of Hadar": 150}
 
 
 @dataclass(frozen=True)
@@ -66,7 +69,7 @@ def parse_srd_range_ft(range_text: str) -> int | None:
 def spell_catalog_range_ft(spell_name: str) -> int | None:
     raw = _SPELL_RANGE_RAW.get(spell_name)
     if raw is None:
-        return None
+        return _ENGINE_ONLY_SPELL_RANGE_FT.get(spell_name)
     return parse_srd_range_ft(raw)
 
 
