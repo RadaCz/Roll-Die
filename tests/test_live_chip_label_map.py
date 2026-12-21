@@ -901,3 +901,72 @@ async def test_interpret_player_text_remaining_cs_visible_chips(
     assert interpreted.proposal is not None
     assert interpreted.proposal.interaction_id == interaction_id
     assert interpreted.proposal.narrative_only is False
+
+
+NIB_SHOP_MARKET = "The Goblin Market"
+
+
+def _nib_shop_market_hero(*, gold: int = 100, inventory: list[str] | None = None):
+    game = GameEngine()
+    hero = game.create_character(1, "Trader", "human", "fighter")
+    hero.location = NIB_SHOP_MARKET
+    hero.gold = gold
+    if inventory is not None:
+        from app.engine.equipment import default_item_instances
+
+        hero.inventory = list(inventory)
+        hero.item_instances = default_item_instances(hero.inventory)
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,expected_action",
+    [
+        ("Koupit lečivý lektvar", "buy healing potion"),
+        ("Buy Shortsword +1", "buy shortsword +1"),
+        ("Koupit krátký meč +1", "buy shortsword +1"),
+        ("Prodat krátký meč", "sell shortsword"),
+        ("Prodat Shortsword", "sell shortsword"),
+        ("Prodat kroužkovou zbroj", "sell chain mail"),
+        ("Prodat štít", "sell shield"),
+    ],
+)
+def test_lite_maps_nib_shop_visible_chip_labels(phrase, expected_action):
+    _, hero = _nib_shop_market_hero(inventory=["shortsword", "chain mail", "shield"])
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.normalized_action == expected_action
+    assert proposal.intent_kind == "shop"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,gold,inventory,expect_changed",
+    [
+        ("Koupit lečivý lektvar", 100, [], True),
+        ("Prodat krátký meč", 5, ["shortsword", "mace"], True),
+        ("Prodat kroužkovou zbroj", 5, ["chain mail"], True),
+        ("Buy Shortsword +1", 5, [], False),
+    ],
+)
+async def test_interpret_player_text_nib_shop_cs_visible_chips(
+    phrase, gold, inventory, expect_changed,
+):
+    game, hero = _nib_shop_market_hero(gold=gold, inventory=inventory)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "passthrough"
+    assert interpreted.action_text
+    before_gold = hero.gold
+    before_inv = list(hero.inventory)
+    result, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert result.state_changed is expect_changed
+    if expect_changed:
+        assert hero.gold != before_gold or hero.inventory != before_inv

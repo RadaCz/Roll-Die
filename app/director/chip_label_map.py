@@ -104,6 +104,25 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Zpět ke svatyni přes Komnatu ozvěn"): "coda.return_report_caldus",
 }
 
+# Nib stall buy/sell chips (Mini App ``resolveMarketShopChips`` — not ScenePackage rows).
+_SHOP_CHIP_LABEL_TO_ACTION: dict[str, str] = {
+    _fold("Buy healing potion"): "buy healing potion",
+    _fold("Koupit lečivý lektvar"): "buy healing potion",
+    _fold("Buy Shortsword +1"): "buy shortsword +1",
+    _fold("Koupit krátký meč +1"): "buy shortsword +1",
+    _fold("Sell healing potion"): "sell healing potion",
+    _fold("Prodat lečivý lektvar"): "sell healing potion",
+    _fold("Sell Shortsword"): "sell shortsword",
+    _fold("Prodat Shortsword"): "sell shortsword",
+    _fold("Prodat krátký meč"): "sell shortsword",
+    _fold("Sell Chain mail"): "sell chain mail",
+    _fold("Prodat Chain mail"): "sell chain mail",
+    _fold("Prodat kroužkovou zbroj"): "sell chain mail",
+    _fold("Sell Shield"): "sell shield",
+    _fold("Prodat Shield"): "sell shield",
+    _fold("Prodat štít"): "sell shield",
+}
+
 
 def _visible_chip_label_variants(en_label: str) -> set[str]:
     """EN label_key, CS i18n, and mixed CS fallback players may type."""
@@ -239,6 +258,15 @@ def match_live_ui_chip_label(
                 normalized_action=survey.get("suggested_action_text") or text.strip(),
                 confidence=0.98,
             )
+
+    shop_action = _SHOP_CHIP_LABEL_TO_ACTION.get(folded)
+    if shop_action:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=shop_action,
+            intent_kind="shop",
+            confidence=0.98,
+        )
 
     scene_chip = _match_scene_visible_chip_label(folded, interactions)
     if scene_chip:
