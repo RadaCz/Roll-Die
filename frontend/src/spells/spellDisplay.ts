@@ -18,6 +18,8 @@ export const SPELL_NAMES_CS_KEYS = [
   'Acid Splash',
   'Chill Touch',
   'Dancing Lights',
+  'Detect Magic',
+  'Eldritch Blast',
   'Fire Bolt',
   'Light',
   'Mage Hand',
@@ -33,8 +35,10 @@ export const SPELL_NAMES_CS_KEYS = [
   'Charm Person',
   'Mage Armor',
   'Magic Missile',
+  'Misty Step',
   'Shield',
   'Sleep',
+  'Scorching Ray',
   'Thunderwave',
   'Guidance',
   'Resistance',
@@ -54,6 +58,8 @@ export const SPELL_NAMES_CS_KEYS = [
   'Mass Healing Word',
   'Prayer of Healing',
   'Aid',
+  'Invisibility',
+  'Vicious Mockery',
 ] as const;
 
 const SHIELD_SPELL_I18N_KEY = 'Spell · Shield';
