@@ -229,6 +229,7 @@ def bind_scene_spell_method(
     tiers use this before room hooks, so Normal cannot gain an extra mechanic.
     """
     from app.engine.reference import SPELLS
+    from app.engine.intent import AMBIGUOUS, parse_action_intent
     from app.engine.social_inquiry import is_conditional_intent
     from .models import StructuredActionProposal
 
@@ -258,6 +259,7 @@ def bind_scene_spell_method(
 
     cs = language == "cs"
     if ("?" in text or _METHOD_UNCOMMITTED_RE.search(folded)
+            or parse_action_intent(text).kind == AMBIGUOUS
             or is_conditional_intent(folded)):
         return clarify(
             "Chceš tento postup teď opravdu zkusit? Zatím se nic nezměnilo."

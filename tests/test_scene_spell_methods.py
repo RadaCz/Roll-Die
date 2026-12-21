@@ -66,6 +66,8 @@ async def test_goal_target_spell_uses_live_catalog_in_both_tiers(location, klass
     (CRYPT, "wizard", "Disarm the glyph using Fire Bolt."),
     (CELLAR, "wizard", "Open the panel with Mage Armor."),
     (VAULT, "wizard", "Break the chains using Mage Hand."),
+    (CELLAR, "wizard", "I cast Mage Hand to attack the panel."),
+    (CRYPT, "wizard", "I cast Mage Hand and attack the glyph."),
 ])
 @pytest.mark.parametrize("tier", ["lite", "normal"])
 @pytest.mark.asyncio
