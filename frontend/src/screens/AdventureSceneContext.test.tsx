@@ -452,6 +452,44 @@ describe('AdventureSceneContext', () => {
     expect(root).not.toHaveTextContent(secondRisk);
   });
 
+  it('shows Czech market bell objective help in compact Play', () => {
+    const pressHint =
+      'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.';
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      scene_id: 'the_goblin_market.default',
+      location_id: 'The Goblin Market',
+      description_facts: ["Nib's stall still glitters under lantern smoke."],
+      npcs_present: [],
+      interactions: [],
+      objects: [],
+      quest_context: {
+        main_quest_step_id: 'bell_acquired',
+        objective_label: 'Obtain the bell from Nib',
+        objective_hint: pressHint,
+        objective_location: 'The Goblin Market',
+      },
+    };
+    const character = characterStub({
+      id: 'market-bell-hint-cs',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      scene_package: pkg,
+      quest_flags: { bell_quest_accepted: true },
+    });
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        playerFacingCompact
+        autoExpandOnArrive={false}
+      />,
+    );
+    const hint = screen.getByTestId('play-situation-objective-hint');
+    expect(hint).toHaveTextContent(/přesvědčování|blaf/i);
+    expect(hint).not.toHaveTextContent(/Persuasion, bluff/i);
+  });
+
   it('shows pre-invent objective coaching in compact Play before Details is opened', () => {
     const inventHint =
       'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.';

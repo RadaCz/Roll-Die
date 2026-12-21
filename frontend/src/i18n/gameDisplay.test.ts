@@ -540,4 +540,23 @@ describe('cellar approach failure Czech presentation', () => {
     expect(presentEngineEventLine(english, 'cs')).toBe(czech);
     expect(presentEngineEventLine(english, 'en')).toBe(english);
   });
+
+  it('localizes Goblin Market bell objective hints and stall brass heat for CS', () => {
+    const pressHint =
+      'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.';
+    const pressCs =
+      'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.';
+    expect(presentEngineEventLine(pressHint, 'cs')).toBe(pressCs);
+
+    const caldusFollowUp =
+      'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.';
+    expect(presentEngineEventLine(caldusFollowUp, 'cs')).toContain('Caldusem ve svatyni');
+    expect(presentEngineEventLine(caldusFollowUp, 'cs')).not.toMatch(/before pressing Nib/i);
+
+    const heat =
+      'Nib smells unsanctioned brass gossip — healing potions are 55 gp (+5 gp heat) until Caldus trusts the recovery.';
+    expect(presentEngineEventLine(heat, 'cs')).toBe(
+      'Nib cítí neschválené klepy o mosazi — léčivé lektvary stojí 55 zl (+5 zl přirážka), dokud Caldus neposvětí záchranu zvonu.',
+    );
+  });
 });

@@ -8,6 +8,7 @@ from app.display_localization import (
     display_creature,
     display_location,
     display_spell,
+    display_ui_chip_label,
 )
 from app.ai.offline_prose import combat_opening_prose
 from app.ai.base import NarrationContext
@@ -31,6 +32,17 @@ def test_display_location_and_creature_cs():
 def test_spell_presentation_cs():
     assert display_spell("Cure Wounds", "cs") == "Léčení ran"
     assert display_spell("Fire Bolt", "en") == "Fire Bolt"
+
+
+def test_market_bell_objective_hints_cs_ui_catalog():
+    press = (
+        "Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, "
+        "or trade the ledger if you earned it."
+    )
+    travel = "Travel to the Goblin Market and press Nib for the stolen shrine bell."
+    assert "Niba" in display_ui_chip_label(press, "cs")
+    assert "Gobliní trh" in display_ui_chip_label(travel, "cs")
+    assert display_ui_chip_label(press, "en") == press
 
 
 def test_combat_opening_cs_uses_localized_names():
