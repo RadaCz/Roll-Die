@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from app.engine.cellar_passage import mentions_thieves_tools
 
 from .models import StructuredActionProposal
+from .scene_interaction_match import player_method_is_uncommitted, player_text_has_goal
 
 CRYPT = "The Forgotten Crypt"
 
@@ -283,10 +285,18 @@ def _echo_ward_open_intent(
             target_refs=(),
         )
 
-    if "crypt.pick_echo_glyph_tools" in interactions and (
-        ("thieves" in folded and "tool" in folded) or "lockpick" in folded
-    ) and re.search(r"\b(pick|disarm|disable|use)\b", folded):
-        row = interactions["crypt.pick_echo_glyph_tools"]
+    if (mentions_thieves_tools(folded) or "lockpick" in folded) and (
+        player_text_has_goal(folded, "disarm") or re.search(r"\b(pick|use)\b", folded)
+    ):
+        if player_method_is_uncommitted(text):
+            return _echo_clarify(text, interactions, language=language)
+        row = interactions.get("crypt.pick_echo_glyph_tools")
+        if row is None:
+            return _echo_clarify(
+                text, interactions, language=language,
+                question=("Zlodějské nářadí teď pro tento glyf nemáš k dispozici. Jaký jiný postup zvolíš?"
+                          if cs else "Thieves' tools are not available for this glyph right now. Which other method do you choose?"),
+            )
         return StructuredActionProposal(
             interaction_id="crypt.pick_echo_glyph_tools",
             normalized_action=row.get("suggested_action_text") or text.strip(),

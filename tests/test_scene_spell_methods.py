@@ -148,3 +148,48 @@ def test_spell_name_requires_whole_words_and_accepts_localized_single_word():
     assert not player_text_names_spell("Light", "I lightly open the panel.")
     assert player_text_names_spell("Guidance", "Otevřu desku Vedením.")
     assert player_text_names_spell("Guidance", "Otevru desku kouzlem Vedeni.")
+
+
+@pytest.mark.parametrize("location,text,iid,flag", [
+    (VAULT, "Odemknu vězně zlodějským nářadím.", "vault.free_prisoner_tools", "mc_freed_prisoner_tools"),
+    (CRYPT, "Zneškodním glyf zlodějským nářadím.", "crypt.pick_echo_glyph_tools", "echo_ward_trap_disarmed"),
+])
+@pytest.mark.parametrize("tier", ["lite", "normal"])
+@pytest.mark.asyncio
+async def test_named_tools_use_owned_equipment_and_real_check(location, text, iid, flag, tier):
+    engine, hero = hero_in_scene(location, "rogue")
+    before = asdict(hero)
+    result = await interpret_player_text(text, hero, narration_tier=tier, settings=get_settings(), language="cs")
+    assert result.proposal.interaction_id == iid
+    assert asdict(hero) == before
+    turn, _ = engine.resolve_action(hero, result.action_text, None)
+    assert turn.state_changed and hero.quest_flags.get(flag), turn.events
+    assert "thieves' tools" in " ".join(turn.events)
+    restored = load_character_state(json.loads(json.dumps(asdict(hero))))
+    assert restored.quest_flags[flag]
+
+
+@pytest.mark.parametrize("location,text", [
+    (VAULT, "Odemknu vězně zlodějským nářadím."),
+    (CRYPT, "Zneškodním glyf zlodějským nářadím."),
+])
+@pytest.mark.asyncio
+async def test_missing_tools_do_not_substitute_unassisted_method(location, text):
+    engine, hero = hero_in_scene(location, "wizard")
+    before, rng = asdict(hero), engine.rng.getstate()
+    result = await interpret_player_text(text, hero, narration_tier="lite", settings=get_settings(), language="cs")
+    assert result.kind == "clarification" and result.proposal.interaction_id is None
+    assert asdict(hero) == before and engine.rng.getstate() == rng
+
+
+@pytest.mark.parametrize("location,text", [
+    (VAULT, "Nechci odemknout vězně zlodějským nářadím."),
+    (VAULT, "Pokud je to bezpečné, odemknu vězně zlodějským nářadím."),
+    (CRYPT, "Nechci zneškodnit glyf zlodějským nářadím."),
+    (CRYPT, "Can I disarm the glyph with thieves' tools?"),
+    (CRYPT, "Disarm the glyph with Mage Hand and thieves' tools."),
+])
+def test_tool_questions_negation_and_mixed_methods_clarify(location, text):
+    _, hero = hero_in_scene(location, "rogue")
+    proposal = lite_interpret(text, build_scene_package(hero), language="cs")
+    assert proposal.needs_clarification and proposal.interaction_id is None

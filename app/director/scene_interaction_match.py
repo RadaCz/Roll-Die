@@ -219,6 +219,20 @@ _METHOD_UNCOMMITTED_RE = re.compile(
 )
 
 
+def player_text_has_goal(text: str, goal: str) -> bool:
+    return bool(_METHOD_GOALS[goal].search(text))
+
+
+def player_method_is_uncommitted(text: str) -> bool:
+    from app.engine.intent import AMBIGUOUS, parse_action_intent
+    from app.engine.social_inquiry import is_conditional_intent
+
+    folded = fold_text(text)
+    return bool("?" in text or _METHOD_UNCOMMITTED_RE.search(folded)
+                or parse_action_intent(text).kind == AMBIGUOUS
+                or is_conditional_intent(folded))
+
+
 def bind_scene_spell_method(
     text: str, package: dict[str, Any], *, language: str = "en"
 ) -> StructuredActionProposal | None:
@@ -229,8 +243,7 @@ def bind_scene_spell_method(
     tiers use this before room hooks, so Normal cannot gain an extra mechanic.
     """
     from app.engine.reference import SPELLS
-    from app.engine.intent import AMBIGUOUS, parse_action_intent
-    from app.engine.social_inquiry import is_conditional_intent
+    from app.engine.cellar_passage import mentions_thieves_tools
     from .models import StructuredActionProposal
 
     rows = [r for r in package.get("interactions") or [] if r.get("intent_binding")]
@@ -258,17 +271,15 @@ def bind_scene_spell_method(
         )
 
     cs = language == "cs"
-    if ("?" in text or _METHOD_UNCOMMITTED_RE.search(folded)
-            or parse_action_intent(text).kind == AMBIGUOUS
-            or is_conditional_intent(folded)):
+    if player_method_is_uncommitted(text):
         return clarify(
             "Chceš tento postup teď opravdu zkusit? Zatím se nic nezměnilo."
             if cs else "Do you want to attempt that method now? Nothing has changed yet."
         )
     if len({r["intent_binding"]["target"] for r in targets}) != 1:
         return clarify("Na který cíl chceš působit jako první?" if cs else "Which target do you want to act on first?")
-    if len(spells) != 1:
-        return clarify("Které kouzlo chceš použít jako první?" if cs else "Which spell do you want to use first?")
+    if len(spells) != 1 or mentions_thieves_tools(text):
+        return clarify("Který postup chceš použít jako první?" if cs else "Which method do you want to use first?")
     spell = next(iter(spells))
     goals = {goal for goal, pattern in _METHOD_GOALS.items() if pattern.search(folded)}
     if not goals and re.search(r"\b(?:inspect\w*|study\w*|look\w*|prohl[ée]d\w*|prozkoum\w*)", folded):

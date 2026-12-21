@@ -109,14 +109,20 @@ def _has_pry_tool(character: CharacterState) -> str | None:
     return None
 
 
+def mentions_thieves_tools(text: str) -> bool:
+    """Shared equipment-name recognition, including Czech inflected tool labels."""
+    folded = text.casefold()
+    return bool(
+        ("thieves" in folded and "tool" in folded)
+        or (("zloděj" in folded or "zlodej" in folded)
+            and any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")))
+    )
+
+
 def _has_thieves_tools(character: CharacterState) -> str | None:
     for item in character.inventory:
-        folded = item.casefold()
-        if "thieves" in folded and "tool" in folded:
+        if mentions_thieves_tools(item):
             return item
-        if "zloděj" in folded or "zlodej" in folded:
-            if any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")):
-                return item
     return None
 
 
