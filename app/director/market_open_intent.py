@@ -258,8 +258,9 @@ def _matches_nib_broken_moon_token_chip(text: str) -> bool:
 _PRESS_BRASS_MOON_NATURAL_RE = re.compile(
     r"(?:confront|press|ukáž|ukaz|konfront|předlož|predloz|present|show|d[eé]j).{0,40}"
     r"(?:nib|překupník\w*|prekupnik\w*|him|ho|něj).{0,40}"
-    r"(?:broken.?moon|brass|žeton|zeton|mosaz|moon)|"
-    r"(?:broken.?moon|brass|žeton|zeton|mosaz).{0,40}(?:nib|překupník|prekupnik|něj)",
+    r"(?:broken.?moon|brass\s+token|žeton|zeton|mosaz|moon)|"
+    r"(?:broken.?moon|žeton|zeton|mosaz).{0,40}(?:nib|překupník|prekupnik|něj)|"
+    r"(?:brass\s+token|token.{0,20}brass).{0,40}(?:nib|překupník|prekupnik|něj)",
     re.I,
 )
 

@@ -700,7 +700,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(
-                r"(?:broken.?moon|brass|žeton|zeton|mosaz).{0,40}"
+                r"(?:broken.?moon|žeton|zeton|mosaz).{0,40}"
+                r"(?:nib|překupník|prekupnik|něj)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:brass\s+token|token.{0,20}brass).{0,40}"
                 r"(?:nib|překupník|prekupnik|něj)",
                 re.I,
             ),
