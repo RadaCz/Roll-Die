@@ -451,17 +451,10 @@ def try_moral_choice(
                 if wants_guidance and not knows_guidance(character):
                     return False, "You do not know Guidance — force the chains without the spell or choose another approach.", False
                 if wants_guidance:
-                    from .concentration import EFFECT_GUIDANCE, start_concentration
-
-                    guidance_roll = engine.roll("1d4", 0).total
-                    guidance_note = " ".join(
-                        start_concentration(
-                            character,
-                            spell_name="Guidance",
-                            effect=EFFECT_GUIDANCE,
-                            bless_roll=guidance_roll,
-                        )
-                    )
+                    cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+                    if not cast_result.state_changed:
+                        return False, " ".join(cast_result.events), False
+                    guidance_note = " ".join(cast_result.events)
                 roll, success, detail = engine.skill_check(
                     character, "Athletics", VAULT_FORCE_FREE_DC
                 )

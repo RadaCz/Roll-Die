@@ -56,7 +56,7 @@ def test_fighter_force_cache_then_intimidate_clears_surcharge_and_reloads(monkey
     assert cache.state_changed
     assert seen == [("Athletics", RUNNER_CACHE_INVESTIGATION_DC)]
     assert hero.quest_flags.get(FLAG_RUNNER_CACHE_FOUND)
-    assert any("fighter" in line.casefold() for line in cache.events)
+    assert any("athletics" in line.casefold() for line in cache.events)
 
     gold_before = hero.gold
     price_before = healing_potion_price_gp(hero.quest_flags)
@@ -134,3 +134,43 @@ def test_plain_show_leaves_mercy_surcharge():
     assert press.state_changed
     assert hero.quest_flags.get("mc_bandit_owed")
     assert healing_potion_price_gp(hero.quest_flags) == price_before
+
+
+def test_market_methods_follow_text_not_character_class(monkeypatch):
+    game, wizard = _hero("wizard")
+    wizard.inventory = [item for item in wizard.inventory if "thieves" not in item.casefold()]
+    seen: list[tuple[str, int]] = []
+
+    def fake(self, character, skill, dc, **kwargs):
+        seen.append((skill, dc))
+        return RollResult("1d20", (18,), 2, 20), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", fake)
+    cache, _ = game.resolve_action(wizard, "force open the fence board behind Nib's stall", None)
+    assert cache.state_changed
+    assert seen == [("Athletics", RUNNER_CACHE_INVESTIGATION_DC)]
+
+    press, _ = game.resolve_action(wizard, "intimidate Nib with the packing slip", None)
+    assert press.state_changed
+    assert press.save_facts["slip_press_approach"] == "intimidation"
+    assert any("surcharge" in line.casefold() for line in press.events)
+
+
+def test_guidance_cache_uses_shared_spell_cast_and_records_spell_facts():
+    game, cleric = _hero("cleric")
+    cleric.inventory = [item for item in cleric.inventory if "thieves" not in item.casefold()]
+    if "Guidance" not in (cleric.known_spells or []) and "Guidance" not in (cleric.prepared_spells or []):
+        cleric.prepared_spells = list(cleric.prepared_spells or []) + ["Guidance"]
+    before_slots = dict(cleric.spell_slots)
+    pending = iter([4, 15])
+    game.rng.randint = lambda _low, _high: next(pending)
+
+    result, _ = game.resolve_action(
+        cleric, "search the loose fence board behind Nib's stall with Guidance", None
+    )
+
+    assert result.state_changed
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    assert result.spell_facts.get("slot_consumed") is False
+    assert not cleric.concentration_effect
+    assert cleric.spell_slots == before_slots

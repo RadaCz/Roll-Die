@@ -46,6 +46,8 @@ def test_cleric_guidance_chip_opens_quietly_and_survives_reload():
     joined = " ".join(result.events)
     assert "Guidance" in joined
     assert "Guidance +" in joined
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    assert result.spell_facts.get("slot_consumed") is False
     assert cleric.quest_flags.get(FLAG_OPENED)
     assert not cleric.quest_flags.get(FLAG_NOISE)
     assert cleric.concentration_effect in ("", None) or not cleric.concentration_effect

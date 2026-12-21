@@ -485,6 +485,7 @@ def try_cellar_panel_action(
         flags["cellar_panel_marked"] = True
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     panel_skill = "Dexterity"
     if approach == "mage_hand":
         if not knows_mage_hand(character):
@@ -506,16 +507,13 @@ def try_cellar_panel_action(
                 False,
                 costs_adventure_mana=False,
             )
-        from .concentration import EFFECT_GUIDANCE, start_concentration
-
-        # Cast Guidance first so the existing skill_check path spends the d4 on this open.
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        # Cast Guidance through the spell resolver so the normal spell facts,
+        # concentration replacement and cantrip contract are preserved.
+        cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+        if not cast_result.state_changed:
+            return cast_result
+        guidance_prelude = list(cast_result.events)
+        spell_facts = dict(cast_result.spell_facts or {})
         approach = "dex"
         challenge_id = "cellar_panel_guidance"
     elif approach == "thieves_tools":
@@ -570,6 +568,7 @@ def try_cellar_panel_action(
                 f"Athletics check: {check.total} vs DC {STR_DC} — success.{lucky}",
             )
             result.save_facts = {"skill": skill_facts}
+            result.spell_facts = spell_facts
             return result
         if attempt_flag:
             flags[attempt_flag] = True
@@ -600,6 +599,7 @@ def try_cellar_panel_action(
             f"{check_line} — success.{lucky}",
         ]
         result.save_facts = {"skill": skill_facts}
+        result.spell_facts = spell_facts
         return result
     if attempt_flag:
         flags[attempt_flag] = True
@@ -612,6 +612,7 @@ def try_cellar_panel_action(
         ],
         True,
         save_facts={"skill": skill_facts},
+        spell_facts=spell_facts,
         costs_adventure_mana=False,
     )
 
