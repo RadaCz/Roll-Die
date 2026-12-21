@@ -12,6 +12,7 @@ from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.equipment import load_character_state
+from app.engine.models import MonsterState
 from app.engine.service import GameEngine
 from app.settings import get_settings
 
@@ -140,6 +141,32 @@ def test_bare_goal_does_not_pick_class_method_and_other_targets_are_not_hijacked
     assert proposal.interaction_id == "cellar.panel_force"
     proposal = lite_interpret("Cast Mage Hand on the shrine bell.", build_scene_package(hero))
     assert not str(proposal.interaction_id).startswith("cellar.panel")
+
+
+@pytest.mark.asyncio
+async def test_first_person_czech_cast_reaches_engine_through_director():
+    engine, hero = hero_in_scene(CELLAR, "wizard")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.known_spells = ["Magic Missile"]
+    hero.prepared_spells = ["Magic Missile"]
+    monster = MonsterState(name="Goblin scout", hp=50, max_hp=50, armor_class=12)
+
+    interpreted = await interpret_player_text(
+        "Sesílám Kouzelnou střelu na Goblin scout",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "passthrough"
+    turn, returned = engine.resolve_action(hero, interpreted.action_text, monster)
+
+    assert turn.state_changed
+    assert returned is monster
+    assert turn.spell_facts["spell_name"] == "Magic Missile"
+    assert turn.spell_facts["slot_consumed"] is True
+    assert monster.hp < 50
 
 
 def test_spell_name_requires_whole_words_and_accepts_localized_single_word():

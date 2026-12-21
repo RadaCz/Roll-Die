@@ -149,6 +149,25 @@ def test_czech_spell_command_accepts_seslat_localized_name_and_na_target():
     assert monster.hp < 50
 
 
+def test_czech_first_person_spell_command_accepts_sesilam_localized_name():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=16)
+    grant_wizard_spell(hero, "Magic Missile")
+    begin_combat(hero)
+    monster = MonsterState(name="Goblin scout", hp=50, max_hp=50, armor_class=12)
+
+    result, returned = game.resolve_action(
+        hero, "Sesílám Kouzelnou střelu na Goblin scout", monster
+    )
+
+    assert result.state_changed
+    assert result.spell_facts["spell_name"] == "Magic Missile"
+    assert result.spell_facts["slot_consumed"] is True
+    assert returned is monster
+    assert monster.hp < 50
+
+
 def test_level_one_spell_consumes_one_slot_and_exposes_structured_facts():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)

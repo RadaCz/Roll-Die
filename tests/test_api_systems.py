@@ -149,8 +149,10 @@ def test_spell_library_endpoint():
     response = client.get("/reference/spells")
     assert response.status_code == 200
     spells = response.json()
-    assert len(spells) == 319
-    assert len({spell["name"] for spell in spells}) == 319
+    # 319 pinned SRD rows plus the explicitly marked engine-only Hunger of Hadar
+    # extension, which must still be visible to a warlock who learns it.
+    assert len(spells) == 320
+    assert len({spell["name"] for spell in spells}) == 320
     assert all({"name", "level", "school", "range", "text", "effect_modeled"} <= spell.keys() for spell in spells)
     by_name = {spell["name"]: spell for spell in spells}
     assert by_name["Guidance"]["effect_modeled"] is True
@@ -163,6 +165,9 @@ def test_spell_library_endpoint():
     assert by_name["Magic Missile"]["effect_modeled"] is True
     assert by_name["Cure Wounds"]["effect_modeled"] is True
     assert by_name["Faerie Fire"]["effect_modeled"] is True
+    assert by_name["Hunger of Hadar"]["effect_modeled"] is True
+    assert by_name["Hunger of Hadar"]["engine_only"] is True
+    assert by_name["Hunger of Hadar"]["concentration"] is True
 
 
 def test_combat_calculator_endpoint():

@@ -54,7 +54,7 @@ class SpellcastingPipeline:
     def spell_action_parts(text: str) -> tuple[str, str | None]:
         action = re.sub(r"\s+", " ", text.strip())
         match = re.match(
-            r"^(?:cast|kouzl\w*|sesl\w*|zakl\w*)\b\s*(.*)$",
+            r"^(?:cast|kouzl\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b\s*(.*)$",
             action,
             re.IGNORECASE,
         )
@@ -999,6 +999,18 @@ class SpellcastingPipeline:
                 events.append(
                     "Call Lightning: you call another bolt from the storm; no spell slot is spent."
                 )
+            elif selected == "Hunger of Hadar":
+                from .concentration import EFFECT_HUNGER_OF_HADAR, start_concentration
+
+                events.extend(
+                    start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_HUNGER_OF_HADAR,
+                    )
+                )
+                effect_facts["concentration"] = selected
+                spell_outcome = {"concentration_effect": EFFECT_HUNGER_OF_HADAR}
     
         if spell_outcome is not None:
             self._engine._commit_spell_effect(character, monster, selected, spell_outcome)

@@ -101,6 +101,9 @@ def test_hunger_of_hadar_manual_override_casts_and_spends_level_three_slot():
     assert result.spell_facts["slot_consumed"] is True
     assert result.spell_facts["effect"]["damage"] > 0
     assert monster.hp < 100
+    assert hero.concentration_spell == "Hunger of Hadar"
+    assert hero.concentration_effect == "hunger_of_hadar"
+    assert result.spell_facts["effect"]["concentration"] == "Hunger of Hadar"
 
 
 class TestFireballCast:

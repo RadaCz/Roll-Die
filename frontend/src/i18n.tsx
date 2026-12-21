@@ -678,6 +678,7 @@ const cs: Record<string, string> = {
   'Share this beat': 'Sdílet tento zápis',
   'Prepared spells': 'Připravená kouzla',
   'Engine modeled': 'Modelováno enginem',
+  'Engine extension': 'Rozšíření enginu',
   'Story only in play': 'Jen v příběhu',
   'Acid Splash': 'Kyselinový střík',
   'Chill Touch': 'Mrazivý dotek',

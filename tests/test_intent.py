@@ -14,6 +14,7 @@ from app.engine.intent import (
 def test_intent_recognizes_attack_and_cast():
     assert parse_action_intent("attack the goblin").kind == ATTACK
     assert parse_action_intent("cast Fire Bolt").kind == CAST
+    assert parse_action_intent("Sesílám Ohnivou kouli na goblina").kind == CAST
 
 
 def test_intent_flags_negated_attack():

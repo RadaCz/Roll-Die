@@ -177,6 +177,10 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Mage Hand": {"concentration": False, "casting_time": "action"},
     "Faerie Fire": {"concentration": True, "casting_time": "action"},
     "Charm Person": {"concentration": False, "casting_time": "action"},
+    # Hunger of Hadar is an engine-only level-three extension because the
+    # pinned 5e-bits dump does not contain this warlock spell. Its concentration
+    # contract still follows the SRD spell rules.
+    "Hunger of Hadar": {"concentration": True, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}

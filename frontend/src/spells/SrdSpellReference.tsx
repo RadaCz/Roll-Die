@@ -60,6 +60,9 @@ export function SrdSpellReference({ character, spells }: { character: Character 
               ) : (
                 <SpellNarrativeOnlyTag />
               )}
+              {spell.engine_only && (
+                <span className="char-v2-tag">{t('Engine extension')}</span>
+              )}
             </summary>
             <p>{displaySpellDescription(spell.name, spell.text, locale)}</p>
           </details>

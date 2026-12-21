@@ -15,9 +15,18 @@ EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
 EFFECT_GUIDANCE = "guidance"
 EFFECT_FAERIE_FIRE = "faerie_fire"
 EFFECT_CALL_LIGHTNING = "call_lightning"
+EFFECT_HUNGER_OF_HADAR = "hunger_of_hadar"
 
 CONCENTRATION_SPELLS = frozenset(
-    {"Bless", "Shield of Faith", "Invisibility", "Guidance", "Faerie Fire", "Call Lightning"}
+    {
+        "Bless",
+        "Shield of Faith",
+        "Invisibility",
+        "Guidance",
+        "Faerie Fire",
+        "Call Lightning",
+        "Hunger of Hadar",
+    }
 )
 
 
@@ -76,6 +85,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
         msg = "Faerie Fire ends — the outlined target loses its glow."
     elif effect == EFFECT_CALL_LIGHTNING:
         msg = "Call Lightning ends — the storm's charge fades."
+    elif effect == EFFECT_HUNGER_OF_HADAR:
+        msg = "Hunger of Hadar ends — the hungry darkness fades."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
     else:

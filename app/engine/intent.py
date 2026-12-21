@@ -54,7 +54,10 @@ DECLINE_REACTION_PATTERN = re.compile(
 )
 
 CAST_PATTERN = re.compile(
-    r"\b(?:cast|kouzl\w*|sesl\w*|zakl\w*)\b",
+    # Include both infinitive ``seslat`` and the ordinary first-person form
+    # ``sesílám``.  The latter is what players naturally type in free text;
+    # matching only the unaccented stem silently routed the action to prose.
+    r"\b(?:cast|kouzl\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
@@ -199,7 +202,7 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
-    CAST: ("cast", "kouzl", "sesl", "zakl"),
+    CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
         "rest",
