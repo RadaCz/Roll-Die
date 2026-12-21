@@ -460,7 +460,20 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     known = set(character.known_spells)
     candidates = [spell for spell in available if spell not in known]
     count = 2 if character_class == "wizard" else 1
-    additions = rng.sample(candidates, min(count, len(candidates)))
+    # A level-up must make the newly unlocked tier reachable.  Sampling from
+    # the entire historical list could leave a level-5 wizard with only old
+    # level-1 spells despite having level-3 slots and no spell-choice UI to
+    # correct that dead end.  Keep the existing random choice within the
+    # highest available tier, then fill any remaining picks from older tiers.
+    additions: list[str] = []
+    if candidates:
+        highest_level = max((spell_level(spell) or 0) for spell in candidates)
+        priority = [spell for spell in candidates if (spell_level(spell) or 0) == highest_level]
+        take = min(count, len(priority))
+        additions.extend(rng.sample(priority, take))
+        if len(additions) < count:
+            remaining = [spell for spell in candidates if spell not in additions]
+            additions.extend(rng.sample(remaining, min(count - len(additions), len(remaining))))
     character.known_spells.extend(additions)
     if character_class in SPELLBOOK_CASTERS and additions:
         prepared_leveled = sum(

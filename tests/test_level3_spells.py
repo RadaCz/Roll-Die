@@ -231,6 +231,22 @@ def test_call_lightning_starts_and_persists_concentration():
     assert result.spell_facts["effect"]["concentration"] == "Call Lightning"
 
 
+def test_known_caster_level_up_prioritizes_newly_unlocked_level_three_spells():
+    """The level-5 spell tier cannot be permanently hidden by old random picks."""
+    game = GameEngine(random.Random(13))
+    hero = game.create_character(1, "Zara", "elf", "wizard")
+
+    for _ in range(4):
+        hero.xp = XP_THRESHOLD
+        game._level_up(hero)
+        # Level 4's ASI is a separate player choice; this test isolates spell
+        # progression so the next level can be reached deterministically.
+        hero.pending_ability_score_improvement = False
+
+    assert hero.level == 5
+    assert {"Fireball", "Lightning Bolt"} <= set(hero.known_spells)
+
+
 def test_call_lightning_reuses_active_storm_without_slot_until_concentration_breaks():
     game = GameEngine(random.Random(7))
     hero = game.create_character(1, "Mara", "elf", "druid")
