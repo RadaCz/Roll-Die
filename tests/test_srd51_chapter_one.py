@@ -84,7 +84,7 @@ def test_unmodeled_cleric_and_wizard_level_one_spells_stay_off_the_resolver():
     modeled_level_one = {
         "Bless", "Cure Wounds", "Guiding Bolt", "Healing Word", "Inflict Wounds",
         "Shield of Faith", "Burning Hands", "Mage Armor", "Magic Missile", "Shield", "Sleep",
-        "Thunderwave",
+        "Thunderwave", "Charm Person",
     }
     # Sanctuary is a separate in-progress slice; this mapping does not require it.
     for name in SRD_CLERIC_LEVEL_ONE + SRD_WIZARD_LEVEL_ONE:
