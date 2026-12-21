@@ -10,12 +10,18 @@ from .combat_action_economy import (
     _set,
 )
 from .models import CharacterState
-from .spells import spell_level
+from .spells import SPELL_CASTING_META, spell_level
 
 
 def validate_spell_turn_pairing(character: CharacterState, spell_name: str) -> tuple[bool, str]:
     if not character.in_combat:
         return True, ""
+    casting_time = str(SPELL_CASTING_META.get(spell_name, {}).get("casting_time") or "action").casefold()
+    if casting_time not in {"action", "bonus", "reaction"}:
+        return (
+            False,
+            f"{spell_name} takes {casting_time}; you cannot complete that casting during combat.",
+        )
     level = spell_level(spell_name) or 0
     is_bonus = spell_name in BONUS_ACTION_SPELLS
     if is_bonus and _flag(character, FLAG_CAST_LEVELED_ACTION_SPELL):

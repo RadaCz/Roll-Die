@@ -168,6 +168,9 @@ def test_spell_library_endpoint():
     assert by_name["Hunger of Hadar"]["effect_modeled"] is True
     assert by_name["Hunger of Hadar"]["engine_only"] is True
     assert by_name["Hunger of Hadar"]["concentration"] is True
+    assert by_name["Call Lightning"]["casting_time"] == "action"
+    assert by_name["Call Lightning"]["concentration"] is True
+    assert by_name["Prayer of Healing"]["casting_time"] == "10 minutes"
 
 
 def test_combat_calculator_endpoint():

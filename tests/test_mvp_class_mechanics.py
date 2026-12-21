@@ -200,13 +200,11 @@ def test_cleric_level_three_learns_modeled_level_two_spells():
     )
 
 
-def test_prayer_of_healing_uses_second_level_slot():
+def test_prayer_of_healing_uses_second_level_slot_outside_combat():
     game, cleric = _cleric(level=3)
     cleric.hp = 8
     cleric.max_hp = 24
     cleric.spell_slots = {1: 4, 2: 2}
-    cleric.in_combat = True
-    cleric.combat_turn = "player"
     if "Prayer of Healing" not in cleric.prepared_spells:
         cleric.prepared_spells = list(cleric.prepared_spells) + ["Prayer of Healing"]
     game.rng.randint = lambda low, high: high
@@ -215,6 +213,23 @@ def test_prayer_of_healing_uses_second_level_slot():
     assert result.state_changed
     assert cleric.spell_slots[2] == before - 1
     assert cleric.hp > 8
+
+
+def test_prayer_of_healing_cannot_be_cast_during_combat():
+    game, cleric = _cleric(level=3)
+    cleric.hp = 8
+    cleric.max_hp = 24
+    cleric.spell_slots = {1: 4, 2: 2}
+    cleric.in_combat = True
+    cleric.combat_turn = "player"
+    cleric.prepared_spells = list(cleric.prepared_spells) + ["Prayer of Healing"]
+    before = dict(cleric.spell_slots)
+
+    result, _ = game.resolve_action(cleric, "cast Prayer of Healing", MonsterState())
+
+    assert not result.state_changed
+    assert cleric.spell_slots == before
+    assert "10 minutes" in result.events[0]
 
 
 def test_rogue_default_expertise_includes_stealth():

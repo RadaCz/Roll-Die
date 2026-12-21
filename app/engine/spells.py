@@ -168,9 +168,11 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Shield": {"concentration": False, "casting_time": "reaction"},
     "Healing Word": {"concentration": False, "casting_time": "bonus"},
     "Mass Healing Word": {"concentration": False, "casting_time": "bonus"},
+    "Call Lightning": {"concentration": True, "casting_time": "action"},
     "Misty Step": {"concentration": False, "casting_time": "bonus"},
     "Invisibility": {"concentration": True, "casting_time": "action"},
-    "Prayer of Healing": {"concentration": False, "casting_time": "action"},
+    # SRD 5.1: Prayer of Healing takes 10 minutes; it is not a combat action.
+    "Prayer of Healing": {"concentration": False, "casting_time": "10 minutes"},
     "Aid": {"concentration": False, "casting_time": "action"},
     "Guidance": {"concentration": True, "casting_time": "action"},
     "Spare the Dying": {"concentration": False, "casting_time": "action"},
