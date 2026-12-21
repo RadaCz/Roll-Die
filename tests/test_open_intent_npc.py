@@ -33,6 +33,7 @@ def _hero(location: str, **flags):
         ("I want to hear Mara's advice about the flooded path", "talk"),
         ("What do you remember about the waterway, Mara?", "talk"),
         ("Maro, co si pamatuješ?", "talk"),
+        ("Mara, what do the wet footprints mean?", "talk"),
         ("talk to Caldus", "talk"),
         ("Ask Caldus about the shrine bell", "talk"),
         ("přistoupit k Maře", "talk"),
@@ -469,6 +470,16 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
     assert proposal and not proposal.needs_clarification
     assert proposal.interaction_id == "corridor.inspect_tracks"
+
+
+def test_direct_address_question_stays_with_mara_instead_of_inspecting_tracks():
+    _, hero = _hero(CORRIDOR)
+    phrase = "Mara, what do the wet footprints mean?"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.talk_mara"
+    assert proposal.target_refs == ("mara",)
+    assert proposal.normalized_action == phrase
 
 
 @pytest.mark.parametrize("question,expected", [

@@ -39,6 +39,14 @@ _AMBIGUOUS_NPC_RE = re.compile(
     re.I,
 )
 
+_DIRECT_ADDRESS_QUESTION_RE = re.compile(
+    r"^(?:mara|mary|marou|mare|maru|maro|caldus|calduse|caldusem|caldusa|caldusovi|"
+    r"nib|niba|nibem|nibovi)\b\s*[:,]\s*"
+    r"(?:what|why|where|when|who|how|co|pro[cč]|kde|kdy|kdo|jak|"
+    r"tell|řek|rek|vysv[eě]|explain|objasn)",
+    re.I,
+)
+
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
     r"(?:talk|speak|ask|mluv|zept|warn|varuj)",
@@ -140,6 +148,10 @@ def classify_npc_open_intent(text: str) -> str | None:
         return None
     if _AMBIGUOUS_NPC_RE.search(folded):
         return "ambiguous"
+    # A direct question such as "Mara, what do these tracks mean?" is
+    # dialogue even when the utterance contains no explicit ask/talk verb.
+    if _DIRECT_ADDRESS_QUESTION_RE.search(folded):
+        return "ambiguous" if len(npc) > 1 else "talk"
     if _TALK_VERB_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
     # A shorthand topic must begin with the addressee, not an unrelated
