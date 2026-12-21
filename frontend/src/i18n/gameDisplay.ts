@@ -330,6 +330,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Škrábance kolem kamenného panelu označují skrytý průchod sklepa.',
   'A brass token stamped with a broken moon lies in the silt.':
     'V bahně leží mosazná žetona s otiskem rozbitého měsíce.',
+  'The broken moon is a Goblin Market fence mark — Mara knows the stamp, and Nib will flinch if you press him with it.':
+    'Zlomený měsíc je značka plotu na Gobliním trhu — Mara zná pečeť a Nib ucukne, když ho s ní zatlačíš.',
+  'Ask Mara about the brass token, or follow the mark toward the Goblin Market.':
+    'Zeptej se Mary na mosazný žeton, nebo sleduj značku směrem na Gobliní trh.',
   'An offering bowl hides a map fragment marked with a green hand.':
     'Obětní mísa skrývá fragment mapy označený zelenou rukou.',
   'Nib, a goblin trader, claims the stolen shrine bell changed hands at this market.':

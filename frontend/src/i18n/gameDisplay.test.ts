@@ -560,4 +560,15 @@ describe('cellar approach failure Czech presentation', () => {
       'Nib cítí neschválené klepy o mosazi — léčivé lektvary stojí 55 zl (+5 zl přirážka), dokud Caldus neposvětí záchranu zvonu.',
     );
   });
+
+  it('localizes corridor brass-token discovery follow-up for CS journal', () => {
+    const fence =
+      'The broken moon is a Goblin Market fence mark — Mara knows the stamp, and Nib will flinch if you press him with it.';
+    expect(presentEngineEventLine(fence, 'cs')).toMatch(/Gobliním trhu/);
+    expect(presentEngineEventLine(fence, 'cs')).not.toMatch(/\bMara knows\b/);
+    const next =
+      'Ask Mara about the brass token, or follow the mark toward the Goblin Market.';
+    expect(presentEngineEventLine(next, 'cs')).toMatch(/mosazný žeton/);
+    expect(presentEngineEventLine(next, 'cs')).not.toMatch(/\bfollow the mark\b/i);
+  });
 });

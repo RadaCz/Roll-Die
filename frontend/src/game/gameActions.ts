@@ -789,7 +789,8 @@ export function playActionChips(
     return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
   };
   /** Authored object inspect beats — stay tappable while legal, not crowded out by Nib social caps. */
-  const isPinnedSceneInspectChip = (chip: PlayActionChip) => chip.key === 'market.inspect_stall';
+  const isPinnedSceneInspectChip = (chip: PlayActionChip) =>
+    chip.key === 'market.inspect_stall' || chip.key === 'corridor.inspect_tracks';
   const isNibBellSocialChip = (chip: PlayActionChip) => {
     const flags = character.quest_flags ?? {};
     if (!flags.bell_quest_accepted || flags.bell_acquired || flags.bell_found) return false;

@@ -597,6 +597,61 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(c => c.key === 'market.inspect_stall')).toBe(true);
   });
 
+  it('keeps corridor wet-tracks inspect visible when brass-token follow-ups fill the cap', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: { disc_clue_sunken_corridor: true },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.ask_mara_brass_token',
+          label_key: 'Ask Mara about the brass token',
+          action: 'ask Mara about the brass token',
+          priority: 96,
+        },
+        {
+          interaction_id: 'corridor.follow_brass_market',
+          label_key: 'Follow the broken-moon mark toward the Goblin Market',
+          action: 'follow the broken-moon mark toward the Goblin Market',
+          priority: 94,
+        },
+        {
+          interaction_id: 'corridor.listen_water',
+          label_key: 'Listen to the water',
+          action: 'listen to the water',
+          priority: 88,
+        },
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 86,
+        },
+        {
+          interaction_id: 'corridor.inspect_tracks',
+          label_key: 'Study the wet footprints',
+          action: 'inspect the wet footprints',
+          priority: 72,
+        },
+        {
+          interaction_id: 'corridor.follow_waterway',
+          label_key: 'Follow the waterway to the Underground River',
+          action: 'follow the waterway to the Underground River',
+          priority: 70,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Sunken Corridor',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false, 'cs');
+    const tracksChip = chips.find(c => c.key === 'corridor.inspect_tracks');
+    expect(tracksChip).toBeDefined();
+    expect(tracksChip?.action).toBe('inspect the wet footprints');
+  });
+
   it('shows Nib ledger bargain chips before generic talk and hides after resolution', () => {
     const marketPkg = pkgFor('The Goblin Market', [
       {
