@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .skill_challenges import social_skill_from_intent
+from .skill_challenges import social_skill_from_intent, social_skills_from_intent
 
 _PRICE_PHRASE_RE = re.compile(
     r"\b("
@@ -106,19 +106,19 @@ _GOAL_RESCIND_CONFLICT_RE = re.compile(
 _METHOD_INTIMIDATE_HINT_RE = re.compile(
     r"\b(stare|glare|glower|tower|menac|unblink|cold\s+eyes|steel\s+voice|"
     r"crack\s+knuckles|hand\s+on\s+(?:hilt|blade|weapon)|frighten|scare|"
-    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*)\b",
+    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*|pohroz\w*)\b",
     re.I,
 )
 
 _METHOD_DECEPTION_HINT_RE = re.compile(
     r"\b(pretend|pose\s+as|posear|courier|messenger|forg\w*|fake\s+brand|"
-    r"false\s+papers|invent\s+a\s+story|posel|předstír\w*|predstir\w*)\b",
+    r"false\s+papers|invent\s+a\s+story|posel|předstír\w*|predstir\w*|vyd[aá]v\w*\s+se\s+za)\b",
     re.I,
 )
 
 _METHOD_PERSUASION_HINT_RE = re.compile(
     r"\b(sweet\s+talk|appeal\s+to|remind\s+him|reason\s+with|faith|shrine|mercy|"
-    r"klidn\w*\s+hlasem|přátelsky|prátelsky)\b",
+    r"klidn\w*\s+hlasem|přátelsky|prátelsky|explain\w*|vysv[eě]tl\w*)\b",
     re.I,
 )
 
@@ -228,6 +228,38 @@ def social_method_hint(text: str) -> str | None:
     if _METHOD_PERSUASION_HINT_RE.search(folded):
         return "Persuasion"
     return None
+
+
+def social_method_candidates(text: str) -> set[str]:
+    """All player-described methods, for callers that must clarify mixed plans."""
+    folded = fold_social_text(text)
+    skills = social_skills_from_intent(text)
+    for skill, pattern in (
+        ("Intimidation", _METHOD_INTIMIDATE_HINT_RE),
+        ("Deception", _METHOD_DECEPTION_HINT_RE),
+        ("Persuasion", _METHOD_PERSUASION_HINT_RE),
+    ):
+        # A topic or addressee is not a method. Merely mentioning a shrine or
+        # messenger must not choose Persuasion/Deception for the player.
+        weak_context = {"faith", "shrine", "mercy", "courier", "messenger", "posel"}
+        if any(match.group(0).casefold() not in weak_context for match in pattern.finditer(folded)):
+            skills.add(skill)
+    return skills
+
+
+def skill_attempt_is_uncommitted(text: str) -> bool:
+    """Capability questions, hypothetical plans and refusals do not authorize a roll."""
+    folded = fold_social_text(text)
+    return bool(
+        "?" in text or is_conditional_intent(folded)
+        or re.search(
+            r"\b(?:can i|could i|may i|should i|m[ůu][žz]u|mohu|"
+            r"don['’]?t|do not|won['’]?t|not|never|nechci|nebudu|"
+            r"nepropl\w*|neoklam\w*|nep[řr]esv[eě]d\w*|"
+            r"maybe|perhaps|mo[žz]n[aá])\b|^(?:how|what|why|jak|pro[čc]|co)\b",
+            folded,
+        )
+    )
 
 
 def claimed_social_evidence(text: str) -> str | None:

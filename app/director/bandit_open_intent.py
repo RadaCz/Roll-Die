@@ -12,8 +12,12 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.intent import CAST, parse_action_intent
+from app.engine.social_inquiry import skill_attempt_is_uncommitted
+
 from .models import StructuredActionProposal
 from .open_intent_engine import classify_social_skill
+from .scene_interaction_match import bind_scene_skill_method
 
 BANDIT_CAMP = "The Bandit Camp"
 
@@ -207,6 +211,9 @@ def bandit_open_intent_proposal(
     # unsupported here — that blocked Second Wind mid-fight at the Bandit Camp.
     if _CLASS_POWER_CLAIM_RE.search(folded):
         return None
+    # Casting is an engine action, never an automatic social/stealth benefit.
+    if parse_action_intent(text).kind == CAST:
+        return None
 
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     fallout_ids = (_FALLOUT_DEAL_ID, _FALLOUT_PAY_ID, _FALLOUT_FIGHT_ID)
@@ -289,9 +296,15 @@ def bandit_open_intent_proposal(
                 confidence=0.5,
             )
 
+    creative = bind_scene_skill_method(text, package, language=language)
+    if creative is not None:
+        return creative
+
     approach = classify_bandit_approach(text)
     if approach is None:
         return None
+    if skill_attempt_is_uncommitted(text):
+        approach = "ambiguous"
 
     if approach == "ambiguous":
         options: list[str] = []

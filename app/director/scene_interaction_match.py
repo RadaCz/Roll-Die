@@ -233,6 +233,71 @@ def player_method_is_uncommitted(text: str) -> bool:
                 or is_conditional_intent(folded))
 
 
+_PASS_WATCH_GOAL_RE = re.compile(
+    r"\b(?:pass\w*|cross\w*|enter\w*|reach\w*|"
+    r"(?:get|go|walk|move)\b.{0,32}\b(?:past|through|inside)|"
+    r"\b(?:let|allow)\b.{0,24}\b(?:through|inside)|"
+    r"proj[íid]\w*|pro[šs](?:el|la|li)\w*|pr[ůu]chod\w*|"
+    r"dosta(?:t|nu)\w*.{0,24}(?:dovnit[řr]|kolem|p[řr]es)|"
+    r"pust(?:it|[íi])\w*.{0,24}(?:dovnit[řr]|kolem|p[řr]es))", re.I,
+)
+_AVOID_NOTICE_METHOD_RE = re.compile(
+    r"\b(?:cover\w*|shadow\w*|unseen|unnoticed|out of sight|blind spot\w*|"
+    r"st[ií]n\w*|kryt\w*|nepozorovan\w*|nevid[eě]n\w*|"
+    r"mimo\b.{0,16}(?:dohled|zorn)|"
+    r"(?:time|watch)\w*.{0,32}(?:patrol|look away|turn)|"
+    r"vyu[žz]ij\w*.{0,32}(?:st[řr][íi]d[aá]n|oto[čc]|obch[ůu]z))", re.I,
+)
+
+
+def bind_scene_skill_method(
+    text: str, package: dict[str, Any], *, language: str = "en"
+) -> StructuredActionProposal | None:
+    """Goal + scene target + described method → existing catalog skill action.
+
+    Both goal and method must be supplied by the player. The catalog supplies
+    stable targets, available skills and canonical resolver commands, not prose
+    aliases or class-selected defaults.
+    """
+    from app.engine.social_inquiry import skill_attempt_is_uncommitted, social_method_candidates
+    from .models import StructuredActionProposal
+
+    rows = [r for r in [*(package.get("interactions") or []), *(package.get("objects") or [])]
+            if (r.get("intent_binding") or {}).get("goal") == "pass_watch"]
+    if not rows or not _PASS_WATCH_GOAL_RE.search(text):
+        return None
+    folded = fold_text(text)
+    target_rows = [r for r in rows if any(
+        re.search(r"\b" + re.escape(term) + r"\w*", folded)
+        for term in r["intent_binding"]["target_terms"]
+    )]
+    if not target_rows:
+        return None
+    skills = social_method_candidates(text)
+    if _AVOID_NOTICE_METHOD_RE.search(text):
+        skills.add("Stealth")
+    cs = language == "cs"
+    candidates = [(r, skill) for r in target_rows for skill in skills
+                  if skill in r["intent_binding"]["skill_actions"]]
+    if skill_attempt_is_uncommitted(text) or len(skills) != 1 or len(candidates) != 1:
+        return StructuredActionProposal(
+            interaction_id=None, normalized_action=text.strip(), needs_clarification=True,
+            clarification_question=(
+                "Chceš opravdu projít kolem hlídek? Zvol postup: využít kryt, přesvědčit, oklamat, nebo zastrašit. Zatím se nic nezměnilo."
+                if cs else "Do you want to get past the sentries now? Choose a method: use cover, persuade, deceive, or intimidate. Nothing has changed yet."
+            ), confidence=0.5,
+        )
+    row, skill = candidates[0]
+    refs = {o.get("object_id") for o in package.get("objects") or []}
+    target = row["intent_binding"]["target"]
+    return StructuredActionProposal(
+        interaction_id=row["interaction_id"],
+        normalized_action=row["intent_binding"]["skill_actions"][skill],
+        intent_kind="skill", ability=skill, target_refs=(target,) if target in refs else (),
+        confidence=0.88,
+    )
+
+
 def bind_scene_spell_method(
     text: str, package: dict[str, Any], *, language: str = "en"
 ) -> StructuredActionProposal | None:
@@ -246,7 +311,8 @@ def bind_scene_spell_method(
     from app.engine.cellar_passage import mentions_thieves_tools
     from .models import StructuredActionProposal
 
-    rows = [r for r in package.get("interactions") or [] if r.get("intent_binding")]
+    rows = [r for r in package.get("interactions") or []
+            if r.get("intent_binding") and not r["intent_binding"].get("skill_actions")]
     folded = fold_text(text)
     targets = [
         r for r in rows

@@ -41,16 +41,23 @@ def _fold(action: str) -> str:
     return re.sub(r"\s+", " ", action.casefold()).strip()
 
 
-def social_skill_from_intent(action: str) -> str | None:
-    """Return the SRD social skill explicitly chosen in player wording."""
+_SOCIAL_SKILL_PATTERNS = {
+    "Intimidation": re.compile(r"\b(?:intimid\w*|threaten\w*|zastra[šs]\w*|scare\w*|frighten\w*|vyd[eě]s\w*|menac\w*)", re.I),
+    "Deception": re.compile(r"\b(?:bluff\w*|lie\b|lies\b|lying\b|deceiv\w*|decept\w*|oklam\w*|obelha\w*|oblaf\w*|lhat\w*|zalh\w*|lž\w*|zlh\w*|pretend\w*|p[řr]edst[ií]r\w*)", re.I),
+    "Persuasion": re.compile(r"\b(?:persuad\w*|persuas\w*|convinc\w*|p[řr]esv[eě]d\w*|domluv\w*|negotiat\w*|vyjedn\w*|reason with|sweet[ -]talk\w*)", re.I),
+}
+
+
+def social_skills_from_intent(action: str) -> set[str]:
+    """Explicit methods with word boundaries: 'believe' must never mean 'lie'."""
     folded = _fold(action)
-    if any(token in folded for token in ("intimid", "threaten", "zastraš", "zastras", "scare", "frighten", "vyděs", "vydes", "menac")):
-        return "Intimidation"
-    if any(token in folded for token in ("bluff", "lie", "deceiv", "decept", "oklam", "obelha", "oblaf", "lhat", "zalh", "lž", "zlh", "pretend", "předstír", "predstir")):
-        return "Deception"
-    if any(token in folded for token in ("persuad", "persuas", "convinc", "přesvěd", "presved", "domluv", "negotiat", "vyjedn", "reason with", "sweet talk", "sweet-talk")):
-        return "Persuasion"
-    return None
+    return {skill for skill, pattern in _SOCIAL_SKILL_PATTERNS.items() if pattern.search(folded)}
+
+
+def social_skill_from_intent(action: str) -> str | None:
+    """Preserve the established ordering for existing callers."""
+    skills = social_skills_from_intent(action)
+    return next((skill for skill in _SOCIAL_SKILL_PATTERNS if skill in skills), None)
 
 
 def _stealth_challenge_action(folded: str) -> bool:
@@ -86,9 +93,9 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
         return "Persuasion", True
     if folded == "bluff the bandit captain":
         return "Deception", True
-    selected_skill = social_skill_from_intent(folded)
-    if selected_skill:
-        return selected_skill, True
+    selected_skills = social_skills_from_intent(folded)
+    if selected_skills:
+        return (next(iter(selected_skills)) if len(selected_skills) == 1 else ""), True
     if not any(
         token in folded
         for token in (
@@ -110,11 +117,7 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
         )
     ):
         return "", False
-    if any(token in folded for token in ("intimid", "threaten", "zastraš", "zastras")):
-        return "Intimidation", True
-    if any(token in folded for token in ("bluff", "lie", "deceiv", "oklam", "lž", "zlh")):
-        return "Deception", True
-    return "Persuasion", True
+    return "", True
 
 
 def preferred_bandit_social_action(character) -> str:
@@ -290,6 +293,18 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
         return None
 
     flags = character.quest_flags
+    stealth_attempt = _stealth_challenge_action(folded)
+    social_skill, is_social = _social_challenge_action(folded)
+    if stealth_attempt or is_social:
+        from .social_inquiry import skill_attempt_is_uncommitted
+
+        if skill_attempt_is_uncommitted(action) or (is_social and (not social_skill or stealth_attempt)):
+            return TurnResult(
+                action,
+                ["Choose how to approach the watched tents: avoid notice, persuade, deceive, or intimidate. Asking does not spend an attempt."],
+                False,
+                costs_adventure_mana=False,
+            )
     if flags.get(FLAG_EVIDENCE):
         stash = try_bandit_captain_stash(character, action)
         if stash is not None:

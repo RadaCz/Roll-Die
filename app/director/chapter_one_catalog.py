@@ -82,6 +82,13 @@ _METHOD_TARGET_TERMS = {
     "glyph": ("glyph", "trap", "glyf", "past"),
 }
 
+_WATCH_TARGET_TERMS = ("sentr", "guard", "patrol", "captain", "tent", "camp", "hlíd", "hlid", "stráž", "straz", "velitel", "stan", "tábor", "tabor")
+
+
+def _watch_skill_binding(actions: dict[str, str]) -> dict[str, Any]:
+    return {"goal": "pass_watch", "target": "bandit_sentries",
+            "target_terms": _WATCH_TARGET_TERMS, "skill_actions": actions}
+
 
 def _spell_method_binding(goal: str, target: str, spell: str | None = None) -> dict[str, Any]:
     binding = {"goal": goal, "target": target, "target_terms": _METHOD_TARGET_TERMS[target]}
@@ -2221,12 +2228,14 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.sneak_sentries",
+                    intent_binding=_watch_skill_binding({"Stealth": "sneak past the bandit sentries"}),
                     label="Sneak past sentries",
                     category="investigate",
                     suggested_action_text="sneak past the bandit sentries",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
                     requires_roll=True,
+                    outcomes_summary="Use cover or patrol timing to reach the shrine goods ledger unseen. Failure alerts the camp and spends this approach.",
                 )
             )
         if not flags.get("bandit_social_challenge_done") and not flags.get("bandit_shrine_evidence"):
@@ -2240,6 +2249,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.bluff_captain",
+                    intent_binding=_watch_skill_binding({
+                        "Deception": "bluff the bandit captain",
+                        "Persuasion": "persuade the bandit captain",
+                        "Intimidation": "intimidate the bandit captain",
+                    }),
                     label="Talk past the captain",
                     category="talk",
                     suggested_action_text=social_action,
@@ -4426,6 +4440,13 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "Caldus at the shrine still waits to hear how the Bell Warden fell."
                 )
         else:
+            if not flags.get("bandit_shrine_evidence") and not flags.get("bandit_camp_alerted"):
+                facts.append(
+                    "Two sentries trade places between the cookfires; tent canvas leaves a narrow blind spot when they turn."
+                )
+                facts.append(
+                    "The captain's runners carry no written pass. You could cross unseen, talk your way through, or wear a convincing lie."
+                )
             if flags.get("mc_helped_bandit"):
                 facts.append(
                     "The wounded bandit you helped is gone — he tipped you to a loose fence board behind Nib's stall."
@@ -4710,6 +4731,13 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == BANDIT_CAMP:
+        objects.append({
+            "object_id": "bandit_sentries", "label": "Sentries and tent shadows",
+            "inspectable": False,
+            "state": ("cleared" if flags.get("bandit_shrine_evidence") else
+                      "alerted" if flags.get("bandit_camp_alerted") else "watching"),
+            "intent_binding": _watch_skill_binding({}),
+        })
         if not flags.get("bandit_bounty_read"):
             objects.append(
                 {
