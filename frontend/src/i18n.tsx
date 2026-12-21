@@ -241,6 +241,8 @@ const cs: Record<string, string> = {
     'Prozkoumej Tábor banditů přes Gobliní trh',
   'Press the Bandit Camp via Shrine of the Forgotten':
     'Prozkoumej Tábor banditů přes Svatyni Zapomenutých',
+  'Press the Bandit Camp via Vault of Echoes':
+    'Prozkoumej Tábor loupežníků přes Komnatu ozvěn',
   'Scout the Pit rim (fight at level 3)':
     'Prozkoumej okraj Jámy (souboj od 3. úrovně)',
   'The Bell Warden\'s Pit lies below, but you need more experience (level 3) before that fight — crypt relic, bandit camp, or vault fights still harden you.':
@@ -256,6 +258,7 @@ const cs: Record<string, string> = {
   "Captain's abandoned stash": 'Opuštěná kapitanova skrýš',
   'Wet tracks through the flooded corridor': 'Mokré stopy zatopenou chodbou',
   'Broken ferry chain': 'Přetržený přívozní řetěz',
+  'Inspect the broken ferry chain': 'Prohlédnout přetržený přívozní řetěz',
   scratched: 'se škrábanci',
   full: 'plná',
   empty: 'prázdná',
@@ -853,6 +856,9 @@ const cs: Record<string, string> = {
   'Rope of cracked shrine bells': 'Lano s prasklými svatynními zvony',
   'Last shrine-brass crate under a broken-moon mark': 'Poslední bedna se svatynní mosazí pod znakem zlomeného měsíce',
   'Inspect the false toll rope': 'Prohlédnout lano falešného mýta',
+  'Ask Rell the toll price': 'Zeptat se Rella na cenu mýta',
+  'Pay the Green Hand toll': 'Zaplatit mýto Zelené ruky',
+  'Cut the false toll rope': 'Přeříznout lano falešného mýta',
   'Search the fence board for wet brass chalk': 'Prohledat prkno plotu kvůli mokré mosazné křídě',
   'Fence runners still flinch from the landing steel — the board is harder to lift.':
     'Plotoví běžci se stále lekají oceli z přístaviště — prkno jde zvednout hůř.',
@@ -1305,6 +1311,8 @@ const cs: Record<string, string> = {
   'Negotiate 5 gp potion discount': 'Vyjednat slevu 5 zl na lektvar',
   'Speak with Caldus': 'Promluvit s Caldusem',
   'Speak with Nib': 'Promluvit s Nibem',
+  "Inspect Nib's stall": 'Prohlédnout Nibův stánek',
+  'Listen at the water': 'Poslouchat u vody',
   'Talk to Mara': 'Promluvit s Marou',
   'Ask Caldus about the Vault': 'Zeptat se Calda na Komnatu ozvěn',
   'That quest step cannot be resolved here.': 'Tenhle krok úkolu se tady splnit nedá.',
