@@ -250,6 +250,18 @@ test('Wizard: defeats the Bell Warden, tells Caldus, leaves, and comes back', as
   expect(state.level).toBeGreaterThanOrEqual(3);
   expect(state.quest_flags?.chapter_one_complete).not.toBe(true);
 
+  // Naming equipment the wizard does not own must not silently free the captive.
+  const beforeTools = state;
+  expect((beforeTools.inventory ?? []).some(item => /thieves.*tools/i.test(item))).toBe(false);
+  const unavailableTools = await sendComposer(page, 'Odemknu vězně zlodějským nářadím.');
+  expect(await unavailableTools.text()).toMatch(/"dm_interpretation"\s*:\s*"clarification"/);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags).toEqual(beforeTools.quest_flags);
+  expect(state.inventory).toEqual(beforeTools.inventory);
+  expect(state.hp).toBe(beforeTools.hp);
+  expect(state.xp).toBe(beforeTools.xp);
+  await expect(page.getByTestId('action-outcome-panel')).toBeVisible();
+
   await freeVaultCaptiveViaUi(page, request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
