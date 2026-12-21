@@ -788,17 +788,21 @@ export function playActionChips(
     if (action.startsWith('buy ') || action.startsWith('sell ')) return true;
     return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
   };
+  /** Authored object inspect beats — stay tappable while legal, not crowded out by Nib social caps. */
+  const isPinnedSceneInspectChip = (chip: PlayActionChip) => chip.key === 'market.inspect_stall';
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
   const marketTrade = out.filter(isMarketTradeChip);
   // Pinned explore d6 row — never drop generic survey when ScenePackage still offers it.
   const explorePinned = out.filter(chip => isExploreDiceChip(chip));
+  const inspectPinned = out.filter(isPinnedSceneInspectChip);
   const contextual = out.filter(
     chip =>
       !isRecoveryChip(chip)
       && !isMapTravelChip(chip)
       && !isMarketTradeChip(chip)
       && !isExploreDiceChip(chip)
+      && !isPinnedSceneInspectChip(chip)
       && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
@@ -819,7 +823,14 @@ export function playActionChips(
   const selected = [...moral, ...levelPrep, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  const row = [
+    ...selected,
+    ...inspectPinned.slice(0, 1),
+    ...marketTrade,
+    ...recovery,
+    ...explorePinned.slice(0, 1),
+    ...mapTravel,
+  ];
   return row.map(chip => decorateGreenHandPayAfford(chip, character));
 }
 
