@@ -71,7 +71,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | `851f2e44e42ef907588512d6b3f6d7bc48b9f1ae` — [Actions run **51193766966**](https://github.com/RadaCz/Roll-Die/actions/runs/51193766966) **`success`** (`head_sha` match) |
+| **Tip (verified green)** | `397e0949808a27f0d4a795a0042fcfd4365a67b1` — [Actions run **51198491435**](https://github.com/RadaCz/Roll-Die/actions/runs/51198491435) **`success`** (`head_sha` match; PostgreSQL retry passed) |
 | **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
 | **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
 | **Scope** | Action economy, equipment, Spare the Dying, locked-route display, Green Hand plates, UI-only continuation travel, organic first-run proof a harness warning cleanup jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
