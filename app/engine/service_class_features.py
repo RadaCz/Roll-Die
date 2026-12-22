@@ -55,7 +55,7 @@ class ClassFeatureSurface:
         if feature == "cunning_dash" or DASH_COMBAT_PATTERN.search(text):
             return game._resolve_dash(character, action, monster)
 
-        if monster and character.in_combat:
+        if character.in_combat:
             blocked = game._require_player_combat_turn(character, action)
             if blocked:
                 return blocked, monster
@@ -105,9 +105,25 @@ class ClassFeatureSurface:
         if feature == "action_surge" or ACTION_SURGE_PATTERN.search(text):
             ok, lines, class_facts = use_action_surge(character)
             events.extend(lines)
-            changed = ok
-            if ok:
-                return TurnResult(action, events, changed, class_facts=class_facts, costs_adventure_mana=False), monster
+            if not ok:
+                # Preserve the specific validation contract from the feature
+                # resolver; do not fall through to the generic unknown-feature
+                # response and hide the actionable reason from the player.
+                return TurnResult(
+                    action,
+                    events,
+                    False,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                    action_rejected=bool(character.in_combat),
+                ), monster
+            return TurnResult(
+                action,
+                events,
+                True,
+                class_facts=class_facts,
+                costs_adventure_mana=False,
+            ), monster
 
         channel_feature = feature in ("preserve_life", "turn_undead") or (
             PRESERVE_LIFE_PATTERN.search(text) and feature != "turn_undead"

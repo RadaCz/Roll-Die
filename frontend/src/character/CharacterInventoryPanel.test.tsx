@@ -251,4 +251,19 @@ describe('CharacterInventoryPanel', () => {
     fireEvent.click(screen.getByTestId('inventory-return-to-fight'));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
+
+  it('blocks equipment after the combat action is already spent', () => {
+    const hero = {
+      ...base,
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combat_flags: { action_used: true, bonus_action_used: false },
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
+    expect(screen.getByText(/Changing equipment uses your action/i)).toBeInTheDocument();
+    const equip = screen.getByRole('button', { name: /^Equip$/i });
+    expect(equip).toBeDisabled();
+    expect(equip).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+  });
 });

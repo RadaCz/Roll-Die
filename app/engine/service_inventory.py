@@ -26,7 +26,7 @@ class InventorySurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         game = self._engine
-        if monster is not None and character.in_combat:
+        if character.in_combat:
             blocked = game._require_player_combat_turn(character, action)
             if blocked:
                 return blocked, monster
@@ -78,20 +78,27 @@ class InventorySurface:
             from app.campaign_facts import record_fact_for_quest_flag
 
             record_fact_for_quest_flag(character, FLAG_SHRINE_CHARM_BLESSING)
+            events = [
+                "You present the Echo warning charm. Caldus binds its hum into a pilgrim blessing — "
+                "your next Wisdom saving throw has advantage as the warning memory steadies you "
+                "(then the blessing fades).",
+                "He also teaches a Soft Ledger hush-sign: at The Soft Ledger Cut, ask about the "
+                "pilgrim hush — a door and a name, not another potion discount.",
+            ]
+            save_payload: dict = {}
+            if monster and character.in_combat:
+                events, save_payload = game._maybe_advance_enemy_after_player_action(
+                    character, monster, events
+                )
             return (
                 TurnResult(
                     action,
-                    [
-                        "You present the Echo warning charm. Caldus binds its hum into a pilgrim blessing — "
-                        "your next Wisdom saving throw has advantage as the warning memory steadies you "
-                        "(then the blessing fades).",
-                        "He also teaches a Soft Ledger hush-sign: at The Soft Ledger Cut, ask about the "
-                        "pilgrim hush — a door and a name, not another potion discount.",
-                    ],
+                    events,
                     True,
+                    save_facts=save_payload,
                     costs_adventure_mana=False,
                 ),
-                monster,
+                None if not character.in_combat else monster,
             )
 
         dust = next(
@@ -107,7 +114,7 @@ class InventorySurface:
                 FLAG_DUST_STEALTH_READY
             ):
                 return TurnResult(action, ["The muted brass dust is already spent."], False), monster
-            if monster is not None and character.in_combat:
+            if character.in_combat:
                 from .combat_action_economy import reserve_combat_cost
 
                 ok, reason = reserve_combat_cost(character, "action")
@@ -117,17 +124,24 @@ class InventorySurface:
             sync_item_instances(character)
             character.quest_flags[FLAG_DUST_SPENT] = True
             character.quest_flags[FLAG_DUST_STEALTH_READY] = True
+            events = [
+                "You sift muted brass dust over your boots and gear — the next Stealth check "
+                "has advantage as the haunt's hush clings to you (then the dust is gone).",
+            ]
+            save_payload: dict = {}
+            if monster and character.in_combat:
+                events, save_payload = game._maybe_advance_enemy_after_player_action(
+                    character, monster, events
+                )
             return (
                 TurnResult(
                     action,
-                    [
-                        "You sift muted brass dust over your boots and gear — the next Stealth check "
-                        "has advantage as the haunt's hush clings to you (then the dust is gone).",
-                    ],
+                    events,
                     True,
+                    save_facts=save_payload,
                     costs_adventure_mana=False,
                 ),
-                monster,
+                None if not character.in_combat else monster,
             )
 
         potion = next((item for item in character.inventory if "potion" in item.casefold()), None)
@@ -135,7 +149,7 @@ class InventorySurface:
             return TurnResult(action, ["You have no usable potion."], False), monster
         if character.hp >= character.max_hp:
             return TurnResult(action, ["You are already at full health."], False), monster
-        if monster is not None and character.in_combat:
+        if character.in_combat:
             from .combat_action_economy import reserve_combat_cost
 
             ok, reason = reserve_combat_cost(character, "action")
@@ -192,10 +206,20 @@ class InventorySurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         game = self._engine
-        if monster is not None and character.in_combat:
+        in_combat = monster is not None and character.in_combat
+        if in_combat:
             blocked = game._require_player_combat_turn(character, action)
             if blocked:
                 return blocked, monster
+            blocked_turn = game._begin_player_combat_action(character, action)[1]
+            if blocked_turn:
+                return game._finish_paralyzed_player_turn(character, action, monster)
+            from .combat_action_economy import FLAG_ACTION_USED, _flag
+
+            if _flag(character, FLAG_ACTION_USED):
+                return combat_action_denied(
+                    action, "Changing equipment already used your action this turn."
+                ), monster
         from .intent import EQUIP_PATTERN, UNEQUIP_PATTERN
 
         unequip_match = UNEQUIP_PATTERN.search(action)
@@ -207,4 +231,28 @@ class InventorySurface:
             ok, message = equip_item_from_query(character, query)
         if not ok:
             return TurnResult(action, [message], False, costs_adventure_mana=False), monster
-        return TurnResult(action, [message], True, costs_adventure_mana=False), monster
+        if not in_combat:
+            return TurnResult(action, [message], True, costs_adventure_mana=False), monster
+
+        from .combat_action_economy import reserve_combat_cost
+
+        cost_ok, cost_reason = reserve_combat_cost(character, "action")
+        if not cost_ok:
+            # The availability check above makes this defensive path unlikely,
+            # but keep it explicit so equipment can never bypass the economy.
+            return combat_action_denied(action, cost_reason), monster
+        events = [message, "Changing equipment uses your action this turn."]
+        save_payload: dict = {}
+        events, save_payload = game._maybe_advance_enemy_after_player_action(
+            character, monster, events
+        )
+        return (
+            TurnResult(
+                action,
+                events,
+                True,
+                save_facts=save_payload,
+                costs_adventure_mana=False,
+            ),
+            monster if character.in_combat else None,
+        )

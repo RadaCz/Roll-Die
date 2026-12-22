@@ -205,6 +205,9 @@ export function equipBlocked(character: Character): string | null {
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before changing equipment.';
   }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn; changing equipment must wait.';
+  }
   return null;
 }
 

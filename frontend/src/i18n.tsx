@@ -606,6 +606,10 @@ const cs: Record<string, string> = {
     'Nejdřív vyřeš příchozí útok, než změníš výbavu.',
   'Wait for your turn in combat before changing equipment.':
     'Před změnou vybavení počkej na svůj tah v boji.',
+  'You already used your action this turn; changing equipment must wait.':
+    'Tuto akci už jsi v tomto tahu použil(a); změna vybavení musí počkat.',
+  'Changing equipment uses your action this turn.':
+    'Změna vybavení spotřebuje tvoji akci v tomto tahu.',
   'Light armor: base AC + full Dexterity modifier.': 'Lehká zbroj: základ AC + plný modifikátor Obratnosti.',
   'Medium armor: base AC + Dexterity modifier (max +2).': 'Střední zbroj: základ AC + Obratnost (max +2).',
   'Heavy armor: fixed base AC; no Dexterity bonus.': 'Těžká zbroj: pevné AC bez bonusu Obratnosti.',

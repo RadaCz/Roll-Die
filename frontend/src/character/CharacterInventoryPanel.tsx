@@ -248,6 +248,11 @@ export function CharacterInventoryPanel({
             {packNote && (
               <p className="char-v2-item-note" role="note">{t(packNote)}</p>
             )}
+            {equippable && character.in_combat && (
+              <p className="char-v2-item-note" role="note">
+                {t('Changing equipment uses your action this turn.')}
+              </p>
+            )}
             <div className="inventory-detail-actions">
               {equippable && onInventoryAction && !equippedSlot && (
                 <button
