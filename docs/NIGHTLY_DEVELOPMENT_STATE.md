@@ -8,14 +8,22 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `73e07ee6` — ci-fix-only health `git_sha` unset test; invite-gate machine prep (`6d442b17`); MERGED **7** CPE **23–25** + billing **37.4** lineage. |
+| **Branch tip** | `c156ed62` — P1 combat contract closure: validated action economy, arrows/bolts, weapon properties, damage types, and regression coverage. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`73e07ee6`** — CI run **50108849834** **`success`** (`head_sha` match; owner session 2025-12-17). Prior machine close **`424e8368`** — **50104785297**. Billing postgres **`0fa410b6`** — **50093389317**. |
-| **Local CPE evidence** | MERGED **7** registry: scene-first **23**, plates **24** (9/9 WebP), EN smoke **25** on tip lineage; WebView **not** claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — MERGED **8** CPE **27–30** (human) + řádek **19** WebView prep; machine MERGED **6–7** closed. |
+| **Last verified green** | **`c156ed62f3808b606186ce6c652eb1088497d53c`** — [CI run **51162216757**](https://github.com/RadaCz/Roll-Die/actions/runs/51162216757), workflow **#1643**, **`success`** (`head_sha` match). Prior machine close **`424e8368`** — **50104785297**. |
+| **Local CPE evidence** | Fast backend: **3744 passed, 6 skipped, 21 deselected, 4 warnings**; CI also green for backend/Postgres/frontend/build and all listed journey/regression E2E. WebView **not claimed**. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — organic Chapter One → Green Hand → Echo Ward run, human CPE **27–30**, then owner Telegram WebView/Railway acceptance. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
+
+### 2026-12-22 — P1 combat contract closure
+
+**Shipped:** invalid potion/charm/Channel Divinity attempts no longer consume an action; Channel Divinity now validates before reserving its action; crossbows use one-at-a-time bolts and the bandit reward includes 20 bolts; `two-handed`, `loading`, and `heavy` weapon rules are enforced; shortsword, rapier, and dagger use piercing damage; progression-simulator turn sequencing was already fixed in `bf2ec2ec`.
+
+**Verify:** local fast gate `3744 passed, 6 skipped, 21 deselected, 4 warnings`; targeted P1 suite green; [CI #1643](https://github.com/RadaCz/Roll-Die/actions/runs/51162216757) green on exact `c156ed62f3808b606186ce6c652eb1088497d53c`.
+
+**Open:** Spare the Dying contract, later-location map lock display, painted Green Hand plates, organic continuation playtest, and physical Telegram WebView/Railway verification remain open. The four P1 combat blockers are closed on this tip; this is not yet a human-accepted public alpha.
 
 ### 2025-12-17 — Row **18** machine flush + row **19** prep (docs-rules)
 
