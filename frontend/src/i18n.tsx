@@ -375,8 +375,6 @@ const cs: Record<string, string> = {
     'Tvůj hrdina zatím nemá připravená kouzla. Zvyš úroveň nebo se během hry nauč kouzla, až je engine zpřístupní.',
   'Join me in Doupě Draka — a solo fantasy adventure in Telegram. Tap the link to start your own hero.':
     'Přidej se ke mně v Doupě Draka — solo fantasy v Telegramu. Odkaz otevře tvou vlastní hru.',
-  'Share Doupě Draka with friends. Referral rewards are not implemented yet — this link simply opens the Mini App.':
-    'Sdílej Doupě Draka s přáteli. Odměny za pozvánky zatím nejsou — odkaz jen otevře Mini App.',
   'Opening Telegram share…': 'Otevírám sdílení v Telegramu…',
   'Copy this link manually:': 'Zkopíruj tento odkaz ručně:',
   'Quick generate': 'Rychle generovat',
@@ -1200,22 +1198,22 @@ const cs: Record<string, string> = {
   'Healing potion': 'Lecivy lektvar',
   'Healing potion: drink to restore 2d4+2 HP (one use).': 'Lecivy lektvar: po vypiti obnovis 2d4+2 ZP (jednorazove).',
   'Shortsword +1': 'Krátký meč +1',
-  'Shortsword +1: +1 to attack rolls. 1d6 piercing damage (finesse).': 'Krátký meč +1: +1 k hodům na útok. 1d6 bodného poškození ( obratnost ).',
+  'Shortsword +1: +1 to attack rolls. 1d6 piercing damage (finesse).': 'Krátký meč +1: +1 k hodům na útok. 1d6 bodného poškození (obratnost).',
   Shortsword: 'Krátký meč',
   Scimitar: 'Šavle',
   'The bandit\'s one-handed blade. 1d6 slashing. Spare gear you can dismantle.':
     'Jednoruční čepel bandity. 1d6 sečného poškození. Volná výbava — můžeš ji rozebrat.',
   'Shortsword: One-handed blade. 1d6 piercing damage; martial characters fight with full proficiency.':
-    'Krátký meč: jednoruční cepel, 1d6 bodného poškození; bojovníci ji ovládajíji s plnou zručnosti.',
+    'Krátký meč: jednoruční čepel, 1d6 bodného poškození; bojovníci ji ovládají s plnou zručností.',
   'One-handed blade. 1d6 piercing damage; martial characters fight with full proficiency.':
-    'Jednoruční cepel, 1d6 bodného poškození; bojovníci ji ovládajíji s plnou zručnosti.',
-  'Ranged weapon': 'Střelná zbran',
+    'Jednoruční čepel, 1d6 bodného poškození; bojovníci ji ovládají s plnou zručností.',
+  'Ranged weapon': 'Střelná zbraň',
   Longbow: 'Dlouhý luk',
   'Ranged weapon. Uses Dexterity for attack and damage.': 'Střelná zbraň. Útok i poškození z obratnosti.',
   Dagger: 'Dýka',
-  'Light blade. 1d4 piercing; finesse and throwable.': 'Lehká cepel, 1d4 bodné, obratnost, hoditelná.',
+  'Light blade. 1d4 piercing; finesse and throwable.': 'Lehká čepel, 1d4 bodné, obratnost, hoditelná.',
   Mace: 'Palcát',
-  'Simple bludgeon. 1d6 bludgeoning damage.': 'Jednoduchá tupa zbran, 1d6 drtivého poškození.',
+  'Simple bludgeon. 1d6 bludgeoning damage.': 'Jednoduchá tupá zbraň, 1d6 drtivého poškození.',
   'Shrine bell': 'Chrámový zvon',
   'A stolen shrine bell. Caldus at the Shrine of the Forgotten will reward its return.':
     'Ukradený chrámový zvon. Caldus ve Svatyni zapomenutých odmění jeho návrat.',
