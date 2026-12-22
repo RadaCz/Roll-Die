@@ -250,7 +250,7 @@ export function CharacterInventoryPanel({
             )}
             {equippable && character.in_combat && (
               <p className="char-v2-item-note" role="note">
-                {t('Changing equipment uses your action this turn.')}
+                {t(equipTurnBlock ?? 'Changing equipment uses your action this turn.')}
               </p>
             )}
             <div className="inventory-detail-actions">
@@ -304,6 +304,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire(`unequip ${activeLabel}`)}
                 >
                   {t('Sheathe weapon')}
@@ -314,6 +315,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire('unequip armor')}
                 >
                   {t('Unequip armor')}
@@ -324,6 +326,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire('unequip shield')}
                 >
                   {t('Unequip shield')}

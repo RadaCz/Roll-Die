@@ -282,9 +282,27 @@ describe('CharacterInventoryPanel', () => {
     };
     wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
-    expect(screen.getByText(/Changing equipment uses your action/i)).toBeInTheDocument();
+    expect(screen.getByText(/already used your action/i)).toBeInTheDocument();
     const equip = screen.getByRole('button', { name: /^Equip$/i });
     expect(equip).toBeDisabled();
     expect(equip).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+  });
+
+  it('explains why a worn weapon cannot be sheathed after the action is spent', () => {
+    const hero = {
+      ...base,
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combat_flags: { action_used: true, bonus_action_used: false },
+      item_instances: [
+        { instance_id: '1', definition_id: 'longsword', name: 'Longsword', equipped_slot: 'weapon' as const, equipped: true, attack_bonus: 0 },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
+
+    const sheathe = screen.getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i });
+    expect(sheathe).toBeDisabled();
+    expect(sheathe).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
   });
 });
