@@ -21,6 +21,7 @@ export type CombatActionKind =
   | 'flee'
   | 'spell'
   | 'potion'
+  | 'item'
   | 'class_feature'
   | 'movement'
   | 'panel';
@@ -133,6 +134,10 @@ export { castSpellAction };
 
 export function hasHealingPotion(character: Character): boolean {
   return character.inventory.some(item => item.toLowerCase().includes('potion'));
+}
+
+export function hasMutedBrassDust(character: Character): boolean {
+  return character.inventory.some(item => item.toLowerCase().includes('muted brass dust'));
 }
 
 export function playerParalyzed(character: Character): boolean {
@@ -319,6 +324,7 @@ export function buildCombatActionDeck(
   const moveStep = movementLeft >= 15 ? 15 : movementLeft;
   const modeled = modeledCombatSpells(character, spells);
   const potion = hasHealingPotion(character);
+  const mutedDust = hasMutedBrassDust(character);
   const rangeBlocked = positioning?.weapon_range?.can_attack === false;
   const rangeReason =
     rangeBlocked && positioning?.weapon_range
@@ -369,9 +375,13 @@ export function buildCombatActionDeck(
     id: 'items',
     kind: 'panel',
     label: t('Use item'),
-    description: potion
-      ? t('Drink a potion from your pack.')
-      : t('No healing potion in your inventory.'),
+    description: potion && mutedDust
+      ? t('Drink a potion or sift muted brass dust from your pack.')
+      : potion
+        ? t('Drink a potion from your pack.')
+        : mutedDust
+          ? t('Sift muted brass dust over your gear.')
+          : t('No healing potion or muted brass dust in your inventory.'),
     icon: 'items',
     disabled: !playerTurn || paralyzed,
     disabledReason: paralysisReason ?? (!playerTurn ? t('Wait for the enemy to act.') : undefined),
@@ -558,6 +568,23 @@ export function buildCombatActionDeck(
       },
       !potion,
       t('Loot or buy a healing potion first.'),
+    ),
+    wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'muted_brass_dust',
+        kind: 'item',
+        label: t('Use muted brass dust'),
+        description: t('Sift muted brass dust over your gear.'),
+        icon: 'items',
+        action: mutedDust ? 'use muted brass dust' : undefined,
+        economySlot: 'action',
+      },
+      !mutedDust,
+      t('Find muted brass dust first.'),
     ),
   ];
 

@@ -324,8 +324,14 @@ const cs: Record<string, string> = {
   'No modeled combat spells are ready.': 'Žádné modelované bojové kouzlo není připraveno.',
   'Prepare known spells on your character sheet.': 'Připrav kouzla na listu postavy.',
   'Drink a potion from your pack.': 'Vypij lektvar z batohu.',
+  'Drink a potion or sift muted brass dust from your pack.':
+    'Vypij lektvar nebo použij ztlumený mosazný prach z batohu.',
+  'Sift muted brass dust over your gear.': 'Použij ztlumený mosazný prach na své vybavení.',
+  'No healing potion or muted brass dust in your inventory.':
+    'V inventáři nemáš lektvar ani ztlumený mosazný prach.',
   'No healing potion in your inventory.': 'V inventáři nemáš lektvar.',
   'Loot or buy a healing potion first.': 'Nejdřív získej lektvar.',
+  'Find muted brass dust first.': 'Nejdřív získej ztlumený mosazný prach.',
   'Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.': 'Do začátku dalšího tahu: viditelní útočníci mají nevýhodu a záchranné hody na Obratnost mají výhodu.',
   'Look for a chance to break away.': 'Hledej skulinu k úniku.',
   'Wait for the enemy to act.': 'Počkej, až protivník jedná.',

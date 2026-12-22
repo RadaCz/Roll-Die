@@ -5,6 +5,7 @@ import {
   buildCombatActions,
   castSpellAction,
   hasHealingPotion,
+  hasMutedBrassDust,
   isPlayerCombatTurn,
   lastCombatBeat,
   modeledCombatSpells,
@@ -200,6 +201,31 @@ describe('combatActions', () => {
     expect(deck.itemActions.find(a => a.id === 'potion')?.disabled).toBe(false);
     expect(hasHealingPotion({ ...fighter, inventory: [] })).toBe(false);
     expect(buildCombatActionDeck({ ...fighter, inventory: [] }, spells, t).itemActions[0]?.disabled).toBe(true);
+  });
+
+  it('surfaces muted brass dust in the item panel and charges the main action', () => {
+    const dustOnly = { ...fighter, inventory: ['Muted brass dust'] };
+    const deck = buildCombatActionDeck(dustOnly, spells, t);
+    const dust = deck.itemActions.find(a => a.id === 'muted_brass_dust');
+
+    expect(hasMutedBrassDust(dustOnly)).toBe(true);
+    expect(dust).toMatchObject({
+      kind: 'item',
+      action: 'use muted brass dust',
+      economySlot: 'action',
+      disabled: false,
+    });
+    expect(deck.main.find(a => a.id === 'items')?.description).toBe(
+      'Sift muted brass dust over your gear.',
+    );
+
+    const spent = buildCombatActionDeck(
+      { ...dustOnly, combat_flags: { action_used: true } },
+      spells,
+      t,
+    ).itemActions.find(a => a.id === 'muted_brass_dust');
+    expect(spent?.disabled).toBe(true);
+    expect(spent?.disabledReason).toBe('You already used your action this turn.');
   });
 
   it('disables attack on enemy turn', () => {
