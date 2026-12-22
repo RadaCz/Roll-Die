@@ -668,6 +668,72 @@ type SceneContinuity = Awaited<ReturnType<typeof fetchCharacterState>> & {
   } | null;
 };
 
+/** Crypt → river graph → shrine through the Mini App composer, not API travel. */
+export async function travelEchoWardGraphToShrineViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const legs: Array<[string, RegExp]> = [
+    ['The Underground River', /Underground River|Podzem/i],
+    ['The Sunken Corridor', /Sunken Corridor|Potopen/i],
+    ['The Shrine of the Forgotten', /Shrine of the Forgotten|Svatyn/i],
+  ];
+  for (const [destination, location] of legs) {
+    await travelToLocationViaUi(page, request, token, characterId, destination, location);
+  }
+}
+
+/** A normal player travel intent submitted through the visible Mini App composer. */
+export async function travelToLocationViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  destination: string,
+  location: RegExp,
+) {
+  await ensureAdventureScreen(page);
+  await waitForAdventureComposerReady(page);
+  const stream = playStreamResponse(page);
+  await page.getByRole('textbox').fill(`travel to ${destination}`);
+  await page.getByRole('textbox').press('Enter');
+  await stream;
+  await waitForAdventureComposerReady(page);
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return state.location ?? '';
+  }, { timeout: 90_000 }).toMatch(location);
+}
+
+/** Read-only aftermath proof for the continuous same-hero UI run. */
+export async function assertEchoWardAftermathFacts(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  path: EchoAftermathPath,
+) {
+  const factId =
+    path === 'bind'
+      ? 'story:hero:echo_ward_bound'
+      : path === 'fight'
+        ? 'story:hero:echo_ward_fought'
+        : 'story:hero:echo_ward_silenced';
+  const shrine = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const shrineFacts = (shrine.scene_package?.description_facts || []).join(' ').toLowerCase();
+  expect(
+    (shrine.scene_package?.campaign_recall || []).some(row => row.fact_id === factId),
+  ).toBeTruthy();
+  if (path === 'bind') {
+    expect(shrineFacts).toMatch(/bound|warning|hum/);
+  } else if (path === 'fight') {
+    expect(shrineFacts).toMatch(/steel|blade|nick|gouge|warning died/i);
+  } else {
+    expect(shrineFacts).toMatch(/went dark|missing warning|unsettles|oddly mute|warning memory is gone/i);
+  }
+}
+
 /** Crypt → river graph → shrine (API travel — graph return chips optional). */
 export async function travelEchoWardGraphToShrine(
   request: APIRequestContext,
@@ -757,23 +823,17 @@ export async function assertEchoWarningCharmResiduePayoff(
     0,
   );
 
-  await travelToLocation(request, token, characterId, 'The Goblin Market');
-  await travelToLocation(request, token, characterId, 'The Soft Ledger Cut');
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Soft Ledger|Ledger Cut|Měkký výřez/i,
-  });
+  await travelToLocationViaUi(page, request, token, characterId, 'The Goblin Market', /Goblin Market|Gobliní/i);
+  await travelToLocationViaUi(page, request, token, characterId, 'The Soft Ledger Cut', /Soft Ledger|Ledger Cut|Měkký výřez/i);
   await clickSuggestedChip(page, /pilgrim hush|hush-sign/i);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.echo_pilgrim_hush_used && s.quest_flags?.soft_ledger_pilgrim_door);
   }, { timeout: 90_000 }).toBe(true);
 
-  await travelToLocation(request, token, characterId, 'The Goblin Market');
-  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Sunken Corridor|Potopen/i,
-  });
+  await travelToLocationViaUi(page, request, token, characterId, 'The Goblin Market', /Goblin Market|Gobliní/i);
+  await travelToLocationViaUi(page, request, token, characterId, 'The Shrine of the Forgotten', /Shrine of the Forgotten|Svatyn/i);
+  await travelToLocationViaUi(page, request, token, characterId, 'The Sunken Corridor', /Sunken Corridor|Potopen/i);
   const corridor = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
   const corridorRecall = new Set(
     (corridor.scene_package?.campaign_recall || []).map(row => row.fact_id),
@@ -795,7 +855,7 @@ export async function assertEchoWarningCharmResiduePayoff(
   );
   expect(afterMaraRecall.has('story:hero:mara_pilgrim_pier_tip')).toBeTruthy();
 
-  await travelToLocation(request, token, characterId, 'The Underground River');
+  await travelToLocationViaUi(page, request, token, characterId, 'The Underground River', /Underground River|Podzem/i);
   const river = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
   const riverRecall = new Set((river.scene_package?.campaign_recall || []).map(row => row.fact_id));
   expect(riverRecall.has('story:hero:mara_pilgrim_pier_tip')).toBeTruthy();

@@ -20,12 +20,10 @@ import {
 } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
-  refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
-  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
-  assertEchoWardAftermathVisible,
+  assertEchoWardAftermathFacts,
   assertEchoWarningCharmInInventoryUi,
   assertEchoWarningCharmResiduePayoff,
   bindEchoWardPreserveWarning,
@@ -34,9 +32,9 @@ import {
   disarmEchoGlyphTrap,
   pinNextE2eSkillSuccess,
   travelEchoWardGraphToCrypt,
-  travelEchoWardGraphToShrine,
+  travelEchoWardGraphToShrineViaUi,
 } from './echo-ward-ui-helpers.ts';
-import { playStreamResponse, signedTelegramInitData, waitForAdventureComposerReady } from './telegram.ts';
+import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -117,33 +115,11 @@ test('continuous same hero: UI Ch1 → GH → Echo bind → continue', async ({
   expect(done.quest_flags?.echo_ward_bound || done.quest_flags?.echo_ward_complete).toBeTruthy();
   expect(countInventoryItem(done.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
 
-  const reloadedInit = signedTelegramInitData(telegramId);
-  const tokenRef = { current: token };
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Forgotten Crypt|Zapomenut/i,
-    initData: reloadedInit,
-    tokenRef,
-  });
-  token = tokenRef.current;
-
   await assertEchoWarningCharmInInventoryUi(page);
 
-  await travelEchoWardGraphToShrine(request, token, characterId);
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Shrine of the Forgotten|Svatyn/i,
-    initData: reloadedInit,
-    tokenRef,
-  });
-  token = tokenRef.current;
+  await travelEchoWardGraphToShrineViaUi(page, request, token, characterId);
 
-  await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
-  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Shrine of the Forgotten|Svatyn/i,
-    initData: reloadedInit,
-    tokenRef,
-  });
-  token = tokenRef.current;
+  await assertEchoWardAftermathFacts(request, token, characterId, 'bind');
 
   await assertEchoWarningCharmResiduePayoff(page, request, token, characterId);
 
