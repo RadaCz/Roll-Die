@@ -43,6 +43,10 @@ PRESERVE_LIFE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TURN_UNDEAD_PATTERN = re.compile(r"\b(?:turn undead|zahnat nemrtv)\b", re.IGNORECASE)
+SPARE_THE_DYING_PATTERN = re.compile(
+    r"\b(?:spare\s+the\s+dying|ušetř\w*\s+umíraj\w*|usetr\w*\s+umiraj\w*)\b",
+    re.IGNORECASE,
+)
 ACTION_SURGE_PATTERN = re.compile(r"\b(?:action surge|p?ř?íval akce)\b", re.IGNORECASE)
 DISENGAGE_PATTERN = re.compile(
     r"\b(?:disengage|disengaging|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
@@ -480,11 +484,18 @@ def _matched_kinds(text: str) -> set[str]:
         found.add(COMBAT_MOVE)
     if DISENGAGE_PATTERN.search(text):
         found.add(DISENGAGE)
+    if SPARE_THE_DYING_PATTERN.search(text):
+        found.add(CAST)
     if DISMANTLE_PATTERN.search(text):
         found.add(CRAFT)
     if DECLINE_REACTION_PATTERN.search(text):
         found.add(DECLINE_REACTION)
     return found
+
+
+def is_spare_the_dying_action(action: str) -> bool:
+    """Whether raw input names the modeled Spare the Dying cantrip."""
+    return bool(SPARE_THE_DYING_PATTERN.search(action or ""))
 
 
 def _apply_negation(kinds: set[str], folded: str) -> set[str]:

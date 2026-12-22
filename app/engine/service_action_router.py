@@ -24,6 +24,7 @@ from .intent import (
     QUEST,
     REJECTED,
     REST,
+    is_spare_the_dying_action,
     SHOP,
     TALK,
     TRAVEL,
@@ -57,7 +58,7 @@ class ActionRouter:
     def resolve_core(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
-        if character.hp <= 0 and "spare the dying" not in action.casefold():
+        if character.hp <= 0 and not is_spare_the_dying_action(action):
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
         text = action.lower().strip()
         if not text:

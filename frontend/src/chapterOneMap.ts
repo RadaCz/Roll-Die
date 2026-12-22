@@ -298,6 +298,13 @@ export function mapLockReason(
 
 export type MapNodeState = 'current' | 'adjacent' | 'visited' | 'locked' | 'hidden' | 'known';
 
+const LATER_LOCKED_ROUTES = new Set([
+  'The Moonbroken Landing',
+  'The Soft Ledger Cut',
+  'The North Brass Yard',
+  'The Broken Moon Wharf',
+]);
+
 export function mapNodeState(
   place: string,
   character: Character,
@@ -314,6 +321,10 @@ export function mapNodeState(
   const isVaultRoute = place === 'The Vault of Echoes' || place === BELL_WARDEN_PIT;
   if (isVaultRoute && !routeOpen(place, quests, character)) {
     return visited.has(current) || visited.has('The Sunken Corridor') ? 'locked' : 'hidden';
+  }
+
+  if (LATER_LOCKED_ROUTES.has(place) && !routeOpen(place, quests, character)) {
+    return 'locked';
   }
 
   if (visited.has(place)) return 'visited';

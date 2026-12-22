@@ -1687,7 +1687,9 @@ async def commit_action_turn(
                 raise HTTPException(404, "Character not found")
             base_version = record.version
             character = load_character_state(decode_character_state(record.payload))
-            if character.hp <= 0:
+            from app.engine.intent import is_spare_the_dying_action
+
+            if character.hp <= 0 and not is_spare_the_dying_action(text):
                 logger.warning(f"Action attempted by dead character {character_id}")
                 raise HTTPException(409, "Character has fallen and can no longer act")
             history = (await session.scalars(

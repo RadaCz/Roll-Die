@@ -50,6 +50,26 @@ describe('chapterOneMap', () => {
     expect(mapNodeState("The Bell Warden's Pit", atVault, vaultLocations)).toBe('adjacent');
   });
 
+  it('shows later gated locations as locked instead of hiding them', () => {
+    const laterLocations: LocationReference[] = [
+      { name: 'The Whispering Cellar', connections: ['The Goblin Market'] },
+      { name: 'The Goblin Market', connections: ['The Whispering Cellar', 'The Moonbroken Landing'] },
+      { name: 'The Moonbroken Landing', connections: ['The Goblin Market'] },
+      { name: 'The Soft Ledger Cut', connections: ['The Goblin Market'] },
+      { name: 'The North Brass Yard', connections: ['The Goblin Market'] },
+      { name: 'The Broken Moon Wharf', connections: ['The Goblin Market'] },
+    ];
+
+    for (const route of [
+      'The Moonbroken Landing',
+      'The Soft Ledger Cut',
+      'The North Brass Yard',
+      'The Broken Moon Wharf',
+    ]) {
+      expect(mapNodeState(route, hero, laterLocations)).toBe('locked');
+    }
+  });
+
   it('firstHopToward matches Play XP staging from the shrine', () => {
     const flags = { vault_unlocked: true };
     expect(firstHopToward('The Shrine of the Forgotten', 'The Forgotten Crypt', flags)).toBe(

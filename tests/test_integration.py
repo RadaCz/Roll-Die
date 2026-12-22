@@ -248,6 +248,47 @@ def test_dead_character_cannot_act(setup_db):
     assert response.status_code == 409
 
 
+def test_fallen_cleric_can_cast_localized_spare_the_dying(setup_db):
+    """The API must allow the modeled cantrip to stabilize a fallen hero."""
+    client.post("/auth/register", json={"username": "fallencleric", "password": "password123"})
+    token = client.post(
+        "/auth/login", json={"username": "fallencleric", "password": "password123"}
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    char_id = client.post(
+        "/characters",
+        json={"name": "Mercy", "race": "human", "character_class": "cleric"},
+        headers=headers,
+    ).json()["id"]
+
+    async def set_fallen():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            state = decode_character_state(record.payload)
+            state["hp"] = 0
+            state["death_state"] = "fallen"
+            record.payload = encode_character_state(state)
+            await session.commit()
+
+    asyncio.run(set_fallen())
+
+    response = client.post(
+        f"/characters/{char_id}/actions",
+        json={"action": "Ušetření umírajícího"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    async def read_state():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            return decode_character_state(record.payload)
+
+    state = asyncio.run(read_state())
+    assert state["hp"] == 0
+    assert state["death_state"] == "alive"
+
+
 def test_empty_action(setup_db):
     """Test that empty action is rejected."""
     # Register and login
