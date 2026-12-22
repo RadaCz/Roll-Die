@@ -200,7 +200,8 @@ describe('ActionComposer mobile UX', () => {
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore).toHaveClass('explore-dice-chip');
     expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
-    expect(explore).toHaveTextContent(/Roll explore d6|Hod průzkum 1d6/i);
+    expect(explore).toHaveTextContent(/Explore|Průzkum/i);
+    expect(explore.textContent?.match(/d6/gi)).toHaveLength(1);
     fireEvent.click(explore);
     expect(actions).toEqual(['search The Whispering Cellar']);
     rerender(
@@ -219,7 +220,9 @@ describe('ActionComposer mobile UX', () => {
     );
     expect(screen.getByTestId('explore-dice-chip')).toHaveClass('explore-dice-chip--active');
     fireEvent.click(screen.getByTestId('explore-dice-chip'));
-    vi.advanceTimersByTime(500);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
     expect(actions).toEqual(['search The Whispering Cellar']);
     vi.useRealTimers();
   });
@@ -287,7 +290,7 @@ describe('ActionComposer mobile UX', () => {
     expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
     expect(explore).toHaveClass('explore-dice-chip--landed');
     expect(explore).toHaveAttribute('data-explore-phase', 'landed');
-    expect(explore).toHaveTextContent(/Explore roll: 4|Průzkum: 4/i);
+    expect(explore).toHaveTextContent(/Explore roll|Výsledek průzkumu/i);
     rerender(
       <LocaleProvider>
         <ActionComposer

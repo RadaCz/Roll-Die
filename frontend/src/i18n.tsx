@@ -1700,6 +1700,7 @@ const cs: Record<string, string> = {
   'Sending your action…': 'Odesílám tvoji akci…',
   'Sending…': 'Odesílám…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
+  'Explore roll': 'Výsledek průzkumu',
   'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
   'Roll explore d6': 'Hod průzkum 1d6',
   'Explore roll: {n}': 'Průzkum: {n}',

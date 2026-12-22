@@ -881,8 +881,8 @@ function ExploreDiceChipButton({
   const shortLabel = spinning
     ? t('Rolling explore…')
     : settled && landedRoll !== null
-      ? t('Explore roll: {n}').replace('{n}', String(landedRoll))
-      : t('Roll explore d6');
+      ? t('Explore roll')
+      : t('Explore');
 
   return (
     <button
