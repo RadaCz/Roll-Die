@@ -28,6 +28,11 @@ describe('combat class-feature translations', () => {
     expect(result.current.t('Preserve Life')).toBe('Zachovat život');
     expect(result.current.t('Turn Undead')).toBe('Obrátit nemrtvé');
     expect(result.current.t('Channel Divinity')).toBe('Kanál božství');
+    expect(result.current.t('Attack ×2')).toBe('Útok ×2');
+    expect(result.current.t('No spell slots remaining.')).toBe('Došly ti sloty kouzel.');
+    expect(result.current.t('No spells you can cast right now — try End turn or a bonus action.'))
+      .toBe('Teď nemůžeš seslat žádné kouzlo — zkus Ukončit tah nebo bonusovou akci.');
+    expect(result.current.t('Target is out of spell range.')).toBe('Cíl je mimo dosah kouzla.');
   });
 
   it('does not alter the English combat contract', () => {
