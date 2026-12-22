@@ -85,7 +85,57 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options: { natural?: boolean } = {},
 ) {
+  const natural = options.natural === true;
+  const submitNaturalAction = async (text: string) => {
+    const stream = playStreamResponse(page);
+    await page.getByRole('textbox').fill(text);
+    await page.getByRole('textbox').press('Enter');
+    await stream;
+    await waitForAdventureComposerReady(page);
+  };
+  const clickChallenge = async (
+    pattern: RegExp,
+    success: () => Promise<boolean>,
+    failure?: () => Promise<boolean>,
+    timeoutMs = 90_000,
+  ) => {
+    if (!natural) {
+      await clickSkillChipPreferNaturalPass(
+        page,
+        request,
+        token,
+        characterId,
+        pattern,
+        success,
+        timeoutMs,
+      );
+      return true;
+    }
+    await clickSuggestedChip(page, pattern);
+    await expect.poll(async () => Boolean(await success()) || Boolean(await failure?.()), {
+      timeout: timeoutMs,
+    }).toBe(true);
+    return await success();
+  };
+  const clickOneShot = async (
+    pattern: RegExp,
+    success: () => Promise<boolean>,
+    failure?: () => Promise<boolean>,
+    timeoutMs = 90_000,
+  ) => {
+    if (!natural) {
+      await clickOneShotSkillChip(page, request, token, characterId, pattern, success, timeoutMs);
+      return true;
+    }
+    await clickSuggestedChip(page, pattern);
+    await expect.poll(async () => Boolean(await success()) || Boolean(await failure?.()), {
+      timeout: timeoutMs,
+    }).toBe(true);
+    return await success();
+  };
+
   let state = await fetchCharacterState(request, token, characterId);
   if (!state.quest_flags?.green_hand_quest_accepted) {
     await clickSuggestedChip(page, /Ask Caldus about the Green Hand|Zelen(é|e) ruk|green hand toll/i);
@@ -110,22 +160,14 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Moonbroken Landing|Přístavišt/i);
 
-  await clickSkillChipPreferNaturalPass(
-    page,
-    request,
-    token,
-    characterId,
+  await clickChallenge(
     /Survey the Moonbroken|Survey|Prohlédni|prozkoumej/i,
     async () => {
       const s = await fetchCharacterState(request, token, characterId);
       return Boolean(s.quest_flags?.moonbroken_landing_surveyed);
     },
   );
-  await clickOneShotSkillChip(
-    page,
-    request,
-    token,
-    characterId,
+  const tollPersuaded = await clickOneShot(
     /Talk Rell down|Persuade Rell|přesvědč|persuade Rell/i,
     async () => {
       const s = await fetchCharacterState(request, token, characterId);
@@ -134,7 +176,18 @@ export async function playGreenHandCampaignSpineToEchoAccept(
           && (s.quest_flags?.green_hand_toll_persuaded || s.quest_flags?.green_hand_toll_paid),
       );
     },
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_toll_persuade_failed);
+    },
   );
+  if (natural && !tollPersuaded) {
+    await submitNaturalAction('pay the green hand toll');
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_quest_complete);
+    }, { timeout: 90_000 }).toBe(true);
+  }
 
   await travelToGoblinMarket(page);
   await clickSuggestedChip(page, /Green Hand courier|kurýr|kuryr|courier/i);
@@ -161,18 +214,26 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
 
-  await clickSkillChipPreferNaturalPass(
-    page,
-    request,
-    token,
-    characterId,
-    /Investigate brass manifests|Investigate|Vyšetři|manifest/i,
-    async () => {
-      const s = await fetchCharacterState(request, token, characterId);
-      return Boolean(s.quest_flags?.green_hand_vex_exposed);
-    },
-    120_000,
-  );
+  if (natural) {
+    await clickSuggestedChip(page, /Investigate brass manifests|Investigate|Vyšetři|manifest/i);
+  } else {
+    await clickSkillChipPreferNaturalPass(
+      page,
+      request,
+      token,
+      characterId,
+      /Investigate brass manifests|Investigate|Vyšetři|manifest/i,
+      async () => {
+        const s = await fetchCharacterState(request, token, characterId);
+        return Boolean(s.quest_flags?.green_hand_vex_exposed);
+      },
+      120_000,
+    );
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (natural && !state.quest_flags?.green_hand_vex_exposed) {
+    await submitNaturalAction('pay Vex hush gold');
+  }
 
   await travelToGoblinMarket(page);
   await travelToShrineViaComposer(page);
@@ -189,18 +250,26 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
 
-  await clickSkillChipPreferNaturalPass(
-    page,
-    request,
-    token,
-    characterId,
-    /Investigate crate|Investigate|Vyšetři|crate seals/i,
-    async () => {
-      const s = await fetchCharacterState(request, token, characterId);
-      return Boolean(s.quest_flags?.broken_moon_sera_exposed);
-    },
-    120_000,
-  );
+  if (natural) {
+    await clickSuggestedChip(page, /Investigate crate|Investigate|Vyšetři|crate seals/i);
+  } else {
+    await clickSkillChipPreferNaturalPass(
+      page,
+      request,
+      token,
+      characterId,
+      /Investigate crate|Investigate|Vyšetři|crate seals/i,
+      async () => {
+        const s = await fetchCharacterState(request, token, characterId);
+        return Boolean(s.quest_flags?.broken_moon_sera_exposed);
+      },
+      120_000,
+    );
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (natural && !state.quest_flags?.broken_moon_sera_exposed) {
+    await submitNaturalAction('pay Sera crate hush gold');
+  }
 
   await travelToGoblinMarket(page);
   await travelToShrineViaComposer(page);
@@ -230,11 +299,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
 
-  await clickOneShotSkillChip(
-    page,
-    request,
-    token,
-    characterId,
+  const campDeal = await clickOneShot(
     /Cut a Green Hand brass deal|brass deal|Vyjedná.*deal|fallout deal/i,
     async () => {
       const s = await fetchCharacterState(request, token, characterId);
@@ -242,7 +307,18 @@ export async function playGreenHandCampaignSpineToEchoAccept(
         s.quest_flags?.green_hand_camp_fallout_complete && s.quest_flags?.river_brass_scavenge_known,
       );
     },
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_camp_fallout_deal_failed);
+    },
   );
+  if (natural && !campDeal) {
+    await submitNaturalAction('pay camp heat gold');
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_camp_fallout_complete);
+    }, { timeout: 90_000 }).toBe(true);
+  }
 
   await travelToGoblinMarket(page);
   await resolveAbilityChoiceIfPresent(page);
@@ -286,17 +362,29 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   const river = await fetchCharacterState(request, token, characterId);
   expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
 
-  await clickSkillChipPreferNaturalPass(
-    page,
-    request,
-    token,
-    characterId,
-    /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
-    async () => {
+  if (natural) {
+    await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
+  } else {
+    await clickSkillChipPreferNaturalPass(
+      page,
+      request,
+      token,
+      characterId,
+      /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
+      async () => {
+        const s = await fetchCharacterState(request, token, characterId);
+        return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
+      },
+    );
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (natural && !state.quest_flags?.river_brass_scavenge_recovered) {
+    await submitNaturalAction('pay the scavengers off with gold');
+    await expect.poll(async () => {
       const s = await fetchCharacterState(request, token, characterId);
-      return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
-    },
-  );
+      return Boolean(s.quest_flags?.river_brass_scavenge_complete);
+    }, { timeout: 90_000 }).toBe(true);
+  }
 
   const streamCorridor = playStreamResponse(page);
   await page.getByRole('textbox').fill('travel to The Sunken Corridor');

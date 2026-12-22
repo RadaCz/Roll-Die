@@ -127,6 +127,7 @@ export async function studyEchoWardWithDetectMagic(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options: { pinNextSkill?: boolean } = {},
 ) {
   await ensureEchoCryptAdventureScreen(page);
   const streamRest = playStreamResponse(page);
@@ -137,7 +138,9 @@ export async function studyEchoWardWithDetectMagic(
 
   const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
   if (await studyById.first().isVisible().catch(() => false)) {
-    await pinNextE2eSkillSuccess(request, token, characterId);
+    if (options.pinNextSkill !== false) {
+      await pinNextE2eSkillSuccess(request, token, characterId);
+    }
     await clickSuggestedChip(page, /Study the Echo Ward|study the Echo/i);
     await expect.poll(async () => {
       const s = await fetchCharacterState(request, token, characterId);
@@ -173,6 +176,7 @@ export async function disarmEchoGlyphTrap(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options: { pinNextSkill?: boolean; fallbackToFight?: boolean } = {},
 ) {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
@@ -181,6 +185,10 @@ export async function disarmEchoGlyphTrap(
     const s = await fetchCharacterState(request, token, characterId);
     if (s.quest_flags?.echo_ward_trap_disarmed) return;
     if (s.quest_flags?.echo_ward_trap_triggered && s.in_combat) {
+      if (options.fallbackToFight) {
+        await fightEchoWardBrassShadow(page, request, token, characterId);
+        return;
+      }
       throw new Error('Echo glyph trap triggered combat — bind-path E2E expects a clean disarm.');
     }
     const klass = String(s.character_class ?? '').toLowerCase();
@@ -197,7 +205,9 @@ export async function disarmEchoGlyphTrap(
         await castGuidanceForEchoRite(page);
       }
       // Mage Hand Dexterity still fails under advantage in CI — trap combat blocks bind E2E.
-      await pinNextE2eSkillSuccess(request, token, characterId);
+      if (options.pinNextSkill !== false) {
+        await pinNextE2eSkillSuccess(request, token, characterId);
+      }
     }
     const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
     const toolsById = page.locator('button.suggested-chip[data-interaction-id="crypt.pick_echo_glyph_tools"]');
@@ -247,12 +257,15 @@ export async function bindEchoWardPreserveWarning(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options: { pinNextSkill?: boolean; fallbackToFight?: boolean } = {},
 ) {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     const s = await fetchCharacterState(request, token, characterId);
     if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_bound) return;
-    await pinNextE2eSkillSuccess(request, token, characterId);
+    if (options.pinNextSkill !== false) {
+      await pinNextE2eSkillSuccess(request, token, characterId);
+    }
     const bindChip = page.locator('button.suggested-chip').filter({
       hasText: /Bind the echo|bind the Echo|svázat ozvěnu|preserve.*warning/i,
     });
@@ -266,6 +279,11 @@ export async function bindEchoWardPreserveWarning(
       await waitForAdventureComposerReady(page);
     }
     await new Promise(r => setTimeout(r, 400));
+    const after = await fetchCharacterState(request, token, characterId);
+    if (after.quest_flags?.echo_ward_bind_failed && options.fallbackToFight) {
+      await fightEchoWardBrassShadow(page, request, token, characterId);
+      return;
+    }
   }
   const final = await fetchCharacterState(request, token, characterId);
   expect(final.quest_flags?.echo_ward_complete || final.quest_flags?.echo_ward_bound).toBeTruthy();

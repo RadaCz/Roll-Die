@@ -31,10 +31,12 @@ import {
   countInventoryItem,
   disarmEchoGlyphTrap,
   pinNextE2eSkillSuccess,
+  studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
   travelEchoWardGraphToShrineViaUi,
 } from './echo-ward-ui-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
+import { resumeAdventureAfterReload } from './lib/navigation.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -135,4 +137,61 @@ test('continuous same hero: UI Ch1 → GH → Echo bind → continue', async ({
   });
   const roster = (await list.json()) as Array<{ id: string; name?: string }>;
   expect(roster.some((c) => c.id === characterId)).toBe(true);
+});
+
+test('clean first run: same UI path reaches Echo Ward without harness mutations', async ({
+  page,
+  request,
+}, testInfo) => {
+  const harnessMutationRequests: string[] = [];
+  page.on('request', (requestEvent) => {
+    if (requestEvent.url().includes('/__e2e/')) {
+      harnessMutationRequests.push(requestEvent.url());
+    }
+  });
+
+  const telegramId = E2E_TELEGRAM_ID.campaignContinuousSameHero + 100 + testInfo.workerIndex;
+  const { characterId, token } = await playChapterOneCompleteUiJourney(
+    page,
+    request,
+    {
+      telegramId,
+      heroName: 'Clean First Run',
+      includeResponsiveMapWidths: false,
+    },
+  );
+
+  await travelToShrineViaComposer(page);
+  await playGreenHandCampaignSpineToEchoAccept(page, request, token, characterId, { natural: true });
+
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.green_hand_campaign_complete).toBeTruthy();
+  expect(state.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
+  expect(state.quest_flags?.e2e_natural_chapter_closure).toBeFalsy();
+
+  await travelEchoWardGraphToCrypt(page, request, token, characterId);
+  await studyEchoWardWithDetectMagic(page, request, token, characterId, { pinNextSkill: false });
+  await resolveAbilityChoiceIfPresent(page);
+  await disarmEchoGlyphTrap(page, request, token, characterId, {
+    pinNextSkill: false,
+    fallbackToFight: true,
+  });
+
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.echo_ward_complete && !state.quest_flags?.echo_ward_bound) {
+    await bindEchoWardPreserveWarning(page, request, token, characterId, {
+      pinNextSkill: false,
+      fallbackToFight: true,
+    });
+  }
+
+  state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.echo_ward_complete || state.quest_flags?.echo_ward_bound).toBeTruthy();
+  expect(state.quest_flags?.e2e_natural_chapter_closure).toBeFalsy();
+  expect(harnessMutationRequests, 'clean first run must not call __e2e mutation endpoints').toEqual([]);
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 });
