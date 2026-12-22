@@ -763,6 +763,21 @@ class SpellcastingPipeline:
                     events.append(
                         f"Shocking Grasp cuts off {monster.name}'s reactions until your next turn."
                     )
+                elif selected == "Chill Touch":
+                    from .class_features import is_undead_template
+                    from .conditions import DISADVANTAGE_NEXT_ATTACK, apply_monster_condition
+
+                    if is_undead_template(monster.template_key):
+                        apply_monster_condition(
+                            monster,
+                            DISADVANTAGE_NEXT_ATTACK,
+                            "chill_touch",
+                            applied_at_round=character.combat_round,
+                        )
+                        effect_facts.update({"undead_attack_disadvantage": True, "rider_applied": True})
+                        events.append(
+                            f"Chill Touch withers {monster.name}'s next attack against you with disadvantage."
+                        )
         elif kind == "sleep":
             pool_faces = 5 + 2 * upcast
             pool_roll = self._engine.roll(f"{pool_faces}d8", 0)

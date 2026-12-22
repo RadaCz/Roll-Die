@@ -68,3 +68,36 @@ def test_shocking_grasp_suppresses_opportunity_attack_until_next_turn():
 
     mark_player_turn_start(hero)
     assert "enemy_shocking_grasp_no_reactions" not in hero.combat_flags
+
+
+def test_chill_touch_gives_an_undead_enemy_disadvantage_on_its_next_attack():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Chill Touch")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    hero.combat_movement_remaining_ft = 30
+    monster = MonsterState(
+        name="Rattling skeleton",
+        template_key="skeleton",
+        hp=40,
+        max_hp=40,
+        armor_class=5,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Chill Touch at rattling skeleton", monster)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert effect["rider_applied"] is True
+    assert effect["undead_attack_disadvantage"] is True
+    assert any("next attack against you with disadvantage" in event for event in cast.events)
+
+    from app.engine.conditions import monster_next_attack_disadvantage
+
+    assert monster_next_attack_disadvantage(monster)
+    hero.combat_movement_remaining_ft = 0
+    end_turn, _ = game.resolve_action(hero, "end turn", monster)
+    assert end_turn.state_changed
+    assert not monster_next_attack_disadvantage(monster)
