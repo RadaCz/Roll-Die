@@ -98,6 +98,8 @@ def test_create_character_from_preset(auth):
     assert character["character_class"] == "fighter"
     assert character["armor_class"] >= 13
     assert character["difficulty"] == "normal"
+    assert character["scene_package"]["location_id"] == character["location"]
+    assert character["scene_package"]["ui_suggestions"]
 
 
 def test_scene_interaction_id_resolves_engine_authored_action_text(auth):

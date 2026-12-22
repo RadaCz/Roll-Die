@@ -619,7 +619,11 @@ async def create_from_preset(
         record_character_created(session, character.id, character.race, character.character_class)
         await session.commit()
     logger.info(f"Preset character created: {character.name} from {key} by {user.username}")
-    return asdict(character)
+    # Keep preset creation on the same player-facing contract as ordinary
+    # character creation and GET/list responses.  The Mini App lands directly
+    # on Adventure after this call, so omitting the engine-authored ScenePackage
+    # leaves the first scene without authoritative chips until the next refresh.
+    return character_api_payload(character)
 
 @app.post("/auth/telegram", response_model=Token)
 @limiter.limit(get_settings().auth_rate_limit)
