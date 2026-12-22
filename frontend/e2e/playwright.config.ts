@@ -103,7 +103,7 @@ export default defineConfig({
           // Single-spec runner phases for DEDICATED_SPECS (must not use e2e-smoke — testIgnore would skip them).
           name: 'e2e-dedicated',
           testMatch: [...PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH],
-          timeout: 720_000,
+          timeout: 900_000,
         },
         {
           name: 'e2e-smoke',

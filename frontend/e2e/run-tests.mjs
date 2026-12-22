@@ -315,10 +315,16 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
   return new Promise(resolvePromise => {
     const startedAt = Date.now();
     const playwrightArgs = [playwrightCli, 'test', '--config=e2e/playwright.config.ts', ...extraArgs];
+    const childEnv = { ...process.env };
+    // Node warns when FORCE_COLOR and NO_COLOR are inherited together. The
+    // runner owns the child terminal, so neither ambient flag belongs in the
+    // Playwright process environment.
+    delete childEnv.FORCE_COLOR;
+    delete childEnv.NO_COLOR;
     const child = spawn(process.execPath, playwrightArgs, {
       cwd: frontendRoot,
       env: {
-        ...process.env,
+        ...childEnv,
         E2E_PYTHON: e2ePython,
         E2E_DATABASE_DIRECTORY: databaseDirectory,
         ...(useExternalWebServers ? { E2E_EXTERNAL_SERVERS: '1' } : {}),
