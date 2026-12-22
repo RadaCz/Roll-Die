@@ -1541,9 +1541,13 @@ async def action_stream(
             response.narration = narration
             response.narration_status = status
             async with Session() as session:
-                row = await session.get(EventRecord, event_id)
-                if row is not None:
-                    row.result = journal_result(narration, context.events)
+                # Rejected/clarification turns have no journal row.  Do not
+                # call AsyncSession.get(None): SQLAlchemy warns today and will
+                # reject the lookup in a future release.
+                if event_id is not None:
+                    row = await session.get(EventRecord, event_id)
+                    if row is not None:
+                        row.result = journal_result(narration, context.events)
                 if key:
                     receipt = await session.get(ActionReceipt, key)
                     if receipt is not None:

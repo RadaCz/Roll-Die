@@ -49,6 +49,38 @@ def test_legacy_action_receipt_without_event_identity_remains_readable():
     assert response.character["name"] == "Archive"
 
 
+def test_stream_rejected_turn_without_event_identity_completes_cleanly(setup_db):
+    client.post("/auth/register", json={"username": "s15reject", "password": "password123"})
+    token = client.post(
+        "/auth/login", json={"username": "s15reject", "password": "password123"},
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}", "Idempotency-Key": uuid.uuid4().hex}
+    created = client.post(
+        "/characters",
+        headers=headers,
+        json={"name": "Reject", "race": "human", "character_class": "fighter"},
+    ).json()
+
+    streamed = client.post(
+        f"/characters/{created['id']}/actions/stream",
+        headers=headers,
+        json={"action": "sprint"},
+    )
+    payloads = [
+        json.loads(line.removeprefix("data: "))
+        for line in streamed.text.splitlines()
+        if line.startswith("data: ")
+    ]
+
+    assert streamed.status_code == 200
+    assert payloads[0]["journal_event_id"] is None
+    assert payloads[0]["action_rejected"] is True
+    assert payloads[-1]["narration"]
+
+    events = client.get(f"/characters/{created['id']}/events", headers=headers).json()
+    assert events == []
+
+
 def test_vault_route_xp_idempotent():
     game = GameEngine(random.Random(1))
     hero = game.create_character(1, "A", "human", "fighter")
