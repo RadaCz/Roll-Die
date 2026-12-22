@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { locationPlateSrc, sceneKindFromLocation } from './PlaySceneIllustration';
 
-/** Chapter One map nodes — inventory for location art commission (see design/location-art/README.md). */
+/** Chapter One + Green Hand map nodes — inventory for location art (see design/location-art/README.md). */
 const CHAPTER_ONE_PLAY_INVENTORY: Array<{
   location: string;
   sceneKind: ReturnType<typeof sceneKindFromLocation>;
@@ -22,6 +22,10 @@ const CHAPTER_ONE_PLAY_INVENTORY: Array<{
   { location: 'The Vault of Echoes', sceneKind: 'crypt', plate: '/locations/vault-of-echoes.webp' },
   { location: 'The Forgotten Crypt', sceneKind: 'crypt', plate: '/locations/forgotten-crypt.webp' },
   { location: "The Bell Warden's Pit", sceneKind: 'crypt', plate: '/locations/bell-warden-pit.webp' },
+  { location: 'The Moonbroken Landing', sceneKind: 'landing', plate: '/locations/moonbroken-landing.webp' },
+  { location: 'The Soft Ledger Cut', sceneKind: 'ledger', plate: '/locations/soft-ledger-cut.webp' },
+  { location: 'The North Brass Yard', sceneKind: 'brass', plate: '/locations/north-brass-yard.webp' },
+  { location: 'The Broken Moon Wharf', sceneKind: 'wharf', plate: '/locations/broken-moon-wharf.webp' },
 ];
 
 describe('locationPlateSrc', () => {
@@ -39,8 +43,8 @@ describe('locationPlateSrc', () => {
       expect(existsSync(resolve(process.cwd(), 'public', row.plate.slice(1)))).toBe(true);
     }
     const painted = CHAPTER_ONE_PLAY_INVENTORY.filter(row => row.plate);
-    expect(painted).toHaveLength(9);
-    expect(new Set(painted.map(row => row.plate)).size).toBe(9);
+    expect(painted).toHaveLength(13);
+    expect(new Set(painted.map(row => row.plate)).size).toBe(13);
   });
 
   it('prefers a canonical location-name plate over the shared sceneKind fallback', () => {
@@ -59,13 +63,15 @@ const GREEN_HAND_CONTINUATION: Array<{
   { location: 'The Broken Moon Wharf', sceneKind: 'wharf' },
 ];
 
-describe('Green Hand continuation silhouettes', () => {
-  it('maps each continuation hub to a distinct scene kind (SVG plates until WebP ships)', () => {
+describe('Green Hand continuation plates', () => {
+  it('maps each continuation hub to a distinct painted WebP plate', () => {
     const kinds = new Set<string>();
     for (const row of GREEN_HAND_CONTINUATION) {
       expect(sceneKindFromLocation(row.location)).toBe(row.sceneKind);
       kinds.add(row.sceneKind);
-      expect(locationPlateSrc(row.location)).toBeNull();
+      const plate = locationPlateSrc(row.location);
+      expect(plate).toMatch(/^\/locations\/.+\.webp$/);
+      expect(existsSync(resolve(process.cwd(), 'public', plate!.slice(1)))).toBe(true);
     }
     expect(kinds.size).toBe(GREEN_HAND_CONTINUATION.length);
   });

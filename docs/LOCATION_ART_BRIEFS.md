@@ -1,6 +1,6 @@
 # Chapter One location art briefs
 
-**Shipped art inventory and composition record** for Roll&Die / Doupě Draka Mini App Play scene plates. All nine Chapter One locations have their own painted plate. The briefs below preserve the original composition intent and prompts as provenance; future replacement or variant art should still be judged one location at a time.
+**Shipped art inventory and composition record** for Roll&Die / Doupě Draka Mini App Play scene plates. All thirteen Chapter One and Green Hand locations have their own painted plate. The briefs below preserve the original composition intent and prompts as provenance; future replacement or variant art should still be judged one location at a time.
 
 ## Style anchor (match this)
 
@@ -42,10 +42,14 @@ Shared palette (Telegram-dark Play shell):
 | `crypt` | The Vault of Echoes | **yes** — `vault-of-echoes.webp` |
 | `crypt` | The Forgotten Crypt | **yes** — `forgotten-crypt.webp` |
 | `crypt` | The Bell Warden's Pit | **yes** — `bell-warden-pit.webp` |
+| `landing` | The Moonbroken Landing | **yes** — `moonbroken-landing.webp` |
+| `ledger` | The Soft Ledger Cut | **yes** — `soft-ledger-cut.webp` |
+| `brass` | The North Brass Yard | **yes** — `north-brass-yard.webp` |
+| `wharf` | The Broken Moon Wharf | **yes** — `broken-moon-wharf.webp` |
 
 **Integration:** each canonical location name has a distinct runtime WebP mapping in `frontend/src/components/PlaySceneIllustration.tsx`; `design/location-art/README.md` records source provenance. The scene-preview E2E checks the mapped URL and confirms the image loads. Physical phone/WebView crop QA remains open.
 
-Engine catalog (9 nodes): `app/engine/locations.py` — must match `frontend/src/game/scenePackage.ts` `CHAPTER_ONE_SCENE_LOCATIONS`.
+Engine catalog (13 nodes): `app/engine/locations.py` — must match `frontend/src/game/scenePackage.ts` `CHAPTER_ONE_SCENE_LOCATIONS`.
 
 ---
 
@@ -62,8 +66,23 @@ Engine catalog (9 nodes): `app/engine/locations.py` — must match `frontend/src
 | The Vault of Echoes | Komnata ozvěn | `frontend/public/locations/vault-of-echoes.webp` | **SHIPPED** |
 | The Forgotten Crypt | Zapomenutá krypta | `frontend/public/locations/forgotten-crypt.webp` | **SHIPPED** |
 | The Bell Warden's Pit | Jáma Zvonového strážce | `frontend/public/locations/bell-warden-pit.webp` | **SHIPPED** |
+| The Moonbroken Landing | Rozbitý měsíční břeh | `frontend/public/locations/moonbroken-landing.webp` | **SHIPPED** |
+| The Soft Ledger Cut | Měkký účetní výřez | `frontend/public/locations/soft-ledger-cut.webp` | **SHIPPED** |
+| The North Brass Yard | Severní mosazný dvůr | `frontend/public/locations/north-brass-yard.webp` | **SHIPPED** |
+| The Broken Moon Wharf | Rozbité měsíční nábřeží | `frontend/public/locations/broken-moon-wharf.webp` | **SHIPPED** |
 
-**Count shipped:** 9 / 9 Chapter One locations.
+**Count shipped:** 13 / 13 Chapter One + Green Hand locations.
+
+## Green Hand continuation plates
+
+These four plates close the visual gap after Chapter One's Bell Warden coda. They keep the same dark-fantasy language while giving each later route a distinct landmark, so a player can tell where they are before reading the scene copy.
+
+| Location | Focal landmark | Source master | Runtime derivative |
+|----------|----------------|---------------|--------------------|
+| The Moonbroken Landing | Brass toll gate over the black water | `design/location-art/moonbroken-landing-source.png` | `frontend/public/locations/moonbroken-landing.webp` |
+| The Soft Ledger Cut | Hidden ledger checkpoint and route markers | `design/location-art/soft-ledger-cut-source.png` | `frontend/public/locations/soft-ledger-cut.webp` |
+| The North Brass Yard | Brass forge and stacked route coils | `design/location-art/north-brass-yard-source.png` | `frontend/public/locations/north-brass-yard.webp` |
+| The Broken Moon Wharf | Sealed cargo crate beneath a broken moon arch | `design/location-art/broken-moon-wharf-source.png` | `frontend/public/locations/broken-moon-wharf.webp` |
 
 ---
 

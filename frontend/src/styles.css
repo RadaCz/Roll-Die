@@ -4174,17 +4174,6 @@ summary:focus-visible {
 
 .enemy-card-dominant { margin-bottom: 12px; }
 
-.location-art-placeholder {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  border: 1px dashed var(--border);
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
 .adventure-heading {
   display: flex;
   justify-content: space-between;

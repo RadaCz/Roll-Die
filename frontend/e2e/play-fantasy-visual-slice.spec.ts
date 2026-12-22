@@ -1,7 +1,7 @@
 /**
  * Fantasy Play visual slice — AdventureScreen hierarchy vs design reference.
  * Uses the static scene-context preview (real React + ScenePackage data).
- * CI visual keep: cellar scene-first screenshot + distinct painted plates on every Chapter One fixture.
+ * CI visual keep: cellar scene-first screenshot + distinct painted plates on every Chapter One and Green Hand fixture.
  * Screenshots: docs/pr-screenshots/play-fantasy-visual/ when E2E_WRITE_PR_SCREENSHOTS=1.
  * Playwright Chromium ≠ Telegram WebView.
  */
@@ -108,6 +108,34 @@ test.describe('Fantasy Play visual slice', () => {
       plateSrc: '/locations/bell-warden-pit.webp',
       czechChip: /Prozkoumat okraj jámy/i,
       czechFocus: /Okraj jámy/i,
+    },
+    {
+      fixture: 'landing-scenic',
+      kind: 'landing',
+      plateSrc: '/locations/moonbroken-landing.webp',
+      czechChip: /Study the brass toll gate/i,
+      czechFocus: /brass toll gate/i,
+    },
+    {
+      fixture: 'ledger-scenic',
+      kind: 'ledger',
+      plateSrc: '/locations/soft-ledger-cut.webp',
+      czechChip: /Inspect the hidden ledger desk/i,
+      czechFocus: /hidden ledger desk/i,
+    },
+    {
+      fixture: 'brass-yard-scenic',
+      kind: 'brass',
+      plateSrc: '/locations/north-brass-yard.webp',
+      czechChip: /Survey the brass forge/i,
+      czechFocus: /brass forge/i,
+    },
+    {
+      fixture: 'wharf-scenic',
+      kind: 'wharf',
+      plateSrc: '/locations/broken-moon-wharf.webp',
+      czechChip: /Inspect the sealed Green Hand crate/i,
+      czechFocus: /sealed cargo crate/i,
     },
   ] as const;
 

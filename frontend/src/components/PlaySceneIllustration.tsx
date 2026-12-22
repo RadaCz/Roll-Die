@@ -17,7 +17,8 @@ type SceneKind =
 
 /**
  * Painted plates under frontend/public/locations.
- * Canonical Chapter One names get distinct art; sceneKind remains the SVG fallback.
+ * Canonical Chapter One and Green Hand names get distinct art; sceneKind remains
+ * the SVG fallback for unknown locations or a failed image load.
  */
 const LOCATION_NAME_PLATES: Record<string, string> = {
   'the whispering cellar': '/locations/whispering-cellar.webp',
@@ -29,6 +30,10 @@ const LOCATION_NAME_PLATES: Record<string, string> = {
   'the vault of echoes': '/locations/vault-of-echoes.webp',
   'the forgotten crypt': '/locations/forgotten-crypt.webp',
   "the bell warden's pit": '/locations/bell-warden-pit.webp',
+  'the moonbroken landing': '/locations/moonbroken-landing.webp',
+  'the soft ledger cut': '/locations/soft-ledger-cut.webp',
+  'the north brass yard': '/locations/north-brass-yard.webp',
+  'the broken moon wharf': '/locations/broken-moon-wharf.webp',
 };
 
 const SCENE_KIND_PLATES: Partial<Record<SceneKind, string>> = {
@@ -355,7 +360,7 @@ function SceneSilhouette({ kind }: { kind: SceneKind }) {
   );
 }
 
-/** Location-keyed atmosphere band — painted plate for Chapter One, else SVG fallback. */
+/** Location-keyed atmosphere band — painted plate for Chapter One/Green Hand, else SVG fallback. */
 export function PlaySceneIllustration({
   location,
   atmosphere,
