@@ -111,6 +111,6 @@ def test_runner_waits_for_child_close_before_cleanup_and_never_reaps_by_port():
     assert "reapReservedE2eListeners" not in src
     assert "if (result.ownedPid) killOwnedTree(result.ownedPid)" not in src
 
-    phase_src = src[src.index("const result = await runPlaywright("):]
+    phase_src = src[src.index("result = await runPlaywright("):]
     assert phase_src.index("assertPortsFree('after phase')") < phase_src.index("rmDatabaseDir(databaseDirectory)")
     assert "if (!result.processCloseObserved)" in phase_src
