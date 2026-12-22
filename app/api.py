@@ -4,6 +4,7 @@ import random as _random_module
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -124,7 +125,14 @@ from .logging import logger
 import secrets
 import hashlib
 
-app = FastAPI(title="Solo D&D Engine", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if get_settings().db_bootstrap == "create_all":
+        await init_db()
+    yield
+
+
+app = FastAPI(title="Solo D&D Engine", version="0.1.0", lifespan=lifespan)
 
 from .http_middleware import strip_api_and_v1_prefix
 
@@ -201,11 +209,6 @@ async def ready() -> dict:
     except Exception as error:
         logger.exception("Readiness check failed")
         raise HTTPException(503, "Database unavailable") from error
-
-@app.on_event("startup")
-async def startup() -> None:
-    if get_settings().db_bootstrap == "create_all":
-        await init_db()
 
 def require_admin(token: str) -> None:
     """Guard for money-shaped routes. No configured token means no access."""
