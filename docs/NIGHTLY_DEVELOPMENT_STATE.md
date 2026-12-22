@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `fd5b5085` — combat action/equipment contract closure plus clean Alembic configuration; deterministic regression coverage. |
+| **Branch tip** | `851f2e44` — organic Chapter One → Green Hand → Echo Ward proof without harness pins, on top of the Green Hand visual and Mini App continuation closure. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`fd5b5085b1261d54bf31106a89c2fd666afb4063`** — [CI run **51179616916**](https://github.com/RadaCz/Roll-Die/actions/runs/51179616916), workflow **#1650**, **`success`** (`head_sha` match). Prior exact code close **`363923c8`** — **#1649**. |
-| **Local CPE evidence** | Combat contract matrix: **17 passed, no warnings**; Alembic migration contract: **4 passed, no warnings**; frontend: **998 tests passed**, typecheck/build green. CI #1650 green for backend/Postgres/frontend/build and all listed journey/regression E2E. WebView **not claimed**. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — organic Chapter One → Green Hand → Echo Ward run, human CPE **27–30**, then owner Telegram WebView/Railway acceptance. |
+| **Last verified green** | **`851f2e44e42ef907588512d6b3f6d7bc48b9f1ae`** — [CI run **51193766966**](https://github.com/RadaCz/Roll-Die/actions/runs/51193766966), workflow **#1655**, **`success`** (`head_sha` match). Prior exact code close **`47f7aaeb`** — **#1654**. |
+| **Local CPE evidence** | Combat contract matrix: **17 passed, no warnings**; Alembic migration contract: **4 passed, no warnings**; frontend typecheck/build green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 
@@ -21,11 +21,19 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Shipped:** invalid potion/charm/Channel Divinity attempts no longer consume an action; warning charm and muted brass dust use the same combat turn closure as potions; Rogue Cunning Dash/Disengage cannot spend a bonus action on the enemy turn; Action Surge preserves its specific invalid-use reason; equipment changes in combat validate ownership and consume the main action; crossbows use one-at-a-time bolts and the bandit reward includes 20 bolts; `two-handed`, `loading`, and `heavy` weapon rules are enforced; shortsword, rapier, and dagger use piercing damage; Spare the Dying and later-location locked-route display are closed; progression-simulator turn sequencing was already fixed in `bf2ec2ec`.
 
-**Verify:** targeted combat contract matrix **17 passed** with no warnings; Alembic contract **4 passed** with no warnings; [CI #1650](https://github.com/RadaCz/Roll-Die/actions/runs/51179616916) green on exact `fd5b5085b1261d54bf31106a89c2fd666afb4063`.
+**Verify:** targeted combat contract matrix **17 passed** with no warnings; Alembic contract **4 passed** with no warnings; [CI #1655](https://github.com/RadaCz/Roll-Die/actions/runs/51193766966) green on exact `851f2e44e42ef907588512d6b3f6d7bc48b9f1ae`.
 
-**Open:** painted Green Hand WebP plates / location art, an organic first-run Chapter One → Green Hand → Echo Ward proof without fixture restoration, physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. The listed action-economy, equipment, Spare the Dying, and locked-route blockers are closed; this is not yet a human-accepted public alpha.
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Green Hand visual plates, action-economy, equipment, Spare the Dying, locked-route blockers, and the machine-proven organic first run are closed; this is not yet a human-accepted public alpha.
 
 **UI audit:** competitor screenshots reinforce a compact combat status strip, explicit Weapons/Spells/Items/Abilities grouping, readable action costs, and visible Main hand/Off hand/Armor/Ammo slots. These are useful readability references for Roll&Die; no competitor assets or copied UI were added.
+
+### 2026-12-22 — Green Hand visuals + organic continuation proof
+
+**Shipped:** four original painted WebP plates now cover Moonbroken Landing, Soft Ledger Cut, North Brass Yard, and Broken Moon Wharf; runtime location mapping, scene fixtures, and the visual E2E inventory cover all **13/13** Chapter One + Green Hand plates. The dead `LocationArt` placeholder was removed. The continuous same-hero proof now returns Crypt → Underground River → Sunken Corridor → Shrine through visible Mini App composer actions; aftermath and charm-residue travel also stay in the UI path, with API reads used only for authoritative assertions. Playwright project timeout and ambient color-flag warnings were removed from the harness.
+
+**Verify:** [CI #1655](https://github.com/RadaCz/Roll-Die/actions/runs/51193766966) green on exact `851f2e44e42ef907588512d6b3f6d7bc48b9f1ae`; local Green Hand visual slice **13 passed**, pinned continuation **1 passed**, clean first-run continuation **1 passed** without `/__e2e/` mutation calls, typecheck green, harness **0 error(s), 0 warning(s)**.
+
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification; and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Playwright remains useful machine evidence, not Telegram WebView acceptance; this is still not a human-accepted public alpha.
 
 ### 2025-12-17 — Row **18** machine flush + row **19** prep (docs-rules)
 
@@ -489,7 +497,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
 | **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` Pit band + read-only Scene Context; `vault-captive-pit-ui-playpass` 3/3 local (exit **0** incl. engine Phase II path); flex fix on `.play-world-stage-combat`; CI pending on final tip. |
 | **23** | **DONE** | Scene-first Play UI | `docs/cpe-item-23-scene-first-play-evidence.json`; gate `cpe-scene-first-play-item23-evidence`; responsive + row **17** inheritance. |
-| **24** | **DONE** | Location plates (minimum) | `docs/friend-player-location-plates-inventory.json` — **9/9** WebP; gate `friend-player-location-plates-inventory`. |
+| **24** | **DONE** | Location plates (minimum + continuation) | `docs/friend-player-location-plates-inventory.json` — historical minimum **9/9** WebP; shipped Green Hand continuation adds **4/4**, runtime visual inventory **13/13**. |
 | **25** | **DONE** | English critical paths | `tests/test_chapter_one_english_critical_paths.py` + Market depth smoke on tip lineage. |
 | **26** | **DONE** | `service.py` modular split | CI **#911** on `23a0af1`; `service.py` **559** LOC; `test_service_backbone_modules` + full `backend` matrix green. |
 | **27** | QUEUED | Unguided human playtest | 2–3 WebView sessions; `CLOSED_ALPHA_PLAYTEST_NOTES.md`; W1–W11 Android + iOS. |
@@ -631,7 +639,7 @@ Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 - [ ] **21** — Defeat / Caldus coda uses persisted flags in echo + journal; not generic-only when prep flags exist.
 - [x] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
 - [x] **23** — 320–430 px screenshot matches region order vs fantasy target + FANTASY_PLAY_VISUAL_SYSTEM.
-- [x] **24** — Friend-path plates inventory: WebP vs SVG per `location_id`; **9/9** WebP on tip registry.
+- [x] **24** — Friend-path plates inventory: historical registry **9/9** WebP plus shipped Green Hand continuation **4/4**; runtime visual inventory **13/13**.
 
 **Out of scope here:** full Play reskin code (**23**), new locations, combat rewrite.
 
