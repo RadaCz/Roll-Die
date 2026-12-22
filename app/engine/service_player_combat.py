@@ -19,6 +19,7 @@ from .equipment import (
     damage_modifier,
     equipped_weapon,
     equipped_weapon_enchantment,
+    heavy_weapon_disadvantage,
     item_attack_bonus,
     item_damage_bonus,
 )
@@ -133,7 +134,7 @@ class PlayerCombatSurface:
             self._engine,
             character,
             bonus,
-            range_disadvantage=range_disadvantage,
+            range_disadvantage=range_disadvantage or heavy_weapon_disadvantage(character, weapon),
             target_advantage=guiding_adv or monster_grants_advantage_to_attackers(monster),
             monster=monster,
         )
@@ -408,9 +409,17 @@ class PlayerCombatSurface:
         if blocked_turn:
             return self._engine._finish_paralyzed_player_turn(character, action, monster)
         from .combat_range import attack_is_thrown, evaluate_player_attack_range, has_ammunition
-        from .equipment import equipped_weapon
+        from .equipment import equipped_weapon, heavy_weapon_disadvantage, weapon_shield_conflict
 
         weapon = equipped_weapon(character)
+        if weapon_shield_conflict(character, weapon):
+            return (
+                combat_action_denied(
+                    action,
+                    f"You cannot attack with the two-handed {weapon.name} while using a shield. Stow the shield first.",
+                ),
+                monster,
+            )
         thrown = attack_is_thrown(action, weapon)
         range_ctx = evaluate_player_attack_range(character, weapon, thrown=thrown)
         if not range_ctx.allowed:
@@ -434,6 +443,7 @@ class PlayerCombatSurface:
         attack_events, attack_facts = self.attack(character, monster, thrown=thrown)
         events.extend(attack_events)
         attack_class_facts = attack_facts
+        loading_weapon = "loading" in {str(prop).casefold() for prop in weapon.properties}
         if (
             monster is not None
             and monster.hp > 0
@@ -441,6 +451,7 @@ class PlayerCombatSurface:
             and character.character_class == "fighter"
             and character.level >= 5
             and getattr(character, "extra_attack_available", False)
+            and not loading_weapon
         ):
             extra_events, extra_class_facts = self.attack(character, monster, thrown=thrown)
             events.extend(extra_events)
@@ -455,6 +466,16 @@ class PlayerCombatSurface:
                     class_facts={"extra_attack": True, **attack_class_facts},
                     level_up_facts=level_up_facts,
                 ), None
+        elif (
+            loading_weapon
+            and monster is not None
+            and monster.hp > 0
+            and character.in_combat
+            and character.character_class == "fighter"
+            and character.level >= 5
+            and getattr(character, "extra_attack_available", False)
+        ):
+            events.append(f"Loading prevents a second attack with the {weapon.name} this turn.")
         if monster.hp == 0:
             level_up_facts = self._engine._on_monster_killed_in_combat(character, monster, events)
             return TurnResult(

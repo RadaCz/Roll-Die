@@ -33,11 +33,6 @@ class InventorySurface:
             blocked_turn = game._begin_player_combat_action(character, action)[1]
             if blocked_turn:
                 return game._finish_paralyzed_player_turn(character, action, monster)
-            from .combat_action_economy import reserve_combat_cost
-
-            ok, reason = reserve_combat_cost(character, "action")
-            if not ok:
-                return combat_action_denied(action, reason), monster
         from .echo_ward import (
             FLAG_CHARM_SPENT,
             FLAG_DUST_SPENT,
@@ -70,6 +65,11 @@ class InventorySurface:
                     False,
                     costs_adventure_mana=False,
                 ), monster
+            from .combat_action_economy import reserve_combat_cost
+
+            ok, reason = reserve_combat_cost(character, "action")
+            if not ok:
+                return combat_action_denied(action, reason), monster
             character.inventory.remove(charm)
             sync_item_instances(character)
             character.quest_flags[FLAG_CHARM_SPENT] = True
@@ -107,6 +107,12 @@ class InventorySurface:
                 FLAG_DUST_STEALTH_READY
             ):
                 return TurnResult(action, ["The muted brass dust is already spent."], False), monster
+            if monster is not None and character.in_combat:
+                from .combat_action_economy import reserve_combat_cost
+
+                ok, reason = reserve_combat_cost(character, "action")
+                if not ok:
+                    return combat_action_denied(action, reason), monster
             character.inventory.remove(dust)
             sync_item_instances(character)
             character.quest_flags[FLAG_DUST_SPENT] = True
@@ -129,6 +135,12 @@ class InventorySurface:
             return TurnResult(action, ["You have no usable potion."], False), monster
         if character.hp >= character.max_hp:
             return TurnResult(action, ["You are already at full health."], False), monster
+        if monster is not None and character.in_combat:
+            from .combat_action_economy import reserve_combat_cost
+
+            ok, reason = reserve_combat_cost(character, "action")
+            if not ok:
+                return combat_action_denied(action, reason), monster
         healing = game.roll("2d4", 2)
         amount = min(character.max_hp - character.hp, max(1, healing.total))
         character.hp += amount

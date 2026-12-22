@@ -195,7 +195,7 @@ def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
 
 
 ROAD_BANDIT_SPARE_FLAG = "road_bandit_spare_crossbow"
-ROAD_BANDIT_SPARE_LABELS = ("light crossbow", "scimitar")
+ROAD_BANDIT_SPARE_LABELS = ("light crossbow", "20 bolts", "scimitar")
 
 
 def road_bandit_spare_crossbow(character, defeated_key: str | None = None) -> list[str]:
@@ -216,10 +216,10 @@ def road_bandit_spare_crossbow(character, defeated_key: str | None = None) -> li
             continue
         add_carried_item(character, label)
         added.append(label)
-    if added == ["light crossbow", "scimitar"]:
+    if added == ["light crossbow", "20 bolts", "scimitar"]:
         return [
-            "The bandit drops a light crossbow and a scimitar. "
-            "Both are spare gear — dismantle them, or keep them."
+            "The bandit drops a light crossbow, 20 bolts, and a scimitar. "
+            "The weapons are spare gear — dismantle them, or keep them."
         ]
     if len(added) == 1:
         return [

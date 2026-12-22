@@ -24,7 +24,9 @@ class ClassFeatureSurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         from .class_features import (
+            preserve_life_validation_error,
             try_hide_in_combat,
+            turn_undead_validation_error,
             use_action_surge,
             use_arcane_recovery,
             use_preserve_life,
@@ -111,6 +113,19 @@ class ClassFeatureSurface:
             PRESERVE_LIFE_PATTERN.search(text) and feature != "turn_undead"
         ) or TURN_UNDEAD_PATTERN.search(text)
         if channel_feature:
+            if feature == "turn_undead" or TURN_UNDEAD_PATTERN.search(text):
+                validation_error = turn_undead_validation_error(character, monster)
+            else:
+                validation_error = preserve_life_validation_error(character)
+            if validation_error:
+                return TurnResult(
+                    action,
+                    [validation_error],
+                    False,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                    action_rejected=character.in_combat,
+                ), monster
             if character.in_combat and monster:
                 cost_ok, cost_reason = reserve_combat_cost(character, "action")
                 if not cost_ok:

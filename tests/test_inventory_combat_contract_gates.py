@@ -52,7 +52,7 @@ def _verb_paths_for_label(label: str) -> set[str]:
         paths.add("use")
     if match_sell_listing(f"sell {label}"):
         paths.add("sell")
-    if "arrow" in key:
+    if "arrow" in key or "bolt" in key:
         paths.add("combat_ammunition")
     if key == "traveler's clothes":
         paths.add("sheet_display")

@@ -99,6 +99,8 @@ INVENTORY_GEAR: dict[str, tuple[str | None, int]] = {
     "quarterstaff": ("quarterstaff", 0),
     "20 arrows": (None, 0),
     "19 arrows": (None, 0),
+    "20 bolts": (None, 0),
+    "19 bolts": (None, 0),
     "healing potion": (None, 0),
     "leather armor": ("leather_armor", 0),
     "studded leather": ("studded_leather", 0),
@@ -110,15 +112,16 @@ INVENTORY_GEAR: dict[str, tuple[str | None, int]] = {
 
 WEAPONS: dict[str, WeaponDefinition] = {
     "unarmed": WeaponDefinition("unarmed", "unarmed strike", "1d4", "strength", damage_type="bludgeoning"),
-    "shortsword": WeaponDefinition("shortsword", "shortsword", "1d6", "strength", finesse=True),
+    "shortsword": WeaponDefinition("shortsword", "shortsword", "1d6", "strength", finesse=True, damage_type="piercing"),
     "scimitar": WeaponDefinition(
         "scimitar", "scimitar", "1d6", "strength", finesse=True, properties=("finesse", "light"), damage_type="slashing"
     ),
     "longsword": WeaponDefinition("longsword", "longsword", "1d8", "strength"),
-    "rapier": WeaponDefinition("rapier", "rapier", "1d8", "dexterity", finesse=True),
+    "rapier": WeaponDefinition("rapier", "rapier", "1d8", "dexterity", finesse=True, damage_type="piercing"),
     "mace": WeaponDefinition("mace", "mace", "1d6", "strength", damage_type="bludgeoning"),
     "dagger": WeaponDefinition(
-        "dagger", "dagger", "1d4", "strength", finesse=True, thrown_normal_ft=20, thrown_long_ft=60
+        "dagger", "dagger", "1d4", "strength", finesse=True, thrown_normal_ft=20, thrown_long_ft=60,
+        damage_type="piercing",
     ),
     "quarterstaff": WeaponDefinition(
         "quarterstaff", "quarterstaff", "1d6", "strength", damage_type="bludgeoning"
@@ -385,6 +388,23 @@ def equipped_weapon(character: CharacterState) -> WeaponDefinition:
     if character.quest_flags.get("weapon_sheathed"):
         return WEAPONS["unarmed"]
     return WEAPONS[weapon_key_from_inventory(character.inventory)]
+
+
+def weapon_has_property(weapon: WeaponDefinition, property_name: str) -> bool:
+    return property_name.casefold() in {str(prop).casefold() for prop in weapon.properties}
+
+
+def weapon_shield_conflict(character: CharacterState, weapon: WeaponDefinition) -> bool:
+    return weapon_has_property(weapon, "two-handed") and equipped_shield_instance(character) is not None
+
+
+def heavy_weapon_disadvantage(character: CharacterState, weapon: WeaponDefinition) -> bool:
+    if not weapon_has_property(weapon, "heavy"):
+        return False
+    from .srd_race_facts import resolve_race_facts_from_pin
+
+    facts = resolve_race_facts_from_pin(character.race)
+    return bool(facts and facts.size.casefold() == "small")
 
 
 def weapon_proficiency(character: CharacterState, weapon_key: str) -> bool:
@@ -685,6 +705,8 @@ def set_equipped_weapon(character: CharacterState, query: str) -> tuple[bool, st
             f"Your {character.character_class.replace('_', ' ')} training does not cover "
             f"a {weapon.name}."
         )
+    if weapon_shield_conflict(character, weapon):
+        return False, f"You cannot wield a two-handed {weapon.name} while using a shield. Stow the shield first."
     key = label.casefold().strip()
     gear = INVENTORY_GEAR.get(key)
     attack_bonus = gear[1] if gear else 0
@@ -723,6 +745,9 @@ def set_equipped_shield(character: CharacterState, query: str) -> tuple[bool, st
         return False, f"{label} is not a shield."
     if not shield_proficiency(character):
         return False, "You are not proficient with shields."
+    current_weapon = equipped_weapon(character)
+    if weapon_has_property(current_weapon, "two-handed"):
+        return False, f"You cannot raise a shield while wielding the two-handed {current_weapon.name}. Stow it first."
     instances = _rebuild_instances_preserve_slots(character)
     _set_slot(instances, label.casefold().strip(), "shield")
     character.item_instances = instances
