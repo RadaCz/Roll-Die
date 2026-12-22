@@ -190,7 +190,7 @@ class ActionRouter:
             if chalk_study is not None:
                 return chalk_study, monster
 
-            detect_bells = try_detect_magic_vault_bells(character, action)
+            detect_bells = try_detect_magic_vault_bells(self._engine, character, action)
             if detect_bells is not None:
                 return detect_bells, monster
 

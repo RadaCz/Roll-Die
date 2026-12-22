@@ -245,12 +245,24 @@ class SpellcastingPipeline:
             if scene is not None:
                 srd = srd_spell_facts(selected)
                 spent = bool(scene.state_changed)
+                effect_facts = {"type": "utility", **scene.effect_facts}
+                if spent:
+                    from .concentration import EFFECT_DETECT_MAGIC, start_concentration
+
+                    concentration_events = start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_DETECT_MAGIC,
+                    )
+                else:
+                    concentration_events = []
+                effect_facts["concentration"] = selected if spent else None
                 facts = {
                     "spell_name": selected,
                     "spell_level": level,
                     "slot_level": 1 if spent else None,
                     "slot_consumed": spent,
-                    "effect": {"type": "utility", **scene.effect_facts},
+                    "effect": effect_facts,
                     "target_hp_after": None,
                     "save_result": None,
                 }
@@ -263,7 +275,7 @@ class SpellcastingPipeline:
                 return (
                     TurnResult(
                         action,
-                        list(scene.events),
+                        list(scene.events) + concentration_events,
                         scene.state_changed,
                         spell_facts=facts,
                         level_up_facts=scene.level_up_facts,

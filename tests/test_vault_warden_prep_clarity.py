@@ -146,7 +146,7 @@ def test_completed_vault_no_longer_spends_preparation_resources():
     flags_before = dict(hero.quest_flags)
     for result in (
         try_study_scribe_chalk(game, hero, "study the chalk"),
-        try_detect_magic_vault_bells(hero, "detect magic"),
+        try_detect_magic_vault_bells(game, hero, "detect magic"),
         try_echo_shard_vault(hero, "use echo shard"),
     ):
         assert result is not None

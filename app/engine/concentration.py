@@ -16,6 +16,7 @@ EFFECT_GUIDANCE = "guidance"
 EFFECT_FAERIE_FIRE = "faerie_fire"
 EFFECT_CALL_LIGHTNING = "call_lightning"
 EFFECT_HUNGER_OF_HADAR = "hunger_of_hadar"
+EFFECT_DETECT_MAGIC = "detect_magic"
 
 CONCENTRATION_SPELLS = frozenset(
     {
@@ -26,6 +27,7 @@ CONCENTRATION_SPELLS = frozenset(
         "Faerie Fire",
         "Call Lightning",
         "Hunger of Hadar",
+        "Detect Magic",
     }
 )
 
@@ -87,6 +89,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
         msg = "Call Lightning ends — the storm's charge fades."
     elif effect == EFFECT_HUNGER_OF_HADAR:
         msg = "Hunger of Hadar ends — the hungry darkness fades."
+    elif effect == EFFECT_DETECT_MAGIC:
+        msg = "Detect Magic ends — the layered auras fade."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
     else:
@@ -126,6 +130,8 @@ def start_concentration(
         events.append("Faerie Fire: a failed Dexterity save outlines the target; attacks against it have advantage while you concentrate.")
     elif effect == EFFECT_CALL_LIGHTNING:
         events.append("Call Lightning: the storm remains charged while you concentrate.")
+    elif effect == EFFECT_DETECT_MAGIC:
+        events.append("Detect Magic: you concentrate on the layered auras for up to 10 minutes.")
     return events
 
 
