@@ -252,6 +252,27 @@ describe('CharacterInventoryPanel', () => {
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps muted brass dust usable on the player combat turn', () => {
+    const onAction = vi.fn();
+    wrap(
+      <CharacterInventoryPanel
+        character={{
+          ...base,
+          inventory: ['Muted brass dust'],
+          in_combat: true,
+          combat_turn: 'player',
+          combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+        }}
+        onInventoryAction={onAction}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Muted brass dust/i }));
+    const use = screen.getByRole('button', { name: /Use muted brass dust/i });
+    expect(use).toBeEnabled();
+    fireEvent.click(use);
+    expect(onAction).toHaveBeenCalledWith('use muted brass dust');
+  });
+
   it('blocks equipment after the combat action is already spent', () => {
     const hero = {
       ...base,

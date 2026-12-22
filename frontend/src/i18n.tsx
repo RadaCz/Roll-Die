@@ -545,8 +545,8 @@ const cs: Record<string, string> = {
   'Choose a spell to cast': 'Vyber kouzlo k seslani',
   'Use potion': 'Pouzit lektvar',
   'Use muted brass dust': 'Použít ztlumený mosazný prach',
-  'Leave combat before you sift muted brass dust over your gear.':
-    'Nejdřív ukonči boj, než posypeš výbavu ztlumeným mosazným prašem.',
+  'Wait for your turn in combat before sifting muted brass dust.':
+    'Počkej v boji na svůj tah, než použiješ ztlumený mosazný prach.',
   'No muted brass dust in your pack.': 'V batohu nemáš ztlumený mosazný prach.',
   'Present to Caldus from the Play tab when you are at the shrine — not from the pack.':
     'Předej Caldusovi z karty Hra u svatyně — ne z batohu.',

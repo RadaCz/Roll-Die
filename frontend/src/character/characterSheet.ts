@@ -84,8 +84,8 @@ export function inventoryPackItemNote(label: string): string | null {
 export function mutedBrassDustUseBlocked(character: Character): string | null {
   const hasDust = character.inventory.some(item => item.toLowerCase().includes('muted brass dust'));
   if (!hasDust) return 'No muted brass dust in your pack.';
-  if (character.in_combat) {
-    return 'Leave combat before you sift muted brass dust over your gear.';
+  if (character.in_combat && character.combat_turn === 'enemy') {
+    return 'Wait for your turn in combat before sifting muted brass dust.';
   }
   if (character.combat_reaction_pending?.kind) {
     return 'Resolve the incoming attack before using items.';
