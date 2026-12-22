@@ -8,6 +8,7 @@ import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import {
   BELL_WARDEN_PIT,
   CHAPTER_ONE_LAYOUT,
+  LATER_LOCKED_ROUTES,
   mapEdges,
   mapLockReason,
   mapLocationEmoji,
@@ -92,26 +93,36 @@ export function MapScreen({
   const memoryEcho = firstCampaignRecallSummary(character.scene_package?.campaign_recall, locale);
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
-  const visibleMapX = visiblePlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.x ?? 50);
+  // Later Green Hand destinations are intentionally shown as locked, but their
+  // long labels do not belong in the dense Chapter One graph before discovery.
+  // Keep them visible and selectable in a dedicated strip instead of creating
+  // overlapping map hit targets at phone widths.
+  const lockedOverflowPlaces = visiblePlaces.filter(
+    ({ name, state }) => state === 'locked' && LATER_LOCKED_ROUTES.has(name),
+  );
+  const graphPlaces = visiblePlaces.filter(
+    ({ name, state }) => state !== 'locked' || !LATER_LOCKED_ROUTES.has(name),
+  );
+  const visibleMapX = graphPlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.x ?? 50);
   const minMapX = Math.min(...visibleMapX);
   const maxMapX = Math.max(...visibleMapX);
   const mapXSpan = maxMapX - minMapX;
   const mapXScale = mapXSpan > 0 ? 74 / mapXSpan : 0;
   const mapXStart = mapXSpan > 0 ? 13 : 50;
-  const mapNodeX = new Map(visiblePlaces.map(({ name }) => [
+  const mapNodeX = new Map(graphPlaces.map(({ name }) => [
     name,
     mapXSpan > 0
       ? mapXStart + ((CHAPTER_ONE_LAYOUT[name]?.x ?? minMapX) - minMapX) * mapXScale
       : mapXStart,
   ]));
-  const visibleMapY = visiblePlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.y ?? 0);
+  const visibleMapY = graphPlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.y ?? 0);
   const minMapY = Math.min(...visibleMapY);
   const maxMapY = Math.max(...visibleMapY);
   const mapYSpan = maxMapY - minMapY;
   // Use one projection for the lines and the centres of the illustrated pins.
   // Leave the captions and level requirement outside the plot at the bottom.
   const mapPlotHeight = Math.max(124, Math.ceil(mapYSpan * 3.35));
-  const mapNodeY = new Map(visiblePlaces.map(({ name }) => [
+  const mapNodeY = new Map(graphPlaces.map(({ name }) => [
     name,
     mapYSpan ? ((CHAPTER_ONE_LAYOUT[name].y - minMapY) / mapYSpan) * mapPlotHeight : mapPlotHeight / 2,
   ]));
@@ -243,7 +254,7 @@ export function MapScreen({
           })}
         </svg>
         <div className="map-graph-nodes">
-          {visiblePlaces.map(({ name: place, state }) => {
+          {graphPlaces.map(({ name: place, state }) => {
             const pos = CHAPTER_ONE_LAYOUT[place];
             const questMark = isQuestDestination(place, active);
             const questNextStep = place === nextQuestStep;
@@ -282,6 +293,31 @@ export function MapScreen({
           })}
         </div>
       </div>
+
+      {lockedOverflowPlaces.length > 0 ? (
+        <section className="map-locked-routes" aria-label={t('Locked routes')}>
+          <p className="eyebrow map-locked-routes-label">{t('Locked routes')}</p>
+          <div className="map-locked-routes-list">
+            {lockedOverflowPlaces.map(({ name: place, state }) => {
+              const questMark = isQuestDestination(place, active);
+              const questNextStep = place === nextQuestStep;
+              return (
+                <button
+                  type="button"
+                  key={place}
+                  className={`map-locked-route ${state}`}
+                  onClick={() => pickDestination(place)}
+                  aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}${questMark ? ` · ${t('Quest destination')}` : ''}`}
+                  title={displayLocation(place, locale)}
+                >
+                  <span className="map-locked-route-glyph" aria-hidden="true">🔒</span>
+                  <span>{displayLocationShort(place, locale)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <details className="map-legend-details">
         <summary>{t('Map legend')}</summary>

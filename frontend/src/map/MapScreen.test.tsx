@@ -72,6 +72,8 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
     expect(screen.getByText(/Reachable from here/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
+    const lockedRoutes = screen.getByRole('region', { name: 'Locked routes' });
+    expect(within(lockedRoutes).getByRole('button', { name: /Moonbroken Landing.*Locked route/ })).toBeInTheDocument();
   });
 
   it('orients the player before the map and keeps reference details secondary', () => {

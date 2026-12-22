@@ -298,7 +298,7 @@ export function mapLockReason(
 
 export type MapNodeState = 'current' | 'adjacent' | 'visited' | 'locked' | 'hidden' | 'known';
 
-const LATER_LOCKED_ROUTES = new Set([
+export const LATER_LOCKED_ROUTES = new Set([
   'The Moonbroken Landing',
   'The Soft Ledger Cut',
   'The North Brass Yard',

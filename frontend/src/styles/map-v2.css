@@ -652,6 +652,52 @@
   background: #d1b783;
 }
 
+.map-screen-v2 .map-locked-routes {
+  margin: 0 0 10px;
+  padding: 9px 10px 10px;
+  border: 1px solid #6f563b;
+  border-radius: 9px;
+  background: #2b2118cc;
+}
+
+.map-screen-v2 .map-locked-routes-label {
+  margin: 0 0 7px;
+  color: #e8d5a3;
+  font-size: 0.72rem;
+}
+
+.map-screen-v2 .map-locked-routes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 7px;
+}
+
+.map-screen-v2 .map-locked-route {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border: 1px dashed #8c7658;
+  border-radius: 7px;
+  background: #463825;
+  color: #f0dfb9;
+  font: 650 0.78rem/1.2 var(--font-ui, system-ui, sans-serif);
+  text-align: left;
+}
+
+.map-screen-v2 .map-locked-route:hover,
+.map-screen-v2 .map-locked-route:focus-visible {
+  border-color: #e3c47c;
+  background: #5a452b;
+}
+
+.map-screen-v2 .map-locked-route-glyph {
+  flex: 0 0 auto;
+  font-size: 1rem;
+}
+
 .map-screen-v2 .map-graph-node.quest-next-step {
   --pin: #833318;
 }
