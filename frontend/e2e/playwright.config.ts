@@ -9,6 +9,7 @@ import {
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const visualOnly = process.env.E2E_SUITE === 'visual';
+const externalWebServers = process.env.E2E_EXTERNAL_SERVERS === '1';
 console.info(`[e2e] Playwright runtime Node=${process.version} executable=${process.execPath}`);
 if (process.version !== 'v24.24.0') {
   throw new Error(`[e2e] Playwright must use Node 24.24.0; received ${process.version} at ${process.execPath}`);
@@ -126,7 +127,7 @@ export default defineConfig({
       cwd: repositoryRoot,
       url: 'http://127.0.0.1:8001/health',
       timeout: 60_000,
-      reuseExistingServer: false,
+      reuseExistingServer: externalWebServers,
       env: {
         BOT_TOKEN: '123456:e2e-test-token',
         E2E_HOOKS_ENABLED: 'true',
@@ -150,7 +151,7 @@ export default defineConfig({
       cwd: frontendRoot,
       url: 'http://127.0.0.1:5174',
       timeout: 60_000,
-      reuseExistingServer: false,
+      reuseExistingServer: externalWebServers,
       env: {
         VITE_API_URL: '/api',
         VITE_API_PROXY_TARGET: 'http://127.0.0.1:8001',

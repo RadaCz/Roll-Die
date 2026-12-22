@@ -367,12 +367,20 @@ export async function postGameActionWithIdempotencyKey(
     timeout: 60_000,
   });
   expect(response.ok(), `stream action failed: ${action}`).toBeTruthy();
-  await Promise.race([
-    response.body(),
-    new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error(`stream body timeout after headers: ${action}`)), 60_000);
-    }),
-  ]);
+  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      response.body(),
+      new Promise<never>((_, reject) => {
+        timeoutHandle = setTimeout(
+          () => reject(new Error(`stream body timeout after headers: ${action}`)),
+          60_000,
+        );
+      }),
+    ]);
+  } finally {
+    if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+  }
 }
 
 export async function waitForPlayerCombatTurn(
@@ -475,6 +483,7 @@ export async function fetchCharacterState(
 ): Promise<CharacterSnapshot> {
   const response = await request.get(`${E2E_API_BASE}/characters/${characterId}`, {
     headers: { Authorization: `Bearer ${token}` },
+    timeout: 30_000,
   });
   await expect(response).toBeOK();
   return response.json() as Promise<CharacterSnapshot>;
