@@ -292,7 +292,6 @@ def test_engine_resolves_normalized_listen_from_open_intent():
     assert game is not None
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "phrase,expected",
     [
