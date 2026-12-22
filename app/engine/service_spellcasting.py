@@ -745,6 +745,24 @@ class SpellcastingPipeline:
                     apply_guiding_bolt_advantage(monster, "guiding_bolt", character.combat_round)
                 )
                 effect_facts["advantage_next_attack"] = True
+            if monster and monster.hp > damage and damage > 0:
+                from .combat_reactions import (
+                    FLAG_ENEMY_RAY_FROST_SLOWED,
+                    FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS,
+                )
+
+                if selected == "Ray of Frost":
+                    character.combat_flags[FLAG_ENEMY_RAY_FROST_SLOWED] = True
+                    effect_facts.update({"speed_reduction_ft": 10, "rider_applied": True})
+                    events.append(
+                        f"Ray of Frost slows {monster.name} by 10 ft until your next turn."
+                    )
+                elif selected == "Shocking Grasp":
+                    character.combat_flags[FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS] = True
+                    effect_facts.update({"no_reactions_until": "your_next_turn", "rider_applied": True})
+                    events.append(
+                        f"Shocking Grasp cuts off {monster.name}'s reactions until your next turn."
+                    )
         elif kind == "sleep":
             pool_faces = 5 + 2 * upcast
             pool_roll = self._engine.roll(f"{pool_faces}d8", 0)

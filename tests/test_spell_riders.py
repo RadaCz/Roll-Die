@@ -1,0 +1,70 @@
+"""Player-visible combat riders for cantrips with durable SRD consequences."""
+
+from __future__ import annotations
+
+import random
+
+from app.engine.models import MonsterState
+from app.engine.service import GameEngine
+from tests.test_spells import begin_combat, create_hero, force_high_rolls, grant_wizard_spell
+
+
+def test_ray_of_frost_reduces_enemy_movement_for_the_current_round():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Ray of Frost")
+    begin_combat(hero)
+    hero.combat_distance_ft = 60
+    hero.combat_movement_remaining_ft = 0
+    monster = MonsterState(
+        name="Bell Warden",
+        template_key="bell_warden",
+        hp=100,
+        max_hp=100,
+        armor_class=5,
+    )
+
+    result, returned = game.resolve_action(hero, "cast Ray of Frost at bell warden", monster)
+
+    assert result.state_changed
+    assert returned is monster
+    effect = result.spell_facts["effect"]
+    assert effect["rider_applied"] is True
+    assert effect["speed_reduction_ft"] == 10
+    assert any("slows Bell Warden by 10 ft" in event for event in result.events)
+    # Bell Warden's 30-ft speed is reduced to 20 ft, so it remains at 40 ft.
+    assert any("closes 20 ft (now 40 ft)" in event for event in result.events)
+
+
+def test_shocking_grasp_suppresses_opportunity_attack_until_next_turn():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Shocking Grasp")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    hero.combat_movement_remaining_ft = 30
+    monster = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=5,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Shocking Grasp at goblin", monster)
+    move, _ = game.resolve_action(hero, "step back 10 ft", monster)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert effect["rider_applied"] is True
+    assert effect["no_reactions_until"] == "your_next_turn"
+    assert any("cuts off Goblin scout's reactions" in event for event in cast.events)
+    assert any("without an opportunity attack" in event for event in move.events)
+    assert not any("Opportunity attack" in event for event in move.events)
+
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    assert "enemy_shocking_grasp_no_reactions" not in hero.combat_flags

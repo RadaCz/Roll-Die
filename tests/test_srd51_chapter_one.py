@@ -69,7 +69,7 @@ def test_fighter_and_rogue_have_no_level_one_spell_list():
             validate_spell_picks(character_class, ["Fire Bolt"], ["Magic Missile"])
 
 
-def test_wizard_combat_cantrips_use_srd_dice_and_flag_unmapped_riders():
+def test_wizard_combat_cantrips_use_srd_dice_and_track_remaining_riders():
     assert MODELED_SPELL_EFFECTS["Acid Splash"] == ("save_damage", "1d6", "dexterity", "none")
     assert MODELED_SPELL_EFFECTS["Poison Spray"] == ("save_damage", "1d12", "constitution", "none")
     assert MODELED_SPELL_EFFECTS["Ray of Frost"] == ("spell_attack", "1d8", None, None)
@@ -77,7 +77,10 @@ def test_wizard_combat_cantrips_use_srd_dice_and_flag_unmapped_riders():
     assert MODELED_SPELL_EFFECTS["Shocking Grasp"] == ("spell_attack", "1d8", None, None)
     assert "True Strike" not in MODELED_SPELL_EFFECTS
     assert "True Strike" in SPELL_UNMAPPED_RIDERS
-    assert "speed" in SPELL_UNMAPPED_RIDERS["Ray of Frost"][0]
+    assert "Ray of Frost" not in SPELL_UNMAPPED_RIDERS
+    assert SPELL_UNMAPPED_RIDERS["Shocking Grasp"] == (
+        "advantage on the attack if the target is wearing metal armor",
+    )
 
 
 def test_unmodeled_cleric_and_wizard_level_one_spells_stay_off_the_resolver():

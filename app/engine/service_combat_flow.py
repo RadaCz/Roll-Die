@@ -92,9 +92,10 @@ class CombatFlowSurface:
     def exit_combat(self, character: CharacterState) -> None:
         character.in_combat = False
         character.dodging = False
-        from .combat_reactions import sync_monster_to_combatant
+        from .combat_reactions import clear_enemy_spell_riders, sync_monster_to_combatant
 
         sync_monster_to_combatant(character, None)
+        clear_enemy_spell_riders(character)
         from .combat_positioning import clear_combat_positioning
         from .reactive_spells import clear_combat_reaction_pending, clear_shield_buff
 
@@ -293,7 +294,11 @@ class CombatFlowSurface:
         before_ft: int,
         delta_ft: int,
     ) -> list[str]:
-        from .combat_reactions import is_disengaged, movement_left_melee_reach
+        from .combat_reactions import (
+            FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS,
+            is_disengaged,
+            movement_left_melee_reach,
+        )
 
         if delta_ft <= 0:
             return []
@@ -301,6 +306,10 @@ class CombatFlowSurface:
             return []
         if is_disengaged(character):
             return ["You slip away — Disengage prevents an opportunity attack."]
+        if character.combat_flags.get(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS):
+            return [
+                "Shocking Grasp locks the enemy's reactions — you move without an opportunity attack."
+            ]
         if character.hp <= 0 or not character.in_combat:
             return []
         if monster.hp <= 0:

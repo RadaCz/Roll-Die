@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 
 FLAG_DISENGAGED = "disengaged"
 FLAG_ENEMY_REACTION_USED = "enemy_reaction_used"
+FLAG_ENEMY_RAY_FROST_SLOWED = "enemy_ray_of_frost_slowed"
+FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS = "enemy_shocking_grasp_no_reactions"
 # Documented contract for future forced-movement / teleport hooks (Sprint 30).
 VOLUNTARY_MOVEMENT_OA = True
 
@@ -39,6 +41,12 @@ def set_disengaged(character: CharacterState, value: bool) -> None:
 
 def clear_disengage_on_player_turn(character: CharacterState) -> None:
     set_disengaged(character, False)
+
+
+def clear_enemy_spell_riders(character: CharacterState) -> None:
+    """Clear one-turn enemy riders applied by the player's spells."""
+    character.combat_flags.pop(FLAG_ENEMY_RAY_FROST_SLOWED, None)
+    character.combat_flags.pop(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS, None)
 
 
 def reset_enemy_reaction_for_new_enemy_turn(character: CharacterState) -> None:

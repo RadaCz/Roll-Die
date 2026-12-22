@@ -138,10 +138,8 @@ SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
         "the target cannot regain hit points until the start of your next turn",
         "undead targets have disadvantage on attack rolls against you",
     ),
-    "Ray of Frost": ("the target's speed is reduced by 10 feet",),
     "Shocking Grasp": (
         "advantage on the attack if the target is wearing metal armor",
-        "the target cannot take reactions until the start of its next turn",
     ),
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
