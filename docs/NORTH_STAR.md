@@ -64,7 +64,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2026-12-22):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — P1 combat contract closure is green on tip `c156ed62`; next is organic continuation/human CPE **27–30** + řádek **19** WebView prep. Tip/CI: STATE Snapshot only.
+**Current execution head (2026-12-22):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — combat action/equipment and warning contracts are green on tip `fd5b5085`; next is organic continuation/human CPE **27–30** + řádek **19** WebView prep. Tip/CI: STATE Snapshot only.
 
 ---
 

@@ -44,7 +44,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **HOTOVO** (`31744649`) |
 | 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **HOTOVO** (tip `baff556d`, CI **50088359137**) |
 | 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **HOTOVO** — regression verified on `baff556d` (lokální `test:e2e:responsive` + combat/play visual slices exit **0**; bez nového CSS diff) |
-| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **ČÁSTEČNĚ HOTOVO** — machine MERGED **6–7** + P1 combat closure (`c156ed62` / CI **#1643**); human **27–30** otevřeno |
+| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **ČÁSTEČNĚ HOTOVO** — machine MERGED **6–7** + combat action/equipment closure (`fd5b5085` / CI **#1650**); human **27–30** otevřeno |
 | 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **TEĎ (prep)** — owner WebView + Railway SHA |
 | 20 | Architektura fáze **2–5** | Po řádku **19** | MERGED **10**; journal SSOT | **PAK** |
 
@@ -71,10 +71,10 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | `c156ed62f3808b606186ce6c652eb1088497d53c` — [Actions run **51162216757**](https://github.com/RadaCz/Roll-Die/actions/runs/51162216757) **`success`** (`head_sha` match) |
+| **Tip (verified green)** | `fd5b5085b1261d54bf31106a89c2fd666afb4063` — [Actions run **51179616916**](https://github.com/RadaCz/Roll-Die/actions/runs/51179616916) **`success`** (`head_sha` match) |
 | **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
 | **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
-| **Scope** | P1 combat/economy holes jsou na tipu uzavřené; **ne** reopen billing / layout / Second Wind bez nové regrese |
+| **Scope** | Action economy, equipment, Spare the Dying, locked-route display a warning cleanup jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
 
 ### PAK — po owner WebView — § **2** řádek **19** Telegram WebView acceptance (MERGED **9**)
 

@@ -8,22 +8,24 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `c156ed62` — P1 combat contract closure: validated action economy, arrows/bolts, weapon properties, damage types, and regression coverage. |
+| **Branch tip** | `fd5b5085` — combat action/equipment contract closure plus clean Alembic configuration; deterministic regression coverage. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`c156ed62f3808b606186ce6c652eb1088497d53c`** — [CI run **51162216757**](https://github.com/RadaCz/Roll-Die/actions/runs/51162216757), workflow **#1643**, **`success`** (`head_sha` match). Prior machine close **`424e8368`** — **50104785297**. |
-| **Local CPE evidence** | Fast backend: **3744 passed, 6 skipped, 21 deselected, 4 warnings**; CI also green for backend/Postgres/frontend/build and all listed journey/regression E2E. WebView **not claimed**. |
+| **Last verified green** | **`fd5b5085b1261d54bf31106a89c2fd666afb4063`** — [CI run **51179616916**](https://github.com/RadaCz/Roll-Die/actions/runs/51179616916), workflow **#1650**, **`success`** (`head_sha` match). Prior exact code close **`363923c8`** — **#1649**. |
+| **Local CPE evidence** | Combat contract matrix: **17 passed, no warnings**; Alembic migration contract: **4 passed, no warnings**; frontend: **998 tests passed**, typecheck/build green. CI #1650 green for backend/Postgres/frontend/build and all listed journey/regression E2E. WebView **not claimed**. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — organic Chapter One → Green Hand → Echo Ward run, human CPE **27–30**, then owner Telegram WebView/Railway acceptance. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 
-### 2026-12-22 — P1 combat contract closure
+### 2026-12-22 — deterministic combat contracts + warning closure
 
-**Shipped:** invalid potion/charm/Channel Divinity attempts no longer consume an action; Channel Divinity now validates before reserving its action; crossbows use one-at-a-time bolts and the bandit reward includes 20 bolts; `two-handed`, `loading`, and `heavy` weapon rules are enforced; shortsword, rapier, and dagger use piercing damage; progression-simulator turn sequencing was already fixed in `bf2ec2ec`.
+**Shipped:** invalid potion/charm/Channel Divinity attempts no longer consume an action; warning charm and muted brass dust use the same combat turn closure as potions; Rogue Cunning Dash/Disengage cannot spend a bonus action on the enemy turn; Action Surge preserves its specific invalid-use reason; equipment changes in combat validate ownership and consume the main action; crossbows use one-at-a-time bolts and the bandit reward includes 20 bolts; `two-handed`, `loading`, and `heavy` weapon rules are enforced; shortsword, rapier, and dagger use piercing damage; Spare the Dying and later-location locked-route display are closed; progression-simulator turn sequencing was already fixed in `bf2ec2ec`.
 
-**Verify:** local fast gate `3744 passed, 6 skipped, 21 deselected, 4 warnings`; targeted P1 suite green; [CI #1643](https://github.com/RadaCz/Roll-Die/actions/runs/51162216757) green on exact `c156ed62f3808b606186ce6c652eb1088497d53c`.
+**Verify:** targeted combat contract matrix **17 passed** with no warnings; Alembic contract **4 passed** with no warnings; [CI #1650](https://github.com/RadaCz/Roll-Die/actions/runs/51179616916) green on exact `fd5b5085b1261d54bf31106a89c2fd666afb4063`.
 
-**Open:** Spare the Dying contract, later-location map lock display, painted Green Hand plates, organic continuation playtest, and physical Telegram WebView/Railway verification remain open. The four P1 combat blockers are closed on this tip; this is not yet a human-accepted public alpha.
+**Open:** painted Green Hand WebP plates / location art, an organic first-run Chapter One → Green Hand → Echo Ward proof without fixture restoration, physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. The listed action-economy, equipment, Spare the Dying, and locked-route blockers are closed; this is not yet a human-accepted public alpha.
+
+**UI audit:** competitor screenshots reinforce a compact combat status strip, explicit Weapons/Spells/Items/Abilities grouping, readable action costs, and visible Main hand/Off hand/Armor/Ammo slots. These are useful readability references for Roll&Die; no competitor assets or copied UI were added.
 
 ### 2025-12-17 — Row **18** machine flush + row **19** prep (docs-rules)
 
