@@ -559,6 +559,7 @@ const cs: Record<string, string> = {
   'Toward the quest': 'Směr k úkolu',
   'Visited': 'Navštíveno',
   'Locked route': 'Zamčená cesta',
+  'Locked routes': 'Zamčené cesty',
   'Map legend': 'Legenda mapy',
   'Campaign map': 'Mapa kampaně',
   'Current objective': 'Aktuální ukol',
