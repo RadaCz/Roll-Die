@@ -350,12 +350,15 @@ const cs: Record<string, string> = {
   'You already used your bonus action this turn.': 'V tomto kole jsi už použil bonusovou akci.',
   'You already used your reaction this round.': 'V tomto kole jsi už použil reakci.',
   'Disengage': 'Odpojit se',
-  'Disengage (Cunning)': 'Odpojit se (Cunning)',
+  'Disengage (Cunning)': 'Odpojit se (Lestný tah)',
   'Action: move without provoking opportunity attacks this turn.':
     'Akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
+  'Bonus action: move without provoking opportunity attacks this turn.':
+    'Bonusová akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
   'Opportunity attack': 'Útok příležitosti',
   'Healing Word uses your bonus action in combat.': 'Healing Word v boji spotřebuje bonusovou akci.',
-  'Stealth (bonus action) to gain advantage for Sneak Attack.': 'Stealth (bonusová akce) pro výhodu ke Sneak Attack.',
+  'Stealth (bonus action) to gain advantage for Sneak Attack.':
+    'Plížení (bonusová akce) pro výhodu ke Kradmému útoku.',
   'End turn': 'Konec tahu',
   'Pass to the enemy when you are done acting.': 'Předej tah nepříteli, až skončíš.',
   Cast: 'Seslat',
@@ -477,16 +480,32 @@ const cs: Record<string, string> = {
     'Teď nemáš modelovaná bojová kouzla — zkus Útok nebo schopnost povolání.',
   'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',
   Target: 'Cíl',
+  Dash: 'Sprint',
+  'Preserve Life': 'Zachovat život',
+  'Turn Undead': 'Obrátit nemrtvé',
+  'Channel Divinity': 'Kanál božství',
   'Destroy Undead': 'Zničit nemrtvé',
+  'Bonus action: Dash, Disengage, or Hide in combat.':
+    'Bonusová akce: Sprint, Odpojit se nebo Schovat se v boji.',
+  'Preserve Life (heal) or Turn Undead (undead foes).':
+    'Zachovat život (léčení) nebo Obrátit nemrtvé (proti nemrtvým).',
   'Channel Divinity: weak undead fail their save and are destroyed.':
-    'Channel Divinity: slabí nemrtví neuspějí v záchraně a jsou zničeni.',
+    'Kanál božství: slabí nemrtví neuspějí v záchraně a jsou zničeni.',
   'Channel Divinity: undead foes must resist or flee.':
-    'Channel Divinity: nemrtví musí uspět v záchraně nebo utečou.',
+    'Kanál božství: nemrtví musí uspět v záchraně nebo utečou.',
+  'Channel Divinity: heal using your Life domain pool (5 × level HP).':
+    'Kanál božství: léč se zásobou Domény života (5 × úroveň ŽP).',
+  'Cunning Action: gain movement equal to your speed (bonus action).':
+    'Lestný tah: získáš pohyb ve výši své rychlosti (bonusová akce).',
+  'Cunning Action: Stealth to gain advantage for Sneak Attack.':
+    'Lestný tah: Plížení ti dá výhodu pro Kradmý útok.',
+  'Bonus action: Stealth to gain advantage for Sneak Attack.':
+    'Bonusová akce: Plížení ti dá výhodu pro Kradmý útok.',
   'Sneak Attack ready': 'Sneak Attack připraven',
   'Sneak Attack spent': 'Sneak Attack spotřebován',
   'Sneak Attack': 'Kradmý útok',
   '{dice} extra on a hit with a finesse weapon — strike to apply.':
-    '{dice} navíc při zásahu finesse zbraní — udeř pro uplatnění.',
+    '{dice} navíc při zásahu obratnostní zbraní — zaútoč pro uplatnění.',
   '{dice} when you attack with advantage or while hidden — Hide or gain advantage first.':
     '{dice} při útoku s výhodou nebo ve skrytu — nejdřív se schovej nebo získej výhodu.',
   'Extra damage from Sneak Attack already applied this turn.':
@@ -622,9 +641,9 @@ const cs: Record<string, string> = {
   'Take a short rest first': 'Nejdřív krátký odpočinek',
   Hide: 'Skrýt',
   'Stealth to gain advantage for Sneak Attack.':
-    'Stealth pro výhodu k Kradmému útoku.',
+    'Plížení pro výhodu ke Kradmému útoku.',
   'Bonus action: recover 1d10 + level HP (once per rest).':
-    'Bonus: 1k10 + úroveň HP (jednou za odpočinek).',
+    'Bonusová akce: obnoví 1k10 + úroveň ŽP (jednou za odpočinek).',
   'Disciple of Life bonus on healing spells; Bless and Cure Wounds always prepared.':
     'Bonus Učedníka života na léčení; Požehnání a Léčení ran vždy připraveny.',
   Progress: 'Postup',
@@ -1138,8 +1157,6 @@ const cs: Record<string, string> = {
   'Maximum HP increased by {amount}.': 'Maximální životy se zvýšily o {amount}.',
   'New abilities: {list}.': 'Nové schopnosti: {list}.',
   'Coming later: {list}.': 'Připravuje se: {list}.',
-  'Hide (bonus action). Dash and bonus Disengage are not modeled yet.':
-    'Lestný tah: Schovat se, Sprint nebo Odpojit se jako bonusová akce.',
   'Sprint': 'Sprint',
   'Action: gain {distance} more movement this turn.':
     'Akce: získáš dalších {distance} pohybu v tomto tahu.',
