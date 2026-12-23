@@ -514,7 +514,9 @@ describe('Telegram Mini App', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Study the fresh tracks' }));
-    expect(screen.queryByRole('button', { name: /^Attack\b/ })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /^Attack\b/ })).not.toBeInTheDocument();
+    });
   });
 
   it('keeps the first-session greeting until a committed journal turn', async () => {
