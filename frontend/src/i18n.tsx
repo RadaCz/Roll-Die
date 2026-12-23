@@ -178,6 +178,8 @@ const cs: Record<string, string> = {
     'Než se Ozvěnové bariéry dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
   'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.':
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
+  'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.':
+    'Vojenská hodnost ti ukáže přístup mezi stany — plížení je tu snazší než holý boj se strážemi.',
   'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.':
     'Světlo může vodního otravce odhalit jistěji — holé poslouchání nebo opatrný přístup pořád zůstávají možnosti.',
   'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.':

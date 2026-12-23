@@ -2492,4 +2492,30 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreClassCapabilityChip(fighter, bluffChip)).toBe(921);
     expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
   });
+
+  it('surfaces soldier layout stealth coaching and boosts sneak chip after military rank', () => {
+    const soldier = stub({
+      character_class: 'fighter',
+      background: 'soldier',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Stealth', 'Athletics'],
+      quest_flags: { soldier_bandit_layout: true, bg_soldier_rank_used: true },
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'bandit.sneak_sentries',
+          label_key: 'Sneak past sentries',
+          action: 'sneak past the bandit sentries',
+          priority: 85,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(soldier, t)).toMatch(/soldier bearing maps the tent lanes/i);
+    const sneakChip = {
+      key: 'bandit.sneak_sentries',
+      action: 'sneak past the bandit sentries',
+      label: 'Sneak',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(soldier, sneakChip)).toBe(922);
+  });
 });

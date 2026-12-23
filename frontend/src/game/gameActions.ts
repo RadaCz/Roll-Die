@@ -1424,6 +1424,7 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   if (byClass[klass]?.includes(key)) return 922;
   if (key === 'crypt.study_echo_ward' && (skills.has('Arcana') || skills.has('Investigation'))) return 921;
   if (key === 'bandit.sneak_sentries' && !flags.bandit_stealth_challenge_done && skills.has('Stealth')) {
+    if (flags.soldier_bandit_layout) return 922;
     return 921;
   }
   if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
@@ -1517,6 +1518,11 @@ export function explorationClassCapabilityHint(
       && available('bandit.sneak_sentries')
       && skills.has('Stealth')
     ) {
+      if (flags.soldier_bandit_layout) {
+        return t(
+          'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.',
+        );
+      }
       return t(
         'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
       );
