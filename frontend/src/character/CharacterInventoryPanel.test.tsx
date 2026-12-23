@@ -273,6 +273,28 @@ describe('CharacterInventoryPanel', () => {
     expect(onAction).toHaveBeenCalledWith('use muted brass dust');
   });
 
+  it('disables potion and muted dust after the combat action is spent', () => {
+    const hero = {
+      ...base,
+      inventory: ['Healing Potion', 'Muted brass dust'],
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+      combat_flags: { action_used: true, bonus_action_used: false },
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Healing Potion/i }));
+    const potion = screen.getByRole('button', { name: /Use potion/i });
+    expect(potion).toBeDisabled();
+    expect(potion).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+
+    fireEvent.click(screen.getByRole('button', { name: /Muted brass dust/i }));
+    const dust = screen.getByRole('button', { name: /Use muted brass dust/i });
+    expect(dust).toBeDisabled();
+    expect(dust).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+  });
+
   it('blocks equipment after the combat action is already spent', () => {
     const hero = {
       ...base,

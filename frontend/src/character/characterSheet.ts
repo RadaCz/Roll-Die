@@ -93,6 +93,9 @@ export function mutedBrassDustUseBlocked(character: Character): string | null {
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before using items.';
   }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn.';
+  }
   return null;
 }
 
@@ -191,6 +194,9 @@ export function potionUseBlocked(character: Character): string | null {
   }
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before using items.';
+  }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn.';
   }
   return null;
 }

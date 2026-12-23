@@ -142,7 +142,7 @@ class ClassFeatureSurface:
                     costs_adventure_mana=False,
                     action_rejected=character.in_combat,
                 ), monster
-            if character.in_combat and monster:
+            if character.in_combat:
                 cost_ok, cost_reason = reserve_combat_cost(character, "action")
                 if not cost_ok:
                     return combat_action_denied(action, cost_reason), monster

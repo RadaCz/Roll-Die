@@ -130,6 +130,7 @@ def test_aid_beat_names_the_max_hp_bolster():
     mark_player_turn_start(hero)
     again, _ = game.resolve_action(hero, "cast Aid", monster)
     assert not again.state_changed
+    assert not hero.combat_flags.get("action_used")
     assert hero.spell_slots.get(2) == 1
     assert hero.max_hp == 15
     again_beats = [

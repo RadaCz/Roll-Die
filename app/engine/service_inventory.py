@@ -206,7 +206,10 @@ class InventorySurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         game = self._engine
-        in_combat = monster is not None and character.in_combat
+        # Combat economy belongs to the persisted character state.  Do not
+        # make it optional just because a malformed/direct caller omitted the
+        # mirrored monster payload.
+        in_combat = bool(character.in_combat)
         if in_combat:
             blocked = game._require_player_combat_turn(character, action)
             if blocked:

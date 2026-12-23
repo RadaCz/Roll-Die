@@ -269,9 +269,15 @@ class CombatFlowSurface:
     ) -> tuple[list[str], dict]:
         from .combat_action_economy import spend_reaction
         from .combat_reactions import opportunity_attack_preamble, sync_monster_to_combatant
+        from .equipment import equipped_weapon
 
         if monster.hp <= 0 or not character.in_combat:
             return [], {}
+        weapon = equipped_weapon(character)
+        if weapon.weapon_type != "melee":
+            return [
+                f"You cannot make an opportunity attack with {weapon.name}; your reaction remains available."
+            ], {}
         ok, reason = spend_reaction(character)
         if not ok:
             return [reason], {}

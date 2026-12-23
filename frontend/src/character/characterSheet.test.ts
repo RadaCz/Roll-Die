@@ -108,6 +108,15 @@ describe('characterSheet', () => {
     expect(potionUseBlocked({ ...hero, in_combat: true, combat_turn: 'enemy' })).toMatch(/Wait for your turn/);
   });
 
+  it('blocks potion after the combat action is already spent', () => {
+    expect(potionUseBlocked({
+      ...hero,
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+    })).toBe('You already used your action this turn.');
+  });
+
   it('allows muted brass dust on the player combat turn', () => {
     expect(mutedBrassDustUseBlocked({
       ...hero,
@@ -130,5 +139,15 @@ describe('characterSheet', () => {
       in_combat: true,
       combat_turn: 'reaction',
     })).toMatch(/Resolve the incoming attack/);
+  });
+
+  it('blocks muted brass dust after the combat action is already spent', () => {
+    expect(mutedBrassDustUseBlocked({
+      ...hero,
+      inventory: ['Muted brass dust'],
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+    })).toBe('You already used your action this turn.');
   });
 });

@@ -533,6 +533,31 @@ class SpellcastingPipeline:
                 return combat_action_denied(
                     action, range_ctx.denial, spell_facts=out_of_range_facts
                 ), monster
+
+        # Validate this no-op before reserving the combat action.  A second
+        # Aid has no effect and spends no slot; it must not still consume the
+        # player's main action just because the cast was attempted in combat.
+        if kind == "aid_hp" and character.quest_flags.get("aid_hp_bonus"):
+            self._engine._commit_spell_effect(
+                character,
+                monster,
+                selected,
+                {"healing": 0, "already_active": True},
+            )
+            return TurnResult(
+                action,
+                ["Aid is already bolstering you. No spell slot was spent."],
+                False,
+                spell_facts={
+                    "spell_name": selected,
+                    "spell_level": level,
+                    "slot_level": None,
+                    "slot_consumed": False,
+                    "effect": {"type": "aid_hp", "already_active": True},
+                    "target_hp_after": character.hp,
+                    "save_result": None,
+                },
+            ), monster
     
         opening_events: list[str] = []
         if damage_kind and monster and not character.in_combat:
@@ -595,27 +620,6 @@ class SpellcastingPipeline:
                 events.append(f"{selected} restores {amount} HP. Your HP: {character.hp}/{character.max_hp}.")
             spell_outcome = {"healing": amount}
         elif kind == "aid_hp":
-            if character.quest_flags.get("aid_hp_bonus"):
-                self._engine._commit_spell_effect(
-                    character,
-                    monster,
-                    selected,
-                    {"healing": 0, "already_active": True},
-                )
-                return TurnResult(
-                    action,
-                    ["Aid is already bolstering you. No spell slot was spent."],
-                    False,
-                    spell_facts={
-                        "spell_name": selected,
-                        "spell_level": level,
-                        "slot_level": None,
-                        "slot_consumed": False,
-                        "effect": {"type": "aid_hp", "already_active": True},
-                        "target_hp_after": character.hp,
-                        "save_result": None,
-                    },
-                ), monster
             boost = int(dice)
             character.quest_flags["aid_hp_bonus"] = boost
             before_hp = character.hp

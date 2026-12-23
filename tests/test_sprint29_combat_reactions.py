@@ -15,7 +15,7 @@ from app.engine.combat_reactions import (
     reset_enemy_reaction_for_new_enemy_turn,
     set_disengaged,
 )
-from app.engine.equipment import load_character_state
+from app.engine.equipment import load_character_state, sync_item_instances
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
 
@@ -115,6 +115,22 @@ def test_player_opportunity_attack_spends_reaction(game: GameEngine):
     assert any("opportunity attack" in e.casefold() for e in events)
     assert hero.combat_flags.get(FLAG_REACTION_USED)
     assert movement_left_melee_reach(before_ft, hero.combat_distance_ft)
+
+
+def test_ranged_weapon_does_not_spend_reaction_on_invalid_opportunity_attack(game: GameEngine):
+    hero, monster = _melee_combat(game)
+    hero.inventory = ["longbow", "20 arrows"]
+    sync_item_instances(hero)
+    hero.combat_turn = "enemy"
+    hero.combat_flags[FLAG_REACTION_USED] = False
+    from app.engine.combat_positioning import enemy_retreat_from_melee, monster_profile
+
+    enemy_retreat_from_melee(hero, monster_profile("goblin"), target_ft=30)
+    events, _ = game._player_opportunity_attack_on_enemy(hero, monster)
+
+    assert any("reaction remains available" in event for event in events)
+    assert not hero.combat_flags.get(FLAG_REACTION_USED)
+    assert monster.hp == 12
 
 
 def test_forced_movement_helper_does_not_trigger_oa_engine_path(game: GameEngine):

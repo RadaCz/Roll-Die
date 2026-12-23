@@ -67,6 +67,19 @@ def test_valid_potion_use_consumes_the_action_once():
     assert "healing potion" not in hero.inventory
 
 
+def test_equipment_change_cannot_bypass_action_cost_without_monster_payload():
+    game = GameEngine(random.Random(22))
+    hero, _monster = _combatant(game)
+    hero.inventory.append("mace")
+    sync_item_instances(hero)
+
+    result, returned_monster = game.resolve_action(hero, "equip mace", None)
+
+    assert result.state_changed
+    assert returned_monster is None
+    assert hero.combat_flags.get("action_used") is True
+
+
 def test_invalid_channel_divinity_does_not_consume_action():
     game = GameEngine(random.Random(3))
     cleric, monster = _combatant(game, "cleric")
@@ -84,6 +97,21 @@ def test_invalid_channel_divinity_does_not_consume_action():
     assert not living.state_changed
     assert not cleric.combat_flags.get("action_used")
     assert cleric.channel_divinity_available
+
+
+def test_preserve_life_cannot_bypass_action_cost_without_monster_payload():
+    game = GameEngine(random.Random(23))
+    cleric, _monster = _combatant(game, "cleric")
+    cleric.level = 2
+    cleric.divine_domain = "life"
+    cleric.channel_divinity_available = True
+    cleric.hp = max(1, cleric.max_hp // 3)
+
+    result, returned_monster = game.resolve_action(cleric, "preserve life", None)
+
+    assert result.state_changed
+    assert returned_monster is None
+    assert cleric.combat_flags.get("action_used") is True
 
 
 def test_bolts_are_consumed_one_at_a_time():
