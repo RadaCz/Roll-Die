@@ -21,39 +21,28 @@ class CombatFlowSurface:
     @staticmethod
     def recover_from_combat_defeat(character: CharacterState) -> list[str]:
         """MVP defeat: combat ends, hero wakes at the safe hub with 1 HP."""
-        from .combat_positioning import clear_combat_positioning
+        CombatFlowSurface.exit_combat(character)
 
         if getattr(character, "hardcore_mode", False):
             character.hp = 0
-            character.in_combat = False
             character.death_state = "fallen"
-            clear_combat_positioning(character)
             character.combat_turn = "player"
             character.combat_round = 0
-            character.dodging = False
             character.invisible = False
-            from .combat_action_economy import clear_economy_on_combat_end
-
-            clear_economy_on_combat_end(character)
             return [
                 "You fall in combat. In Hardcore mode there is no return — your story ends here.",
             ]
 
         character.hp = 1
         character.location = SAFE_RESPAWN_LOCATION
-        character.in_combat = False
-        clear_combat_positioning(character)
         character.combat_turn = "player"
         character.combat_round = 0
-        character.dodging = False
         character.invisible = False
         character.death_state = "alive"
         character.exploration_cooldown = 1
         from .combat_continuity import mark_combat_exit_won
-        from .combat_action_economy import clear_economy_on_combat_end
 
         mark_combat_exit_won(character)
-        clear_economy_on_combat_end(character)
         from .story_beat_common import note_all_story_fight_defeated
 
         # Ensure Green Hand / continuation hooks are registered once.
@@ -89,7 +78,8 @@ class CombatFlowSurface:
             )
         return [], None
 
-    def exit_combat(self, character: CharacterState) -> None:
+    @staticmethod
+    def exit_combat(character: CharacterState) -> None:
         character.in_combat = False
         character.dodging = False
         from .combat_reactions import clear_enemy_spell_riders, sync_monster_to_combatant

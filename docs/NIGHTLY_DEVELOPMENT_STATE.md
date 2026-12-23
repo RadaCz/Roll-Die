@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `9bafd03c` — reaction interruption, legality and actual-hit contracts. [CI #1666](https://github.com/RadaCz/Roll-Die/actions/runs/51267147609) failed on three E2E proof paths; focused harness repair in progress. |
+| **Branch tip** | `5b163fdd` — reaction fixes + validated harness repairs. [CI #1667](https://github.com/RadaCz/Roll-Die/actions/runs/51272022642) isolated a stale boss-phase marker after defeat; focused engine repair in progress. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
@@ -44,6 +44,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Cause / fix-forward:** Inflict Wounds killed its target and the UI correctly closed combat; its spec still required a live combat-deck roll. It now verifies the persisted attack beat unconditionally and compares the visible roll/AC either in the live deck or the expanded saved journal after Victory. Both Warden timeouts stalled on a `.combat-boss-phase` text read after the engine had already respawned the defeated hero at the Cellar (`hp=1`, `in_combat=false` in trace/API). Phase probes now return when the fight is over and read existing nodes without waiting for a deleted card; active engine phase-II display assertions remain strict. No timeout or boss gate was increased.
 
 **Local repair proof:** `cleric-inflict-wounds.spec.ts` **1 passed** (runner **83 s**, exit **0**); `wizard-cantrip-finish.spec.ts` + `vault-captive-pit-ui-playpass.spec.ts` **4 passed** (runner **442 s**, exit **0**), including recovery/re-engagement, Caldus report and reload. `typecheck:e2e` exit **0**; harness validator **0 errors / 0 warnings**; harness/phase-timeout pytest **12 passed**. Exact-SHA CI for the repair remains pending at landing.
+
+### 2026-12-23 — CI #1667: defeat cleanup at the engine source
+
+**Evidence:** [CI #1667](https://github.com/RadaCz/Roll-Die/actions/runs/51272022642) on exact `5b163fdd540432ea325a4c06e185fe28990fa27e` passed the three previously failing E2E branches but failed `e2e (journey spine)`: the final Warden never entered phase II. API states from the trace showed a fresh boss with `boss_phase=1`, HP below half, and stale `bell_warden_chorus_triggered=true` from a prior defeat. This is an engine defect, not permission to weaken the phase-II assertion.
+
+**Fix-forward:** normal/Hardcore defeat now calls the same encounter cleanup as other combat exits. It clears the combatant, reaction window, Shield, enemy spell riders, positioning, economy and boss marker before recovery is persisted. Existing normal 1-HP recovery, Hardcore death, inventory and story choices remain covered by regression assertions. A new Warden can fire a fresh Chorus after reload. Targeted phase/defeat/chapter/reaction proof: **65 passed**, no warnings. Final local backend proof: **3801 passed, 6 skipped**, with `-W error::starlette.exceptions.StarletteDeprecationWarning`; primary spine UI: **1 passed**, all phases pass, exit **0**.
 
 ### 2026-12-22 — remaining combat economy holes closed
 

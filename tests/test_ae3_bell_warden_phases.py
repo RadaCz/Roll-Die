@@ -3,6 +3,8 @@
 import random
 from dataclasses import asdict
 
+import pytest
+
 from app.db import decode_character_state, encode_character_state
 from app.engine.bell_warden_boss import (
     BELL_CHORUS_DC,
@@ -197,6 +199,51 @@ def test_second_encounter_resets_chorus_and_phase_i(monkeypatch):
     events, _ = maybe_bell_warden_phase_transition(game, hero, monster2)
     assert events
     assert monster2.boss_phase == 2
+
+
+@pytest.mark.parametrize("hardcore", [False, True])
+def test_defeat_clears_encounter_state_before_persistence(monkeypatch, hardcore):
+    game, hero, monster = _warden_fight_setup()
+    hero.hardcore_mode = hardcore
+    monster.hp = 19
+    monkeypatch.setattr(game, "resolve_saving_throw", lambda c, r: _mock_wis_save_success())
+    maybe_bell_warden_phase_transition(game, hero, monster)
+    hero.combatant = asdict(monster)
+    hero.shield_active = True
+    hero.combat_reaction_pending = {"kind": "shield_vs_attack"}
+    hero.combat_flags.update({
+        "action_used": True, "reaction_used": True,
+        "enemy_shocking_grasp_no_reactions": True,
+    })
+    hero.combat_distance_ft = 10
+    hero.combat_movement_remaining_ft = 15
+    inventory = list(hero.inventory)
+    flags = dict(hero.quest_flags)
+
+    game._recover_from_combat_defeat(hero)
+    from app.engine.equipment import load_character_state
+
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    assert not restored.in_combat
+    assert restored.combatant is None
+    assert not restored.shield_active
+    assert not restored.combat_reaction_pending
+    assert not restored.combat_flags.get(COMBAT_FLAG_CHORUS_TRIGGERED)
+    assert not restored.combat_flags.get("enemy_shocking_grasp_no_reactions")
+    assert not restored.combat_flags.get("reaction_used")
+    assert restored.hp == (0 if hardcore else 1)
+    assert restored.death_state == ("fallen" if hardcore else "alive")
+    assert restored.inventory == inventory
+    assert all(restored.quest_flags.get(key) == value for key, value in flags.items())
+
+    if not hardcore:
+        fresh = build_monster("normal", "bell_warden")
+        restored.in_combat = True
+        restored.combatant = asdict(fresh)
+        fresh.hp = 19
+        events, _ = maybe_bell_warden_phase_transition(game, restored, fresh)
+        assert events, "A retry after defeat must trigger its own Bell Chorus"
+        assert fresh.boss_phase == 2
 
 
 def test_clear_on_combat_end():
