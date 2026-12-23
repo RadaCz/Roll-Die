@@ -603,9 +603,16 @@ function AppContent() {
     const enteredGame = screen === 'game' && prevScreenRef.current !== 'game';
     prevScreenRef.current = screen;
     if (enteredGame && character?.id && !busy) {
-      void refreshCharacter(character.id);
+      // Fixture-driven and background mutations can change both the current
+      // character snapshot and the journal while the user is on another tab.
+      // Re-entering Adventure must refresh both surfaces; refreshing only the
+      // character leaves the play screen with a fresh scene but no journal.
+      void Promise.all([
+        refreshCharacter(character.id),
+        refreshEvents(character.id),
+      ]);
     }
-  }, [screen, character?.id, busy, refreshCharacter]);
+  }, [screen, character?.id, busy, refreshCharacter, refreshEvents]);
 
   useEffect(() => {
     const syncFromServer = () => {
