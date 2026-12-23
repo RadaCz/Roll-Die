@@ -71,10 +71,10 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | `8a85e42ffe0c9d140860d7f43f74be53556a7d79` — [Actions run **51202676446**](https://github.com/RadaCz/Roll-Die/actions/runs/51202676446) **`success`** (`head_sha` match; 22/22 jobs) |
+| **Tip (verified green)** | `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` — [Actions run **51259756338**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) **`success`** (`head_sha` match; 21/21 executed jobs, docs-buffer gate skipped) |
 | **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
 | **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
-| **Scope** | Action economy, equipment, Spare the Dying, locked-route display, Green Hand plates, UI-only continuation travel, organic first-run proof a harness warning cleanup jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
+| **Scope** | Action economy, equipment, Spare the Dying, locked-route display, Green Hand plates, UI-only continuation travel, organic first-run proof, harness warning cleanup, invalid-before-economy caller guards, and inventory-panel action blockers jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
 
 ### PAK — po owner WebView — § **2** řádek **19** Telegram WebView acceptance (MERGED **9**)
 

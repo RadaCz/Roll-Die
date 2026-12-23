@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `8a85e42f` — clear mobile denial copy for blocked combat equipment changes, on top of combat item UI parity and the organic Chapter One → Green Hand → Echo Ward proof. |
+| **Branch tip** | `a67b74f9` — close remaining combat economy holes: no-op Aid, ranged opportunity attacks, malformed direct callers, and inventory-panel action blockers. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`8a85e42ffe0c9d140860d7f43f74be53556a7d79`** — [CI run **51202676446**](https://github.com/RadaCz/Roll-Die/actions/runs/51202676446), workflow **#1660**, **`success`** (`head_sha` match; 22/22 jobs). Prior exact code close **`397e0949`** — **#1658**. |
+| **Last verified green** | **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [CI run **51259756338**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), workflow **#1662**, **`success`** (`head_sha` match; 21/21 executed jobs, docs-buffer gate skipped). |
 | **Local CPE evidence** | Combat contract matrix: **7 passed, no warnings**; inventory/P1/feature contracts: **62 passed**; frontend combat UI contracts: **39 passed**; frontend typecheck/build green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -26,6 +26,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Green Hand visual plates, action-economy, equipment, Spare the Dying, locked-route blockers, and the machine-proven organic first run are closed; this is not yet a human-accepted public alpha.
 
 **UI audit:** competitor screenshots reinforce a compact combat status strip, explicit Weapons/Spells/Items/Abilities grouping, readable action costs, and visible Main hand/Off hand/Armor/Ammo slots. These are useful readability references for Roll&Die; no competitor assets or copied UI were added.
+
+### 2026-12-22 — remaining combat economy holes closed
+
+**Shipped:** a second `Aid` cast no longer consumes an action when it is already active; ranged weapons cannot spend a reaction on an opportunity attack; equipment and Preserve Life cannot bypass action costs through malformed/direct callers; Character Inventory now disables potion and muted-brass-dust controls after the action is spent and explains why.
+
+**Verify:** local backend **3776 passed, 6 skipped** with one known Starlette/httpx deprecation warning; targeted frontend contracts **29 passed** and typecheck green; [CI #1662](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) green on exact `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` (21/21 executed jobs).
+
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. This remains machine-verified progress, not human-accepted public alpha.
 
 ### 2026-12-22 — Green Hand visuals + organic continuation proof
 
