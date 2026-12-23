@@ -2898,10 +2898,25 @@ export async function refreshAdventureUiAfterFixtureMutation(
   const pendingAuth = options?.initData
     ? beginCaptureTelegramAuth(page, options.initData)
     : null;
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
   if (pendingAuth) {
+    // A cold Telegram reload mints a fresh ApiKey. Callers that opt into this
+    // path receive that Bearer explicitly, otherwise their API token would be
+    // pruned later while the UI keeps working with the new one.
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
     if (options?.tokenRef) options.tokenRef.current = activeToken;
+  } else {
+    // Keep the existing API session. Switching away from and back to Adventure
+    // invokes App's authoritative refreshCharacter without minting another
+    // Telegram ApiKey, so fixture-driven map assertions cannot invalidate the
+    // token held by the surrounding journey helper.
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await expect(nav).toBeVisible({ timeout: 15_000 });
+    const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
+    if (await characterTab.isVisible().catch(() => false)) {
+      await characterTab.click();
+    }
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$|^Dobrodružství$/i }).click();
   }
   await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });

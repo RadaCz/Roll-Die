@@ -142,10 +142,14 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
     ).json()
 
     # Rejected no-op actions (for example a breather at full HP) are not journal
-    # turns. Use three valid exploration turns so this test covers ownership,
-    # newest-first ordering, and the response limit without relying on a stale
-    # pre-rejection contract.
-    for action_text in ("look around", "look around", "look around"):
+    # turns. Use three deterministic travel turns so this test covers ownership,
+    # chronological ordering, and the response limit without allowing a random
+    # exploration encounter to put the character into combat between requests.
+    for action_text in (
+        "travel to The Sunken Corridor",
+        "travel to The Shrine of the Forgotten",
+        "travel to The Goblin Market",
+    ):
         response = client.post(
             f"/characters/{character['id']}/actions",
             json={"action": action_text},
@@ -157,14 +161,16 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
         f"/characters/{character['id']}/events?limit=2", headers=owner_headers
     )
     assert events.status_code == 200
-    assert [event["action"] for event in events.json()] == ["look around", "look around"]
+    assert [event["action"] for event in events.json()] == [
+        "travel to The Shrine of the Forgotten",
+        "travel to The Goblin Market",
+    ]
     assert all({"id", "action", "result", "created_at"} <= event.keys() for event in events.json())
-    latest_result = events.json()[0]["result"]
+    latest_result = events.json()[-1]["result"]
     latest_lower = latest_result.lower()
     assert (
-        "Exploration roll" in latest_result
-        or "short rest" in latest_lower
-        or "cannot explore safely" in latest_lower
+        "You travel to The Goblin Market." in latest_result
+        or "goblin market" in latest_lower
     )
     assert client.get(f"/characters/{character['id']}/events?limit=0", headers=owner_headers).status_code == 422
 

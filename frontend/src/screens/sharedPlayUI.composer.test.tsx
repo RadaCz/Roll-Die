@@ -323,6 +323,81 @@ describe('ActionComposer mobile UX', () => {
     expect(route).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps the corridor Echo Ward continuation after the scene cap', () => {
+    const corridorHero: Character = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      quest_flags: { echo_ward_quest_accepted: true, river_seals_recovered: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'corridor.echo_departure',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.inspect_01', label_key: 'Inspect the wet stone', action: 'inspect the wet stone', priority: 100 },
+          { interaction_id: 'corridor.inspect_02', label_key: 'Listen to the water', action: 'listen to the water', priority: 99 },
+          { interaction_id: 'corridor.inspect_03', label_key: 'Search the silt', action: 'search the silt', priority: 98 },
+          { interaction_id: 'corridor.inspect_04', label_key: 'Study the marks', action: 'study the marks', priority: 97 },
+          { interaction_id: 'corridor.inspect_05', label_key: 'Check the old rope', action: 'check the old rope', priority: 96 },
+          { interaction_id: 'corridor.inspect_06', label_key: 'Watch the current', action: 'watch the current', priority: 95 },
+          { interaction_id: 'corridor.inspect_07', label_key: 'Read the chalk', action: 'read the chalk', priority: 94 },
+          { interaction_id: 'corridor.inspect_08', label_key: 'Search the bank', action: 'search the bank', priority: 93 },
+          {
+            interaction_id: 'corridor.travel_river_for_echo_ward',
+            label_key: 'Take the river route toward the Echo Ward',
+            action: 'travel to The Underground River',
+            priority: 60,
+          },
+        ],
+      },
+    };
+
+    renderComposer(corridorHero, []);
+
+    const route = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.travel_river_for_echo_ward"]',
+    );
+    expect(route).not.toBeNull();
+    expect(route).not.toHaveClass('suggested-chip-secondary');
+  });
+
+  it('keeps the active Mara pilgrim-pier continuation after the scene cap', () => {
+    const corridorHero: Character = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      quest_flags: { soft_ledger_pilgrim_door: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'corridor.pilgrim_pier',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.inspect_01', label_key: 'Inspect the wet stone', action: 'inspect the wet stone', priority: 100 },
+          { interaction_id: 'corridor.inspect_02', label_key: 'Listen to the water', action: 'listen to the water', priority: 99 },
+          { interaction_id: 'corridor.inspect_03', label_key: 'Search the silt', action: 'search the silt', priority: 98 },
+          { interaction_id: 'corridor.inspect_04', label_key: 'Study the marks', action: 'study the marks', priority: 97 },
+          { interaction_id: 'corridor.inspect_05', label_key: 'Check the old rope', action: 'check the old rope', priority: 96 },
+          { interaction_id: 'corridor.inspect_06', label_key: 'Watch the current', action: 'watch the current', priority: 95 },
+          { interaction_id: 'corridor.inspect_07', label_key: 'Read the chalk', action: 'read the chalk', priority: 94 },
+          { interaction_id: 'corridor.inspect_08', label_key: 'Search the bank', action: 'search the bank', priority: 93 },
+          {
+            interaction_id: 'corridor.ask_mara_pilgrim_pier',
+            label_key: 'Ask Mara about the pilgrim pier',
+            action: 'ask Mara about the pilgrim pier',
+            priority: 60,
+          },
+        ],
+      },
+    };
+
+    renderComposer(corridorHero, []);
+
+    const mara = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.ask_mara_pilgrim_pier"]',
+    );
+    expect(mara).not.toBeNull();
+  });
+
   it('keeps the trained bandit social approach in the primary deck', () => {
     const banditHero: Character = {
       ...hero,
@@ -404,6 +479,32 @@ describe('ActionComposer mobile UX', () => {
     expect(brass).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps the authored freed-scribe route in the primary action row', () => {
+    const corridorHero: Character = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      quest_flags: { mc_freed_prisoner: true, vault_unlocked: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.freed_scribe',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.follow_scribe_chalk', label_key: "Follow the scribe's chalk trail toward the Vault", action: 'travel to The Vault of Echoes', priority: 50 },
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 45 },
+          { interaction_id: 'corridor.listen_water', label_key: 'Listen to the water', action: 'listen to the water', priority: 35 },
+          { interaction_id: 'corridor.search', label_key: 'Search the corridor', action: 'search the corridor', priority: 30 },
+        ],
+      },
+    };
+
+    renderComposer(corridorHero, []);
+
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.follow_scribe_chalk"]',
+    )).not.toBeNull();
+  });
+
   it('keeps a moral IOU continuation visible in the primary deck', () => {
     const marketHero: Character = {
       ...hero,
@@ -428,6 +529,34 @@ describe('ActionComposer mobile UX', () => {
     );
     expect(iou).not.toBeNull();
     expect(iou).not.toHaveClass('suggested-chip-secondary');
+  });
+
+  it('keeps an unused background feature in the primary deck beside authored continuations', () => {
+    const soldierHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      background: 'soldier',
+      location: 'The Bandit Camp',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.crowded_authored_scene',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'corridor.inspect_brass_token', label_key: 'Study the brass token in the silt', action: 'inspect the brass token in the silt', priority: 90 },
+          { interaction_id: 'market.press_refuse_iou', label_key: 'Press Nib with the bloodstained IOU', action: 'press Nib with the bloodstained IOU', priority: 80 },
+          { interaction_id: 'bandit.bluff_captain', label_key: 'Talk past the captain', action: 'bluff the bandit captain', priority: 70 },
+          { interaction_id: 'bandit.search_camp', label_key: 'Search the camp', action: 'search the bandit camp', priority: 60 },
+        ],
+      },
+    };
+
+    renderComposer(soldierHero, []);
+
+    const rank = document.querySelector(
+      '.suggested-actions-row button[data-action="invoke military rank"]',
+    );
+    expect(rank).not.toBeNull();
   });
 
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {

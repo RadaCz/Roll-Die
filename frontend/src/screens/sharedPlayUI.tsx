@@ -825,6 +825,7 @@ function isSpecificTravelChip(chip: { key: string; action?: string; run?: string
       || (key.includes('.')
         && hay.includes('travel to ')
         && !/^travel to\b/i.test(chip.label.trim()))
+      || isAuthoredContinuationPlayChip(chip)
       || hay.includes('echo ward')
       || hay.includes('echo_ward')
     );
@@ -1031,13 +1032,18 @@ export function ActionComposer(props: PlayScreenProps) {
     if (scoreDelta !== 0) return scoreDelta;
     return contextChips.indexOf(left) - contextChips.indexOf(right);
   });
-  const specificTravelChip = sceneChips
+  const specificTravelChips = sceneChips
     .filter(isSpecificTravelChip)
     .sort((left, right) => {
       const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
       if (scoreDelta !== 0) return scoreDelta;
       return sceneChips.indexOf(left) - sceneChips.indexOf(right);
-    })[0];
+    });
+  const specificTravelChip = specificTravelChips[0];
+  const authoredTravelChips = specificTravelChips.filter(isAlwaysVisibleAuthoredChip);
+  const genericSpecificTravelChip = specificTravelChips.find(
+    chip => !isAlwaysVisibleAuthoredChip(chip),
+  );
   const backgroundFeature = resolveBackgroundFeatureChip(character, t);
   const backgroundFeatureContext = backgroundFeature
     ? contextChips.find(
@@ -1054,7 +1060,13 @@ export function ActionComposer(props: PlayScreenProps) {
   // lose their intended social/class action when a route is also present.
   const primaryContext = contextChips.find(chip => chip.key === primaryChip);
   const objectiveContext = primaryContext ?? rankedContextChips[0];
-  const authoredPriorityContext = rankedContextChips.filter(isAlwaysVisibleAuthoredChip);
+  const authoredPriorityContext = [
+    ...rankedContextChips.filter(isAlwaysVisibleAuthoredChip),
+    // A one-time background feature is authored content with a real engine
+    // effect. Treat it like a continuation, otherwise a crowded scene can
+    // silently move it behind More actions.
+    ...(backgroundFeatureContext ? [backgroundFeatureContext] : []),
+  ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
   const contextCap = specificTravelChip ? 2 : 3;
   const orderedContextChips = [
     ...(pinnedCellarInspect ? [pinnedCellarInspect] : []),
@@ -1090,9 +1102,14 @@ export function ActionComposer(props: PlayScreenProps) {
     ...authoredPriorityContext,
     ...nonAuthoredContextChips.slice(0, Math.max(0, contextCap - authoredPriorityContext.length)),
   ];
-  const primarySceneChips = specificTravelChip
-    ? [...primaryContextChips, specificTravelChip]
-    : primaryContextChips;
+  const primarySceneChips = [
+    ...primaryContextChips,
+    ...authoredTravelChips,
+    ...(genericSpecificTravelChip
+      && !authoredTravelChips.some(chip => chip.key === genericSpecificTravelChip.key)
+      ? [genericSpecificTravelChip]
+      : []),
+  ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
   const visibleSceneChips = primarySceneChips;
   const additionalSceneChips = sceneChips.filter(
     chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
