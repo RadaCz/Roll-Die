@@ -799,6 +799,20 @@ function isTravelChip(chip: { key: string; action?: string; run?: string; label:
   return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
 }
 
+function isMapTravelChip(chip: { key: string; run?: string }): boolean {
+  return chip.key === 'travel' || chip.run === 'map';
+}
+
+function isSpecificTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
+  const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
+  // Only an authored continuation leg is promoted into the primary deck.
+  // Generic travel (including the opening route to the Sunken Corridor) stays
+  // in overflow so the normal scene actions keep their stable three-chip row.
+  return isTravelChip(chip)
+    && !isMapTravelChip(chip)
+    && (hay.includes('echo ward') || hay.includes('echo_ward'));
+}
+
 function ExploreDiceChipButton({
   chip,
   busy,
@@ -969,11 +983,15 @@ export function ActionComposer(props: PlayScreenProps) {
   const sceneChips = pinExploreDiceRow
     ? chipsSorted.filter(chip => !isExploreDiceChip(chip))
     : chipsSorted;
-  // Keep the active scene readable, but never bury the global map exit. The
-  // first three authored moves are the primary deck; generic Travel remains a
-  // quiet fourth affordance when it is not already among them.
-  const primarySceneChips = sceneChips.slice(0, 3);
-  const mapTravelChip = sceneChips.find(chip => isTravelChip(chip));
+  // Keep the active scene readable, but never bury the next authored journey
+  // leg. A specific continuation route is a primary move (not overflow), while
+  // the generic map opener remains a quiet fourth affordance.
+  const specificTravelChip = sceneChips.find(isSpecificTravelChip);
+  const primaryContextChips = sceneChips.filter(chip => !isTravelChip(chip)).slice(0, 3);
+  const primarySceneChips = specificTravelChip
+    ? [...primaryContextChips.slice(0, 2), specificTravelChip]
+    : primaryContextChips;
+  const mapTravelChip = sceneChips.find(isMapTravelChip);
   const visibleSceneChips = mapTravelChip && !primarySceneChips.some(chip => chip.key === mapTravelChip.key)
     ? [...primarySceneChips, mapTravelChip]
     : primarySceneChips;
@@ -1150,7 +1168,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 title={chip.action ? t(chip.action) : undefined}
                 className={[
                   'suggested-chip',
-                  index >= 3 || isTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
+                  index >= 3 || isMapTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
                   chip.key === primaryChip ? 'suggested-chip-primary' : '',
                   chipPending ? 'suggested-chip-pending' : '',
                 ].filter(Boolean).join(' ')}

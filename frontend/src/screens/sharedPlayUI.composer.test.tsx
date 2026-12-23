@@ -269,6 +269,60 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.queryByRole('dialog', { name: /More actions/i })).not.toBeInTheDocument();
   });
 
+  it('keeps an authored continuation route in the primary deck', () => {
+    const heroWithContinuation: Character = {
+      ...hero,
+      location: 'The Shrine of the Forgotten',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'shrine_echo_departure',
+        location_id: 'The Shrine of the Forgotten',
+        ui_suggestions: [
+          { interaction_id: 'shrine.inspect_reliquary', label_key: 'Inspect the reliquary', action: 'inspect the reliquary', priority: 90 },
+          { interaction_id: 'shrine.listen_bells', label_key: 'Listen to the bell rope', action: 'listen to the bell rope', priority: 80 },
+          { interaction_id: 'shrine.ask_caldus', label_key: 'Ask Caldus about the ward', action: 'ask Caldus about the ward', priority: 70 },
+          {
+            interaction_id: 'shrine.travel_echo_ward_corridor',
+            label_key: 'Set out for the Echo Ward (corridor)',
+            action: 'travel to The Sunken Corridor',
+            priority: 60,
+          },
+        ],
+      },
+    };
+    renderComposer(heroWithContinuation);
+
+    const route = screen.getByRole('button', { name: /Set out for the Echo Ward/i });
+    expect(route).toBeInTheDocument();
+    expect(route).not.toHaveClass('suggested-chip-secondary');
+    expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /More actions/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps the river Echo Ward leg visible when its authored id uses an underscore', () => {
+    const heroAtRiver: Character = {
+      ...hero,
+      location: 'The Underground River',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'river.default',
+        location_id: 'The Underground River',
+        ui_suggestions: [
+          { interaction_id: 'river.inspect_chain', label_key: 'Inspect the broken ferry chain', action: 'inspect the broken ferry chain', priority: 90 },
+          { interaction_id: 'river.bargain_scavengers', label_key: 'Bargain with brass scavengers', action: 'negotiate a deal about the river brass', priority: 80 },
+          { interaction_id: 'river.travel_crypt_echo_ward', label_key: 'Cross to the Forgotten Crypt', action: 'travel to The Forgotten Crypt', priority: 70 },
+        ],
+      },
+    };
+    renderComposer(heroAtRiver);
+
+    const route = screen.getByRole('button', { name: /Cross to the Forgotten Crypt/i });
+    expect(route).toBeInTheDocument();
+    expect(route).not.toHaveClass('suggested-chip-secondary');
+  });
+
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
     vi.useFakeTimers();
     const actions: string[] = [];
