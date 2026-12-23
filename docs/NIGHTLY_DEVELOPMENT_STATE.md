@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `a67b74f9` — close remaining combat economy holes: no-op Aid, ranged opportunity attacks, malformed direct callers, and inventory-panel action blockers. |
+| **Branch tip** | `4ef1484c` — handoff snapshot for the verified combat-economy code tip `a67b74f9`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [CI run **51259756338**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), workflow **#1662**, **`success`** (`head_sha` match; 21/21 executed jobs, docs-buffer gate skipped). |
+| **Last verified green** | Docs tip **`4ef1484c521ca2b4e955f3553eee17b31c0fb316`** — [CI run **51261664435**](https://github.com/RadaCz/Roll-Die/actions/runs/51261664435), workflow **#1663**, **`success`** (`head_sha` match; 3/3 docs-relevant jobs). Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI #1662](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **21/21 executed jobs**. |
 | **Local CPE evidence** | Combat contract matrix: **7 passed, no warnings**; inventory/P1/feature contracts: **62 passed**; frontend combat UI contracts: **39 passed**; frontend typecheck/build green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |

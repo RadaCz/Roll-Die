@@ -71,7 +71,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` — [Actions run **51259756338**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) **`success`** (`head_sha` match; 21/21 executed jobs, docs-buffer gate skipped) |
+| **Tip (verified green)** | Docs tip `4ef1484c521ca2b4e955f3553eee17b31c0fb316` — [Actions run **51261664435**](https://github.com/RadaCz/Roll-Die/actions/runs/51261664435) **`success`** (`head_sha` match; 3/3 docs-relevant jobs); product code tip `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` has full gate [#1662](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) **`success`** (21/21 executed jobs) |
 | **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
 | **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
 | **Scope** | Action economy, equipment, Spare the Dying, locked-route display, Green Hand plates, UI-only continuation travel, organic first-run proof, harness warning cleanup, invalid-before-economy caller guards, and inventory-panel action blockers jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
