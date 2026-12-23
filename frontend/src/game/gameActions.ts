@@ -343,10 +343,11 @@ function criminalContactBellPayoffActive(flags: Record<string, boolean>): boolea
   );
 }
 
-function nextNibBellApproachChipKey(flags: Record<string, boolean>): string | null {
-  if (!flags.nib_bell_persuasion_failed) return 'market.ask_nib_bell';
-  if (!flags.nib_bell_deception_used) return 'market.bluff_nib_bell';
-  if (!flags.nib_bell_intimidation_used) return 'market.intimidate_nib_bell';
+function nextNibBellApproachChipKey(character: Character): string | null {
+  const pkg = character.scene_package;
+  if (scenePackageExposesInteraction(pkg, 'market.ask_nib_bell')) return 'market.ask_nib_bell';
+  if (scenePackageExposesInteraction(pkg, 'market.bluff_nib_bell')) return 'market.bluff_nib_bell';
+  if (scenePackageExposesInteraction(pkg, 'market.intimidate_nib_bell')) return 'market.intimidate_nib_bell';
   return null;
 }
 
@@ -1450,8 +1451,7 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
   }
   const flagsBellPayoff = criminalContactBellPayoffActive(flags);
-  const nextNibBell = nextNibBellApproachChipKey(flags);
-  if (flagsBellPayoff && nextNibBell === key) return 922;
+  if (flagsBellPayoff && nextNibBellApproachChipKey(character) === key) return 922;
 
   if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
     return 922;
@@ -1613,12 +1613,12 @@ export function explorationClassCapabilityHint(
         );
       }
       if (criminalContactBellPayoffActive(flags)) {
-        if (!flags.nib_bell_persuasion_failed) {
+        if (available('market.ask_nib_bell')) {
           return t(
             'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.',
           );
         }
-        if (nextNibBellApproachChipKey(flags)) {
+        if (nextNibBellApproachChipKey(character)) {
           return t(
             'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.',
           );
