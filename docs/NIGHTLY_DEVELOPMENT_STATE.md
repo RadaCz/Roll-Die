@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `f162013c` — defeat cleanup + supported TestClient transport landed; CI #1668 isolated two valid-path E2E helper defects, repair in progress. |
+| **Branch tip** | `912a66b5` — Green Hand/Echo Ward helper repairs landed; CI #1669 is green on the exact SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
-| **Local CPE evidence** | Combat contract matrix: **7 passed, no warnings**; inventory/P1/feature contracts: **62 passed**; frontend combat UI contracts: **39 passed**; frontend typecheck/build green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
+| **Last verified green** | Product code tip **`912a66b5fad36c031729987e33ab967c051a7b97`** — [full CI **#1669**](https://github.com/RadaCz/Roll-Die/actions/runs/51329573192), **`success`** (`head_sha` match; 21/21 executed jobs). Docs contracts **#113** are also green. |
+| **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
@@ -60,6 +60,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Evidence:** [CI #1668](https://github.com/RadaCz/Roll-Die/actions/runs/51321334272) on exact `f162013ca4eb2f32465de2f4a431fddd17f9621e` passed backend, PostgreSQL, frontend, all regression shards, all class journeys, alternate, critical journeys, responsive and visual checks. The registered `e2e (journey spine)` job stopped in phase 1 because the natural clean path failed Investigation, paid Vex hush at the yard (a valid branch that already completes the Green Hand adventure), then the helper incorrectly demanded the evidence-report chip. Its second clean-path attempt also exposed a helper contract bug: after a legitimate Echo Ward combat fallback, `waitForAdventureComposerReady()` waited for a textbox although combat correctly exposes only the combat deck.
 
 **Fix-forward:** the Green Hand helper now branches on the persisted `green_hand_adventure_complete` result and only requests Caldus's report when evidence is still pending. The shared E2E wait accepts either an idle adventure composer or an idle combat screen. Local evidence: E2E typecheck **exit 0**, clean first-run path **1 passed**, harness validator **0 errors / 0 warnings**, suite **ALL PHASES PASS** (478 s). The registered full spine is being rerun on the repair commit; no assertion was weakened.
+
+### 2026-12-23 — CI #1669 green + Disengage economy closure
+
+**Evidence:** [CI #1669](https://github.com/RadaCz/Roll-Die/actions/runs/51329573192) on exact `912a66b5fad36c031729987e33ab967c051a7b97` is **`success`** across all 21 executed product jobs; the journey spine reports all five phases passed. Backend reports **3775 passed, 11 skipped, 21 deselected** in its CI scope, with no Starlette deprecation warning. The remaining runner warnings are Node/GitHub Actions deprecation notices, not pytest warnings.
+
+**Fix-forward:** normal and Cunning `Disengage` now use the same post-action enemy-turn gate as other combat actions and preserve enemy save facts / combat exit state. This closes the case where a valid Disengage had spent all available action pools but left initiative waiting for a manual `end turn`. Regression matrix: **21 passed** for movement/economy and **69 passed** across the broader combat rejection/reaction contracts.
+
+**Open:** physical Android/iOS Telegram WebView, Railway runtime SHA, public bot/Mini App URL, human acceptance and the explicitly deferred RPG scope remain open. `Dash` intentionally keeps the player turn open while its newly granted movement remains available.
 
 ### 2026-12-22 — remaining combat economy holes closed
 

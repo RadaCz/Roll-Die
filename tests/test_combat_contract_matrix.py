@@ -7,6 +7,7 @@ import random
 import pytest
 
 from app.engine.class_features import mark_player_turn_start
+from app.engine.combat_action_economy import spend_action
 from app.engine.equipment import equipped_weapon, sync_item_instances
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
@@ -85,6 +86,39 @@ def test_echo_ward_combat_items_share_potion_turn_closure(inventory, action):
 
     assert result.state_changed
     assert any("enemy" in line.casefold() or "goblin" in line.casefold() for line in result.events)
+    assert hero.combat_round == 2
+    assert hero.combat_turn == "player"
+
+
+@pytest.mark.parametrize(
+    ("klass", "level", "action", "spend_action_first", "speed", "disable_second_wind"),
+    [
+        ("fighter", 1, "disengage", False, 30, True),
+        ("rogue", 2, "disengage", True, 30, False),
+    ],
+)
+def test_combat_movement_closes_turn_when_action_pools_are_spent(
+    klass: str,
+    level: int,
+    action: str,
+    spend_action_first: bool,
+    speed: int,
+    disable_second_wind: bool,
+):
+    game = GameEngine(random.Random(106))
+    hero, monster = _combatant(game, klass)
+    hero.level = level
+    hero.speed = speed
+    hero.combat_movement_remaining_ft = 0
+    if disable_second_wind:
+        hero.second_wind_available = False
+    if spend_action_first:
+        assert spend_action(hero)[0]
+
+    result, _ = game.resolve_action(hero, action, monster)
+
+    assert result.state_changed
+    assert any("goblin" in line.casefold() or "enemy" in line.casefold() for line in result.events)
     assert hero.combat_round == 2
     assert hero.combat_turn == "player"
 
