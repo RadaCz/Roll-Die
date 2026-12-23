@@ -655,6 +655,14 @@ export async function proveMutedBrassStealthAdvantageAtBanditCamp(
   }
   const journal = page.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i });
   await expect(journal).toBeVisible({ timeout: 30_000 });
+  // Long continuation journeys archive older beats behind the product's
+  // Earlier story fold. The event is still part of the player's journal; open
+  // that authored fold before querying its mechanics instead of assuming the
+  // latest ten beats are the only rendered history.
+  const earlierStory = journal.locator('[data-testid="play-earlier-beats-fold"]').first();
+  if (await earlierStory.isVisible().catch(() => false)) {
+    await earlierStory.locator(':scope > summary').click();
+  }
   const sneakBySeparator = journal.locator('article').filter({
     has: page.getByRole('separator', { name: /sneak past the bandit sentries/i }),
   });

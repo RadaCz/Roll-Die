@@ -531,6 +531,60 @@ describe('ActionComposer mobile UX', () => {
     expect(iou).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps Nib bell approaches visible beside proof and travel', () => {
+    const marketHero: Character = {
+      ...hero,
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true, disc_clue_sunken_corridor: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.bell_approaches',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Persuade Nib', action: 'ask Nib about the shrine bell', priority: 90 },
+          { interaction_id: 'market.bluff_nib_bell', label_key: 'Bluff Nib', action: 'ask Nib about the shrine bell; bluff', priority: 85 },
+          { interaction_id: 'market.intimidate_nib_bell', label_key: 'Threaten Nib', action: 'ask Nib about the shrine bell; threaten', priority: 80 },
+          { interaction_id: 'market.press_brass_moon_token', label_key: 'Confront Nib with the broken-moon token', action: 'confront Nib with the broken-moon brass token', priority: 75 },
+          { interaction_id: 'market.claim_pilgrim_favor', label_key: 'Claim pilgrim favor', action: 'claim the pilgrim favor', priority: 70 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 60 },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="market.ask_nib_bell"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.claim_pilgrim_favor"]')).not.toBeNull();
+  });
+
+  it('keeps an owned market trade in the primary action row', () => {
+    const marketHero: Character = {
+      ...hero,
+      location: 'The Goblin Market',
+      inventory: ['healing potion'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.shop_crowded',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.speak_nib', label_key: 'Speak with Nib', action: 'talk to Nib', priority: 90 },
+          { interaction_id: 'market.inspect_stall', label_key: "Inspect Nib's stall", action: "inspect Nib's stall", priority: 80 },
+          { interaction_id: 'market.search_stall', label_key: 'Search the stall', action: 'search Nib stall', priority: 70 },
+          { interaction_id: 'market.read_notice', label_key: 'Read the market notice', action: 'read the market notice', priority: 60 },
+          { interaction_id: 'market.listen_rumor', label_key: 'Listen for a rumor', action: 'listen for a rumor', priority: 50 },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-action="sell healing potion"]')).not.toBeNull();
+  });
+
   it('keeps an unused background feature in the primary deck beside authored continuations', () => {
     const soldierHero: Character = {
       ...hero,

@@ -808,6 +808,34 @@ function isMapTravelChip(chip: { key: string; run?: string }): boolean {
   return chip.key === 'travel' || chip.run === 'map';
 }
 
+/** Keep the same authored market pins as playActionChips after UI reordering. */
+function isMarketTradeChip(
+  chip: { action?: string },
+  character: Character,
+): boolean {
+  if (character.location !== 'The Goblin Market' || character.in_combat) return false;
+  const action = (chip.action ?? '').toLowerCase();
+  if (!action) return false;
+  if (action.startsWith('buy ') || action.startsWith('sell ')) return true;
+  return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
+}
+
+function isNibBellSocialChip(
+  chip: { key: string },
+  character: Character,
+): boolean {
+  const flags = character.quest_flags ?? {};
+  if (!flags.bell_quest_accepted || flags.bell_acquired || flags.bell_found) return false;
+  switch (chip.key.toLowerCase()) {
+    case 'market.ask_nib_bell':
+    case 'market.bluff_nib_bell':
+    case 'market.intimidate_nib_bell':
+      return true;
+    default:
+      return false;
+  }
+}
+
 function isSpecificTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
   const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
   const key = chip.key.toLowerCase();
@@ -1060,8 +1088,12 @@ export function ActionComposer(props: PlayScreenProps) {
   // lose their intended social/class action when a route is also present.
   const primaryContext = contextChips.find(chip => chip.key === primaryChip);
   const objectiveContext = primaryContext ?? rankedContextChips[0];
+  const pinnedMarketContext = rankedContextChips.filter(
+    chip => isMarketTradeChip(chip, character) || isNibBellSocialChip(chip, character),
+  );
   const authoredPriorityContext = [
     ...rankedContextChips.filter(isAlwaysVisibleAuthoredChip),
+    ...pinnedMarketContext,
     // A one-time background feature is authored content with a real engine
     // effect. Treat it like a continuation, otherwise a crowded scene can
     // silently move it behind More actions.
