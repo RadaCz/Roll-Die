@@ -59,6 +59,7 @@ class CombatEnemyTurn:
         attack_advantage: bool,
         attack_disadvantage: bool,
         range_disadv: bool = False,
+        hit_facts_out: dict | None = None,
     ) -> list[str]:
         from .equipment import refresh_armor_class
         from .reactive_spells import (
@@ -76,6 +77,8 @@ class CombatEnemyTurn:
         refresh_armor_class(character)
         ac = character.armor_class
         attack_modifier = attack_total - natural
+        if hit_facts_out is not None:
+            hit_facts_out["hit"] = False
         if not attack_roll_hits(ac, natural=natural, attack_total=attack_total):
             game._record_resolution_beat(
                 beat_enemy_attack_roll(
@@ -99,6 +102,8 @@ class CombatEnemyTurn:
                 return [f"{monster.name}'s attack misses despite advantage against you."]
             return [f"{monster.name}'s attack misses."]
 
+        if hit_facts_out is not None:
+            hit_facts_out["hit"] = True
         if not melee:
             from .combat_positioning import monster_profile
 
@@ -156,6 +161,7 @@ class CombatEnemyTurn:
         *,
         attack_advantage: bool,
         attack_disadvantage: bool,
+        hit_facts_out: dict | None = None,
     ) -> list[str]:
         distance = max(0, int(character.combat_distance_ft or 0))
         range_disadv = distance > profile.ranged_normal_ft
@@ -178,6 +184,7 @@ class CombatEnemyTurn:
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
             range_disadv=range_disadv,
+            hit_facts_out=hit_facts_out,
         )
 
     def enemy_melee_strike(
@@ -188,6 +195,7 @@ class CombatEnemyTurn:
         *,
         attack_advantage: bool,
         attack_disadvantage: bool,
+        hit_facts_out: dict | None = None,
     ) -> list[str]:
         natural, attack_total = self.enemy_strike_roll(
             monster,
@@ -204,6 +212,7 @@ class CombatEnemyTurn:
             attack_total=attack_total,
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
+            hit_facts_out=hit_facts_out,
         )
 
     def complete_enemy_turn_after_strike(
@@ -213,9 +222,12 @@ class CombatEnemyTurn:
         key: str,
         events: list[str],
         save_facts: dict,
+        *,
+        attack_hit: bool = False,
+        resume_player_turn: bool = False,
     ) -> tuple[list[str], dict]:
         game = self._engine
-        if character.hp > 0:
+        if character.hp > 0 and attack_hit:
             post_save, post_facts = game._enemy_save_ability(character, key, "on_hit")
             events.extend(post_save)
             if post_facts:
@@ -223,6 +235,14 @@ class CombatEnemyTurn:
         if character.hp == 0:
             events.extend(game._recover_from_combat_defeat(character))
             return events, save_facts
+        if resume_player_turn:
+            # An opportunity attack interrupts movement, not the whole turn.
+            # Keep spent actions, movement, reaction and Shield's duration.
+            character.combat_turn = "player"
+            events, next_save = game._maybe_advance_enemy_after_player_action(
+                character, monster, events,
+            )
+            return events, {**save_facts, **next_save}
         game._finish_player_combat_round(character)
         return events, save_facts
 
@@ -268,6 +288,8 @@ class CombatEnemyTurn:
         save_facts: dict = {}
         events, save_facts = self.complete_enemy_turn_after_strike(
             character, monster, key, events, save_facts,
+            attack_hit=bool(_dmg["hit"]),
+            resume_player_turn=pending.get("resume_turn") == "player",
         )
         class_facts: dict = {"reaction_declined": True}
         if pending.get("kind") == "uncanny_dodge_vs_attack":
@@ -342,6 +364,8 @@ class CombatEnemyTurn:
         save_facts: dict = {}
         events, save_facts = self.complete_enemy_turn_after_strike(
             character, monster, key, events, save_facts,
+            attack_hit=bool(dmg["hit"]),
+            resume_player_turn=pending.get("resume_turn") == "player",
         )
         return (
             TurnResult(
@@ -375,6 +399,7 @@ class CombatEnemyTurn:
             apply_pending_attack_damage,
             clear_combat_reaction_pending,
             has_pending_reaction,
+            shield_reaction_validation_error,
             spend_shield_slot,
         )
 
@@ -389,6 +414,9 @@ class CombatEnemyTurn:
                 ),
                 monster,
             )
+        validation_error = shield_reaction_validation_error(character)
+        if validation_error:
+            return combat_action_denied(action, validation_error), monster
         slot_level, slot_lines = spend_shield_slot(character)
         if slot_level is None:
             return TurnResult(action, slot_lines, False, costs_adventure_mana=False), monster
@@ -406,6 +434,8 @@ class CombatEnemyTurn:
         save_facts: dict = {}
         events, save_facts = self.complete_enemy_turn_after_strike(
             character, monster, key, events, save_facts,
+            attack_hit=bool(_dmg["hit"]),
+            resume_player_turn=pending.get("resume_turn") == "player",
         )
         return (
             TurnResult(
@@ -499,6 +529,7 @@ class CombatEnemyTurn:
         )
 
         use_ranged = ranged_ok and (not profile.preferred_melee or not melee_ok)
+        hit_facts: dict = {}
 
         if use_ranged:
             events.extend(
@@ -506,6 +537,7 @@ class CombatEnemyTurn:
                     character, monster, profile,
                     attack_advantage=attack_advantage,
                     attack_disadvantage=attack_disadvantage,
+                    hit_facts_out=hit_facts,
                 )
             )
         elif melee_ok:
@@ -518,6 +550,7 @@ class CombatEnemyTurn:
                     character, monster, key,
                     attack_advantage=attack_advantage,
                     attack_disadvantage=attack_disadvantage,
+                    hit_facts_out=hit_facts,
                 )
             )
         else:
@@ -531,6 +564,7 @@ class CombatEnemyTurn:
             return events, save_facts
         events, save_facts = self.complete_enemy_turn_after_strike(
             character, monster, key, events, save_facts,
+            attack_hit=bool(hit_facts.get("hit")),
         )
         return events, save_facts
 
@@ -545,7 +579,9 @@ class CombatEnemyTurn:
         )
 
         game = self._engine
-        if monster.hp <= 0:
+        from .conditions import monster_is_turned, monster_unconscious
+
+        if monster.hp <= 0 or monster_unconscious(monster) or monster_is_turned(monster):
             return []
         ok, reason = spend_enemy_reaction(character)
         if not ok:
@@ -557,6 +593,7 @@ class CombatEnemyTurn:
         oa_advantage, oa_disadvantage = strike_modifiers_against_player(
             character, monster,
         )
+        hit_facts: dict = {}
         events.extend(
             self.enemy_melee_strike(
                 character,
@@ -564,8 +601,16 @@ class CombatEnemyTurn:
                 key,
                 attack_advantage=oa_advantage,
                 attack_disadvantage=oa_disadvantage,
+                hit_facts_out=hit_facts,
             )
         )
+        from .reactive_spells import has_pending_reaction
+
+        if has_pending_reaction(character):
+            character.combat_reaction_pending["resume_turn"] = "player"
+        elif character.hp > 0 and hit_facts.get("hit"):
+            post_save, _post_facts = game._enemy_save_ability(character, key, "on_hit")
+            events.extend(post_save)
         if character.hp <= 0:
             events.extend(game._recover_from_combat_defeat(character))
         return events

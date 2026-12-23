@@ -141,9 +141,8 @@ class SpellcastingPipeline:
         from .reactive_spells import REACTION_TURN, has_pending_reaction
     
         spell_name, target_name = SpellcastingPipeline.spell_action_parts(action)
-        normalized_early = re.sub(r"\s+", " ", (spell_name or "").strip()).casefold()
         if character.in_combat and character.combat_turn == REACTION_TURN:
-            if normalized_early != "shield":
+            if not self.spell_name_matches(spell_name, "Shield"):
                 return (
                     TurnResult(
                         action,

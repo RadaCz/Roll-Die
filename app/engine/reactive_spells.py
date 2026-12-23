@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from .combat_action_economy import FLAG_REACTION_USED, _flag, spend_reaction
+from .combat_action_economy import reaction_available, reaction_validation_error
 from .equipment import refresh_armor_class
 from .models import CharacterState
 from .spells import CASTER_CLASSES, spell_level
@@ -43,13 +43,18 @@ def _has_shield_slot(character: CharacterState) -> bool:
 
 
 def shield_reaction_offer_available(character: CharacterState) -> bool:
-    if not character.in_combat or _flag(character, FLAG_REACTION_USED):
-        return False
+    return character.in_combat and not shield_reaction_validation_error(character)
+
+
+def shield_reaction_validation_error(character: CharacterState) -> str:
+    reason = reaction_validation_error(character)
+    if reason:
+        return reason
     if character.character_class not in CASTER_CLASSES or not _has_shield_spell(character):
-        return False
+        return "Shield must be known or prepared by a spellcaster before you can cast it."
     if not _has_shield_slot(character):
-        return False
-    return True
+        return "You have no spell slot available for Shield."
+    return ""
 
 
 def has_pending_reaction(character: CharacterState) -> bool:
@@ -82,7 +87,7 @@ def open_shield_reaction_window(character: CharacterState, pending: dict[str, An
 
 def uncanny_dodge_offer_available(character: CharacterState) -> bool:
     """Rogue L5+ Uncanny Dodge — reaction to halve damage from an attack that hits."""
-    if not character.in_combat or _flag(character, FLAG_REACTION_USED):
+    if not reaction_available(character):
         return False
     if (character.character_class or "").casefold() != "rogue":
         return False
@@ -173,7 +178,7 @@ def apply_pending_attack_damage(
         )
         return (
             [f"{name}'s {label} misses after your defenses (attack {attack_total} vs AC {ac})."],
-            {"damage_rolled": 0, "damage_applied": 0},
+            {"damage_rolled": 0, "damage_applied": 0, "hit": False},
         )
 
     dice = str(pending["damage_dice"])
@@ -218,7 +223,7 @@ def apply_pending_attack_damage(
         from .combat_effects import apply_shadow_strength_drain
 
         events.extend(apply_shadow_strength_drain(engine, character))
-    return events, {"damage_rolled": damage.total, "damage_applied": dealt}
+    return events, {"damage_rolled": damage.total, "damage_applied": dealt, "hit": True}
 
 
 def build_pending_attack_payload(
@@ -254,6 +259,6 @@ def reaction_shield_facts(character: CharacterState) -> dict[str, Any]:
         "kind": pending.get("kind"),
         "shield_active": bool(getattr(character, "shield_active", False)),
         "shield_bonus": shield_ac_bonus(character),
-        "reaction_available": not _flag(character, FLAG_REACTION_USED),
+        "reaction_available": reaction_available(character),
         "offer_shield": shield_reaction_offer_available(character) and pending.get("kind") == PENDING_SHIELD_VS_ATTACK,
     }

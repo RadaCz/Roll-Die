@@ -112,3 +112,51 @@ def test_idempotent_opportunity_attack_not_reapplied_on_replay_key(setup_db):
     flags = first.json().get("character", {}).get("combat_flags", {})
     spent = flags.get(FLAG_ENEMY_REACTION_USED)
     assert spent == second.json().get("character", {}).get("combat_flags", {}).get(FLAG_ENEMY_REACTION_USED)
+
+
+@pytest.mark.parametrize("action", ["cast Shield", "seslat Štít"])
+def test_opportunity_reaction_api_persists_same_turn_and_replays_once(setup_db, action):
+    """Boundary fixture: persist an interrupted move, resolve via API, then reload."""
+    import asyncio
+    from dataclasses import asdict
+
+    from app.db import Session, CharacterRecord, decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+    from tests.test_reaction_continuation_contracts import _fight
+
+    username = "reaction_" + uuid.uuid4().hex[:12]
+    client.post("/auth/register", json={"username": username, "password": "password123"})
+    token = client.post("/auth/login", json={"username": username, "password": "password123"}).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    char_id = client.post(
+        "/characters", json={"name": "Reaction", "race": "human", "character_class": "wizard"}, headers=headers,
+    ).json()["id"]
+
+    async def persist_interrupted_move():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            original = load_character_state(decode_character_state(record.payload))
+            game, hero, monster = _fight()
+            hero.id, hero.owner_id = original.id, original.owner_id
+            game.resolve_action(hero, "step back 10 ft", monster)
+            assert hero.combat_reaction_pending.get("resume_turn") == "player"
+            hero.combatant = asdict(monster)
+            record.payload = encode_character_state(asdict(hero))
+            await session.commit()
+
+    asyncio.run(persist_interrupted_move())
+    idem_headers = {**headers, "Idempotency-Key": str(uuid.uuid4())}
+    first = client.post(f"/characters/{char_id}/actions", json={"action": action}, headers=idem_headers)
+    replay = client.post(f"/characters/{char_id}/actions", json={"action": action}, headers=idem_headers)
+    assert first.status_code == replay.status_code == 200
+    assert first.json()["events"] == replay.json()["events"]
+    reloaded = client.get(f"/characters/{char_id}", headers=headers)
+    assert reloaded.status_code == 200
+    for payload in (first.json()["character"], replay.json()["character"], reloaded.json()):
+        assert payload["combat_round"] == 3
+        assert payload["combat_turn"] == "player"
+        assert payload["combat_movement_remaining_ft"] == 20
+        assert payload["combat_flags"]["action_used"]
+        assert payload["combat_flags"]["reaction_used"]
+        assert payload["shield_active"]
+        assert payload["spell_slots"] == {"1": 1}

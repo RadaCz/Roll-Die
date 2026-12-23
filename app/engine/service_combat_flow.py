@@ -123,8 +123,11 @@ class CombatFlowSurface:
         events: list[str],
     ) -> tuple[list[str], dict]:
         from .combat_action_economy import should_advance_enemy_after_player_activity
+        from .reactive_spells import has_pending_reaction
 
         save_payload: dict = {}
+        if has_pending_reaction(character):
+            return events, save_payload
         game = self._engine
         if monster and character.in_combat and should_advance_enemy_after_player_activity(character):
             events.extend(self.close_player_combat_turn(character))
