@@ -180,6 +180,10 @@ const cs: Record<string, string> = {
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
   'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.':
     'Vojenská hodnost ti ukáže přístup mezi stany — plížení je tu snazší než holý boj se strážemi.',
+  'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
+    'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
+  'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.':
+    'Trhové zvěsti od kontaktu Niba stále tlačí do kouta — použij další sociální čip, než důkaz nebo vyčerpané cesty zavřou možnosti.',
   'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.':
     'Světlo může vodního otravce odhalit jistěji — holé poslouchání nebo opatrný přístup pořád zůstávají možnosti.',
   'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.':

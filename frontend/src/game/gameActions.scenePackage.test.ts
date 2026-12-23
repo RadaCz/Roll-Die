@@ -2518,4 +2518,55 @@ describe('playActionChips quest priority contract', () => {
     };
     expect(scoreClassCapabilityChip(soldier, sneakChip)).toBe(922);
   });
+
+  it('surfaces criminal contact bell coaching and boosts persuade chip after contact gift', () => {
+    const criminal = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Persuasion', 'Stealth'],
+      quest_flags: {
+        bg_criminal_contact_used: true,
+        bell_market_rumor: true,
+        bell_quest_accepted: true,
+      },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.ask_nib_bell',
+          label_key: 'Persuade Nib',
+          action: 'ask Nib about the shrine bell; persuade',
+          priority: 90,
+        },
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label_key: 'Bluff Nib',
+          action: 'ask Nib about the shrine bell; bluff',
+          priority: 88,
+        },
+        {
+          interaction_id: 'market.intimidate_nib_bell',
+          label_key: 'Threaten Nib',
+          action: 'ask Nib about the shrine bell; threaten',
+          priority: 86,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(criminal, t)).toMatch(
+      /criminal contact confirmed Nib fenced/i,
+    );
+    const persuadeChip = {
+      key: 'market.ask_nib_bell',
+      action: 'ask Nib about the shrine bell; persuade',
+      label: 'Persuade',
+      afford: true,
+    };
+    const bluffChip = {
+      key: 'market.bluff_nib_bell',
+      action: 'ask Nib about the shrine bell; bluff',
+      label: 'Bluff',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(criminal, persuadeChip)).toBe(922);
+    expect(scoreClassCapabilityChip(criminal, bluffChip)).toBe(0);
+  });
 });

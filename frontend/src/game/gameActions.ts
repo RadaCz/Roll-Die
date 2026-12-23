@@ -332,6 +332,24 @@ export function resolveCryptRelicChips(
   return chips;
 }
 
+function criminalContactBellPayoffActive(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.bg_criminal_contact_used
+    && flags.bell_market_rumor
+    && flags.bell_quest_accepted
+    && !flags.bell_acquired
+    && !flags.bell_found
+    && !flags.bell_quest_complete
+  );
+}
+
+function nextNibBellApproachChipKey(flags: Record<string, boolean>): string | null {
+  if (!flags.nib_bell_persuasion_failed) return 'market.ask_nib_bell';
+  if (!flags.nib_bell_deception_used) return 'market.bluff_nib_bell';
+  if (!flags.nib_bell_intimidation_used) return 'market.intimidate_nib_bell';
+  return null;
+}
+
 /** Prefer a proficient camp social skill when Deception is untrained. */
 export function preferredBanditSocialAction(character: Character): string {
   const skills = new Set(character.skill_proficiencies ?? []);
@@ -1431,6 +1449,10 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     const preferred = preferredBanditSocialAction(character).toLowerCase();
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
   }
+  const flagsBellPayoff = criminalContactBellPayoffActive(flags);
+  const nextNibBell = nextNibBellApproachChipKey(flags);
+  if (flagsBellPayoff && nextNibBell === key) return 922;
+
   if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
     return 922;
   }
@@ -1589,6 +1611,18 @@ export function explorationClassCapabilityHint(
         return t(
           'Nib should honor your shrine proof for the bell — bluff and threats stay unspent if you prefer.',
         );
+      }
+      if (criminalContactBellPayoffActive(flags)) {
+        if (!flags.nib_bell_persuasion_failed) {
+          return t(
+            'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.',
+          );
+        }
+        if (nextNibBellApproachChipKey(flags)) {
+          return t(
+            'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.',
+          );
+        }
       }
       if (available('market.bluff_nib_bell') && skills.has('Deception')) {
         return t(
