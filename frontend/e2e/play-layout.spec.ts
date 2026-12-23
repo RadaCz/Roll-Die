@@ -260,6 +260,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await playActionsToggle.click();
     const playActionsDialog = page.getByRole('dialog', { name: /Herní akce|Play actions/i });
     await expect(playActionsDialog).toBeVisible();
+    await expect(playActionsDialog.getByRole('button', { name: /Cestovat|Travel/i })).toBeVisible();
     const overflowFromMenu = playActionsDialog.getByRole('button', { name: /Další akce|More actions/i });
     await expect(overflowFromMenu).toBeVisible();
     await overflowFromMenu.click();

@@ -1955,8 +1955,12 @@
   }
 
   /* The keyboard-shrunk viewport prioritizes typing and the three primary
-   * moves. Secondary scene moves remain reachable from the Play actions menu,
-   * so this toggle never collides with Telegram's fixed bottom navigation. */
+   * moves. The secondary route remains available as Play actions → Travel,
+   * so it never collides with Telegram's fixed bottom navigation. */
+  .adventure-screen .suggested-actions-row .suggested-chip-secondary {
+    display: none;
+  }
+
   .adventure-screen .suggested-actions-more-toggle {
     display: none;
   }
