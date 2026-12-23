@@ -36,8 +36,13 @@ def _folded(action: str) -> str:
 
 def quiet_path_score(flags: dict) -> int:
     score = 0
+    if (
+        flags.get("green_hand_toll_persuaded")
+        and not flags.get("green_hand_toll_intimidated")
+        and not flags.get("green_hand_toll_deceived")
+    ):
+        score += 1
     for flag in (
-        "green_hand_toll_persuaded",
         "green_hand_toll_paid",
         "green_hand_vex_persuaded",
         "green_hand_vex_bought_off",
@@ -60,6 +65,7 @@ def steel_path_score(flags: dict) -> int:
     score = 0
     for flag in (
         "green_hand_toll_fought",
+        "green_hand_toll_intimidated",
         "green_hand_vex_defeated",
         "broken_moon_sera_defeated",
         "green_hand_camp_fallout_fought",

@@ -9,13 +9,43 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from app.engine.cellar_passage import mentions_thieves_tools
 
 from .models import StructuredActionProposal
+from .scene_interaction_match import (
+    player_method_is_uncommitted,
+    player_text_has_goal,
+    player_text_names_spell,
+)
 
 CRYPT = "The Forgotten Crypt"
 
 _INSPECT = "crypt.inspect_sarcophagus"
 _INVESTIGATE = "crypt.investigate_relic"
+_REVISIT_CLAW = "crypt.revisit_claw_marks_after_echo"
+_REVISIT_SARCOPHAGUS = "crypt.revisit_sarcophagus_after_echo"
+
+_REVISIT_CLAW_RE = re.compile(
+    r"(?:claw|scratch|scratch(?:es|ed)?|škráb\w*|škrab\w*|skrab\w*).{0,40}"
+    r"(?:lid|vík\w*|vik\w*|sarcophag|sarkof|coffin|rakev)|"
+    r"(?:study|inspect|examine|look|prohléd|prohled|prozkoum|podívat|podivat).{0,32}"
+    r"(?:claw|scratch|škráb|škrab|skrab).{0,32}"
+    r"(?:lid|vík\w*|vik\w*|mark|after|echo)|"
+    r"(?:after|po).{0,24}echo\s+ward.{0,32}(?:claw|mark|scratch)|"
+    r"(?:claw|mark).{0,24}(?:left|remain).{0,24}echo",
+    re.I,
+)
+
+_REVISIT_SARC_RE = re.compile(
+    r"(?:inspect|examine|prohléd|prohled|look|kouk).{0,40}"
+    r"(?:cracked|empty|spent).{0,24}(?:sarcophag|sarkof|coffin|rakev|niche|tomb)|"
+    r"(?:sarcophag|sarkof|coffin|rakev|niche).{0,32}(?:again|znovu|still|empty|spent)|"
+    r"(?:confirm|check).{0,24}(?:empty\s+niche|cracked\s+sarcophagus)|"
+    r"(?:look|kouk|podí[vě]\w*|podiv\w*).{0,24}(?:at|na|se\s+na).{0,24}"
+    r"(?:sarcophag|sarkof|coffin|rakev).{0,40}(?:after|po).{0,24}echo|"
+    r"(?:after|po).{0,24}echo\s+ward.{0,40}(?:sarcophag|sarkof|coffin|rakev)",
+    re.I,
+)
 
 # Players often say coffin/rakev; chip copy says sarcophagus/sarkofág.
 _INSPECT_RE = re.compile(
@@ -23,7 +53,8 @@ _INSPECT_RE = re.compile(
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|hrobk|tomb|cracked)|"
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrobk).{0,24}"
     r"(?:inspect|examine|prohléd|prohled|prozkoum)|"
-    r"(?:look|kouk).{0,24}(?:at|na|over|inside|do|dovnitř|dovnitr).{0,24}"
+    r"(?:look|kouk|podívat|podivat|podív\w*|podiv\w*).{0,24}"
+    r"(?:at|na|over|inside|do|dovnitř|dovnitr|se\s+na).{0,24}"
     r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|cracked)|"
     r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|coffin|rakev|rakvi|hrob)",
     re.I,
@@ -75,6 +106,14 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _mentions_detect_magic(text: str) -> bool:
+    """Use the catalog's localized spell name as well as English aliases."""
+    folded = _fold(text)
+    return player_text_names_spell("Detect Magic", text) or bool(
+        re.search(r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b|\bodhal\w*\s+magie\b", folded)
+    )
+
+
 def _is_inquire_or_conditional(folded: str) -> bool:
     """Questions / capability checks — never rewrite into an attempt."""
     if _NEGATE_RE.search(folded):
@@ -97,7 +136,7 @@ def classify_crypt_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
-    if re.search(r"\bdetect magic\b|\bdetekc\w* magie\b|\bodhal\w* magii\b", folded) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
+    if _mentions_detect_magic(text) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
         if _is_inquire_or_conditional(folded):
             return "ambiguous"
         return "detect_magic"
@@ -136,7 +175,11 @@ def _echo_clarify(
             ("crypt.detect_magic_echo_ward", "Detect Magic" if not cs else "Detect Magic"),
             ("crypt.disarm_echo_glyph", "zneškodnit past" if cs else "disarm the glyph"),
             ("crypt.bind_echo_ward", "svázat ozvěnu" if cs else "bind the echo"),
+            ("crypt.bind_echo_religion", "svázat ozvěnu Religion" if cs else "bind with Religion"),
+            ("crypt.bind_echo_history", "svázat ozvěnu History" if cs else "bind with History"),
             ("crypt.silence_echo_ward", "umlčet ozvěnu" if cs else "silence the echo"),
+            ("crypt.silence_echo_arcana", "umlčet ozvěnu Arcana" if cs else "silence with Arcana"),
+            ("crypt.silence_echo_intimidation", "umlčet ozvěnu Intimidation" if cs else "silence with Intimidation"),
         ):
             if iid in interactions:
                 options.append(label)
@@ -174,7 +217,11 @@ def _echo_ward_open_intent(
             "crypt.detect_magic_echo_ward",
             "crypt.disarm_echo_glyph",
             "crypt.bind_echo_ward",
+            "crypt.bind_echo_religion",
+            "crypt.bind_echo_history",
             "crypt.silence_echo_ward",
+            "crypt.silence_echo_arcana",
+            "crypt.silence_echo_intimidation",
             "crypt.fight_echo_ward",
             "crypt.mage_hand_echo_glyph",
             "crypt.pick_echo_glyph_tools",
@@ -188,7 +235,7 @@ def _echo_ward_open_intent(
         r"\b(echo|ward|glyph|trap|haunt|detect\s+magic|mage\s+hand|thieves|bind|silence)\b",
         folded,
     ):
-        if re.search(r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded):
+        if _mentions_detect_magic(text):
             if "crypt.detect_magic_echo_ward" in interactions:
                 q = (
                     "Detect Magic je připravené a máš slot — chceš ho teď seslat na Echo Ward?"
@@ -213,11 +260,9 @@ def _echo_ward_open_intent(
             return _echo_clarify(text, interactions, language=language, question=q)
         return _echo_clarify(text, interactions, language=language)
 
-    if "crypt.detect_magic_echo_ward" in interactions and re.search(
-        r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded
-    ):
+    if "crypt.detect_magic_echo_ward" in interactions and _mentions_detect_magic(text):
         # Attempt only: cast / reveal — not "can I cast".
-        if re.search(r"\b(cast|reveal|sense|odhal|sesl)\b", folded) or re.fullmatch(
+        if re.search(r"\b(cast|reveal|sense|odhal|sesl\w*|ses[ií]l\w*|zakl\w*)\b", folded) or re.fullmatch(
             r"detect\s+magic", folded
         ):
             if re.search(r"echo|ward|glyph|haunt|brass", folded) or "crypt.detect_magic_wards" not in interactions:
@@ -258,10 +303,18 @@ def _echo_ward_open_intent(
             target_refs=(),
         )
 
-    if "crypt.pick_echo_glyph_tools" in interactions and (
-        ("thieves" in folded and "tool" in folded) or "lockpick" in folded
-    ) and re.search(r"\b(pick|disarm|disable|use)\b", folded):
-        row = interactions["crypt.pick_echo_glyph_tools"]
+    if (mentions_thieves_tools(folded) or "lockpick" in folded) and (
+        player_text_has_goal(folded, "disarm") or re.search(r"\b(pick|use)\b", folded)
+    ):
+        if player_method_is_uncommitted(text):
+            return _echo_clarify(text, interactions, language=language)
+        row = interactions.get("crypt.pick_echo_glyph_tools")
+        if row is None:
+            return _echo_clarify(
+                text, interactions, language=language,
+                question=("Zlodějské nářadí teď pro tento glyf nemáš k dispozici. Jaký jiný postup zvolíš?"
+                          if cs else "Thieves' tools are not available for this glyph right now. Which other method do you choose?"),
+            )
         return StructuredActionProposal(
             interaction_id="crypt.pick_echo_glyph_tools",
             normalized_action=row.get("suggested_action_text") or text.strip(),
@@ -283,26 +336,36 @@ def _echo_ward_open_intent(
             target_refs=(),
         )
 
-    if "crypt.bind_echo_ward" in interactions and re.search(
+    bind_id = "crypt.bind_echo_ward"
+    if re.search(r"\b(religion|nábožen\w*|nabozen\w*)\b", folded) and "crypt.bind_echo_religion" in interactions:
+        bind_id = "crypt.bind_echo_religion"
+    elif re.search(r"\b(history|histor\w*)\b", folded) and "crypt.bind_echo_history" in interactions:
+        bind_id = "crypt.bind_echo_history"
+    if bind_id in interactions and re.search(
         r"\b(bind|preserve)\b.{0,24}\b(echo|ward)\b|\b(bind|preserve)\s+the\s+echo\b",
         folded,
     ):
-        row = interactions["crypt.bind_echo_ward"]
+        row = interactions[bind_id]
         return StructuredActionProposal(
-            interaction_id="crypt.bind_echo_ward",
+            interaction_id=bind_id,
             normalized_action=row.get("suggested_action_text") or text.strip(),
             intent_kind="talk",
             confidence=0.88,
             target_refs=(),
         )
 
-    if "crypt.silence_echo_ward" in interactions and re.search(
+    silence_id = "crypt.silence_echo_ward"
+    if re.search(r"\b(arcana|arkan\w*)\b", folded) and "crypt.silence_echo_arcana" in interactions:
+        silence_id = "crypt.silence_echo_arcana"
+    elif re.search(r"\b(intimidation|zastraš\w*|zastras\w*)\b", folded) and "crypt.silence_echo_intimidation" in interactions:
+        silence_id = "crypt.silence_echo_intimidation"
+    if silence_id in interactions and re.search(
         r"\b(silence|erase|banish)\b.{0,24}\b(echo|ward)\b|\bsilence\s+the\s+echo\b",
         folded,
     ):
-        row = interactions["crypt.silence_echo_ward"]
+        row = interactions[silence_id]
         return StructuredActionProposal(
-            interaction_id="crypt.silence_echo_ward",
+            interaction_id=silence_id,
             normalized_action=row.get("suggested_action_text") or text.strip(),
             intent_kind="talk",
             confidence=0.88,
@@ -346,6 +409,26 @@ def crypt_open_intent_proposal(
     echo = _echo_ward_open_intent(text, interactions, language=language)
     if echo is not None:
         return echo
+
+    folded = _fold(text)
+    if _REVISIT_CLAW in interactions and _REVISIT_CLAW_RE.search(folded):
+        row = interactions[_REVISIT_CLAW]
+        return StructuredActionProposal(
+            interaction_id=_REVISIT_CLAW,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="inspect",
+            confidence=0.9,
+            target_refs=(),
+        )
+    if _REVISIT_SARCOPHAGUS in interactions and _REVISIT_SARC_RE.search(folded):
+        row = interactions[_REVISIT_SARCOPHAGUS]
+        return StructuredActionProposal(
+            interaction_id=_REVISIT_SARCOPHAGUS,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="inspect",
+            confidence=0.88,
+            target_refs=(),
+        )
 
     approach = classify_crypt_approach(text)
     if approach is None:

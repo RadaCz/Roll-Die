@@ -50,6 +50,61 @@ CHALK_ITEM = "Wet brass chalk scrap"
 CHALK_GP = 12
 
 
+def default_fence_chalk_approach(character: CharacterState) -> str:
+    from .cellar_passage import carries_thieves_tools, knows_guidance
+
+    if carries_thieves_tools(character):
+        return "thieves_tools"
+    if (character.character_class or "").casefold() == "fighter":
+        return "athletics"
+    if knows_guidance(character):
+        return "guidance"
+    return "investigation"
+
+
+def fence_chalk_dc(
+    flags: dict,
+    approach: str,
+    *,
+    showing_mark: bool = False,
+) -> int:
+    """Landing method and a shown courier mark change the fence-board DC."""
+    dc = 10 if approach == "thieves_tools" else 12
+    if flags.get("green_hand_toll_intimidated") or flags.get("green_hand_toll_fought"):
+        dc += 1
+    elif flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+        dc += 1
+    elif flags.get("green_hand_named_fence") or (
+        flags.get("green_hand_toll_persuaded")
+        and not flags.get("green_hand_toll_intimidated")
+        and not flags.get("green_hand_toll_deceived")
+    ):
+        dc -= 1
+    if showing_mark:
+        dc -= 1
+    if flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
+        dc = max(8, dc - 1)
+    if flags.get("waterway_pilgrim_watch_complete"):
+        dc = max(8, dc - 1)
+    return max(8, dc)
+
+
+def fence_chalk_landing_note(flags: dict, *, showing_mark: bool = False) -> str:
+    if showing_mark:
+        return "The real courier mark eases the fence runners."
+    if flags.get("green_hand_toll_intimidated") or flags.get("green_hand_toll_fought"):
+        return "Fence runners still flinch from the landing steel — the board is harder to lift."
+    if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+        return "The courier lie is still being tested — Nib's fence does not loosen for a bluff."
+    if flags.get("green_hand_named_fence") or (
+        flags.get("green_hand_toll_persuaded")
+        and not flags.get("green_hand_toll_intimidated")
+        and not flags.get("green_hand_toll_deceived")
+    ):
+        return "Quiet landing trust loosens Nib's fence a notch."
+    return ""
+
+
 def _folded(action: str) -> str:
     return fold_action(action)
 
@@ -401,14 +456,8 @@ def _add_chalk_item(character: CharacterState) -> None:
 
 
 def preferred_waterway_fence_chalk_action(character: CharacterState) -> str:
-    from .cellar_passage import carries_thieves_tools, knows_guidance
-
-    if carries_thieves_tools(character):
-        return "pick the fence board for wet brass chalk with thieves' tools"
-    if (character.character_class or "").casefold() == "fighter":
-        return "pry the fence board for wet brass chalk"
-    if knows_guidance(character):
-        return "search the fence board for wet brass chalk with Guidance"
+    """Chip / catalog send text — neutral search; player names tools, pry, or Guidance."""
+    _ = character
     return "search the loose fence board for wet brass chalk"
 
 
@@ -434,7 +483,8 @@ def _is_waterway_fence_chalk_search(folded: str) -> bool:
         )
     )
     tools = "thieves" in folded or "zloděj" in folded or "zlodej" in folded
-    return fence and (chalk or (search and "nib" in folded) or tools)
+    mark = "courier mark" in folded or "green hand mark" in folded or "poselsk" in folded
+    return fence and (chalk or (search and "nib" in folded) or tools or (mark and search))
 
 
 def try_search_waterway_fence_chalk(
@@ -450,56 +500,66 @@ def try_search_waterway_fence_chalk(
         return None
 
     from .cellar_passage import carries_thieves_tools, knows_guidance
+    from .green_hand_arc import has_courier_mark
+    from .social_inquiry import claimed_social_evidence
+
+    showing_mark = claimed_social_evidence(folded) == "courier_mark"
+    if showing_mark and not has_courier_mark(character):
+        return TurnResult(
+            action,
+            [
+                "You have no Green Hand courier mark to show. "
+                "Nib's fence runners want a real brand, tools, or a careful search — not an empty claim."
+            ],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        )
 
     approach = "investigation"
     if carries_thieves_tools(character) and (
-        "thieves" in folded or "pick" in folded or approach == "investigation"
+        "thieves" in folded
+        or "zloděj" in folded
+        or "zlodej" in folded
+        or ("pick" in folded and ("fence" in folded or "board" in folded or "panel" in folded))
     ):
         approach = "thieves_tools"
-    elif (character.character_class or "").casefold() == "fighter" and any(
+    elif any(
         token in folded for token in ("pry", "force", "wrench", "vypáč", "vypac")
     ):
         approach = "athletics"
-    elif knows_guidance(character) and "guidance" in folded:
+    elif "guidance" in folded:
         approach = "guidance"
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     if approach == "guidance":
+        from .concentration import EFFECT_GUIDANCE
+
         if not knows_guidance(character):
             return TurnResult(
                 action,
                 ["You do not know Guidance — search the board with plain care or another approach."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
-        from .concentration import EFFECT_GUIDANCE, start_concentration
-
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        if character.concentration_effect != EFFECT_GUIDANCE:
+            cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+            if not cast_result.state_changed:
+                return cast_result
+            guidance_prelude.extend(cast_result.events)
+            spell_facts = dict(cast_result.spell_facts or {})
 
     flags = character.quest_flags
     if approach == "thieves_tools":
-        dc = 10
         skill = "Investigation"
     elif approach == "athletics":
-        dc = 12
         skill = "Athletics"
-    elif approach == "guidance":
-        dc = 12
-        skill = "Investigation"
     else:
-        dc = 12
         skill = "Investigation"
-
-    if flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
-        dc = max(8, dc - 1)
-    if flags.get("waterway_pilgrim_watch_complete"):
-        dc = max(8, dc - 1)
+    dc = fence_chalk_dc(flags, approach, showing_mark=showing_mark)
+    landing_note = fence_chalk_landing_note(flags, showing_mark=showing_mark)
 
     roll, success, detail = engine.skill_check(character, skill, dc)
     skill_facts = {
@@ -514,6 +574,8 @@ def try_search_waterway_fence_chalk(
         *guidance_prelude,
         f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}",
     ]
+    if landing_note:
+        events.append(landing_note)
     if success:
         character.quest_flags[FLAG_CHALK_SECURED] = True
         from app.campaign_facts import record_fact_for_quest_flag
@@ -556,6 +618,7 @@ def try_search_waterway_fence_chalk(
         events,
         changed,
         save_facts={"skill": skill_facts},
+        spell_facts=spell_facts,
         costs_adventure_mana=False,
     )
 

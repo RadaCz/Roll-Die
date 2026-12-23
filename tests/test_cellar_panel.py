@@ -301,6 +301,32 @@ def test_lite_maps_cellar_phrases(phrase, expected_id, mark_panel):
     assert proposal and proposal.interaction_id == expected_id
 
 
+def test_pry_with_thieves_tools_prefers_tools_panel_alias():
+    allowed = [
+        "cellar.panel_force",
+        "cellar.panel_dex",
+        "cellar.panel_thieves_tools",
+    ]
+    hits = match_interaction_ids("pry the stone panel with my thieves' tools", allowed)
+    assert hits and hits[0][0] == "cellar.panel_thieves_tools"
+
+
+def test_lite_pry_thieves_tools_binds_quiet_open():
+    game = GameEngine()
+    hero = game.create_character(1, "Rogue", "human", "rogue")
+    hero.location = CELLAR
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "pry the stone panel with my thieves' tools",
+        pkg,
+        language="en",
+        inventory=list(hero.inventory),
+    )
+    assert proposal
+    assert proposal.interaction_id == "cellar.panel_thieves_tools"
+    assert proposal.approach == "thieves_tools"
+
+
 def test_lite_recall_requires_track_in_package():
     _, hero = _hero()
     _mark_panel(hero)

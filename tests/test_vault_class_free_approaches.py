@@ -96,6 +96,8 @@ def test_cleric_guidance_force_stays_noisy(monkeypatch):
     monkeypatch.setattr(GameEngine, "skill_check", pass_ath)
     result, _ = game.resolve_action(hero, "force the prisoner's chains with Guidance", None)
     assert result.state_changed
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    assert result.spell_facts.get("slot_consumed") is False
     assert hero.quest_flags.get("mc_freed_prisoner")
     assert hero.quest_flags.get(FLAG_FREED_PRISONER_NOISY)
 

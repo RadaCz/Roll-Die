@@ -13,7 +13,9 @@ FLAG_ACTION_USED = "action_used"
 FLAG_BONUS_USED = "bonus_action_used"
 FLAG_REACTION_USED = "reaction_used"
 
-BONUS_ACTION_SPELLS = frozenset({"Healing Word", "Shield of Faith", "Misty Step"})
+BONUS_ACTION_SPELLS = frozenset(
+    {"Healing Word", "Mass Healing Word", "Shield of Faith", "Misty Step"}
+)
 REACTION_SPELLS = frozenset({"Shield"})
 
 FLAG_CAST_BONUS_SPELL = "cast_bonus_spell_turn"
@@ -53,13 +55,12 @@ def reset_player_turn_economy(character: CharacterState) -> None:
 
 def economy_snapshot(character: CharacterState) -> dict[str, bool | int]:
     player_turn = character.in_combat and character.combat_turn == "player"
-    in_combat = character.in_combat
     return {
         "round": character.combat_round,
         "player_turn": player_turn,
         "action_available": player_turn and not _flag(character, FLAG_ACTION_USED),
         "bonus_available": player_turn and not _flag(character, FLAG_BONUS_USED),
-        "reaction_available": in_combat and not _flag(character, FLAG_REACTION_USED),
+        "reaction_available": reaction_available(character),
         "action_used": _flag(character, FLAG_ACTION_USED),
         "bonus_used": _flag(character, FLAG_BONUS_USED),
         "reaction_used": _flag(character, FLAG_REACTION_USED),
@@ -89,11 +90,26 @@ def spend_bonus_action(character: CharacterState) -> tuple[bool, str]:
     return True, ""
 
 
+def reaction_available(character: CharacterState) -> bool:
+    return character.in_combat and not reaction_validation_error(character)
+
+
+def reaction_validation_error(character: CharacterState) -> str:
+    from .conditions import player_action_blocked
+
+    if character.hp <= 0 or player_action_blocked(character):
+        return "You cannot take a reaction while incapacitated."
+    if _flag(character, FLAG_REACTION_USED):
+        return "You already used your reaction this round."
+    return ""
+
+
 def spend_reaction(character: CharacterState) -> tuple[bool, str]:
     if not character.in_combat:
         return True, ""
-    if _flag(character, FLAG_REACTION_USED):
-        return False, "You already used your reaction this round."
+    reason = reaction_validation_error(character)
+    if reason:
+        return False, reason
     _set(character, FLAG_REACTION_USED, True)
     return True, ""
 
@@ -119,7 +135,10 @@ def has_legitimate_bonus_action(character: CharacterState) -> bool:
                 return True
         return False
 
-    if character.hp < character.max_hp and "healing word" in spells and _has_slot(1):
+    if character.hp < character.max_hp and (
+        ("healing word" in spells and _has_slot(1))
+        or ("mass healing word" in spells and _has_slot(3))
+    ):
         return True
     if "shield of faith" in spells and _has_slot(1):
         return True

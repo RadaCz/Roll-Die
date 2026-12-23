@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from app.engine.cellar_passage import mentions_thieves_tools
 
 from .models import StructuredActionProposal
+from .scene_interaction_match import player_method_is_uncommitted
 
 VAULT = "The Vault of Echoes"
 
@@ -102,6 +104,8 @@ def classify_vault_approach(text: str) -> str | None:
     folded = _fold(text)
     if not folded:
         return None
+    if mentions_thieves_tools(folded) and player_method_is_uncommitted(text):
+        return "ambiguous"
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
@@ -124,7 +128,7 @@ def classify_vault_approach(text: str) -> str | None:
             methods = []
             if re.search(r"mage hand|spectral hand|(?:magick|kouzeln)\w*\s+r[uů][ck]\w*", folded):
                 methods.append("free_mage_hand")
-            if re.search(r"thieves['’]? tools|lockpick|zlod[eě]jsk\w*\s+n[aá]stroj\w*|pakl[ií][cč]", folded):
+            if mentions_thieves_tools(folded) or re.search(r"lockpick|zlod[eě]jsk\w*\s+n[aá]stroj\w*|pakl[ií][cč]", folded):
                 methods.append("free_tools")
             if re.search(r"\bguidance\b|\bveden[ií]\b", folded):
                 methods.append("free_guidance")

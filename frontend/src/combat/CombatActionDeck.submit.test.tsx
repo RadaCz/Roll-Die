@@ -149,6 +149,24 @@ describe('CombatActionDeck submit contract', () => {
     expect(screen.getByRole('button', { name: /Cast spell/i })).toBeDisabled();
   });
 
+  it('offers muted brass dust from the combat item panel', () => {
+    const onAction = vi.fn();
+    renderDeck(
+      <CombatActionDeck
+        character={{ ...wizard, inventory: ['Muted brass dust'] }}
+        spells={[]}
+        busy={false}
+        onAction={onAction}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Use item/i }));
+    const dust = screen.getByRole('button', { name: /Use muted brass dust/i });
+    expect(dust).toBeEnabled();
+    fireEvent.click(dust);
+    expect(onAction).toHaveBeenCalledWith('use muted brass dust');
+  });
+
   it('ignores a second rapid combat click before busy propagates', () => {
     const onAction = vi.fn();
     renderDeck(

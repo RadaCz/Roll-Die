@@ -13,7 +13,10 @@ from app.engine.waterway_silt_breach import (
     FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
     FLAG_INVENT_SCHEME_DONE,
+    FLAG_PILGRIM_FEAR_NAMED,
+    FLAG_POST_BRASS_FENCE_CASED,
     FLAG_RUMORMONGER_STUNG,
+    try_post_brass_creative_intent,
     try_hush_silt_breach,
     INVENT_SCHEME_GP,
     STING_GP,
@@ -23,6 +26,8 @@ from app.engine.waterway_silt_breach import (
     try_quiet_ferry_standing,
     try_report_silt_breach_at_caldus,
     try_sting_ferry_rumormonger,
+    scout_breach_dc,
+    scout_breach_skill,
     try_scout_silt_breach,
     try_waterway_silt_breach_arc,
 )
@@ -114,6 +119,161 @@ def test_bargain_chip_hidden_after_silt_deal_failed():
     assert "river.pay_silt_breach" in ids
 
 
+def test_bargain_and_hush_chips_follow_echo_silt_outcome():
+    from app.director.green_hand_catalog import river_brass_interactions
+    from app.director.preconditions import preconditions_met
+
+    def _survey_ix(loc, exhausted=False):
+        return {
+            "interaction_id": f"explore.survey.{loc}",
+            "label": "Survey the area",
+            "category": "explore_survey",
+            "suggested_action_text": f"search {loc}",
+        }
+
+    def _visible_ids(extra):
+        game, hero = _post_gossip_hero(
+            waterway_silt_breach_known=True,
+            waterway_silt_breach_scouted=True,
+            river_brass_scavenge_known=True,
+            river_brass_scavenge_complete=True,
+            **extra,
+        )
+        hero.quest_flags.update(extra)
+        hero.location = "The Underground River"
+        interactions = river_brass_interactions(hero, survey_ix=_survey_ix)
+        visible = [
+            row
+            for row in interactions
+            if preconditions_met(hero, row.get("preconditions") or {})
+        ]
+        return {row["interaction_id"] for row in visible}
+
+    silenced = _visible_ids({})
+    assert "river.bargain_silt_breach" not in silenced
+    assert "river.hush_silt_breach" in silenced
+
+    bound = _visible_ids(
+        {
+            "echo_ward_silenced": False,
+            "echo_ward_bound": True,
+            "silt_heart_echo_memory": True,
+        }
+    )
+    assert "river.bargain_silt_breach" in bound
+    assert "river.ward_silt_breach" in bound
+
+    steel = _visible_ids(
+        {
+            "echo_ward_silenced": False,
+            "echo_ward_fought": True,
+            "silt_heart_echo_steel": True,
+        }
+    )
+    assert "river.hush_silt_breach" not in steel
+    assert "river.fight_silt_breach" in steel
+
+
+def test_scene_package_shows_ward_chip_for_bound_post_scout():
+    from app.director.scene_package import build_scene_package
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["silt_heart_echo_memory"] = True
+    hero.location = "The Underground River"
+    pkg = build_scene_package(hero)
+    ids = {ix.get("interaction_id") for ix in (pkg.get("interactions") or [])}
+    assert "river.ward_silt_breach" in ids
+    assert "river.bargain_silt_breach" in ids
+
+
+def test_ward_silt_breach_religion_completes_without_coin(monkeypatch):
+    from app.engine.waterway_silt_breach import (
+        FLAG_BREACH_COMPLETE,
+        FLAG_BREACH_WARDED,
+        try_ward_silt_breach,
+    )
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["silt_heart_echo_memory"] = True
+    hero.inventory = ["Echo warning charm"]
+    hero.location = "The Underground River"
+    gold_before = int(hero.gold or 0)
+
+    def _religion(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Religion"
+        assert dc == 10
+        return SimpleNamespace(total=19), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _religion.__get__(game, GameEngine))
+    result = try_ward_silt_breach(
+        game, hero, "bind the echo ward on the ferry silt breach"
+    )
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_BREACH_WARDED)
+    assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    assert int(hero.gold or 0) > gold_before
+    assert any("Religion check:" in line for line in result.events)
+
+
+def test_typed_bargain_clarifies_when_echo_silenced():
+    from app.engine.waterway_silt_breach import try_waterway_silt_breach_arc
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags["echo_ward_silenced"] = True
+    hero.location = "The Underground River"
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "negotiate with the kobolds about the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    joined = " ".join(result.events).casefold()
+    assert "will not bargain" in joined
+    assert "persuasion" not in joined
+
+
+def test_typed_hush_clarifies_when_echo_steel():
+    from app.engine.waterway_silt_breach import try_waterway_silt_breach_arc
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.quest_flags["echo_ward_fought"] = True
+    hero.quest_flags["silt_heart_echo_steel"] = True
+    hero.location = "The Underground River"
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "hush the kobold tunnel with stealth at the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    joined = " ".join(result.events).casefold()
+    assert "steel already woke" in joined
+    assert "stealth check" not in joined
+
+
 def test_stealth_hush_not_misrouted_as_pay_quote(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,
@@ -161,6 +321,148 @@ def test_fight_chip_opens_story_combat_and_quells_on_victory():
     assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
     assert hero.quest_flags.get(FLAG_BREACH_FOUGHT)
     assert not hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
+
+
+def test_scout_breach_uses_religion_when_echo_bound_and_listening():
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.location = "The Underground River"
+    seen: list[tuple[str, int]] = []
+
+    def _check(self, character, skill, dc):
+        seen.append((skill, dc))
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=18), True, ""
+
+    game.skill_check = _check.__get__(game, GameEngine)
+    result = try_scout_silt_breach(
+        game, hero, "listen to the heartbeat under the ferry silt breach"
+    )
+    assert result is not None and result.state_changed
+    assert seen and seen[0][0] == "Religion"
+    assert seen[0][1] == scout_breach_dc(hero.quest_flags)
+
+
+def test_echo_bound_lowers_scout_dc_and_uses_religion_on_listen():
+    base = scout_breach_dc({FLAG_BREACH_KNOWN: True})
+    bound = scout_breach_dc(
+        {
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_bound": True,
+        }
+    )
+    steel = scout_breach_dc(
+        {
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_fought": True,
+        }
+    )
+    assert bound < base
+    assert steel > base
+    folded = "listen to the silt heartbeat under the ferry chain breach"
+    assert scout_breach_skill({"echo_ward_bound": True}, folded) == "Religion"
+    assert scout_breach_skill({"echo_ward_bound": True}, "scout the ferry breach") == "Survival"
+
+
+def test_scout_breach_rogue_hide_listens_with_stealth():
+    folded = "hide in the chain shadow and listen at the ferry silt breach"
+    assert scout_breach_skill({}, folded, character_class="rogue") == "Stealth"
+    assert scout_breach_skill({}, folded, character_class="cleric") == "Stealth"
+
+
+def test_scout_breach_wizard_arcane_resonance_uses_arcana():
+    folded = "study the arcane resonance at the ferry silt breach"
+    assert scout_breach_skill({}, folded, character_class="wizard") == "Arcana"
+    assert scout_breach_skill({}, folded, character_class="fighter") == "Arcana"
+
+
+def test_scout_breach_fighter_chain_pull_uses_athletics():
+    folded = "pull the ferry chain aside and inspect the silt breach"
+    assert scout_breach_skill({}, folded, character_class="fighter") == "Athletics"
+    assert scout_breach_skill({}, folded, character_class="wizard") == "Athletics"
+
+
+def test_echo_bound_fighter_pull_still_uses_athletics_not_religion():
+    folded = "pull and wrench the ferry chain to scout the silt breach under the hooks"
+    flags = {"echo_ward_bound": True, "silt_heart_echo_memory": True}
+    assert scout_breach_skill(flags, folded, character_class="fighter") == "Athletics"
+
+
+def test_waterway_coda_methods_ignore_character_class():
+    from app.engine.waterway_silt_breach import (
+        _invent_scheme_skill_dc,
+        _pilgrim_fear_skill_dc,
+        _rumormonger_skill_dc,
+    )
+
+    game, hero = _post_gossip_hero()
+    hero.character_class = "fighter"
+    assert _rumormonger_skill_dc(hero, {}, "study the claw marks")[0] == "Investigation"
+    assert _pilgrim_fear_skill_dc(hero, {}, "ask about the sacred fear")[0] == "Religion"
+    assert _invent_scheme_skill_dc(hero, {}, "trace the chalk with arcane study")[0] == "Arcana"
+    hero.character_class = "wizard"
+    assert _rumormonger_skill_dc(hero, {}, "study the claw marks")[0] == "Investigation"
+    assert _pilgrim_fear_skill_dc(hero, {}, "ask about the sacred fear")[0] == "Religion"
+    assert _invent_scheme_skill_dc(hero, {}, "trace the chalk with arcane study")[0] == "Arcana"
+
+
+def test_preferred_scout_chip_fighter_pull_when_echo_bound():
+    from app.engine.models import CharacterState
+    from app.engine.waterway_silt_breach import preferred_scout_silt_breach_action
+
+    hero = CharacterState(
+        id="x",
+        owner_id="y",
+        name="T",
+        race="human",
+        character_class="fighter",
+        location="The Underground River",
+    )
+    flags = {"echo_ward_bound": True}
+    text = preferred_scout_silt_breach_action(hero, flags)
+    assert "pull" in text.casefold()
+    assert "listen" not in text.casefold()
+
+
+def test_wizard_arcane_scout_routes_through_resolve_action(monkeypatch):
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+    hero.character_class = "wizard"
+    action = "study the arcane resonance at the ferry silt breach"
+
+    def _arcana_scout(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Arcana"
+        return SimpleNamespace(total=17), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _arcana_scout.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert any("Arcana check:" in line for line in result.events)
+    assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+
+
+def test_rogue_hide_listen_at_ferry_routes_to_stealth_scout_not_combat_hide(monkeypatch):
+    """Hide phrasing must not hit Cunning Action Hide while the ferry scout arc is active."""
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+    action = "I hide in the shadows and listen to the silt heartbeat"
+
+    def _stealth_scout(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == "Stealth"
+        return SimpleNamespace(total=16), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _stealth_scout.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert any("Stealth check:" in line for line in result.events)
+    assert not any("only Hide during combat" in line for line in result.events)
+    assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
 
 
 def test_scout_hush_completes_breach(monkeypatch):
@@ -303,7 +605,7 @@ def test_invent_scheme_class_skill_wizard(monkeypatch):
         hero,
         "trace the brass chalk smugglers at Nib's fence with arcane study",
     )
-    assert result is not None and captured == ["Investigation"]
+    assert result is not None and captured == ["Arcana"]
     assert hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
 
 
@@ -370,6 +672,7 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
         game, hero, "case Nib's fence for another runner angle"
     )
     assert market is not None and market.state_changed
+    assert hero.quest_flags.get(FLAG_POST_BRASS_FENCE_CASED)
     assert not any("bounty notice" in line for line in market.events)
 
     overlay = chapter_one_objective_overlay(hero)
@@ -465,22 +768,83 @@ def test_corridor_surfaces_mara_pilgrims_fear_chip_post_brass(monkeypatch):
 
     from types import SimpleNamespace
 
-    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
-
     def _always_pass(self, character, skill, dc):
         return SimpleNamespace(total=20), True, ""
 
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
     chip_text = by_id["corridor.ask_mara_pilgrims_fear"]["suggested_action_text"]
     result = try_post_brass_creative_intent(game, hero, chip_text)
     assert result is not None and result.state_changed
     assert any("Mara names what pilgrims still fear" in line for line in result.events)
-    assert not any(" check:" in line.casefold() for line in result.events)
+    assert any(" check:" in line.casefold() for line in result.events)
+    assert hero.quest_flags.get(FLAG_PILGRIM_FEAR_NAMED)
+    assert "corridor.ask_mara_pilgrims_fear" not in {
+        ix["interaction_id"] for ix in build_available_interactions(hero)
+    }
 
-    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    game2, hero2 = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero2.location = "The Sunken Corridor"
+    hero2.character_class = "cleric"
+    monkeypatch.setattr(game2, "skill_check", _always_pass.__get__(game2, GameEngine))
+    captured: dict[str, str] = {}
+
+    def _capture(self, _character, skill, _dc):
+        captured["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game2, "skill_check", _capture.__get__(game2, GameEngine))
     result_free = try_post_brass_creative_intent(
-        game, hero, "ask Mara what still frightens pilgrims near the ferry"
+        game2, hero2, "ask Mara what still frightens pilgrims near the ferry"
     )
     assert result_free is not None and any(" check:" in line.casefold() for line in result_free.events)
+    assert captured.get("skill") == "Religion"
+
+
+def test_mara_pilgrim_fear_success_eases_post_brass_river_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Sunken Corridor"
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    fear, _ = game.resolve_action(
+        hero, "ask Mara what pilgrims still fear on the shrine road", None
+    )
+    assert fear.state_changed
+    assert hero.quest_flags.get(FLAG_PILGRIM_FEAR_NAMED)
+
+    hero.location = "The Underground River"
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    scout, _ = game.resolve_action(hero, "scout the river bank for brass runners", None)
+    assert scout.state_changed
+    assert seen == [10]
 
 
 def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
@@ -510,3 +874,88 @@ def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
         "expose the claw rumor hawker to pilgrims at Nib's stall",
     )
     assert sting is not None and captured.get("skill") == "Persuasion"
+
+
+def test_post_brass_fence_cased_eases_river_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    market, _ = game.resolve_action(hero, "case Nib's fence for another runner angle", None)
+    assert market.state_changed and hero.quest_flags.get(FLAG_POST_BRASS_FENCE_CASED)
+
+    hero.location = "The Underground River"
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    scout, _ = game.resolve_action(hero, "scout the river bank for brass runners", None)
+    assert scout.state_changed
+    assert seen == [10]
+
+
+def test_market_post_brass_chip_hidden_after_fence_cased():
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "market.post_brass_fence_read" not in ids
+
+
+def test_echo_fought_raises_post_brass_market_read_dc(monkeypatch):
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            "echo_ward_fought": True,
+        },
+    )
+    hero.character_class = "cleric"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags.pop("waterway_market_fence_line_heard", None)
+    seen: list[int] = []
+
+    def _capture(self, _character, skill, dc):
+        seen.append(dc)
+        return SimpleNamespace(total=18), False, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    result = try_post_brass_creative_intent(
+        game, hero, "case Nib's fence for another runner angle",
+    )
+    assert result is not None and seen == [15]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .aliases import match_interaction_ids
 from .models import StructuredActionProposal
 
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
@@ -24,7 +25,9 @@ _TALK_VERB_RE = re.compile(
     r"mluv|promluv|zept|rek|rict|rekn|presved|varuj|porad|"
     r"vyjedn|domluv|chci\s+(?:si\s+)?(?:promluvit|mluvit)|"
     r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear)|"
-    r"remember|recall|pamatu|vzpom)",
+    r"remember|recall|pamatu|vzpom|"
+    r"\bjit\b|\bjdu\b|\bpujdu\b|\bvyrazim\b|head|\bgo\b|\bsee\b|"
+    r"pristoup|pribliz|approach|\bwalk\b|creep|sneak)",
     re.I,
 )
 
@@ -33,6 +36,15 @@ _AMBIGUOUS_NPC_RE = re.compile(
     r"co (?:mam) (?:rict|rici|reknout).{0,16}(?:mar|cald|nib)|"
     r"something (?:with|about) (?:mara|caldus|nib)|"
     r"what (?:should|do) i (?:say|ask).{0,24}(?:mara|caldus|nib))",
+    re.I,
+)
+
+_DIRECT_ADDRESS_QUESTION_RE = re.compile(
+    r"^(?:mara|mary|marou|mare|maru|maro|caldus|calduse|caldusem|caldusa|caldusovi|"
+    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])\s*"
+    r"(?:what|why|where|when|who|how|can|could|may|co|pro[cč]|kde|kdy|kdo|jak|"
+    r"m[uů]že[sš]?|muze[sš]?|dok[aá]že[sš]?|dokaze[sš]?|"
+    r"tell|řek|rek|vysv[eě]|explain|objasn)",
     re.I,
 )
 
@@ -137,6 +149,10 @@ def classify_npc_open_intent(text: str) -> str | None:
         return None
     if _AMBIGUOUS_NPC_RE.search(folded):
         return "ambiguous"
+    # A direct question such as "Mara, what do these tracks mean?" is
+    # dialogue even when the utterance contains no explicit ask/talk verb.
+    if _DIRECT_ADDRESS_QUESTION_RE.search(folded):
+        return "ambiguous" if len(npc) > 1 else "talk"
     if _TALK_VERB_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
     # A shorthand topic must begin with the addressee, not an unrelated
@@ -221,7 +237,25 @@ def npc_open_intent_proposal(
         == f"talk_{npc_id}"
     ]
     preserve_player_question = len(generic_talks) == 1
-    if len(generic_talks) == 1:
+    if len(generic_talks) == 1 and len(candidates) > 1:
+        topical_ids = [
+            row["interaction_id"]
+            for row in candidates
+            if str(row.get("interaction_id") or "").casefold().rsplit(".", 1)[-1]
+            != f"talk_{npc_id}"
+        ]
+        topical_hits = match_interaction_ids(text, topical_ids)
+        if len(topical_hits) == 1:
+            row = next(r for r in candidates if r["interaction_id"] == topical_hits[0][0])
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=topical_hits[0][1],
+                target_refs=(npc_id,),
+            )
+        if len(topical_hits) > 1:
+            return None
         candidates = generic_talks
     if not candidates:
         question = (

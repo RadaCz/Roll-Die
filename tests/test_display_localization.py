@@ -5,9 +5,11 @@ from pathlib import Path
 
 from app.display_localization import (
     catalog_for_tests,
+    display_arrival_beat,
     display_creature,
     display_location,
     display_spell,
+    display_ui_chip_label,
 )
 from app.ai.offline_prose import combat_opening_prose
 from app.ai.base import NarrationContext
@@ -31,6 +33,54 @@ def test_display_location_and_creature_cs():
 def test_spell_presentation_cs():
     assert display_spell("Cure Wounds", "cs") == "Léčení ran"
     assert display_spell("Fire Bolt", "en") == "Fire Bolt"
+
+
+def test_first_session_cellar_d6_hint_cs_ui_catalog():
+    hint = (
+        "The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine "
+        "when the way opens."
+    )
+    cs = display_ui_chip_label(hint, "cs")
+    assert "čip d6" in cs
+    assert "cestovním čipem" in cs
+    assert "follow Travel" not in cs
+
+
+def test_market_bell_objective_hints_cs_ui_catalog():
+    press = (
+        "Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, "
+        "or trade the ledger if you earned it."
+    )
+    travel = "Travel to the Goblin Market and press Nib for the stolen shrine bell."
+    assert "Niba" in display_ui_chip_label(press, "cs")
+    assert "Gobliní trh" in display_ui_chip_label(travel, "cs")
+    assert display_ui_chip_label(press, "en") == press
+
+
+def test_echo_method_chips_are_localized_cs():
+    assert display_ui_chip_label("Bind the echo with Religion", "cs") == "Svázat ozvěnu pomocí Náboženství"
+    assert display_ui_chip_label("Bind the echo with History", "cs") == "Svázat ozvěnu pomocí Historie"
+    assert display_ui_chip_label("Silence the echo with Arcana", "cs") == "Umlčet ozvěnu pomocí Mystiky"
+    assert display_ui_chip_label("Silence the echo with Intimidation", "cs") == "Umlčet ozvěnu pomocí Zastrašování"
+
+
+def test_first_path_corridor_brass_object_and_silt_cs_catalog():
+    label = "Brass token stamped with a broken moon"
+    cs_label = display_ui_chip_label(label, "cs")
+    assert "mosazný žeton" in cs_label.lower()
+    assert "Brass token" not in cs_label
+    assert display_ui_chip_label("silt", "cs") == "bahno"
+
+
+def test_corridor_mara_arrival_beat_cs_diacritics():
+    beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
+    cs = display_arrival_beat(beat, "cs")
+    assert "lucernou" in cs
+    assert "že" in cs
+    assert "něco kráčí" in cs
+    assert "ze neco sleduje" not in cs
+    ui = display_ui_chip_label(beat, "cs")
+    assert ui == cs
 
 
 def test_combat_opening_cs_uses_localized_names():

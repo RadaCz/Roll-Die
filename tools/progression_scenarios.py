@@ -51,11 +51,29 @@ def _grind_loop(
             defeats += 1
             continue
         if hero.in_combat and hero.combatant:
+            # The default fighter carries a melee weapon, while encounters can
+            # open at ranged distance. Close that gap as a real combat action;
+            # otherwise the old audit loop would repeatedly submit denied
+            # attacks and silently under-count progression.
+            distance_ft = int(getattr(hero, "combat_distance_ft", 0) or 0)
+            if distance_ft > 5:
+                move_ft = min(distance_ft, max(1, int(getattr(hero, "speed", 30) or 30)))
+                move_result = turn(f"move closer {move_ft} ft")
+                if move_result.state_changed and hero.in_combat and hero.combat_turn == "player":
+                    turn("end turn")
+                snapshot_milestone()
+                continue
             fights += 1
             before_hp = MonsterState(**hero.combatant).hp
             name = MonsterState(**hero.combatant).name
-            turn(f"attack {name}")
-            if not hero.in_combat and before_hp > 0:
+            attack_result = turn(f"attack {name}")
+            # Combat now keeps the player's turn open after the main action so
+            # bonus actions/reactions can still be resolved. The simulator is
+            # a balance tool, not a second combat engine: explicitly close the
+            # turn before the next loop iteration lets the enemy act.
+            if attack_result.state_changed and hero.in_combat and hero.combat_turn == "player":
+                turn("end turn")
+            if not hero.in_combat and before_hp > 0 and hero.hp > 0:
                 wins += 1
             snapshot_milestone()
             continue

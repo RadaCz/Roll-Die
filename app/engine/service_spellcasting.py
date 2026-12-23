@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import TYPE_CHECKING
 
 from .srd_chapter_one_facts import BANDIT_CAPTAIN_FULL_TEMPLATE_KEY
@@ -52,11 +53,19 @@ class SpellcastingPipeline:
     @staticmethod
     def spell_action_parts(text: str) -> tuple[str, str | None]:
         action = re.sub(r"\s+", " ", text.strip())
-        match = re.match(r"^(?:cast|kouzli(?:t)?)\b\s*(.*)$", action, re.IGNORECASE)
+        from .intent import is_spare_the_dying_action
+
+        if is_spare_the_dying_action(action):
+            return "Spare the Dying", None
+        match = re.match(
+            r"^(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b\s*(.*)$",
+            action,
+            re.IGNORECASE,
+        )
         if not match:
             return "", None
         spell_and_target = match.group(1).strip()
-        target_match = re.search(r"\s+at\s+", spell_and_target, re.IGNORECASE)
+        target_match = re.search(r"\s+(?:at|na|do|proti)\s+", spell_and_target, re.IGNORECASE)
         if target_match:
             return spell_and_target[: target_match.start()].strip(), spell_and_target[target_match.end() :].strip()
         return spell_and_target, None
@@ -66,6 +75,38 @@ class SpellcastingPipeline:
         target_key = re.sub(r"\s+", " ", target.strip()).casefold()
         enemy_name = re.sub(r"\s+", " ", monster.name.strip()).casefold()
         return target_key in {enemy_name, enemy_name.split(" ", 1)[0]}
+
+    @staticmethod
+    def spell_name_matches(player_name: str, canonical_name: str) -> bool:
+        """Match an English engine id or the localized Czech name in normal inflection."""
+        normalize = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
+        if normalize(player_name) == normalize(canonical_name):
+            return True
+        from app.display_localization import display_spell
+
+        localized = display_spell(canonical_name, "cs")
+        if normalize(player_name) == normalize(localized):
+            return True
+        # Players naturally write the accusative ("kouzelnou střelu") while the
+        # catalog stores the nominative ("kouzelná střela"). Compare conservative
+        # Czech stems only for the localized display name; English ids stay exact.
+        def stem(token: str) -> str:
+            folded = "".join(
+                char
+                for char in unicodedata.normalize("NFD", token)
+                if unicodedata.category(char) != "Mn"
+            )
+            for suffix in ("ami", "emi", "ymi", "ou", "om", "em", "um", "u", "a", "e", "i", "o", "y"):
+                if len(folded) > len(suffix) + 2 and folded.endswith(suffix):
+                    return folded[: -len(suffix)]
+            return folded
+
+        raw_tokens = normalize(player_name).split(" ")
+        localized_tokens = normalize(localized).split(" ")
+        return len(raw_tokens) == len(localized_tokens) and all(
+            stem(raw) == stem(expected)
+            for raw, expected in zip(raw_tokens, localized_tokens)
+        )
 
 
     def named_spell_target(self, character: CharacterState, target: str) -> MonsterState | None:
@@ -78,15 +119,30 @@ class SpellcastingPipeline:
             return build_monster(character.difficulty, key)
         return None
 
+    @staticmethod
+    def named_npc_target(character: CharacterState, target: str) -> str | None:
+        """Resolve a Charm Person target against an NPC present at this location."""
+        from .npc_interactions import NPC_HOME
+        from .skill_challenges import BANDIT_CAMP
+
+        target_key = re.sub(r"\s+", " ", target.strip()).casefold()
+        if target_key in {"captain", "bandit captain", "bandit commander"}:
+            if str(character.location or "").casefold() == BANDIT_CAMP.casefold():
+                return "bandit_captain"
+        for npc_id, home in NPC_HOME.items():
+            if target_key == npc_id or target_key == home.casefold():
+                if str(character.location or "").casefold() == home.casefold():
+                    return npc_id
+        return None
+
     def cast_spell(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
         from .reactive_spells import REACTION_TURN, has_pending_reaction
     
         spell_name, target_name = SpellcastingPipeline.spell_action_parts(action)
-        normalized_early = re.sub(r"\s+", " ", (spell_name or "").strip()).casefold()
         if character.in_combat and character.combat_turn == REACTION_TURN:
-            if normalized_early != "shield":
+            if not self.spell_name_matches(spell_name, "Shield"):
                 return (
                     TurnResult(
                         action,
@@ -147,9 +203,12 @@ class SpellcastingPipeline:
         from .spells import castable_spell_pool
 
         accessible = castable_spell_pool(character)
-        normalized_name = re.sub(r"\s+", " ", spell_name).casefold()
         selected = next(
-            (known for known in accessible if re.sub(r"\s+", " ", known).casefold() == normalized_name),
+            (
+                known
+                for known in accessible
+                if self.spell_name_matches(spell_name, known)
+            ),
             None,
         )
         if selected is None:
@@ -189,12 +248,24 @@ class SpellcastingPipeline:
             if scene is not None:
                 srd = srd_spell_facts(selected)
                 spent = bool(scene.state_changed)
+                effect_facts = {"type": "utility", **scene.effect_facts}
+                if spent:
+                    from .concentration import EFFECT_DETECT_MAGIC, start_concentration
+
+                    concentration_events = start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_DETECT_MAGIC,
+                    )
+                else:
+                    concentration_events = []
+                effect_facts["concentration"] = selected if spent else None
                 facts = {
                     "spell_name": selected,
                     "spell_level": level,
                     "slot_level": 1 if spent else None,
                     "slot_consumed": spent,
-                    "effect": {"type": "utility", **scene.effect_facts},
+                    "effect": effect_facts,
                     "target_hp_after": None,
                     "save_result": None,
                 }
@@ -207,7 +278,7 @@ class SpellcastingPipeline:
                 return (
                     TurnResult(
                         action,
-                        list(scene.events),
+                        list(scene.events) + concentration_events,
                         scene.state_changed,
                         spell_facts=facts,
                         level_up_facts=scene.level_up_facts,
@@ -241,6 +312,25 @@ class SpellcastingPipeline:
             ), monster
     
         kind, dice, save_ability, save_on_success = modeled
+        # Casting time is an engine rule, not a UI hint.  Validate it before
+        # any no-op branch (full-health healing, standing Spare the Dying, ...)
+        # so a slow spell cannot appear usable in combat merely because it
+        # would have had no effect.
+        from .spell_cast_rules import validate_spell_turn_pairing
+
+        ok_pair, pair_reason = validate_spell_turn_pairing(character, selected)
+        if not ok_pair:
+            pair_facts = {
+                "spell_name": selected,
+                "spell_level": level,
+                "slot_level": None,
+                "slot_consumed": False,
+                "effect": {"type": "action_denied"},
+                "target_hp_after": monster.hp if monster else None,
+                "save_result": None,
+            }
+            return combat_action_denied(action, pair_reason, spell_facts=pair_facts), monster
+
         if selected == "Shield":
             return (
                 TurnResult(
@@ -276,8 +366,18 @@ class SpellcastingPipeline:
                 False,
                 spell_facts=facts,
             ), monster
+        # Call Lightning creates one concentration storm.  Later turns call
+        # lightning from that storm as an action; they do not spend another
+        # level-3 slot or restart concentration.  Keep this distinction in the
+        # engine so the UI can expose the same legal action when the slot is 0.
+        call_lightning_continuation = bool(
+            character.in_combat
+            and selected == "Call Lightning"
+            and character.concentration_spell == "Call Lightning"
+            and character.concentration_effect == "call_lightning"
+        )
         slot_level = None
-        if level > 0:
+        if level > 0 and not call_lightning_continuation:
             available_slots = {
                 int(slot): count for slot, count in character.spell_slots.items()
             }
@@ -303,7 +403,8 @@ class SpellcastingPipeline:
             if remodeled is not None:
                 kind, dice, save_ability, save_on_success = remodeled
     
-        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"}
+        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep", "faerie_fire"}
+        npc_id: str | None = None
         if damage_kind:
             if monster and target_name and not SpellcastingPipeline.enemy_matches_target(monster, target_name):
                 facts = {
@@ -341,6 +442,30 @@ class SpellcastingPipeline:
                         "target_hp_after": None, "save_result": None,
                     },
                 ), None
+        elif kind == "charm_person":
+            if not target_name:
+                return TurnResult(
+                    action,
+                    ["Charm Person needs a named NPC target. No spell slot was spent."],
+                    False,
+                    spell_facts={
+                        "spell_name": selected, "spell_level": level, "slot_level": None,
+                        "slot_consumed": False, "effect": {"type": "unavailable"},
+                        "target_hp_after": None, "save_result": None,
+                    },
+                ), monster
+            npc_id = self.named_npc_target(character, target_name)
+            if npc_id is None:
+                return TurnResult(
+                    action,
+                    ["Charm Person needs a named NPC present here. No spell slot was spent."],
+                    False,
+                    spell_facts={
+                        "spell_name": selected, "spell_level": level, "slot_level": None,
+                        "slot_consumed": False, "effect": {"type": "unavailable"},
+                        "target_hp_after": None, "save_result": None,
+                    },
+                ), monster
         elif target_name and target_name.casefold() not in {
             "self", "you", "me", "myself", character.name.casefold()
         }:
@@ -390,29 +515,6 @@ class SpellcastingPipeline:
                 costs_adventure_mana=False,
             ), monster
     
-        from .spell_cast_rules import validate_spell_turn_pairing
-    
-        ok_pair, pair_reason = validate_spell_turn_pairing(character, selected)
-        if not ok_pair:
-            pair_facts = {
-                "spell_name": selected,
-                "spell_level": level,
-                "slot_level": None,
-                "slot_consumed": False,
-                "effect": {"type": "action_denied"},
-                "target_hp_after": monster.hp if monster else None,
-                "save_result": None,
-            }
-            if character.in_combat:
-                return combat_action_denied(action, pair_reason, spell_facts=pair_facts), monster
-            return TurnResult(
-                action,
-                [pair_reason],
-                False,
-                spell_facts=pair_facts,
-                costs_adventure_mana=False,
-            ), monster
-    
         if character.in_combat and monster and damage_kind:
             from .combat_spell_range import evaluate_spell_enemy_range
     
@@ -430,6 +532,31 @@ class SpellcastingPipeline:
                 return combat_action_denied(
                     action, range_ctx.denial, spell_facts=out_of_range_facts
                 ), monster
+
+        # Validate this no-op before reserving the combat action.  A second
+        # Aid has no effect and spends no slot; it must not still consume the
+        # player's main action just because the cast was attempted in combat.
+        if kind == "aid_hp" and character.quest_flags.get("aid_hp_bonus"):
+            self._engine._commit_spell_effect(
+                character,
+                monster,
+                selected,
+                {"healing": 0, "already_active": True},
+            )
+            return TurnResult(
+                action,
+                ["Aid is already bolstering you. No spell slot was spent."],
+                False,
+                spell_facts={
+                    "spell_name": selected,
+                    "spell_level": level,
+                    "slot_level": None,
+                    "slot_consumed": False,
+                    "effect": {"type": "aid_hp", "already_active": True},
+                    "target_hp_after": character.hp,
+                    "save_result": None,
+                },
+            ), monster
     
         opening_events: list[str] = []
         if damage_kind and monster and not character.in_combat:
@@ -483,7 +610,7 @@ class SpellcastingPipeline:
             effect_facts.update({"dice_result": self._engine._roll_facts(healing), "healing": amount})
             if life_bonus:
                 effect_facts["disciple_of_life"] = life_bonus
-            if selected == "Healing Word":
+            if selected in {"Healing Word", "Mass Healing Word"}:
                 effect_facts["action_cost"] = "bonus"
                 events.append(
                     f"{selected} restores {amount} HP (bonus action). Your HP: {character.hp}/{character.max_hp}."
@@ -492,27 +619,6 @@ class SpellcastingPipeline:
                 events.append(f"{selected} restores {amount} HP. Your HP: {character.hp}/{character.max_hp}.")
             spell_outcome = {"healing": amount}
         elif kind == "aid_hp":
-            if character.quest_flags.get("aid_hp_bonus"):
-                self._engine._commit_spell_effect(
-                    character,
-                    monster,
-                    selected,
-                    {"healing": 0, "already_active": True},
-                )
-                return TurnResult(
-                    action,
-                    ["Aid is already bolstering you. No spell slot was spent."],
-                    False,
-                    spell_facts={
-                        "spell_name": selected,
-                        "spell_level": level,
-                        "slot_level": None,
-                        "slot_consumed": False,
-                        "effect": {"type": "aid_hp", "already_active": True},
-                        "target_hp_after": character.hp,
-                        "save_result": None,
-                    },
-                ), monster
             boost = int(dice)
             character.quest_flags["aid_hp_bonus"] = boost
             before_hp = character.hp
@@ -646,6 +752,39 @@ class SpellcastingPipeline:
                     apply_guiding_bolt_advantage(monster, "guiding_bolt", character.combat_round)
                 )
                 effect_facts["advantage_next_attack"] = True
+            if monster and monster.hp > damage and damage > 0:
+                from .combat_reactions import (
+                    FLAG_ENEMY_RAY_FROST_SLOWED,
+                    FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS,
+                )
+
+                if selected == "Ray of Frost":
+                    character.combat_flags[FLAG_ENEMY_RAY_FROST_SLOWED] = True
+                    effect_facts.update({"speed_reduction_ft": 10, "rider_applied": True})
+                    events.append(
+                        f"Ray of Frost slows {monster.name} by 10 ft until your next turn."
+                    )
+                elif selected == "Shocking Grasp":
+                    character.combat_flags[FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS] = True
+                    effect_facts.update({"no_reactions_until": "your_next_turn", "rider_applied": True})
+                    events.append(
+                        f"Shocking Grasp cuts off {monster.name}'s reactions until your next turn."
+                    )
+                elif selected == "Chill Touch":
+                    from .class_features import is_undead_template
+                    from .conditions import DISADVANTAGE_NEXT_ATTACK, apply_monster_condition
+
+                    if is_undead_template(monster.template_key):
+                        apply_monster_condition(
+                            monster,
+                            DISADVANTAGE_NEXT_ATTACK,
+                            "chill_touch",
+                            applied_at_round=character.combat_round,
+                        )
+                        effect_facts.update({"undead_attack_disadvantage": True, "rider_applied": True})
+                        events.append(
+                            f"Chill Touch withers {monster.name}'s next attack against you with disadvantage."
+                        )
         elif kind == "sleep":
             pool_faces = 5 + 2 * upcast
             pool_roll = self._engine.roll(f"{pool_faces}d8", 0)
@@ -695,6 +834,79 @@ class SpellcastingPipeline:
                 events.append(
                     f"{selected} lets you briefly blink up to {distance_ft} feet through silver mist."
                 )
+        elif kind == "faerie_fire":
+            from .conditions import apply_monster_condition
+            from .concentration import EFFECT_FAERIE_FIRE, start_concentration
+            from .saving_throws import SavingThrowRequest, format_saving_throw_lines, perform_monster_saving_throw
+
+            dc = spell_save_dc(character)
+            save_outcome = perform_monster_saving_throw(
+                self._engine,
+                monster,
+                SavingThrowRequest(
+                    ability="dexterity",
+                    dc=dc,
+                    source="spell",
+                    source_id="faerie_fire",
+                ),
+            )
+            save_result = save_outcome.to_facts()
+            save_result["dc"] = dc
+            events.extend(
+                format_saving_throw_lines(
+                    save_outcome,
+                    context="You cast Faerie Fire.",
+                )
+            )
+            events.extend(
+                start_concentration(
+                    character,
+                    spell_name=selected,
+                    effect=EFFECT_FAERIE_FIRE,
+                )
+            )
+            if save_outcome.success:
+                events.append(f"{monster.name} slips free of the Faerie Fire glow.")
+            else:
+                apply_monster_condition(
+                    monster,
+                    "faerie_fire",
+                    "faerie_fire",
+                    applied_at_round=character.combat_round,
+                )
+                events.append(
+                    f"{monster.name} is outlined in Faerie Fire; attacks against it have advantage while you concentrate."
+                )
+            effect_facts.update({
+                "condition": "faerie_fire",
+                "concentration": selected,
+                "target": monster.name,
+                "applied": not save_outcome.success,
+            })
+            merged_save_facts = {"save": save_result, "spell": selected}
+            spell_outcome = {
+                "concentration_effect": EFFECT_FAERIE_FIRE,
+                "target": monster.name,
+                "applied": not save_outcome.success,
+            }
+        elif kind == "charm_person":
+            target_label = target_name.strip()
+            character.quest_flags["charm_person_ready"] = True
+            character.quest_flags["charm_person_target"] = npc_id
+            effect_facts.update({
+                "target": target_label,
+                "target_id": npc_id,
+                "social_advantage": True,
+            })
+            spell_outcome = {
+                "target": target_label,
+                "target_id": npc_id,
+                "social_advantage": True,
+            }
+            events.append(
+                f"Charm Person takes hold on {target_label}. "
+                "Your next Persuasion, Deception, or Intimidation check with them has advantage."
+            )
         elif kind == "concentration_buff":
             from .concentration import (
                 EFFECT_BLESS,
@@ -812,6 +1024,41 @@ class SpellcastingPipeline:
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
             merged_save_facts = {"save": save_result, "spell": selected}
+            if selected == "Call Lightning" and not call_lightning_continuation:
+                from .concentration import EFFECT_CALL_LIGHTNING, start_concentration
+
+                events.extend(
+                    start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_CALL_LIGHTNING,
+                    )
+                )
+                effect_facts["concentration"] = selected
+                spell_outcome = {"concentration_effect": EFFECT_CALL_LIGHTNING}
+            elif selected == "Call Lightning" and call_lightning_continuation:
+                from .concentration import EFFECT_CALL_LIGHTNING
+
+                effect_facts.update({
+                    "concentration": selected,
+                    "concentration_tick": True,
+                })
+                spell_outcome = {"concentration_effect": EFFECT_CALL_LIGHTNING}
+                events.append(
+                    "Call Lightning: you call another bolt from the storm; no spell slot is spent."
+                )
+            elif selected == "Hunger of Hadar":
+                from .concentration import EFFECT_HUNGER_OF_HADAR, start_concentration
+
+                events.extend(
+                    start_concentration(
+                        character,
+                        spell_name=selected,
+                        effect=EFFECT_HUNGER_OF_HADAR,
+                    )
+                )
+                effect_facts["concentration"] = selected
+                spell_outcome = {"concentration_effect": EFFECT_HUNGER_OF_HADAR}
     
         if spell_outcome is not None:
             self._engine._commit_spell_effect(character, monster, selected, spell_outcome)

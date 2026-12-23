@@ -1,6 +1,6 @@
 # Chapter One location art
 
-**Shipped Chapter One art inventory and provenance.** All nine canonical locations have individual painted WebP plates wired into Play.
+**Shipped Chapter One art inventory and provenance.** All thirteen canonical Chapter One and Green Hand locations have individual painted WebP plates wired into Play.
 Style contract: [`FANTASY_PLAY_VISUAL_SYSTEM.md`](../FANTASY_PLAY_VISUAL_SYSTEM.md) + fantasy target JPG.  
 Runtime assets live under `frontend/public/locations/*.webp`. Sources + provenance stay here.
 
@@ -19,8 +19,12 @@ Runtime assets live under `frontend/public/locations/*.webp`. Sources + provenan
 | The Vault of Echoes | `crypt` | `frontend/public/locations/vault-of-echoes.webp` | `design/location-art/vault-of-echoes-source.png` | **SHIPPED** |
 | The Forgotten Crypt | `crypt` | `frontend/public/locations/forgotten-crypt.webp` | `design/location-art/forgotten-crypt-source.png` | **SHIPPED** |
 | The Bell Warden's Pit | `crypt` | `frontend/public/locations/bell-warden-pit.webp` | `design/location-art/bell-warden-pit-source.png` | **SHIPPED** |
+| The Moonbroken Landing | `landing` | `frontend/public/locations/moonbroken-landing.webp` | `design/location-art/moonbroken-landing-source.png` | **SHIPPED** |
+| The Soft Ledger Cut | `ledger` | `frontend/public/locations/soft-ledger-cut.webp` | `design/location-art/soft-ledger-cut-source.png` | **SHIPPED** |
+| The North Brass Yard | `brass` | `frontend/public/locations/north-brass-yard.webp` | `design/location-art/north-brass-yard-source.png` | **SHIPPED** |
+| The Broken Moon Wharf | `wharf` | `frontend/public/locations/broken-moon-wharf.webp` | `design/location-art/broken-moon-wharf-source.png` | **SHIPPED** |
 
-**Runtime wiring:** `PlaySceneIllustration.tsx` uses each canonical English location name to select a distinct plate, with an SVG fallback if the location is unknown or its image fails to load. Vitest verifies all nine mappings, unique filenames, and files on disk. The Playwright scene preview checks each plate's URL and successful browser image load. These browser checks do not certify physical Telegram WebView crop or rendering; human phone QA remains a separate release check.
+**Runtime wiring:** `PlaySceneIllustration.tsx` uses each canonical English location name to select a distinct plate, with an SVG fallback if the location is unknown or its image fails to load. Vitest verifies all thirteen mappings, unique filenames, and files on disk. The Playwright scene preview checks each plate's URL and successful browser image load. These browser checks do not certify physical Telegram WebView crop or rendering; human phone QA remains a separate release check.
 
 **Asset provenance:** the eight PNG source masters were generated for this repository on 2026-12-13; the cellar JPG was generated on 2026-12-06. Each runtime WebP is an optimized derivative. The art is original to this product; no third-party stock image was used.
 
@@ -56,3 +60,7 @@ The following source masters and WebP derivatives were created for this reposito
 | The Vault of Echoes | `design/location-art/vault-of-echoes-source.png` | `frontend/public/locations/vault-of-echoes.webp` |
 | The Forgotten Crypt | `design/location-art/forgotten-crypt-source.png` | `frontend/public/locations/forgotten-crypt.webp` |
 | The Bell Warden's Pit | `design/location-art/bell-warden-pit-source.png` | `frontend/public/locations/bell-warden-pit.webp` |
+| The Moonbroken Landing | `design/location-art/moonbroken-landing-source.png` | `frontend/public/locations/moonbroken-landing.webp` |
+| The Soft Ledger Cut | `design/location-art/soft-ledger-cut-source.png` | `frontend/public/locations/soft-ledger-cut.webp` |
+| The North Brass Yard | `design/location-art/north-brass-yard-source.png` | `frontend/public/locations/north-brass-yard.webp` |
+| The Broken Moon Wharf | `design/location-art/broken-moon-wharf-source.png` | `frontend/public/locations/broken-moon-wharf.webp` |

@@ -4,6 +4,7 @@ import random as _random_module
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -124,7 +125,14 @@ from .logging import logger
 import secrets
 import hashlib
 
-app = FastAPI(title="Solo D&D Engine", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if get_settings().db_bootstrap == "create_all":
+        await init_db()
+    yield
+
+
+app = FastAPI(title="Solo D&D Engine", version="0.1.0", lifespan=lifespan)
 
 from .http_middleware import strip_api_and_v1_prefix
 
@@ -201,11 +209,6 @@ async def ready() -> dict:
     except Exception as error:
         logger.exception("Readiness check failed")
         raise HTTPException(503, "Database unavailable") from error
-
-@app.on_event("startup")
-async def startup() -> None:
-    if get_settings().db_bootstrap == "create_all":
-        await init_db()
 
 def require_admin(token: str) -> None:
     """Guard for money-shaped routes. No configured token means no access."""
@@ -619,7 +622,11 @@ async def create_from_preset(
         record_character_created(session, character.id, character.race, character.character_class)
         await session.commit()
     logger.info(f"Preset character created: {character.name} from {key} by {user.username}")
-    return asdict(character)
+    # Keep preset creation on the same player-facing contract as ordinary
+    # character creation and GET/list responses.  The Mini App lands directly
+    # on Adventure after this call, so omitting the engine-authored ScenePackage
+    # leaves the first scene without authoritative chips until the next refresh.
+    return character_api_payload(character)
 
 @app.post("/auth/telegram", response_model=Token)
 @limiter.limit(get_settings().auth_rate_limit)
@@ -1541,9 +1548,13 @@ async def action_stream(
             response.narration = narration
             response.narration_status = status
             async with Session() as session:
-                row = await session.get(EventRecord, event_id)
-                if row is not None:
-                    row.result = journal_result(narration, context.events)
+                # Rejected/clarification turns have no journal row.  Do not
+                # call AsyncSession.get(None): SQLAlchemy warns today and will
+                # reject the lookup in a future release.
+                if event_id is not None:
+                    row = await session.get(EventRecord, event_id)
+                    if row is not None:
+                        row.result = journal_result(narration, context.events)
                 if key:
                     receipt = await session.get(ActionReceipt, key)
                     if receipt is not None:
@@ -1657,6 +1668,7 @@ async def commit_action_turn(
       5. return the committed turn; narration happens after the commit
     """
     text = payload.action.strip()
+    requested_interaction_id = (payload.interaction_id or "").strip()
     if not text:
         logger.warning(f"Empty action for character {character_id}")
         raise HTTPException(400, "Action cannot be empty")
@@ -1678,7 +1690,9 @@ async def commit_action_turn(
                 raise HTTPException(404, "Character not found")
             base_version = record.version
             character = load_character_state(decode_character_state(record.payload))
-            if character.hp <= 0:
+            from app.engine.intent import is_spare_the_dying_action
+
+            if character.hp <= 0 and not is_spare_the_dying_action(text):
                 logger.warning(f"Action attempted by dead character {character_id}")
                 raise HTTPException(409, "Character has fallen and can no longer act")
             history = (await session.scalars(
@@ -1701,6 +1715,26 @@ async def commit_action_turn(
             active_monster = MonsterState(**character.combatant) if character.combatant else None
             from app.director.interpret import interpret_player_text
 
+            # Contextual chips carry a stable ScenePackage identity. Resolve
+            # their engine-authored action text from the current scene instead
+            # of trusting a client label/action copy that may have gone stale.
+            # Free text and combat actions keep the existing path unchanged.
+            if requested_interaction_id:
+                from app.director.scene_package import build_scene_package
+
+                package = build_scene_package(character)
+                canonical_action = None
+                if package is not None:
+                    for row in [*(package.get("interactions") or []), *(package.get("ui_suggestions") or [])]:
+                        if str(row.get("interaction_id") or "") == requested_interaction_id:
+                            canonical_action = str(
+                                row.get("suggested_action_text") or row.get("action") or ""
+                            ).strip()
+                            break
+                if not canonical_action:
+                    raise HTTPException(409, "That scene interaction is no longer available; refresh the scene.")
+                text = canonical_action
+
             language = normalize_narration_language(character.narration_language)
             interpreted = await interpret_player_text(
                 text,
@@ -1712,7 +1746,10 @@ async def commit_action_turn(
             def _proposal_resolution_fields() -> dict:
                 proposal = interpreted.proposal
                 if proposal is None:
-                    return {"dm_interpretation": interpreted.kind}
+                    fields = {"dm_interpretation": interpreted.kind}
+                    if requested_interaction_id:
+                        fields["interaction_id"] = requested_interaction_id
+                    return fields
                 fields: dict = {"dm_interpretation": interpreted.kind}
                 if proposal.approach:
                     fields["approach"] = proposal.approach
@@ -1724,6 +1761,8 @@ async def commit_action_turn(
                     fields["target_refs"] = list(proposal.target_refs)
                 if proposal.ability:
                     fields["ability"] = proposal.ability
+                if requested_interaction_id and not proposal.interaction_id:
+                    fields["interaction_id"] = requested_interaction_id
                 return fields
 
             engine_resolved_turn = False

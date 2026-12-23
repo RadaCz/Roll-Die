@@ -21,39 +21,28 @@ class CombatFlowSurface:
     @staticmethod
     def recover_from_combat_defeat(character: CharacterState) -> list[str]:
         """MVP defeat: combat ends, hero wakes at the safe hub with 1 HP."""
-        from .combat_positioning import clear_combat_positioning
+        CombatFlowSurface.exit_combat(character)
 
         if getattr(character, "hardcore_mode", False):
             character.hp = 0
-            character.in_combat = False
             character.death_state = "fallen"
-            clear_combat_positioning(character)
             character.combat_turn = "player"
             character.combat_round = 0
-            character.dodging = False
             character.invisible = False
-            from .combat_action_economy import clear_economy_on_combat_end
-
-            clear_economy_on_combat_end(character)
             return [
                 "You fall in combat. In Hardcore mode there is no return — your story ends here.",
             ]
 
         character.hp = 1
         character.location = SAFE_RESPAWN_LOCATION
-        character.in_combat = False
-        clear_combat_positioning(character)
         character.combat_turn = "player"
         character.combat_round = 0
-        character.dodging = False
         character.invisible = False
         character.death_state = "alive"
         character.exploration_cooldown = 1
         from .combat_continuity import mark_combat_exit_won
-        from .combat_action_economy import clear_economy_on_combat_end
 
         mark_combat_exit_won(character)
-        clear_economy_on_combat_end(character)
         from .story_beat_common import note_all_story_fight_defeated
 
         # Ensure Green Hand / continuation hooks are registered once.
@@ -89,12 +78,14 @@ class CombatFlowSurface:
             )
         return [], None
 
-    def exit_combat(self, character: CharacterState) -> None:
+    @staticmethod
+    def exit_combat(character: CharacterState) -> None:
         character.in_combat = False
         character.dodging = False
-        from .combat_reactions import sync_monster_to_combatant
+        from .combat_reactions import clear_enemy_spell_riders, sync_monster_to_combatant
 
         sync_monster_to_combatant(character, None)
+        clear_enemy_spell_riders(character)
         from .combat_positioning import clear_combat_positioning
         from .reactive_spells import clear_combat_reaction_pending, clear_shield_buff
 
@@ -122,8 +113,11 @@ class CombatFlowSurface:
         events: list[str],
     ) -> tuple[list[str], dict]:
         from .combat_action_economy import should_advance_enemy_after_player_activity
+        from .reactive_spells import has_pending_reaction
 
         save_payload: dict = {}
+        if has_pending_reaction(character):
+            return events, save_payload
         game = self._engine
         if monster and character.in_combat and should_advance_enemy_after_player_activity(character):
             events.extend(self.close_player_combat_turn(character))
@@ -268,9 +262,15 @@ class CombatFlowSurface:
     ) -> tuple[list[str], dict]:
         from .combat_action_economy import spend_reaction
         from .combat_reactions import opportunity_attack_preamble, sync_monster_to_combatant
+        from .equipment import equipped_weapon
 
         if monster.hp <= 0 or not character.in_combat:
             return [], {}
+        weapon = equipped_weapon(character)
+        if weapon.weapon_type != "melee":
+            return [
+                f"You cannot make an opportunity attack with {weapon.name}; your reaction remains available."
+            ], {}
         ok, reason = spend_reaction(character)
         if not ok:
             return [reason], {}
@@ -293,7 +293,11 @@ class CombatFlowSurface:
         before_ft: int,
         delta_ft: int,
     ) -> list[str]:
-        from .combat_reactions import is_disengaged, movement_left_melee_reach
+        from .combat_reactions import (
+            FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS,
+            is_disengaged,
+            movement_left_melee_reach,
+        )
 
         if delta_ft <= 0:
             return []
@@ -301,6 +305,10 @@ class CombatFlowSurface:
             return []
         if is_disengaged(character):
             return ["You slip away — Disengage prevents an opportunity attack."]
+        if character.combat_flags.get(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS):
+            return [
+                "Shocking Grasp locks the enemy's reactions — you move without an opportunity attack."
+            ]
         if character.hp <= 0 or not character.in_combat:
             return []
         if monster.hp <= 0:

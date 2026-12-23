@@ -12,8 +12,10 @@ import re
 from typing import Any
 
 from app.engine.skill_challenges import social_skill_from_intent
+from app.engine.waterway_silt_breach import post_brass_market_read_matches
 
 from .models import StructuredActionProposal
+from .open_intent_engine import matches_brass_invent_open_intent
 
 MARKET = "The Goblin Market"
 
@@ -31,6 +33,47 @@ _PRESS_REFUSE_IOU = "market.press_refuse_iou"
 _SEARCH_RUNNER = "market.search_runner_cache"
 _PRESS_RUNNER_SLIP = "market.press_runner_slip"
 _SPEAK_NIB = "market.speak_nib"
+_COLLECT_SILT_HUSH = "market.collect_silt_ledger_hush"
+_FENCE_LINE = "market.waterway_fence_line"
+_SEARCH_FENCE_CHALK = "market.search_waterway_fence_chalk"
+_STING_RUMORMONGER = "market.sting_ferry_rumormonger"
+_INVENT_BRASS = "market.invent_brass_scheme"
+_POST_BRASS_FENCE_READ = "market.post_brass_fence_read"
+_PRESS_BRASS_MOON_TOKEN = "market.press_brass_moon_token"
+
+# Live UI chip labels (scene label_key + i18n) — players type the chip they see, not suggested_action_text.
+_NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED = frozenset(
+    {
+        "show nib the broken-moon token",
+        "ukaž nibovi žeton s rozlomeným měsícem",
+        "confront nib with the broken-moon token",
+        "konfrontovat niba žetonem zlomeného měsíce",
+    }
+)
+
+_NIB_HONOR_PROOF_CHIP_FOLDED = frozenset(
+    {
+        "ask nib to honor the proof",
+        "požádat niba, aby uznal důkaz",
+    }
+)
+
+_RUMORMONGER_RE = re.compile(
+    r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
+    r"\b(sting|expose|confront|catch|unmask|intimidate|prove|odhal|chyt)\b.{0,48}"
+    r"\b(rumor|gossip|claw|ferry|grease|hawker|pomlouva\w*|drb)\b|"
+    r"\b(grease|chain scrape|third link|claw grease)\b.{0,40}\b(rumor|hawker|seller|fence|market)\b",
+    re.I,
+)
+
+# Exact quest-chip labels (EN/CS) — players often type the chip text, not full suggested_action_text.
+_NIB_SOCIAL_CHIP_RE = re.compile(
+    r"^(?:"
+    r"persuade|bluff|threaten|"
+    r"přesvědč\w*|presvedc\w*|oklamat|obelh\w*|zastraš\w*|zastras\w*"
+    r")\s+nib\w*\.?$",
+    re.I,
+)
 
 _ASK_BELL_RE = re.compile(
     r"(?:ask|press|demand|zept|vypt|vyzvídej|vyzvidej|dopt).{0,40}"
@@ -38,15 +81,19 @@ _ASK_BELL_RE = re.compile(
     r"(?:bell|zvon|shrine brass|chrámov|chramov)|"
     r"(?:bell|zvon).{0,32}(?:nib|stall|stánek|stanek)|"
     r"(?:where|kde).{0,24}(?:bell|zvon)|"
-    r"(?:nib).{0,32}(?:bell|zvon)",
+    r"(?:nib).{0,32}(?:bell|zvon)|"
+    r"(?:get|bring|want|need|recover|return|vrátit|vratit|chci|získat|ziskat).{0,40}"
+    r"(?:bell|zvon|shrine bell).{0,32}(?:back|zpět|zpet)?.{0,24}(?:from|od)?\s*nib|"
+    r"(?:talk|speak|mluv|promluv).{0,24}nib.{0,40}(?:stolen|ukraden).{0,24}(?:bell|zvon)",
     re.I,
 )
 
 _INSPECT_STALL_RE = re.compile(
     r"(?:inspect|examine|search|prohléd|prohled|prozkoum|zkoum).{0,40}"
     r"(?:stall|stánek|stanek|booth|wares|zboží|zbozi|counter|pult)|"
-    r"(?:look|kouk).{0,24}(?:over|at|na).{0,24}"
-    r"(?:stall|stánek|stanek|wares|zboží|zbozi)",
+    r"(?:look|kouk|podívat|podivat|podív\w*|podiv\w*).{0,24}"
+    r"(?:over|at|na|se\s+na).{0,24}"
+    r"(?:nib\w*.{0,16})?(?:stall|stánek|stanek|wares|zboží|zbozi)",
     re.I,
 )
 
@@ -107,6 +154,29 @@ _PRESS_REFUSE_IOU_RE = re.compile(
     r"(?:nib|him).{0,32}(?:pay|vymáh|vymah).{0,40}"
     r"(?:bloody|bloodstained|debt|scrap|iou|úpis|upis|dluh)|"
     r"(?:bloody|bloodstained).{0,24}(?:debt|scrap|iou|úpis)",
+    re.I,
+)
+
+_SOFT_LEDGER_HUSH_RE = re.compile(
+    r"(?:nib|him|ho).{0,56}(?:soft\s+ledger|silt).{0,40}hush|"
+    r"hush.{0,40}(?:soft\s+ledger|silt).{0,40}(?:nib|market)|"
+    r"collect.{0,32}(?:soft\s+ledger|silt).{0,32}hush",
+    re.I,
+)
+
+_FENCE_LINE_RE = re.compile(
+    r"(?:nib|him|ho).{0,56}(?:fence\s*line|market\s*fence|fence\s*gossip|runner\s*gossip)|"
+    r"(?:fence\s*line|market\s*fence|runner\s*gossip).{0,48}(?:nib|gossip|rumou?r)|"
+    r"talk to nib about the market fence line",
+    re.I,
+)
+
+_SEARCH_FENCE_CHALK_RE = re.compile(
+    r"(?:wet\s+)?brass\s+chalk|fence\s+chalk|post-war\s+chalk|mosaz\w*\s+kř\w*d\w*|"
+    r"(?:pick|pry|search|inspect|examine|prohledej|prohléd|vypáč|vypac).{0,48}"
+    r"(?:chalk|kř\w*d\w*|krid\w*).{0,40}(?:fence|board|plank|prkno|plot|deska)|"
+    r"(?:fence|board|plank|prkno|plot|deska).{0,40}(?:chalk|kř\w*d\w*|krid\w*)|"
+    r"(?:search|pry|pick).{0,40}(?:loose\s+)?fence\s+board.{0,40}chalk",
     re.I,
 )
 
@@ -182,6 +252,104 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _matches_nib_broken_moon_token_chip(text: str) -> bool:
+    return _fold(text) in _NIB_BROKEN_MOON_TOKEN_CHIP_FOLDED
+
+
+_PRESS_BRASS_MOON_NATURAL_RE = re.compile(
+    r"(?:confront|press|ukáž|ukaz|konfront|předlož|predloz|present|show|d[eé]j).{0,40}"
+    r"(?:nib|překupník\w*|prekupnik\w*|him|ho|něj).{0,40}"
+    r"(?:broken.?moon|brass\s+token|žeton|zeton|mosaz|moon)|"
+    r"(?:broken.?moon|žeton|zeton|mosaz).{0,40}(?:nib|překupník|prekupnik|něj)|"
+    r"(?:brass\s+token|token.{0,20}brass).{0,40}(?:nib|překupník|prekupnik|něj)",
+    re.I,
+)
+
+
+def _matches_press_brass_moon_token_natural(text: str) -> bool:
+    return bool(_PRESS_BRASS_MOON_NATURAL_RE.search(_fold(text)))
+
+
+def _proposal_press_brass_moon_token(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    row = interactions.get(_PRESS_BRASS_MOON_TOKEN)
+    if row:
+        return StructuredActionProposal(
+            interaction_id=_PRESS_BRASS_MOON_TOKEN,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="talk",
+            confidence=0.92,
+            target_refs=(),
+        )
+    question = (
+        "Žeton zlomeného měsíce teď nelze Nibovi předložit — možná ještě chybí důkaz z chodby."
+        if language == "cs"
+        else "Pressing the broken-moon token on Nib is not available right now — corridor proof may be missing."
+    )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.55,
+    )
+
+
+def _matches_nib_honor_proof_chip(text: str) -> bool:
+    return _fold(text) in _NIB_HONOR_PROOF_CHIP_FOLDED
+
+
+def _nib_bell_social_clarification(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal:
+    cs = language == "cs"
+    options: list[str] = []
+    if _ASK_BELL in interactions:
+        options.append("přesvědčit Niba" if cs else "persuade Nib")
+    if _BLUFF_BELL in interactions:
+        options.append("oklamat Niba" if cs else "bluff Nib")
+    if _INTIMIDATE_BELL in interactions:
+        options.append("zastrašit Niba" if cs else "threaten Nib")
+    if _LEDGER_TRADE_BELL in interactions:
+        options.append("vyměnit ledger za zvon" if cs else "trade the ledger for the bell")
+    if not options:
+        question = (
+            "Otázka na zvon tu teď není nabízená — možná nejdřív přijmi úkol u Calduse."
+            if cs
+            else "Asking about the bell is not available right now — Caldus may need to sanction it first."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
+    question = (
+        "Nib nevrátí chrámový zvon jen na vágní formulaci — nazvi přístup: "
+        + ", nebo ".join(options)
+        + "?"
+        if cs
+        else "Nib will not return the shrine bell on vague wording — name your approach: "
+        + ", or ".join(options)
+        + "?"
+    )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.72,
+    )
+
+
 def _ledger_trade_intent(folded: str) -> bool:
     """Ledger + bell barter without requiring confront verbs or Nib's exact chip wording."""
     has_ledger = bool(_LEDGER_NOUN_RE.search(folded) or _CONFRONT_LEDGER_RE.search(folded))
@@ -207,6 +375,8 @@ def classify_market_approach(text: str) -> str | None:
     folded = _fold(text)
     if not folded:
         return None
+    if _NIB_SOCIAL_CHIP_RE.match(folded):
+        return "ask_bell"
     # Junk behind the stalls is a spare find, not the stall-clue inspect.
     if re.search(r"\b(?:junk|copper\s+scales|harampád\w*|harampad\w*|veteš\w*|vetes\w*)\b", folded, re.I):
         return None
@@ -248,6 +418,18 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("search_runner")
     if _PRESS_RUNNER_SLIP_RE.search(folded):
         hits.append("press_runner_slip")
+    if _SOFT_LEDGER_HUSH_RE.search(folded):
+        hits.append("collect_silt_hush")
+    if _FENCE_LINE_RE.search(folded) and not post_brass_market_read_matches(text):
+        hits.append("waterway_fence_line")
+    if post_brass_market_read_matches(text):
+        hits.append("post_brass_fence_read")
+    if matches_brass_invent_open_intent(text):
+        hits.append("invent_brass_scheme")
+    if _SEARCH_FENCE_CHALK_RE.search(folded):
+        hits.append("search_fence_chalk")
+    if _RUMORMONGER_RE.search(folded):
+        hits.append("sting_rumormonger")
     if _TALK_NIB_RE.search(folded):
         hits.append("talk_nib")
 
@@ -257,9 +439,33 @@ def classify_market_approach(text: str) -> str | None:
     if "potion_discount" in hits and "confront_ledger" in hits:
         hits = [h for h in hits if h != "confront_ledger"]
     # Prefer aftermath chips over bare talk / ledger 5gp demand.
-    aftermath = {"claim_favor", "wash_coins", "press_refuse_iou", "search_runner", "press_runner_slip"}
+    aftermath = {
+        "claim_favor",
+        "wash_coins",
+        "press_refuse_iou",
+        "search_runner",
+        "press_runner_slip",
+        "collect_silt_hush",
+        "waterway_fence_line",
+        "search_fence_chalk",
+        "sting_rumormonger",
+        "invent_brass_scheme",
+        "post_brass_fence_read",
+    }
+    if "post_brass_fence_read" in hits and "waterway_fence_line" in hits:
+        hits = [h for h in hits if h != "waterway_fence_line"]
+    if "post_brass_fence_read" in hits and "invent_brass_scheme" in hits:
+        hits = [h for h in hits if h != "invent_brass_scheme"]
+    if "invent_brass_scheme" in hits and "search_fence_chalk" in hits:
+        hits = [h for h in hits if h != "search_fence_chalk"]
+    if "invent_brass_scheme" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
+    if "search_fence_chalk" in hits and "search_runner" in hits:
+        hits = [h for h in hits if h != "search_runner"]
+    if "waterway_fence_line" in hits and "talk_nib" in hits:
+        hits = [h for h in hits if h != "talk_nib"]
     # Wash verbs + pilgrim/nib must not also claim pilgrim favor (mutual exclusive chips).
     if "wash_coins" in hits and "claim_favor" in hits:
         hits = [h for h in hits if h != "claim_favor"]
@@ -276,6 +482,18 @@ def classify_market_approach(text: str) -> str | None:
     # Prefer ledger confront over bare talk.
     if ("confront_ledger" in hits or "demand_gold" in hits or "potion_discount" in hits) and "talk_nib" in hits:
         hits = [h for h in hits if h != "talk_nib"]
+    # Ferry sting must not steal ledger confront or refuse-IOU phrasing that names Nib.
+    if "confront_ledger" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
+    if "press_refuse_iou" in hits and "sting_rumormonger" in hits:
+        hits = [h for h in hits if h != "sting_rumormonger"]
+    # Evidence confront chips beat generic post-brass "press Nib" casing reads.
+    if "post_brass_fence_read" in hits and {
+        "confront_ledger",
+        "press_runner_slip",
+        "press_refuse_iou",
+    } & set(hits):
+        hits = [h for h in hits if h != "post_brass_fence_read"]
 
     if len(hits) > 1:
         return "ambiguous"
@@ -295,12 +513,93 @@ def market_open_intent_proposal(
     if package.get("location_id") != MARKET:
         return None
 
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _matches_nib_broken_moon_token_chip(text):
+        row = interactions.get(_PRESS_BRASS_MOON_TOKEN)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_PRESS_BRASS_MOON_TOKEN,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=1.0,
+                target_refs=(),
+            )
+        question = (
+            "Žeton zlomeného měsíce teď nelze Nibovi předložit — možná ještě chybí důkaz z chodby."
+            if language == "cs"
+            else "Pressing the broken-moon token on Nib is not available right now — corridor proof may be missing."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
+    if _matches_press_brass_moon_token_natural(text):
+        return _proposal_press_brass_moon_token(text, interactions, language=language)
+    if _matches_nib_honor_proof_chip(text):
+        row = interactions.get(_ASK_BELL)
+        honor_canonical = "ask Nib about the shrine bell"
+        if row and (row.get("suggested_action_text") or "").strip() == honor_canonical:
+            return StructuredActionProposal(
+                interaction_id=_ASK_BELL,
+                normalized_action=honor_canonical,
+                intent_kind="talk",
+                confidence=1.0,
+                target_refs=(),
+            )
+        if _PRESS_BRASS_MOON_TOKEN in interactions:
+            question = (
+                "Důkaz u Niba teď nejde uplatnit — nejdřív mu předlož žeton zlomeného měsíce."
+                if language == "cs"
+                else "Honoring proof with Nib is not available yet — press the broken-moon token on him first."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.55,
+            )
+        if _ASK_BELL in interactions or _BLUFF_BELL in interactions or _INTIMIDATE_BELL in interactions:
+            return _nib_bell_social_clarification(text, interactions, language=language)
+        question = (
+            "Důkaz u Niba teď nejde uplatnit — nejdřív mu předlož žeton zlomeného měsíce."
+            if language == "cs"
+            else "Honoring proof with Nib is not available yet — press the broken-moon token on him first."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
+        )
+    if _INVENT_BRASS in interactions and matches_brass_invent_open_intent(text):
+        row = interactions[_INVENT_BRASS]
+        return StructuredActionProposal(
+            interaction_id=_INVENT_BRASS,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="skill",
+            confidence=0.9,
+            target_refs=(),
+        )
+    if _POST_BRASS_FENCE_READ in interactions and post_brass_market_read_matches(text):
+        row = interactions[_POST_BRASS_FENCE_READ]
+        return StructuredActionProposal(
+            interaction_id=_POST_BRASS_FENCE_READ,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="skill",
+            confidence=0.88,
+            target_refs=(),
+        )
+
     approach = classify_market_approach(text)
     if approach is None:
         return None
 
     cs = language == "cs"
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "ask_bell": _ASK_BELL,
         "ledger_trade_bell": _LEDGER_TRADE_BELL,
@@ -313,6 +612,12 @@ def market_open_intent_proposal(
         "press_refuse_iou": _PRESS_REFUSE_IOU,
         "search_runner": _SEARCH_RUNNER,
         "press_runner_slip": _PRESS_RUNNER_SLIP,
+        "collect_silt_hush": _COLLECT_SILT_HUSH,
+        "waterway_fence_line": _FENCE_LINE,
+        "search_fence_chalk": _SEARCH_FENCE_CHALK,
+        "sting_rumormonger": _STING_RUMORMONGER,
+        "invent_brass_scheme": _INVENT_BRASS,
+        "post_brass_fence_read": _POST_BRASS_FENCE_READ,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -347,6 +652,18 @@ def market_open_intent_proposal(
         if _PRESS_RUNNER_SLIP in interactions:
             options.append(
                 "ukázat Nibovi balicí lístek" if cs else "show Nib the runner's packing slip"
+            )
+        if _COLLECT_SILT_HUSH in interactions:
+            options.append("zeptat se Niba na Soft Ledger hush" if cs else "talk to Nib about the Soft Ledger hush")
+        if _FENCE_LINE in interactions:
+            options.append("zeptat se Niba na plot gossip" if cs else "talk to Nib about the market fence line")
+        if _SEARCH_FENCE_CHALK in interactions:
+            options.append("hledat mokrou mosazovou křídu" if cs else "search the fence board for wet brass chalk")
+        if _STING_RUMORMONGER in interactions:
+            options.append("chytit pomlouvače u přívozu" if cs else "sting the ferry rumormonger")
+        if _INVENT_BRASS in interactions:
+            options.append(
+                "vymyslet plán pro mosazové překupníky" if cs else "invent a scheme against the brass smugglers"
             )
         if _SPEAK_NIB in interactions:
             options.append("promluvit s Nibem" if cs else "talk to Nib")
@@ -400,6 +717,19 @@ def market_open_intent_proposal(
             confidence=0.9,
             ability=skill,
         )
+
+    if approach == "ask_bell":
+        ask_row = interactions.get(_ASK_BELL)
+        outcomes = str(ask_row.get("outcomes_summary") or "") if ask_row else ""
+        if ask_row and "No roll" in outcomes:
+            canonical = (ask_row.get("suggested_action_text") or "").strip() or "ask Nib about the shrine bell"
+            return StructuredActionProposal(
+                interaction_id=_ASK_BELL,
+                normalized_action=canonical,
+                intent_kind="talk",
+                confidence=0.9,
+            )
+        return _nib_bell_social_clarification(text, interactions, language=language)
 
     interaction_id = id_by_approach[approach]
     row = interactions.get(interaction_id)
@@ -465,6 +795,36 @@ def market_open_intent_proposal(
                 if cs
                 else "Nib is not available to talk right now."
             ),
+            "collect_silt_hush": (
+                "Soft Ledger hush u Niba teď není k sebrání."
+                if cs
+                else "Collecting the Soft Ledger hush at Nib is not available right now."
+            ),
+            "waterway_fence_line": (
+                "Plot gossip u Niba teď není k vyslechnutí."
+                if cs
+                else "Hearing Nib's market fence line is not available right now."
+            ),
+            "search_fence_chalk": (
+                "Mokrá mosazová křída za plotem teď není k hledání."
+                if cs
+                else "Searching for wet brass chalk behind the fence board is not available right now."
+            ),
+            "sting_rumormonger": (
+                "Pomoc pomlouvače u přívozu teď není — nejdřív drž hlídku u tichého řetězu."
+                if cs
+                else "Stinging the ferry rumormonger is not available yet — stand watch at the quiet ferry first."
+            ),
+            "invent_brass_scheme": (
+                "Plán pro mosazové překupníky tu teď není — nejdřív chyť pomlouvače u plotu."
+                if cs
+                else "Inventing a brass smuggler scheme is not available yet — sting the ferry rumormonger first."
+            ),
+            "post_brass_fence_read": (
+                "Pressing Nib on brass smuggler gossip is not available right now."
+                if not cs
+                else "Vyžadovat od Niba mosazné drby teď nejde."
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -474,7 +834,11 @@ def market_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "talk" if approach not in {"inspect_stall", "search_runner"} else "inspect"
+    intent_kind = (
+        "inspect"
+        if approach in {"inspect_stall", "search_runner", "search_fence_chalk"}
+        else "talk"
+    )
     if approach in (
         "demand_gold",
         "potion_discount",
@@ -484,11 +848,18 @@ def market_open_intent_proposal(
         "wash_coins",
         "press_refuse_iou",
         "press_runner_slip",
+        "sting_rumormonger",
+        "invent_brass_scheme",
+        "post_brass_fence_read",
     ):
-        intent_kind = "talk"
+        intent_kind = "talk" if approach not in {"invent_brass_scheme", "post_brass_fence_read"} else "skill"
+    action_text = row.get("suggested_action_text") or text.strip()
+    if approach == "search_fence_chalk" and text.strip():
+        # Keep mark, Guidance, tools, and pry wording so the engine can check them.
+        action_text = text.strip()
     return StructuredActionProposal(
         interaction_id=interaction_id,
-        normalized_action=row.get("suggested_action_text") or text.strip(),
+        normalized_action=action_text,
         intent_kind=intent_kind,
         confidence=0.88,
         target_refs=(),

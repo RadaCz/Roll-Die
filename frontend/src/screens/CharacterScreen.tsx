@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
+import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
 import type { Character, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { displayInventoryLabel, displayLocation } from '../i18n/gameDisplay';
 import { formatWizardSpeedFt } from '../character/wizardDisplay';
-import { displaySpellName } from '../spells/spellDisplay';
+import { displaySpellDescription, displaySpellName } from '../spells/spellDisplay';
 import { IconChevron, IconCheck, IconShield, IconWeapon } from '../components/characterIcons';
 import { HpBar, SpellSlots, titleCase } from '../components/characterVitals';
 import { CharacterInventoryPanel } from '../character/CharacterInventoryPanel';
@@ -33,6 +34,12 @@ import {
   heroSpellRows,
   heroStoryOnlySpellRows,
 } from '../spells/spellbook';
+import {
+  SPELL_SECTION_LEAD,
+  spellCombatTimingHint,
+  spellCostLabel,
+  spellWorksInPlayLabel,
+} from '../spells/spellPlayerCopy';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -69,6 +76,7 @@ export function CharacterScreen({
   xpPerLevel?: number;
 }) {
   const { t, locale } = useI18n();
+  const mobileSheet = useMobilePlayLatestPrimary();
 
   const stillOpenObjective = useMemo(
     () => (character ? visibleQuestTimelineForCharacter(character).active : null),
@@ -244,7 +252,10 @@ export function CharacterScreen({
           </span>
           <span className="char-v2-vital"><small>{t('Defense (AC)')}</small><strong className="tabular-nums">{character.armor_class}</strong></span>
           <span className="char-v2-vital"><small>{t('Level')}</small><strong className="tabular-nums">{character.level}</strong></span>
-          <span className="char-v2-vital"><small>{t('Experience (XP)')}</small><strong className="tabular-nums">{vitalsXp}</strong></span>
+          <span className="char-v2-vital">
+            <small>{mobileSheet ? t('XP') : t('Experience (XP)')}</small>
+            <strong className="tabular-nums">{vitalsXp}</strong>
+          </span>
         </div>
         <div className="char-v2-vitals-secondary">
           <span className="char-v2-vital"><small>{t('Gold')}</small><strong className="tabular-nums">{character.gold} {t('gp')}</strong></span>
@@ -256,20 +267,39 @@ export function CharacterScreen({
           )}
         </div>
         <HpBar character={character} />
-        <div className="char-v2-combat-basics" aria-labelledby="char-combat-basics-heading">
-          <h2 id="char-combat-basics-heading" className="char-v2-section-title visually-compact">{t('Combat basics')}</h2>
-          <p className="char-v2-section-lead">
-            <span>{t('Proficiency bonus')}: <strong className="tabular-nums">+{proficiencyBonus(character.level)}</strong></span>
-            {' · '}
-            <span>{t('Speed')}: <strong className="tabular-nums">{formatWizardSpeedFt(character.speed ?? 30, locale)}</strong></span>
-          </p>
-          {character.saving_throw_proficiencies && character.saving_throw_proficiencies.length > 0 && (
+        {mobileSheet ? (
+          <details
+            className="char-v2-combat-basics char-v2-combat-basics-fold"
+            data-testid="char-combat-basics-fold"
+          >
+            <summary className="char-v2-section-title">{t('Combat basics')}</summary>
             <p className="char-v2-section-lead">
-              {t('Saving throw proficiencies')}: {formatSavingThrowProficiencies(character.saving_throw_proficiencies, t)}
+              <span>{t('Proficiency bonus')}: <strong className="tabular-nums">+{proficiencyBonus(character.level)}</strong></span>
+              {' · '}
+              <span>{t('Speed')}: <strong className="tabular-nums">{formatWizardSpeedFt(character.speed ?? 30, locale)}</strong></span>
             </p>
-          )}
-          <p className="char-v2-section-lead char-v2-muted-hint">{t('Initiative in combat uses your Dexterity modifier on the roll.')}</p>
-        </div>
+            {character.saving_throw_proficiencies && character.saving_throw_proficiencies.length > 0 && (
+              <p className="char-v2-section-lead">
+                {t('Saving throw proficiencies')}: {formatSavingThrowProficiencies(character.saving_throw_proficiencies, t)}
+              </p>
+            )}
+          </details>
+        ) : (
+          <div className="char-v2-combat-basics" aria-labelledby="char-combat-basics-heading">
+            <h2 id="char-combat-basics-heading" className="char-v2-section-title visually-compact">{t('Combat basics')}</h2>
+            <p className="char-v2-section-lead">
+              <span>{t('Proficiency bonus')}: <strong className="tabular-nums">+{proficiencyBonus(character.level)}</strong></span>
+              {' · '}
+              <span>{t('Speed')}: <strong className="tabular-nums">{formatWizardSpeedFt(character.speed ?? 30, locale)}</strong></span>
+            </p>
+            {character.saving_throw_proficiencies && character.saving_throw_proficiencies.length > 0 && (
+              <p className="char-v2-section-lead">
+                {t('Saving throw proficiencies')}: {formatSavingThrowProficiencies(character.saving_throw_proficiencies, t)}
+              </p>
+            )}
+            <p className="char-v2-section-lead char-v2-muted-hint">{t('Initiative in combat uses your Dexterity modifier on the roll.')}</p>
+          </div>
+        )}
         {character.concentration_spell ? (
           <p className="char-v2-condition" role="status">
             {t('Concentration')}: {t(character.concentration_spell)}
@@ -440,7 +470,7 @@ export function CharacterScreen({
                 {formatWizardSpeedFt(character.race_features.darkvision_ft, locale)}
               </strong>
               {locale === 'cs' ? '. ' : ' — '}
-              <span className="char-v2-muted-hint">{t('Used when the engine models light and vision.')}</span>
+              <span className="char-v2-muted-hint">{t('Story scenes only — vision rules are not enforced yet.')}</span>
             </p>
           )}
           <ul className="char-v2-spell-list">
@@ -510,7 +540,7 @@ export function CharacterScreen({
           <div className="spell-empty-state">
             <p>
               {hasSpellcasting
-                ? t('Your hero has no prepared spells yet. Level up or learn spells through play when the engine grants them.')
+                ? t('Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.')
                 : t('This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.')}
             </p>
             {onOpenTools && (
@@ -519,8 +549,8 @@ export function CharacterScreen({
           </div>
         ) : (
           <>
-            <p className="char-v2-section-lead">
-              {t('Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.')}
+            <p className="char-v2-section-lead char-v2-spell-section-lead">
+              {t(SPELL_SECTION_LEAD)}
             </p>
             {castableSpellRows.length > 0 ? (
               <>
@@ -532,11 +562,15 @@ export function CharacterScreen({
                         <strong>{displaySpellName(spell.name, locale, t)}</strong>
                         <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                       </div>
-                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                        <span className="char-v2-tag">{t('Engine modeled')}</span>
+                        <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
+                        <span className="char-v2-tag prepared">{t('Ready now')}</span>
+                        {spellCombatTimingHint(spell, t) && (
+                          <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -553,17 +587,24 @@ export function CharacterScreen({
                 <ul className="char-v2-spell-list">
                   {modeledNotReadyRows.map(({ spell, known, prepared }) => {
                     const block = character ? castBlockReasonKey(character, spell, false) : null;
+                    const statusLabel = spellWorksInPlayLabel(spell, character!, t);
                     return (
                       <li key={spell.name} className="char-v2-spell-row muted">
                         <div className="char-v2-spell-head">
                           <strong>{displaySpellName(spell.name, locale, t)}</strong>
                           <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                         </div>
-                        <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                        <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                         <div className="char-v2-spell-tags">
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                          <span className="char-v2-tag">{t('Engine modeled')}</span>
+                          <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
+                          {statusLabel && (
+                            <span className="char-v2-tag warn">{statusLabel}</span>
+                          )}
+                          {spellCombatTimingHint(spell, t) && (
+                            <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                          )}
                           {block && <span className="char-v2-tag warn">{t(CAST_BLOCK_MESSAGES[block])}</span>}
                         </div>
                       </li>
@@ -582,7 +623,7 @@ export function CharacterScreen({
                         <strong>{displaySpellName(spell.name, locale, t)}</strong>
                         <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
                       </div>
-                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
                       <div className="char-v2-spell-tags">
                         {known && <span className="char-v2-tag">{t('Known')}</span>}
                         {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}

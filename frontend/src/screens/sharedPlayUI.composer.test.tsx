@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
+import { ActionComposer, PlayCharacterStatusRail, PlayCoachingStrip } from './sharedPlayUI';
 import type { Character, JournalEvent, Spell } from '../types';
 
 const hero: Character = {
@@ -140,6 +140,22 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
   });
 
+  it('does not open an empty spell sheet when main action is spent in combat', () => {
+    renderComposer({
+      ...hero,
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+      spell_slots: { '1': 2 },
+      combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    const castButton = screen.getByRole('button', { name: /Cast spell/i });
+    expect(castButton).toBeDisabled();
+    fireEvent.click(castButton);
+    expect(screen.queryByRole('dialog', { name: /Pick a spell/i })).not.toBeInTheDocument();
+  });
+
   it('pins explore.survey and submits immediately without a delayed second action', () => {
     vi.useFakeTimers();
     const heroWithSurvey: Character = {
@@ -184,7 +200,8 @@ describe('ActionComposer mobile UX', () => {
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore).toHaveClass('explore-dice-chip');
     expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
-    expect(explore).toHaveTextContent(/Roll explore d6|Hod průzkum 1d6/i);
+    expect(explore).toHaveTextContent(/Explore|Průzkum/i);
+    expect(explore.textContent?.match(/d6/gi)).toHaveLength(1);
     fireEvent.click(explore);
     expect(actions).toEqual(['search The Whispering Cellar']);
     rerender(
@@ -203,7 +220,9 @@ describe('ActionComposer mobile UX', () => {
     );
     expect(screen.getByTestId('explore-dice-chip')).toHaveClass('explore-dice-chip--active');
     fireEvent.click(screen.getByTestId('explore-dice-chip'));
-    vi.advanceTimersByTime(500);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
     expect(actions).toEqual(['search The Whispering Cellar']);
     vi.useRealTimers();
   });
@@ -271,7 +290,7 @@ describe('ActionComposer mobile UX', () => {
     expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
     expect(explore).toHaveClass('explore-dice-chip--landed');
     expect(explore).toHaveAttribute('data-explore-phase', 'landed');
-    expect(explore).toHaveTextContent(/Explore roll: 4|Průzkum: 4/i);
+    expect(explore).toHaveTextContent(/Explore roll|Výsledek průzkumu/i);
     rerender(
       <LocaleProvider>
         <ActionComposer
@@ -294,5 +313,39 @@ describe('ActionComposer mobile UX', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+});
+
+describe('PlayCoachingStrip class capability', () => {
+  it('shows wizard crypt hint when persistent scene suppresses scene prompt', () => {
+    const character: Character = {
+      ...hero,
+      level: 3,
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'crypt',
+        location_id: 'The Forgotten Crypt',
+        ui_suggestions: [
+          {
+            interaction_id: 'crypt.detect_magic_echo_ward',
+            label_key: 'Cast Detect Magic',
+            action: 'cast detect magic on the echo ward',
+            priority: 50,
+          },
+        ],
+      },
+    };
+    const events: JournalEvent[] = [
+      { id: 1, action: 'travel', result: 'You enter the crypt.', created_at: '2025-01-01T00:00:00Z' },
+    ];
+    render(
+      <LocaleProvider>
+        <PlayCoachingStrip character={character} events={events} suppressScenePrompt />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('play-class-capability-hint')).toHaveTextContent(/Detect Magic/i);
   });
 });

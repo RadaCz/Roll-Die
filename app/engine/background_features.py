@@ -55,7 +55,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Sunken Corridor",
         FLAG_FOLK_HERO,
         re.compile(
-            r"\b(?:call on|invoke|use)\b.{0,32}\b(?:rustic hospitality|lidovou pohostinnost)\b",
+            r"\b(?:call on|invoke|use|spolehnout(?:\s+na)?)\b.{0,32}"
+            r"\b(?:rustic hospitality|lidovou pohostinnost|pohostinnost)\b",
             re.IGNORECASE,
         ),
         "call on rustic hospitality",
@@ -75,7 +76,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Bandit Camp",
         FLAG_SOLDIER,
         re.compile(
-            r"\b(?:invoke|use|claim)\b.{0,32}\b(?:military rank|vojenskou hodnost)\b",
+            r"\b(?:invoke|use|claim|uplatn\w*|vyzvedn\w*|prokáž\w*|prokaz\w*)\b"
+            r".{0,40}\b(?:military rank|vojensk\w* hodnost\w*)\b",
             re.IGNORECASE,
         ),
         "invoke military rank",

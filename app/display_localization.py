@@ -113,6 +113,42 @@ def display_spell(name: str, language: str) -> str:
     return _catalog().get("spells", {}).get(name.strip(), name)
 
 
+def _embed_location_names_in_label(label: str) -> str:
+    out = label.strip()
+    if not out:
+        return out
+    locations = _catalog().get("locations", {})
+    pairs: list[tuple[str, str]] = []
+    for en, val in locations.items():
+        nom = val.get("nom", en) if isinstance(val, dict) else str(val)
+        short = en[4:] if en.startswith("The ") else en
+        pairs.append((en, nom))
+        if short != en:
+            pairs.append((short, nom))
+    pairs.sort(key=lambda kv: len(kv[0]), reverse=True)
+    for en, cs in pairs:
+        out = re.sub(re.escape(en), cs, out, flags=re.IGNORECASE)
+    return out
+
+
+def display_ui_chip_label(label: str, language: str) -> str:
+    """Visible suggestion chip text (mirrors Mini App t() + presentEngineEventLine fallback)."""
+    if language != "cs" or not label.strip():
+        return label
+    key = label.strip()
+    cat = _catalog()
+    for bucket in ("ui_chip_labels_cs", "travel_chip_labels_cs"):
+        direct = cat.get(bucket, {}).get(key)
+        if direct:
+            return direct
+    return _embed_location_names_in_label(key)
+
+
+def display_travel_chip_label(label: str, language: str) -> str:
+    """Backward-compatible alias — prefer display_ui_chip_label for all chip types."""
+    return display_ui_chip_label(label, language)
+
+
 def display_arrival_beat(beat: str, language: str) -> str:
     """CS arrival flavor for map UI; engine keeps English canonical beat."""
     if language != "cs" or not beat.strip():

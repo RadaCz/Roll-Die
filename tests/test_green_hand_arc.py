@@ -77,6 +77,178 @@ def test_persuasion_dc_uses_authoritative_helped_bandit_flag():
     assert persuasion_dc({}) == 14
 
 
+def test_echo_silence_lowers_toll_persuasion_dc():
+    base = persuasion_dc({})
+    quiet = persuasion_dc({"echo_ward_silenced": True, "echo_ward_complete": True})
+    assert quiet <= base - 2
+
+
+def test_echo_bound_lowers_toll_gold():
+    from app.engine.green_hand_arc import toll_gold_gp
+
+    assert toll_gold_gp({"echo_ward_bound": True}) == TOLL_GOLD_GP - 1
+    assert toll_gold_gp({"echo_ward_silenced": True}) == TOLL_GOLD_GP - 2
+
+
+def test_cold_stare_uses_intimidation_and_keeps_fail_forward(monkeypatch):
+    game = GameEngine(random.Random(2))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    seen: list[str] = []
+
+    def capture(_hero, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (2,), 0, 2), False, ""
+
+    monkeypatch.setattr(game, "skill_check", capture)
+    result, _ = game.resolve_action(
+        hero,
+        "I fix Rell with a cold stare until he drops the false toll",
+        None,
+    )
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    joined = " ".join(result.events).casefold()
+    assert "pay" in joined and "cut the rope" in joined
+
+    retry, _ = game.resolve_action(
+        hero,
+        "intimidate Rell to drop the false toll",
+        None,
+    )
+    assert not retry.state_changed
+    assert "will not work again" in " ".join(retry.events).casefold()
+
+
+def test_missing_courier_mark_does_not_spend_the_toll_attempt():
+    game = GameEngine(random.Random(4))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "bluff Rell by showing the courier mark I do not have",
+        None,
+    )
+    assert result.action_rejected
+    assert not result.state_changed
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert "no Green Hand courier mark" in " ".join(result.events)
+
+
+def test_echo_silence_changes_landing_toll_price_and_survives_reload():
+    from app.campaign_facts import hydrate_campaign_facts_on_load, record_fact_for_quest_flag
+    from app.director.scene_package import build_scene_package
+    from app.engine.green_hand_arc import toll_gold_gp
+
+    game = GameEngine(random.Random(5))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    base = toll_gold_gp(hero.quest_flags)
+
+    hero.quest_flags["echo_ward_silenced"] = True
+    record_fact_for_quest_flag(hero, "echo_ward_silenced")
+    cheaper = toll_gold_gp(hero.quest_flags)
+    assert cheaper == base - 2
+
+    ask, _ = game.resolve_action(hero, "how much does the toll cost at the pier", None)
+    assert not ask.state_changed
+    assert f"{cheaper} gp" in " ".join(ask.events)
+    assert "echo silence" in " ".join(ask.events).casefold()
+
+    hydrate_campaign_facts_on_load(hero)
+    assert hero.quest_flags.get("echo_ward_silenced")
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert any(
+        row.get("fact_id") == "story:hero:echo_ward_silenced"
+        for row in (hero.campaign_facts or [])
+    )
+    again, _ = game.resolve_action(hero, "ask about the toll price", None)
+    assert f"{cheaper} gp" in " ".join(again.events)
+
+
+def test_conditional_pay_does_not_spend_toll_gold():
+    game = GameEngine(random.Random(6))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    gold_before = hero.gold
+    result, _ = game.resolve_action(
+        hero,
+        "I will pay Rell's toll if he drops the rope first",
+        None,
+    )
+    assert hero.gold == gold_before
+    assert not hero.quest_flags.get(FLAG_TOLL_PAID)
+    joined = " ".join(result.events).casefold()
+    assert "not yet a payment" in joined or "conditional" in joined or "podmín" in joined
+
+
+def test_echo_silence_closes_waterway_bargain_after_reload():
+    from app.campaign_facts import hydrate_campaign_facts_on_load, record_fact_for_quest_flag
+    from app.engine.waterway_silt_breach import (
+        breach_bargain_available,
+        try_waterway_silt_breach_arc,
+    )
+
+    game = GameEngine()
+    hero = game.create_character(8, "Echo Residue", "human", "cleric")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "silt_heart_echo_settled": True,
+            "waterway_silt_breach_known": True,
+            "waterway_silt_breach_scouted": True,
+            "waterway_market_gossip_sealed": True,
+        }
+    )
+    record_fact_for_quest_flag(hero, "echo_ward_silenced")
+    hero.location = "The Underground River"
+    assert breach_bargain_available(hero.quest_flags) is False
+    hydrate_campaign_facts_on_load(hero)
+    assert hero.quest_flags.get("echo_ward_silenced")
+    result, monster = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "negotiate with the kobolds about the silt breach",
+        None,
+    )
+    assert monster is None
+    assert result is not None and not result.state_changed
+    assert "will not bargain" in " ".join(result.events).casefold()
+
+
+def test_intimidate_rell_uses_intimidation_skill(monkeypatch):
+    game = GameEngine(random.Random(2))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+
+    seen: list[str] = []
+
+    def capture(_hero, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (18,), 0, 18), True, ""
+
+    monkeypatch.setattr(game, "skill_check", capture)
+    result, _ = game.resolve_action(
+        hero,
+        "intimidate Rell to drop the false toll",
+        None,
+    )
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
 def test_moonbroken_cz_survey_free_text():
     """Representative CZ free-text agency at the landing (no per-class matrix)."""
     game = GameEngine(random.Random(3))
@@ -367,6 +539,12 @@ def test_scene_package_at_landing():
     assert "landing.pay_toll" in ids
     assert "landing.ask_toll_price" in ids
     assert "landing.cut_toll_rope" in ids
+    assert any(npc.get("npc_id") == "rell" for npc in package.get("npcs_present") or [])
+    assert any(
+        obj.get("object_id") == "landing_false_toll_rope"
+        for obj in package.get("objects") or []
+    )
+    assert any(risk.get("risk_id") == "landing_false_toll" for risk in package.get("risks") or [])
 
 
 def test_caldus_follow_up_names_green_hand_road():
@@ -392,3 +570,254 @@ def test_encode_decode_preserves_green_hand_flags():
     again = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
     assert again.quest_flags.get(FLAG_TOLL_PAID)
     assert again.quest_flags.get(FLAG_COURIER_MET)
+
+
+def _succeed_landing_social(monkeypatch, game, hero, phrase):
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda *_a, **_k: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
+    result, _ = game.resolve_action(hero, phrase, None)
+    assert result.state_changed
+    return result
+
+
+def test_intimidate_success_changes_soft_ledger_and_vex_dc(monkeypatch):
+    from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
+    from app.engine.green_hand_brass_yard import persuade_vex_dc
+
+    game = GameEngine(random.Random(11))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch, game, hero, "intimidate Rell to drop the false toll"
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_INTIMIDATED)
+    assert any(COURIER_MARK_ITEM.casefold() in item.casefold() for item in hero.inventory)
+
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    courier, _ = game.resolve_action(hero, "ask about the green hand courier", None)
+    assert "knife" in " ".join(courier.events).casefold()
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    read, _ = game.resolve_action(hero, "read the soft ledger", None)
+    assert read.state_changed
+    assert hero.quest_flags.get("green_hand_north_yard_known")
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    assert hero.quest_flags.get("green_hand_partial_intel")
+    threatened = persuade_vex_dc(hero.quest_flags)
+    trusted = persuade_vex_dc({"green_hand_named_fence": True})
+    assert threatened > trusted
+
+
+def test_deceive_success_denies_named_fence_and_raises_vex_dc(monkeypatch):
+    from app.engine.green_hand_arc import FLAG_TOLL_DECEIVED
+    from app.engine.green_hand_brass_yard import persuade_vex_dc
+
+    game = GameEngine(random.Random(12))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch,
+        game,
+        hero,
+        "bluff Rell as a Green Hand courier and convince him to drop the toll",
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_DECEIVED)
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    game.resolve_action(hero, "ask about the green hand courier", None)
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    game.resolve_action(hero, "read the soft ledger", None)
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    bluffed = persuade_vex_dc(hero.quest_flags)
+    named = persuade_vex_dc({"green_hand_named_fence": True})
+    assert bluffed > named
+
+
+def test_guidance_without_the_cantrip_does_not_spend_rells_attempt():
+    game = GameEngine(random.Random(13))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert result.action_rejected
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
+def test_inspect_toll_rope_names_the_pier_and_survives_survey():
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine(random.Random(14))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(hero, "inspect the toll rope", None)
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_LANDING_SURVEYED)
+    assert "cracked shrine bells" in " ".join(result.events).casefold()
+    package = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in package.get("interactions") or []}
+    assert "landing.inspect_toll_rope" in ids
+
+
+def test_showing_courier_mark_opens_soft_ledger_after_intimidation(monkeypatch):
+    from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
+
+    game = GameEngine(random.Random(15))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    _succeed_landing_social(
+        monkeypatch, game, hero, "intimidate Rell to drop the false toll"
+    )
+    assert hero.quest_flags.get(FLAG_TOLL_INTIMIDATED)
+    game.resolve_action(hero, "travel to The Goblin Market", None)
+    game.resolve_action(hero, "ask about the green hand courier", None)
+    game.resolve_action(hero, "travel to The Soft Ledger Cut", None)
+    shown, _ = game.resolve_action(hero, "show the courier mark to the ledger keepers", None)
+    assert shown.state_changed
+    assert hero.quest_flags.get("soft_ledger_cut_read")
+    assert hero.quest_flags.get("green_hand_partial_intel")
+    assert not hero.quest_flags.get("green_hand_named_fence")
+    assert any(COURIER_MARK_ITEM.casefold() in item.casefold() for item in hero.inventory)
+
+
+def test_empty_courier_mark_claim_does_not_open_vex():
+    from app.engine.green_hand_brass_yard import FLAG_NORTH_YARD_KNOWN
+
+    game = GameEngine(random.Random(16))
+    hero = _hero_after_ch1_coda(game)
+    hero.location = "The North Brass Yard"
+    hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
+    result, _ = game.resolve_action(hero, "show Vex the courier mark", None)
+    assert result.action_rejected
+    assert not hero.quest_flags.get("green_hand_vex_persuade_failed")
+
+
+def _cleric_at_landing(game: GameEngine):
+    hero = game.create_character(
+        2,
+        "Mira",
+        "human",
+        "cleric",
+        abilities={
+            "strength": 10,
+            "dexterity": 10,
+            "constitution": 12,
+            "intelligence": 10,
+            "wisdom": 16,
+            "charisma": 12,
+        },
+    )
+    hero.level = 3
+    hero.location = LANDING
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        "caldus_warden_victory_reported": True,
+        FLAG_QUEST_ACCEPTED: True,
+        FLAG_LANDING_SURVEYED: True,
+    }
+    return hero
+
+
+def test_cleric_guidance_adds_to_rell_check_and_ends():
+    game = GameEngine(random.Random(17))
+    hero = _cleric_at_landing(game)
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    joined = " ".join(result.events)
+    assert "Guidance +" in joined
+    assert joined.index("Guidance:") < joined.index("Persuasion check")
+    assert not hero.concentration_effect
+    assert result.state_changed
+    assert result.spell_facts.get("spell_name") == "Guidance"
+    skill = (result.save_facts or {}).get("skill") or {}
+    assert "Guidance +" in joined
+    assert skill.get("total") is not None
+
+
+def test_rell_guidance_uses_pending_die_without_recast():
+    game = GameEngine(random.Random(21))
+    hero = _cleric_at_landing(game)
+    game._cast_spell(hero, "cast Guidance", None)
+    pending = hero.concentration_bonus
+    assert pending > 0
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    joined = " ".join(result.events)
+    assert f"Guidance +{pending}" in joined
+    assert "replaced by Guidance" not in joined
+    assert not hero.concentration_effect
+    leftover = game.skill_check(hero, "Persuasion", 10)
+    assert "Guidance +" not in leftover[2]
+
+
+def test_rell_guidance_reject_does_not_spend_the_toll_attempt():
+    game = GameEngine(random.Random(4))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_LANDING_SURVEYED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert result.action_rejected
+    assert not result.state_changed
+    assert not hero.concentration_effect
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+
+
+def test_rell_guidance_consumes_on_failure_and_reload_keeps_no_bonus():
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    game = GameEngine(random.Random(9))
+    hero = _cleric_at_landing(game)
+    hero.abilities = dict(hero.abilities)
+    hero.abilities["charisma"] = 6
+    result, _ = game.resolve_action(
+        hero,
+        "persuade Rell with Guidance to drop the false toll",
+        None,
+    )
+    assert "Guidance +" in " ".join(result.events)
+    assert not hero.concentration_effect
+    if not result.save_facts.get("skill", {}).get("success"):
+        assert hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    leftover = game.skill_check(hero, "Persuasion", 10)
+    assert "Guidance +" not in leftover[2]
+    payload = encode_character_state(asdict(hero))
+    reloaded = load_character_state(decode_character_state(payload))
+    assert not reloaded.concentration_effect
+    assert reloaded.concentration_bonus == 0
+
+
+def test_intimidation_is_steel_not_quiet_at_caldus_coda():
+    from app.engine.green_hand_coda import quiet_path_score, steel_path_score
+
+    frightened = {
+        "green_hand_toll_persuaded": True,
+        "green_hand_toll_intimidated": True,
+    }
+    trusted = {"green_hand_toll_persuaded": True}
+    assert quiet_path_score(frightened) == 0
+    assert steel_path_score(frightened) == 1
+    assert quiet_path_score(trusted) == 1
+    assert steel_path_score(trusted) == 0

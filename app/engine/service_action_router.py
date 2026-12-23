@@ -19,10 +19,12 @@ from .intent import (
     EQUIP,
     EXPLORE,
     FLEE,
+    HIDE_COMBAT_PATTERN,
     IMBUE,
     QUEST,
     REJECTED,
     REST,
+    is_spare_the_dying_action,
     SHOP,
     TALK,
     TRAVEL,
@@ -56,7 +58,7 @@ class ActionRouter:
     def resolve_core(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
-        if character.hp <= 0 and "spare the dying" not in action.casefold():
+        if character.hp <= 0 and not is_spare_the_dying_action(action):
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
         text = action.lower().strip()
         if not text:
@@ -116,12 +118,23 @@ class ActionRouter:
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 
+            spell_facts: dict = {}
             choice_result = try_moral_choice(
-                character, action, level_up=self._engine._level_up, engine=self._engine
+                character,
+                action,
+                level_up=self._engine._level_up,
+                engine=self._engine,
+                spell_facts_out=spell_facts,
             )
             if choice_result is not None:
                 _accepted, message, changed = choice_result
-                return TurnResult(action, [message], changed, costs_adventure_mana=False), None
+                return TurnResult(
+                    action,
+                    [message],
+                    changed,
+                    spell_facts=spell_facts,
+                    costs_adventure_mana=False,
+                ), None
 
             from .bandit_moral_aftermath import try_bandit_moral_aftermath
 
@@ -178,7 +191,7 @@ class ActionRouter:
             if chalk_study is not None:
                 return chalk_study, monster
 
-            detect_bells = try_detect_magic_vault_bells(character, action)
+            detect_bells = try_detect_magic_vault_bells(self._engine, character, action)
             if detect_bells is not None:
                 return detect_bells, monster
 
@@ -227,6 +240,16 @@ class ActionRouter:
             return self._engine._equip_item(character, action, monster)
 
         if intent.kind == CLASS_FEATURE:
+            if (
+                not character.in_combat
+                and monster is None
+                and HIDE_COMBAT_PATTERN.search(action)
+            ):
+                from .waterway_silt_breach import try_scout_silt_breach
+
+                scout = try_scout_silt_breach(self._engine, character, action)
+                if scout is not None:
+                    return scout, monster
             return self._engine._resolve_class_feature(
                 character,
                 action,

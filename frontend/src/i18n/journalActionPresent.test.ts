@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presentJournalAction } from './journalActionPresent';
+import { presentJournalAction, presentJournalActionLabel } from './journalActionPresent';
 
 describe('presentJournalAction', () => {
   it('localizes explore/search with location', () => {
@@ -14,5 +14,31 @@ describe('presentJournalAction', () => {
 
   it('passes through EN', () => {
     expect(presentJournalAction('search The Forgotten Crypt', 'en')).toBe('search The Forgotten Crypt');
+  });
+
+  it('localizes travel to multi-word shrine destinations', () => {
+    expect(presentJournalAction('reveal the waterway stalker with Light', 'cs')).toBe(
+      'Odhalit vodního otravce Světlem',
+    );
+    expect(presentJournalAction('travel to The Shrine of the Forgotten', 'cs')).toBe(
+      'Cesta: Svatyně zapomenutých',
+    );
+  });
+});
+
+describe('presentJournalActionLabel', () => {
+  const csTalk = (key: string) =>
+    key === 'Talk to Caldus about the shrine bell' ? 'Promluvit s Caldusem o chrámovém zvonu' : key;
+
+  it('falls back to catalog labels for talk commands', () => {
+    expect(
+      presentJournalActionLabel('talk to Caldus about the shrine bell', 'cs', csTalk),
+    ).toBe('Promluvit s Caldusem o chrámovém zvonu');
+  });
+
+  it('uses travel presenter without t()', () => {
+    expect(
+      presentJournalActionLabel('travel to The Goblin Market', 'cs', csTalk),
+    ).toBe('Cesta: Gobliní trh');
   });
 });

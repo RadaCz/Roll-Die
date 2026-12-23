@@ -43,25 +43,36 @@ export function CombatScreen(props: PlayScreenProps) {
 
   useEffect(() => {
     if (!latestCombatBeat || !storyRef.current) return;
-    const screen = storyRef.current.closest<HTMLElement>('.combat-screen');
-    const outcome = storyRef.current.querySelector<HTMLElement>('[data-testid="combat-latest-outcome"]')
-      ?? storyRef.current.querySelector<HTMLElement>('[data-testid="combat-survey-trigger"]')
-      ?? storyRef.current.querySelector<HTMLElement>('[data-testid="combat-first-fight-guide"]')
-      ?? storyRef.current.querySelector<HTMLElement>('.combat-intro-prose');
-    const header = screen?.querySelector<HTMLElement>('.play-immersive-bar');
-    const deck = screen?.querySelector<HTMLElement>('.combat-action-deck');
-    if (!screen || !outcome || !header || !deck) return;
 
-    const screenRect = screen.getBoundingClientRect();
-    const outcomeRect = outcome.getBoundingClientRect();
-    const visibleTop = Math.max(screenRect.top, header.getBoundingClientRect().bottom);
-    const visibleBottom = Math.min(screenRect.bottom, deck.getBoundingClientRect().top - 8);
-    const delta = outcomeRect.top < visibleTop
-      ? outcomeRect.top - visibleTop
-      : outcomeRect.bottom > visibleBottom
-        ? outcomeRect.bottom - visibleBottom
-        : 0;
-    if (delta) screen.scrollTop = Math.max(0, screen.scrollTop + delta);
+    const alignOutcome = () => {
+      const screen = storyRef.current?.closest<HTMLElement>('.combat-screen');
+      const outcome = storyRef.current?.querySelector<HTMLElement>('[data-testid="combat-latest-outcome"]')
+        ?? storyRef.current?.querySelector<HTMLElement>('[data-testid="combat-survey-trigger"]')
+        ?? storyRef.current?.querySelector<HTMLElement>('[data-testid="combat-first-fight-guide"]')
+        ?? storyRef.current?.querySelector<HTMLElement>('.combat-intro-prose');
+      const header = screen?.querySelector<HTMLElement>('.play-immersive-bar');
+      const deck = screen?.querySelector<HTMLElement>('[data-testid="combat-action-deck"]');
+      if (!screen || !outcome || !header || !deck) return;
+
+      const screenRect = screen.getBoundingClientRect();
+      const outcomeRect = outcome.getBoundingClientRect();
+      const visibleTop = Math.max(screenRect.top, header.getBoundingClientRect().bottom);
+      const visibleBottom = Math.min(screenRect.bottom, deck.getBoundingClientRect().top - 8);
+      if (visibleBottom <= visibleTop) return;
+      const delta = outcomeRect.top < visibleTop
+        ? outcomeRect.top - visibleTop
+        : outcomeRect.bottom > visibleBottom
+          ? outcomeRect.bottom - visibleBottom
+          : 0;
+      if (delta) screen.scrollTop = Math.max(0, screen.scrollTop + delta);
+    };
+
+    alignOutcome();
+    const raf = requestAnimationFrame(() => {
+      alignOutcome();
+      requestAnimationFrame(alignOutcome);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [latestCombatBeat?.id, latestCombatBeat?.result]);
 
   return (
@@ -111,14 +122,6 @@ export function CombatScreen(props: PlayScreenProps) {
         turnPhase={turnPhase}
         spells={props.spells}
       />
-      <CombatHeroStrip character={character} />
-      <TurnDeltaStrip message={turnDelta} />
-      <ActionOutcomePanel
-        feedback={props.actionFeedback}
-        onDismiss={props.onDismissActionFeedback}
-        onAction={props.onAction}
-        busy={busy}
-      />
       <div
         ref={storyRef}
         className="combat-v2-story"
@@ -134,6 +137,14 @@ export function CombatScreen(props: PlayScreenProps) {
         />
         <CombatChronicleFold events={events} />
       </div>
+      <CombatHeroStrip character={character} />
+      <TurnDeltaStrip message={turnDelta} />
+      <ActionOutcomePanel
+        feedback={props.actionFeedback}
+        onDismiss={props.onDismissActionFeedback}
+        onAction={props.onAction}
+        busy={busy}
+      />
       <PlayErrorPanel
         error={props.error}
         onOpenSettings={props.onOpenSettings}

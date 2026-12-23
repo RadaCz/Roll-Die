@@ -5,12 +5,15 @@ import {
   echoPilgrimPierPending,
   waterwayFenceLinePending,
   waterwaySiltHeartReportPending,
+  explorationClassCapabilityHint,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
   resolveBanditCampChips,
   resolveCryptRelicChips,
   resolveQuestTravelAction,
+  scoreClassCapabilityChip,
+  scorePlayChip,
 } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
@@ -412,6 +415,241 @@ describe('playActionChips scene package slice', () => {
     });
     const chipsAfter = playActionChips(afterBrief, [], [], t, false, false);
     expect(chipsAfter.some(c => c.key === 'shrine.present_bandit_ledger')).toBe(false);
+  });
+
+  it('keeps Persuade/Bluff/Threaten visible for Criminal rogues with brass press and contact', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell; persuade',
+        priority: 100,
+      },
+      {
+        interaction_id: 'market.press_brass_moon_token',
+        label_key: 'Confront Nib with the broken-moon token',
+        action: 'confront Nib with the broken-moon brass token',
+        priority: 99,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 95,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 55,
+      },
+      {
+        interaction_id: 'travel.to_shrine_of_the_forgotten',
+        label_key: 'Travel to Shrine of the Forgotten',
+        action: 'travel to The Shrine of the Forgotten',
+        priority: 45,
+      },
+      {
+        interaction_id: 'travel.to_bandit_camp',
+        label_key: 'Travel to Bandit Camp',
+        action: 'travel to The Bandit Camp',
+        priority: 40,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 5,
+      },
+    ]);
+    marketPkg.interactions = [
+      {
+        interaction_id: 'market.inspect_stall',
+        label: "Inspect Nib's stall",
+        category: 'inspect',
+        suggested_action_text: "inspect Nib's stall",
+        outcomes_summary: 'Spot brass heat on the counter.',
+      },
+    ];
+    const character = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        disc_clue_sunken_corridor: true,
+      },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.ask_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.key === 'market.bluff_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.key === 'market.intimidate_nib_bell')).toBe(true);
+    expect(chips.some(chip => chip.action === 'use criminal contact')).toBe(true);
+  });
+
+  it('keeps corridor brass-moon confront chip visible for Criminal rogues at Nib', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell; persuade',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 88,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 86,
+      },
+      {
+        interaction_id: 'market.press_brass_moon_token',
+        label_key: 'Confront Nib with the broken-moon token',
+        action: 'confront Nib with the broken-moon brass token',
+        priority: 84,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    const character = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        disc_clue_sunken_corridor: true,
+      },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.press_brass_moon_token')).toBe(true);
+  });
+
+  it('keeps stall inspect visible when Nib bell social chips fill the contextual cap', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.ask_nib_bell',
+        label_key: 'Persuade Nib',
+        action: 'ask Nib about the shrine bell; persuade',
+        priority: 100,
+      },
+      {
+        interaction_id: 'market.bluff_nib_bell',
+        label_key: 'Bluff Nib',
+        action: 'ask Nib about the shrine bell; bluff',
+        priority: 95,
+      },
+      {
+        interaction_id: 'market.intimidate_nib_bell',
+        label_key: 'Threaten Nib',
+        action: 'ask Nib about the shrine bell; threaten',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Talk to Nib',
+        action: 'talk to Nib',
+        priority: 70,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    marketPkg.interactions = [
+      ...(marketPkg.interactions ?? []),
+      {
+        interaction_id: 'market.inspect_stall',
+        label: "Inspect Nib's stall",
+        category: 'inspect',
+        suggested_action_text: "inspect Nib's stall",
+        outcomes_summary: 'Spot brass heat on the counter.',
+      },
+    ];
+    const character = stub({
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Persuasion', 'Deception', 'Intimidation'],
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'market.ask_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.bluff_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.intimidate_nib_bell')).toBe(true);
+    expect(chips.some(c => c.key === 'market.inspect_stall')).toBe(true);
+  });
+
+  it('keeps corridor wet-tracks inspect visible when brass-token follow-ups fill the cap', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: { disc_clue_sunken_corridor: true },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.ask_mara_brass_token',
+          label_key: 'Ask Mara about the brass token',
+          action: 'ask Mara about the brass token',
+          priority: 96,
+        },
+        {
+          interaction_id: 'corridor.follow_brass_market',
+          label_key: 'Follow the broken-moon mark toward the Goblin Market',
+          action: 'follow the broken-moon mark toward the Goblin Market',
+          priority: 94,
+        },
+        {
+          interaction_id: 'corridor.listen_water',
+          label_key: 'Listen to the water',
+          action: 'listen to the water',
+          priority: 88,
+        },
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 86,
+        },
+        {
+          interaction_id: 'corridor.inspect_tracks',
+          label_key: 'Study the wet footprints',
+          action: 'inspect the wet footprints',
+          priority: 72,
+        },
+        {
+          interaction_id: 'corridor.follow_waterway',
+          label_key: 'Follow the waterway to the Underground River',
+          action: 'follow the waterway to the Underground River',
+          priority: 70,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Sunken Corridor',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false, 'cs');
+    const tracksChip = chips.find(c => c.key === 'corridor.inspect_tracks');
+    expect(tracksChip).toBeDefined();
+    expect(tracksChip?.action).toBe('inspect the wet footprints');
   });
 
   it('shows Nib ledger bargain chips before generic talk and hides after resolution', () => {
@@ -1277,7 +1515,7 @@ describe('playActionChips quest priority contract', () => {
         {
           interaction_id: 'market.ask_nib_bell',
           label_key: 'Ask Nib about the shrine bell',
-          action: 'ask Nib about the shrine bell',
+          action: 'ask Nib about the shrine bell; persuade',
           priority: 100,
         },
         {
@@ -1969,5 +2207,210 @@ describe('playActionChips quest priority contract', () => {
     const fightIdx = chips.findIndex(c => c.key === 'wharf.fight_sera');
     expect(invIdx).toBeLessThan(payIdx);
     expect(fightIdx).toBeLessThan(payIdx);
+  });
+
+  it('scores wizard Detect Magic ahead of generic echo ward study', () => {
+    const character = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.study_echo_ward',
+          label_key: 'Study the Echo Ward',
+          action: 'study the echo ward',
+          priority: 50,
+        },
+        {
+          interaction_id: 'crypt.detect_magic_echo_ward',
+          label_key: 'Cast Detect Magic',
+          action: 'cast detect magic on the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    const pkg = character.scene_package!;
+    const study = {
+      key: 'crypt.study_echo_ward',
+      action: 'study the echo ward',
+      label: 'Study the Echo Ward',
+      afford: true,
+    };
+    const detect = {
+      key: 'crypt.detect_magic_echo_ward',
+      action: 'cast detect magic on the echo ward',
+      label: 'Cast Detect Magic',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, detect)).toBe(922);
+    expect(scorePlayChip(detect, character, pkg)).toBeGreaterThan(scorePlayChip(study, character, pkg));
+    const chips = playActionChips(character, [{} as never], [], t, false, false);
+    const dmIdx = chips.findIndex(c => c.key === 'crypt.detect_magic_echo_ward');
+    const studyIdx = chips.findIndex(c => c.key === 'crypt.study_echo_ward');
+    expect(dmIdx).toBeGreaterThanOrEqual(0);
+    expect(dmIdx).toBeLessThan(studyIdx);
+  });
+
+  it('surfaces crypt class capability hint for active echo ward quest', () => {
+    const character = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.detect_magic_echo_ward',
+          label_key: 'Cast Detect Magic',
+          action: 'cast detect magic on the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/Detect Magic/i);
+  });
+
+  it('surfaces corridor Light capability hint when waterway stalker challenge is active', () => {
+    const character = stub({
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      known_spells: ['Light', 'Guidance', 'Sacred Flame'],
+      quest_flags: { mara_warned: true },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.face_stalker_light',
+          label_key: 'Reveal the stalker with Light',
+          action: 'reveal the waterway stalker with Light',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.face_stalker',
+          label_key: 'Listen for stalker',
+          action: 'listen for the waterway stalker',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/Light can reveal/i);
+    const lightChip = {
+      key: 'corridor.face_stalker_light',
+      action: 'reveal the waterway stalker with Light',
+      label: 'Light',
+      afford: true,
+    };
+    const listenChip = {
+      key: 'corridor.face_stalker',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, lightChip)).toBe(922);
+    expect(scoreClassCapabilityChip(character, listenChip)).toBe(0);
+  });
+
+  it('prefers Light stalker chip over Stealth when both are available', () => {
+    const character = stub({
+      character_class: 'rogue',
+      location: 'The Sunken Corridor',
+      known_spells: ['Light'],
+      skill_proficiencies: ['Stealth', 'Perception'],
+    });
+    const lightChip = {
+      key: 'corridor.face_stalker_light',
+      action: 'reveal the waterway stalker with Light',
+      label: 'Light',
+      afford: true,
+    };
+    const stealthChip = {
+      key: 'corridor.face_stalker',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, lightChip)).toBe(922);
+    expect(scoreClassCapabilityChip(character, stealthChip)).toBe(921);
+  });
+
+  it('surfaces Goblin Market fence-chalk class coaching from scene package', () => {
+    const character = stub({
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: { waterway_market_fence_line_heard: true },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.search_waterway_fence_chalk',
+          label_key: 'Search fence chalk',
+          action: 'search the loose fence board for wet brass chalk',
+          priority: 90,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(character, t)).toMatch(/pry the wet brass chalk/i);
+    const chalkChip = {
+      key: 'market.search_waterway_fence_chalk',
+      action: 'search the loose fence board for wet brass chalk',
+      label: 'Chalk',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(character, chalkChip)).toBe(922);
+  });
+
+  it('boosts Nib bell social chips by trained skill, not class', () => {
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Stealth', 'Deception'],
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label_key: 'Bluff Nib',
+          action: 'ask Nib about the shrine bell; bluff',
+          priority: 88,
+        },
+        {
+          interaction_id: 'market.intimidate_nib_bell',
+          label_key: 'Threaten Nib',
+          action: 'ask Nib about the shrine bell; threaten',
+          priority: 86,
+        },
+      ]),
+    });
+    const bluff = {
+      key: 'market.bluff_nib_bell',
+      action: 'ask Nib about the shrine bell; bluff',
+      label: 'Bluff',
+      afford: true,
+    };
+    const threaten = {
+      key: 'market.intimidate_nib_bell',
+      action: 'ask Nib about the shrine bell; threaten',
+      label: 'Threaten',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(rogue, bluff)).toBe(921);
+    expect(scoreClassCapabilityChip(rogue, threaten)).toBe(0);
+    expect(explorationClassCapabilityHint(rogue, t)).toMatch(/Deception can bluff Nib/i);
+  });
+
+  it('boosts bandit social chip only when action matches trained skill preference, not class', () => {
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Intimidation', 'Deception'],
+      quest_flags: {},
+    });
+    const intimidateChip = {
+      key: 'bandit.bluff_captain',
+      action: 'intimidate the bandit captain',
+      label: 'Intimidate',
+      afford: true,
+    };
+    const bluffChip = {
+      key: 'bandit.bluff_captain',
+      action: 'bluff the bandit captain',
+      label: 'Bluff',
+      afford: true,
+    };
+    expect(preferredBanditSocialAction(fighter)).toBe('bluff the bandit captain');
+    expect(scoreClassCapabilityChip(fighter, bluffChip)).toBe(921);
+    expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
   });
 });

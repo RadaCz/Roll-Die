@@ -5,10 +5,12 @@ import {
   buildCastAction,
   castBlockReasonKey,
   CAST_BLOCK_MESSAGES,
+  spellEffectModeledForPlay,
   spellEngineKind,
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellCastingTime, displaySpellDescription, displaySpellName, displaySpellRange } from './spellDisplay';
+import { spellEffectSupportLine } from './spellPlayerCopy';
 
 const KIND_LABEL: Record<string, string> = {
   attack: 'Attack spell',
@@ -36,7 +38,7 @@ export function SpellDetailSheet({
   const { t, locale } = useI18n();
   const block = castBlockReasonKey(character, spell, Boolean(busy));
   const blockMessage = block ? t(CAST_BLOCK_MESSAGES[block]) : null;
-  const kind = spellEngineKind(spell);
+  const kind = spellEngineKind(spell, character);
   const action = buildCastAction(character, spell.name);
   const canCast = block === null;
 
@@ -46,20 +48,20 @@ export function SpellDetailSheet({
         <p className="spellbook-detail-eyebrow">{spell.level === 0 ? t('Cantrip') : `${t('Level')} ${spell.level}`}</p>
         <h2 id="spell-detail-title">
           {displaySpellName(spell.name, locale, t)}
-          {!spell.effect_modeled && (
+          {!spellEffectModeledForPlay(character, spell) && (
             <>
               {' '}
               <SpellNarrativeOnlyTag className="char-v2-tag warn spell-detail-tag" />
             </>
           )}
         </h2>
-        <p className="char-v2-item-type">{t(titleCase(spell.school))} · {spell.range}</p>
+        <p className="char-v2-item-type">{t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}</p>
         <dl className="spell-detail-meta">
           <div><dt>{t('Type in Doupě Draka')}</dt><dd>{t(KIND_LABEL[kind])}</dd></div>
-          <div><dt>{t('SRD description')}</dt><dd>{spell.text || t('No description in the reference yet.')}</dd></div>
+          <div><dt>{t('SRD description')}</dt><dd>{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</dd></div>
           <div>
-            <dt>{t('Engine support')}</dt>
-            <dd>{spell.effect_modeled ? t('Modeled — slots and effects resolve in play.') : t('Story only in play — no slot spent; no mechanical effect yet.')}</dd>
+            <dt>{t('In this game')}</dt>
+            <dd>{spellEffectSupportLine(spell, t, character)}</dd>
           </div>
           {spell.level > 0 && (
             <div><dt>{t('Slot cost')}</dt><dd>{t('Level')} {spell.level}</dd></div>
@@ -68,7 +70,7 @@ export function SpellDetailSheet({
             <div><dt>{t('Concentration')}</dt><dd>{spell.concentration ? t('Yes') : t('No')}</dd></div>
           )}
           {spell.casting_time && (
-            <div><dt>{t('Casting time')}</dt><dd>{t(titleCase(spell.casting_time))}</dd></div>
+            <div><dt>{t('Casting time')}</dt><dd>{displaySpellCastingTime(spell.casting_time, locale, t)}</dd></div>
           )}
         </dl>
         {blockMessage && <p className="spellbook-block-reason" role="status">{blockMessage}</p>}

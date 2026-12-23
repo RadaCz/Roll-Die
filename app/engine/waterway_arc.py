@@ -360,22 +360,20 @@ def try_river_acrobatics_cross(
 
     from app.campaign_facts import record_fact_for_quest_flag
     from .cellar_passage import knows_guidance
-    from .concentration import EFFECT_GUIDANCE, start_concentration
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     wants_guidance = any(
         token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
     )
     if wants_guidance and not knows_guidance(character):
         return TurnResult(action, ["You do not know Guidance — try crossing without the spell or use another approach."], False, costs_adventure_mana=False)
     if wants_guidance:
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+        if not cast_result.state_changed:
+            return cast_result
+        guidance_prelude = list(cast_result.events)
+        spell_facts = dict(cast_result.spell_facts or {})
 
     river_dc = river_approach_dc(flags, RIVER_ACROBATICS_DC)
     hermit_note = (
@@ -396,6 +394,7 @@ def try_river_acrobatics_cross(
                 "The crypt side is reachable — Mara will recognize a careful crossing when she sees you dry.",
             ],
             True,
+            spell_facts=spell_facts,
             costs_adventure_mana=False,
         )
 
@@ -431,6 +430,7 @@ def try_river_acrobatics_cross(
         action,
         events,
         first_slip or damage > 0,
+        spell_facts=spell_facts,
         costs_adventure_mana=False,
     )
 

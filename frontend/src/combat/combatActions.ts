@@ -21,6 +21,7 @@ export type CombatActionKind =
   | 'flee'
   | 'spell'
   | 'potion'
+  | 'item'
   | 'class_feature'
   | 'movement'
   | 'panel';
@@ -122,10 +123,21 @@ export function modeledCombatSpells(character: Character, spells: Spell[]): Spel
   return modeledSpellsFromBook(character, spells);
 }
 
+/** Keep the combat deck honest about SRD casting times. Missing metadata is
+ * treated as the normal one-action default used by older reference payloads. */
+function spellCanBeCastDuringCombat(spell: Spell): boolean {
+  const castingTime = String(spell.casting_time ?? '1 action').trim().toLowerCase();
+  return /^(?:1\s+)?(?:action|bonus action|reaction)$/.test(castingTime);
+}
+
 export { castSpellAction };
 
 export function hasHealingPotion(character: Character): boolean {
   return character.inventory.some(item => item.toLowerCase().includes('potion'));
+}
+
+export function hasMutedBrassDust(character: Character): boolean {
+  return character.inventory.some(item => item.toLowerCase().includes('muted brass dust'));
 }
 
 export function playerParalyzed(character: Character): boolean {
@@ -312,6 +324,7 @@ export function buildCombatActionDeck(
   const moveStep = movementLeft >= 15 ? 15 : movementLeft;
   const modeled = modeledCombatSpells(character, spells);
   const potion = hasHealingPotion(character);
+  const mutedDust = hasMutedBrassDust(character);
   const rangeBlocked = positioning?.weapon_range?.can_attack === false;
   const rangeReason =
     rangeBlocked && positioning?.weapon_range
@@ -362,9 +375,13 @@ export function buildCombatActionDeck(
     id: 'items',
     kind: 'panel',
     label: t('Use item'),
-    description: potion
-      ? t('Drink a potion from your pack.')
-      : t('No healing potion in your inventory.'),
+    description: potion && mutedDust
+      ? t('Drink a potion or sift muted brass dust from your pack.')
+      : potion
+        ? t('Drink a potion from your pack.')
+        : mutedDust
+          ? t('Sift muted brass dust over your gear.')
+          : t('No healing potion or muted brass dust in your inventory.'),
     icon: 'items',
     disabled: !playerTurn || paralyzed,
     disabledReason: paralysisReason ?? (!playerTurn ? t('Wait for the enemy to act.') : undefined),
@@ -503,11 +520,14 @@ export function buildCombatActionDeck(
     ...modeled.map(spell => {
       const rangeRow = spellRangeRow(character, spell.name);
       const outOfRange = rangeRow?.can_cast === false;
+      const slowCasting = character.in_combat && !spellCanBeCastDuringCombat(spell);
       const needsSlot = (spell.level ?? 0) > 0;
       const noSlot = needsSlot && !hasLeveledSlot;
       let denyReason: string | undefined;
       if (outOfRange && rangeRow) {
         denyReason = formatSpellRangeDenial(rangeRow, locale, t, positioning?.distance_ft);
+      } else if (slowCasting) {
+        denyReason = t('This spell takes too long to cast during combat.');
       } else if (noSlot) {
         denyReason = t('No spell slots remaining.');
       }
@@ -525,7 +545,7 @@ export function buildCombatActionDeck(
           action: castSpellAction(spell.name, enemy),
           economySlot: spellEconomySlot(spell.name),
         },
-        outOfRange || noSlot,
+        outOfRange || slowCasting || noSlot,
         denyReason,
       );
     }),
@@ -549,7 +569,33 @@ export function buildCombatActionDeck(
       !potion,
       t('Loot or buy a healing potion first.'),
     ),
+    wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'muted_brass_dust',
+        kind: 'item',
+        label: t('Use muted brass dust'),
+        description: t('Sift muted brass dust over your gear.'),
+        icon: 'items',
+        action: mutedDust ? 'use muted brass dust' : undefined,
+        economySlot: 'action',
+      },
+      !mutedDust,
+      t('Find muted brass dust first.'),
+    ),
   ];
+
+  const hasUsableSpell = abilityActions.some(item => !item.disabled && item.action);
+  if (modeled.length === 0) {
+    castHub.disabled = true;
+    castHub.disabledReason = t('No modeled combat spells — class features may still be available.');
+  } else if (!hasUsableSpell) {
+    castHub.disabled = true;
+    castHub.disabledReason = t('No spells you can cast right now — try End turn or a bonus action.');
+  }
 
   let endTurn: CombatActionItem | undefined;
   if (playerTurn && shouldOfferEndTurn(character)) {

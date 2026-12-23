@@ -26,6 +26,13 @@ export const E2E_TELEGRAM_ID = {
   characterToAdventure: 775_000_000,
   classIdentity: 776_000_000,
   banditCamp: 777_000_000,
+  /** Bandit UI agency: fighter with Deception + Intimidation — bluff not class-default intimidate. */
+  banditFighterDeceptionAgency: 777_000_050,
+  /** Bandit UI agency: soldier fighter Intimidation-only — intimidate not bluff default. */
+  banditFighterIntimidationAgency: 777_000_051,
+  /** Seeded cleric — corridor waterway stalker Light coaching (not Bandit Camp). */
+  corridorClericStalkerLight: 777_000_052,
+  banditSoldierRankFreeText: 777_000_053,
   backgroundFeatures: 778_000_000,
   rogueCunning: 779_000_000,
   clericChannel: 779_100_000,

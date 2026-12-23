@@ -24,6 +24,18 @@ def test_moonbroken_surveyed_atmosphere_names_toll_rope():
     assert "crooked pier" in line.casefold()
 
 
+def test_moonbroken_intimidation_atmosphere_names_fear_not_trust():
+    hero = _hero(
+        "The Moonbroken Landing",
+        green_hand_quest_accepted=True,
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+    )
+    line = location_arrival_atmosphere(hero)
+    assert "fear" in line.casefold()
+    assert "trust" in line.casefold()
+
+
 def test_moonbroken_persuade_failed_points_to_gold_or_steel():
     hero = _hero(
         "The Moonbroken Landing",
@@ -51,6 +63,31 @@ def test_brass_yard_alarm_disabled_atmosphere():
     line = location_arrival_atmosphere(hero)
     assert "alarm" in line.casefold() or "chalk" in line.casefold()
     assert "vex" in line.casefold()
+
+
+def test_market_fence_chalk_atmosphere_remembers_landing_method():
+    trusted = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+    )
+    frightened = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+    )
+    quiet = location_arrival_atmosphere(trusted).casefold()
+    steel = location_arrival_atmosphere(frightened).casefold()
+    assert "quiet landing" in quiet
+    assert "landing steel" in steel
+    assert quiet != steel
 
 
 def test_wharf_known_atmosphere_names_sera_and_crate():

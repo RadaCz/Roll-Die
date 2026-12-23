@@ -5,6 +5,7 @@ import {
   buildCombatActions,
   castSpellAction,
   hasHealingPotion,
+  hasMutedBrassDust,
   isPlayerCombatTurn,
   lastCombatBeat,
   modeledCombatSpells,
@@ -99,6 +100,25 @@ describe('combatActions', () => {
     expect(deck.tactics.some(a => a.id === 'flee')).toBe(false);
   });
 
+  it('disables spells whose casting time cannot complete during combat', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric' as const,
+      spell_slots: { 2: 1 },
+      max_spell_slots: { 2: 1 },
+      known_spells: ['Prayer of Healing'],
+      prepared_spells: ['Prayer of Healing'],
+    };
+    const deck = buildCombatActionDeck(
+      cleric,
+      [{ name: 'Prayer of Healing', level: 2, school: 'evocation', text: '', effect_modeled: true, casting_time: '10 minutes' }],
+      t,
+    );
+    const prayer = deck.abilityActions.find(action => action.id === 'spell-Prayer of Healing');
+    expect(prayer?.disabled).toBe(true);
+    expect(prayer?.disabledReason).toBe('This spell takes too long to cast during combat.');
+  });
+
   it('labels Destroy Undead for level 5+ cleric against undead', () => {
     const cleric = {
       ...fighter,
@@ -181,6 +201,31 @@ describe('combatActions', () => {
     expect(deck.itemActions.find(a => a.id === 'potion')?.disabled).toBe(false);
     expect(hasHealingPotion({ ...fighter, inventory: [] })).toBe(false);
     expect(buildCombatActionDeck({ ...fighter, inventory: [] }, spells, t).itemActions[0]?.disabled).toBe(true);
+  });
+
+  it('surfaces muted brass dust in the item panel and charges the main action', () => {
+    const dustOnly = { ...fighter, inventory: ['Muted brass dust'] };
+    const deck = buildCombatActionDeck(dustOnly, spells, t);
+    const dust = deck.itemActions.find(a => a.id === 'muted_brass_dust');
+
+    expect(hasMutedBrassDust(dustOnly)).toBe(true);
+    expect(dust).toMatchObject({
+      kind: 'item',
+      action: 'use muted brass dust',
+      economySlot: 'action',
+      disabled: false,
+    });
+    expect(deck.main.find(a => a.id === 'items')?.description).toBe(
+      'Sift muted brass dust over your gear.',
+    );
+
+    const spent = buildCombatActionDeck(
+      { ...dustOnly, combat_flags: { action_used: true } },
+      spells,
+      t,
+    ).itemActions.find(a => a.id === 'muted_brass_dust');
+    expect(spent?.disabled).toBe(true);
+    expect(spent?.disabledReason).toBe('You already used your action this turn.');
   });
 
   it('disables attack on enemy turn', () => {
@@ -331,6 +376,19 @@ describe('combatActions', () => {
     const deck = buildCombatActionDeck(wind, spells, t);
     expect(deck.classPowerActions.some(a => a.id === 'second_wind' && !a.disabled)).toBe(true);
     expect(deck.abilityActions.every(a => a.kind === 'spell')).toBe(true);
+  });
+
+  it('disables cast spell hub when every modeled spell is economy-blocked', () => {
+    const spent: Character = {
+      ...fighter,
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combat_flags: { action_used: true, bonus_action_used: true },
+    };
+    const deck = buildCombatActionDeck(spent, spells, t);
+    const castHub = deck.main.find(item => item.id === 'abilities');
+    expect(castHub?.disabled).toBe(true);
+    expect(castHub?.disabledReason).toMatch(/No spells you can cast/i);
   });
 
   it('Czech paralyzed turn copy', () => {

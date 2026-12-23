@@ -153,7 +153,11 @@ export function CharacterInventoryPanel({
                 key={label}
                 className={`inventory-item-card${slot ? ' equipped' : ''}`}
                 onClick={() => setSelected(label)}
-                aria-label={`${t(itemMeta.nameKey)}: ${label}`}
+                aria-label={
+                  count > 1
+                    ? `${displayInventoryLabel(label, locale)}, ${count}×`
+                    : displayInventoryLabel(label, locale)
+                }
               >
                 <span className="inventory-item-icon" aria-hidden="true">{itemMeta.icon}</span>
                 <span className="inventory-item-label">{displayInventoryLabel(label, locale)}</span>
@@ -244,6 +248,11 @@ export function CharacterInventoryPanel({
             {packNote && (
               <p className="char-v2-item-note" role="note">{t(packNote)}</p>
             )}
+            {equippable && character.in_combat && (
+              <p className="char-v2-item-note" role="note">
+                {t(equipTurnBlock ?? 'Changing equipment uses your action this turn.')}
+              </p>
+            )}
             <div className="inventory-detail-actions">
               {equippable && onInventoryAction && !equippedSlot && (
                 <button
@@ -295,6 +304,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire(`unequip ${activeLabel}`)}
                 >
                   {t('Sheathe weapon')}
@@ -305,6 +315,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire('unequip armor')}
                 >
                   {t('Unequip armor')}
@@ -315,6 +326,7 @@ export function CharacterInventoryPanel({
                   type="button"
                   className="ghost"
                   disabled={busy || Boolean(equipTurnBlock)}
+                  title={equipTurnBlock ?? undefined}
                   onClick={() => fire('unequip shield')}
                 >
                   {t('Unequip shield')}

@@ -3,6 +3,7 @@ import type { Character, Spell } from '../types';
 import {
   buildCastAction,
   castBlockReasonKey,
+  callLightningStormActive,
   castSpellAction,
   detectMagicSceneModeled,
   heroModeledSpellRows,
@@ -12,6 +13,8 @@ import {
   modeledCombatSpells,
   slotAvailableForSpell,
   spellEffectModeledForPlay,
+  spellEngineKind,
+  spellPickerBlockReasonKey,
 } from './spellbook';
 
 const spells: Spell[] = [
@@ -78,7 +81,10 @@ describe('spellbook', () => {
     };
     expect(detectMagicSceneModeled(cryptWizard)).toBe(true);
     expect(spellEffectModeledForPlay(cryptWizard, detect)).toBe(true);
+    expect(spellEngineKind(detect, cryptWizard)).toBe('utility');
     expect(castBlockReasonKey(cryptWizard, detect, false)).toBeNull();
+    expect(heroModeledSpellRows(cryptWizard, spells).map(row => row.spell.name)).toContain('Detect Magic');
+    expect(heroStoryOnlySpellRows(cryptWizard, spells).map(row => row.spell.name)).not.toContain('Detect Magic');
   });
 
   it('respects the engine reaction-only Shield contract', () => {
@@ -98,9 +104,130 @@ describe('spellbook', () => {
     expect(castSpellAction('Magic Missile', 'Goblin')).toBe('cast Magic Missile at Goblin');
   });
 
+  it('keeps new targeted and social spell contracts aligned with the engine', () => {
+    const faerieFire: Spell = {
+      name: 'Faerie Fire', level: 1, school: 'evocation', range: '60 feet', text: '', effect_modeled: true,
+    };
+    const charmPerson: Spell = {
+      name: 'Charm Person', level: 1, school: 'enchantment', range: '30 feet', text: '', effect_modeled: true,
+    };
+    const inCombat = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+    } as Character;
+    expect(spellEngineKind(faerieFire)).toBe('save');
+    expect(buildCastAction(inCombat, 'Faerie Fire')).toBe('cast Faerie Fire at Goblin scout');
+    expect(castBlockReasonKey(inCombat, faerieFire, false)).toBe('not_learned');
+
+    const marketWizard = {
+      ...wizard,
+      location: 'The Goblin Market',
+      known_spells: ['Charm Person'],
+      prepared_spells: ['Charm Person'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.default',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [],
+        npcs_present: [{
+          npc_id: 'nib',
+          display_name: 'Nib',
+          role: 'trader',
+          talk_available: true,
+        }],
+      },
+    } as Character;
+    expect(buildCastAction(marketWizard, 'Charm Person')).toBe('cast Charm Person at Nib');
+    expect(castBlockReasonKey(marketWizard, charmPerson, false)).toBeNull();
+    expect(modeledCombatSpells({ ...marketWizard, in_combat: true }, [charmPerson])).toEqual([]);
+  });
+
+  it('does not offer Charm Person without a present NPC target', () => {
+    const charmPerson: Spell = {
+      name: 'Charm Person', level: 1, school: 'enchantment', range: '30 feet', text: '', effect_modeled: true,
+    };
+    const caster = {
+      ...wizard,
+      known_spells: ['Charm Person'],
+      prepared_spells: ['Charm Person'],
+    } as Character;
+    expect(castBlockReasonKey(caster, charmPerson, false)).toBe('needs_npc_target');
+  });
+
+  it('keeps level-three modeled spells targetable and correctly typed in Play', () => {
+    const combatCaster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+      known_spells: ['Fireball', 'Lightning Bolt', 'Call Lightning', 'Hunger of Hadar'],
+      prepared_spells: ['Fireball', 'Lightning Bolt', 'Call Lightning', 'Hunger of Hadar'],
+      spell_slots: { 3: 1 },
+      max_spell_slots: { 3: 1 },
+    } as Character;
+    const offensive: Spell[] = [
+      { name: 'Fireball', level: 3, school: 'evocation', range: '150 feet', text: '', effect_modeled: true },
+      { name: 'Lightning Bolt', level: 3, school: 'evocation', range: '100 feet', text: '', effect_modeled: true },
+      { name: 'Call Lightning', level: 3, school: 'conjuration', range: '120 feet', text: '', effect_modeled: true },
+      { name: 'Hunger of Hadar', level: 3, school: 'conjuration', range: '150 feet', text: '', effect_modeled: true },
+    ];
+    expect(offensive.map(spell => spellEngineKind(spell))).toEqual(['save', 'save', 'save', 'save']);
+    expect(offensive.map(spell => buildCastAction(combatCaster, spell.name))).toEqual([
+      'cast Fireball at Bell Warden',
+      'cast Lightning Bolt at Bell Warden',
+      'cast Call Lightning at Bell Warden',
+      'cast Hunger of Hadar at Bell Warden',
+    ]);
+    expect(modeledCombatSpells(combatCaster, offensive).map(spell => spell.name)).toEqual(
+      offensive.map(spell => spell.name).sort(),
+    );
+
+    const healing: Spell[] = [
+      { name: 'Mass Healing Word', level: 3, school: 'evocation', range: '60 feet', text: '', effect_modeled: true },
+      { name: 'Prayer of Healing', level: 2, school: 'evocation', range: '30 feet', text: '', effect_modeled: true },
+      { name: 'Aid', level: 2, school: 'abjuration', range: '30 feet', text: '', effect_modeled: true },
+    ];
+    expect(healing.map(spell => spellEngineKind(spell))).toEqual(['healing', 'healing', 'utility']);
+  });
+
+  it('blocks composer spell pick when main action is spent', () => {
+    const inCombat: Character = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+      combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 },
+    };
+    expect(spellPickerBlockReasonKey(inCombat, spells[0], false)).toBe('action_spent');
+  });
+
   it('reports slot availability', () => {
     expect(slotAvailableForSpell({ ...wizard, spell_slots: { 1: 0 } }, 1)).toBe(false);
     expect(slotAvailableForSpell(wizard, 0)).toBe(true);
+  });
+
+  it('keeps an active Call Lightning storm castable after its slot is spent', () => {
+    const storm: Spell = {
+      name: 'Call Lightning', level: 3, school: 'conjuration', range: '120 feet', text: '', effect_modeled: true,
+    };
+    const caster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      concentration_spell: 'Call Lightning',
+      concentration_effect: 'call_lightning',
+      known_spells: ['Call Lightning'],
+      prepared_spells: ['Call Lightning'],
+      spell_slots: {},
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+    } as Character;
+    expect(callLightningStormActive(caster)).toBe(true);
+    expect(castBlockReasonKey(caster, storm, false)).toBeNull();
+    expect(callLightningStormActive({ ...caster, concentration_effect: 'bless' })).toBe(false);
+    expect(castBlockReasonKey({ ...caster, concentration_effect: 'bless' }, storm, false)).toBe('no_slots');
   });
 
   it('lists hero spell rows', () => {

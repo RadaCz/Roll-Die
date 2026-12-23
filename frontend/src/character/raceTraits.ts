@@ -18,7 +18,7 @@ export function isNarrativeOnlyRaceTrait(trait: TraitIdentity): boolean {
 export function raceTraitStatus(trait: TraitIdentity, t: (label: string) => string): string {
   if (trait.deferred) return t('Deferred in MVP');
   if (isNarrativeOnlyRaceTrait(trait)) return t('Reference only');
-  if (trait.modeled) return t('Active in engine');
+  if (trait.modeled) return t('Affects your hero');
   return t('Reference only');
 }
 

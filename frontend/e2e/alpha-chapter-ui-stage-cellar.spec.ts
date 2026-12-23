@@ -33,6 +33,7 @@ import {
   MAIN_NAV,
   apiTelegramToken,
   completeWizardFighter,
+  completeWizardCleric,
   completeWizardWizardCaster,
   mockTelegramWebApp,
   playStreamResponse,
@@ -138,6 +139,63 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
   await shot(page, 'alpha-cellar-after-inspect');
 });
 
+for (const [index, klass, spell, unavailable, phrase, challenge] of [
+  [0, 'wizard', 'Mage Hand', 'Guidance', 'Otevřu desku Mágovou rukou.', 'cellar_panel_mage_hand'],
+  [1, 'cleric', 'Guidance', 'Mage Hand', 'Otevřu desku kouzlem Vedení.', 'cellar_panel_guidance'],
+] as const) {
+  test(`Explicit spell method: ${klass} chooses a method through text and keeps it after reload`, async ({ page, request }, testInfo) => {
+    const initData = signedTelegramInitData(789_125_100 + index + testInfo.workerIndex);
+    await mockTelegramWebApp(page, initData);
+    await page.goto('/');
+    if (klass === 'wizard') await completeWizardWizardCaster(page, 'Method Wizard');
+    else await completeWizardCleric(page, 'Method Cleric');
+    await waitForAdventureComposerReady(page);
+    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    expect(characterId).toBeTruthy();
+    const token = await apiTelegramToken(request, initData);
+    const before = await fetchCharacterState(request, token, characterId!);
+    expect([...(before.known_spells ?? []), ...(before.prepared_spells ?? [])]).toContain(spell);
+
+    // Neither a question nor an unavailable method authorizes another approach.
+    for (const text of [
+      `Can I open the panel with ${spell}?`,
+      `I open the panel using ${unavailable}.`,
+    ]) {
+      const response = await sendComposer(page, text);
+      expect(await response.text()).toMatch(/"dm_interpretation"\s*:\s*"clarification"/);
+      const unchanged = await fetchCharacterState(request, token, characterId!);
+      expect(unchanged.quest_flags).toEqual(before.quest_flags);
+      expect(unchanged.hp).toBe(before.hp);
+      expect(unchanged.xp).toBe(before.xp);
+      expect(unchanged.inventory).toEqual(before.inventory);
+      expect(unchanged.spell_slots).toEqual(before.spell_slots);
+      await expect(page.getByTestId('action-outcome-panel')).toBeVisible();
+    }
+
+    const attempt = await sendComposer(page, phrase);
+    const body = await attempt.text();
+    expect(body).toContain(challenge);
+    expect(body).not.toContain('"challenge_id":"cellar_panel_force"');
+    const resolved = await fetchCharacterState(request, token, characterId!);
+    // A real failed roll spends this method; a real success opens the panel.
+    expect(resolved.quest_flags?.cellar_panel_opened || resolved.quest_flags?.[`${challenge}_spent`]).toBe(true);
+    expect(resolved.quest_flags?.cellar_panel_force_spent).toBeFalsy();
+    expect(resolved.quest_flags?.cellar_panel_noise_alert).toBeFalsy();
+    expect(resolved.spell_slots).toEqual(before.spell_slots);
+    await expect(page.getByTestId('play-story-peek')).toContainText(phrase);
+    await expect(page.getByRole('status').filter({ hasText: /Dexterity check|Obratnost/i })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath(`${klass}-spell-method.png`) });
+
+    await page.reload();
+    await resumeAdventureAfterReload(page);
+    await waitForAdventureComposerReady(page);
+    const reloaded = await fetchCharacterState(request, token, characterId!);
+    expect(reloaded.quest_flags).toEqual(resolved.quest_flags);
+    expect(reloaded.xp).toBe(resolved.xp);
+    expect(reloaded.spell_slots).toEqual(resolved.spell_slots);
+  });
+}
+
 /**
  * Wizard spine with Alpha reload honesty — shared UI journey helpers, beats on persisted events.
  * Keeps overview ↔ adventure hub navigation + Caldus report screenshots; not a full class matrix.
@@ -191,6 +249,18 @@ test('Wizard: defeats the Bell Warden, tells Caldus, leaves, and comes back', as
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.level).toBeGreaterThanOrEqual(3);
   expect(state.quest_flags?.chapter_one_complete).not.toBe(true);
+
+  // Naming equipment the wizard does not own must not silently free the captive.
+  const beforeTools = state;
+  expect((beforeTools.inventory ?? []).some(item => /thieves.*tools/i.test(item))).toBe(false);
+  const unavailableTools = await sendComposer(page, 'Odemknu vězně zlodějským nářadím.');
+  expect(await unavailableTools.text()).toMatch(/"dm_interpretation"\s*:\s*"clarification"/);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags).toEqual(beforeTools.quest_flags);
+  expect(state.inventory).toEqual(beforeTools.inventory);
+  expect(state.hp).toBe(beforeTools.hp);
+  expect(state.xp).toBe(beforeTools.xp);
+  await expect(page.getByTestId('action-outcome-panel')).toBeVisible();
 
   await freeVaultCaptiveViaUi(page, request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);

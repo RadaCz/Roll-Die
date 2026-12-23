@@ -9,7 +9,7 @@ ATTACK_TARGET_PATTERN = re.compile(
     r"\b(?:attack|strike|hit|útok|zaútoč\w*)\b\s*(?:the\s+)?(.+)$",
     re.IGNORECASE,
 )
-CAST_VERBS = ("cast", "kouzl")
+CAST_VERBS = ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl")
 REST_VERBS = ("rest", "sleep", "odpočiň", "odpočívat")
 SHORT_REST_VERBS = (
     "short rest",

@@ -20,7 +20,7 @@ from .equipment import (
 from .spells import spell_level
 
 if TYPE_CHECKING:
-    from .models import CharacterState
+    from .models import CharacterState, MonsterState
     from .service import GameEngine
 
 FIGHTING_STYLES = frozenset({"defense", "dueling"})
@@ -207,11 +207,13 @@ def reset_player_combat_class_flags(character: CharacterState) -> None:
 
 def mark_player_turn_start(character: CharacterState) -> None:
     from .combat_action_economy import reset_player_turn_economy
+    from .combat_reactions import clear_enemy_spell_riders
     from .combat_positioning import reset_movement_on_player_turn
 
     # Dodge lasts through the intervening enemy turn and ends exactly as the
     # character's next turn begins.
     character.dodging = False
+    clear_enemy_spell_riders(character)
     reset_player_turn_economy(character)
     reset_movement_on_player_turn(character)
 
@@ -607,26 +609,31 @@ def destroy_undead_applies(character: CharacterState, template_key: str) -> bool
     return template.tier <= 1 and template_key in UNDEAD_MONSTER_KEYS
 
 
-def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
+def preserve_life_validation_error(character: CharacterState) -> str | None:
     if character.character_class != "cleric" or character.level < 2:
-        return False, ["Preserve Life requires a level 2+ Life cleric with Channel Divinity."], {}
+        return "Preserve Life requires a level 2+ Life cleric with Channel Divinity."
     if character.divine_domain != DOMAIN_LABEL:
-        return False, ["Preserve Life is a Life Domain Channel Divinity option."], {}
+        return "Preserve Life is a Life Domain Channel Divinity option."
     if not character.channel_divinity_available:
-        return False, ["Channel Divinity is spent until you finish a short or long rest."], {}
+        return "Channel Divinity is spent until you finish a short or long rest."
     if character.hp >= character.max_hp:
-        return False, ["You are already at full health — nothing to preserve."], {}
+        return "You are already at full health — nothing to preserve."
     pool = 5 * character.level
     half_cap = max(1, character.max_hp // 2)
     if character.hp >= half_cap:
         return (
-            False,
-            [
-                "Preserve Life only restores HP up to half your maximum "
-                f"({half_cap}/{character.max_hp})."
-            ],
-            {},
+            "Preserve Life only restores HP up to half your maximum "
+            f"({half_cap}/{character.max_hp})."
         )
+    return None
+
+
+def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
+    validation_error = preserve_life_validation_error(character)
+    if validation_error:
+        return False, [validation_error], {}
+    pool = 5 * character.level
+    half_cap = max(1, character.max_hp // 2)
     before = character.hp
     room = half_cap - character.hp
     heal = min(pool, room)
@@ -655,17 +662,12 @@ def use_turn_undead(
     character: CharacterState,
     monster,
 ) -> tuple[bool, list[str], dict]:
+    validation_error = turn_undead_validation_error(character, monster)
+    if validation_error:
+        return False, [validation_error], {}
     from .encounters import monster_template_key
 
-    if character.character_class != "cleric" or character.level < 2:
-        return False, ["Turn Undead requires a level 2+ cleric with Channel Divinity."], {}
-    if not character.in_combat or monster is None:
-        return False, ["Turn Undead requires undead foes in combat."], {}
-    if not character.channel_divinity_available:
-        return False, ["Channel Divinity is spent until you finish a short or long rest."], {}
     key = monster_template_key(monster)
-    if not is_undead_template(key):
-        return False, [f"Turn Undead affects undead only — {monster.name} is unaffected."], {}
     dc = _channel_divinity_dc(character)
     wis_mod = int(monster.saving_throws.get("wisdom", 0))
     roll = engine.roll("1d20", wis_mod)
@@ -706,6 +708,23 @@ def use_turn_undead(
             f"({roll.total} vs DC {dc}) and is turned, unable to press the attack."
         ]
     return True, lines, facts
+
+
+def turn_undead_validation_error(
+    character: CharacterState, monster: MonsterState | None
+) -> str | None:
+    if character.character_class != "cleric" or character.level < 2:
+        return "Turn Undead requires a level 2+ cleric with Channel Divinity."
+    if not character.in_combat or monster is None:
+        return "Turn Undead requires undead foes in combat."
+    if not character.channel_divinity_available:
+        return "Channel Divinity is spent until you finish a short or long rest."
+    from .encounters import monster_template_key
+
+    key = monster_template_key(monster)
+    if not is_undead_template(key):
+        return f"Turn Undead affects undead only — {monster.name} is unaffected."
+    return None
 
 
 def try_hide_in_combat(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:

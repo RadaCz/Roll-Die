@@ -141,7 +141,7 @@ describe('AC16-4 resolution chips', () => {
       healing: 5,
       max_hp_bonus: 5,
     }, 'cs');
-    expect(czech[0]?.label).toBe('Aid: +5 max. HP');
+    expect(czech[0]?.label).toBe('Pomoc: +5 max. HP');
   });
 
   it('names Cure Wounds healing and leaves a potion line unnamed', () => {

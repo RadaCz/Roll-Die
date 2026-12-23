@@ -18,7 +18,7 @@ def test_ask_nib_opens_labeled_return_travel_and_fact(monkeypatch):
     hero.location = "The Goblin Market"
     hero.quest_flags["bell_quest_accepted"] = True
 
-    result, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    result, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert result.state_changed
     assert hero.quest_flags.get("bell_acquired") or hero.quest_flags.get("bell_found")
     assert any(item.casefold() == "shrine bell" for item in hero.inventory)
@@ -48,7 +48,7 @@ def test_bell_return_chip_persists_across_reload_shape(monkeypatch):
     hero = game.create_character(1, "Bell", "human", "rogue")
     hero.location = "The Goblin Market"
     hero.quest_flags["bell_quest_accepted"] = True
-    game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
 
     reloaded = hero
     pkg = build_scene_package(reloaded)

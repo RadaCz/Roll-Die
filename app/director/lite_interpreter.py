@@ -18,8 +18,10 @@ from app.engine.intent import (
 )
 
 from .aliases import match_interaction_ids
+from .chip_label_map import match_live_ui_chip_label
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
+from .scene_interaction_match import bind_scene_spell_method
 from .open_intent import (
     dispatch_open_intent_after_engine_intent,
     dispatch_open_intent_before_engine_intent,
@@ -46,6 +48,12 @@ _SPECIFIC_TOPIC_RE = re.compile(
     r"zelen\w*|značk\w*|znack\w*|fragment|útržek|utrzek|altar|mísa|misa|"
     r"warden|str[aá][zž]ce|strazce|pit|j[aá]m[auy]?|report|ohl[aá]s|"
     r"victory|fell|padl|poraz)\b",
+    re.I,
+)
+# Show/press/present to an NPC is a concrete scene action — not generic small talk.
+_EVIDENCE_PRESENT_RE = re.compile(
+    r"\b(?:show|present|press|confront|hand|give|wave|d[eé]j|dám|dam|předlož|predloz|"
+    r"předám|predam|ukáz|ukaž|ukaz|konfront)\b",
     re.I,
 )
 
@@ -85,8 +93,31 @@ def _proposal_from_hits(
             confidence=0.4,
         )
     iid, conf = hits[0]
+    # Echo Ward exposes method-specific stable IDs. The generic alias matcher
+    # can still hit the legacy objective ID first, so prefer the explicit
+    # player method before resolving the canonical action text.
+    folded_player = text.casefold()
+    method_aliases = {
+        ("crypt.bind_echo_ward", "history"): "crypt.bind_echo_history",
+        ("crypt.bind_echo_ward", "religion"): "crypt.bind_echo_religion",
+        ("crypt.silence_echo_ward", "arcana"): "crypt.silence_echo_arcana",
+        ("crypt.silence_echo_ward", "intimidation"): "crypt.silence_echo_intimidation",
+    }
+    for (legacy_id, method), method_id in method_aliases.items():
+        if iid == legacy_id and re.search(rf"\b{method}\b", folded_player):
+            if any(str(row.get("interaction_id") or "") == method_id for row in interactions):
+                iid = method_id
+                break
     row = next(r for r in interactions if r["interaction_id"] == iid)
-    action = row.get("suggested_action_text") or text.strip()
+    player = text.strip()
+    suggested = row.get("suggested_action_text") or ""
+    action = suggested or player
+    if (
+        iid == "river.scout_silt_breach"
+        and player
+        and re.search(r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", player, re.I)
+    ):
+        action = player
     return StructuredActionProposal(
         interaction_id=iid,
         normalized_action=action,
@@ -121,6 +152,8 @@ def _mentioned_npc_token(text: str, package: dict[str, Any]) -> str | None:
 def _is_generic_npc_talk(text: str, intent_kind: str | None) -> bool:
     """True when the player asks to talk without naming a specific quest topic."""
     if _SPECIFIC_TOPIC_RE.search(text):
+        return False
+    if _EVIDENCE_PRESENT_RE.search(text):
         return False
     if intent_kind == TALK:
         return True
@@ -181,6 +214,14 @@ def lite_interpret(
     if exact:
         return exact
 
+    chip_label = match_live_ui_chip_label(text, interactions)
+    if chip_label:
+        return chip_label
+
+    spell_method = bind_scene_spell_method(text, package, language=language)
+    if spell_method:
+        return spell_method
+
     early_npc = npc_open_intent_early(text, package, language=language)
     if early_npc:
         return early_npc
@@ -219,7 +260,7 @@ def lite_interpret(
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.
     allowed = [row["interaction_id"] for row in interactions]
-    alias_hits = match_interaction_ids(text, allowed)
+    alias_hits = match_interaction_ids(text, allowed, interaction_rows=interactions)
     alias_proposal = _proposal_from_hits(text, interactions, alias_hits, language=language)
     if alias_proposal:
         return alias_proposal

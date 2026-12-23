@@ -45,6 +45,31 @@ def grant_shrine_bell(character: CharacterState) -> bool:
     return changed
 
 
+def _nib_bell_method_clarification_lines(character: CharacterState, flags: dict[str, bool]) -> list[str]:
+    """Suggestions only — generic bell asks must not silently default to Persuasion."""
+    from app.engine.nib_ledger_bargain import nib_ledger_bargain_eligible
+
+    options: list[str] = []
+    if not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+        options.append("persuade him")
+    if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+        options.append("bluff")
+    if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+        options.append("threaten him")
+    if nib_ledger_bargain_eligible(character):
+        options.append("trade the Shrine goods ledger for the bell")
+    if not options:
+        options.append("show proof from the corridor, shrine, or Bandit Camp")
+    if len(options) == 1:
+        joined = options[0]
+    else:
+        joined = ", ".join(options[:-1]) + f", or {options[-1]}"
+    return [
+        "Nib will not return the shrine bell on vague wording alone — name how you will press him.",
+        f"You can {joined}.",
+    ]
+
+
 def nib_bell_proof(flags: dict[str, bool]) -> str | None:
     """Return existing campaign proof that lets Nib's bell handoff skip a roll."""
     if flags.get("corridor_brass_moon_pressed_on_nib"):
@@ -333,7 +358,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_label": "Recover Nib's wet brass chalk",
                 "objective_hint": (
                     "At the Goblin Market, search the loose fence board behind Nib's stall — "
-                    "runners still copy rumors that shrine brass died in the silt."
+                    "runners still copy rumors that shrine brass died in the silt. "
+                    "Landing method changes the DC; a real courier mark eases the board."
                     + echo_tail
                 ),
                 "objective_location": _MARKET,
@@ -366,7 +392,11 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 }
             if breach_needs_scout(flags):
                 echo_tail = ""
-                if flags.get("echo_ward_silenced"):
+                if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+                    echo_tail = (
+                        " Bound Echo memory — listen for the silt heartbeat (Religion check, softer DC)."
+                    )
+                elif flags.get("echo_ward_silenced"):
                     echo_tail = " Crypt silence may let you scout without waking the nest."
                 return {
                     "objective_label": "Scout the ferry silt breach",
@@ -481,26 +511,31 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
-        from .green_hand_arc import FLAG_TOLL_PERSUADE_FAILED, TOLL_GOLD_GP, green_hand_toll_cleared
+        from .green_hand_arc import (
+            FLAG_TOLL_PERSUADE_FAILED,
+            green_hand_toll_cleared,
+            toll_gold_gp,
+        )
 
+        toll_cost = toll_gold_gp(flags)
         if flags.get(FLAG_TOLL_PERSUADE_FAILED) and not green_hand_toll_cleared(flags):
             gold = character.gold or 0
-            if gold < TOLL_GOLD_GP:
+            if gold < toll_cost:
                 toll_hint = (
                     f"Rell already refused persuasion at Moonbroken Landing. "
-                    f"Cut the false toll rope with steel — the {TOLL_GOLD_GP} gp buy-in waits until you have coin."
+                    f"Cut the false toll rope with steel — the {toll_cost} gp buy-in waits until you have coin."
                 )
             else:
                 toll_hint = (
                     f"Rell already refused persuasion at Moonbroken Landing. "
-                    f"Pay the {TOLL_GOLD_GP} gp toll or cut the false toll rope with steel — "
+                    f"Pay the {toll_cost} gp toll or cut the false toll rope with steel — "
                     "words will not work again."
                 )
             objective_hint = toll_hint
         elif flags.get("moonbroken_landing_surveyed"):
             objective_hint = (
                 f"Rell holds a false Green Hand toll at Moonbroken Landing. "
-                f"Persuade him once, pay {TOLL_GOLD_GP} gp, or cut the rope to open the courier trail."
+                f"Ask the price, talk him down, bluff or threaten once, pay {toll_cost} gp, or cut the rope."
             )
         else:
             objective_hint = (
@@ -520,7 +555,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_label": "Find the Green Hand courier",
             "objective_hint": (
                 "Return to the Goblin Market and seek the Green Hand courier — "
-                "how you silenced Rell changes whether you meet a contact, a customer tip, or heat."
+                "honest words, a frightened brand, a courier lie, coin, or steel each change the welcome."
             ),
             "objective_location": _MARKET,
         }
@@ -528,8 +563,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         return {
             "objective_label": "Read the Soft Ledger Cut",
             "objective_hint": (
-                "Travel to the Soft Ledger Cut under the market. The pages name the North Brass Yard — "
-                "persuade/pay/fight at the landing change what intel and standing you gain."
+                "Travel to the Soft Ledger Cut under the market. Show the courier mark or read the pages — "
+                "how you dealt with Rell changes whether Vex hears a named fence or tests a lie."
             ),
             "objective_location": "The Soft Ledger Cut",
         }
@@ -1310,7 +1345,15 @@ def resolve_main_quest_step(
                 handoff.append(notice)
             return TurnResult(action, handoff, True, costs_adventure_mana=False)
 
-        skill = explicit_skill or "Persuasion"
+        if not explicit_skill:
+            return TurnResult(
+                action,
+                _nib_bell_method_clarification_lines(character, flags),
+                False,
+                costs_adventure_mana=False,
+            )
+
+        skill = explicit_skill
         used_flag = {
             "Persuasion": FLAG_NIB_BELL_PERSUASION_FAILED,
             "Deception": FLAG_NIB_BELL_DECEPTION_USED,

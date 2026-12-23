@@ -19,6 +19,7 @@ import { displayRaceTraits, raceTraitStatus } from './character/raceTraits';
 import {
   formatAbilityIncreaseLabel,
   formatAbilityIncreases,
+  formatEquipmentPackageList,
   formatWizardSpeedFt,
 } from './character/wizardDisplay';
 import { displaySpellName } from './spells/spellDisplay';
@@ -518,7 +519,7 @@ export function CharacterWizard({
               onClick={() => setEquipmentPackage(key)}
             >
               <strong>{t(key)}</strong>
-              <small>{items.join(', ')}</small>
+              <small>{formatEquipmentPackageList(items, locale)}</small>
             </button>
           ))}
         </div>
@@ -688,7 +689,7 @@ function RaceTraitsPanel({
         {t('Racial traits')}
       </h2>
       <p className="muted-copy">
-        {t('Ability score bonuses from your species are applied at creation. Traits marked “Active in engine” are enforced by the game rules.')}
+        {t('Ability score bonuses from your species are applied at creation. Traits marked “Affects your hero” change rolls and rules in play.')}
       </p>
       <p className="wizard-note">
         <strong>{t('Ability increases')}:</strong> {abilityText(race.ability_increase)}

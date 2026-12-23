@@ -1,9 +1,11 @@
-import type { Character, Spell } from '../types';
+import { readCombatEconomy, spellEconomySlot } from '../combat/combatEconomy';
+import type { Character, ScenePackageNpc, Spell } from '../types';
 
-/** Spells that require a combat target in action text (mirrors combat + composer). */
-export const DAMAGE_TARGET_SPELLS = new Set([
+/** Spells that require an enemy target in action text (mirrors combat + composer). */
+export const TARGETED_COMBAT_SPELLS = new Set([
   'Burning Hands',
   'Eldritch Blast',
+  'Faerie Fire',
   'Fire Bolt',
   'Guiding Bolt',
   'Inflict Wounds',
@@ -18,7 +20,38 @@ export const DAMAGE_TARGET_SPELLS = new Set([
   'Poison Spray',
   'Ray of Frost',
   'Shocking Grasp',
+  'Fireball',
+  'Lightning Bolt',
+  'Call Lightning',
+  'Hunger of Hadar',
 ]);
+
+/** @deprecated Keep the old export for consumers outside the spellbook module. */
+export const DAMAGE_TARGET_SPELLS = TARGETED_COMBAT_SPELLS;
+
+const CHARM_PERSON = 'Charm Person';
+const CALL_LIGHTNING = 'Call Lightning';
+
+/** A druid may call another bolt from an active storm without another slot. */
+export function callLightningStormActive(character: Character): boolean {
+  return Boolean(
+    character.in_combat
+    && character.concentration_spell === CALL_LIGHTNING
+    && character.concentration_effect === 'call_lightning',
+  );
+}
+
+/** A scene may auto-target Charm Person only when exactly one usable NPC is present. */
+function sceneCharmPersonNpc(character: Character): ScenePackageNpc | undefined {
+  if (character.in_combat) return undefined;
+  const targets = (character.scene_package?.npcs_present ?? [])
+    .filter(npc => npc.talk_available && npc.npc_id.trim());
+  return targets.length === 1 ? targets[0] : undefined;
+}
+
+function sceneCharmPersonTarget(character: Character): string | undefined {
+  return sceneCharmPersonNpc(character)?.npc_id;
+}
 
 /** Mirrors app/engine/spells.PREPARED_CASTERS */
 export const PREPARED_CASTERS = new Set(['cleric', 'druid', 'paladin', 'ranger']);
@@ -137,6 +170,8 @@ export type SpellEngineKind =
 const ENGINE_KIND: Record<string, SpellEngineKind> = {
   Bless: 'utility',
   'Burning Hands': 'save',
+  'Faerie Fire': 'save',
+  [CHARM_PERSON]: 'utility',
   'Cure Wounds': 'healing',
   'Eldritch Blast': 'attack',
   'Fire Bolt': 'attack',
@@ -159,10 +194,22 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Poison Spray': 'save',
   'Ray of Frost': 'attack',
   'Shocking Grasp': 'attack',
+  Fireball: 'save',
+  'Lightning Bolt': 'save',
+  'Call Lightning': 'save',
+  'Mass Healing Word': 'healing',
+  'Prayer of Healing': 'healing',
+  Aid: 'utility',
+  'Hunger of Hadar': 'save',
 };
 
-export function spellEngineKind(spell: Spell): SpellEngineKind {
-  if (!spell.effect_modeled) return 'unsupported';
+export function spellEngineKind(spell: Spell, character?: Character): SpellEngineKind {
+  // Detect Magic is intentionally scene-scoped: its utility effect is real in
+  // the Crypt/Vault contracts even though it is not a global combat effect in
+  // the catalog payload. Keep the detail sheet and scene spellbook honest.
+  if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
+    return 'unsupported';
+  }
   return ENGINE_KIND[spell.name] ?? 'utility';
 }
 
@@ -188,12 +235,12 @@ export function heroSpellRows(character: Character, spells: Spell[]): HeroSpellR
 
 /** Engine-modeled spells the hero knows — combat/sheet “available” list. */
 export function heroModeledSpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
-  return heroSpellRows(character, spells).filter(row => row.spell.effect_modeled);
+  return heroSpellRows(character, spells).filter(row => spellEffectModeledForPlay(character, row.spell));
 }
 
 /** Story / SRD catalog entries the hero knows but the engine does not cast yet. */
 export function heroStoryOnlySpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
-  return heroSpellRows(character, spells).filter(row => !row.spell.effect_modeled);
+  return heroSpellRows(character, spells).filter(row => !spellEffectModeledForPlay(character, row.spell));
 }
 
 export type CastBlockReasonKey =
@@ -204,7 +251,10 @@ export type CastBlockReasonKey =
   | 'reaction_only'
   | 'reaction_window'
   | 'needs_combat_target'
+  | 'needs_npc_target'
   | 'busy'
+  | 'action_spent'
+  | 'bonus_spent'
   | null;
 
 export function castBlockReasonKey(
@@ -220,14 +270,37 @@ export function castBlockReasonKey(
   const reactionWindow = character.in_combat && character.combat_turn === 'reaction';
   if (spell.name === 'Shield' && !reactionWindow) return 'reaction_only';
   if (reactionWindow && spell.name !== 'Shield') return 'reaction_window';
-  if (spell.level > 0 && !slotAvailableForSpell(character, spell.level)) return 'no_slots';
   if (
-    DAMAGE_TARGET_SPELLS.has(spell.name)
+    spell.level > 0
+    && !(spell.name === CALL_LIGHTNING && callLightningStormActive(character))
+    && !slotAvailableForSpell(character, spell.level)
+  ) return 'no_slots';
+  if (
+    TARGETED_COMBAT_SPELLS.has(spell.name)
     && character.in_combat
     && !character.combatant?.name
   ) {
     return 'needs_combat_target';
   }
+  if (spell.name === CHARM_PERSON && !sceneCharmPersonTarget(character)) {
+    return 'needs_npc_target';
+  }
+  return null;
+}
+
+/** Composer spell picker + combat economy (main/bonus action spent). */
+export function spellPickerBlockReasonKey(
+  character: Character,
+  spell: Spell,
+  busy: boolean,
+): CastBlockReasonKey {
+  const base = castBlockReasonKey(character, spell, busy);
+  if (base) return base;
+  if (!character.in_combat) return null;
+  const economy = readCombatEconomy(character);
+  const slot = spellEconomySlot(spell.name);
+  if (slot === 'action' && !economy.actionAvailable) return 'action_spent';
+  if (slot === 'bonus' && !economy.bonusAvailable) return 'bonus_spent';
   return null;
 }
 
@@ -235,18 +308,28 @@ export function castBlockReasonKey(
 export const CAST_BLOCK_MESSAGES: Record<Exclude<CastBlockReasonKey, null>, string> = {
   busy: 'Wait until the current action finishes.',
   not_learned: 'Your hero has not learned or prepared this spell.',
-  not_modeled: 'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.',
+  not_modeled: 'This spell is not castable yet — it is rulebook-only and does not change the game when you try to cast it.',
   no_slots: 'You have no spell slots available for this spell level.',
   enemy_turn: 'Wait for your turn in combat before casting.',
   reaction_only: 'Shield is available only during an enemy attack reaction window.',
   reaction_window: 'Only Shield can be cast during this reaction window.',
   needs_combat_target: 'This spell needs an enemy target in combat.',
+  needs_npc_target: 'Name one NPC who is present here before casting Charm Person.',
+  action_spent: 'You already used your action this turn.',
+  bonus_spent: 'You already used your bonus action this turn.',
 };
 
 export function buildCastAction(character: Character, spellName: string): string {
-  const needsTarget = DAMAGE_TARGET_SPELLS.has(spellName);
+  const needsTarget = TARGETED_COMBAT_SPELLS.has(spellName);
   const enemy = character.combatant?.name;
-  const target = needsTarget && enemy ? ` at ${enemy}` : '';
+  const target = needsTarget && enemy
+    ? ` at ${enemy}`
+    : spellName === CHARM_PERSON
+      ? (() => {
+        const npc = sceneCharmPersonNpc(character);
+        return npc ? ` at ${npc.display_name || npc.npc_id}` : '';
+      })()
+      : '';
   return `cast ${spellName}${target}`;
 }
 
@@ -256,12 +339,14 @@ export function modeledCombatSpells(character: Character, spells: Spell[]): Spel
   const reactionOnly = character.combat_turn !== 'reaction' && !character.combat_reaction_pending?.kind;
   return spells
     .filter(spell => names.has(spell.name) && spell.effect_modeled)
+    // Charm Person is a social opening in this chapter, not a combat action.
+    .filter(spell => !(character.in_combat && spell.name === CHARM_PERSON))
     .filter(spell => !(spell.name === 'Shield' && reactionOnly))
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 }
 
 export function castSpellAction(spellName: string, enemyName: string | undefined): string {
-  const needsTarget = DAMAGE_TARGET_SPELLS.has(spellName);
+  const needsTarget = TARGETED_COMBAT_SPELLS.has(spellName);
   const target = needsTarget && enemyName ? ` at ${enemyName}` : '';
   return `cast ${spellName}${target}`;
 }

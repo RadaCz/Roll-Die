@@ -66,6 +66,75 @@ const openIntentEvents: JournalEvent[] = [
   },
 ];
 
+function greenHandFixture(
+  id: string,
+  location: string,
+  objectLabel: string,
+  interactionId: string,
+  interactionLabel: string,
+  focus: string,
+  risk: string,
+): { id: string; label: string; character: Character; events: JournalEvent[] } {
+  return {
+    id,
+    label: `${location} painted Green Hand scene plate`,
+    events: [
+      {
+        id: 200 + id.length,
+        action: `survey ${location}`,
+        result: `${focus} catches the cold light under the Green Hand route.`,
+        created_at: '2026-03-21T14:00:00Z',
+      },
+    ],
+    character: characterStub({
+      id,
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 3,
+      hp: 22,
+      max_hp: 28,
+      location,
+      quest_flags: {
+        green_hand_quest_accepted: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        broken_moon_wharf_known: true,
+      },
+      scene_package: pkg(location, {
+        description_facts: [
+          `${focus} marks the next Green Hand consequence.`,
+          'The brass route remembers who opened it.',
+        ],
+        objects: [
+          {
+            object_id: `${id}.landmark`,
+            label: objectLabel,
+            inspectable: true,
+            state: 'present',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: interactionId,
+            label: interactionLabel,
+            category: 'inspect',
+            suggested_action_text: interactionLabel.toLowerCase(),
+          },
+        ],
+        risks: [{ risk_id: `${id}.risk`, summary: risk }],
+        ui_suggestions: [
+          {
+            interaction_id: interactionId,
+            label_key: interactionLabel,
+            action: interactionLabel.toLowerCase(),
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  };
+}
+
 const fixtures: Array<{ id: string; label: string; character: Character; events: JournalEvent[] }> = [
   {
     id: 'cellar-open-intent',
@@ -605,6 +674,42 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
       }),
     }),
   },
+  greenHandFixture(
+    'landing-scenic',
+    'The Moonbroken Landing',
+    'Brass toll gate',
+    'landing.study_gate',
+    'Study the brass toll gate',
+    'The brass toll gate',
+    'The black water may hide a watcher below the broken landing.',
+  ),
+  greenHandFixture(
+    'ledger-scenic',
+    'The Soft Ledger Cut',
+    'Hidden ledger desk',
+    'ledger.inspect_desk',
+    'Inspect the hidden ledger desk',
+    'The hidden ledger desk',
+    'The Green Hand route narrows around the ledger cut.',
+  ),
+  greenHandFixture(
+    'brass-yard-scenic',
+    'The North Brass Yard',
+    'Brass forge',
+    'brass_yard.survey_forge',
+    'Survey the brass forge',
+    'The brass forge',
+    'The forge light makes every route mark look like a warning.',
+  ),
+  greenHandFixture(
+    'wharf-scenic',
+    'The Broken Moon Wharf',
+    'Sealed cargo crate',
+    'wharf.inspect_crate',
+    'Inspect the sealed Green Hand crate',
+    'The sealed cargo crate',
+    'The collapsed wharf shifts under the last Green Hand crate.',
+  ),
   {
     id: 'vault-scenic',
     label: 'Vault of Echoes painted scene plate',

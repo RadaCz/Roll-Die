@@ -7,7 +7,21 @@ thresholds. Pure functions so the API and CLI share one implementation.
 from .encounters import MONSTERS, resolve_template
 from .reference import SPELLS
 from .concentration import CONCENTRATION_SPELLS
-from .spells import MODELED_SPELL_EFFECTS, SPELL_CASTING_META
+from .spells import ENGINE_ONLY_SPELL_LEVELS, MODELED_SPELL_EFFECTS, SPELL_CASTING_META
+
+# A small, explicit surface for modeled effects that are not present in the
+# pinned SRD JSON. Keeping this separate prevents an engine extension from
+# masquerading as a source-catalog row while still making it playable in the
+# character spellbook.
+ENGINE_ONLY_SPELL_REFERENCE: dict[str, dict[str, object]] = {
+    "Hunger of Hadar": {
+        "level": ENGINE_ONLY_SPELL_LEVELS["hunger of hadar"],
+        "school": "conjuration",
+        "range": "150 feet",
+        "text": "Engine extension: a modeled hungry-darkness area effect.",
+        "engine_only": True,
+    },
+}
 
 XP_THRESHOLDS = {
     1: (25, 50, 75, 100),
@@ -92,6 +106,20 @@ def spell_library() -> list[dict]:
         meta = SPELL_CASTING_META.get(name, {})
         rows.append(
             {
+                **spell,
+                "effect_modeled": name in MODELED_SPELL_EFFECTS,
+                "concentration": name in CONCENTRATION_SPELLS or bool(meta.get("concentration")),
+                "casting_time": str(meta.get("casting_time", "action")),
+            }
+        )
+    existing = {str(row["name"]) for row in rows}
+    for name, spell in ENGINE_ONLY_SPELL_REFERENCE.items():
+        if name in existing:
+            continue
+        meta = SPELL_CASTING_META.get(name, {})
+        rows.append(
+            {
+                "name": name,
                 **spell,
                 "effect_modeled": name in MODELED_SPELL_EFFECTS,
                 "concentration": name in CONCENTRATION_SPELLS or bool(meta.get("concentration")),

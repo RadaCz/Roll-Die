@@ -14,7 +14,7 @@ Machine checks: `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_autho
 | MVP level cap **5** | `ruleset_v1.MAX_MVP_LEVEL` | `GAMEPLAY_CONTRACTS_V1` row 35; `design/RULESET_v1.md` | doc grep + pytest |
 | Playable races (4) | `ruleset_v1.MVP_RACES` | `design/GDD.md`, creation wizard | import set equality optional |
 | Playable classes (4) | `ruleset_v1.MVP_CLASSES` | `design/GDD.md`, creation wizard | import set equality optional |
-| Modeled spell count **35** | `len(MODELED_SPELL_EFFECTS)` in `spells.py` | `GAMEPLAY_CONTRACTS_V1` row 31, `SPELLCASTING_CONTRACT_V1.md` | count + doc **35** |
+| Modeled spell count **37** | `len(MODELED_SPELL_EFFECTS)` in `spells.py` | `GAMEPLAY_CONTRACTS_V1` row 31, `SPELLCASTING_CONTRACT_V1.md` | count + doc **37** |
 | Bell Warden access **L3** | `BELL_WARDEN_MIN_LEVEL` (`chapterOneMap.ts`) + pit tier engine | `docs/RULESET_v1.md`, `RULESET_AUTHORITY.md` § Separate gates | doc **level 3** / `BELL_WARDEN` |
 
 ## House rules (GDD CONTRADICTIONS — do not SRD-correct silently)
@@ -40,7 +40,7 @@ Machine checks: `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_autho
 | Layer | Behavior | Doc |
 |-------|----------|-----|
 | Pin / catalog | Reference names, hooks in `data/srd/` | SRD tranche artifacts |
-| Modeled (35) | Resolver tuples in `srd_spell_effects.py` | `SPELLCASTING_CONTRACT_V1.md` |
+| Modeled (37) | Resolver tuples in `srd_spell_effects.py` | `SPELLCASTING_CONTRACT_V1.md` |
 | UI cast gate | Block when `effect_modeled` false | `spellbook.ts`, `tools.py` spell library |
 
 ## Regression tests (representative)

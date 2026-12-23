@@ -72,6 +72,12 @@ def test_vault_detect_magic_grants_chorus_tip_and_softens_save(monkeypatch):
     assert result.state_changed
     assert hero.quest_flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
     assert chorus_prep_active(hero.quest_flags)
+    assert result.spell_facts["spell_name"] == "Detect Magic"
+    assert result.spell_facts["slot_consumed"] is True
+    assert result.spell_facts["effect"]["concentration"] == "Detect Magic"
+    assert hero.concentration_spell == "Detect Magic"
+    assert hero.concentration_effect == "detect_magic"
+    assert any("concentrate" in line.casefold() for line in result.events)
 
     for _ in range(3):
         game._grant_xp(hero, 100)
@@ -109,6 +115,21 @@ def test_vault_detect_magic_grants_chorus_tip_and_softens_save(monkeypatch):
     assert seen == [BELL_CHORUS_DC - 2]
     assert hero.quest_flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT)
     assert any("detect magic" in line.casefold() for line in events)
+
+
+def test_negated_vault_detect_magic_does_not_cast_or_spend_slot():
+    game, hero = _wizard()
+    hero.location = "The Vault of Echoes"
+    hero.quest_flags["vault_unlocked"] = True
+    slots_before = dict(hero.spell_slots)
+
+    result, _ = game.resolve_action(hero, "I do not want to detect magic on the vault bells", None)
+
+    assert not result.state_changed
+    assert result.action_rejected
+    assert hero.spell_slots == slots_before
+    assert not hero.quest_flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
+    assert hero.concentration_spell == ""
 
 
 def test_crypt_unknown_detect_magic_does_not_attempt_a_skill_check(monkeypatch):

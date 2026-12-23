@@ -16,6 +16,42 @@ def _hero(location: str, **flags):
     return game, hero
 
 
+def test_market_fence_chalk_risk_shows_landing_dc():
+    _game, trusted = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+        silt_heart_echo_quiet=True,
+        soft_ledger_silt_crossing_hush=True,
+        waterway_pilgrim_watch_complete=True,
+    )
+    _game, frightened = _hero(
+        "The Goblin Market",
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_fence_line_heard=True,
+        green_hand_toll_persuaded=True,
+        green_hand_toll_intimidated=True,
+        silt_heart_echo_quiet=True,
+        soft_ledger_silt_crossing_hush=True,
+        waterway_pilgrim_watch_complete=True,
+    )
+    quiet_risk = next(
+        r for r in build_scene_risks(trusted) if r["risk_id"] == "market_waterway_fence_chalk"
+    )
+    steel_risk = next(
+        r for r in build_scene_risks(frightened) if r["risk_id"] == "market_waterway_fence_chalk"
+    )
+    assert "DC 9" in quiet_risk["summary"]
+    assert "DC 11" in steel_risk["summary"]
+    pkg = build_scene_package(trusted)
+    assert any(o["object_id"] == "market_fence_board" for o in pkg["objects"])
+
+
 def test_cellar_shows_sealed_panel_before_any_inspect():
     _game, hero = _hero("The Whispering Cellar")
     objs = build_scene_objects(hero)

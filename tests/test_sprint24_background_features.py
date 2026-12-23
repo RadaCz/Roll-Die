@@ -104,6 +104,17 @@ def test_unknown_phrase_no_match():
     assert try_background_feature(hero, "dance with goblins") is None
 
 
+def test_soldier_czech_military_rank_free_text():
+    """Czech DM phrasing must reach the same engine gift as the chip action."""
+    _, hero = _hero("soldier", BANDIT_CAMP)
+    phrase = "Uplatním vojenskou hodnost u velitele."
+    result = try_background_feature(hero, phrase)
+    assert result is not None
+    assert result.state_changed
+    assert hero.quest_flags[FLAG_SOLDIER]
+    assert hero.quest_flags["soldier_bandit_layout"]
+
+
 def test_resolve_action_integration_persistence():
     game, hero = _hero("criminal", "The Goblin Market")
     result, _ = game.resolve_action(hero, "use criminal contact", None)

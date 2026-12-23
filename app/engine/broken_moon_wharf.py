@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from .chapter_one_progression import grant_idempotent_story_xp
 from .models import CharacterState, TurnResult
+from .social_inquiry import CRATE_HUSH_SUBJECT_RE, is_ask_price_inquiry
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 if TYPE_CHECKING:
@@ -75,6 +76,10 @@ def persuade_sera_dc(flags: dict) -> int:
         dc += 1
     if flags.get("mc_river_chain_secured") or flags.get("river_chain_secured"):
         dc -= 1
+    if flags.get("green_hand_toll_intimidated"):
+        dc += 1
+    if flags.get("green_hand_toll_deceived") and not flags.get("green_hand_named_fence"):
+        dc += 1
     return max(8, dc)
 
 
@@ -98,7 +103,54 @@ def crate_hush_gp(flags: dict) -> int:
         cost = max(cost, CRATE_HUSH_ALTAR)
     if flags.get("green_hand_safe_passage") or flags.get(FLAG_MC_HELPED_BANDIT):
         cost = max(6, cost - 3)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        cost += 1
+    if flags.get("green_hand_toll_intimidated"):
+        cost += 1
     return cost
+
+
+def _crate_hush_quote_hint(flags: dict) -> str:
+    notes: list[str] = []
+    if flags.get("green_hand_customer_rate") or flags.get("green_hand_vex_bought_off"):
+        notes.append("customer rate from the Soft Ledger")
+    if flags.get(FLAG_MC_HELPED_BANDIT) or flags.get("green_hand_safe_passage"):
+        notes.append("camp mercy eases the pier")
+    if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
+        notes.append("altar heat raises her price")
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        notes.append("Echo Ward steel hardens her ask")
+    if not notes:
+        return ""
+    return " (" + "; ".join(notes) + ")."
+
+
+def _is_crate_hush_price_inquiry(folded: str) -> bool:
+    return is_ask_price_inquiry(folded, subject_re=CRATE_HUSH_SUBJECT_RE)
+
+
+def try_inquire_crate_hush_price(character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != WHARF or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_WHARF_KNOWN) or sera_resolved(flags):
+        return None
+    folded = _folded(action)
+    if not _is_crate_hush_price_inquiry(folded):
+        return None
+    cost = crate_hush_gp(flags)
+    dc = persuade_sera_dc(flags)
+    return TurnResult(
+        action,
+        [
+            f"Sera names crate hush without warmth: {cost} gp buys the last broken-moon crate"
+            f"{_crate_hush_quote_hint(flags)}. "
+            f"A real social attempt is DC {dc}. "
+            "Say you pay if you agree, investigate the seals, or draw steel."
+        ],
+        False,
+        costs_adventure_mana=False,
+    )
 
 
 def wharf_should_ambush(flags: dict) -> bool:
@@ -245,8 +297,11 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
     if not flags.get(FLAG_WHARF_KNOWN) or sera_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(persuade|negotiate|convince|reason|přesvědč|presvedc)\b",
+    from .social_inquiry import resolve_social_skill
+
+    method_skill = resolve_social_skill(folded)
+    if not method_skill and not re.search(
+        r"\b(persuade|negotiate|convince|reason|přesvědč|presvedc|bluff|intimid\w*|oklam|zastraš)\b",
         folded,
     ):
         return None
@@ -280,7 +335,7 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
         engine,
         character,
         action,
-        skill="Persuasion",
+        skill=method_skill or "Persuasion",
         dc=dc,
         challenge_id="broken_moon_sera_persuade",
         fail_flag=FLAG_SERA_PERSUADE_FAILED,
@@ -453,6 +508,10 @@ def try_broken_moon_wharf_arc(engine: GameEngine, character: CharacterState, act
     persuade = try_persuade_sera(engine, character, action)
     if persuade is not None:
         return persuade, monster
+
+    inquire = try_inquire_crate_hush_price(character, action)
+    if inquire is not None:
+        return inquire, monster
 
     buy = try_buy_crate_hush(character, action, engine._level_up)
     if buy is not None:

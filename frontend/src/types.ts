@@ -429,6 +429,8 @@ export interface Spell {
   effect_modeled: boolean;
   concentration?: boolean;
   casting_time?: string;
+  /** True for a modeled gameplay extension absent from the pinned SRD catalog. */
+  engine_only?: boolean;
 }
 
 export interface Economy {

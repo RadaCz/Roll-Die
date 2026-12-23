@@ -33,6 +33,15 @@ class CombatMovementSurface:
         from .combat_action_economy import FLAG_ACTION_USED, FLAG_BONUS_USED, _flag
         from .class_features import use_cunning_disengage
 
+        # Cunning Action is still an action taken by the player. Validate the
+        # active combat turn before the bonus-action helper can mutate flags.
+        blocked = game._require_player_combat_turn(character, action)
+        if blocked:
+            return blocked, monster
+        blocked_turn = game._begin_player_combat_action(character, action)[1]
+        if blocked_turn:
+            return game._finish_paralyzed_player_turn(character, action, monster)
+
         if character.character_class == "rogue" and character.level >= 2 and not _flag(character, FLAG_BONUS_USED):
             ok, lines, class_facts = use_cunning_disengage(character)
             if ok:
@@ -41,18 +50,22 @@ class CombatMovementSurface:
                 game._record_resolution_beat(
                     beat_disengage(character=character, monster=monster, bonus_action=True)
                 )
+                lines, save_payload = game._maybe_advance_enemy_after_player_action(
+                    character, monster, lines
+                )
                 return (
-                    TurnResult(action, lines, True, class_facts=class_facts, costs_adventure_mana=False),
-                    monster,
+                    TurnResult(
+                        action,
+                        lines,
+                        True,
+                        save_facts=save_payload,
+                        class_facts=class_facts,
+                        costs_adventure_mana=False,
+                    ),
+                    monster if character.in_combat else None,
                 )
             if _flag(character, FLAG_ACTION_USED):
                 return combat_action_denied(action, lines), monster
-        blocked = game._require_player_combat_turn(character, action)
-        if blocked:
-            return blocked, monster
-        blocked_turn = game._begin_player_combat_action(character, action)[1]
-        if blocked_turn:
-            return game._finish_paralyzed_player_turn(character, action, monster)
         ok, reason = reserve_combat_cost(character, "action")
         if not ok:
             return combat_action_denied(action, reason), monster
@@ -60,16 +73,22 @@ class CombatMovementSurface:
         from .turn_resolution import beat_disengage
 
         game._record_resolution_beat(beat_disengage(character=character, monster=monster))
+        events, save_payload = game._maybe_advance_enemy_after_player_action(
+            character,
+            monster,
+            [
+                "You take the Disengage action — movement this turn will not provoke opportunity attacks.",
+            ],
+        )
         return (
             TurnResult(
                 action,
-                [
-                    "You take the Disengage action — movement this turn will not provoke opportunity attacks.",
-                ],
+                events,
                 True,
+                save_facts=save_payload,
                 costs_adventure_mana=False,
             ),
-            monster,
+            monster if character.in_combat else None,
         )
 
     def resolve_sprint(
@@ -92,9 +111,19 @@ class CombatMovementSurface:
 
         ok, lines, class_facts = use_dash_action(character)
         if ok:
+            lines, save_payload = game._maybe_advance_enemy_after_player_action(
+                character, monster, lines
+            )
             return (
-                TurnResult(action, lines, True, class_facts=class_facts, costs_adventure_mana=False),
-                monster,
+                TurnResult(
+                    action,
+                    lines,
+                    True,
+                    save_facts=save_payload,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                ),
+                monster if character.in_combat else None,
             )
         return combat_action_denied(action, lines), monster
 
@@ -111,28 +140,49 @@ class CombatMovementSurface:
         if not character.in_combat or monster is None:
             return combat_action_denied(action, "You can only Dash during a fight."), monster
 
-        if character.character_class == "rogue" and character.level >= 2 and not _flag(character, FLAG_BONUS_USED):
-            ok, lines, class_facts = use_cunning_dash(character)
-            if ok:
-                return (
-                    TurnResult(action, lines, True, class_facts=class_facts, costs_adventure_mana=False),
-                    monster,
-                )
-            if _flag(character, FLAG_ACTION_USED):
-                return combat_action_denied(action, lines), monster
-
+        # Validate turn ownership before Cunning Action spends the bonus pool.
         blocked = game._require_player_combat_turn(character, action)
         if blocked:
             return blocked, monster
         blocked_turn = game._begin_player_combat_action(character, action)[1]
         if blocked_turn:
-            return blocked_turn, monster
+            return game._finish_paralyzed_player_turn(character, action, monster)
+
+        if character.character_class == "rogue" and character.level >= 2 and not _flag(character, FLAG_BONUS_USED):
+            ok, lines, class_facts = use_cunning_dash(character)
+            if ok:
+                lines, save_payload = game._maybe_advance_enemy_after_player_action(
+                    character, monster, lines
+                )
+                return (
+                    TurnResult(
+                        action,
+                        lines,
+                        True,
+                        save_facts=save_payload,
+                        class_facts=class_facts,
+                        costs_adventure_mana=False,
+                    ),
+                    monster if character.in_combat else None,
+                )
+            if _flag(character, FLAG_ACTION_USED):
+                return combat_action_denied(action, lines), monster
 
         ok, lines, class_facts = use_dash_action(character)
         if ok:
+            lines, save_payload = game._maybe_advance_enemy_after_player_action(
+                character, monster, lines
+            )
             return (
-                TurnResult(action, lines, True, class_facts=class_facts, costs_adventure_mana=False),
-                monster,
+                TurnResult(
+                    action,
+                    lines,
+                    True,
+                    save_facts=save_payload,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                ),
+                monster if character.in_combat else None,
             )
         return combat_action_denied(action, lines), monster
 

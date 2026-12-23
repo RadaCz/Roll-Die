@@ -30,6 +30,28 @@ def test_match_sell_and_buy_listings():
     assert match_sell_listing("sell shortsword +1") is None
 
 
+@pytest.mark.parametrize(
+    "phrase,listing_key",
+    [
+        ("Koupit lečivý lektvar", "healing_potion"),
+        ("koupit lečivý lektvar od Niba", "healing_potion"),
+        ("Koupit krátký meč +1", "shortsword_plus_1"),
+        ("Prodat krátký meč", "shortsword"),
+        ("prodat kroužkovou zbroj", "chain_mail"),
+        ("Prodat štít", "shield"),
+    ],
+)
+def test_match_shop_listings_czech_visible_chip_phrases(phrase, listing_key):
+    buy = match_shop_listing(phrase)
+    sell = match_sell_listing(phrase)
+    if listing_key == "healing_potion":
+        assert buy is not None and buy.key == listing_key
+    elif listing_key == "shortsword_plus_1":
+        assert buy is not None and buy.key == listing_key
+    else:
+        assert sell is not None and sell.key == listing_key
+
+
 def test_sell_shortsword_credits_gold_and_debits_inventory(market_hero):
     game, hero = market_hero
     hero.inventory = ["shortsword", "mace"]

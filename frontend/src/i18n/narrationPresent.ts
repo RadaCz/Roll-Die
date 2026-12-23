@@ -1,9 +1,8 @@
 import type { Locale } from '../i18n';
 import {
-  CREATURE_CS,
   displayCreature,
   displayInventoryLabel,
-  LOCATION_CS,
+  localizeEmbeddedSceneNames,
   presentEngineEventLine,
   presentKnownNarrationLine,
 } from './gameDisplay';
@@ -26,31 +25,9 @@ function isEnglishProseLine(line: string): boolean {
   return (line.match(ENGLISH_NARRATION_MARKERS) ?? []).length >= 2;
 }
 
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /** Substitute canonical EN place/creature/item tokens inside already-localized prose. */
 export function localizeEmbeddedCatalogNames(text: string, locale: Locale): string {
-  if (locale !== 'cs' || !text.trim()) return text;
-  let out = text;
-  const locationEntries = Object.entries(LOCATION_CS).sort((a, b) => b[0].length - a[0].length);
-  for (const [en, cs] of locationEntries) {
-    out = out.replace(new RegExp(escapeRegex(en), 'g'), cs);
-  }
-  for (const [en, cs] of Object.entries(CREATURE_CS)) {
-    out = out.replace(new RegExp(escapeRegex(en), 'gi'), cs);
-  }
-  for (const [en, cs] of Object.entries({
-    shortsword: 'krátký meč',
-    longsword: 'dlouhý meč',
-    "traveler's clothes": 'cestovní oblečení',
-    'echo shard': 'střep ozvěny',
-    goblin: 'goblin',
-  })) {
-    out = out.replace(new RegExp(`\\b${escapeRegex(en)}\\b`, 'gi'), cs);
-  }
-  return out;
+  return localizeEmbeddedSceneNames(text, locale);
 }
 
 /**

@@ -109,14 +109,20 @@ def _has_pry_tool(character: CharacterState) -> str | None:
     return None
 
 
+def mentions_thieves_tools(text: str) -> bool:
+    """Shared equipment-name recognition, including Czech inflected tool labels."""
+    folded = text.casefold()
+    return bool(
+        ("thieves" in folded and "tool" in folded)
+        or (("zloděj" in folded or "zlodej" in folded)
+            and any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")))
+    )
+
+
 def _has_thieves_tools(character: CharacterState) -> str | None:
     for item in character.inventory:
-        folded = item.casefold()
-        if "thieves" in folded and "tool" in folded:
+        if mentions_thieves_tools(item):
             return item
-        if "zloděj" in folded or "zlodej" in folded:
-            if any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")):
-                return item
     return None
 
 
@@ -244,7 +250,9 @@ def _mage_hand_tokens(folded: str) -> bool:
             "kouzelna ruka",
             "kouzelná ruka",
         )
-    ) and _panel_tokens(folded)
+    ) and _panel_tokens(folded) or (
+        re.search(r"m[aá]gov\w*\s*ruk\w*", folded) is not None and _panel_tokens(folded)
+    )
 
 
 def _guidance_tokens(folded: str) -> bool:
@@ -477,6 +485,7 @@ def try_cellar_panel_action(
         flags["cellar_panel_marked"] = True
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     panel_skill = "Dexterity"
     if approach == "mage_hand":
         if not knows_mage_hand(character):
@@ -498,16 +507,13 @@ def try_cellar_panel_action(
                 False,
                 costs_adventure_mana=False,
             )
-        from .concentration import EFFECT_GUIDANCE, start_concentration
-
-        # Cast Guidance first so the existing skill_check path spends the d4 on this open.
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        # Cast Guidance through the spell resolver so the normal spell facts,
+        # concentration replacement and cantrip contract are preserved.
+        cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+        if not cast_result.state_changed:
+            return cast_result
+        guidance_prelude = list(cast_result.events)
+        spell_facts = dict(cast_result.spell_facts or {})
         approach = "dex"
         challenge_id = "cellar_panel_guidance"
     elif approach == "thieves_tools":
@@ -562,6 +568,7 @@ def try_cellar_panel_action(
                 f"Athletics check: {check.total} vs DC {STR_DC} — success.{lucky}",
             )
             result.save_facts = {"skill": skill_facts}
+            result.spell_facts = spell_facts
             return result
         if attempt_flag:
             flags[attempt_flag] = True
@@ -592,6 +599,7 @@ def try_cellar_panel_action(
             f"{check_line} — success.{lucky}",
         ]
         result.save_facts = {"skill": skill_facts}
+        result.spell_facts = spell_facts
         return result
     if attempt_flag:
         flags[attempt_flag] = True
@@ -604,6 +612,7 @@ def try_cellar_panel_action(
         ],
         True,
         save_facts={"skill": skill_facts},
+        spell_facts=spell_facts,
         costs_adventure_mana=False,
     )
 

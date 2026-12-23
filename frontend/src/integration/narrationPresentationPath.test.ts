@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { formatJournalStreamResult } from '../journalFormat';
+import { presentEngineEventLine } from '../i18n/gameDisplay';
 import { presentNarrationProse } from '../i18n/narrationPresent';
 
 describe('narration presentation path', () => {
   const raw = 'You take a moment to catch your breath.\n\nV The Sunken Corridor je klid.';
   const facts = ['You explore the area but find no immediate threat.'];
+
+  it('keeps Goblin Market Czech journal lines intact after travel presentation', () => {
+    const beat =
+      'Okamžik na Gobliním trhu se zastaví — i kapky vody znějí hlasitěji.';
+    const travel = presentEngineEventLine('You travel to The Goblin Market.', 'cs');
+    const viaStream = formatJournalStreamResult(beat, [travel], 'cs');
+    expect(travel).toBe('Cestuješ do místa Gobliní trh.');
+    expect(viaStream).toContain('Gobliním trhu');
+    expect(viaStream).toContain('Gobliní trh');
+    expect(viaStream).not.toMatch(/zvěd/i);
+  });
 
   it('Adventure stream blob matches journal prose helper for CS', () => {
     const viaStream = formatJournalStreamResult(raw, facts, 'cs');

@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { compactOpeningSituationScrollDelta } from '../src/screens/adventureReplyReveal.ts';
 
 /** Approximate software keyboard shrinking the visual viewport on mobile WebViews. */
 export const MOBILE_KEYBOARD_VIEWPORT_RATIO = 0.52;
@@ -74,6 +75,127 @@ export async function assertBottomNavVisible(page: Page) {
       return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
     })).toBe(true);
   }
+}
+
+/**
+ * Mobile play (≤430px) scrolls in `.play-chapter-main`; latest beat may sit below illustration +
+ * Earlier-story fold. Align the newest narration into the chapter scrollport before viewport asserts.
+ */
+export async function scrollLatestPlayNarrationIntoView(page: Page) {
+  const prose = page.locator('.play-chapter-main')
+    .locator('.journal-beat:last-child .journal-narration :scope > p, .journal-beat:last-child .journal-narration')
+    .last();
+  if (await prose.count()) {
+    await scrollPlayFeedProseIntoViewport(prose, 0.97);
+    return;
+  }
+  await page.locator('.play-chapter-main').evaluate((main) => {
+    if (!(main instanceof HTMLElement)) return;
+    const narration = main.querySelector('.journal-beat:last-child .journal-narration');
+    if (!(narration instanceof HTMLElement)) return;
+    const target = narration.querySelector(':scope > p') ?? narration;
+    if (!(target instanceof HTMLElement)) return;
+    const mainRect = main.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const targetMid = box.top + box.height / 2;
+    const mainMid = mainRect.top + mainRect.height / 2;
+    main.scrollTop += targetMid - mainMid;
+    const maxScroll = main.scrollHeight - main.clientHeight;
+    if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
+    if (main.scrollTop < 0) main.scrollTop = 0;
+  });
+}
+
+/**
+ * Mobile chapter-one: scroll `.play-chapter-main` until prose meets Playwright viewport ratio
+ * (Earlier-story fold + peek chrome clip the beat unless the chapter scroller moves).
+ */
+export async function scrollPlayFeedProseIntoViewport(locator: Locator, minRatio = 0.97) {
+  await expect.poll(async () => {
+    try {
+      await expect(locator).toBeInViewport({ ratio: minRatio, timeout: 300 });
+      return minRatio;
+    } catch {
+      // Fall through to chapter-main scroll nudge.
+    }
+    return locator.evaluate((el, min) => {
+    const viewportRatio = (node: Element) => {
+      const r = node.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const ix = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+      const iy = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+      const area = r.width * r.height;
+      return area > 0 ? (ix * iy) / area : 0;
+    };
+    const main = document.querySelector(
+      '.adventure-screen.play-chapter-one-layout .play-chapter-main, .play-chapter-main',
+    );
+    const target = el instanceof HTMLElement ? el : null;
+    if (!target) return 0;
+    const margin = 12;
+    for (let guard = 0; guard < 16; guard += 1) {
+      const ratio = viewportRatio(target);
+      if (ratio >= min) return ratio;
+      if (main instanceof HTMLElement && main.scrollHeight > main.clientHeight + 2) {
+        const r = target.getBoundingClientRect();
+        if (r.top < margin) main.scrollTop += r.top - margin;
+        else if (r.bottom > window.innerHeight - margin) main.scrollTop += r.bottom - (window.innerHeight - margin);
+        else if (r.top > margin + 8) main.scrollTop += r.top - (margin + 8);
+        const maxScroll = main.scrollHeight - main.clientHeight;
+        if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
+        if (main.scrollTop < 0) main.scrollTop = 0;
+        continue;
+      }
+      target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+    return viewportRatio(target);
+  }, minRatio);
+  }, {
+    message: `prose should reach viewport ratio ≥ ${minRatio} inside mobile play scrollport`,
+    timeout: 15_000,
+  }).toBeGreaterThanOrEqual(minRatio);
+}
+
+/** Mirror AdventureScreen compact-opening scroll nudge after layout-affecting DOM changes (e.g. font stress). */
+export async function alignPlayCompactOpeningStake(page: Page, opts?: { keepPlateGlance?: boolean }) {
+  const keepPlateGlance = opts?.keepPlateGlance !== false;
+  const layout = await page.evaluate(() => {
+    const scene = document.querySelector('.play-chapter-main') as HTMLElement | null;
+    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return null;
+    const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
+    const risk = scene.querySelector('[data-testid="play-situation-risk"]');
+    const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
+    const stakeNodes = [risk, objective].filter((node): node is HTMLElement => node instanceof HTMLElement);
+    if (!(plate instanceof HTMLElement) || stakeNodes.length === 0) return null;
+    const firstStake = stakeNodes[0]!.getBoundingClientRect();
+    const anchorRect = stakeNodes.slice(1).reduce(
+      (box, node) => {
+        const r = node.getBoundingClientRect();
+        return { top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) };
+      },
+      { top: firstStake.top, bottom: firstStake.bottom },
+    );
+    const bounds = scene.getBoundingClientRect();
+    const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
+    return {
+      viewport,
+      plate: plate.getBoundingClientRect(),
+      anchor: anchorRect,
+    };
+  });
+  if (!layout) return;
+  const delta = compactOpeningSituationScrollDelta(
+    layout.viewport,
+    layout.plate,
+    layout.anchor,
+    keepPlateGlance ? 12 : 0,
+  );
+  if (delta === 0) return;
+  await page.evaluate((scrollDelta) => {
+    const scene = document.querySelector('.play-chapter-main') as HTMLElement | null;
+    if (scene) scene.scrollTop += scrollDelta;
+  }, delta);
 }
 
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */

@@ -81,7 +81,9 @@ for (const width of WIDTHS) {
 
     const sheet = page.locator('.character-screen.character-v2');
     const darkvision = page.getByTestId('char-darkvision-lead');
-    await expect(darkvision).toHaveText('Vidění ve tmě: 18 m. Zatím se projevuje jen v příběhu.');
+    await expect(darkvision).toHaveText(
+      'Vidění ve tmě: 18 m. Zatím jen v příběhu — pravidla vidění se neuplatňují.',
+    );
 
     const inventory = page.locator('section[aria-labelledby="char-inventory-heading"]');
     await inventory.scrollIntoViewIfNeeded();

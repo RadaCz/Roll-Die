@@ -47,6 +47,7 @@ export function splitNarrationAndFacts(
 }
 
 function localizeMechanic(line: string, locale: 'en' | 'cs') {
+  if (locale === 'cs') return presentEngineEventLine(line, locale);
   return localizeMechanicsLine(line, locale);
 }
 
@@ -226,7 +227,9 @@ export function blocksFromResolution(
       || kind === 'check'
     ) {
       const parts: string[] = [];
-      if (message) parts.push(message);
+      if (message) {
+        parts.push(locale === 'cs' ? presentEngineEventLine(message, locale) : message);
+      }
       else {
         if (kind === 'damage' || kind === 'healing') {
           const chipId = kind === 'damage' ? 'bonus-damage' : 'healing';

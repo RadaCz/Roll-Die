@@ -107,7 +107,7 @@ export function LevelUpModal({
       <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
         <div className="turn-moment-card level-up-card ability-choice-card">
           <p className="eyebrow">{t('CHOOSE YOUR GROWTH')}</p>
-          <h2 id="level-up-title">{t('Level')} {level}</h2>
+          <h2 id="level-up-title">{t('You reached level {level}.').replace('{level}', String(level))}</h2>
           <p className="turn-moment-body">
             {t('Choose +2 for one ability, or +1 for two different abilities.')}
           </p>
@@ -212,7 +212,11 @@ export function LevelUpModal({
     <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
       <div className="turn-moment-card level-up-card">
         <p className="eyebrow">{levelUpGained ? t('LEVEL UP') : t('GROWTH APPLIED')}</p>
-        <h2 id="level-up-title">{levelUpGained ? `${t('Level')} ${notice.level}` : t('Growth applied')}</h2>
+        <h2 id="level-up-title">
+          {levelUpGained
+            ? t('You reached level {level}.').replace('{level}', String(notice.level))
+            : t('Growth applied')}
+        </h2>
         {levelUpGained && notice.hpGained > 0 && (
           <p className="turn-moment-body">
             {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}

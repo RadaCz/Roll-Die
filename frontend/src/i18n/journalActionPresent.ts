@@ -55,10 +55,28 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return `Útok: ${displayCreature(target, locale)}`;
   }
 
-  if (folded.startsWith('travel ') || folded.startsWith('go to ')) {
-    const place = resolveLocationToken(raw.split(/\s+/).slice(-3).join(' '));
-    return `Cesta: ${displayLocation(place, locale)}`;
+  const travelMatch = raw.match(/^travel\s+to\s+(.+)$/i) ?? raw.match(/^go\s+to\s+(.+)$/i);
+  if (travelMatch) {
+    const placeKey = resolveLocationToken(travelMatch[1]);
+    return `Cesta: ${displayLocation(placeKey, locale)}`;
+  }
+
+  if (folded === 'reveal the waterway stalker with light') {
+    return 'Odhalit vodního otravce Světlem';
   }
 
   return raw;
+}
+
+/** Play/journal chip label — presentJournalAction plus scene t() fallback for CS commands. */
+export function presentJournalActionLabel(
+  action: string,
+  locale: Locale,
+  translate: (key: string) => string,
+): string {
+  const raw = action.trim();
+  const presented = presentJournalAction(raw, locale);
+  const key = presented.charAt(0).toUpperCase() + presented.slice(1);
+  const translated = locale === 'cs' && presented === raw ? translate(key) : key;
+  return translated === key ? presented : translated;
 }

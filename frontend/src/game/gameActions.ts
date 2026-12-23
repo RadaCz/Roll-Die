@@ -17,6 +17,7 @@ import {
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
+import { accessibleSpellNames, detectMagicSceneModeled } from '../spells/spellbook';
 
 const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
 const SUNKEN_CORRIDOR = 'The Sunken Corridor';
@@ -702,7 +703,7 @@ export function playActionChips(
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
     const questBoss = resolveQuestBossAction(character, t);
     if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
-    for (const shop of resolveMarketShopChips(character, t)) {
+    for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
   } else {
@@ -728,7 +729,7 @@ export function playActionChips(
       push(crypt.action, crypt.label, crypt.action);
     }
 
-    for (const shop of resolveMarketShopChips(character, t)) {
+    for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
 
@@ -787,17 +788,36 @@ export function playActionChips(
     if (action.startsWith('buy ') || action.startsWith('sell ')) return true;
     return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
   };
+  /** Authored object inspect beats — stay tappable while legal, not crowded out by Nib social caps. */
+  const isPinnedSceneInspectChip = (chip: PlayActionChip) =>
+    chip.key === 'market.inspect_stall' || chip.key === 'corridor.inspect_tracks';
+  const isNibBellSocialChip = (chip: PlayActionChip) => {
+    const flags = character.quest_flags ?? {};
+    if (!flags.bell_quest_accepted || flags.bell_acquired || flags.bell_found) return false;
+    switch (chip.key.toLowerCase()) {
+      case 'market.ask_nib_bell':
+      case 'market.bluff_nib_bell':
+      case 'market.intimidate_nib_bell':
+        return true;
+      default:
+        return false;
+    }
+  };
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
   const marketTrade = out.filter(isMarketTradeChip);
   // Pinned explore d6 row — never drop generic survey when ScenePackage still offers it.
   const explorePinned = out.filter(chip => isExploreDiceChip(chip));
+  const inspectPinned = out.filter(isPinnedSceneInspectChip);
+  const nibBellPinned = out.filter(isNibBellSocialChip);
   const contextual = out.filter(
     chip =>
       !isRecoveryChip(chip)
       && !isMapTravelChip(chip)
       && !isMarketTradeChip(chip)
       && !isExploreDiceChip(chip)
+      && !isPinnedSceneInspectChip(chip)
+      && !isNibBellSocialChip(chip)
       && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
@@ -818,7 +838,15 @@ export function playActionChips(
   const selected = [...moral, ...levelPrep, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  const row = [
+    ...selected,
+    ...nibBellPinned.filter(chip => !selected.some(selectedChip => selectedChip.key === chip.key)),
+    ...inspectPinned.slice(0, 1),
+    ...marketTrade,
+    ...recovery,
+    ...explorePinned.slice(0, 1),
+    ...mapTravel,
+  ];
   return row.map(chip => decorateGreenHandPayAfford(chip, character));
 }
 
@@ -1042,6 +1070,18 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  const bgSpec = backgroundFeatureFor(character);
+  if (
+    bgSpec
+    && backgroundFeatureAvailable(character, bgSpec)
+    && action === bgSpec.chipAction.toLowerCase()
+  ) {
+    return 923;
+  }
+
+  const classCapability = scoreClassCapabilityChip(character, chip);
+  if (classCapability > 0) return classCapability;
+
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
   const ferryRumormongerPending = Boolean(
     flags.waterway_market_gossip_sealed
@@ -1086,6 +1126,24 @@ export function scorePlayChip(
   if (/return the (shrine )?bell|vratit zvon/.test(action)) return 960;
   if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {
     return 950;
+  }
+  // Evidence confront chips are alternate bell paths — must stay in the capped row beside
+  // Persuade/Bluff/Threaten even when a background feature (e.g. Criminal contact) scores 923.
+  if (
+    key === 'market.press_brass_moon_token'
+    && flags.disc_clue_sunken_corridor
+    && !flags.corridor_brass_moon_pressed_on_nib
+    && !flags.bell_acquired
+  ) {
+    return 951;
+  }
+  if (
+    key === 'market.press_camp_bounty'
+    && flags.bandit_bounty_read
+    && !flags.bandit_bounty_pressed_on_nib
+    && !flags.bell_acquired
+  ) {
+    return 951;
   }
   if (/vault of echoes|ask.*vault|speak.*vault|komnat/.test(action) && flags.bell_quest_complete) return 940;
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
@@ -1155,6 +1213,12 @@ export function scorePlayChip(
   // Green Hand — surface proof/deal/report before pay hush (still uncapped via isGreenHandPlayChip).
   if (isGreenHandEvidenceChip(key)) {
     return 945;
+  }
+  if (key === 'landing.ask_toll_price' || key === 'wharf.ask_crate_hush_price') {
+    return 944;
+  }
+  if (key === 'landing.pay_toll' && !flags.green_hand_toll_persuade_failed) {
+    return 943;
   }
   if (flags.green_hand_toll_persuade_failed && key === 'landing.cut_toll_rope') {
     return scenePayAffordable(character, 'landing.pay_toll') === false ? 949 : 947;
@@ -1257,14 +1321,235 @@ export function primaryPlayChipKey(
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
+/** Frontend mirror of engine ``echo_detect_magic_eligible`` for coaching (not cast execution). */
+export function echoDetectMagicCoachingEligible(character: Character): boolean {
+  if (!detectMagicSceneModeled(character)) return false;
+  const slots = character.spell_slots ?? {};
+  return Number(slots['1'] ?? slots[1 as unknown as string] ?? 0) > 0;
+}
+
+/** True when the live scene package lists an interaction (DM catalog or UI suggestions). */
+export function scenePackageExposesInteraction(
+  pkg: Character['scene_package'],
+  interactionId: string,
+): boolean {
+  if (!pkg) return true;
+  if (pkg.interactions?.some(item => item.interaction_id === interactionId)) return true;
+  if (pkg.ui_suggestions?.some(item => item.interaction_id === interactionId)) return true;
+  return false;
+}
+
+function carriesThievesTools(character: Character): boolean {
+  return (character.inventory ?? []).some(item => String(item).toLowerCase().includes('thieves'));
+}
+
+function knowsGuidance(character: Character): boolean {
+  return accessibleSpellNames(character).has('Guidance');
+}
+
+/** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
+export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
+  const klass = String(character.character_class || '').toLowerCase();
+  const key = chip.key.toLowerCase();
+  const flags = character.quest_flags ?? {};
+  const skills = new Set(character.skill_proficiencies ?? []);
+  const byClass: Record<string, string[]> = {
+    fighter: ['cellar.panel_force', 'bandit.attack_captain'],
+    rogue: ['cellar.panel_thieves_tools', 'crypt.pick_echo_glyph_tools'],
+    cleric: ['cellar.panel_guidance'],
+    wizard: ['cellar.panel_mage_hand', 'crypt.detect_magic_echo_ward', 'crypt.mage_hand_echo_glyph'],
+  };
+  if (byClass[klass]?.includes(key)) return 922;
+  if (key === 'crypt.study_echo_ward' && (skills.has('Arcana') || skills.has('Investigation'))) return 921;
+  if (key === 'bandit.sneak_sentries' && !flags.bandit_stealth_challenge_done && skills.has('Stealth')) {
+    return 921;
+  }
+  if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
+    const preferred = preferredBanditSocialAction(character).toLowerCase();
+    if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
+  }
+  if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
+    return 922;
+  }
+  if (
+    (key === 'corridor.face_stalker' || key === 'corridor.listen_water')
+    && skills.has('Stealth')
+  ) {
+    return 921;
+  }
+  if (key === 'corridor.pilgrim_watch_patrol' && skills.has('Survival')) return 921;
+  if (key === 'market.bluff_nib_bell' && skills.has('Deception')) return 921;
+  if (key === 'market.intimidate_nib_bell' && skills.has('Intimidation')) return 921;
+  if (key === 'market.ask_nib_bell' && skills.has('Persuasion')) return 921;
+  if (key === 'market.search_waterway_fence_chalk') {
+    if (carriesThievesTools(character)) return 922;
+    if (klass === 'fighter') return 922;
+    if (knowsGuidance(character)) return 922;
+    if (skills.has('Investigation')) return 921;
+  }
+  return 0;
+}
+
+/** Ongoing exploration — class tools the ScenePackage already exposes (not first-turn only). */
+export function explorationClassCapabilityHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  if (character.in_combat || character.hp <= 0) return null;
+  const flags = character.quest_flags ?? {};
+  const pkg = character.scene_package;
+  const available = (id: string) => scenePackageExposesInteraction(pkg, id);
+  const loc = character.location;
+
+  if (loc === 'The Whispering Cellar' && !flags.cellar_panel_opened) {
+    return classOpeningAbilityHint(character, t);
+  }
+  if (
+    loc === 'The Forgotten Crypt'
+    && flags.echo_ward_quest_accepted
+    && !flags.echo_ward_complete
+  ) {
+    const klass = String(character.character_class || '').toLowerCase();
+    if (klass === 'wizard') {
+      if (available('crypt.detect_magic_echo_ward') || echoDetectMagicCoachingEligible(character)) {
+        return t('A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.');
+      }
+      if (
+        (available('crypt.mage_hand_echo_glyph') || available('crypt.disarm_echo_glyph'))
+        && accessibleSpellNames(character).has('Mage Hand')
+      ) {
+        return t(
+          'Mage Hand can reach the glyph trap from safety — study the ward first if you want a read on the magic.',
+        );
+      }
+    }
+    if (klass === 'rogue' && available('crypt.pick_echo_glyph_tools')) {
+      return t('A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.');
+    }
+    if (klass === 'cleric' && available('crypt.bind_echo_ward')) {
+      return t('A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.');
+    }
+    if (klass === 'fighter' && available('crypt.fight_echo_ward')) {
+      return t('A Fighter can silence the ward by steel if study and spells are not your path.');
+    }
+    if (available('crypt.study_echo_ward')) {
+      return t('Study the Echo Ward before you touch it — Investigation or Arcana applies.');
+    }
+  }
+  if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
+    const skills = new Set(character.skill_proficiencies ?? []);
+    if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {
+      const social = preferredBanditSocialAction(character).split(' ')[0];
+      if (social === 'intimidate') {
+        return t('Your trained Intimidation can talk past the captain — or sneak and fight remain options.');
+      }
+      if (social === 'bluff') {
+        return t('Your trained Deception can bluff the captain — sneak and steel stay on the table.');
+      }
+      if (social === 'persuade') {
+        return t('Your trained Persuasion can reason with the captain — other approaches still exist.');
+      }
+    }
+    if (
+      !flags.bandit_stealth_challenge_done
+      && available('bandit.sneak_sentries')
+      && skills.has('Stealth')
+    ) {
+      return t(
+        'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
+      );
+    }
+  }
+  if (loc === 'The Sunken Corridor') {
+    const stalkerActive = Boolean(flags.mara_warned || flags.heard_waterway_danger)
+      && !flags.stalker_trail_found
+      && !flags.corridor_stalker_spooked;
+    if (stalkerActive) {
+      const skills = new Set(character.skill_proficiencies ?? []);
+      if (
+        available('corridor.face_stalker_light')
+        && accessibleSpellNames(character).has('Light')
+      ) {
+        return t(
+          'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.',
+        );
+      }
+      if (available('corridor.face_stalker') && skills.has('Stealth')) {
+        return t(
+          'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.',
+        );
+      }
+    }
+  }
+  if (loc === GOBLIN_MARKET) {
+    const skills = new Set(character.skill_proficiencies ?? []);
+    const klass = String(character.character_class || '').toLowerCase();
+    if (available('market.search_waterway_fence_chalk')) {
+      const chalkIx = pkg?.interactions?.find(
+        ix => ix.interaction_id === 'market.search_waterway_fence_chalk',
+      );
+      const markNote = chalkIx?.outcomes_summary?.toLowerCase().includes('courier mark');
+      if (carriesThievesTools(character)) {
+        return t(
+          markNote
+            ? 'Thieves\' tools lift the loose board cleanly — show the courier mark if you carry one to ease the DC.'
+            : 'Thieves\' tools lift the loose board cleanly — fighters pry and clerics often cast Guidance first.',
+        );
+      }
+      if (klass === 'fighter') {
+        return t(
+          'A Fighter can pry the wet brass chalk free with Strength — thieves\' tools, Guidance, or Investigation remain options.',
+        );
+      }
+      if (knowsGuidance(character)) {
+        return t(
+          'Guidance steadies the fence-board search — thieves\' tools or a careful Investigation still work.',
+        );
+      }
+      return t(
+        'Investigation finds the wet brass chalk — fighters pry, rogues use tools, divine casters often cast Guidance first.',
+      );
+    }
+    const askBell = pkg?.interactions?.find(ix => ix.interaction_id === 'market.ask_nib_bell');
+    const bellBeatOpen = Boolean(
+      askBell
+        || available('market.bluff_nib_bell')
+        || available('market.intimidate_nib_bell'),
+    );
+    if (bellBeatOpen) {
+      if (askBell?.outcomes_summary?.includes('No roll')) {
+        return t(
+          'Nib should honor your shrine proof for the bell — bluff and threats stay unspent if you prefer.',
+        );
+      }
+      if (available('market.bluff_nib_bell') && skills.has('Deception')) {
+        return t(
+          'Your trained Deception can bluff Nib for the bell — Persuasion, threats, or later proof remain options.',
+        );
+      }
+      if (available('market.intimidate_nib_bell') && skills.has('Intimidation')) {
+        return t(
+          'Your trained Intimidation can threaten Nib for the bell — persuasion, bluff, or proof stay on the table.',
+        );
+      }
+      if (available('market.ask_nib_bell') && skills.has('Persuasion')) {
+        return t(
+          'Your trained Persuasion can reason with Nib for the bell — deception, threats, and proof paths still exist.',
+        );
+      }
+    }
+  }
+  return null;
+}
+
 /** Class-shaped first glance — what this hero's tools mean before the shrine quest opens. */
 function classOpeningAbilityHint(
   character: Character,
   t: (value: string) => string,
 ): string | null {
   const klass = String(character.character_class || '').toLowerCase();
-  const interactions = character.scene_package?.interactions;
-  const available = (id: string) => !interactions || interactions.some(item => item.interaction_id === id);
+  const pkg = character.scene_package;
+  const available = (id: string) => scenePackageExposesInteraction(pkg, id);
   if (klass === 'fighter' && available('cellar.panel_force')) {
     return t(
       'A Fighter can use Strength to force the panel, but it may make noise.',

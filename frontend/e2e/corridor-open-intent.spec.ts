@@ -57,6 +57,80 @@ test('Corridor: natural Czech listen maps to waterway danger discovery', async (
   expect(reloaded.quest_flags?.heard_waterway_danger || reloaded.quest_flags?.mara_warned).toBeTruthy();
 });
 
+test('Corridor: natural Czech wet-tracks phrase logs footprint discovery', async ({ request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.corridorOpenIntent + 80 + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const response = await request.post(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Corridor Tracks Intent E2E',
+      race: 'human',
+      character_class: 'rogue',
+      abilities: {
+        strength: 10,
+        dexterity: 16,
+        constitution: 12,
+        intelligence: 12,
+        wisdom: 12,
+        charisma: 10,
+      },
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const { id } = await response.json() as { id: string };
+
+  await travelToLocation(request, token, id, 'The Sunken Corridor');
+  await postGameAction(
+    request,
+    token,
+    id,
+    'skloním se ke mokrým stopám v chodbě a podívám se, kam vedou',
+  );
+  const state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.disc_track_sunken_corridor).toBeTruthy();
+});
+
+test('Corridor: natural Czech follow broken-moon mark travels via shrine', async ({ request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.corridorOpenIntent + 120 + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const response = await request.post(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Corridor Brass Follow E2E',
+      race: 'elf',
+      character_class: 'rogue',
+      abilities: {
+        strength: 10,
+        dexterity: 16,
+        constitution: 12,
+        intelligence: 12,
+        wisdom: 12,
+        charisma: 10,
+      },
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const { id } = await response.json() as { id: string };
+
+  await travelToLocation(request, token, id, 'The Sunken Corridor');
+  await postGameAction(request, token, id, 'inspect the brass token in the silt');
+  let state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.disc_clue_sunken_corridor).toBeTruthy();
+
+  await postGameAction(request, token, id, 'půjdu podle té pečeti zlomeného měsíce k trhu');
+  state = await fetchCharacterState(request, token, id);
+  expect(state.location).toMatch(/Shrine of the Forgotten|Forgotten/i);
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof state;
+  expect(reloaded.location).toMatch(/Shrine of the Forgotten|Forgotten/i);
+});
+
 test('Corridor: English stalker listen after Mara warning hits stalker path', async ({ request }, testInfo) => {
   test.setTimeout(180_000);
   const telegramId = E2E_TELEGRAM_ID.corridorOpenIntent + 40 + testInfo.workerIndex;

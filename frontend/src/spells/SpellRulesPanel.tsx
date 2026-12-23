@@ -7,16 +7,16 @@ export function SpellRulesPanel() {
       <section>
         <h2 className="char-v2-section-title">{t('How spells work here')}</h2>
         <p>{t('Spell levels 1–9 cost spell slots. Cantrips (level 0) do not spend slots in this MVP.')}</p>
-        <p>{t('Known spells live on your character. Some classes prepare a daily list; others know spells permanently. The engine accepts either list when you cast.')}</p>
-        <p>{t('When you cast, the game engine rolls attacks or saves, spends a slot when appropriate, and returns facts. The narrator describes only what the engine confirms.')}</p>
+        <p>{t('Known spells live on your character. Some classes prepare a daily list; others know a fixed spellbook.')}</p>
+        <p>{t('When you cast, the game rolls attacks or saves, spends a slot when needed, and updates HP and state. Story text never overrides those results.')}</p>
       </section>
       <section>
         <h2 className="char-v2-section-title">{t('Targeting')}</h2>
         <p>{t('Damage spells in combat need a target. The action is sent as “cast Fire Bolt at Goblin scout”. Healing and utility spells omit a target unless the scene requires one.')}</p>
       </section>
       <section>
-        <h2 className="char-v2-section-title">{t('Modeled vs catalog')}</h2>
-        <p>{t('“Engine modeled” spells have deterministic effects in Doupě Draka. Spells marked “Story only in play” appear in the SRD and on your sheet but refuse casting without spending slots — same as typing them in the adventure composer.')}</p>
+        <h2 className="char-v2-section-title">{t('What you can cast')}</h2>
+        <p>{t('On your spell list, slot cost shows what you can cast today. “Not castable yet” spells are rulebook reference only — no slot is spent and no effect applies.')}</p>
       </section>
     </div>
   );

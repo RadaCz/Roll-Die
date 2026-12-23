@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Character, ReferenceCatalog, Spell } from '../types';
 import { useI18n } from '../i18n';
+import { displayEncounterPlannerMonster } from '../i18n/gameDisplay';
 import { titleCase } from '../components/characterVitals';
 import { SpellbookPanel } from '../spells/SpellbookPanel';
 import { RulesGlossaryPanel, SpellRulesPanel } from '../spells/SpellRulesPanel';
@@ -33,7 +34,19 @@ export function ToolsScreen({
   onCastAction?: (action: string) => void;
   actionError?: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
+  function monsterLabel(id: string): string {
+    return displayEncounterPlannerMonster(id, locale);
+  }
+
+  function formatEncounterXpSummary(adjustedXp: unknown, multiplier: unknown): string {
+    const xp = String(adjustedXp);
+    const mult = String(multiplier);
+    return t('{adjustedXp} adjusted XP · {multiplier}× group multiplier')
+      .replace('{adjustedXp}', xp)
+      .replace('{multiplier}', mult);
+  }
   const [tool, setTool] = useState<ToolTab>('spellbook');
   const [level, setLevel] = useState(character?.level ?? 1);
   const [monster, setMonster] = useState('goblin');
@@ -110,7 +123,7 @@ export function ToolsScreen({
           <div className="stepper"><button type="button" aria-label={t('Decrease party level')} onClick={() => setLevel(value => Math.max(1, value - 1))}>−</button><strong id="party-level">{t('Level')} {level}</strong><button type="button" aria-label={t('Increase party level')} onClick={() => setLevel(value => Math.min(20, value + 1))}>+</button></div>
           <label className="field-label" htmlFor="encounter-monster">{t('Monster')}</label>
           <select className="form-select full-select" id="encounter-monster" value={monster} onChange={event => setMonster(event.target.value)}>
-            {MONSTERS.map(item => <option key={item} value={item}>{t(titleCase(item))}</option>)}
+            {MONSTERS.map(item => <option key={item} value={item}>{monsterLabel(item)}</option>)}
           </select>
           <label className="field-label" htmlFor="monster-count">{t('Number of monsters')}</label>
           <div className="stepper"><button type="button" aria-label={t('Decrease monster count')} onClick={() => setCount(value => Math.max(1, value - 1))}>−</button><strong id="monster-count">{count}</strong><button type="button" aria-label={t('Increase monster count')} onClick={() => setCount(value => Math.min(12, value + 1))}>+</button></div>
@@ -119,8 +132,13 @@ export function ToolsScreen({
           {calculation && (
             <div className={`encounter-result ${String(calculation.band)}`}>
               <small>{t('ENCOUNTER RATING')}</small><strong>{t(titleCase(String(calculation.band)))}</strong>
-              <p>{String(calculation.adjusted_xp)} adjusted XP · {String(calculation.multiplier)}× group multiplier</p>
-              <p>{t('Thresholds for this party')} — {t('Easy')} {String((calculation.thresholds as Record<string, unknown>)?.easy)}, {t('Medium')} {String((calculation.thresholds as Record<string, unknown>)?.medium)}, {t('Hard')} {String((calculation.thresholds as Record<string, unknown>)?.hard)}, {t('Deadly')} {String((calculation.thresholds as Record<string, unknown>)?.deadly)} XP.</p>
+              <p>{formatEncounterXpSummary(calculation.adjusted_xp, calculation.multiplier)}</p>
+              <p>
+                {t('Thresholds for this party')} — {t('Easy')} {String((calculation.thresholds as Record<string, unknown>)?.easy)},{' '}
+                {t('Medium')} {String((calculation.thresholds as Record<string, unknown>)?.medium)}, {t('Hard')}{' '}
+                {String((calculation.thresholds as Record<string, unknown>)?.hard)}, {t('Deadly')}{' '}
+                {String((calculation.thresholds as Record<string, unknown>)?.deadly)} {locale === 'cs' ? 'ZK.' : 'XP.'}
+              </p>
             </div>
           )}
           <p className="screen-footnote">{t('A rules reference only — use your own judgment for encounters that depend on the scene or character abilities.')}</p>

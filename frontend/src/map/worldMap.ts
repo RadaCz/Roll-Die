@@ -12,6 +12,27 @@ export function buildTravelAction(destination: string): string {
   return `travel to ${destination}`;
 }
 
+/** Use the current engine-authored travel identity when the map has one. */
+export function travelInteractionIdForDestination(
+  character: Character,
+  destination: string,
+): string | null {
+  const expected = buildTravelAction(destination).replace(/\s+/g, ' ').trim().toLowerCase();
+  const rows = [
+    ...(character.scene_package?.interactions ?? []),
+    ...(character.scene_package?.ui_suggestions ?? []),
+  ];
+  const match = rows.find(row => {
+    const id = String(row.interaction_id ?? '');
+    if (!id.startsWith('travel.')) return false;
+    const action = 'suggested_action_text' in row
+      ? row.suggested_action_text
+      : ('action' in row ? row.action : null);
+    return String(action ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === expected;
+  });
+  return match?.interaction_id ?? null;
+}
+
 export interface TravelEligibility {
   canTravel: boolean;
   reasonKey: string | null;

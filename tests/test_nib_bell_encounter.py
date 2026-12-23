@@ -48,7 +48,7 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
     game, hero = _market_hero()
     rolls = _fixed_d20(monkeypatch, 1)
 
-    failed, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    failed, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert failed.state_changed
     assert failed.save_facts["skill"] == {
         "challenge_id": "nib_bell_social",
@@ -62,10 +62,15 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
     assert not any(item.casefold() == "shrine bell" for item in hero.inventory)
     assert "different appeal or proof" in " ".join(failed.events)
 
-    repeated, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    repeated, _ = game.resolve_action(hero, "ask Nib about the shrine bell; persuade", None)
     assert not repeated.state_changed
     assert len(rolls) == 1
     assert "will not work a second time" in " ".join(repeated.events)
+
+    vague, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    assert not vague.state_changed
+    assert len(rolls) == 1
+    assert "vague wording" in " ".join(vague.events).casefold()
     package = build_scene_package(hero)
     assert package is not None
     ids = {row["interaction_id"] for row in package["ui_suggestions"]}
@@ -95,6 +100,7 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
         if row["interaction_id"] == "market.ask_nib_bell"
     )
     assert offered["label"] == "Ask Nib to honor the proof"
+    assert offered["suggested_action_text"] == "ask Nib about the shrine bell"
     assert "No roll" in offered["outcomes_summary"]
     assert "market.ask_nib_bell" in {
         row["interaction_id"] for row in package_after_proof["ui_suggestions"]

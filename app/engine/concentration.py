@@ -13,8 +13,23 @@ if TYPE_CHECKING:
 EFFECT_BLESS = "bless"
 EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
 EFFECT_GUIDANCE = "guidance"
+EFFECT_FAERIE_FIRE = "faerie_fire"
+EFFECT_CALL_LIGHTNING = "call_lightning"
+EFFECT_HUNGER_OF_HADAR = "hunger_of_hadar"
+EFFECT_DETECT_MAGIC = "detect_magic"
 
-CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility", "Guidance"})
+CONCENTRATION_SPELLS = frozenset(
+    {
+        "Bless",
+        "Shield of Faith",
+        "Invisibility",
+        "Guidance",
+        "Faerie Fire",
+        "Call Lightning",
+        "Hunger of Hadar",
+        "Detect Magic",
+    }
+)
 
 
 def concentration_active(character: CharacterState) -> bool:
@@ -68,6 +83,14 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
     elif spell == "Invisibility" or effect == "invisible":
         character.invisible = False
         msg = "Invisibility ends."
+    elif effect == EFFECT_FAERIE_FIRE:
+        msg = "Faerie Fire ends — the outlined target loses its glow."
+    elif effect == EFFECT_CALL_LIGHTNING:
+        msg = "Call Lightning ends — the storm's charge fades."
+    elif effect == EFFECT_HUNGER_OF_HADAR:
+        msg = "Hunger of Hadar ends — the hungry darkness fades."
+    elif effect == EFFECT_DETECT_MAGIC:
+        msg = "Detect Magic ends — the layered auras fade."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
     else:
@@ -103,6 +126,12 @@ def start_concentration(
         events.append(
             f"Shield of Faith: +2 AC while you concentrate (AC {character.armor_class})."
         )
+    elif effect == EFFECT_FAERIE_FIRE:
+        events.append("Faerie Fire: a failed Dexterity save outlines the target; attacks against it have advantage while you concentrate.")
+    elif effect == EFFECT_CALL_LIGHTNING:
+        events.append("Call Lightning: the storm remains charged while you concentrate.")
+    elif effect == EFFECT_DETECT_MAGIC:
+        events.append("Detect Magic: you concentrate on the layered auras for up to 10 minutes.")
     return events
 
 
@@ -172,6 +201,9 @@ def clear_resting_cantrip_benefits(character: CharacterState) -> list[str]:
         notes.append("The conjured light fades.")
     if character.quest_flags.pop("mage_hand_ready", None):
         notes.append("Mage Hand fades.")
+    if character.quest_flags.pop("charm_person_ready", None):
+        character.quest_flags.pop("charm_person_target", None)
+        notes.append("Charm Person's influence fades.")
     return notes
 
 

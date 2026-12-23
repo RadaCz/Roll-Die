@@ -87,6 +87,13 @@ LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "wizard": ("Fireball", "Lightning Bolt"),
 }
 
+# A small number of modeled engine effects are intentionally outside the
+# pinned 2014 reference dump. Keep their level explicit rather than letting a
+# manual effect override become an uncastable name at the service boundary.
+ENGINE_ONLY_SPELL_LEVELS: dict[str, int] = {
+    "hunger of hadar": 3,
+}
+
 LEVEL_TWO_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "bard": ("Invisibility",),
     "cleric": ("Prayer of Healing", "Aid"),
@@ -131,10 +138,8 @@ SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
         "the target cannot regain hit points until the start of your next turn",
         "undead targets have disadvantage on attack rolls against you",
     ),
-    "Ray of Frost": ("the target's speed is reduced by 10 feet",),
     "Shocking Grasp": (
         "advantage on the attack if the target is wearing metal armor",
-        "the target cannot take reactions until the start of its next turn",
     ),
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
@@ -160,14 +165,23 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Mage Armor": {"concentration": False, "casting_time": "action"},
     "Shield": {"concentration": False, "casting_time": "reaction"},
     "Healing Word": {"concentration": False, "casting_time": "bonus"},
+    "Mass Healing Word": {"concentration": False, "casting_time": "bonus"},
+    "Call Lightning": {"concentration": True, "casting_time": "action"},
     "Misty Step": {"concentration": False, "casting_time": "bonus"},
     "Invisibility": {"concentration": True, "casting_time": "action"},
-    "Prayer of Healing": {"concentration": False, "casting_time": "action"},
+    # SRD 5.1: Prayer of Healing takes 10 minutes; it is not a combat action.
+    "Prayer of Healing": {"concentration": False, "casting_time": "10 minutes"},
     "Aid": {"concentration": False, "casting_time": "action"},
     "Guidance": {"concentration": True, "casting_time": "action"},
     "Spare the Dying": {"concentration": False, "casting_time": "action"},
     "Light": {"concentration": False, "casting_time": "action"},
     "Mage Hand": {"concentration": False, "casting_time": "action"},
+    "Faerie Fire": {"concentration": True, "casting_time": "action"},
+    "Charm Person": {"concentration": False, "casting_time": "action"},
+    # Hunger of Hadar is an engine-only level-three extension because the
+    # pinned 5e-bits dump does not contain this warlock spell. Its concentration
+    # contract still follows the SRD spell rules.
+    "Hunger of Hadar": {"concentration": True, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}
@@ -175,7 +189,9 @@ _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for
 
 def spell_level(name: str) -> int | None:
     spell = _SPELL_NAMES.get(re.sub(r"\s+", " ", name.strip()).casefold())
-    return int(spell["level"]) if spell else None
+    if spell:
+        return int(spell["level"])
+    return ENGINE_ONLY_SPELL_LEVELS.get(re.sub(r"\s+", " ", name.strip()).casefold())
 
 
 def _full_caster_slots(level: int) -> dict[int, int]:
@@ -445,7 +461,20 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     known = set(character.known_spells)
     candidates = [spell for spell in available if spell not in known]
     count = 2 if character_class == "wizard" else 1
-    additions = rng.sample(candidates, min(count, len(candidates)))
+    # A level-up must make the newly unlocked tier reachable.  Sampling from
+    # the entire historical list could leave a level-5 wizard with only old
+    # level-1 spells despite having level-3 slots and no spell-choice UI to
+    # correct that dead end.  Keep the existing random choice within the
+    # highest available tier, then fill any remaining picks from older tiers.
+    additions: list[str] = []
+    if candidates:
+        highest_level = max((spell_level(spell) or 0) for spell in candidates)
+        priority = [spell for spell in candidates if (spell_level(spell) or 0) == highest_level]
+        take = min(count, len(priority))
+        additions.extend(rng.sample(priority, take))
+        if len(additions) < count:
+            remaining = [spell for spell in candidates if spell not in additions]
+            additions.extend(rng.sample(remaining, min(count - len(additions), len(remaining))))
     character.known_spells.extend(additions)
     if character_class in SPELLBOOK_CASTERS and additions:
         prepared_leveled = sum(

@@ -18,10 +18,17 @@ import {
   journalHasResolutionBeat,
   waitForJournalResolutionBeat,
   completeBellWardenBossViaUI,
+  executeBellWardenPlayerTurnFromLiveDeck,
   fetchCharacterState,
+  leaveCombatIfNeeded,
   clickCombatDeckButtonAwaitState,
+  combatActionIdEnabled,
+  discoverEnabledCombatActionIds,
   endCombatTurnViaUiIfSpent,
+  formatLiveCombatDeckRows,
   isCombatReactionPending,
+  requireEnabledCombatActionId,
+  settleCombatEconomyForMainAction,
   isMvpCombatDefeatRecovery,
   resolveAbilityChoiceIfPresent,
   openMap,
@@ -179,6 +186,16 @@ export const BELL_CHORUS_JOURNAL_PATTERN =
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
+/** Spec-owned Bell Warden turn step (Bless, Hide, …) — returns true when the hook spent the turn. */
+export type BellWardenPlayerTurnHook = (args: {
+  page: Page;
+  request: APIRequestContext;
+  token: string;
+  characterId: string;
+  state: CharacterSnapshot;
+  round: number;
+}) => Promise<boolean>;
+
 /** Set only during `resolveOpenCombatViaUi` when tracking Bell Warden phase II (serial journey specs). */
 let resolveCombatBellWardenHooks: {
   tracker: BellWardenPhaseTwoTracker;
@@ -195,7 +212,7 @@ function bellWardenFromState(state: CharacterSnapshot): boolean {
 }
 
 async function combatUiShowsBellWardenPhaseTwo(page: Page): Promise<boolean> {
-  const text = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  const text = (await page.locator('.combat-boss-phase').allTextContents()).join(' ');
   return Boolean(text && BELL_WARDEN_PHASE_II.test(text));
 }
 
@@ -302,9 +319,11 @@ async function maybeMarkBellWardenPhaseTwoOnUi(
   state: CharacterSnapshot,
   tracker: BellWardenPhaseTwoTracker,
 ): Promise<void> {
-  if (tracker.labeled) return;
+  // Defeat/victory removes the combat scene. A probe must return to the fight
+  // driver so it can recover/re-engage, rather than await a deleted phase node.
+  if (tracker.labeled || !state.in_combat || !bellWardenFromState(state)) return;
   await syncPlayScreen(page);
-  const uiPhaseText = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  const uiPhaseText = (await page.locator('.combat-boss-phase').allTextContents()).join(' ');
   logBellWardenPhaseDebug('mark', state, uiPhaseText ?? '');
   if (await combatUiShowsBellWardenPhaseTwo(page)) {
     tracker.labeled = true;
@@ -617,23 +636,7 @@ const COMBAT_CLICK_ATTEMPTS = 2;
 const COMBAT_WALL_MS = 120_000;
 
 async function listCombatDeckActions(page: Page): Promise<string[]> {
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  if (!(await deck.isVisible().catch(() => false))) return [];
-  const buttons = deck.locator('[data-combat-action-id]');
-  const count = await buttons.count();
-  const rows: string[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const btn = buttons.nth(i);
-    const id = (await btn.getAttribute('data-combat-action-id')) ?? '?';
-    const enabled = await btn.isEnabled().catch(() => false);
-    const label = ((await btn.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-    rows.push(`${id}:${enabled ? 'on' : 'off'}:${label.slice(0, 40)}`);
-  }
-  const end = deck.getByRole('button', { name: END_TURN_BTN });
-  if (await end.count()) {
-    rows.push(`end_turn:${(await end.isEnabled().catch(() => false)) ? 'on' : 'off'}`);
-  }
-  return rows;
+  return formatLiveCombatDeckRows(page);
 }
 
 type CombatClickMeta = {
@@ -691,6 +694,8 @@ async function ensureCombatHub(page: Page, hubId: 'items' | 'abilities', open: b
   if ((await btn.count()) === 0) return;
   const expanded = (await btn.getAttribute('aria-expanded')) === 'true';
   if (expanded === open) return;
+  if (open) return;
+  if (!expanded) return;
   await btn.click();
 }
 
@@ -723,10 +728,9 @@ async function clickWizardCombatSpell(
   meta: { round: number; state: CharacterSnapshot; choice: string },
   spellNames: string[],
 ): Promise<string | null> {
-  await ensureCombatHub(page, 'abilities', true);
   for (const name of spellNames) {
     const actionId = `spell-${name}`;
-    if (await actionIdEnabled(page, actionId)) {
+    if (await combatActionIdEnabled(page, actionId)) {
       await clickCombatActionId(page, actionId, { ...meta, choice: actionId });
       return actionId;
     }
@@ -771,8 +775,8 @@ async function clickCombatActionId(
   const combatScreen = page.locator('section.combat-screen').first();
   for (let clickAttempt = 0; clickAttempt < COMBAT_CLICK_ATTEMPTS; clickAttempt += 1) {
     await waitForCombatDeckReady(page);
+  await requireEnabledCombatActionId(page, state, actionId, meta.choice);
     const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-    await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
     const enabled = await button.isEnabled();
     if (!enabled) {
       const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
@@ -866,18 +870,31 @@ async function clickEndTurnIfOffered(
   return true;
 }
 
+/** Returns whether combat state advanced after a deck click (avoids heal/noop spin). */
+async function clickCombatActionIdIfProgress(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  actionId: string,
+  meta: CombatClickMeta,
+  before: CharacterSnapshot,
+): Promise<boolean> {
+  const sigBefore = combatProgressSignature(before);
+  await clickCombatActionId(page, actionId, meta);
+  const after = await fetchCharacterState(request, token, characterId);
+  return combatProgressSignature(after) !== sigBefore;
+}
+
 async function firstEnabledCombatAction(page: Page, actionIds: string[]): Promise<string | null> {
   for (const actionId of actionIds) {
-    if (await actionIdEnabled(page, actionId)) return actionId;
+    if (await combatActionIdEnabled(page, actionId)) return actionId;
   }
   return null;
 }
 
 async function actionIdEnabled(page: Page, actionId: string): Promise<boolean> {
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  if ((await button.count()) === 0) return false;
-  return button.isEnabled().catch(() => false);
+  return combatActionIdEnabled(page, actionId);
 }
 
 /** Fight until out of combat or chapter complete. Returns whether still alive enough to continue. */
@@ -888,6 +905,7 @@ export async function resolveOpenCombatViaUi(
   characterId: string,
   maxRounds = 48,
   bellWardenPhaseTwo?: BellWardenPhaseTwoTracker,
+  playerTurnHook?: BellWardenPlayerTurnHook,
 ): Promise<{ token: string; completedChapter: boolean }> {
   let activeToken = token;
   let priorSig: string | undefined;
@@ -1027,6 +1045,51 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
+    // Optional spec-owned player turn (explicit Bless/Hide) before generic or Warden AI.
+    if (
+      playerTurnHook
+      && state.combat_turn === 'player'
+      && !isCombatReactionPending(state)
+    ) {
+      const handled = await playerTurnHook({
+        page,
+        request,
+        token: activeToken,
+        characterId,
+        state,
+        round,
+      });
+      if (handled) {
+        if (bellWardenPhaseTwo) {
+          await pollBellWardenPhaseTwoAfterCombatAction(page);
+        }
+        continue;
+      }
+    }
+
+  // Bell Warden: shared class-kit driver (chapter-one-e2e-helpers).
+    if (bellWardenFromState(state)) {
+      const turnOutcome = await executeBellWardenPlayerTurnFromLiveDeck({
+        page,
+        request,
+        token: activeToken,
+        characterId,
+      });
+      if (turnOutcome === 'chapter_complete') {
+        return { token: activeToken, completedChapter: true };
+      }
+      if (turnOutcome === 'out_of_combat' || turnOutcome === 'waiting_enemy') {
+        if (bellWardenPhaseTwo) {
+          await pollBellWardenPhaseTwoAfterCombatAction(page);
+        }
+        continue;
+      }
+      if (bellWardenPhaseTwo) {
+        await pollBellWardenPhaseTwoAfterCombatAction(page);
+      }
+      continue;
+    }
+
     const flags = state.combat_flags ?? {};
     const dist = distanceFt(state);
     const move = moveLeftFt(state);
@@ -1039,6 +1102,7 @@ export async function resolveOpenCombatViaUi(
 
     // Survive first when hurt — expand hubs only when we intend to use them.
     const onBellWarden = bellWardenFromState(state);
+
     if (lowHp) {
       await ensureCombatHub(page, 'items', true);
       const fighterPrefersSecondWind =
@@ -1078,19 +1142,6 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
-      // Cleric: while not critical, restore Bless before spending the Action on Cure Wounds
-      // so Bell Chorus still sees the concentration bonus. Healing Word (bonus) stays first.
-      if (state.character_class === 'cleric' && !flags.action_used && !criticalHp) {
-        await ensureCombatHub(page, 'abilities', true);
-        if (
-          !(state.concentration_spell || '').trim()
-          && spellSlotsRemaining(state) > 0
-          && await actionIdEnabled(page, 'spell-Bless')
-        ) {
-          await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
-          continue;
-        }
-      }
       // Cleric: heal before the Warden lands another swing (slots required; HW is bonus).
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
@@ -1104,8 +1155,18 @@ export async function resolveOpenCombatViaUi(
             'spell-Cure Wounds',
           ]);
           if (healSpell) {
-            await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
-            continue;
+            const progressed = await clickCombatActionIdIfProgress(
+              page,
+              request,
+              activeToken,
+              characterId,
+              healSpell,
+              { ...meta, choice: healSpell },
+              state,
+            );
+            if (progressed) {
+              continue;
+            }
           }
         }
       }
@@ -1193,28 +1254,6 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Cleric: open with Bless when concentration is free so prep reaches Bell Chorus /
-    // attack rolls; Sacred Flame cantrip floor after. Re-cast if concentration dropped.
-    if (state.character_class === 'cleric' && !flags.action_used) {
-      await ensureCombatHub(page, 'abilities', true);
-      const needsBless = !(state.concentration_spell || '').trim()
-        && spellSlotsRemaining(state) > 0
-        && await actionIdEnabled(page, 'spell-Bless');
-      if (needsBless) {
-        await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
-        continue;
-      }
-      const clericSpell = await firstEnabledCombatAction(page, [
-        'spell-Sacred Flame',
-        'spell-Guiding Bolt',
-        'spell-Inflict Wounds',
-      ]);
-      if (clericSpell) {
-        await clickCombatActionId(page, clericSpell, { ...meta, choice: clericSpell });
-        continue;
-      }
-    }
-
     // Close distance: spend movement, then Sprint (Action) when still out of melee.
     if (dist > MELEE_REACH_FT) {
       if (move > 0 && await actionIdEnabled(page, 'advance')) {
@@ -1283,19 +1322,6 @@ export async function resolveOpenCombatViaUi(
         continue;
       }
       await ensureCombatHub(page, 'abilities', false);
-    }
-
-    // Rogue: Hide (bonus) before Attack so Sneak Attack lands — needed for the Warden
-    // on the craft→complete primary path (Fighter/Wizard already have class branches).
-    if (
-      state.character_class === 'rogue'
-      && !flags.bonus_action_used
-      && !flags.hidden
-      && !flags.sneak_attack_used
-      && await actionIdEnabled(page, 'hide')
-    ) {
-      await clickCombatActionId(page, 'hide', { ...meta, choice: 'hide' });
-      continue;
     }
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
@@ -1718,18 +1744,39 @@ async function mapHopToNamed(
     if ((await exactName.count().catch(() => 0)) > 0) hopBtn = exactName.first();
   }
   await expect(hopBtn).toBeVisible({ timeout: 20_000 });
-  await hopBtn.click({ timeout: 20_000 });
-  const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
-  const unreachable = page.getByText(/cannot reach this place|nelze se sem dostat|connected location/i);
-  if (await unreachable.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    const close = page.getByRole('button', { name: /Close|Zavřít/i }).first();
-    if (await close.isVisible().catch(() => false)) await close.click();
-    await backToAdventure(page);
-    throw new Error(`Map hop unreachable for ${destName}`);
-  }
-  await expect(setOut).toBeVisible({ timeout: 20_000 });
   const streamDone = playStreamResponse(page);
-  await setOut.click({ timeout: 15_000 });
+  await hopBtn.click({ timeout: 20_000 });
+
+  const map = page.getByTestId('map-fantasy-screen');
+  const mapDismissed =
+    (await map.count()) === 0
+    || (await map.isHidden({ timeout: 15_000 }).catch(() => false));
+  if (!mapDismissed) {
+    const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
+    const nextStop = page.getByRole('button', { name: /Next stop|Další zastávka/i });
+    const unreachable = page.getByText(/cannot reach this place|nelze se sem dostat|connected location/i);
+    if (await unreachable.isVisible({ timeout: 2_000 }).catch(() => false)) {
+      const close = page.getByRole('button', { name: /Close|Zavřít/i }).first();
+      if (await close.isVisible().catch(() => false)) await close.click();
+      await backToAdventure(page);
+      throw new Error(`Map hop unreachable for ${destName}`);
+    }
+    const fightOpen = page.getByText(/fight is still open|boj.*otevřený|return to Play/i);
+    if (await fightOpen.isVisible({ timeout: 1_000 }).catch(() => false)) {
+      await backToAdventure(page);
+      throw new Error(`Map hop blocked by open combat toward ${destName}`);
+    }
+    for (let leg = 0; leg < 4; leg += 1) {
+      if (await setOut.isVisible({ timeout: 2_000 }).catch(() => false)) break;
+      if (await nextStop.isVisible({ timeout: 1_000 }).catch(() => false)) {
+        await nextStop.click();
+        continue;
+      }
+      break;
+    }
+    await expect(setOut).toBeVisible({ timeout: 20_000 });
+    await setOut.click({ timeout: 15_000 });
+  }
   await streamDone;
   await waitForUiActionSettled(page);
 
@@ -2647,9 +2694,18 @@ export async function assertAbandonedPitDivergenceViaUi(
   token: string,
   characterId: string,
 ) {
-  await travelToPitHandlingCombat(page, request, token, characterId);
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!/Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
+    await travelToPitHandlingCombat(page, request, token, characterId);
+  }
   await syncPlayScreen(page);
-  const state = await fetchCharacterState(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    // Divergence read — not boss engage; UI-resolve travel ambushes (API leaveCombat loops desync Play).
+    await resolveOpenCombatViaUi(page, request, token, characterId, 24);
+    await syncPlayScreen(page);
+    state = await fetchCharacterState(request, token, characterId);
+  }
   expect(/Bell Warden|Pit|Jáma/i.test(state.location ?? '')).toBeTruthy();
   expect(state.in_combat).toBeFalsy();
   expect(state.quest_flags?.mc_abandoned_prisoner).toBeTruthy();
@@ -2756,6 +2812,7 @@ export async function completeVaultDescentViaUi(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options?: { onVaultDescentCombat?: (page: Page) => Promise<void> },
 ) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const state = await fetchCharacterState(request, token, characterId);
@@ -2782,6 +2839,12 @@ export async function completeVaultDescentViaUi(
       continue;
     }
     if (state.in_combat) {
+      if (
+        options?.onVaultDescentCombat
+        && /Vault of Echoes|Krypt echa/i.test(state.location ?? '')
+      ) {
+        await options.onVaultDescentCombat(page);
+      }
       await resolveOpenCombatViaUi(page, request, token, characterId);
       continue;
     }
@@ -2815,6 +2878,37 @@ export async function completeVaultDescentViaUi(
   ).toBeTruthy();
 }
 
+/** Travel to pit, engage the Warden, settle engage economy — no combat loop. */
+export async function engageBellWardenAtPitViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<void> {
+  await syncPlayScreen(page);
+  await travelToPitHandlingCombat(page, request, token, characterId);
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.level, 'Bell Warden requires level 3+').toBeGreaterThanOrEqual(3);
+  if (!state.in_combat) {
+    await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
+  }
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
+  }, { timeout: 30_000 }).toBe(true);
+  await settleFreshPlayerTurnAfterEngage(page, request, token, characterId);
+  await settleCombatEconomyForMainAction(page, request, token, characterId);
+  await assertBellWardenPitBossSceneOnCombatUi(page, request, token, characterId);
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return (
+      probe.in_combat
+      && probe.combat_turn === 'player'
+      && !probe.combat_flags?.action_used
+    );
+  }, { timeout: 20_000 }).toBe(true);
+}
+
 /**
  * Boss fight from Pit using combat deck only.
  * Defeat recovery uses UI Rest + map travel — never API heal/teleport fixtures.
@@ -2826,6 +2920,7 @@ export async function defeatBellWardenViaUiOnly(
   characterId: string,
   initData: string,
   maxRounds = 64,
+  options?: { skipEngage?: boolean; playerTurnHook?: BellWardenPlayerTurnHook },
 ): Promise<string> {
   let activeToken = token;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
@@ -2833,50 +2928,31 @@ export async function defeatBellWardenViaUiOnly(
   let phaseTwoLabeled = false;
 
   const engage = async () => {
-    await syncPlayScreen(page);
-    await travelToPitHandlingCombat(page, request, activeToken, characterId);
     const state = await fetchCharacterState(request, activeToken, characterId);
-    expect(state.level, 'Bell Warden requires level 3+').toBeGreaterThanOrEqual(3);
     if (state.quest_flags?.chapter_one_complete) return;
-    if (!state.in_combat) {
-      await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
-    }
-    await expect.poll(async () => {
-      const probe = await fetchCharacterState(request, activeToken, characterId);
-      return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
-    }, { timeout: 30_000 }).toBe(true);
-    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
-    await assertBellWardenPitBossSceneOnCombatUi(page, request, activeToken, characterId);
+    await engageBellWardenAtPitViaUi(page, request, activeToken, characterId);
   };
 
-  await engage();
+  if (!options?.skipEngage) {
+    await engage();
+  }
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
-  function usesClassIdentityCombatLoop(klass: string | undefined): boolean {
-    return klass === 'rogue';
-  }
-
-  // Rogue: Sneak Attack hide loop via resolveOpenCombatViaUi. Fighter/Wizard/Cleric use the
-  // proven completeBellWardenBossViaUI deck (Action Surge / spells) — fighter class loop timed out CI.
   let defeatRecoveries = 0;
   const maxDefeatRecoveries = 4;
   while (true) {
     let boss: { token: string; completedChapter: boolean };
-    const loopKlass = (await fetchCharacterState(request, activeToken, characterId)).character_class;
     try {
-      if (usesClassIdentityCombatLoop(loopKlass)) {
-        boss = await resolveOpenCombatViaUi(
-          page,
-          request,
-          activeToken,
-          characterId,
-          maxRounds,
-          phaseTracker,
-        );
-      } else {
-        boss = { token: activeToken, completedChapter: false };
-      }
+      boss = await resolveOpenCombatViaUi(
+        page,
+        request,
+        activeToken,
+        characterId,
+        maxRounds,
+        phaseTracker,
+        options?.playerTurnHook,
+      );
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       if (
@@ -2892,6 +2968,11 @@ export async function defeatBellWardenViaUiOnly(
     phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
 
     let probe = await fetchCharacterState(request, activeToken, characterId);
+    if (probe.in_combat && probe.combat_turn === 'player') {
+      await syncPlayScreen(page);
+      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+      probe = await fetchCharacterState(request, activeToken, characterId);
+    }
     if (probe.quest_flags?.chapter_one_complete) {
       break;
     }
@@ -2931,7 +3012,8 @@ export async function defeatBellWardenViaUiOnly(
       continue;
     }
 
-    if (!probe.quest_flags?.chapter_one_complete) {
+    if (!probe.quest_flags?.chapter_one_complete && defeatRecoveries < maxDefeatRecoveries) {
+      defeatRecoveries += 1;
       const priorHooks = resolveCombatBellWardenHooks;
       resolveCombatBellWardenHooks = {
         tracker: phaseTracker,
@@ -2976,6 +3058,7 @@ export async function defeatBellWardenViaUiOnly(
       if (probe.quest_flags?.chapter_one_complete) {
         break;
       }
+      continue;
     }
 
     break;

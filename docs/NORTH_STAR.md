@@ -64,7 +64,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2025-12-17):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — MERGED **8** CPE **27–30** (human) + řádek **19** WebView prep; machine MERGED **6–7** closed on tip `73e07ee6`. Tip/CI: STATE Snapshot only.
+**Current execution head (2026-12-22):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — combat/action/equipment contracts, Green Hand visual plates, Mini App-only continuation proof, organic first-run proof, combat item parity, clear equipment denial UI, and the remaining invalid-before-economy holes are green on tip `a67b74f9`; next is owner Telegram WebView/Railway acceptance and deferred RPG surface coverage. Tip/CI: STATE Snapshot only.
 
 ---
 

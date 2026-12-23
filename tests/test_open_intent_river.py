@@ -9,6 +9,7 @@ from app.director.river_open_intent import classify_river_approach, river_open_i
 from app.director.scene_package import build_scene_package
 from app.engine.discoveries import FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED
 from app.engine.models import CharacterState
+from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
 from app.engine.service import GameEngine
 
 RIVER = "The Underground River"
@@ -222,3 +223,209 @@ def test_post_slip_guidance_retry_accepts_free_text_once(phrase, language):
     question = (spent.clarification_question or "").casefold()
     assert ("vyčerpaná" in question or "spent" in question)
     assert ("zranění" in question or "1d6" in question)
+
+
+def _hero_river_scavenge() -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Reclaim", "human", "rogue")
+    hero.location = RIVER
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_RIVER_KNOWN: True,
+        "green_hand_camp_fallout_complete": True,
+    }
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("pay the scavengers off with gold", "river.pay_scavengers"),
+        ("Vyjednám s vykradači mosazi u řeky.", "river.bargain_scavengers"),
+        ("recover the river seals for Caldus", "river.recover_seals"),
+        ("attack the scavengers blocking the silt", "river.fight_scavengers"),
+    ],
+)
+def test_river_brass_scavenge_open_intent_maps(phrase, interaction_id):
+    _, hero = _hero_river_scavenge()
+    proposal = lite_interpret(phrase, build_scene_package(hero))
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
+
+
+def _hero_silt_heart_pulse() -> CharacterState:
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE
+    from app.engine.silt_heart_echo import FLAG_SETTLED
+
+    _, hero = _hero_river_scavenge()
+    hero.quest_flags.update(
+        {
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "waterway_silt_heart_named": True,
+            FLAG_RIVER_COMPLETE: True,
+        }
+    )
+    hero.quest_flags.pop(FLAG_SETTLED, None)
+    hero.inventory = ["Echo warning charm"]
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("listen to the silt-heart pulse", "river.listen_silt_heart_echo"),
+        ("Naslouchám pulzu siltového srdce u řeky.", "river.listen_silt_heart_echo"),
+        ("attack the silt-heart surge", "river.fight_silt_heart_echo"),
+        ("Zaútočím na vlnu siltového srdce.", "river.fight_silt_heart_echo"),
+    ],
+)
+def test_silt_heart_open_intent_maps(phrase, interaction_id):
+    hero = _hero_silt_heart_pulse()
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(
+        phrase,
+        pkg,
+        language="cs" if "Naslouch" in phrase or "Zaútoč" in phrase else "en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
+
+
+def _hero_scout_breach_objective() -> CharacterState:
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE, FLAG_RIVER_KNOWN
+    from app.engine.waterway_silt_coda import FLAG_CHALK_SECURED, FLAG_GOSSIP_SEALED
+    from app.engine.waterway_silt_breach import FLAG_BREACH_KNOWN
+
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "silt_heart_echo_settled": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+            "soft_ledger_silt_market_hush_collected": True,
+            "waterway_market_fence_line_heard": True,
+            FLAG_CHALK_SECURED: True,
+            FLAG_GOSSIP_SEALED: True,
+            FLAG_BREACH_KNOWN: True,
+            FLAG_RIVER_KNOWN: True,
+            FLAG_RIVER_COMPLETE: True,
+        }
+    )
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("listen to the heartbeat in the silt", "en"),
+        ("listen to the heartbeat under the ferry silt breach", "en"),
+        ("Naslouchám srdci v siltu u převozu.", "cs"),
+        ("hide in the chain shadow and listen at the ferry silt breach", "en"),
+        (
+            "study the arcane resonance at the ferry silt breach and listen for what moves below",
+            "en",
+        ),
+        ("pull and wrench the ferry chain to scout the silt breach under the hooks", "en"),
+    ],
+)
+def test_lite_maps_listen_breach_when_scout_objective(phrase, language):
+    hero = _hero_scout_breach_objective()
+    pkg = build_scene_package(hero)
+    assert build_scene_package(hero)["quest_context"]["objective_label"] == "Scout the ferry silt breach"
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "river.scout_silt_breach"
+    assert not proposal.narrative_only
+    norm = proposal.normalized_action.casefold()
+    assert (
+        "listen" in norm
+        or "naslouch" in norm
+        or "arcane" in norm
+        or "resonance" in norm
+        or "pull" in norm
+        or "scout" in norm
+    )
+
+
+def test_lite_maps_listen_breach_without_scout_chip_visible():
+    """Objective may bind before the scout chip is filtered into the interaction list."""
+    from app.director.validator import validate_proposal
+
+    hero = _hero_scout_breach_objective()
+    from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
+
+    hero.quest_flags.pop(FLAG_RIVER_KNOWN, None)
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    phrase = "listen to the heartbeat in the silt"
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.scout_silt_breach"
+    if "river.scout_silt_breach" not in ids:
+        validated = validate_proposal(proposal, pkg, hero)
+        assert validated.interaction_id == "river.scout_silt_breach"
+        assert not validated.unsupported
+
+
+def test_scout_breach_listen_text_survives_chip_validation():
+    """Chip validation must not replace typed listen with scout-only suggested text."""
+    from app.director.models import StructuredActionProposal
+    from app.director.validator import validate_proposal
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE
+    from app.engine.waterway_silt_breach import FLAG_BREACH_KNOWN
+
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "waterway_market_gossip_sealed": True,
+            FLAG_BREACH_KNOWN: True,
+            "echo_ward_bound": True,
+            FLAG_RIVER_COMPLETE: True,
+            "echo_ward_complete": True,
+            "waterway_silt_heart_named": True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    phrase = "listen to the heartbeat under the ferry silt breach"
+    proposal = StructuredActionProposal(
+        interaction_id="river.scout_silt_breach",
+        normalized_action=phrase,
+        intent_kind="explore",
+        confidence=0.9,
+    )
+    validated = validate_proposal(proposal, pkg, hero)
+    assert "listen" in validated.normalized_action.casefold()
+    assert "heartbeat" in validated.normalized_action.casefold()
+
+
+def test_silenced_breach_negotiate_clarifies_not_scavenger_bargain():
+    _, hero = _hero_at_river()
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+            "waterway_market_gossip_sealed": True,
+            "waterway_silt_breach_known": True,
+            "waterway_silt_breach_scouted": True,
+            "echo_ward_silenced": True,
+            "silt_heart_echo_quiet": True,
+        }
+    )
+    pkg = build_scene_package(hero)
+    proposal = river_open_intent_proposal(
+        "negotiate with the kobolds about the silt breach",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None and proposal.needs_clarification
+    question = (proposal.clarification_question or "").casefold()
+    assert "will not bargain" in question
+    assert "scavenger" not in question

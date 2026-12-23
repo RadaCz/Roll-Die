@@ -7,7 +7,7 @@ import { SpellbookPanel } from './SpellbookPanel';
 import { modeledCombatSpells } from './spellbook';
 import type { Character, Spell } from '../types';
 
-const STORY_LABEL = 'Jen v příběhu';
+const STORY_LABEL = 'Zatím nelze seslat';
 
 beforeEach(() => {
   localStorage.setItem('app_locale', 'cs');
@@ -93,7 +93,7 @@ describe('Story-only spell label (task 22)', () => {
     const storyTags = screen.getAllByText(STORY_LABEL);
     expect(storyTags).toHaveLength(3);
     expect(screen.getByText('Mágova ruka').closest('button')?.textContent).toContain(STORY_LABEL);
-    expect(screen.getByText('Sleep').closest('button')?.textContent).toContain(STORY_LABEL);
+    expect(screen.getByText('Spánek').closest('button')?.textContent).toContain(STORY_LABEL);
   });
 
   it('shows the label for Cleric Guidance but not Cure Wounds on the character sheet', () => {
@@ -134,6 +134,6 @@ describe('Story-only spell label (task 22)', () => {
     expect(screen.getByRole('button', { name: 'Magická střela' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mágova ruka' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Light' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Sleep' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Spánek' })).not.toBeInTheDocument();
   });
 });

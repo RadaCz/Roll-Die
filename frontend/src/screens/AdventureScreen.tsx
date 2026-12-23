@@ -19,7 +19,16 @@ import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import { playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
-import { advanceReplyReveal, replyScrollDelta, type ReplyRevealState } from './adventureReplyReveal';
+import {
+  advanceReplyReveal,
+  capScrollDeltaForAnchor,
+  replyScrollDelta,
+  replyScrollDeltaSceneFirst,
+  scrollDeltaKeepingPlateAndReply,
+  compactOpeningSituationScrollDelta,
+  type ReplyRevealState,
+} from './adventureReplyReveal';
+import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
   const matches = [...eventResult.matchAll(/'([^']+)'/g)].map(m => m[1]);
@@ -76,7 +85,7 @@ function MoralChoiceCard({
   locations: PlayScreenProps['locations'];
   spells: PlayScreenProps['spells'];
   latestResult: string;
-  onAction: (action: string) => void;
+  onAction: (action: string, interactionId?: string) => void;
   busy: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -193,6 +202,7 @@ export function AdventureScreen(props: PlayScreenProps) {
     && playActionChips(character, events, locations, t, props.spells.length > 0,
       character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
+  const mobileSceneFirstScroll = useMobilePlayLatestPrimary();
   const replyRef = useRef<HTMLDivElement>(null);
   const sceneScrollRef = useRef<HTMLDivElement>(null);
   const latestEvent = events[events.length - 1];
@@ -220,29 +230,107 @@ export function AdventureScreen(props: PlayScreenProps) {
     // Scroll the latest narration beat — not the whole peek box — so mobile full-chronicle
     // feeds still bring the new reply into the play-chapter-main scrollport.
     const replyRoot = replyRef.current;
-    const revealTarget = replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
+    const proseNodes = replyRoot
+      ? Array.from(replyRoot.querySelectorAll(
+        '.journal-beat:last-child .journal-narration-prose, .journal-beat:last-child .journal-prose',
+      )).filter((node): node is HTMLElement => node instanceof HTMLElement && node.clientHeight > 0)
+      : [];
+    const revealTarget = proseNodes[proseNodes.length - 1]
+      ?? replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
       ?? replyRoot;
     if (!revealTarget || !(revealTarget instanceof HTMLElement) || !revealTarget.clientHeight) return;
     const bounds = scene.getBoundingClientRect();
     const top = bounds.top + scene.clientTop;
-    const delta = replyScrollDelta(
-      { top, bottom: top + scene.clientHeight },
-      revealTarget.getBoundingClientRect(),
-    );
+    const viewport = { top, bottom: top + scene.clientHeight };
+    const replyBounds = revealTarget.getBoundingClientRect();
+    let delta = mobileSceneFirstScroll
+      ? replyScrollDeltaSceneFirst(viewport, replyBounds)
+      : replyScrollDelta(viewport, replyBounds);
+    if (mobileSceneFirstScroll && delta > 0) {
+      // Keep a glance of the painted plate, not only the situation card under it.
+      const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
+      const stage = scene.querySelector('.play-world-stage');
+      if (plate instanceof HTMLElement) {
+        delta = scrollDeltaKeepingPlateAndReply(
+          delta,
+          viewport,
+          plate.getBoundingClientRect(),
+          replyBounds,
+        );
+      } else if (stage instanceof HTMLElement) {
+        delta = capScrollDeltaForAnchor(delta, viewport, stage.getBoundingClientRect(), 72);
+      }
+    }
     if (delta !== 0) scene.scrollTop += delta;
-  }, [character.id, props.busy, latestEvent?.id, latestEvent?.result.length]);
+  }, [character.id, mobileSceneFirstScroll, props.busy, latestEvent?.id, latestEvent?.result.length]);
+
+  useLayoutEffect(() => {
+    if (events.length > 0) return;
+    const alignCompactSituation = () => {
+      const scene = sceneScrollRef.current;
+      if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+      const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
+      const risk = scene.querySelector('[data-testid="play-situation-risk"]');
+      const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
+      const stakeNodes = [risk, objective].filter((node): node is HTMLElement => node instanceof HTMLElement);
+      if (!(plate instanceof HTMLElement) || stakeNodes.length === 0) return;
+      const firstStake = stakeNodes[0]!.getBoundingClientRect();
+      const anchorRect = stakeNodes.slice(1).reduce(
+        (box, node) => {
+          const r = node.getBoundingClientRect();
+          return { top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) };
+        },
+        { top: firstStake.top, bottom: firstStake.bottom },
+      );
+      const bounds = scene.getBoundingClientRect();
+      const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
+      const delta = compactOpeningSituationScrollDelta(
+        viewport,
+        plate.getBoundingClientRect(),
+        anchorRect,
+      );
+      if (delta !== 0) scene.scrollTop += delta;
+    };
+    alignCompactSituation();
+    const scene = sceneScrollRef.current;
+    if (!scene) return;
+    const observed = [
+      scene.querySelector('[data-testid="adventure-scene-context"]'),
+      scene.querySelector('[data-testid="play-scene-illustration"]'),
+    ].filter((node): node is HTMLElement => node instanceof HTMLElement);
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+        alignCompactSituation();
+      })
+      : null;
+    for (const node of observed) observer?.observe(node);
+    requestAnimationFrame(() => {
+      alignCompactSituation();
+      requestAnimationFrame(alignCompactSituation);
+    });
+    return () => observer?.disconnect();
+  }, [events.length, hasPersistentScene, character.id, character.location]);
 
   return (
     <section
-      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout"
+      className={`screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout${events.length > 0 ? ' play-has-story-beat' : ''}`}
       data-play-composition="scene-dominant"
     >
-      <PlayAdventureTopBar placeName={placeName} character={character} />
+      <PlayAdventureTopBar character={character} economy={economy} />
 
       <div className="play-chapter-body">
         <div ref={sceneScrollRef} className="play-chapter-main">
           {!character.in_combat ? (
             <div className="play-world-stage" data-testid="play-world-stage">
+              <div className="play-world-stage-head">
+                <h1
+                  className="play-world-location"
+                  id="play-scene-title"
+                  data-testid="play-world-location"
+                >
+                  {placeName}
+                </h1>
+              </div>
               <PlaySceneIllustration
                 location={character.location || 'The Whispering Cellar'}
                 atmosphere={atmosphereBeat}
@@ -272,29 +360,6 @@ export function AdventureScreen(props: PlayScreenProps) {
           <div ref={replyRef} className="game-play-story game-play-story-peek" data-testid="play-story-peek">
             <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
           </div>
-          {showExploreDiceCoach && (
-            <div
-              className="explore-dice-onboarding"
-              data-testid="explore-dice-onboarding"
-              role="complementary"
-              aria-label={t('Explore tip')}
-            >
-              {initialCellarTip ? coaching : (
-                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
-              )}
-              <button
-                type="button"
-                className="text-button explore-dice-onboarding-dismiss"
-                onClick={() => {
-                  dismissExploreDiceCoach(character.id);
-                  setDismissedCoachHero(character.id);
-                }}
-              >
-                {t('Got it')}
-              </button>
-            </div>
-          )}
-          {(!initialCellarTip || (!showExploreDiceCoach && !exploreDiceCoachDismissed(character.id))) && coaching}
         </div>
 
         <PlayCharacterStatusRail
@@ -329,6 +394,31 @@ export function AdventureScreen(props: PlayScreenProps) {
         />
         <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
         <ActionComposer {...props} />
+        <div className="play-chapter-foot-coaching" data-testid="play-foot-coaching">
+          {showExploreDiceCoach && (
+            <div
+              className="explore-dice-onboarding"
+              data-testid="explore-dice-onboarding"
+              role="complementary"
+              aria-label={t('Explore tip')}
+            >
+              {initialCellarTip ? coaching : (
+                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+              )}
+              <button
+                type="button"
+                className="text-button explore-dice-onboarding-dismiss"
+                onClick={() => {
+                  dismissExploreDiceCoach(character.id);
+                  setDismissedCoachHero(character.id);
+                }}
+              >
+                {t('Got it')}
+              </button>
+            </div>
+          )}
+          {(!initialCellarTip || (!showExploreDiceCoach && !exploreDiceCoachDismissed(character.id))) && coaching}
+        </div>
       </div>
     </section>
   );

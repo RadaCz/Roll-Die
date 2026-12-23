@@ -20,6 +20,26 @@ describe('formatResolutionStakes', () => {
       ],
     };
     expect(formatResolutionStakes(resolution, 'en')).toMatch(/14.*DC 12.*success/i);
+    expect(formatResolutionStakes(resolution, 'cs')).toMatch(/Vnímání.*14.*ST 12.*úspěch/i);
+  });
+
+  it('localizes corridor Light Perception engine message in CS stakes', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'check',
+          skill: 'Perception',
+          dc: 13,
+          success: true,
+          roll: { natural: 14, modifier: 0, total: 14 },
+          message: 'Perception check 14 vs DC 13 — success. (Light — advantage)',
+        },
+      ],
+    };
+    expect(formatResolutionStakes(resolution, 'cs')).toMatch(
+      /Test Vnímání: 14 proti ST 13 — úspěch.*Světlo — výhoda/,
+    );
   });
 
   it('surfaces attack roll vs AC when check beats are absent', () => {

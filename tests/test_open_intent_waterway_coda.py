@@ -1,0 +1,296 @@
+"""Post-breach waterway coda: typed Send must bind shrine/corridor/market chips."""
+
+import pytest
+
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.waterway_silt_breach import (
+    preferred_brass_invent_scheme_action,
+    preferred_ferry_rumormonger_action,
+)
+from tests.test_waterway_silt_breach import _post_gossip_hero
+from tests.test_waterway_silt_coda import _post_silt_hero
+
+
+def _hero_at(**flags):
+    _game, hero = _post_silt_hero(**flags)
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("tell Caldus the silt-heart stilled", "shrine.report_silt_heart_stilled"),
+        ("report to Caldus that the river pulse went quiet", "shrine.report_silt_heart_stilled"),
+        (
+            "Caldus, the silt heart finally stilled after the Echo Ward",
+            "shrine.report_silt_heart_stilled",
+        ),
+    ],
+)
+def test_shrine_silt_report_typed_send(phrase, interaction_id):
+    hero = _hero_at()
+    hero.location = "The Shrine of the Forgotten"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+def test_shrine_gossip_seal_typed_send():
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    pkg = build_scene_package(hero)
+    phrase = "tell Caldus to seal the market gossip with the wet brass chalk"
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.seal_waterway_gossip"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "walk the pilgrim watch",
+        "patrol the corridor for pilgrims",
+        "listen for pilgrims on the watch",
+    ],
+)
+def test_corridor_pilgrim_watch_typed_send(phrase):
+    hero = _hero_at(waterway_river_ledger_closed=True, waterway_pilgrim_watch_named=True)
+    hero.location = "The Sunken Corridor"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.pilgrim_watch_patrol"
+    assert not proposal.narrative_only
+
+
+def test_market_fence_line_typed_send():
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+    )
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("ask Nib about the market fence line", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.waterway_fence_line"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "search the fence board for wet brass chalk",
+        "pry the loose plank behind Nib for brass chalk",
+        "show the courier mark and search the fence board for wet brass chalk",
+    ],
+)
+def test_market_fence_chalk_typed_send(phrase):
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.search_waterway_fence_chalk"
+    assert not proposal.needs_clarification
+    assert not proposal.narrative_only
+    if "courier mark" in phrase:
+        from app.director.validator import validate_proposal
+
+        validated = validate_proposal(proposal, pkg, hero)
+        assert "courier mark" in (validated.normalized_action or "").casefold()
+
+
+def test_river_quiet_ferry_watch_without_brass_scavenge_flag():
+    """Ferry standing must not depend on river_brass_scavenge_known."""
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+    )
+    hero.location = "The Underground River"
+    pkg = build_scene_package(hero)
+    assert any(
+        row["interaction_id"] == "river.quiet_ferry_watch" for row in (pkg.get("interactions") or [])
+    )
+    proposal = lite_interpret("guard the ferry chain for pilgrims", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.quiet_ferry_watch"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize("character_class", ["rogue", "fighter", "cleric", "wizard"])
+def test_market_rumormonger_class_phrases(character_class):
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.character_class = character_class
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    phrase = preferred_ferry_rumormonger_action(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.sting_ferry_rumormonger"
+    assert not proposal.narrative_only
+
+
+def _post_invent_hero(character_class: str = "rogue"):
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+        waterway_ferry_rumormonger_stung=True,
+    )
+    hero.character_class = character_class
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "invent my next move against the smugglers",
+        "trace the brass chalk smugglers at Nib fence using my ferry grease read",
+        "case the brass chalk trail at Nib's fence board",
+    ],
+)
+def test_market_invent_brass_typed_send(phrase):
+    _game, hero = _post_invent_hero("cleric")
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.invent_brass_scheme"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+@pytest.mark.parametrize("character_class", ["rogue", "fighter", "cleric", "wizard"])
+def test_market_invent_class_chip_phrases(character_class):
+    _game, hero = _post_invent_hero(character_class)
+    pkg = build_scene_package(hero)
+    phrase = preferred_brass_invent_scheme_action(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.invent_brass_scheme"
+    assert not proposal.narrative_only
+
+
+def _post_brass_corridor_hero(character_class: str = "cleric"):
+    _game, hero = _post_invent_hero(character_class)
+    hero.quest_flags["waterway_brass_invent_scheme_done"] = True
+    hero.location = "The Sunken Corridor"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "ask Mara what pilgrims still fear on the shrine road",
+        "ask Mara what still frightens pilgrims near the ferry",
+        "what still frightens pilgrims on the ferry road",
+    ],
+)
+def test_corridor_mara_pilgrims_fear_typed_send(phrase):
+    _game, hero = _post_brass_corridor_hero("fighter")
+    pkg = build_scene_package(hero)
+    assert "corridor.ask_mara_pilgrims_fear" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.ask_mara_pilgrims_fear"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+def _post_brass_market_hero(character_class: str = "rogue"):
+    _game, hero = _post_invent_hero(character_class)
+    hero.quest_flags["waterway_brass_invent_scheme_done"] = True
+    return _game, hero
+
+
+def _post_brass_river_hero(character_class: str = "cleric"):
+    _game, hero = _post_brass_market_hero(character_class)
+    hero.location = "The Underground River"
+    return _game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "eavesdrop on Nib fence gossip about brass",
+        "watch the fence board for runners",
+        "lean on Nib stall and listen for rumor",
+    ],
+)
+def test_market_post_brass_fence_read_typed_send(phrase):
+    _game, hero = _post_brass_market_hero("fighter")
+    pkg = build_scene_package(hero)
+    assert "market.post_brass_fence_read" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.post_brass_fence_read"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "scout the river bank for brass runners",
+        "listen at the ferry chain for gossip traders",
+        "watch the silt for smuggler signs",
+    ],
+)
+def test_river_post_brass_buyer_read_typed_send(phrase):
+    _game, hero = _post_brass_river_hero("wizard")
+    pkg = build_scene_package(hero)
+    assert "river.post_brass_buyer_read" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.post_brass_buyer_read"
+    assert not proposal.narrative_only
+    assert not proposal.needs_clarification
+
+
+def test_market_rumormonger_wizard_paraphrase():
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.character_class = "wizard"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "prove the claw rumor hawker faked the ferry grease marks",
+        pkg,
+        language="en",
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "market.sting_ferry_rumormonger"
+    assert not proposal.narrative_only

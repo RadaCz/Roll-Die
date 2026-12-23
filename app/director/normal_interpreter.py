@@ -1,4 +1,10 @@
-"""Optional LLM intent interpreter for Normal tier (constrained JSON)."""
+"""Optional LLM intent interpreter for Normal tier (constrained JSON).
+
+Deterministic goal+method binding for social/exploration verbs lives in
+``lite_interpreter`` + location open-intent hooks backed by
+``app.engine.social_inquiry`` and ``open_intent_engine`` — same engine resolvers
+for Lite and Normal. This module only upgrades soft narrative stubs via LLM.
+"""
 
 from __future__ import annotations
 
@@ -16,8 +22,153 @@ from app.ai.registry import narration_gateway_for
 from app.settings import Settings
 
 from .models import StructuredActionProposal
+from app.engine.social_inquiry import (
+    claimed_social_evidence,
+    fold_social_text,
+    is_ask_price_inquiry,
+    is_conditional_intent,
+    is_explicit_pay_consent,
+    is_refuse_pay_at_scene,
+    is_shared_social_attempt,
+    resolve_social_skill,
+    scene_subject_re_for_package,
+)
 
 logger = logging.getLogger(__name__)
+
+# Stable ScenePackage IDs — never pick the first substring hit.
+_PRICE_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.ask_toll_price",
+    "The Broken Moon Wharf": "wharf.ask_crate_hush_price",
+}
+_PAY_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.pay_toll",
+    "The Broken Moon Wharf": "wharf.buy_hush",
+}
+_SOCIAL_INTERACTION_BY_LOCATION = {
+    "The Moonbroken Landing": "landing.persuade_rell",
+    "The Broken Moon Wharf": "wharf.persuade_sera",
+}
+
+
+def _interaction_by_id(package: dict[str, Any], interaction_id: str) -> dict[str, Any] | None:
+    for row in package.get("interactions") or []:
+        if row.get("interaction_id") == interaction_id:
+            return row
+    return None
+
+
+def _scene_interaction(package: dict[str, Any], kind: str) -> dict[str, Any] | None:
+    location = str(package.get("location_id") or "")
+    table = {
+        "price": _PRICE_INTERACTION_BY_LOCATION,
+        "pay": _PAY_INTERACTION_BY_LOCATION,
+        "social": _SOCIAL_INTERACTION_BY_LOCATION,
+    }[kind]
+    interaction_id = table.get(location)
+    if not interaction_id:
+        return None
+    return _interaction_by_id(package, interaction_id)
+
+
+def interpret_deterministic_normal(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    """Goal+method binding for Normal tier using the same ScenePackage + engine skills as Lite."""
+    folded = fold_social_text(text)
+    subject_re = scene_subject_re_for_package(package)
+    cs = language == "cs"
+    player = text.strip()
+
+    if is_ask_price_inquiry(folded, subject_re=subject_re):
+        row = _scene_interaction(package, "price")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=player,
+                intent_kind="talk",
+                confidence=0.86,
+            )
+
+    if is_conditional_intent(folded) and _PAY_HINT_RE.search(folded):
+        question = (
+            "To zní jako podmínka — chceš teď zaplatit, zeptat se na cenu, nebo vyjednávat?"
+            if cs
+            else "That sounds conditional — do you want to pay now, ask the price, or negotiate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=player,
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+
+    if is_explicit_pay_consent(folded, subject_re=subject_re):
+        row = _scene_interaction(package, "pay")
+        if row:
+            return StructuredActionProposal(
+                interaction_id=row["interaction_id"],
+                normalized_action=player,
+                intent_kind="talk",
+                confidence=0.88,
+            )
+
+    if is_refuse_pay_at_scene(folded, package):
+        question = (
+            "Nechceš platit — chceš vyjednávat, nebo jít do konfliktu?"
+            if cs
+            else "You refuse to pay — do you want to negotiate or escalate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=player,
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+
+    if not is_shared_social_attempt(folded, package):
+        return None
+
+    row = _scene_interaction(package, "social")
+    if not row:
+        return None
+
+    skill = resolve_social_skill(text, package)
+    if skill is None:
+        question = (
+            "Chceš přesvědčit, oklamat, nebo zastrašit?"
+            if cs
+            else "Do you want to persuade, bluff, or intimidate?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=player,
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.45,
+            approach="ambiguous",
+        )
+
+    evidence = claimed_social_evidence(text)
+    return StructuredActionProposal(
+        interaction_id=row["interaction_id"],
+        normalized_action=player,
+        intent_kind="talk",
+        confidence=0.84,
+        ability=skill,
+        item_reference=evidence,
+    )
+
+
+_PAY_HINT_RE = re.compile(
+    r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b",
+    re.I,
+)
 
 _RETRYABLE = RETRYABLE_PROVIDER_ERRORS + (httpx.ConnectError, httpx.ReadError)
 
@@ -74,13 +225,14 @@ def _proposal_from_llm_content(
     iid = data.get("interaction_id")
     if not iid or iid not in allowed:
         return None
-    row = next(r for r in package["interactions"] if r["interaction_id"] == iid)
-    action = row.get("suggested_action_text") or text.strip()
     approach = data.get("approach")
+    skill = resolve_social_skill(text, package)
     return StructuredActionProposal(
         interaction_id=iid,
-        normalized_action=action,
+        normalized_action=text.strip(),
         approach=str(approach).strip() if approach else None,
+        ability=skill,
+        item_reference=claimed_social_evidence(text),
         confidence=float(data.get("confidence") or 0.7),
     )
 

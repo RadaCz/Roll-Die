@@ -21,6 +21,10 @@ const repoRoot = resolve(frontendRoot, '..');
 const playwrightCli = join(frontendRoot, 'node_modules', '@playwright', 'test', 'cli.js');
 const reportsDir = join(repoRoot, 'reports');
 const RUNNER_CLOSE_GRACE_MS = 10_000;
+const E2E_SERVER_STARTUP_TIMEOUT_MS = 60_000;
+const E2E_SERVER_STOP_GRACE_MS = 3_000;
+const useExternalWebServers = process.platform === 'win32';
+const viteEntrypoint = join(frontendRoot, 'node_modules', 'vite', 'bin', 'vite.js');
 
 const argv = process.argv.slice(2);
 console.info(`[e2e] runner Node=${process.version} executable=${process.execPath}`);
@@ -122,6 +126,143 @@ function assertPortsFree(when) {
   console.info(`[e2e] Ports ${E2E_PORTS.join('/')} free ${when}`);
 }
 
+function delay(ms) {
+  return new Promise(resolvePromise => setTimeout(resolvePromise, ms));
+}
+
+async function waitForHttp(url, child, label) {
+  const deadline = Date.now() + E2E_SERVER_STARTUP_TIMEOUT_MS;
+  let lastError = 'not reachable';
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error(`${label} exited before becoming ready (code=${child.exitCode}).`);
+    }
+    try {
+      const response = await fetch(url);
+      await response.arrayBuffer();
+      if (response.ok) return;
+      lastError = `HTTP ${response.status}`;
+    } catch (error) {
+      lastError = error?.message || String(error);
+    }
+    await delay(250);
+  }
+  throw new Error(`${label} did not become ready at ${url} within ${E2E_SERVER_STARTUP_TIMEOUT_MS}ms (${lastError}).`);
+}
+
+function spawnExternalServer(command, args, cwd, env, label) {
+  console.info(`[e2e] Starting external ${label}: ${command} ${args.join(' ')}`);
+  const child = spawn(command, args, {
+    cwd,
+    env,
+    stdio: 'inherit',
+    windowsHide: true,
+  });
+  child.once('error', error => {
+    console.error(`[e2e] External ${label} failed: ${error.message}`);
+  });
+  return { child, label };
+}
+
+function processIsAlive(pid) {
+  if (!pid) return false;
+  if (process.platform !== 'win32') {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const probe = spawnSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-Command',
+      `if (Get-Process -Id ${pid} -ErrorAction SilentlyContinue) { 'alive' }`,
+    ],
+    { encoding: 'utf8', windowsHide: true },
+  );
+  return (probe.stdout || '').trim() === 'alive';
+}
+
+async function stopExternalServer(server) {
+  const { child, label } = server;
+  if (child.exitCode !== null) return true;
+  const closed = new Promise(resolvePromise => child.once('close', () => resolvePromise(true)));
+  try {
+    child.kill();
+  } catch (error) {
+    console.warn(`[e2e] Direct shutdown request for external ${label} failed: ${error.message}`);
+  }
+  await Promise.race([closed, delay(1_000)]);
+  if (child.exitCode === null && processIsAlive(child.pid)) {
+    const killed = killOwnedTree(child.pid);
+    if (!killed.ok) {
+      console.error(
+        `[e2e] Could not terminate external ${label} pid=${child.pid}`
+          + ` status=${killed.status ?? 'unknown'}`
+          + ` error=${killed.error || killed.stderr || killed.stdout || 'unknown'}`,
+      );
+    }
+    await Promise.race([closed, delay(E2E_SERVER_STOP_GRACE_MS)]);
+  }
+  // On Windows a direct child can disappear without Node delivering its close
+  // event when descendants inherited the console. Process existence is the
+  // reliable shutdown proof here; the phase-level port check remains a second
+  // independent guard against a leaked server.
+  return child.exitCode !== null || !processIsAlive(child.pid);
+}
+
+async function startExternalWebServers(databaseDirectory, e2ePython) {
+  const apiEnv = {
+    ...process.env,
+    BOT_TOKEN: '123456:e2e-test-token',
+    E2E_HOOKS_ENABLED: 'true',
+    APP_ENVIRONMENT: 'test',
+    DATABASE_URL: `sqlite+aiosqlite:///${join(databaseDirectory, 'e2e.db').replace(/\\/g, '/')}`,
+    LLM_PROVIDER: 'fallback',
+    AUTH_RATE_LIMIT: '240/minute',
+    ACTION_RATE_LIMIT: '2000/minute',
+    READ_RATE_LIMIT: '2000/minute',
+    ECONOMY_TIER_RATE_LIMIT: '2000/minute',
+    CHARACTER_CREATE_RATE_LIMIT: '2000/minute',
+    PLAYTEST_FEEDBACK_RATE_LIMIT: '2000/minute',
+    E2E_RNG_SEED: '27',
+    E2E_DATABASE_DIRECTORY: databaseDirectory,
+  };
+  const viteEnv = {
+    ...process.env,
+    VITE_API_URL: '/api',
+    VITE_API_PROXY_TARGET: 'http://127.0.0.1:8001',
+  };
+  const api = spawnExternalServer(
+    e2ePython,
+    ['-m', 'uvicorn', 'app.api:app', '--host', '127.0.0.1', '--port', '8001'],
+    repoRoot,
+    apiEnv,
+    'API',
+  );
+  const vite = spawnExternalServer(
+    process.execPath,
+    [viteEntrypoint, '--host', '127.0.0.1', '--port', '5174', '--strictPort'],
+    frontendRoot,
+    viteEnv,
+    'Vite',
+  );
+  try {
+    await Promise.all([
+      waitForHttp('http://127.0.0.1:8001/health', api.child, 'API'),
+      waitForHttp('http://127.0.0.1:5174/', vite.child, 'Vite'),
+    ]);
+    console.info('[e2e] External API/Vite servers ready; Playwright will reuse them.');
+    return { api, vite };
+  } catch (error) {
+    await Promise.allSettled([stopExternalServer(vite), stopExternalServer(api)]);
+    throw error;
+  }
+}
+
 function killOwnedTree(pid) {
   if (!pid) return { requested: false, ok: true };
   if (process.platform === 'win32') {
@@ -174,12 +315,19 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
   return new Promise(resolvePromise => {
     const startedAt = Date.now();
     const playwrightArgs = [playwrightCli, 'test', '--config=e2e/playwright.config.ts', ...extraArgs];
+    const childEnv = { ...process.env };
+    // Node warns when FORCE_COLOR and NO_COLOR are inherited together. The
+    // runner owns the child terminal, so neither ambient flag belongs in the
+    // Playwright process environment.
+    delete childEnv.FORCE_COLOR;
+    delete childEnv.NO_COLOR;
     const child = spawn(process.execPath, playwrightArgs, {
       cwd: frontendRoot,
       env: {
-        ...process.env,
+        ...childEnv,
         E2E_PYTHON: e2ePython,
         E2E_DATABASE_DIRECTORY: databaseDirectory,
+        ...(useExternalWebServers ? { E2E_EXTERNAL_SERVERS: '1' } : {}),
         // visual-baseline project is only registered when E2E_SUITE=visual; screenshot
         // projects need the normal multi-project config (do not set for suite=visual wholesale).
         ...(extraArgs.includes('--project=visual') ? { E2E_SUITE: 'visual' } : {}),
@@ -423,13 +571,45 @@ async function main() {
     }
 
     const phaseStarted = Date.now();
-    const result = await runPlaywright(phaseArgs, databaseDirectory, python.path, timeoutMs);
+    let result;
+    let externalServers = null;
+    let externalServerCleanupFailure = null;
+    try {
+      if (useExternalWebServers) {
+        externalServers = await startExternalWebServers(databaseDirectory, python.path);
+      }
+      result = await runPlaywright(phaseArgs, databaseDirectory, python.path, timeoutMs);
+    } catch (error) {
+      console.error(`[e2e] Phase setup/runner failed: ${error?.stack || error}`);
+      result = {
+        code: 1,
+        status: 'FAIL',
+        reason: 'e2e_server_or_runner_failed',
+        ownedPid: null,
+        processExitObserved: false,
+        processCloseObserved: true,
+      };
+    } finally {
+      if (externalServers) {
+        const stopped = await Promise.all([
+          stopExternalServer(externalServers.vite),
+          stopExternalServer(externalServers.api),
+        ]);
+        if (stopped.some(value => !value)) {
+          externalServerCleanupFailure = 'external_server_close_unconfirmed';
+          console.error('[e2e] External API/Vite shutdown was not confirmed.');
+        } else {
+          console.info('[e2e] External API/Vite servers stopped.');
+        }
+      }
+    }
 
     const durationMs = Date.now() - phaseStarted;
     let status = result.status;
     let reason = result.reason;
 
     let cleanupFailure = null;
+    if (externalServerCleanupFailure) cleanupFailure = externalServerCleanupFailure;
     try {
       assertPortsFree('after phase');
     } catch (error) {

@@ -1334,7 +1334,7 @@ def try_river_chain_secure(
             costs_adventure_mana=False,
         )
     from .cellar_passage import knows_guidance
-    from .concentration import EFFECT_GUIDANCE, start_concentration
+    from .concentration import EFFECT_GUIDANCE
 
     wants_guidance = any(
         token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
@@ -1365,15 +1365,15 @@ def try_river_chain_secure(
         return TurnResult(action, [message], False, costs_adventure_mana=False)
 
     guidance_prelude: list[str] = []
+    spell_facts: dict = {}
     if wants_guidance:
-        # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
-        guidance_roll = engine.roll("1d4", 0).total
-        guidance_prelude = start_concentration(
-            character,
-            spell_name="Guidance",
-            effect=EFFECT_GUIDANCE,
-            bless_roll=guidance_roll,
-        )
+        # Cast Guidance through the spell resolver so the normal spell facts
+        # and concentration contract are shared with every other scene.
+        cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+        if not cast_result.state_changed:
+            return cast_result
+        guidance_prelude = list(cast_result.events)
+        spell_facts = dict(cast_result.spell_facts or {})
 
     if guided_attempt:
         flags[FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED] = True
@@ -1405,6 +1405,7 @@ def try_river_chain_secure(
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],
             True,
+            spell_facts=spell_facts,
             costs_adventure_mana=False,
         )
     first_slip = not flags.get(FLAG_RIVER_CHAIN_SLIPPED)
@@ -1435,6 +1436,7 @@ def try_river_chain_secure(
             recovery,
         ],
         first_slip or guided_attempt,
+        spell_facts=spell_facts,
         costs_adventure_mana=False,
     )
 

@@ -39,6 +39,6 @@ def test_engine_ruleset_constants_match_step2_contract():
 
     facts = engine_facts()
     assert facts["max_mvp_level"] == 5
-    assert facts["modeled_spell_count"] == 35
+    assert facts["modeled_spell_count"] == 37
     assert facts["mvp_classes"] == ["cleric", "fighter", "rogue", "wizard"]
     assert facts["mvp_races"] == ["dwarf", "elf", "halfling", "human"]

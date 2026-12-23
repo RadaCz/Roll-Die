@@ -16,4 +16,17 @@ describe('playerFacingErrors', () => {
   it('exposes stable keys for regression coverage', () => {
     expect(Object.keys(PLAYER_FACING_API_ERRORS).length).toBeGreaterThanOrEqual(10);
   });
+
+  it('localizes a stale scene interaction message', () => {
+    const t = (key: string) => key === 'That scene interaction is no longer available; refresh the scene.'
+      ? 'Tato interakce už ve scéně není dostupná — scénu jsem načetl znovu.'
+      : key;
+    expect(
+      presentPlayerFacingError(
+        'That scene interaction is no longer available; refresh the scene.',
+        'cs',
+        t,
+      ),
+    ).toBe('Tato interakce už ve scéně není dostupná — scénu jsem načetl znovu.');
+  });
 });

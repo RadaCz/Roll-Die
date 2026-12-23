@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from typing import Any, Iterable
 
 # (interaction_id, compiled patterns matching player text)
 _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
@@ -26,6 +26,44 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(
                 r"(?:ask|talk|speak|zept|promluv).{0,24}caldus.{0,40}"
                 r"(?:vault|komnat).{0,24}(?:tag|štít|stit|cedul)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:ask|zept).{0,24}caldus.{0,40}(?:where|kde).{0,24}(?:bell|zvon)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:offer|volunteer|agree|accept|take on|přijmu|prijmu|nabídnu|nabidnu|vezmu|beru).{0,56}"
+                r"(?:quest|mission|task|úkol|ukol|hledání|hledani).{0,48}"
+                r"(?:bell|zvon|recover|stolen|shrine|ukraden)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:offer|volunteer|promise|agree|nabídnu|nabidnu|slibím|slibim).{0,56}"
+                r"(?:find|recover|bring back|return|hunt|track|najít|najit|najdu|vrátit|vratit|"
+                r"chytit|sledovat).{0,48}(?:bell|zvon|shrine bell|stolen|ukraden\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:volunteer|offer|nabídnu|nabidnu).{0,48}"
+                r"(?:hunt|track|find|chase|chytit|sledovat).{0,48}"
+                r"(?:thieves?|bandits?|lupič\w*|lupic\w*|zloděj\w*|zlodej\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:chci|chtěl|chtel|pomůžu|pomuzu|pomoc).{0,40}"
+                r"(?:najít|najit|najdu|hledat|hledám|hledam|vrátit|vratit).{0,40}"
+                r"(?:ukraden\w*|stolen).{0,24}(?:zvon|bell|shrine bell)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:pomůžu|pomuzu).{0,24}(?:ti|vám|vam)?.{0,24}"
+                r"(?:najít|najit|hledat).{0,32}(?:zvon|bell|shrine bell)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kde|where).{0,32}(?:je|is|skončil|skoncil|zmizel|went).{0,32}"
+                r"(?:zvon|bell|shrine bell)",
                 re.I,
             ),
         ),
@@ -208,20 +246,22 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
-        "market.ask_nib_bell",
-        (
-            re.compile(r"(?:zept|promluv|mluv|ask).{0,24}nib.{0,40}(?:zvon|bell)", re.I),
-            re.compile(r"ask nib about the (?:shrine )?bell", re.I),
-        ),
-    ),
-    (
         "crypt.inspect_claw_marks",
         (
             re.compile(r"inspect the claw marks on the sarcophagus lid", re.I),
             re.compile(r"Study the claw marks on the lid", re.I),
             re.compile(
-                r"(?:prohl[eé]d|inspect|examine|study|prozkoum).{0,40}"
-                r"(?:claw|marks|lid|drápy|drapy|víko|viko)",
+                r"(?:look at|glance at).{0,24}(?:the )?(?:claw|scratch).{0,24}(?:lid|marks)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|study|prozkoum|podívat|podivat).{0,40}"
+                r"(?:claw|scratch|škráb|škrab|skrab|marks|lid|drápy|drapy|víko|viko)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:na |at )?"
+                r"(?:škráb|škrab|skrab|claw|scratch).{0,32}(?:vík\w*|vik\w*|lid)",
                 re.I,
             ),
         ),
@@ -231,6 +271,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(
                 r"(?:prohl[eé]d|inspect|examine|prozkoum|otevř|otevr|look).{0,32}"
+                r"(?:sarkof|sarcophag|coffin|rakev|rakvi)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
                 r"(?:sarkof|sarcophag|coffin|rakev|rakvi)",
                 re.I,
             ),
@@ -385,6 +430,39 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "bandit.fallout_deal",
+        (
+            re.compile(
+                r"(?:deal|negotiate|persuade|bargain|vyjedná|vyjedna).{0,48}"
+                r"(?:green\s+hand|brass|mosaz|runner|pier|camp)",
+                re.I,
+            ),
+            re.compile(r"negotiate a deal about the Green Hand brass", re.I),
+        ),
+    ),
+    (
+        "bandit.fallout_pay",
+        (
+            re.compile(
+                r"(?:pay|bribe|zapla\w*|uplác\w*).{0,40}"
+                r"(?:camp\s+heat|heat\s+gold|brass|pier|tábor|tabor)",
+                re.I,
+            ),
+            re.compile(r"pay camp heat gold", re.I),
+        ),
+    ),
+    (
+        "bandit.fallout_fight",
+        (
+            re.compile(
+                r"(?:attack|fight|draw\s+steel|zaútoč|zautoc).{0,40}"
+                r"(?:captain'?s?\s+second|camp\s+second)",
+                re.I,
+            ),
+            re.compile(r"attack the captain's second", re.I),
+        ),
+    ),
+    (
         "shrine.altar_take",
         (
             re.compile(r"\btake gold\b", re.I),
@@ -419,6 +497,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.inspect_bowl",
         (
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:bowl|m[ií]s)", re.I),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
+                r"(?:bowl|m[ií]s[uy]?|ob[eě]t)",
+                re.I,
+            ),
             re.compile(r"inspect the offering bowl", re.I),
         ),
     ),
@@ -475,14 +558,23 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "explore.survey",
         (
-            re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room)", re.I),
+            re.compile(r"^Survey the area$", re.I),
+            re.compile(r"^Prozkoumat okolí$", re.I),
+            re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room|okol)", re.I),
         ),
     ),
     (
         "cellar.inspect_panel",
         (
-            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn|škrab|skrab)", re.I),
-            re.compile(r"(?:co je|pod[ií]vej).{0,24}(?:panel|desku|kamenn|za desk)", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn|škráb|škrab|skrab|scratch)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:co je|pod[ií]vej|pod[ií]vat).{0,24}(?:panel|desku|kamenn|za desk|škráb|škrab|skrab|scratch)",
+                re.I,
+            ),
+            re.compile(r"(?:look at|glance at).{0,16}(?:the )?scratch(?:es)?", re.I),
             re.compile(r"inspect the stone panel", re.I),
         ),
     ),
@@ -499,7 +591,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_dex",
         (
             re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
-            re.compile(r"(?:vypáč|vypac|pry).{0,32}(?:dýk|dyk|dagger|knife|blade|tools|páčidl|pacidl)", re.I),
+            re.compile(
+                r"(?:vypáč|vypac|pry).{0,32}(?:dýk|dyk|dagger|knife|blade|páčidl|pacidl|crowbar)",
+                re.I,
+            ),
             re.compile(r"(?:opatrn|šikovn|sikovn|prsty).{0,32}(?:panel|desku|mechanism)", re.I),
             re.compile(r"work the panel mechanism", re.I),
         ),
@@ -509,7 +604,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"open the panel with mage hand", re.I),
             re.compile(
-                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua]).{0,40}"
+                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua]|m[aá]gov\w*\s*ruk\w*).{0,40}"
                 r"(?:panel|desku|stone|kamenn)",
                 re.I,
             ),
@@ -538,6 +633,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_thieves_tools",
         (
             re.compile(r"pick the panel with thieves['’]? tools", re.I),
+            re.compile(r"(?:vypáč|vypac|pry|pick).{0,48}thieves['’]?\s*tools", re.I),
             re.compile(
                 r"(?:thieves['’]?\s*tools|lockpick|pakl[ií][cč]|zlod[eě]jsk).{0,40}"
                 r"(?:panel|desku|stone|kamenn)",
@@ -570,9 +666,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"inspect the brass token in the silt", re.I),
             re.compile(r"study the brass token in the silt", re.I),
+            re.compile(r"Prozkoumat mosazný žeton v bahně", re.I),
             re.compile(
-                r"(?:prohl[eé]d|inspect|examine|study).{0,24}"
-                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|silt)",
+                r"(?:prohl[eé]d|prozkoum|inspect|examine|study).{0,24}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|mosaz|silt|bahno)",
                 re.I,
             ),
         ),
@@ -581,9 +678,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.ask_mara_brass_token",
         (
             re.compile(r"ask Mara about the brass token", re.I),
+            re.compile(r"Zeptat se Mary na mosazný žeton", re.I),
             re.compile(
-                r"(?:ask|zeptej).{0,24}(?:Mara|Mař|Mar).{0,40}"
-                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic)",
+                r"(?:ask|zeptat|zeptej).{0,24}(?:Mara|Mař|Mary).{0,40}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|mosaz)",
                 re.I,
             ),
         ),
@@ -592,9 +690,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.follow_brass_token_to_market",
         (
             re.compile(r"Follow the broken-moon mark toward the Market", re.I),
+            re.compile(r"Sledovat pečeť zlomeného měsíce k Tržišti", re.I),
             re.compile(
-                r"(?:follow|sleduj).{0,40}(?:broken.?moon|brass|token|moon).{0,40}"
-                r"(?:market|trh|nib|shrine|svatyn)",
+                r"(?:follow|sleduj|sledovat).{0,40}"
+                r"(?:broken.?moon|brass|token|moon|pečeť|pecet|zlomen).{0,40}"
+                r"(?:market|trh|tržišt|nib|shrine|svatyn)",
                 re.I,
             ),
         ),
@@ -604,8 +704,19 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"confront Nib with the broken-moon brass token", re.I),
             re.compile(
-                r"(?:confront|press|ukáž|ukaz|konfront).{0,40}(?:Nib|him).{0,40}"
-                r"(?:broken.?moon|brass|token|moon|žeton|zeton)",
+                r"(?:confront|press|ukáž|ukaz|konfront|předlož|predloz|present|show|d[eé]j).{0,40}"
+                r"(?:Nib|him|ho|něj|překupník\w*|prekupnik\w*).{0,40}"
+                r"(?:broken.?moon|brass|token|moon|žeton|zeton|mosaz)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:broken.?moon|žeton|zeton|mosaz).{0,40}"
+                r"(?:nib|překupník|prekupnik|něj)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:brass\s+token|token.{0,20}brass).{0,40}"
+                r"(?:nib|překupník|prekupnik|něj)",
                 re.I,
             ),
         ),
@@ -615,8 +726,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"reveal the waterway stalker with light", re.I),
             re.compile(
-                r"(?:reveal|light|světlo|svetlo).{0,40}"
-                r"(?:stalker|pronásledovatel|pronasledovatel|waterway|flooded)",
+                r"(?:reveal|light|světlo|svetlo|světlem|svetlem|posvít|posvit|osvětl|osvetl).{0,48}"
+                r"(?:stalker|pronásledovatel|pronasledovatel|waterway|flooded|"
+                r"vod[aěuyí]?|vody|číh|cih|lurk|hid)",
                 re.I,
             ),
             re.compile(
@@ -715,6 +827,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             # Stall wares only — bare "Nib" must not steal fence-board / packing-slip tips.
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|wares|zbož)", re.I),
+            re.compile(
+                r"(?:podívat|podivat|look at).{0,24}(?:se\s+)?(?:na |at )?"
+                r"(?:nib\w*.{0,16})?(?:stall|stánek|stanek)",
+                re.I,
+            ),
             re.compile(r"inspect nib's stall", re.I),
         ),
     ),
@@ -1199,15 +1316,106 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.ask_mara_pilgrims_fear",
+        (
+            re.compile(
+                r"(?:ask|zept).{0,32}mara.{0,48}(?:pilgrim|poutník|poutnik).{0,40}"
+                r"(?:fear|fright|dread|worry)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:ask|zept).{0,40}(?:what|co).{0,32}(?:still\s+)?(?:fear|fright|frighten|dread|worry).{0,32}"
+                r"(?:pilgrim|poutník|poutnik|ferry|shrine)",
+                re.I,
+            ),
+            re.compile(r"ask\s+mara\s+what\s+pilgrims?\s+still\s+fear", re.I),
+            re.compile(r"pilgrims?\s+still\s+fear.{0,32}(?:shrine|ferry|road)", re.I),
+        ),
+    ),
+    (
+        "market.post_brass_fence_read",
+        (
+            re.compile(
+                r"\b(eavesdrop|overhear|listen|lean|watch|case).{0,48}"
+                r"(?:nib|fence|board|stall).{0,40}(?:brass|chalk|runner|gossip|rumor)",
+                re.I,
+            ),
+            re.compile(
+                r"\b(case|watch).{0,32}(?:nib|fence).{0,32}(?:runner|angle|gossip)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "river.post_brass_buyer_read",
+        (
+            re.compile(
+                r"\b(search|scout|listen|watch|study).{0,40}"
+                r"(?:river|ferry|chain|silt|bank).{0,40}(?:brass|buyer|runner|smuggl|gossip)",
+                re.I,
+            ),
+            re.compile(
+                r"\b(brass|buyer|runner|smuggl).{0,32}(?:river|ferry|chain|crossing)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "crypt.revisit_claw_marks_after_echo",
+        (
+            re.compile(
+                r"(?:claw|scratch).{0,32}(?:lid|after|echo|again)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:study|inspect).{0,32}claw.{0,32}(?:echo|ward|after|lid)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
-            re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]", re.I),
+            re.compile(
+                r"(?:talk|speak|mluv|promluv|zept).{0,24}ma[rř]\w*"
+                r"(?!.*(?:brass|mosaz|žeton|zeton|broken.?moon|zlomen))",
+                re.I,
+            ),
             re.compile(
                 r"(?:zept|promluv|mluv|chci se).{0,24}mar[aoy].{0,40}"
-                r"(?:nebezpeč|nebezpec|stopy|vod|stalker|pronásledovatel|pronasledovatel)",
+                r"(?:nebezpeč|nebezpec|stopy|vod|stalker|pronásledovatel|pronasledovatel)"
+                r"(?!.*(?:brass|mosaz|žeton|zeton|broken.?moon|zlomen))",
                 re.I,
             ),
             re.compile(r"talk to mara", re.I),
+            re.compile(
+                r"(?:help|assist|pomůžu|pomuzu|pomoc).{0,32}mar[aoy].{0,48}"
+                r"(?:wound|hurt|injur|zraněn|zranen|raněn|ranen)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|najdu|go|head).{0,24}"
+                r"(?:za |k |to )?ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(r"\bapproach\b.{0,32}\bma[rř]\w*", re.I),
+            re.compile(
+                r"(?:walk|stroll).{0,24}(?:up )?(?:to )?ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(
+                r"(?:přistoup|pribliz|priblíž|přiblíž).{0,32}(?:k )?ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(
+                r"(?:přistoup|pribliz|priblíž|přiblíž).{0,32}ma[rř]\w*.{0,40}(?:tiše|tise|quiet)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:tiše|tise|quiet).{0,32}(?:přiblíž|pribliz|přistoup|approach|creep|sneak).{0,32}ma[rř]\w*",
+                re.I,
+            ),
+            re.compile(r"\b(?:creep|sneak)\b.{0,48}\bma[rř]\w*", re.I),
         ),
     ),
     (
@@ -1254,8 +1462,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "river.scout_silt_breach",
         (
-            re.compile(r"scout.{0,40}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
-            re.compile(r"listen.{0,40}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+            re.compile(r"scout.{0,48}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
+            re.compile(
+                r"(?:listen|hear|naslouch\w*|poslouch\w*).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat|srdc\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat).{0,48}"
+                r"(?:listen|hear|naslouch\w*|poslouch\w*|srdc\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:arcane|arcana|arkan|resonance|čarov|carov).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:pull|wrench|brace|pry).{0,48}"
+                r"(?:chain|ferry).{0,48}(?:breach|silt|scout)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:prohlédn|prohled|prozkoumej|search|inspect).{0,48}"
+                r"(?:breach|ferry|kobold|silt|tunnel|chain|převoz|privoz)",
+                re.I,
+            ),
         ),
     ),
     (
@@ -1263,6 +1495,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"hush.{0,40}(?:kobold|breach|tunnel|silt|ferry)", re.I),
             re.compile(r"stealth.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.ward_silt_breach",
+        (
+            re.compile(r"bind.{0,48}(?:echo|ward).{0,24}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+            re.compile(r"ward.{0,40}(?:breach|ferry|kobold|silt|tunnel|nest)", re.I),
+            re.compile(r"bind the echo ward", re.I),
         ),
     ),
     (
@@ -1299,14 +1539,18 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "market.invent_brass_scheme",
         (
             re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"invent.{0,48}next\s+move.{0,40}(?:smuggl|chalk|brass|fence)", re.I),
             re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+            re.compile(r"ferry\s+grease.{0,40}(?:brass|chalk|smuggl)", re.I),
         ),
     ),
     (
         "shrine.invent_brass_scheme",
         (
             re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"invent.{0,48}next\s+move.{0,40}(?:smuggl|chalk|brass|fence)", re.I),
             re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+            re.compile(r"ferry\s+grease.{0,40}(?:brass|chalk|smuggl)", re.I),
         ),
     ),
     (
@@ -1321,6 +1565,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"gossip|rumou?r|chalk|scrap|seal|burn))",
                 re.I,
             ),
+            re.compile(
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|go|head|přistoup|pribliz|priblíž|přiblíž|"
+                r"approach|walk).{0,24}(?:za |k |to )?caldus",
+                re.I,
+            ),
             re.compile(r"^talk to caldus$", re.I),
         ),
     ),
@@ -1333,13 +1582,37 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"pilgrim|poutnick|iou|úpis|upis))",
                 re.I,
             ),
+            re.compile(
+                r"(?:jdu|jít|jit|půjdu|pujdu|vyrazím|vyrazim|go|head|přistoup|pribliz|priblíž|přiblíž|"
+                r"approach|walk).{0,24}(?:za |k |to )?nib",
+                re.I,
+            ),
             re.compile(r"^talk to nib$", re.I),
         ),
     ),
 )
 
 
-def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[str, float]]:
+_CELLAR_THIEVES_TOOLS_MENTION = re.compile(
+    r"thieves['']?\s*tools|zlod[eě]jsk|pakl[ií][cč]",
+    re.I,
+)
+
+
+def match_interaction_ids(
+    text: str,
+    allowed_ids: Iterable[str],
+    *,
+    interaction_rows: Iterable[dict[str, Any]] | None = None,
+) -> list[tuple[str, float]]:
+    from .scene_interaction_match import (
+        match_named_spell_manipulate_interaction_ids,
+        match_talk_interaction_ids,
+        match_travel_interaction_ids,
+        player_follows_broken_moon_mark_to_market,
+        player_inspects_wet_tracks,
+    )
+
     allowed = set(allowed_ids)
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
     hits: list[tuple[str, float]] = []
@@ -1350,4 +1623,39 @@ def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[s
             if pattern.search(text) or pattern.search(folded):
                 hits.append((interaction_id, 0.85))
                 break
+    if _CELLAR_THIEVES_TOOLS_MENTION.search(text) or _CELLAR_THIEVES_TOOLS_MENTION.search(folded):
+        thieves = [row for row in hits if row[0] == "cellar.panel_thieves_tools"]
+        if thieves and "cellar.panel_thieves_tools" in allowed:
+            drops = {"cellar.panel_force", "cellar.panel_dex"}
+            hits = thieves + [row for row in hits if row[0] not in drops and row[0] != "cellar.panel_thieves_tools"]
+    if (
+        "corridor.inspect_tracks" in allowed
+        and player_inspects_wet_tracks(text)
+        and not any(row[0] == "corridor.inspect_tracks" for row in hits)
+    ):
+        hits.append(("corridor.inspect_tracks", 0.85))
+    if (
+        "corridor.follow_brass_token_to_market" in allowed
+        and player_follows_broken_moon_mark_to_market(text)
+        and not any(row[0] == "corridor.follow_brass_token_to_market" for row in hits)
+    ):
+        hits.append(("corridor.follow_brass_token_to_market", 0.85))
+    if interaction_rows:
+        existing = {row[0] for row in hits}
+        for iid, score in match_travel_interaction_ids(text, allowed, interaction_rows):
+            if iid not in existing:
+                hits.append((iid, score))
+                existing.add(iid)
+        for iid, score in match_talk_interaction_ids(text, allowed, interaction_rows):
+            if iid not in existing:
+                hits.append((iid, score))
+                existing.add(iid)
+        spell_hits = match_named_spell_manipulate_interaction_ids(text, allowed, interaction_rows)
+        if spell_hits:
+            drops = {"cellar.panel_force"}
+            hits = [row for row in hits if row[0] not in drops]
+            for iid, score in spell_hits:
+                if iid not in existing:
+                    hits.append((iid, score))
+                    existing.add(iid)
     return hits

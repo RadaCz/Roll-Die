@@ -153,6 +153,16 @@ def test_ci_classify_subcommand_true_false():
     assert proc.stdout.strip() == "false"
 
 
+def test_ci_classify_merge_push_forces_full_matrix(monkeypatch, capsys):
+    policy = _load_policy()
+    monkeypatch.setattr(policy, "_push_contains_merge_commit", lambda _before, _after: True)
+    monkeypatch.setattr(policy, "_git_diff_name_only", lambda _before, _after: ["docs/only.md"])
+
+    ns = argparse.Namespace(before="b" * 40, after="c" * 40)
+    assert policy.cmd_ci_classify(ns) == 0
+    assert capsys.readouterr().out == "false"
+
+
 def test_deposit_and_apply_roundtrip(tmp_path, monkeypatch):
     f = _load_flush()
     buffer_root = tmp_path / ".agent" / "docs-buffer"

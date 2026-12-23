@@ -270,8 +270,16 @@ def try_study_scribe_chalk(
     )
 
 
-def try_detect_magic_vault_bells(character: CharacterState, action: str) -> TurnResult | None:
-    """Wizard/Cleric Detect Magic reads Bell Chorus rhythm from the vault bells (costs a slot)."""
+def try_detect_magic_vault_bells(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """Route the vault-bells approach through the authoritative spell pipeline.
+
+    This handler only recognizes the scene-specific wording.  Spell knowledge,
+    prepared state, slot consumption, concentration, and structured spell facts
+    all belong to ``GameEngine._cast_spell``; keeping a second slot implementation
+    here made free-text and the normal ``cast Detect Magic`` action disagree.
+    """
     if character.location != VAULT_LOCATION or character.in_combat:
         return None
     folded = _fold(action)
@@ -289,12 +297,18 @@ def try_detect_magic_vault_bells(character: CharacterState, action: str) -> Turn
     )
     if not wants:
         return None
-    if not knows_detect_magic(character):
+    if re.search(
+        r"\b(?:no|not|never|don't|dont|do not|nechci|nechce|nebud|nesmi|nemam|nemuzu|nemůžu)\b"
+        r".{0,48}\b(?:detect magic|reveal the bells?|reveal the vault bells?|"
+        r"read the bells?|sense magic|odhal\w*\s+kouz\w*|zjist\w*\s+magii)\b",
+        folded,
+    ):
         return TurnResult(
             action,
-            ["You do not know Detect Magic — the vault bells stay mute to you."],
+            ["You decide not to cast Detect Magic."],
             False,
             costs_adventure_mana=False,
+            action_rejected=True,
         )
     flags = character.quest_flags
     if flags.get("chapter_one_complete"):
@@ -304,33 +318,12 @@ def try_detect_magic_vault_bells(character: CharacterState, action: str) -> Turn
             False,
             costs_adventure_mana=False,
         )
-    if chorus_prep_active(flags) or flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP):
-        return TurnResult(
-            action,
-            [
-                "You already know the Bell Chorus rhythm — Detect Magic will not teach it twice."
-            ],
-            False,
-            costs_adventure_mana=False,
-        )
-    ok, slot_line = spend_level_one_spell_slot(character)
-    if not ok:
-        return TurnResult(action, [slot_line], False, costs_adventure_mana=False)
-
-    flags[FLAG_DETECT_MAGIC_CHORUS_TIP] = True
-    from app.campaign_facts import record_fact_for_quest_flag
-
-    record_fact_for_quest_flag(character, FLAG_DETECT_MAGIC_CHORUS_TIP)
-    return TurnResult(
-        action,
-        [
-            "Detect Magic: aura lines crawl across the hanging bells — a staggered pulse you can brace for.",
-            "Your first Bell Chorus Wisdom save in the pit will be easier (DC 11 instead of 13).",
-            slot_line,
-        ],
-        True,
-        costs_adventure_mana=False,
-    )
+    spell_result, _ = engine._cast_spell(character, "cast Detect Magic", None)
+    # Keep the player's natural wording in the journal/API while preserving the
+    # complete structured result produced by the spell pipeline.
+    spell_result.action = action
+    spell_result.costs_adventure_mana = False
+    return spell_result
 
 
 def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult | None:

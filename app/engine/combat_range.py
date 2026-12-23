@@ -131,19 +131,17 @@ def consume_ammunition(character: CharacterState, weapon: WeaponDefinition) -> t
         lowered = item.casefold()
         if label not in lowered and not (label == "arrow" and "arrow" in lowered):
             continue
-        if lowered.startswith("20 ") and "arrow" in lowered:
-            character.inventory[index] = "19 arrows"
-            return True, " (1 arrow spent)"
         import re
 
-        match = re.search(r"(\d+)\s*arrow", lowered)
-        if match:
+        match = re.search(r"\b(\d+)\s+(arrows?|bolts?)\b", lowered)
+        if match and match.group(2).startswith(label):
             count = int(match.group(1))
             if count <= 1:
                 character.inventory.pop(index)
-                return True, " (last arrow spent)"
-            character.inventory[index] = f"{count - 1} arrows"
-            return True, " (1 arrow spent)"
+                return True, f" (last {label} spent)"
+            plural = "arrows" if label == "arrow" else "bolts"
+            character.inventory[index] = f"{count - 1} {plural}"
+            return True, f" (1 {label} spent)"
         character.inventory.pop(index)
         return True, f" ({item} spent)"
     return False, ""

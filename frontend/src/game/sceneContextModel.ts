@@ -23,6 +23,7 @@ export interface SceneContextNpcView {
   name: string;
   role: string;
   talkAction: string | null;
+  talkInteractionId: string | null;
 }
 
 export interface SceneContextObjectView {
@@ -30,6 +31,7 @@ export interface SceneContextObjectView {
   label: string;
   state: string;
   inspectAction: string | null;
+  inspectInteractionId: string | null;
   /** Scene Context button verb — matches living OPTIONS, not a generic Inspect. */
   actionVerb: 'inspect' | 'free' | 'help' | 'search' | 'study';
 }
@@ -91,6 +93,8 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   vault_captive: ['vault.free_prisoner'],
   vault_scribe_chalk_trail: ['vault.study_scribe_chalk'],
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
+  landing_false_toll_rope: ['landing.inspect_toll_rope'],
+  wharf_broken_moon_crate: ['wharf.investigate'],
 };
 
 const MARKET_BELL_APPROACH_IDS = new Set([
@@ -102,6 +106,49 @@ const MARKET_BELL_APPROACH_IDS = new Set([
   'market.press_camp_bounty',
   'market.press_green_hand_brand',
 ]);
+
+/** Post-war waterway / brass beats — engine-authored class skills and DCs in outcomes_summary. */
+const MARKET_WATERWAY_APPROACH_IDS = new Set([
+  'market.waterway_fence_line',
+  'market.search_waterway_fence_chalk',
+  'market.search_runner_cache',
+  'market.invent_brass_scheme',
+  'market.sting_ferry_rumormonger',
+]);
+
+const MARKET_SCENE_APPROACH_IDS = new Set([
+  ...MARKET_BELL_APPROACH_IDS,
+  ...MARKET_WATERWAY_APPROACH_IDS,
+]);
+
+/** Shrine talk/study beats with readable costs (not generic travel). */
+const SHRINE_SCENE_APPROACH_IDS = new Set([
+  'shrine.talk_caldus_bell',
+  'shrine.seal_waterway_gossip',
+  'shrine.study_map_fragment',
+  'shrine.collect_pilgrim_favor',
+  'shrine.altar_take',
+  'shrine.altar_respect',
+]);
+
+function buildSceneApproaches(
+  interactions: ScenePackageInteraction[],
+  allowedIds: Set<string>,
+): SceneContextApproachView[] {
+  return interactions
+    .filter(
+      interaction => allowedIds.has(interaction.interaction_id)
+        && Boolean(interaction.outcomes_summary?.trim())
+        && interaction.category !== 'travel'
+        && interaction.category !== 'explore_survey',
+    )
+    .map(interaction => ({
+      interactionId: interaction.interaction_id,
+      label: interaction.label,
+      summary: interaction.outcomes_summary!.trim(),
+      action: interaction.suggested_action_text?.trim() || null,
+    }));
+}
 
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
   if (!npc.talk_available) return null;
@@ -125,6 +172,22 @@ function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageIntera
   return byNpc?.suggested_action_text ?? null;
 }
 
+function talkInteractionIdForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
+  if (!npc.talk_available) return null;
+  const hint = (npc.talk_action_hint || '').trim().toLowerCase();
+  const match = hint
+    ? interactions.find(ix => (ix.suggested_action_text || '').toLowerCase() === hint)
+    : interactions.find(ix => {
+      const action = (ix.suggested_action_text || '').toLowerCase();
+      const name = npc.display_name.toLowerCase();
+      return (
+        (ix.category === 'talk' || ix.category === 'quest' || action.includes('talk') || action.includes('ask'))
+        && action.includes(name)
+      );
+    });
+  return match?.interaction_id ?? null;
+}
+
 function inspectActionForObject(
   object: ScenePackageObject,
   interactions: ScenePackageInteraction[],
@@ -133,6 +196,17 @@ function inspectActionForObject(
   for (const id of OBJECT_ACTION_IDS[object.object_id] ?? []) {
     const match = interactions.find(ix => ix.interaction_id === id);
     if (match?.suggested_action_text) return match.suggested_action_text;
+  }
+  return null;
+}
+
+function inspectInteractionIdForObject(
+  object: ScenePackageObject,
+  interactions: ScenePackageInteraction[],
+): string | null {
+  if (!object.inspectable) return null;
+  for (const id of OBJECT_ACTION_IDS[object.object_id] ?? []) {
+    if (interactions.some(ix => ix.interaction_id === id && Boolean(ix.suggested_action_text))) return id;
   }
   return null;
 }
@@ -258,6 +332,7 @@ export function buildSceneContextView(
       name: npc.display_name,
       role: npc.role,
       talkAction: combatScene ? null : talkActionForNpc(npc, interactions),
+      talkInteractionId: combatScene ? null : talkInteractionIdForNpc(npc, interactions),
     }));
 
   const objects = (pkg.objects ?? []).map(object => ({
@@ -265,6 +340,7 @@ export function buildSceneContextView(
     label: object.label,
     state: object.state,
     inspectAction: combatScene ? null : inspectActionForObject(object, interactions),
+    inspectInteractionId: combatScene ? null : inspectInteractionIdForObject(object, interactions),
     actionVerb: object.object_id === 'crypt_sarcophagus' && object.state !== 'warded'
       ? 'inspect'
       : OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
@@ -302,18 +378,10 @@ export function buildSceneContextView(
           action: interaction.suggested_action_text?.trim() || null,
         }))
       : pkg.location_id === 'The Goblin Market'
-        ? interactions
-          .filter(interaction => (
-            MARKET_BELL_APPROACH_IDS.has(interaction.interaction_id)
-            && Boolean(interaction.outcomes_summary?.trim())
-          ))
-          .map(interaction => ({
-            interactionId: interaction.interaction_id,
-            label: interaction.label,
-            summary: interaction.outcomes_summary!.trim(),
-            action: interaction.suggested_action_text?.trim() || null,
-          }))
-    : [];
+        ? buildSceneApproaches(interactions, MARKET_SCENE_APPROACH_IDS)
+        : pkg.location_id === 'The Shrine of the Forgotten'
+          ? buildSceneApproaches(interactions, SHRINE_SCENE_APPROACH_IDS)
+          : [];
 
   return {
     locationId: pkg.location_id,

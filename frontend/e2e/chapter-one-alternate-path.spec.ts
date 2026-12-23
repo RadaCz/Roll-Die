@@ -3,9 +3,12 @@ import {
   apiTelegramToken,
   bossLoopSnapshot,
   BANDIT_CAMP_SOCIAL_BEAT_MATCH,
+  clickCombatActionIdAwaitState,
+  combatActionIdEnabled,
   fetchCharacterEvents,
   fetchCharacterState,
   journalHasResolutionBeat,
+  syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
   abandonVaultCaptiveViaUi,
@@ -17,7 +20,9 @@ import {
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
+  dismissTurnMomentIfPresent,
   GreenHandSocialMissError,
+  type BellWardenPlayerTurnHook,
   helpWoundedBanditViaUi,
   presentLedgerToCaldusViaUi,
   readBanditBountyViaUi,
@@ -54,6 +59,51 @@ test.setTimeout(600_000);
 const HERO_NAME = 'Kara';
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 const MAX_SOCIAL_JOURNEY_ATTEMPTS = 5;
+
+/** Spec-only: potion / Second Wind / defend before generic kit (items hub only — never Cast spell). */
+const alternateFighterWardenSurvivalTurn: BellWardenPlayerTurnHook = async ({
+  page,
+  request,
+  token,
+  characterId,
+  state,
+}) => {
+  if (state.character_class !== 'fighter' || state.combat_turn !== 'player') return false;
+  const flags = state.combat_flags ?? {};
+  const maxHp = state.max_hp ?? 12;
+  const hp = state.hp ?? maxHp;
+  const urgent = hp <= Math.max(8, Math.floor(maxHp * 0.35));
+  if (!urgent) return false;
+
+  const clickDeckId = async (actionId: string) => {
+    if (!(await combatActionIdEnabled(page, actionId))) return false;
+    if (actionId === 'potion') {
+      const items = page.locator('[data-combat-action-id="items"]').first();
+      if ((await items.getAttribute('aria-expanded')) !== 'true') await items.click();
+    }
+  await clickCombatActionIdAwaitState(page, actionId, {
+      request,
+      token,
+      characterId,
+      state,
+      label: `alternate_${actionId}`,
+    });
+    await dismissTurnMomentIfPresent(page);
+    await syncPlayScreen(page);
+    return true;
+  };
+
+  if (await clickDeckId('potion')) return true;
+  if (
+    !flags.bonus_action_used
+    && state.second_wind_available
+    && (await clickDeckId('second_wind'))
+  ) {
+    return true;
+  }
+  if (!flags.action_used && (await clickDeckId('defend'))) return true;
+  return false;
+};
 
 async function runAlternateThroughSocial(
   page: Page,
@@ -226,7 +276,9 @@ test('UI alternate: mercy green-hand social success through chapter_one_complete
     await recoverAtSafeHubViaUi(page, request, token, characterId);
     await assertAbandonedPitDivergenceViaUi(page, request, token, characterId);
     phase('pit_abandon_residue');
-    token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData);
+    token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData, 64, {
+      playerTurnHook: alternateFighterWardenSurvivalTurn,
+    });
     phase('boss');
     state = await fetchCharacterState(request, token, characterId);
     expect(

@@ -72,6 +72,8 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
     expect(screen.getByText(/Reachable from here/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
+    const lockedRoutes = screen.getByRole('region', { name: 'Locked routes' });
+    expect(within(lockedRoutes).getByRole('button', { name: /Moonbroken Landing.*Locked route/ })).toBeInTheDocument();
   });
 
   it('orients the player before the map and keeps reference details secondary', () => {
@@ -168,6 +170,29 @@ describe('MapScreen', () => {
     expect(onTravel).toHaveBeenCalledTimes(1);
     expect(onTravel).toHaveBeenCalledWith('travel to The Sunken Corridor');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('passes the authored travel ID when the current scene exposes one', () => {
+    const onTravel = vi.fn();
+    const withTravelIdentity = {
+      ...hero,
+      scene_package: {
+        interactions: [{
+          interaction_id: 'travel.to_sunken_corridor',
+          suggested_action_text: 'travel to The Sunken Corridor',
+        }],
+        ui_suggestions: [],
+      },
+    } as unknown as Character;
+    renderMap(
+      <MapScreen character={withTravelIdentity} locations={locations} onTravel={onTravel} />,
+    );
+    const graph = within(screen.getByRole('region', { name: 'Campaign map' }));
+    fireEvent.click(graph.getByRole('button', { name: 'The Sunken Corridor · Available route' }));
+    expect(onTravel).toHaveBeenCalledWith(
+      'travel to The Sunken Corridor',
+      'travel.to_sunken_corridor',
+    );
   });
 
   it('surfaces living campaign recall on map continue path', () => {

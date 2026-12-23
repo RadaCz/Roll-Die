@@ -8,14 +8,82 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `73e07ee6` — ci-fix-only health `git_sha` unset test; invite-gate machine prep (`6d442b17`); MERGED **7** CPE **23–25** + billing **37.4** lineage. |
+| **Branch tip** | `912a66b5` — Green Hand/Echo Ward helper repairs landed; CI #1669 is green on the exact SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`73e07ee6`** — CI run **50108849834** **`success`** (`head_sha` match; owner session 2025-12-17). Prior machine close **`424e8368`** — **50104785297**. Billing postgres **`0fa410b6`** — **50093389317**. |
-| **Local CPE evidence** | MERGED **7** registry: scene-first **23**, plates **24** (9/9 WebP), EN smoke **25** on tip lineage; WebView **not** claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — MERGED **8** CPE **27–30** (human) + řádek **19** WebView prep; machine MERGED **6–7** closed. |
+| **Last verified green** | Product code tip **`912a66b5fad36c031729987e33ab967c051a7b97`** — [full CI **#1669**](https://github.com/RadaCz/Roll-Die/actions/runs/51329573192), **`success`** (`head_sha` match; 21/21 executed jobs). Docs contracts **#113** are also green. |
+| **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
+
+### 2026-12-22 — deterministic combat contracts + combat item UI parity
+
+**Shipped:** invalid potion/charm/Channel Divinity attempts no longer consume an action; warning charm and muted brass dust use the same combat turn closure as potions and muted dust is now exposed from the combat Items panel; Rogue Cunning Dash/Disengage cannot spend a bonus action on the enemy turn; Action Surge preserves its specific invalid-use reason; equipment changes in combat validate ownership, consume the main action, and explain blocked equip/sheathe controls on mobile; crossbows use one-at-a-time bolts and the bandit reward includes 20 bolts; `two-handed`, `loading`, and `heavy` weapon rules are enforced; shortsword, rapier, and dagger use piercing damage; Spare the Dying and later-location locked-route display are closed; progression-simulator turn sequencing was already fixed in `bf2ec2ec`.
+
+**Verify:** frontend combat/equipment UI contracts **65 passed** across the targeted slices and typecheck green; targeted backend combat/inventory contracts **69 passed** with no warnings; [CI #1660](https://github.com/RadaCz/Roll-Die/actions/runs/51202676446) green on exact `8a85e42ffe0c9d140860d7f43f74be53556a7d79` (22/22 jobs, including PostgreSQL).
+
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Green Hand visual plates, action-economy, equipment, Spare the Dying, locked-route blockers, and the machine-proven organic first run are closed; this is not yet a human-accepted public alpha.
+
+**UI audit:** competitor screenshots reinforce a compact combat status strip, explicit Weapons/Spells/Items/Abilities grouping, readable action costs, and visible Main hand/Off hand/Armor/Ammo slots. These are useful readability references for Roll&Die; no competitor assets or copied UI were added.
+
+### 2026-12-23 — reaction interruption and actual-hit contracts
+
+**Shipped:** an opportunity-attack reaction now resumes the interrupted player turn without refreshing actions, movement, reaction or Shield duration; pending reactions prevent premature enemy-turn advancement. Paralyzed heroes and sleeping/turned foes cannot react. Shield validates spell access, slot and reaction before spending, preserves a specific rejection reason, and accepts Czech `seslat Štít` as well as English. On-hit saves now require a real hit, including opportunity attacks; misses and Shield deflections cannot apply ghoul paralysis.
+
+**Verify (local):** reaction/Dodge suite **41 passed** after updating two strict test spies to forward the new hit-facts parameter; related reaction/save/API contracts **76 passed**; existing combat-reactions + ghoul-paralysis browser slice **2 passed**, runner exit **0**, harness **0 errors / 0 warnings**. New API boundary fixtures verify CS/EN reaction resolution, persistence/reload and idempotent replay; they are not an organic-playthrough claim. The full backend run before the spy repair had **3794 passed, 2 failed, 6 skipped**, with the known local Starlette/httpx warning; final full-matrix proof is delegated to the push CI.
+
+**Integration check:** GitHub comparison at this landing was **307 ahead / 8 behind** `main` (`1ddde048`); the main-only tree delta from merge base `d0fc5a5d` contains five screenshot additions. `git merge-tree --write-tree HEAD origin/main` exited **0** with no conflicts and only those screenshot additions. This checks merge conflicts, not an actual merge/deploy or runtime acceptance.
+
+**Open:** physical Android/iOS Telegram WebView, Railway runtime SHA, human acceptance and the explicitly deferred RPG scope remain open. No production deployment or `main` merge was performed.
+
+### 2026-12-23 — CI #1666 failure classification and focused repair
+
+**Evidence:** [CI #1666](https://github.com/RadaCz/Roll-Die/actions/runs/51267147609) on exact `9bafd03c83b48e21c562c27c84d4d4a5714f4fb2` failed in `e2e (regression class slices)`, `e2e (regression open intent)` and `e2e (journey wizard)`. Backend, PostgreSQL and frontend passed. Docs contracts **#110** passed. The Starlette/httpx deprecation warning is present in CI as well as locally; it is not local-only.
+
+**Cause / fix-forward:** Inflict Wounds killed its target and the UI correctly closed combat; its spec still required a live combat-deck roll. It now verifies the persisted attack beat unconditionally and compares the visible roll/AC either in the live deck or the expanded saved journal after Victory. Both Warden timeouts stalled on a `.combat-boss-phase` text read after the engine had already respawned the defeated hero at the Cellar (`hp=1`, `in_combat=false` in trace/API). Phase probes now return when the fight is over and read existing nodes without waiting for a deleted card; active engine phase-II display assertions remain strict. No timeout or boss gate was increased.
+
+**Local repair proof:** `cleric-inflict-wounds.spec.ts` **1 passed** (runner **83 s**, exit **0**); `wizard-cantrip-finish.spec.ts` + `vault-captive-pit-ui-playpass.spec.ts` **4 passed** (runner **442 s**, exit **0**), including recovery/re-engagement, Caldus report and reload. `typecheck:e2e` exit **0**; harness validator **0 errors / 0 warnings**; harness/phase-timeout pytest **12 passed**. Exact-SHA CI for the repair remains pending at landing.
+
+### 2026-12-23 — CI #1667: defeat cleanup at the engine source
+
+**Evidence:** [CI #1667](https://github.com/RadaCz/Roll-Die/actions/runs/51272022642) on exact `5b163fdd540432ea325a4c06e185fe28990fa27e` passed the three previously failing E2E branches but failed `e2e (journey spine)`: the final Warden never entered phase II. API states from the trace showed a fresh boss with `boss_phase=1`, HP below half, and stale `bell_warden_chorus_triggered=true` from a prior defeat. This is an engine defect, not permission to weaken the phase-II assertion.
+
+**Fix-forward:** normal/Hardcore defeat now calls the same encounter cleanup as other combat exits. It clears the combatant, reaction window, Shield, enemy spell riders, positioning, economy and boss marker before recovery is persisted. Existing normal 1-HP recovery, Hardcore death, inventory and story choices remain covered by regression assertions. A new Warden can fire a fresh Chorus after reload. Targeted phase/defeat/chapter/reaction proof: **65 passed**, no warnings. Final local backend proof: **3801 passed, 6 skipped**, with `-W error::starlette.exceptions.StarletteDeprecationWarning`; primary spine UI: **1 passed**, all phases pass, exit **0**.
+
+### 2026-12-23 — Starlette TestClient transport warning removed at the source
+
+**Fix-forward:** the development lock now includes hash-pinned `httpx2==2.18.1` support for Starlette's current TestClient transport, while runtime HTTPX remains independent. The dependency smoke test asserts that TestClient is backed by `httpx2.Client`; no warning suppression or production dependency change was introduced. Local full backend proof above is clean with the warning promoted to an error, `pip check` is clean, and `scripts/dependency_audit.py` remains clean with its existing two allowlisted IDs.
+
+### 2026-12-23 — CI #1668: two valid-path E2E helper defects isolated
+
+**Evidence:** [CI #1668](https://github.com/RadaCz/Roll-Die/actions/runs/51321334272) on exact `f162013ca4eb2f32465de2f4a431fddd17f9621e` passed backend, PostgreSQL, frontend, all regression shards, all class journeys, alternate, critical journeys, responsive and visual checks. The registered `e2e (journey spine)` job stopped in phase 1 because the natural clean path failed Investigation, paid Vex hush at the yard (a valid branch that already completes the Green Hand adventure), then the helper incorrectly demanded the evidence-report chip. Its second clean-path attempt also exposed a helper contract bug: after a legitimate Echo Ward combat fallback, `waitForAdventureComposerReady()` waited for a textbox although combat correctly exposes only the combat deck.
+
+**Fix-forward:** the Green Hand helper now branches on the persisted `green_hand_adventure_complete` result and only requests Caldus's report when evidence is still pending. The shared E2E wait accepts either an idle adventure composer or an idle combat screen. Local evidence: E2E typecheck **exit 0**, clean first-run path **1 passed**, harness validator **0 errors / 0 warnings**, suite **ALL PHASES PASS** (478 s). The registered full spine is being rerun on the repair commit; no assertion was weakened.
+
+### 2026-12-23 — CI #1669 green + Disengage economy closure
+
+**Evidence:** [CI #1669](https://github.com/RadaCz/Roll-Die/actions/runs/51329573192) on exact `912a66b5fad36c031729987e33ab967c051a7b97` is **`success`** across all 21 executed product jobs; the journey spine reports all five phases passed. Backend reports **3775 passed, 11 skipped, 21 deselected** in its CI scope, with no Starlette deprecation warning. The remaining runner warnings are Node/GitHub Actions deprecation notices, not pytest warnings.
+
+**Fix-forward:** normal and Cunning `Disengage` now use the same post-action enemy-turn gate as other combat actions and preserve enemy save facts / combat exit state. This closes the case where a valid Disengage had spent all available action pools but left initiative waiting for a manual `end turn`. Regression matrix: **21 passed** for movement/economy and **69 passed** across the broader combat rejection/reaction contracts.
+
+**Open:** physical Android/iOS Telegram WebView, Railway runtime SHA, public bot/Mini App URL, human acceptance and the explicitly deferred RPG scope remain open. `Dash` intentionally keeps the player turn open while its newly granted movement remains available.
+
+### 2026-12-22 — remaining combat economy holes closed
+
+**Shipped:** a second `Aid` cast no longer consumes an action when it is already active; ranged weapons cannot spend a reaction on an opportunity attack; equipment and Preserve Life cannot bypass action costs through malformed/direct callers; Character Inventory now disables potion and muted-brass-dust controls after the action is spent and explains why.
+
+**Verify:** local backend **3776 passed, 6 skipped** with one known Starlette/httpx deprecation warning; targeted frontend contracts **29 passed** and typecheck green; [CI #1662](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) green on exact `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` (21/21 executed jobs).
+
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. This remains machine-verified progress, not human-accepted public alpha.
+
+### 2026-12-22 — Green Hand visuals + organic continuation proof
+
+**Shipped:** four original painted WebP plates now cover Moonbroken Landing, Soft Ledger Cut, North Brass Yard, and Broken Moon Wharf; runtime location mapping, scene fixtures, and the visual E2E inventory cover all **13/13** Chapter One + Green Hand plates. The dead `LocationArt` placeholder was removed. The continuous same-hero proof now returns Crypt → Underground River → Sunken Corridor → Shrine through visible Mini App composer actions; aftermath and charm-residue travel also stay in the UI path, with API reads used only for authoritative assertions. Playwright project timeout and ambient color-flag warnings were removed from the harness.
+
+**Verify:** [CI #1660](https://github.com/RadaCz/Roll-Die/actions/runs/51202676446) green on exact `8a85e42ffe0c9d140860d7f43f74be53556a7d79`; local Green Hand visual slice **13 passed**, pinned continuation **1 passed**, clean first-run continuation **1 passed** without `/__e2e/` mutation calls, typecheck green, harness **0 error(s), 0 warning(s)**.
+
+**Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification; and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Playwright remains useful machine evidence, not Telegram WebView acceptance; this is still not a human-accepted public alpha.
 
 ### 2025-12-17 — Row **18** machine flush + row **19** prep (docs-rules)
 
@@ -479,7 +547,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
 | **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` Pit band + read-only Scene Context; `vault-captive-pit-ui-playpass` 3/3 local (exit **0** incl. engine Phase II path); flex fix on `.play-world-stage-combat`; CI pending on final tip. |
 | **23** | **DONE** | Scene-first Play UI | `docs/cpe-item-23-scene-first-play-evidence.json`; gate `cpe-scene-first-play-item23-evidence`; responsive + row **17** inheritance. |
-| **24** | **DONE** | Location plates (minimum) | `docs/friend-player-location-plates-inventory.json` — **9/9** WebP; gate `friend-player-location-plates-inventory`. |
+| **24** | **DONE** | Location plates (minimum + continuation) | `docs/friend-player-location-plates-inventory.json` — historical minimum **9/9** WebP; shipped Green Hand continuation adds **4/4**, runtime visual inventory **13/13**. |
 | **25** | **DONE** | English critical paths | `tests/test_chapter_one_english_critical_paths.py` + Market depth smoke on tip lineage. |
 | **26** | **DONE** | `service.py` modular split | CI **#911** on `23a0af1`; `service.py` **559** LOC; `test_service_backbone_modules` + full `backend` matrix green. |
 | **27** | QUEUED | Unguided human playtest | 2–3 WebView sessions; `CLOSED_ALPHA_PLAYTEST_NOTES.md`; W1–W11 Android + iOS. |
@@ -621,7 +689,7 @@ Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 - [ ] **21** — Defeat / Caldus coda uses persisted flags in echo + journal; not generic-only when prep flags exist.
 - [x] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
 - [x] **23** — 320–430 px screenshot matches region order vs fantasy target + FANTASY_PLAY_VISUAL_SYSTEM.
-- [x] **24** — Friend-path plates inventory: WebP vs SVG per `location_id`; **9/9** WebP on tip registry.
+- [x] **24** — Friend-path plates inventory: historical registry **9/9** WebP plus shipped Green Hand continuation **4/4**; runtime visual inventory **13/13**.
 
 **Out of scope here:** full Play reskin code (**23**), new locations, combat rewrite.
 

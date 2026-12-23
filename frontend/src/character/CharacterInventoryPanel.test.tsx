@@ -40,7 +40,25 @@ function wrap(ui: ReactNode): RenderResult {
   return render(<LocaleProvider>{ui}</LocaleProvider>);
 }
 
+function wrapCs(ui: ReactNode): RenderResult {
+  localStorage.setItem('app_locale', 'cs');
+  return render(<LocaleProvider>{ui}</LocaleProvider>);
+}
+
 describe('CharacterInventoryPanel', () => {
+  it('uses Czech accessible names without English catalog ids', () => {
+    const fighterPack = {
+      ...base,
+      inventory: ['shortsword', 'chain mail', 'shield', "artisan's tools"],
+    };
+    wrapCs(<CharacterInventoryPanel character={fighterPack} onInventoryAction={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'krátký meč' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'kroužková zbroj' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'štít' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'řemeslnické nářadí' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /shortsword/i })).not.toBeInTheDocument();
+  });
+
   it('shows fantasy pack chrome and offers equip for wieldable weapons', () => {
     const onAction = vi.fn();
     wrap(<CharacterInventoryPanel character={base} onInventoryAction={onAction} />);
@@ -232,5 +250,81 @@ describe('CharacterInventoryPanel', () => {
     expect(screen.getByTestId('inventory-return-to-fight')).toHaveAttribute('data-action', 'return-to-fight');
     fireEvent.click(screen.getByTestId('inventory-return-to-fight'));
     expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps muted brass dust usable on the player combat turn', () => {
+    const onAction = vi.fn();
+    wrap(
+      <CharacterInventoryPanel
+        character={{
+          ...base,
+          inventory: ['Muted brass dust'],
+          in_combat: true,
+          combat_turn: 'player',
+          combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+        }}
+        onInventoryAction={onAction}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Muted brass dust/i }));
+    const use = screen.getByRole('button', { name: /Use muted brass dust/i });
+    expect(use).toBeEnabled();
+    fireEvent.click(use);
+    expect(onAction).toHaveBeenCalledWith('use muted brass dust');
+  });
+
+  it('disables potion and muted dust after the combat action is spent', () => {
+    const hero = {
+      ...base,
+      inventory: ['Healing Potion', 'Muted brass dust'],
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+      combat_flags: { action_used: true, bonus_action_used: false },
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Healing Potion/i }));
+    const potion = screen.getByRole('button', { name: /Use potion/i });
+    expect(potion).toBeDisabled();
+    expect(potion).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+
+    fireEvent.click(screen.getByRole('button', { name: /Muted brass dust/i }));
+    const dust = screen.getByRole('button', { name: /Use muted brass dust/i });
+    expect(dust).toBeDisabled();
+    expect(dust).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+  });
+
+  it('blocks equipment after the combat action is already spent', () => {
+    const hero = {
+      ...base,
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combat_flags: { action_used: true, bonus_action_used: false },
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
+    expect(screen.getByText(/already used your action/i)).toBeInTheDocument();
+    const equip = screen.getByRole('button', { name: /^Equip$/i });
+    expect(equip).toBeDisabled();
+    expect(equip).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+  });
+
+  it('explains why a worn weapon cannot be sheathed after the action is spent', () => {
+    const hero = {
+      ...base,
+      in_combat: true,
+      combat_turn: 'player' as const,
+      combat_flags: { action_used: true, bonus_action_used: false },
+      item_instances: [
+        { instance_id: '1', definition_id: 'longsword', name: 'Longsword', equipped_slot: 'weapon' as const, equipped: true, attack_bonus: 0 },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
+
+    const sheathe = screen.getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i });
+    expect(sheathe).toBeDisabled();
+    expect(sheathe).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
   });
 });

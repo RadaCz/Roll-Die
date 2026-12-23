@@ -58,5 +58,5 @@ def test_open_intent_architecture_gate_cmd_exits_zero():
 def test_open_intent_central_dispatch_imports():
     from app.director import open_intent as mod
 
-    assert len(mod.OPEN_INTENT_HOOKS_BEFORE_ENGINE_INTENT) == 3
+    assert len(mod.OPEN_INTENT_HOOKS_BEFORE_ENGINE_INTENT) == 6
     assert len(mod.OPEN_INTENT_HOOKS_AFTER_ENGINE_INTENT) == 5

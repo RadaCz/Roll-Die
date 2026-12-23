@@ -36,7 +36,8 @@
 .app-shell.play-active .bottom-nav {
   position: relative;
   z-index: 5;
-  min-height: calc(48px + var(--safe-bottom, 0px));
+  min-height: calc(48px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  padding-bottom: calc(4px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   border-top: 1px solid color-mix(in srgb, #000 55%, transparent);
   background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, #000);
   opacity: 0.96;
@@ -578,6 +579,13 @@
   line-height: 1.25;
 }
 
+.play-situation-npc {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 72%, var(--text));
+}
+
 .play-situation-lede {
   margin: 4px 0 0;
   font-size: 0.82rem;
@@ -955,9 +963,14 @@
 
 .play-situation-objective-hint-collapsed {
   margin: 0.25rem 0 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.35;
-  color: color-mix(in srgb, var(--text, #e8dcc8) 78%, transparent);
+  font-weight: 650;
+  color: color-mix(in srgb, var(--fantasy-parchment-ink, #2a1f14) 88%, #1a1208);
+}
+
+.adventure-screen .play-situation.adventure-scene-context .play-situation-objective-hint-collapsed {
+  color: #3f2c12;
 }
 
 .adventure-scene-quest-link-inline {
@@ -1681,8 +1694,14 @@
     color: #402414;
   }
 
-  .adventure-screen .play-situation-compact-closed-row .play-situation-risk {
+  .adventure-screen .play-situation-compact-closed-row .play-situation-npc {
+    grid-column: 1 / -1;
     grid-row: 3;
+    min-width: 0;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-risk {
+    grid-row: 4;
   }
 
   .adventure-screen .play-situation-compact-closed-row :is(.play-situation-glyph, .play-situation-echo-kicker) {
@@ -1690,8 +1709,38 @@
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-echo {
-    grid-row: 4;
+    grid-row: 5;
     margin-top: 4px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-compact-collapsed {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-compact-collapsed .play-situation-objective-label {
+    display: inline;
+    color: #5c3818;
+    font-size: clamp(0.68rem, 3vw, 0.76rem);
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    margin-right: 0.35em;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-hint-collapsed {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #3f2c12;
+    font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+    font-weight: 650;
+    margin: 2px 0 0;
   }
 
   .adventure-scene-place {
@@ -2512,6 +2561,18 @@
   display: none;
 }
 
+.play-feed-pacing .play-feed-latest-share {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.play-feed-pacing .play-feed-latest-share .share-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+
 .play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-beat:not(:last-child) {
   margin-bottom: 0;
 }
@@ -2681,6 +2742,40 @@
   border-radius: 16px;
   background: var(--surface, #182019);
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 430px) {
+  .action-composer-immersive .composer-action-sheet,
+  .action-composer-immersive .composer-spell-sheet,
+  .action-composer-immersive .composer-help-popover {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--app-bottom-nav-height, 52px) + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+    z-index: 31;
+    margin: 0;
+    max-height: min(58vh, 420px);
+    border-radius: 16px 16px 0 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .action-composer-immersive .composer-sheet-backdrop {
+    touch-action: none;
+  }
+
+  .composer-spell-sheet-list button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: 52px;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .composer-spell-sheet-list small {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
 }
 
 .composer-spell-sheet-list {
@@ -3039,6 +3134,56 @@
   color: var(--text-soft);
   opacity: 0.85;
   text-decoration: line-through;
+}
+
+.combat-economy-strip.combat-economy-status li {
+  pointer-events: none;
+  cursor: default;
+  list-style: none;
+}
+
+.combat-economy-strip.combat-economy-status li span {
+  display: inline-block;
+}
+
+.combat-result-facts-primary {
+  border-color: color-mix(in srgb, var(--accent-verb) 42%, var(--border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-verb) 18%, transparent);
+}
+
+.combat-outcome-vitals {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.play-earlier-beats-fold {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.play-earlier-beats-fold summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--text-soft) 22%, transparent);
+  background: color-mix(in srgb, var(--surface-deep) 92%, #000);
+  color: var(--muted);
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style-position: inside;
+}
+
+.play-earlier-beats-body {
+  margin-top: 8px;
+  opacity: 0.82;
+}
+
+.play-earlier-beats-body .journal-beat:not(:last-child) {
+  margin-bottom: 6px;
 }
 
 .combat-tactical-hint {
@@ -4141,6 +4286,83 @@
     max-height: none;
     overflow: visible;
   }
+
+  /* Paralyzed Continue must fit without page scroll — drop decorative world stage. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has(.combat-action-deck-paralyzed) .play-world-stage-combat {
+    display: none;
+  }
+
+  /* After a resolved beat: reclaim vertical space for Turn outcome above the deck. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .play-world-stage-combat:not(:has([data-testid='play-scene-illustration'][data-location-key*='pit'])) {
+    display: none;
+  }
+
+  /* Pit boss: keep read-only Scene Context visible; compact illustration only. */
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .play-world-stage-combat:has([data-testid='play-scene-illustration'][data-location-key*='pit']) [data-testid='play-scene-illustration'] {
+    max-height: min(20vh, 108px);
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) {
+    overflow: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-arena {
+    flex: 0 1 auto;
+    max-height: min(34vh, 220px);
+    overflow-y: auto;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-v2-story {
+    flex: 0 1 auto;
+    min-height: min(24vh, 132px);
+    max-height: min(30vh, 168px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-hero-strip,
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .turn-delta-strip {
+    flex: 0 0 auto;
+  }
+
+  .combat-screen.combat-v2.text-first.play-scene-dominant:has([data-testid="combat-latest-outcome"]):not(
+    :has(.combat-action-deck-paralyzed)
+  ) .combat-action-deck {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  /* Paralyzed + outcome: tighter bands so Continue stays in the 740px viewport at 320px width. */
+  .combat-screen.combat-v2:has(.combat-action-deck-paralyzed):has([data-testid="combat-latest-outcome"]) .combat-v2-story {
+    min-height: 0;
+    max-height: min(18vh, 104px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .combat-screen.combat-v2:has(.combat-action-deck-paralyzed):has([data-testid="combat-latest-outcome"]) .combat-arena {
+    max-height: min(28vh, 176px);
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 360px) {
@@ -5026,7 +5248,7 @@
   z-index: 6;
   flex: 0 0 auto;
   margin: 0 -18px;
-  padding: calc(6px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 8px;
+  padding: calc(4px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 6px;
   border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
   background:
     linear-gradient(
@@ -5035,6 +5257,11 @@
       color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
     );
   backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, transparent);
+}
+
+.play-adventure-top-bar .play-hero-row {
+  gap: 6px 10px;
 }
 
 .play-adventure-top-location {
@@ -5043,6 +5270,15 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.02em;
+}
+
+.play-chapter-one-layout .play-world-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin: 0 10px 4px;
+  padding: 0 2px;
+  min-width: 0;
 }
 
 .play-adventure-top-quest {
@@ -5106,12 +5342,67 @@
   }
 }
 
+/* Short phones: after a beat, keep a plate strip so the latest reply can share the scrollport. */
+@media (max-height: 580px) {
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-illustration,
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-dominant .play-scene-illustration {
+    min-height: 56px;
+    max-height: 64px;
+    height: 64px;
+  }
+}
+
 .play-chapter-foot {
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex: 0 0 auto;
   min-height: 0;
+}
+
+.play-chapter-foot-coaching {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.play-chapter-foot-coaching:empty {
+  display: none;
+}
+
+.play-chapter-foot-coaching .play-coaching-strip {
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.play-chapter-foot-coaching .play-coaching-text {
+  font-size: 0.78rem;
+  line-height: 1.32;
+  opacity: 0.92;
+}
+
+@media (max-width: 430px) {
+  .play-chapter-foot-coaching .explore-dice-onboarding {
+    order: 2;
+  }
+
+  .play-chapter-foot-coaching .play-coaching-strip {
+    order: 1;
+    border-top: none;
+    padding-top: 2px;
+  }
+}
+
+.play-chapter-one-layout .play-character-rail-identity,
+.play-chapter-one-layout .play-character-rail > .play-immersive-hp.play-hero-hp {
+  display: none;
 }
 
 .play-character-rail {
@@ -5195,10 +5486,6 @@
   opacity: 0.45;
 }
 
-.play-chapter-one-layout .play-world-stage-head {
-  display: none;
-}
-
 .play-situation-compact-closed {
   margin-top: 4px;
   padding: 0;
@@ -5230,7 +5517,8 @@
 }
 
 .play-situation-compact-closed-row .play-situation-title,
-.play-situation-compact-closed-row .play-situation-lede {
+.play-situation-compact-closed-row .play-situation-lede,
+.play-situation-compact-closed-row .play-situation-npc {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.25;
@@ -5333,49 +5621,12 @@
 @media (max-width: 430px) {
   .adventure-screen.play-chapter-one-layout .play-chapter-body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 6px;
   }
 
+  /* Hero HUD lives in the sticky top bar — avoid a duplicate vitals strip. */
   .adventure-screen.play-chapter-one-layout .play-character-rail {
-    grid-row: 1;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-    padding: 5px 8px;
-  }
-
-  .play-chapter-one-layout .play-character-rail-identity {
-    flex: 1 1 70px;
-    min-width: 0;
-    align-items: flex-start;
-    text-align: left;
-    gap: 1px;
-  }
-
-  .play-chapter-one-layout .play-character-rail .play-hero-monogram {
-    display: none;
-  }
-
-  .play-chapter-one-layout .play-character-rail .play-hero-hp {
-    flex: 1 1 70px;
-    width: auto;
-    min-width: 0;
-  }
-
-  .play-chapter-one-layout .play-character-rail-nav {
-    flex: 1 0 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
-    gap: 4px;
-    margin: 0;
-    min-width: 0;
-  }
-
-  /* The persistent bottom navigation owns these destinations. */
-  .adventure-screen.play-chapter-one-layout .play-character-rail-nav {
     display: none;
   }
 
@@ -5394,7 +5645,7 @@
   }
 
   .adventure-screen.play-chapter-one-layout .play-chapter-main {
-    grid-row: 2;
+    grid-row: 1;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
@@ -5426,15 +5677,11 @@
     overflow: visible !important;
   }
 
-  /* Mobile feed: full chronicle in play-chapter-main scroll — not peek-only last beat. */
+  /* Mobile feed: latest beat primary; earlier beats live in .play-earlier-beats-fold (closed by default). */
   .adventure-screen.play-chapter-one-layout .game-play-story.game-play-story-peek {
     flex: 0 0 auto;
     max-height: none;
     overflow: visible;
-  }
-
-  .adventure-screen.play-chapter-one-layout .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
-    display: block;
   }
 
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat-play-feed {
@@ -5457,6 +5704,12 @@
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:last-child .journal-narration-prose {
     font-size: 0.94rem;
     line-height: 1.48;
+    /* Long replies scroll inside the beat so play-chapter-main does not shove the plate away. */
+    max-height: min(32vh, 10.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 4px;
   }
 
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary {
@@ -5480,6 +5733,10 @@
 }
 
 @media (max-width: 360px) {
+  .adventure-screen .play-situation-compact-closed-row :is(.play-situation-title, .play-situation-lede) {
+    -webkit-line-clamp: 1;
+  }
+
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary-label {
     max-width: 42vw;
     overflow: hidden;
@@ -5541,20 +5798,46 @@
     padding: calc(3px + var(--app-safe-top, 0px)) 10px 4px;
   }
 
-  .screen.adventure-screen .play-adventure-top-location {
+  .adventure-screen .play-adventure-top-bar .play-hero-monogram {
+    width: 38px;
+    height: 38px;
+    font-size: 0.92rem;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-risk {
+    margin-bottom: -1px;
+  }
+
+  .adventure-screen .play-world-stage-head .play-world-location {
     margin: 0;
-    font-size: clamp(1.05rem, 5.2vw, 1.3rem);
-    line-height: 1.17;
+    padding: 2px 0 4px;
+    font-size: clamp(1.08rem, 5.4vw, 1.35rem);
+    line-height: 1.15;
     color: var(--fantasy-gold-bright, #e8d5a3);
   }
 
-  .adventure-screen .play-adventure-top-quest {
-    margin: 2px 0 0;
-    font-size: 0.8rem;
+  @media (min-height: 701px) and (max-height: 860px) {
+    .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
+      min-height: 100px;
+      height: clamp(100px, 18vh, 132px);
+      max-height: 132px;
+    }
   }
 
-  .adventure-screen .play-adventure-top-quest .eyebrow {
-    display: none;
+  @media (min-height: 861px) and (max-height: 960px) {
+    .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
+      min-height: clamp(100px, 22vh, 160px);
+      height: clamp(100px, 24vh, 180px);
+      max-height: min(28vh, 180px);
+    }
+  }
+
+  @media (min-height: 861px) {
+    .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
+      min-height: clamp(148px, 30vh, 210px);
+      height: clamp(156px, 32vh, 220px);
+      max-height: min(36vh, 228px);
+    }
   }
 
   .adventure-screen .play-scene-illustration.has-photo .play-scene-illustration-vignette {
@@ -5661,20 +5944,22 @@
   }
 
   .adventure-screen .explore-dice-chip {
-    height: 100%;
-    padding: 2px 4px;
-    gap: 4px;
+    min-height: 44px;
+    height: auto;
+    padding: 6px 8px;
+    gap: 6px;
     border: 1px solid #96723f;
     border-radius: 7px;
     background: #25201c;
     color: #f3deaf;
-    font-size: 0.76rem;
-    line-height: 1.12;
+    font-size: 0.78rem;
+    line-height: 1.2;
   }
 
   .adventure-screen .explore-dice-face {
-    flex-basis: 24px;
-    height: 26px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
   }
 
   .adventure-screen .explore-dice-label {
@@ -5743,6 +6028,8 @@
     padding: 2px 6px 3px;
     margin-inline: -7px;
     font-size: 0.82rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   /* The details button already provides the row height. A wrapped title
@@ -5771,8 +6058,144 @@
   }
 }
 
+/* Short phones: keep plate world-dominant (≥100px) while risk/objective stay above composer. */
+@media (max-width: 430px) and (max-height: 700px) {
+  .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-opening-narration {
+    display: none;
+  }
+
+  .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .game-play-story.game-play-story-peek {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .play-chapter-one-layout .play-world-stage-head {
+    margin-bottom: 2px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row {
+    padding-bottom: 2px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-compact-collapsed .play-situation-objective-hint-collapsed {
+    margin-bottom: 0;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-atmosphere-line {
+    padding-block: 4px 6px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row :is(.play-situation-risk, .play-situation-echo) {
+    line-height: 1.22;
+  }
+
+  .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
+    min-height: 100px !important;
+    height: 100px !important;
+    max-height: 100px !important;
+  }
+
+  .adventure-screen .explore-dice-onboarding p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .adventure-screen .explore-dice-onboarding-dismiss {
+    min-height: 34px;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row :is(.play-situation-title, .play-situation-lede) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-risk > span:last-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-objective-hint-collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* After a beat: keep a world-dominant plate strip (>=96px glance contract) on short phones. */
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat:has(.play-situation.is-collapsed) .play-scene-illustration {
+    min-height: 100px !important;
+    height: 100px !important;
+    max-height: 100px !important;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
+    max-height: min(22dvh, 118px);
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-risk {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 430px) and (max-height: 600px) {
   .game-screen.text-first.adventure-screen.play-chapter-one-layout .play-scene-illustration {
     height: 100px !important;
+  }
+
+  /* After a beat on very short heights: smallest honest plate, still above keyboard-shrunk stub. */
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat:has(.play-situation.is-collapsed) .play-scene-illustration {
+    min-height: 96px !important;
+    height: 96px !important;
+    max-height: 96px !important;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
+    max-height: min(20dvh, 108px);
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-risk {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }

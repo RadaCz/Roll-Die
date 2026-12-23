@@ -64,6 +64,12 @@ def persuade_fallout_dc(flags: dict) -> int:
         dc += 1
     if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
         dc += 1
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc -= 2
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc -= 1
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
     return max(8, dc)
 
 
@@ -212,12 +218,19 @@ def try_deal_camp_fallout(engine: GameEngine, character: CharacterState, action:
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(deal|negotiate|persuade|bargain|cut\s+a\s+deal|přesvědč|presvedc)\b",
+        r"\b(deal|negotiate|persuade|bargain|cut\s+a\s+deal|"
+        r"intimidat\w*|threaten\w*|bully\w*|"
+        r"přesvědč|presvedc|zastraš\w*|zastras\w*)\b",
         folded,
     ):
         return None
     if re.search(r"\b(pay|bribe|buy|attack|fight|zapla[tť])\b", folded):
         return None
+    deal_skill = (
+        "Intimidation"
+        if re.search(r"\b(intimidat\w*|threaten\w*|bully\w*|zastraš\w*|zastras\w*)\b", folded)
+        else "Persuasion"
+    )
     dc = persuade_fallout_dc(flags)
     success_extra = [
         "You cut a quiet share: the camp stops chasing Green Hand brass and slides you a runner purse.",
@@ -229,7 +242,7 @@ def try_deal_camp_fallout(engine: GameEngine, character: CharacterState, action:
         engine,
         character,
         action,
-        skill="Persuasion",
+        skill=deal_skill,
         dc=dc,
         challenge_id="green_hand_camp_fallout_deal",
         fail_flag=FLAG_FALLOUT_DEAL_FAILED,

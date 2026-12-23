@@ -74,6 +74,29 @@ RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
 
 
+# Content target names are shared by every method on that target. The binder
+# supplies reusable goal vocabulary and catalog/localized spell names.
+_METHOD_TARGET_TERMS = {
+    "panel": ("panel", "slab", "desk", "kamen"),
+    "captive": ("prisoner", "captive", "scribe", "chain", "vězn", "vezn", "zajat", "písař", "pisar", "řetěz", "retez", "okov"),
+    "glyph": ("glyph", "trap", "glyf", "past"),
+}
+
+_WATCH_TARGET_TERMS = ("sentr", "guard", "patrol", "captain", "tent", "camp", "hlíd", "hlid", "stráž", "straz", "velitel", "stan", "tábor", "tabor")
+
+
+def _watch_skill_binding(actions: dict[str, str]) -> dict[str, Any]:
+    return {"goal": "pass_watch", "target": "bandit_sentries",
+            "target_terms": _WATCH_TARGET_TERMS, "skill_actions": actions}
+
+
+def _spell_method_binding(goal: str, target: str, spell: str | None = None) -> dict[str, Any]:
+    binding = {"goal": goal, "target": target, "target_terms": _METHOD_TARGET_TERMS[target]}
+    if spell:
+        binding["spell"] = spell
+    return binding
+
+
 def _survey_ix(location: str, priority: int = 10, *, exhausted: bool = False) -> dict[str, Any]:
     label = "Look around again" if exhausted else "Survey the area"
     summary = (
@@ -895,6 +918,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.free_prisoner",
+                    intent_binding=_spell_method_binding('free', 'captive'),
                     label="Free the prisoner",
                     category="manipulate",
                     suggested_action_text="free the prisoner",
@@ -925,6 +949,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="vault.free_prisoner_mage_hand",
+                        intent_binding=_spell_method_binding('free', 'captive', 'Mage Hand'),
                         label="Free the prisoner with Mage Hand",
                         category="cast",
                         suggested_action_text="free the prisoner with Mage Hand",
@@ -940,6 +965,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.free_prisoner_force",
+                    intent_binding=_spell_method_binding('force', 'captive'),
                     label="Force the prisoner's chains",
                     category="manipulate",
                     suggested_action_text="force the prisoner's chains",
@@ -956,6 +982,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="vault.free_prisoner_force_guidance",
+                        intent_binding=_spell_method_binding('force', 'captive', 'Guidance'),
                         label="Force the chains with Guidance",
                         category="cast",
                         suggested_action_text="force the prisoner's chains with Guidance",
@@ -1252,6 +1279,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.disarm_echo_glyph",
+                        intent_binding=_spell_method_binding('disarm', 'glyph'),
                         label="Disarm the Echo Ward glyph trap",
                         category="manipulate",
                         suggested_action_text="disarm the glyph trap",
@@ -1284,6 +1312,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     out.append(
                         interaction_to_dict(
                             interaction_id="crypt.mage_hand_echo_glyph",
+                            intent_binding=_spell_method_binding('disarm', 'glyph', 'Mage Hand'),
                             label="Lift the glyph with Mage Hand",
                             category="cast",
                             suggested_action_text="lift the glyph trap with Mage Hand",
@@ -1316,11 +1345,26 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
                         outcomes_summary=(
-                            "History/Religion — preserve painful memory as pilgrim warning. "
+                            "Legacy default uses History; choose Religion explicitly when that is your method. "
                             "Cast Guidance first (concentration d4) — skill_check consumes it."
                         ),
                     )
                 )
+                for skill, label in (("Religion", "Bind the echo with Religion"), ("History", "Bind the echo with History")):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id=f"crypt.bind_echo_{skill.casefold()}",
+                            label=label,
+                            category="talk",
+                            suggested_action_text=f"bind the Echo Ward with {skill}",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "talk"},
+                            outcomes_summary=(
+                                f"Use {skill} to preserve the painful memory as a pilgrim warning. "
+                                "The chosen method stays explicit in the engine."
+                            ),
+                        )
+                    )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.silence_echo_ward",
@@ -1330,14 +1374,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
                         outcomes_summary=(
-                            "Arcana/Intimidation — erase the brass haunt. "
+                            "Legacy default uses Intimidation; choose Arcana explicitly when that is your method. "
                             "Cast Guidance first (concentration d4) — skill_check consumes it."
                         ),
                     )
                 )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="crypt.fight_echo_ward",
+                for skill, label in (("Arcana", "Silence the echo with Arcana"), ("Intimidation", "Silence the echo with Intimidation")):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id=f"crypt.silence_echo_{skill.casefold()}",
+                            label=label,
+                            category="talk",
+                            suggested_action_text=f"silence the Echo Ward with {skill}",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "talk"},
+                            outcomes_summary=(
+                                f"Use {skill} to erase the brass haunt. "
+                                "The chosen method stays explicit in the engine."
+                            ),
+                        )
+                    )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.fight_echo_ward",
                     label="Attack the brass echo",
                     category="combat",
                     suggested_action_text="attack the Echo Ward",
@@ -1537,19 +1596,20 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
         if waterway_fence_chalk_pending(flags):
             chalk_action = preferred_waterway_fence_chalk_action(character)
-            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
+            from app.engine.waterway_silt_coda import fence_chalk_dc
 
-            tools_help = carries_thieves_tools(character)
-            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
-            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
-            if tools_help:
-                chalk_summary = "Investigation DC 10 with thieves' tools — wet brass chalk scrap; miss avoids the nail snag."
-            elif fighter_force:
-                chalk_summary = "Athletics DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
-            elif cleric_guide:
-                chalk_summary = "Guidance then Investigation DC 12 — wet brass chalk scrap."
-            else:
-                chalk_summary = "Investigation DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+            inv_dc = fence_chalk_dc(flags, "investigation")
+            tools_dc = fence_chalk_dc(flags, "thieves_tools")
+            ath_dc = fence_chalk_dc(flags, "athletics")
+            chalk_summary = (
+                f"Investigation DC {inv_dc} — wet brass chalk scrap; miss can snag a nail (−1 HP). "
+                f"Name thieves' tools (DC {tools_dc}), pry (Athletics DC {ath_dc}), or Guidance "
+                "in your action to use those approaches."
+            )
+            from app.engine.green_hand_arc import has_courier_mark
+
+            if has_courier_mark(character):
+                chalk_summary += " Show the courier mark to ease the board."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.search_waterway_fence_chalk",
@@ -1647,6 +1707,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                     requires_roll=True,
                     outcomes_summary=invent_summary,
+                )
+            )
+        from app.engine.waterway_silt_breach import (
+            FLAG_INVENT_SCHEME_DONE,
+            FLAG_POST_BRASS_FENCE_CASED,
+            waterway_brass_road_closed,
+        )
+
+        if (
+            waterway_brass_road_closed(flags)
+            and flags.get(FLAG_INVENT_SCHEME_DONE)
+            and not flags.get(FLAG_POST_BRASS_FENCE_CASED)
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.post_brass_fence_read",
+                    label="Case Nib's fence for runner gossip",
+                    category="explore",
+                    suggested_action_text="case Nib's fence for another runner angle",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                        "quest_flags_absent": [FLAG_POST_BRASS_FENCE_CASED],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "skill"},
+                    requires_roll=True,
+                    outcomes_summary=(
+                        "Repeatable class read — Nib's board carries pilgrim fear, not fresh brass runners."
+                    ),
                 )
             )
         if (
@@ -1756,7 +1845,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     interaction_id="market.ask_nib_bell",
                     label="Ask Nib to honor the proof" if honoring_proof else "Persuade Nib",
                     category="talk",
-                    suggested_action_text="ask Nib about the shrine bell",
+                    suggested_action_text=(
+                        "ask Nib about the shrine bell"
+                        if honoring_proof
+                        else "ask Nib about the shrine bell; persuade"
+                    ),
                     preconditions={
                         "quest_flags_required": ["bell_quest_accepted"],
                         "quest_flags_absent": absent_flags,
@@ -2165,12 +2258,14 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.sneak_sentries",
+                    intent_binding=_watch_skill_binding({"Stealth": "sneak past the bandit sentries"}),
                     label="Sneak past sentries",
                     category="investigate",
                     suggested_action_text="sneak past the bandit sentries",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
                     requires_roll=True,
+                    outcomes_summary="Use cover or patrol timing to reach the shrine goods ledger unseen. Failure alerts the camp and spends this approach.",
                 )
             )
         if not flags.get("bandit_social_challenge_done") and not flags.get("bandit_shrine_evidence"):
@@ -2184,6 +2279,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.bluff_captain",
+                    intent_binding=_watch_skill_binding({
+                        "Deception": "bluff the bandit captain",
+                        "Persuasion": "persuade the bandit captain",
+                        "Intimidation": "intimidate the bandit captain",
+                    }),
                     label="Talk past the captain",
                     category="talk",
                     suggested_action_text=social_action,
@@ -3144,6 +3244,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             if not flags.get(cellar_panel_attempt_flag("cellar_panel_force")):
                 panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_force",
+                    intent_binding=_spell_method_binding('open', 'panel'),
                     label="Force the stone panel",
                     category="manipulate",
                     suggested_action_text="force open the stone panel",
@@ -3177,6 +3278,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_mage_hand",
+                        intent_binding=_spell_method_binding('open', 'panel', 'Mage Hand'),
                         label="Open the panel with Mage Hand",
                         category="manipulate",
                         suggested_action_text="open the panel with Mage Hand",
@@ -3197,6 +3299,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_guidance",
+                        intent_binding=_spell_method_binding('open', 'panel', 'Guidance'),
                         label="Open the panel with Guidance",
                         category="manipulate",
                         suggested_action_text="open the panel with Guidance",
@@ -4277,6 +4380,24 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
                 )
+            from app.engine.waterway_silt_coda import (
+                fence_chalk_landing_note,
+                waterway_fence_chalk_pending,
+            )
+            from app.engine.green_hand_arc import has_courier_mark
+
+            if waterway_fence_chalk_pending(flags):
+                landing_note = fence_chalk_landing_note(flags)
+                if landing_note:
+                    facts.append(landing_note)
+                else:
+                    facts.append(
+                        "Wet brass chalk still waits behind Nib's loose fence board — search it before pilgrims copy the rumor."
+                    )
+                if has_courier_mark(character):
+                    facts.append(
+                        "You still carry Rell's courier mark — show it at the fence board to ease the search."
+                    )
             # Stack independent moral axes (prisoner ≠ bandit) — same contract as Nib talk coda.
             if flags.get("mc_freed_prisoner"):
                 facts.append(
@@ -4349,6 +4470,13 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "Caldus at the shrine still waits to hear how the Bell Warden fell."
                 )
         else:
+            if not flags.get("bandit_shrine_evidence") and not flags.get("bandit_camp_alerted"):
+                facts.append(
+                    "Two sentries trade places between the cookfires; tent canvas leaves a narrow blind spot when they turn."
+                )
+                facts.append(
+                    "The captain's runners carry no written pass. You could cross unseen, talk your way through, or wear a convincing lie."
+                )
             if flags.get("mc_helped_bandit"):
                 facts.append(
                     "The wounded bandit you helped is gone — he tipped you to a loose fence board behind Nib's stall."
@@ -4633,6 +4761,13 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == BANDIT_CAMP:
+        objects.append({
+            "object_id": "bandit_sentries", "label": "Sentries and tent shadows",
+            "inspectable": False,
+            "state": ("cleared" if flags.get("bandit_shrine_evidence") else
+                      "alerted" if flags.get("bandit_camp_alerted") else "watching"),
+            "intent_binding": _watch_skill_binding({}),
+        })
         if not flags.get("bandit_bounty_read"):
             objects.append(
                 {
@@ -4834,6 +4969,30 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "hostile",
             }
         )
+    elif loc == LANDING:
+        flags = character.quest_flags
+        rope_open = bool(
+            flags.get("green_hand_toll_persuaded")
+            or flags.get("green_hand_toll_paid")
+            or flags.get("green_hand_toll_fought")
+        )
+        objects.append(
+            {
+                "object_id": "landing_false_toll_rope",
+                "label": "Rope of cracked shrine bells",
+                "inspectable": True,
+                "state": "cut" if rope_open else "barring the pier",
+            }
+        )
+    elif loc == WHARF and character.quest_flags.get("broken_moon_wharf_known"):
+        objects.append(
+            {
+                "object_id": "wharf_broken_moon_crate",
+                "label": "Last shrine-brass crate under a broken-moon mark",
+                "inspectable": True,
+                "state": "released" if character.quest_flags.get("broken_moon_wharf_complete") else "guarded",
+            }
+        )
     return objects
 
 
@@ -4919,10 +5078,19 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == CORRIDOR and (
         flags.get("mara_warned") or flags.get("heard_waterway_danger")
     ) and not stalker_challenge_resolved(flags):
+        from app.engine.waterway_arc import knows_light
+
+        if knows_light(character):
+            summary = (
+                "Light grants Perception advantage DC 13 on the flooded stalker; "
+                "listening for the stalker triggers a DEX save DC 13 (1d4 on failure)."
+            )
+        else:
+            summary = "Listening for the stalker triggers a DEX save DC 13 (1d4 on failure)."
         risks.append(
             {
                 "risk_id": "corridor_stalker",
-                "summary": "Listening for the stalker triggers a DEX save DC 13 (1d4 on failure).",
+                "summary": summary,
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
@@ -5000,6 +5168,38 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     ),
                 }
             )
+    if loc == MARKET:
+        from app.engine.waterway_silt_coda import (
+            fence_chalk_dc,
+            waterway_fence_chalk_pending,
+        )
+
+        if waterway_fence_chalk_pending(flags):
+            inv_dc = fence_chalk_dc(flags, "investigation")
+            tools_dc = fence_chalk_dc(flags, "thieves_tools")
+            risks.append(
+                {
+                    "risk_id": "market_waterway_fence_chalk",
+                    "summary": (
+                        f"Investigation DC {inv_dc} on Nib's loose fence board by default; "
+                        f"thieves' tools DC {tools_dc}; pry uses Athletics. "
+                        "A miss can snag a rusted nail (−1 HP) unless you name tools. "
+                        "Landing method changes the DC; show a real courier mark to ease it."
+                    ),
+                }
+            )
+    if loc == LANDING and flags.get("green_hand_quest_accepted") and not flags.get(
+        "green_hand_quest_complete"
+    ):
+        risks.append(
+            {
+                "risk_id": "landing_false_toll",
+                "summary": (
+                    "Rell's false toll bars the pier. Asking the price spends no gold. "
+                    "A social attempt is one try — words, coin, or steel after that."
+                ),
+            }
+        )
     return risks
 
 
@@ -5209,6 +5409,42 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "talk_action_hint": _mara_talk_action_hint(character),
             }
         )
+    elif loc == LANDING and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
+            npcs.append(
+                {
+                    "npc_id": "rell",
+                    "display_name": "Rell",
+                    "role": "toll collector",
+                    "talk_available": not flags.get("green_hand_toll_persuade_failed"),
+                    "talk_action_hint": "ask Rell the toll price",
+                }
+            )
+    elif loc == BRASS_YARD and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+            npcs.append(
+                {
+                    "npc_id": "vex",
+                    "display_name": "Vex",
+                    "role": "brass fence",
+                    "talk_available": not flags.get("green_hand_vex_persuade_failed"),
+                    "talk_action_hint": "talk to Vex about the shrine brass",
+                }
+            )
+    elif loc == WHARF and not character.in_combat:
+        flags = character.quest_flags
+        if flags.get("broken_moon_wharf_known") and not flags.get("broken_moon_wharf_complete"):
+            npcs.append(
+                {
+                    "npc_id": "sera",
+                    "display_name": "Sera",
+                    "role": "crate guard",
+                    "talk_available": not flags.get("broken_moon_sera_persuade_failed"),
+                    "talk_action_hint": "ask Sera the crate hush price",
+                }
+            )
     return npcs
 
 
@@ -5230,6 +5466,20 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     overlay = chapter_one_objective_overlay(character)
     if overlay:
         context.update(overlay)
+    from app.engine.waterway_silt_breach import breach_needs_scout
+
+    context["waterway_silt_breach_scout_active"] = breach_needs_scout(flags)
+    from app.engine.waterway_silt_breach import (
+        breach_bargain_available,
+        breach_hush_available,
+        breach_needs_river_resolution,
+        breach_ward_available,
+    )
+
+    context["waterway_silt_breach_quell_active"] = breach_needs_river_resolution(flags)
+    context["waterway_silt_breach_bargain_available"] = breach_bargain_available(flags)
+    context["waterway_silt_breach_hush_available"] = breach_hush_available(flags)
+    context["waterway_silt_breach_ward_available"] = breach_ward_available(flags)
     from app.engine.chapter_one_prep import caldus_ledger_prep_eligible
     from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
 

@@ -144,10 +144,15 @@ def apply_player_movement(character: CharacterState, delta_ft: int) -> tuple[boo
 
 
 def enemy_movement_toward(character: CharacterState, profile: MonsterCombatProfile) -> list[str]:
+    from .combat_reactions import FLAG_ENEMY_RAY_FROST_SLOWED
+
     distance = max(0, int(character.combat_distance_ft or 0))
     if distance <= MELEE_REACH_FT:
         return []
-    step = min(profile.speed_ft, distance - MELEE_REACH_FT)
+    speed = profile.speed_ft
+    if character.combat_flags.get(FLAG_ENEMY_RAY_FROST_SLOWED):
+        speed = max(0, speed - 10)
+    step = min(speed, distance - MELEE_REACH_FT)
     if step <= 0:
         return []
     character.combat_distance_ft = distance - step
@@ -155,10 +160,15 @@ def enemy_movement_toward(character: CharacterState, profile: MonsterCombatProfi
 
 
 def enemy_retreat_from_melee(character: CharacterState, profile: MonsterCombatProfile, *, target_ft: int = 30) -> list[str]:
+    from .combat_reactions import FLAG_ENEMY_RAY_FROST_SLOWED
+
     distance = max(0, int(character.combat_distance_ft or 0))
     if distance >= target_ft:
         return []
-    step = min(profile.speed_ft, target_ft - distance)
+    speed = profile.speed_ft
+    if character.combat_flags.get(FLAG_ENEMY_RAY_FROST_SLOWED):
+        speed = max(0, speed - 10)
+    step = min(speed, target_ft - distance)
     character.combat_distance_ft = distance + step
     return [f"{profile.template_key.replace('_', ' ').title()} backs away {step} ft (now {character.combat_distance_ft} ft)."]
 

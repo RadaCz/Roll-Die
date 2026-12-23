@@ -1,7 +1,9 @@
 """Condition reference facts from the pinned SRD appendix + engine riders.
 
 Mechanical hooks stay in ``conditions.py`` (`SRD_CONDITION_RULES`). This module
-is the read-only pin gate — no second condition vocabulary.
+is the read-only pin gate — no second condition vocabulary. Explicit engine
+riders are allowed alongside appendix conditions (for example Faerie Fire's
+outlined-target state is not an SRD appendix condition).
 """
 
 from __future__ import annotations
@@ -29,12 +31,15 @@ def condition_desc_from_pin(condition_id: str) -> str | None:
 
 @lru_cache(maxsize=1)
 def srd_condition_rules_registry_keys() -> frozenset[str]:
-    """Keys in ``conditions.SRD_CONDITION_RULES`` must be pin appendix ids only."""
+    """Return condition-rule keys backed by the pin or explicit engine riders."""
     from .conditions import SRD_CONDITION_RULES
 
     keys = frozenset(SRD_CONDITION_RULES)
-    pin = pin_condition_ids()
-    unknown = keys - pin
+    allowed = all_allowed_condition_ids()
+    unknown = keys - allowed
     if unknown:
-        raise RuntimeError(f"SRD_CONDITION_RULES keys not in pin: {sorted(unknown)}")
+        raise RuntimeError(
+            "SRD_CONDITION_RULES keys not in pin or explicit engine rider allowlist: "
+            f"{sorted(unknown)}"
+        )
     return keys

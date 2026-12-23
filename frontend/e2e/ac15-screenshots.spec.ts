@@ -18,8 +18,6 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const PR_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'ac15-continue-resume');
 const WIDTHS = [320, 430] as const;
 
-test.describe.configure({ mode: 'serial' });
-
 for (const width of WIDTHS) {
   test(`AC15 first-session UI ${width}px`, async ({ page, request }) => {
     test.setTimeout(180_000);
@@ -132,7 +130,8 @@ for (const width of WIDTHS) {
     );
     expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.stageBottom);
     expect(firstGlanceBounds!.illustrationBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
-    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
+    // Sub-pixel layout rounding on device metrics (see play-chapter-main scroll nudge).
+    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom + 1);
     const currentObjective = page.getByTestId('play-top-quest').or(
       scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i }),
     ).first();

@@ -16,6 +16,9 @@ const ROLE_LABELS: Record<string, string> = {
   caretaker: 'Caretaker',
   trader: 'Trader',
   scavenger: 'Scavenger',
+  'toll collector': 'Toll collector',
+  'brass fence': 'Brass fence',
+  'crate guard': 'Crate guard',
 };
 
 const STATE_LABELS: Record<string, string> = {
@@ -45,6 +48,10 @@ const STATE_LABELS: Record<string, string> = {
   ominous: 'ominous',
   smeared: 'smeared',
   ruined: 'ruined',
+  'barring the pier': 'barring the pier',
+  cut: 'cut',
+  guarded: 'guarded',
+  released: 'released',
 };
 
 function localizeFact(
@@ -85,7 +92,7 @@ function SceneContextBody({
 }: {
   view: SceneContextView;
   busy: boolean;
-  onAction?: (action: string) => void;
+  onAction?: (action: string, interactionId?: string) => void;
   t: (value: string) => string;
   locale: string;
   campaignRecall: ScenePackageCampaignRecallFact[];
@@ -126,7 +133,7 @@ function SceneContextBody({
                       className="adventure-scene-inline-action"
                       disabled={busy}
                       data-action={npc.talkAction}
-                      onClick={() => onAction(npc.talkAction!)}
+                      onClick={() => onAction(npc.talkAction!, npc.talkInteractionId ?? undefined)}
                     >
                       {t('Talk')}
                     </button>
@@ -156,7 +163,7 @@ function SceneContextBody({
                       className="adventure-scene-inline-action"
                       disabled={busy}
                       data-action={object.inspectAction}
-                      onClick={() => onAction(object.inspectAction!)}
+                      onClick={() => onAction(object.inspectAction!, object.inspectInteractionId ?? undefined)}
                     >
                       {t(
                         object.actionVerb === 'free'
@@ -207,7 +214,7 @@ function SceneContextBody({
                     className="adventure-scene-approach-choice"
                     data-testid={`scene-approach-${approach.interactionId}`}
                     disabled={busy}
-                    onClick={() => onAction(approach.action!)}
+                    onClick={() => onAction(approach.action!, approach.interactionId)}
                   >
                     <span className="adventure-scene-approach-copy">
                       <strong>{presentFact(approach.label)}</strong>
@@ -264,7 +271,7 @@ export function AdventureSceneContext({
   atmosphereOnIllustration?: boolean;
   /** Combat scene mode: show stakes only — no inline scene actions. */
   readOnly?: boolean;
-  onAction?: (action: string) => void;
+  onAction?: (action: string, interactionId?: string) => void;
   onOpenQuests?: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -344,6 +351,12 @@ export function AdventureSceneContext({
             {situationTitle ? (
               <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
             ) : null}
+            {focalNpc ? (
+              <p className="play-situation-npc" data-testid="play-situation-npc">
+                {t(focalNpc.name)}
+                {focalNpc.role ? ` · ${t(ROLE_LABELS[focalNpc.role] ?? focalNpc.role)}` : ''}
+              </p>
+            ) : null}
             {view.atmosphere ? (
               <p className="play-situation-atmosphere-line" data-testid="play-situation-atmosphere">
                 {localizeFact(view.atmosphere, locale, t, campaignRecall)}
@@ -361,13 +374,27 @@ export function AdventureSceneContext({
                 {localizeFact(echoSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
-            {view.objective?.hint ? (
-              <p
-                className="play-situation-objective-hint play-situation-objective-hint-collapsed"
-                data-testid="play-situation-objective-hint"
+            {view.objective ? (
+              <section
+                className="play-situation-objective play-situation-objective-compact-collapsed"
+                aria-label={t('CURRENT OBJECTIVE')}
+                data-testid="adventure-scene-objective"
+                data-what-next="true"
+                data-still-open="true"
               >
-                {t(view.objective.hint)}
-              </p>
+                <p
+                  className="play-situation-objective-hint play-situation-objective-hint-collapsed"
+                  data-testid="play-situation-objective-hint"
+                >
+                  <span className="play-situation-objective-label">{t(view.objective.label)}</span>
+                  {view.objective.hint ? (
+                    <>
+                      {' '}
+                      {t(view.objective.hint)}
+                    </>
+                  ) : null}
+                </p>
+              </section>
             ) : null}
             {!situationTitle && factSummary ? (
               <p className="play-situation-lede">{localizeFact(factSummary, locale, t, campaignRecall)}</p>

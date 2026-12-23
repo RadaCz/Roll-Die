@@ -61,6 +61,10 @@ SRD_CONDITION_RULES: dict[str, dict[str, object]] = {
             "cannot willingly move closer to the source of fear",
         ),
     },
+    "faerie_fire": {
+        "attacks_against_advantage": True,
+        "unmapped": ("the outlined target sheds dim light",),
+    },
     "grappled": {
         "unmapped": (
             "speed becomes 0",

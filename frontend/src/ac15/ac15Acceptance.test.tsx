@@ -83,7 +83,7 @@ describe('AC15-3 quick start', () => {
         onPreset={() => undefined}
       />,
     );
-    expect(screen.getByText(/RYCHLY START|QUICK START/i)).toBeInTheDocument();
+    expect(screen.getByText(/RYCHLÝ START|QUICK START/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Quick striker/i })).toBeInTheDocument();
   });
 });

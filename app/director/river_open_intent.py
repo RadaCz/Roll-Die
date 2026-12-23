@@ -1,7 +1,7 @@
 """Underground River open-intent: natural language → existing ScenePackage handlers.
 
 Maps free-text onto ferry-chain inspect / secure / balance, optional echo shard,
-and crypt-side travel after a successful crossing.
+crypt-side travel after a crossing, and Green Hand brass scavenger payoff beats.
 Never rolls dice or mutates world state — only proposes interaction IDs.
 """
 
@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 from typing import Any
+
+from app.engine.waterway_silt_breach import post_brass_river_read_matches
 
 from .models import StructuredActionProposal
 
@@ -20,6 +22,68 @@ _SECURE_GUIDANCE = "river.secure_chain_guidance"
 _BALANCE = "river.balance_chain"
 _ECHO = "river.use_echo_shard"
 _TRAVEL = "river.travel_crypt"
+_BARGAIN_SCAV = "river.bargain_scavengers"
+_PAY_SCAV = "river.pay_scavengers"
+_RECOVER_SEALS = "river.recover_seals"
+_FIGHT_SCAV = "river.fight_scavengers"
+_LISTEN_SILT = "river.listen_silt_heart_echo"
+_FIGHT_SILT = "river.fight_silt_heart_echo"
+_SCOUT_BREACH = "river.scout_silt_breach"
+_BREACH_BARGAIN = "river.bargain_silt_breach"
+_BREACH_HUSH = "river.hush_silt_breach"
+_BREACH_WARD = "river.ward_silt_breach"
+_BREACH_PAY = "river.pay_silt_breach"
+_BREACH_FIGHT = "river.fight_silt_breach"
+_QUIET_FERRY = "river.quiet_ferry_watch"
+_POST_BRASS_BUYER_READ = "river.post_brass_buyer_read"
+
+_QUIET_FERRY_RE = re.compile(
+    r"(?:stand|keep|hold|guard|watch|hlíd|hlid|střež|strez|post).{0,40}"
+    r"(?:ferry|crossing|chain|přívoz|privoz|quiet|tich)|"
+    r"(?:quiet|tich\w*).{0,32}(?:ferry|crossing|watch|hlíd|hlid|přívoz|privoz)",
+    re.I,
+)
+
+_BREACH_NEGOTIATE_RE = re.compile(
+    r"\b(negotiate|bargain|deal|persuade|přesvědč|presvedc|vyjedn\w*)\b.{0,64}"
+    r"\b(kobold|breach|silt|tunnel|ferry|nest|crossing)\b",
+    re.I,
+)
+
+_BARGAIN_SCAV_RE = re.compile(
+    r"(?:bargain|negotiate|deal|domluv|vyjedn).{0,48}"
+    r"(?:scavenger|vykrada\w*|reclaim|river\s+brass|brass\s+scrap|silt)|"
+    r"(?:scavenger|vykrada\w*|reclaim).{0,32}(?:bargain|negotiate|deal)|"
+    r"negotiate a deal about the river brass",
+    re.I,
+)
+_PAY_SCAV_RE = re.compile(
+    r"(?:pay|buy\s+off|bribe|slip|count\s+out|zaplat|podplat).{0,40}(?:scavenger|reclaim)|"
+    r"pay the scavengers(?:\s+off)?",
+    re.I,
+)
+_RECOVER_SEALS_RE = re.compile(
+    r"(?:recover|retrieve|gather|collect|seber|získ|zisk|získám|ziskam).{0,40}"
+    r"(?:seal|pečet|pecet|river|silt|brass)|"
+    r"recover the river seals",
+    re.I,
+)
+_FIGHT_SCAV_RE = re.compile(
+    r"(?:attack|fight|strike|charge|zaútoč|zautoc|bojuj).{0,32}(?:scavenger|reclaim)",
+    re.I,
+)
+_LISTEN_SILT_RE = re.compile(
+    r"(?:listen|hear|answer|focus|commune|naslouch\w*|poslouch\w*).{0,48}"
+    r"(?:silt[-\s]*heart|heart\s+pulse|pulse\s+in\s+the\s+silt|siltov\w+\s+srdc\w+|srdc\w+\s+siltu)|"
+    r"(?:listen|hear)\s+to\s+the\s+silt[-\s]*heart",
+    re.I,
+)
+_FIGHT_SILT_RE = re.compile(
+    r"(?:attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|bojuj).{0,48}"
+    r"(?:silt[-\s]*heart|heart\s+surge|srdc\w+\s+siltu|vlnu\s+siltov\w+\s+srdc\w+)|"
+    r"attack\s+the\s+silt[-\s]*heart",
+    re.I,
+)
 
 _INSPECT_RE = re.compile(
     r"(?:inspect|examine|study|prohléd|prohled|prozkoum|zkoum).{0,40}"
@@ -92,8 +156,132 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _breach_quell_open_intent(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    """Post-scout ferry breach — route typed quell verbs before brass-scavenger heuristics."""
+    from .aliases import match_interaction_ids
+    from app.engine.waterway_silt_breach import breach_resolution_hint
+
+    qc = package.get("quest_context") or {}
+    if not qc.get("waterway_silt_breach_quell_active"):
+        return None
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    normalized = text.strip()
+
+    def _propose(iid: str) -> StructuredActionProposal | None:
+        row = interactions.get(iid)
+        if not row:
+            return None
+        suggested = str(row.get("suggested_action_text") or normalized)
+        return StructuredActionProposal(
+            interaction_id=iid,
+            normalized_action=suggested if suggested.casefold() in normalized.casefold() else normalized,
+            intent_kind=str((row.get("resolution") or {}).get("intent_kind") or "explore"),
+            confidence=0.9,
+            target_refs=(),
+        )
+
+    def _clarify(message_en: str, message_cs: str) -> StructuredActionProposal:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=normalized,
+            needs_clarification=True,
+            clarification_question=message_cs if cs else message_en,
+            confidence=0.55,
+        )
+
+    if match_interaction_ids(text, [_BREACH_WARD]) or match_interaction_ids(text, [_BREACH_HUSH]):
+        for iid in (_BREACH_WARD, _BREACH_HUSH):
+            if match_interaction_ids(text, [iid]):
+                hit = _propose(iid)
+                if hit:
+                    return hit
+                if iid == _BREACH_HUSH and not qc.get("waterway_silt_breach_hush_available"):
+                    hint = breach_resolution_hint(
+                        {
+                            "waterway_silt_breach_scouted": True,
+                            "echo_ward_fought": True,
+                            "silt_heart_echo_steel": True,
+                        }
+                    )
+                    return _clarify(
+                        "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them. "
+                        + hint,
+                        "Ocel už jednou probudila tento silt — drápy zůstávají neklidné; samotné plížení je neuhasí. "
+                        + hint,
+                    )
+
+    if _BREACH_NEGOTIATE_RE.search(normalized) or match_interaction_ids(text, [_BREACH_BARGAIN]):
+        hit = _propose(_BREACH_BARGAIN)
+        if hit:
+            return hit
+        if not qc.get("waterway_silt_breach_bargain_available"):
+            hint = breach_resolution_hint(
+                {
+                    "waterway_silt_breach_scouted": True,
+                    "echo_ward_silenced": True,
+                }
+            )
+            return _clarify(
+                "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears. "
+                + hint,
+                "Hnízdo nevyjednává — tvoje kryptové ticho ještě zní v jejich křídou popsaných uších. "
+                + hint,
+            )
+
+    for iid in (_BREACH_PAY, _BREACH_FIGHT):
+        if match_interaction_ids(text, [iid]):
+            return _propose(iid)
+    return None
+
+
+def _scout_breach_open_intent(
+    text: str,
+    package: dict[str, Any],
+) -> StructuredActionProposal | None:
+    """Typed listen/scout at the ferry breach — no chip click required when the arc is active."""
+    from .aliases import match_interaction_ids
+
+    qc = package.get("quest_context") or {}
+    if not (
+        qc.get("waterway_silt_breach_scout_active")
+        or qc.get("objective_label") == "Scout the ferry silt breach"
+    ):
+        return None
+    if not match_interaction_ids(text, [_SCOUT_BREACH]):
+        return None
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    row = interactions.get(_SCOUT_BREACH)
+    normalized = text.strip()
+    if row and row.get("suggested_action_text"):
+        suggested = str(row["suggested_action_text"])
+        class_shaped = re.search(
+            r"\b(arcane|arcana|resonance|pull|wrench|brace|pry|hide|sneak|stealth|plíž|pliz)\b",
+            normalized,
+            re.I,
+        )
+        if class_shaped or re.search(
+            r"\b(listen|hear|heartbeat|naslouch|poslouch|srdce)\b", normalized, re.I
+        ):
+            pass
+        elif suggested.casefold() not in normalized.casefold():
+            normalized = normalized or suggested
+    return StructuredActionProposal(
+        interaction_id=_SCOUT_BREACH,
+        normalized_action=normalized,
+        intent_kind="explore",
+        confidence=0.9,
+        target_refs=(),
+    )
+
+
 def classify_river_approach(text: str) -> str | None:
-    """Return inspect|secure|balance|echo_shard|travel_crypt|ambiguous|None."""
+    """Return river approach slug or ambiguous|None (ferry, scavengers, silt-heart)."""
     folded = _fold(text)
     if not folded:
         return None
@@ -101,6 +289,18 @@ def classify_river_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
+    if _BARGAIN_SCAV_RE.search(folded):
+        hits.append("bargain_scav")
+    if _PAY_SCAV_RE.search(folded):
+        hits.append("pay_scav")
+    if _RECOVER_SEALS_RE.search(folded):
+        hits.append("recover_seals")
+    if _FIGHT_SCAV_RE.search(folded):
+        hits.append("fight_scav")
+    if _LISTEN_SILT_RE.search(folded):
+        hits.append("listen_silt")
+    if _FIGHT_SILT_RE.search(folded):
+        hits.append("fight_silt")
     if _INSPECT_RE.search(folded):
         hits.append("inspect")
     if _SECURE_RE.search(folded):
@@ -129,6 +329,38 @@ def classify_river_approach(text: str) -> str | None:
     return None
 
 
+def _quiet_ferry_open_intent(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    if package.get("location_id") != RIVER or not _QUIET_FERRY_RE.search(_fold(text)):
+        return None
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    row = interactions.get(_QUIET_FERRY)
+    if not row:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=(
+                "Hlídka u tichého přívozu teď není — nejdřív řekni Caldusovi o utišeném breache."
+                if cs
+                else "Standing watch at the quiet ferry is not offered yet — report the quelled breach to Caldus first."
+            ),
+            confidence=0.45,
+        )
+    return StructuredActionProposal(
+        interaction_id=_QUIET_FERRY,
+        normalized_action=row.get("suggested_action_text") or text.strip(),
+        intent_kind="explore",
+        confidence=0.9,
+        target_refs=(),
+    )
+
+
 def river_open_intent_proposal(
     text: str,
     package: dict[str, Any],
@@ -137,6 +369,29 @@ def river_open_intent_proposal(
 ) -> StructuredActionProposal | None:
     if package.get("location_id") != RIVER:
         return None
+
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    if _POST_BRASS_BUYER_READ in interactions and post_brass_river_read_matches(text):
+        row = interactions[_POST_BRASS_BUYER_READ]
+        return StructuredActionProposal(
+            interaction_id=_POST_BRASS_BUYER_READ,
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="explore",
+            confidence=0.88,
+            target_refs=(),
+        )
+
+    quiet_ferry = _quiet_ferry_open_intent(text, package, language=language)
+    if quiet_ferry:
+        return quiet_ferry
+
+    scout_breach = _scout_breach_open_intent(text, package)
+    if scout_breach:
+        return scout_breach
+
+    quell = _breach_quell_open_intent(text, package, language=language)
+    if quell:
+        return quell
 
     approach = classify_river_approach(text)
     if approach is None:
@@ -150,6 +405,12 @@ def river_open_intent_proposal(
         "balance": _BALANCE,
         "echo_shard": _ECHO,
         "travel_crypt": _TRAVEL,
+        "bargain_scav": _BARGAIN_SCAV,
+        "pay_scav": _PAY_SCAV,
+        "recover_seals": _RECOVER_SEALS,
+        "fight_scav": _FIGHT_SCAV,
+        "listen_silt": _LISTEN_SILT,
+        "fight_silt": _FIGHT_SILT,
     }
 
     if approach == "ambiguous":
@@ -164,6 +425,16 @@ def river_open_intent_proposal(
             options.append("použít útržek echa na vodu" if cs else "use the echo shard to part the water")
         if _TRAVEL in interactions:
             options.append("jít do Zapomenuté krypty" if cs else "travel to the Forgotten Crypt")
+        if _BARGAIN_SCAV in interactions:
+            options.append("vyjednat s vykradači mosazi" if cs else "bargain with the scavengers")
+        if _PAY_SCAV in interactions:
+            options.append("zaplatit vykradače" if cs else "pay the scavengers off")
+        if _RECOVER_SEALS in interactions:
+            options.append("sebrat pečetě pro Calduse" if cs else "recover the river seals")
+        if _LISTEN_SILT in interactions:
+            options.append("naslouchat pulzu siltového srdce" if cs else "listen to the silt-heart pulse")
+        if _FIGHT_SILT in interactions:
+            options.append("zaútočit na vlnu siltového srdce" if cs else "attack the silt-heart surge")
         if not options:
             return StructuredActionProposal(
                 interaction_id=None,
@@ -261,6 +532,36 @@ def river_open_intent_proposal(
                 if cs
                 else "The crypt crossing is not open yet — finish a river approach first."
             ),
+            "bargain_scav": (
+                "S vykradači mosazi teď nevyjednáváš — zaplať, seber pečetě, nebo bojuj."
+                if cs
+                else "Bargaining with scavengers is not offered — pay, recover seals, or fight."
+            ),
+            "pay_scav": (
+                "Výplata vykradačů teď není k dispozici."
+                if cs
+                else "Paying off the scavengers is not available here."
+            ),
+            "recover_seals": (
+                "Pečetě už máš nebo ještě nejsou k sebrání."
+                if cs
+                else "The seals are not available to recover here."
+            ),
+            "fight_scav": (
+                "Boj s vykradači tu teď nezačneš."
+                if cs
+                else "You cannot start a fight with the scavengers here."
+            ),
+            "listen_silt": (
+                "Pulz siltového srdce teď neuslyšíš — nejdřív dokonči mosaz u řeky a Echo Ward."
+                if cs
+                else "The silt-heart pulse is not listening here yet — finish river brass and the Echo Ward first.",
+            ),
+            "fight_silt": (
+                "Na siltové srdce teď nezaútočíš."
+                if cs
+                else "You cannot strike the silt-heart surge here yet.",
+            ),
         }
         return StructuredActionProposal(
             interaction_id=None,
@@ -276,6 +577,12 @@ def river_open_intent_proposal(
         "balance": "skill",
         "echo_shard": "use_item",
         "travel_crypt": "travel",
+        "bargain_scav": "talk",
+        "pay_scav": "talk",
+        "recover_seals": "explore",
+        "fight_scav": "attack",
+        "listen_silt": "explore",
+        "fight_silt": "explore",
     }[approach]
     return StructuredActionProposal(
         interaction_id=interaction_id,

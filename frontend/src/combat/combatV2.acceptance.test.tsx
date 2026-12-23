@@ -128,9 +128,9 @@ describe('AC16-6 modeled spells only', () => {
     expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt', 'Mage Hand']);
     render(<CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Cast spell/ }));
-    expect(screen.getByRole('button', { name: 'Fire Bolt' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mage Hand' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Shield' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ohnivý paprsek' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mágova ruka' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Štít' })).not.toBeInTheDocument();
   });
 });
 

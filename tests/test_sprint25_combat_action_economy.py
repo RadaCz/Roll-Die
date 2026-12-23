@@ -297,7 +297,7 @@ def test_dodge_survives_split_movement_and_expires_at_next_turn_start(monkeypatc
     original_strike = CombatEnemyTurn.enemy_melee_strike
     original_ranged_strike = CombatEnemyTurn.enemy_ranged_strike
 
-    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage):
+    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage, hit_facts_out=None):
         strike_disadvantage.append(attack_disadvantage)
         return original_strike(
             surface,
@@ -306,9 +306,10 @@ def test_dodge_survives_split_movement_and_expires_at_next_turn_start(monkeypatc
             key,
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
+            hit_facts_out=hit_facts_out,
         )
 
-    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage):
+    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage, hit_facts_out=None):
         strike_disadvantage.append(attack_disadvantage)
         return original_ranged_strike(
             surface,
@@ -317,6 +318,7 @@ def test_dodge_survives_split_movement_and_expires_at_next_turn_start(monkeypatc
             profile,
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
+            hit_facts_out=hit_facts_out,
         )
 
     monkeypatch.setattr(CombatEnemyTurn, "enemy_melee_strike", capture_strike)
@@ -353,7 +355,7 @@ def test_dodge_disadvantage_applies_to_first_opportunity_attack(monkeypatch):
     original_strike = CombatEnemyTurn.enemy_melee_strike
     original_ranged_strike = CombatEnemyTurn.enemy_ranged_strike
 
-    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage):
+    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage, hit_facts_out=None):
         strike_disadvantage.append(attack_disadvantage)
         return original_strike(
             surface,
@@ -362,9 +364,10 @@ def test_dodge_disadvantage_applies_to_first_opportunity_attack(monkeypatch):
             key,
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
+            hit_facts_out=hit_facts_out,
         )
 
-    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage):
+    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage, hit_facts_out=None):
         strike_disadvantage.append(attack_disadvantage)
         return original_ranged_strike(
             surface,
@@ -373,6 +376,7 @@ def test_dodge_disadvantage_applies_to_first_opportunity_attack(monkeypatch):
             profile,
             attack_advantage=attack_advantage,
             attack_disadvantage=attack_disadvantage,
+            hit_facts_out=hit_facts_out,
         )
 
     monkeypatch.setattr(CombatEnemyTurn, "enemy_melee_strike", capture_strike)

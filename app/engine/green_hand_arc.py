@@ -10,6 +10,12 @@ import re
 from typing import TYPE_CHECKING
 
 from .models import CharacterState, TurnResult
+from .social_inquiry import (
+    TOLL_SUBJECT_RE,
+    is_ask_price_inquiry,
+    is_conditional_intent,
+    is_explicit_pay_consent,
+)
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 if TYPE_CHECKING:
@@ -24,6 +30,8 @@ FLAG_QUEST_ACCEPTED = "green_hand_quest_accepted"
 FLAG_QUEST_COMPLETE = "green_hand_quest_complete"
 FLAG_LANDING_SURVEYED = "moonbroken_landing_surveyed"
 FLAG_TOLL_PERSUADED = "green_hand_toll_persuaded"
+FLAG_TOLL_INTIMIDATED = "green_hand_toll_intimidated"
+FLAG_TOLL_DECEIVED = "green_hand_toll_deceived"
 FLAG_TOLL_PAID = "green_hand_toll_paid"
 # Victory over Rell's hired blade only — never set on fight start.
 FLAG_TOLL_FOUGHT = "green_hand_toll_fought"
@@ -42,6 +50,7 @@ FLAG_NAMED_FENCE = "green_hand_named_fence"
 FLAG_CUSTOMER_RATE = "green_hand_customer_rate"
 FLAG_SAFE_PASSAGE = "green_hand_safe_passage"
 FLAG_PARTIAL_INTEL = "green_hand_partial_intel"
+COURIER_MARK_ITEM = "Green Hand courier mark"
 
 TOLL_GOLD_GP = 8
 PERSUASION_DC_BASE = 14
@@ -65,10 +74,30 @@ def green_hand_toll_cleared(flags: dict) -> bool:
 
 def persuasion_dc(flags: dict) -> int:
     if flags.get(FLAG_MC_HELPED_BANDIT):
-        return PERSUASION_DC_MERCY
-    if flags.get("mc_abandoned_prisoner"):
-        return PERSUASION_DC_HARD
-    return PERSUASION_DC_BASE
+        dc = PERSUASION_DC_MERCY
+    elif flags.get("mc_abandoned_prisoner"):
+        dc = PERSUASION_DC_HARD
+    else:
+        dc = PERSUASION_DC_BASE
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc = max(8, dc - 2)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(8, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return dc
+
+
+def toll_gold_gp(flags: dict) -> int:
+    """Gold to buy the false toll — Echo rite residue changes the quote, not narrator-only."""
+    cost = TOLL_GOLD_GP
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        cost = max(5, cost - 2)
+    elif flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        cost = max(6, cost - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        cost += 1
+    return cost
 
 
 def persuasion_dc_hint(flags: dict) -> str:
@@ -78,6 +107,12 @@ def persuasion_dc_hint(flags: dict) -> str:
         notes.append("camp mercy softens Rell")
     if flags.get("mc_abandoned_prisoner"):
         notes.append("abandoned prisoner hardens him")
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        notes.append("echo silence eases the pier")
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        notes.append("bound ward memory opens his ear")
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        notes.append("steel at the Echo Ward hardens his price")
     if not notes:
         return ""
     return " (" + "; ".join(notes) + ")."
@@ -92,33 +127,58 @@ def _folded(action: str) -> str:
     return re.sub(r"\s+", " ", (action or "").casefold()).strip()
 
 
-def _is_price_inquiry(folded: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(how\s+much|what\s+(?:does|is)\s+(?:the\s+)?(?:toll|price|cost)|"
-            r"price\s+(?:of|for)|cost\s+of|kolik|cena|ask\s+(?:about\s+)?(?:the\s+)?(?:toll\s+)?price)\b",
-            folded,
-        )
-        or (
-            re.search(r"\b(toll|mýt|myto)\b", folded)
-            and re.search(r"\b(price|cost|gold|gp|zl)\b", folded)
-            and not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded)
-        )
+def _toll_social_skill(folded: str) -> str:
+    from .social_inquiry import resolve_social_skill
+    from .skill_challenges import social_skill_from_intent
+
+    return resolve_social_skill(folded) or social_skill_from_intent(folded) or "Persuasion"
+
+
+def _echo_toll_success_tail(flags: dict) -> list[str]:
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        return [
+            "Rell recognizes the bound ward hum from your Echo rite — shrine quiet buys one pier without steel."
+        ]
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        return ["Crypt silence follows you — Rell will not ring false bells twice tonight."]
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        return [
+            "He still flinches at your steel-scarred voice — the toll breaks, but Green Hand ledgers mark you loud."
+        ]
+    return []
+
+
+def has_courier_mark(character: CharacterState) -> bool:
+    """Inventory string remains the save-compatible identity; instances stay in sync."""
+    needle = COURIER_MARK_ITEM.casefold()
+    if any(needle in str(item).casefold() for item in (character.inventory or [])):
+        return True
+    return any(
+        needle in str(entry.get("name", "")).casefold()
+        for entry in (character.item_instances or [])
+        if isinstance(entry, dict)
     )
+
+
+def _has_courier_mark(character: CharacterState) -> bool:
+    return has_courier_mark(character)
+
+
+def _grant_courier_mark(character: CharacterState) -> None:
+    if not _has_courier_mark(character):
+        character.inventory.append(COURIER_MARK_ITEM)
+        from .equipment import sync_item_instances
+
+        sync_item_instances(character)
+
+
+def _is_price_inquiry(folded: str) -> bool:
+    return is_ask_price_inquiry(folded, subject_re=TOLL_SUBJECT_RE)
 
 
 def _is_pay_toll_consent(folded: str) -> bool:
     """True only for explicit payment consent — not bare 'gold' or price questions."""
-    if _is_price_inquiry(folded):
-        return False
-    if re.search(r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b", folded):
-        return False
-    # Explicit consent: pay/bribe tied to the toll — not bare "gold".
-    if re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded) and re.search(
-        r"\b(toll|rell|collector|green\s*hand|8\s*gp|mýt|myto)\b", folded
-    ):
-        return True
-    return False
+    return is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
 
 
 def try_accept_green_hand_quest(
@@ -163,12 +223,67 @@ def try_accept_green_hand_quest(
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
+def _landing_rope_state_line(flags: dict) -> str:
+    if flags.get(FLAG_TOLL_INTIMIDATED):
+        return (
+            "The cracked bells hang slack. Rell cut them because he feared you, "
+            "not because the pier trusts you."
+        )
+    if flags.get(FLAG_TOLL_DECEIVED):
+        return (
+            "The cracked bells hang slack on a courier lie. The brand in your pack "
+            "still has to survive Vex's eye."
+        )
+    if flags.get(FLAG_TOLL_PERSUADED):
+        return "The cracked bells hang slack. Rell cut the false toll after honest words."
+    if flags.get(FLAG_TOLL_PAID):
+        return "The cracked bells hang slack. Gold bought the quiet; the Green Hand still counts you a customer."
+    if flags.get(FLAG_TOLL_FOUGHT):
+        return "The cracked bells lie in the mud where you cut the rope in a fight."
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return "The rope still bars the pier. Rell already refused your words — gold or steel remain."
+    return (
+        "A rope of cracked shrine bells bars the pier — a false toll for the Green Hand, "
+        "not the shrine. Rell watches from the shuttered booth."
+    )
+
+
+def try_inspect_landing_toll_rope(
+    character: CharacterState, action: str
+) -> TurnResult | None:
+    if character.location != LANDING or character.in_combat:
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(inspect|examine|study|look\s+at|prohlédni|prohledni|prozkoumej)\b",
+        folded,
+    ):
+        return None
+    if not re.search(r"\b(rope|bells?|lano|zvony?)\b", folded):
+        return None
+    flags = character.quest_flags
+    first_look = not flags.get(FLAG_LANDING_SURVEYED)
+    if first_look:
+        flags[FLAG_LANDING_SURVEYED] = True
+    events = [_landing_rope_state_line(flags)]
+    if first_look:
+        events.append(
+            "A fence named Rell watches from a shuttered booth, weighing whether you are buyer or blade."
+        )
+    return TurnResult(action, events, first_look, costs_adventure_mana=False)
+
+
 def try_survey_moonbroken_landing(
     character: CharacterState, action: str
 ) -> TurnResult | None:
     if character.location != LANDING or character.in_combat:
         return None
     folded = _folded(action)
+    if re.search(r"\b(rope|bells?|lano|zvony?)\b", folded) and re.search(
+        r"\b(inspect|examine|study|look\s+at|prohlédni|prohledni)\b",
+        folded,
+    ):
+        return None
     if not re.search(
         r"\b(survey|look\s+around|inspect|search|examine|prohlédni|prozkoumej)\b",
         folded,
@@ -214,32 +329,45 @@ def try_persuade_green_hand_toll(
     if character.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(persuade|convince|talk\s+(?:to\s+)?rell|negotiate|reason|"
-        r"přesvědč|presvedc)\b",
+    from .social_inquiry import claimed_social_evidence, resolve_social_skill
+
+    method_skill = resolve_social_skill(folded)
+    if not method_skill and not re.search(
+        r"\b(persuade|convince|negotiate|reason|bluff|intimid\w*|threaten\w*|"
+        r"přesvědč|presvedc|oklam|zastraš\w*|zastras\w*)\b",
         folded,
     ):
         # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
-        if not re.search(r"\btalk\s+to\s+rell\b", folded):
-            return None
+        if re.search(r"\btalk\s+to\s+rell\b", folded):
+            return TurnResult(
+                action,
+                [
+                    "Rell waits on the method. "
+                    "Persuade him, bluff with real proof, intimidate him, ask the price, pay, or cut the rope."
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
 
     from .story_beat_common import is_persuasion_inquiry
 
+    flags = character.quest_flags
+    toll_skill = _toll_social_skill(folded)
     if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
-        flags = character.quest_flags
         dc = persuasion_dc(flags)
+        cost = toll_gold_gp(flags)
         return TurnResult(
             action,
             [
-                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}"
+                f"Rell's false toll is a Green Hand shakedown — a real {toll_skill} attempt is DC {dc}"
                 f"{persuasion_dc_hint(flags)} "
-                f"Name persuading him to drop the rope when you mean it, pay {TOLL_GOLD_GP} gp, or cut the rope with steel."
+                f"Name persuading him to drop the rope when you mean it, pay {cost} gp, or cut the rope with steel."
             ],
             False,
             costs_adventure_mana=False,
         )
 
-    flags = character.quest_flags
     if flags.get(FLAG_TOLL_PERSUADE_FAILED):
         return TurnResult(
             action,
@@ -251,10 +379,46 @@ def try_persuade_green_hand_toll(
             costs_adventure_mana=False,
         )
 
+    evidence = claimed_social_evidence(folded)
+    if evidence == "courier_mark" and not _has_courier_mark(character):
+        return TurnResult(
+            action,
+            [
+                "You have no Green Hand courier mark to show. "
+                "Rell wants the toll in gold, steel, or a real argument — not an empty claim."
+            ],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        )
+
+    guidance_prelude: list[str] = []
+    spell_facts: dict = {}
+    if re.search(r"\bguidance\b", folded):
+        from .cellar_passage import knows_guidance
+        from .concentration import EFFECT_GUIDANCE
+
+        if not knows_guidance(character):
+            return TurnResult(
+                action,
+                ["You do not know Guidance — deal with Rell using a skill you actually have."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            )
+        # Shared cast path: pending Guidance is spent by skill_check, not recast.
+        if character.concentration_effect != EFFECT_GUIDANCE:
+            cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+            if not cast_result.state_changed:
+                return cast_result
+            guidance_prelude.extend(cast_result.events)
+            spell_facts = dict(cast_result.spell_facts or {})
+
     dc = persuasion_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
+    toll_skill = _toll_social_skill(folded)
+    check, success, lucky = engine.skill_check(character, toll_skill, dc)
     skill_facts = {
-        "skill": "Persuasion",
+        "skill": toll_skill,
         "dc": dc,
         "total": check.total,
         "success": success,
@@ -263,29 +427,71 @@ def try_persuade_green_hand_toll(
     if success:
         flags[FLAG_TOLL_PERSUADED] = True
         flags[FLAG_QUEST_COMPLETE] = True
+        _grant_courier_mark(character)
+        if toll_skill == "Intimidation":
+            flags[FLAG_TOLL_INTIMIDATED] = True
+        elif toll_skill == "Deception":
+            flags[FLAG_TOLL_DECEIVED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_TOLL_PERSUADED)
+        if flags.get(FLAG_TOLL_INTIMIDATED):
+            record_fact_for_quest_flag(character, FLAG_TOLL_INTIMIDATED)
+        if flags.get(FLAG_TOLL_DECEIVED):
+            record_fact_for_quest_flag(character, FLAG_TOLL_DECEIVED)
+        if toll_skill == "Intimidation":
+            method_lines = [
+                "Rell cuts the toll rope because he fears you, not because he trusts you.",
+                "He shoves a smudged courier mark at you — a frightened brand, not a welcome.",
+                "Green Hand ears will hear that this pier was threatened. Quest complete.",
+            ]
+        elif toll_skill == "Deception":
+            method_lines = [
+                "Rell buys the courier story and cuts the toll rope.",
+                "He presses a smudged courier mark into your palm — useful while the lie holds.",
+                "If the Soft Ledger tests that brand, Vex will not treat you as a named fence. Quest complete.",
+            ]
+        else:
+            method_lines = [
+                "Rell cuts the toll rope. The cracked bells fall silent.",
+                "He presses a smudged courier mark into your palm — a Green Hand contact at the Goblin Market "
+                "will answer that brand once.",
+                "The Green Hand will hear that this road answers to the shrine's quiet now — quest complete.",
+            ]
         events = [
-            f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
-            "Rell cuts the toll rope. The cracked bells fall silent.",
-            "He presses a smudged courier mark into your palm — a Green Hand contact at the Goblin Market "
-            "will answer that brand once.",
-            "The Green Hand will hear that this road answers to the shrine's quiet now — quest complete.",
+            *guidance_prelude,
+            f"{toll_skill} check: {check.total} vs DC {dc} — success.{lucky}",
+            *method_lines,
         ]
         if flags.get(FLAG_MC_HELPED_BANDIT):
             events.insert(
-                1,
+                1 if not guidance_prelude else len(guidance_prelude) + 1,
                 "Your mercy at the bandit camp opens Rell's ear — the collector stands down without a fight.",
             )
+        events.extend(_echo_toll_success_tail(flags))
         return TurnResult(
-            action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            spell_facts=spell_facts,
+            costs_adventure_mana=False,
         )
     flags[FLAG_TOLL_PERSUADE_FAILED] = True
     flags[FLAG_TOLL_BRIBE_OFFERED] = True
+    cost = toll_gold_gp(flags)
     events = [
-        f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-        "Rell sneers: pay the toll in gold, or cut the rope with steel. Words will not work twice.",
+        *guidance_prelude,
+        f"{toll_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
+        f"Rell sneers: pay {cost} gp for the toll, or cut the rope with steel. Words will not work twice.",
     ]
     return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        action,
+        events,
+        True,
+        save_facts={"skill": skill_facts},
+        spell_facts=spell_facts,
+        costs_adventure_mana=False,
     )
 
 
@@ -307,11 +513,28 @@ def try_inquire_or_pay_green_hand_toll(
         and re.search(r"\b(gold|gp|zl)\b", folded)
         and not _is_pay_toll_consent(folded)
     ):
+        cost = toll_gold_gp(character.quest_flags)
         return TurnResult(
             action,
             [
-                f"Rell names the price without warmth: {TOLL_GOLD_GP} gp buys silence. "
+                f"Rell names the price without warmth: {cost} gp buys silence"
+                f"{persuasion_dc_hint(character.quest_flags)}. "
                 "Say you pay the toll if you agree — or walk away."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    if is_conditional_intent(folded) and re.search(
+        r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b", folded
+    ):
+        cost = toll_gold_gp(character.quest_flags)
+        return TurnResult(
+            action,
+            [
+                "That is not yet a payment. "
+                f"Say you pay the {cost} gp toll if you agree now, or negotiate first — "
+                "Rell will not drop the rope on a condition."
             ],
             False,
             costs_adventure_mana=False,
@@ -321,24 +544,27 @@ def try_inquire_or_pay_green_hand_toll(
         return None
 
     flags = character.quest_flags
+    cost = toll_gold_gp(flags)
     gold = int(getattr(character, "gold", 0) or 0)
-    if gold < TOLL_GOLD_GP:
+    if gold < cost:
         return TurnResult(
             action,
-            [f"You need {TOLL_GOLD_GP} gp to buy the toll silence — you have {gold} gp."],
+            [f"You need {cost} gp to buy the toll silence — you have {gold} gp."],
             False,
             costs_adventure_mana=False,
         )
-    character.gold = gold - TOLL_GOLD_GP
+    character.gold = gold - cost
     flags[FLAG_TOLL_PAID] = True
     flags[FLAG_QUEST_COMPLETE] = True
+    events = [
+        f"You count out {cost} gp. Rell pockets the coin and drops the bell rope.",
+        "The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.",
+        "Quest complete.",
+    ]
+    events.extend(_echo_toll_success_tail(flags))
     return TurnResult(
         action,
-        [
-            f"You count out {TOLL_GOLD_GP} gp. Rell pockets the coin and drops the bell rope.",
-            "The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.",
-            "Quest complete.",
-        ],
+        events,
         True,
         costs_adventure_mana=False,
     )
@@ -454,7 +680,30 @@ def try_green_hand_courier_aftermath(
     ):
         return None
 
+    if flags.get(FLAG_TOLL_PERSUADED) and not _has_courier_mark(character):
+        _grant_courier_mark(character)
     flags[FLAG_COURIER_MET] = True
+    if flags.get(FLAG_TOLL_INTIMIDATED):
+        return TurnResult(
+            action,
+            [
+                "A thin courier at Nib's alley sees Rell's mark and keeps a knife close.",
+                "They still name Soft Ledger Cut — fear opens the drop, not courtesy.",
+                "Expect colder pages and a harder fence at the North Brass Yard.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_TOLL_DECEIVED):
+        return TurnResult(
+            action,
+            [
+                "A thin courier studies Rell's mark, then your face, and lets the lie stand for now.",
+                "They name Soft Ledger Cut — the brand works once, but Vex will not hear a named fence.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
     if flags.get(FLAG_TOLL_PERSUADED):
         events = [
             "A thin courier at Nib's alley reads Rell's mark and nods once.",
@@ -502,7 +751,27 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
     if not flags.get(FLAG_COURIER_MET):
         return None
     folded = _folded(action)
-    if not re.search(
+    from .social_inquiry import claimed_social_evidence
+
+    showing_mark = claimed_social_evidence(folded) == "courier_mark" or bool(
+        re.search(
+            r"\b(show|present|wave|hold\s+up|uka[zž]|předlož|predloz).{0,40}"
+            r"(mark|brand|znak)\b",
+            folded,
+        )
+    )
+    if showing_mark and not _has_courier_mark(character):
+        return TurnResult(
+            action,
+            [
+                "You have no Green Hand courier mark to show. "
+                "The Soft Ledger keepers want a real brand, gold, or steel — not an empty claim."
+            ],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        )
+    if not showing_mark and not re.search(
         r"\b(read|inspect|study|open|ledger|soft\s*ledger|"
         r"threaten|draw|steel|negotiate|přečti|preceti|vyhrož)\b",
         folded,
@@ -540,7 +809,16 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
         "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.",
         "The pages name The North Brass Yard — Vex's fence stacks the stolen shrine metal there.",
     ]
-    if flags.get(FLAG_TOLL_PERSUADED):
+    if flags.get(FLAG_TOLL_INTIMIDATED):
+        flags[FLAG_PARTIAL_INTEL] = True
+        events.append(
+            "Fear opened the rope, not trust — the ledger names the North Brass Yard, but not a friendly fence."
+        )
+    elif flags.get(FLAG_TOLL_DECEIVED):
+        events.append(
+            "The courier brand got you this far. Without a true introduction, Vex will test the lie."
+        )
+    elif flags.get(FLAG_TOLL_PERSUADED):
         flags[FLAG_NAMED_FENCE] = True
         events.append(
             "Rell's contact brand opens a named fence line — Vex will hear you as more than a stranger."
@@ -644,6 +922,10 @@ def try_green_hand_arc(
     soft = try_soft_ledger_cut(character, action)
     if soft is not None:
         return soft, monster
+
+    rope = try_inspect_landing_toll_rope(character, action)
+    if rope is not None:
+        return rope, monster
 
     survey = try_survey_moonbroken_landing(character, action)
     if survey is not None:

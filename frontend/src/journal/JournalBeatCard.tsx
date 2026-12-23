@@ -11,7 +11,7 @@ import {
   journalBeatTimeLabel,
   shouldShowJournalActionLine,
 } from './chronicle';
-import { presentJournalAction } from '../i18n/journalActionPresent';
+import { presentJournalActionLabel } from '../i18n/journalActionPresent';
 
 export function JournalBeatCard({
   event,
@@ -40,12 +40,7 @@ export function JournalBeatCard({
   const location = character?.location;
   const showAction = shouldShowJournalActionLine(event, location);
   const levelUp = event.result.includes('LEVEL UP!');
-  const action = presentJournalAction(event.action, locale);
-  // Engine commands arrive in sentence-lowercase. Reuse the same translated
-  // labels as the scene, without changing unknown free text or saved actions.
-  const key = action.charAt(0).toUpperCase() + action.slice(1);
-  const translated = locale === 'cs' && action === event.action ? t(key) : key;
-  const turnActionLabel = translated === key ? action : translated;
+  const turnActionLabel = presentJournalActionLabel(event.action, locale, t);
   const exploreRoll = parseExplorationRollFromText(event.result);
   return (
     <article
@@ -65,7 +60,7 @@ export function JournalBeatCard({
           <span className="journal-beat-category-label">{t(categoryLabelKey(category))}</span>
         </span>
         {timeLabel && <time dateTime={event.created_at}>{timeLabel}</time>}
-        {character && (
+        {character && !playFeedCompact && (
           <ShareButton
             message={buildJournalShareMessage(character, journalExcerpt(event.result), event.action)}
           />

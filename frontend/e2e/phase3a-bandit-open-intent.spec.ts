@@ -41,10 +41,10 @@ test.setTimeout(300_000);
 const HERO_NAME = 'Liora';
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
-/** Natural phrasing — never the exact chip / catalog string. Explicit skills only. */
+/** Natural phrasing — never the exact chip / catalog string. The method is described, not named. */
 const FREE_TEXT_APPROACHES = [
-  'I calmly persuade the captain to let me walk through the camp.',
-  'I sneak quietly past the sentries between the tents.',
+  'I explain to the captain why the shrine goods should be released and let me walk through.',
+  'I use the tent shadows while the sentries turn and cross into the camp.',
 ] as const;
 
 test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → reload', async ({

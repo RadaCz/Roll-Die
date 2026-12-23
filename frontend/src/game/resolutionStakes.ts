@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n';
+import { presentEngineEventLine } from '../i18n/gameDisplay';
 import type { TurnResolution, TurnResolutionBeat } from '../types';
 
 function abilityLabel(ability: string | undefined, locale: Locale): string {
@@ -41,11 +42,11 @@ function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): string | nul
     locale,
   );
   if (typeof beat.message === 'string' && beat.message.trim()) {
-    // Prefer engine message when it already carries dice + stakes.
-    return beat.message.trim().replace(/\.$/, '');
+    const raw = beat.message.trim().replace(/\.$/, '');
+    return locale === 'cs' ? presentEngineEventLine(raw, locale) : raw;
   }
   if (total == null || dc == null) return null;
-  const vs = locale === 'cs' ? 'proti OC' : 'vs DC';
+  const vs = locale === 'cs' ? 'proti ST' : 'vs DC';
   const tail = verdict ? ` — ${verdict}` : '';
   return `${label} ${total} ${vs} ${dc}${tail}`;
 }

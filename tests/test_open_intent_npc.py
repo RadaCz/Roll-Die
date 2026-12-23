@@ -33,8 +33,15 @@ def _hero(location: str, **flags):
         ("I want to hear Mara's advice about the flooded path", "talk"),
         ("What do you remember about the waterway, Mara?", "talk"),
         ("Maro, co si pamatuješ?", "talk"),
+        ("Mara, what do the wet footprints mean?", "talk"),
+        ("Mara, can you explain what the wet footprints mean?", "talk"),
+        ("Mara — why are the footprints wet?", "talk"),
         ("talk to Caldus", "talk"),
         ("Ask Caldus about the shrine bell", "talk"),
+        ("přistoupit k Maře", "talk"),
+        ("jít k Maře", "talk"),
+        ("jít za Caldusem", "talk"),
+        ("walk up to Nib", "talk"),
         ("Something with Mara", "ambiguous"),
         ("Co mám říct Maře?", "ambiguous"),
         ("inspect the wet footprints", None),
@@ -115,6 +122,57 @@ def test_engine_resolves_open_intent_mara_warning():
     events = " ".join(result.events).casefold()
     assert "mara" in events
     assert "water" in events or "danger" in events or "river" in events
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("přistoupit k Maře", "cs"),
+        ("jít k Maře", "cs"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_unauthored_mara_approach_phrases_bind_talk_mara(phrase, language):
+    game, hero = _hero(CORRIDOR)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language=language,
+    )
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "corridor.talk_mara"
+    assert not interpreted.proposal.narrative_only
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.quest_flags.get("mara_warned") is True
+    assert turn.state_changed is True
+
+
+@pytest.mark.parametrize(
+    "location,phrase,language,expected",
+    [
+        (SHRINE, "jít za Caldusem", "cs", "shrine.talk_caldus_bell"),
+        (SHRINE, "přistoupit k Caldusovi", "cs", "shrine.talk_caldus_bell"),
+        (MARKET, "jít za Nibem", "cs", "market.speak_nib"),
+        (MARKET, "walk up to Nib", "en", "market.speak_nib"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_npc_approach_phrases_bind_generic_talk(
+    location, phrase, language, expected
+):
+    _, hero = _hero(location)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language=language,
+    )
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == expected
+    assert not interpreted.proposal.narrative_only
 
 
 @pytest.mark.asyncio
@@ -414,6 +472,20 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
     assert proposal and not proposal.needs_clarification
     assert proposal.interaction_id == "corridor.inspect_tracks"
+
+
+def test_direct_address_question_stays_with_mara_instead_of_inspecting_tracks():
+    _, hero = _hero(CORRIDOR)
+    for phrase in (
+        "Mara, what do the wet footprints mean?",
+        "Mara, can you explain what the wet footprints mean?",
+        "Mara — why are the footprints wet?",
+    ):
+        proposal = lite_interpret(phrase, build_scene_package(hero), language="en")
+        assert proposal is not None
+        assert proposal.interaction_id == "corridor.talk_mara"
+        assert proposal.target_refs == ("mara",)
+        assert proposal.normalized_action == phrase
 
 
 @pytest.mark.parametrize("question,expected", [

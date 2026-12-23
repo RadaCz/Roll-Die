@@ -5,7 +5,9 @@ from __future__ import annotations
 import pytest
 
 from app.director.crypt_open_intent import classify_crypt_approach, crypt_open_intent_proposal
+from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
+from app.settings import get_settings
 from app.director.scene_package import build_scene_package
 from app.engine.models import CharacterState
 from app.engine.service import GameEngine
@@ -25,6 +27,7 @@ def _hero_at_crypt(**flags: bool) -> tuple[GameEngine, CharacterState]:
 @pytest.mark.parametrize(
     "phrase,approach",
     [
+        ("podívat se na sarkofág", "inspect"),
         ("Prohlédnu si prasklý sarkofág.", "inspect"),
         ("Prozkoumám tu hrobku.", "inspect"),
         ("Prohlédnu rakev ozvěny", "inspect"),
@@ -63,6 +66,30 @@ def test_lite_maps_inspect_when_sarcophagus_available():
     assert inspect is not None
     assert inspect.interaction_id == "crypt.inspect_sarcophagus"
     assert inspect.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,method",
+    [
+        ("bind the Echo Ward with Religion", "crypt.bind_echo_religion", "Religion"),
+        ("bind the Echo Ward with History", "crypt.bind_echo_history", "History"),
+        ("silence the Echo Ward with Arcana", "crypt.silence_echo_arcana", "Arcana"),
+        ("silence the Echo Ward with Intimidation", "crypt.silence_echo_intimidation", "Intimidation"),
+    ],
+)
+def test_echo_open_intent_keeps_explicit_player_method(phrase, interaction_id, method):
+    _, hero = _hero_at_crypt(
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+        echo_ward_quest_accepted=True,
+        echo_ward_trap_disarmed=True,
+    )
+    package = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in package["interactions"]}
+    proposal = lite_interpret(phrase, package, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert method in proposal.normalized_action
 
 
 @pytest.mark.parametrize(
@@ -176,6 +203,75 @@ def test_explicit_relic_skill_survives_validation(phrase, skill):
     assert validated.ability == skill
     from app.engine.crypt_relic import _skill_for_action
     assert _skill_for_action(validated.normalized_action.casefold()) == skill
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("podívat se na škrábance na víku", "cs"),
+        ("look at the claw marks on the lid", "en"),
+        ("Prozkoumat škrábance na víku", "cs"),
+    ],
+)
+def test_crypt_claw_marks_natural_look_phrases(phrase, language):
+    _, hero = _hero_at_crypt()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "crypt.inspect_claw_marks"
+    assert not proposal.narrative_only
+
+
+@pytest.mark.asyncio
+async def test_interpret_crypt_infinitive_scratch_look_on_lid():
+    _, hero = _hero_at_crypt()
+    result = await interpret_player_text(
+        "podívat se na škrábance na víku",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "crypt.inspect_claw_marks"
+    assert not result.proposal.narrative_only
+
+
+def test_echo_aftermath_revisit_claw_marks_paraphrase():
+    _, hero = _hero_at_crypt(echo_ward_complete=True)
+    pkg = build_scene_package(hero)
+    assert "crypt.revisit_claw_marks_after_echo" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    for phrase in (
+        "study the claw marks left after the Echo Ward",
+        "look at the claw scratches on the lid again",
+        "podívat se na škrábance na víku",
+    ):
+        proposal = lite_interpret(phrase, pkg, language="en")
+        assert proposal is not None
+        assert proposal.interaction_id == "crypt.revisit_claw_marks_after_echo"
+        assert not proposal.needs_clarification
+        assert not proposal.narrative_only
+
+
+def test_echo_aftermath_revisit_sarcophagus_paraphrase():
+    _, hero = _hero_at_crypt(echo_ward_complete=True)
+    pkg = build_scene_package(hero)
+    assert "crypt.revisit_sarcophagus_after_echo" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    for phrase, language in (
+        ("confirm the empty niche in the cracked sarcophagus", "en"),
+        ("look at the sarcophagus after the echo ward", "en"),
+        ("podívám se na sarkofág po echo ward", "cs"),
+    ):
+        proposal = lite_interpret(phrase, pkg, language=language)
+        assert proposal is not None
+        assert proposal.interaction_id == "crypt.revisit_sarcophagus_after_echo"
+        assert not proposal.needs_clarification
+        assert not proposal.narrative_only
 
 
 def test_detect_magic_on_crypt_wards_does_not_fall_back_to_skill_check():

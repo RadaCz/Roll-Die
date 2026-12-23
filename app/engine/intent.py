@@ -43,6 +43,10 @@ PRESERVE_LIFE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TURN_UNDEAD_PATTERN = re.compile(r"\b(?:turn undead|zahnat nemrtv)\b", re.IGNORECASE)
+SPARE_THE_DYING_PATTERN = re.compile(
+    r"\b(?:spare\s+the\s+dying|ušetř\w*\s+umíraj\w*|usetr\w*\s+umiraj\w*)\b",
+    re.IGNORECASE,
+)
 ACTION_SURGE_PATTERN = re.compile(r"\b(?:action surge|p?ř?íval akce)\b", re.IGNORECASE)
 DISENGAGE_PATTERN = re.compile(
     r"\b(?:disengage|disengaging|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
@@ -53,7 +57,16 @@ DECLINE_REACTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-CAST_PATTERN = re.compile(r"\b(cast|kouzl)\b", re.IGNORECASE)
+CAST_PATTERN = re.compile(
+    # Include both infinitive ``seslat`` and the ordinary first-person form
+    # ``sesílám``.  The latter is what players naturally type in free text;
+    # matching only the unaccented stem silently routed the action to prose.
+    # ``kouzlem`` is the Czech instrumental in phrases such as "očaruj meč
+    # kouzlem ...", not a cast verb.  Keeping it out prevents imbue from
+    # becoming an artificial cast+imbue conflict.
+    r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
+    re.IGNORECASE,
+)
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
 REST_PATTERN = re.compile(
     r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
@@ -196,7 +209,7 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
-    CAST: ("cast", "kouzl"),
+    CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
         "rest",
@@ -471,11 +484,18 @@ def _matched_kinds(text: str) -> set[str]:
         found.add(COMBAT_MOVE)
     if DISENGAGE_PATTERN.search(text):
         found.add(DISENGAGE)
+    if SPARE_THE_DYING_PATTERN.search(text):
+        found.add(CAST)
     if DISMANTLE_PATTERN.search(text):
         found.add(CRAFT)
     if DECLINE_REACTION_PATTERN.search(text):
         found.add(DECLINE_REACTION)
     return found
+
+
+def is_spare_the_dying_action(action: str) -> bool:
+    """Whether raw input names the modeled Spare the Dying cantrip."""
+    return bool(SPARE_THE_DYING_PATTERN.search(action or ""))
 
 
 def _apply_negation(kinds: set[str], folded: str) -> set[str]:

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
@@ -111,7 +111,9 @@ describe('Telegram back navigation', () => {
     await waitFor(() => expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /^quests$/i }));
     await waitFor(() => expect(screen.getByRole('heading', { name: /quest/i })).toBeInTheDocument());
-    pressTelegramBack(backHandlers);
+    await act(async () => {
+      pressTelegramBack(backHandlers);
+    });
     await waitFor(() => expect(screen.getByTestId('overview-fantasy-screen')).toBeInTheDocument());
   });
 
@@ -124,7 +126,9 @@ describe('Telegram back navigation', () => {
       ?? screen.queryByRole('button', { name: /^quests$/i });
     expect(questBtn).toBeTruthy();
     fireEvent.click(questBtn!);
-    pressTelegramBack(backHandlers);
+    await act(async () => {
+      pressTelegramBack(backHandlers);
+    });
     await waitFor(() => expect(screen.getByRole('button', { name: /adventure/i })).toHaveClass('active'));
   });
 

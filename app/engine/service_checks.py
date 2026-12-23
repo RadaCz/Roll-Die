@@ -135,6 +135,11 @@ class EngineChecks:
         if skill_key == "stealth" and character.quest_flags.pop("muted_brass_stealth_ready", None):
             advantage = True
             extra += " (Muted brass dust — advantage)"
+        if skill_key in {"persuasion", "deception", "intimidation"} and character.quest_flags.pop(
+            "charm_person_ready", None
+        ):
+            advantage = True
+            extra += " (Charm Person — advantage)"
         from app.e2e_rng import E2E_PIN_NEXT_SKILL_SUCCESS, parse_e2e_rng_base
 
         if parse_e2e_rng_base() is not None and character.quest_flags.pop(

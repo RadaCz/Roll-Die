@@ -64,6 +64,20 @@ describe('journalBlocks', () => {
     expect(blocks.map(block => block.text)).toContain('Second Wind: +8 HP (1d10+3) · spent');
   });
 
+  it('localizes corridor Light Perception check beats in Czech', () => {
+    const blocks = blocksFromResolution({
+      beats: [{
+        kind: 'check',
+        skill: 'Perception',
+        dc: 13,
+        success: true,
+        roll: { natural: 23, modifier: 0, total: 23 },
+        message: 'Perception check: 23 vs DC 13 — success.',
+      }],
+    }, 'cs');
+    expect(blocks[0]?.text).toMatch(/Test Vnímání: 23 proti ST 13 — úspěch/);
+  });
+
   it('shows saving throw resolution and its resolved modifier in the journal', () => {
     const blocks = blocksFromResolution({
       beats: [{

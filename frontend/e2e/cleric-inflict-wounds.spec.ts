@@ -178,13 +178,29 @@ test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, 
   await expect(deckAfter.locator('[data-combat-action-id="spell-Healing Word"]')).toHaveCount(0);
   await clickStream(page, spellButton);
   await syncPlayScreen(page);
-  await expect(page.getByText(/Inflict Wounds: roll \d+ vs AC \d+/i)).toBeVisible({ timeout: 15_000 });
 
   const cast = await fetchCharacterState(request, token, characterId!);
   const castEvents = await fetchCharacterEvents(request, token, characterId!, 40);
   const castBeats = flattenResolutionBeats(castEvents);
-  if (castBeats.some((beat) => String(beat.spell_name ?? '').toLowerCase() === 'inflict wounds')) {
-    expect(journalHasResolutionBeat(castEvents, INFlict_WOUNDS_BEAT_MATCH)).toBe(true);
+  expect(journalHasResolutionBeat(castEvents, INFlict_WOUNDS_BEAT_MATCH)).toBe(true);
+  const attack = castBeats.find(beat => beat.kind === 'attack' && INFlict_WOUNDS_BEAT_MATCH(beat));
+  expect(attack, 'Inflict Wounds must persist its actual attack roll').toBeDefined();
+  const total = (attack?.attack_roll as { total?: number } | undefined)?.total;
+  const ac = attack?.target_ac;
+  expect(typeof total).toBe('number');
+  expect(typeof ac).toBe('number');
+  if (cast.in_combat) {
+    await expect(page.getByText(new RegExp(`Inflict Wounds: roll ${total}(?: \\([^)]*\\))* vs AC ${ac}\\b`, 'i')))
+      .toBeVisible({ timeout: 15_000 });
+  } else {
+    // A lethal cast closes the combat deck. Its roll remains inspectable in
+    // the saved journal after the player dismisses Victory and opens details.
+    await dismissTurnMomentIfPresent(page);
+    const entry = page.getByRole('log', { name: /adventure journal|deník dobrodružství/i })
+      .locator('article').filter({ hasText: /cast Inflict Wounds/i }).last();
+    await entry.locator('summary').filter({ hasText: /rolls and outcomes|hody a výsledky/i }).click();
+    await expect(entry.getByText(new RegExp(`Attack roll: ${total}.*vs AC ${ac}\\b`, 'i')))
+      .toBeVisible({ timeout: 15_000 });
   }
   expect(cast.prepared_spells ?? []).toContain('Inflict Wounds');
   expect(cast.prepared_spells ?? []).not.toContain('Healing Word');

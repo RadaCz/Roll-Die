@@ -82,9 +82,12 @@ describe('Fantasy Play chrome hierarchy', () => {
 
     renderCs(<AdventureScreen {...props} />);
 
+    expect(screen.getByTestId('play-hero-monogram')).toHaveTextContent('C');
     expect(screen.getByTestId('play-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('play-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
+    const hud = screen.getByTestId('play-hero-hud');
     const location = screen.getByTestId('play-world-location');
+    expect(hud.compareDocumentPosition(location) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(location).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
     expect(location).not.toHaveClass('play-location-badge');
     expect(screen.getByTestId('play-world-stage')).toBeInTheDocument();
@@ -193,7 +196,7 @@ describe('Fantasy Play chrome hierarchy', () => {
       hp: 12,
       max_hp: 12,
       location: 'The Whispering Cellar',
-      quest_flags: { bell_quest_accepted: true },
+      quest_flags: {},
       scene_package: cellarPkg(),
     });
     const props: PlayScreenProps = {
@@ -215,9 +218,16 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.queryByRole('log', { name: /Adventure journal|Dobrodružný deník/i })).toBeNull();
     expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
-    expect(screen.getByTestId('play-top-quest')).toBeInTheDocument();
+    expect(screen.getByTestId('play-situation-objective-hint')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
-    expect(screen.getByTestId('play-first-turn-hint').textContent).toMatch(/čip|chip/i);
+    const composer = screen.getByPlaceholderText(/Co uděláš\?|What will you do\?/i);
+    const footCoaching = screen.getByTestId('play-foot-coaching');
+    expect(composer.compareDocumentPosition(footCoaching) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const hintText = screen.getByTestId('play-first-turn-hint').textContent ?? '';
+    expect(hintText).toMatch(/čip d6/i);
+    expect(hintText).toMatch(/cestovním čipem ke svatyni/i);
+    expect(hintText).not.toMatch(/follow Travel toward the shrine/i);
+    expect(hintText).not.toMatch(/coins or danger —/i);
     expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
   });
 

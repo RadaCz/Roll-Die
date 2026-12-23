@@ -84,14 +84,17 @@ export function inventoryPackItemNote(label: string): string | null {
 export function mutedBrassDustUseBlocked(character: Character): string | null {
   const hasDust = character.inventory.some(item => item.toLowerCase().includes('muted brass dust'));
   if (!hasDust) return 'No muted brass dust in your pack.';
-  if (character.in_combat) {
-    return 'Leave combat before you sift muted brass dust over your gear.';
+  if (character.in_combat && character.combat_turn === 'enemy') {
+    return 'Wait for your turn in combat before sifting muted brass dust.';
   }
   if (character.combat_reaction_pending?.kind) {
     return 'Resolve the incoming attack before using items.';
   }
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before using items.';
+  }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn.';
   }
   return null;
 }
@@ -192,6 +195,9 @@ export function potionUseBlocked(character: Character): string | null {
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before using items.';
   }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn.';
+  }
   return null;
 }
 
@@ -204,6 +210,9 @@ export function equipBlocked(character: Character): string | null {
   }
   if (character.combat_turn === 'reaction') {
     return 'Resolve the incoming attack before changing equipment.';
+  }
+  if (character.in_combat && character.combat_flags?.action_used) {
+    return 'You already used your action this turn; changing equipment must wait.';
   }
   return null;
 }

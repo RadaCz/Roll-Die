@@ -62,7 +62,7 @@ export function npcTalkChipFromSceneHint(
       blurb: null,
     };
   }
-  if (/^ask nib about the shrine bell$/i.test(action)) {
+  if (/^ask nib about the shrine bell(?:; persuade)?$/i.test(action)) {
     return { label: t('Persuade Nib'), action, blurb: null };
   }
   if (/^return the shrine bell to caldus$/i.test(action)) {

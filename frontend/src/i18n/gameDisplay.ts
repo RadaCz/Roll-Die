@@ -65,6 +65,15 @@ const ITEM_LABEL_CS: Record<string, string> = {
   'shrine bell': 'chrámový zvon',
   'echo shard': 'střep ozvěny',
   shield: 'štít',
+  shortbow: 'krátký luk',
+  'light crossbow': 'lehká kuše',
+  'heavy crossbow': 'těžká kuše',
+  handaxe: 'ruční sekera',
+  spear: 'kopí',
+  javelin: 'oštěp',
+  quarterstaff: 'hůl',
+  'studded leather': 'kůže s cvočky',
+  'scale mail': 'šupinová zbroj',
   'chain mail': 'kroužková zbroj',
   "artisan's tools": 'řemeslnické nářadí',
   'common clothes': 'obyčejné oblečení',
@@ -115,6 +124,24 @@ export function displaySceneApproachesHeading(locale: Locale): string {
 export function displayCreature(name: string, locale: Locale): string {
   if (locale !== 'cs') return name;
   return CREATURE_CS[name] ?? CREATURE_CS[name.trim()] ?? name;
+}
+
+/** SRD encounter planner monster id — generic Czech labels, not campaign combat names. */
+const ENCOUNTER_PLANNER_MONSTER_CS: Record<string, string> = {
+  kobold: 'Kobold',
+  goblin: 'Goblin',
+  wolf: 'Vlk',
+  bandit: 'Bandita',
+  ghoul: 'Ghúl',
+  ogre: 'Obr',
+};
+
+export function displayEncounterPlannerMonster(id: string, locale: Locale): string {
+  if (locale !== 'cs') {
+    const trimmed = id.trim();
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  }
+  return ENCOUNTER_PLANNER_MONSTER_CS[normalizeKey(id)] ?? id;
 }
 
 export function displayInventoryLabel(canonical: string, locale: Locale): string {
@@ -303,6 +330,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Škrábance kolem kamenného panelu označují skrytý průchod sklepa.',
   'A brass token stamped with a broken moon lies in the silt.':
     'V bahně leží mosazná žetona s otiskem rozbitého měsíce.',
+  'The broken moon is a Goblin Market fence mark — Mara knows the stamp, and Nib will flinch if you press him with it.':
+    'Zlomený měsíc je značka plotu na Gobliním trhu — Mara zná pečeť a Nib ucukne, když ho s ní zatlačíš.',
+  'Ask Mara about the brass token, or follow the mark toward the Goblin Market.':
+    'Zeptej se Mary na mosazný žeton, nebo sleduj značku směrem na Gobliní trh.',
   'An offering bowl hides a map fragment marked with a green hand.':
     'Obětní mísa skrývá fragment mapy označený zelenou rukou.',
   'Nib, a goblin trader, claims the stolen shrine bell changed hands at this market.':
@@ -322,6 +353,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Něco těžkého šplouchá o kameny po proudu.',
   "Nib's stall smells of tarnished brass — gossip says a shrine bell changed hands here.":
     'Nibův stánek páchl po matné mosazi — povídá se, že tu změnil majitele chrámový zvon.',
+  'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.':
+    'Než se u Niba zmíníš o krádeži, promluv s Caldusem ve svatyni — přines mu klepy o mosazi, ať ti povolí pátrání.',
   'Behind a cracked sarcophagus you find an echo shard and 15 gold from a forgotten burial.':
     'Za prasklým sarkofágem najdeš střep ozvěny a 15 zlatých z dávno zapomenutého pohřbu.',
   'You gain 10 XP for uncovering the relic.':
@@ -330,12 +363,31 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Získáváš 50 XP za odhalení cesty do krypta.',
   "You gain 85 XP for surviving the vault's first descent.":
     'Získáváš 85 XP za přežití prvního sestupu do krypta.',
+  'You agree to recover the stolen shrine bell. Caldus says Nib at the Goblin Market may know where it went.':
+    'Souhlasíš, že získáš ukradený chrámový zvon. Caldus říká, že Nib na Gobliním trhu možná ví, kam zmizel.',
+  'His sanction cools the market heat — Nib\'s potion surcharge for unsanctioned brass gossip ends.':
+    'Jeho souhlas zklidní trh — Nib už nepřipočítává přirážku za lektvary kvůli neoprávněným klepům o mosazi.',
 };
 
 const BELL_WARDEN_LEVEL_BLOCK =
   /^(.+) is beyond your current experience \(you are level (\d+); reach at least level (\d+) by winning fights and exploring before you attack\)\.?$/i;
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
+  [
+    /^Perception check:? (\d+) vs DC (\d+) [-—] (success|failure)\.?(.*)$/i,
+    (total, dc, outcome, detail) => {
+      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const localizedDetail = detail
+        .replace(/ \(Light — advantage\)/gi, ' (Světlo — výhoda)')
+        .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
+        .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).')
+        .replace(
+          / \(Mara's bond — wet stones she showed you ease the dodge\)/gi,
+          ' (Mářino pouto — mokré kameny, které ti ukázala, usnadní záchranu)',
+        );
+      return `Test Vnímání: ${total} proti ST ${dc} — ${verdict}.${localizedDetail}`;
+    },
+  ],
   [
     /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
     (skill, total, dc, outcome, detail) => {
@@ -389,6 +441,18 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^You travel to (.+)\.$/i,
     (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+  ],
+  [
+    /^(.+?) is defeated\. You gain (\d+) XP\.?$/i,
+    (name, amount) => `${displayCreature(name.trim(), 'cs')} je poražen. Získáváš ${amount} XP.`,
+  ],
+  [
+    /^You gain (\d+) XP(?: for (.+?))?\.?$/i,
+    (amount, reason) => {
+      if (!reason) return `Získáváš ${amount} XP.`;
+      const localized = localizeMechanicsLine(reason, 'cs');
+      return `Získáváš ${amount} XP za ${localized.replace(/\.$/, '')}.`;
+    },
   ],
   [
     /^Strength Drain: your Strength drops by (\d+) \(now (\d+)\)\.$/i,
@@ -531,6 +595,11 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^Nib keeps his distance\. The shrine bell affair is closed\.(.*)$/i,
     (_rest) => `Nib si drží odstup. Záležitost s chrámovým zvonem je uzavřená.${_rest || ''}`,
+  ],
+  [
+    /^Nib smells unsanctioned brass gossip — healing potions are (\d+) gp \(\+(\d+) gp heat\) until Caldus trusts the recovery\.$/,
+    (price, surcharge) =>
+      `Nib cítí neschválené klepy o mosazi — léčivé lektvary stojí ${price} zl (+${surcharge} zl přirážka), dokud Caldus neposvětí záchranu zvonu.`,
   ],
   [
     /^Caldus smiles quietly\. The vault route is open; the Bell Warden still waits in the pit\.$/i,
@@ -859,6 +928,20 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Viděla, jak sis označil stopu číhajícího tvora u cesty ke svatyni. Podruhé tě stejný pohyb vody neoklame.',
   "She can tell the flooded stalker rattled you once — stay sharp if something springs in this corridor.":
     'Mara pozná, že tě tvor ve vodě vylekal. Radí ti dávat pozor, kdyby v chodbě něco zaútočilo.',
+  'Light: you touch a wet stone and bright light floods the flooded corridor. Your next Perception check has advantage.':
+    'Světlo: dotkneš se mokrého kamene a zatopenou chodbu zaplaví jas. Další test Vnímání máš s výhodou.',
+  'In the bright light, claw-wet prints race toward the Shrine of the Forgotten — you can follow that disturbance to the shrine doors.':
+    'V jasném světle mokré otisky drápů míří ke Svatyni zapomenutých — můžeš sledovat ten rušivý pohyb ke dveřím svatyně.',
+  'Mara will want to know you faced what follows the water.':
+    'Mara bude chtít vědět, že jsi čelil tomu, co sleduje vodu.',
+  'Even lit, the shape slips under black water before you pin its trail. You are rattled — the next time a random threat springs in this corridor, your first strike will be at disadvantage.':
+    'I když je voda osvětlená, stín sklouzne pod hladinu dřív, než mu připneš stopu. Vylekáš se — až v této chodbě náhodně něco vyskočí, první úder bude s nevýhodou.',
+  'Listening for the stalker triggers a DEX save DC 13 (1d4 on failure).':
+    'Poslouchání vodního otravce vyvolá záchranný hod na Obratnost ST 13 (1k4 při neúspěchu).',
+  'Light grants Perception advantage DC 13 on the flooded stalker; listening for the stalker triggers a DEX save DC 13 (1d4 on failure).':
+    'Světlo dává výhodu k Vnímání ST 13 proti zatopenému otravci; poslechnutí otravce vyvolá záchranný hod na Obratnost ST 13 (1k4 při neúspěchu).',
+  'Light grants Perception advantage DC 13 — mark the shrine trail; failure rattles without spray damage.':
+    'Světlo dává výhodu k Vnímání ST 13 — označí stopu ke svatyni; neúspěch tě vyleká bez postřikového poškození.',
   "Mara's lantern dips toward the black water. The Underground River crossing is already yours.":
     'Mara skloní lucernu k černé vodě. Cesta přes Podzemní řeku už je volná.',
   "Mara adjusts her lantern. She already warned you about the waterway.":
@@ -985,6 +1068,10 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Caldus přikývne nad mosazným žetonem s rozlomeným měsícem z bahna Potopené chodby. Je to značka překupníka z Gobliního trhu; ukaž ji Nibovi, nebo požádej Calduse, aby ti povolil pátrání.',
   'Caldus heard you pressed Nib with the broken-moon brass token — the fence admission from that silt stamp still holds.':
     'Caldus slyšel, že jsi Niba přitlačil mosazným žetonem s rozlomeným měsícem. Překupníkovo přiznání potvrzené značkou z bahna stále platí.',
+  'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.':
+    'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.',
+  'Travel to the Goblin Market and press Nib for the stolen shrine bell.':
+    'Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.',
 };
 
 /** Localize known story clauses inside compound NPC lines without changing their facts. */
@@ -1025,6 +1112,13 @@ export function localizeMechanicsLine(line: string, locale: Locale): string {
     .replace(/\bd20\b/gi, 'k20')
     .replace(/\bhit\.?$/gi, 'zásah.')
     .replace(/\bmiss\.?$/gi, 'minutí.');
+  return localizeEmbeddedSceneNames(output, 'cs');
+}
+
+/** Replace embedded EN scene/creature/location tokens without re-matching Czech labels like Gobliní. */
+export function localizeEmbeddedSceneNames(text: string, locale: Locale): string {
+  if (locale !== 'cs' || !text.trim()) return text;
+  let output = text;
   output = output.replace(sceneNamePattern, (_, prefix: string, name: string) =>
     prefix + (sceneNames.get(name.toLowerCase()) ?? name));
   for (const [en, cs] of Object.entries(ITEM_LABEL_CS)) {

@@ -153,7 +153,13 @@ def _is_runner_cache_search(folded: str) -> bool:
 
 
 def _runner_cache_approach(folded: str, character: CharacterState) -> str:
-    """Class/tool-shaped explore approaches for the mercy fence board."""
+    """Resolve the method the player actually wrote for the mercy fence board.
+
+    Class identity may shape the suggested chip, but it must not silently reject
+    or rewrite an explicit method in free text.  A wizard can wrench a board and
+    a fighter can simply investigate it; the engine resolves the declared
+    approach and the normal skill rules decide the result.
+    """
     from .cellar_passage import carries_thieves_tools, knows_guidance
 
     if carries_thieves_tools(character) and any(
@@ -168,7 +174,7 @@ def _runner_cache_approach(folded: str, character: CharacterState) -> str:
         )
     ):
         return "thieves_tools"
-    if (character.character_class or "").casefold() == "fighter" and any(
+    if any(
         token in folded
         for token in ("force", "pry", "wrench", "break open", "athletics", "vypáč", "vypac", "páč")
     ):
@@ -232,17 +238,21 @@ def _is_slip_press(folded: str) -> bool:
 
 
 def _slip_press_approach(folded: str, character: CharacterState) -> str:
-    """Social approach when pressing the runner slip — class identity clears market heat."""
-    klass = (character.character_class or "").casefold()
-    if klass == "fighter" and any(
+    """Social approach when pressing the runner slip.
+
+    The action text is authoritative.  Class-specific chips remain useful
+    suggestions, but a player who explicitly chooses intimidation, deception,
+    or persuasion must get that method regardless of class.
+    """
+    if any(
         token in folded for token in ("intimidate", "threaten", "bully", "zastraš", "zastras", "vyhrož", "vyhroz")
     ):
         return "intimidation"
-    if klass == "rogue" and any(
+    if any(
         token in folded for token in ("bluff", "lie", "deceive", "klam", "lži", "lzi", "podveď", "podved")
     ):
         return "deception"
-    if klass == "cleric" and any(
+    if any(
         token in folded
         for token in ("persuade", "appeal", "sermon", "faith", "přesvědč", "presvedc", "pros", "vír", "vir")
     ):
@@ -340,25 +350,24 @@ def try_bandit_moral_aftermath(
         if approach == "investigation" and carries_thieves_tools(character):
             approach = "thieves_tools"
         prelude: list[str] = []
+        spell_facts: dict = {}
         skill = "Investigation"
         dc = RUNNER_CACHE_INVESTIGATION_DC
         challenge_id = "bandit_runner_cache"
         quiet_fail = False
         if approach == "thieves_tools":
             tool = _has_thieves_tools(character) or "thieves' tools"
-            prelude = [f"You work the loose fence pins with {tool} — quiet Rogue work."]
+            prelude = [f"You work the loose fence pins with {tool} — a quiet tool-assisted approach."]
             skill = "Investigation"
             dc = RUNNER_CACHE_TOOLS_DC
             challenge_id = "bandit_runner_cache_tools"
             quiet_fail = True
         elif approach == "athletics":
-            prelude = ["Fighter steel: you wrench the fence board with raw Athletics."]
+            prelude = ["You wrench the fence board with raw Athletics."]
             skill = "Athletics"
             dc = RUNNER_CACHE_INVESTIGATION_DC
             challenge_id = "bandit_runner_cache_force"
         elif approach == "guidance":
-            from .concentration import EFFECT_GUIDANCE, start_concentration
-
             if not knows_guidance(character):
                 return TurnResult(
                     action,
@@ -366,13 +375,11 @@ def try_bandit_moral_aftermath(
                     False,
                     costs_adventure_mana=False,
                 )
-            guidance_roll = engine.roll("1d4", 0).total
-            prelude = start_concentration(
-                character,
-                spell_name="Guidance",
-                effect=EFFECT_GUIDANCE,
-                bless_roll=guidance_roll,
-            )
+            cast_result, _ = engine._cast_spell(character, "cast Guidance", None)
+            if not cast_result.state_changed:
+                return cast_result
+            prelude = list(cast_result.events)
+            spell_facts = dict(cast_result.spell_facts or {})
             challenge_id = "bandit_runner_cache_guidance"
 
         check, success, lucky = engine.skill_check(character, skill, dc)
@@ -414,6 +421,7 @@ def try_bandit_moral_aftermath(
                     "approach": approach,
                 }
             },
+            spell_facts=spell_facts,
             costs_adventure_mana=False,
         )
 

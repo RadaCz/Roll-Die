@@ -44,10 +44,22 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
     return game, hero
 
 
+def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Lyra Mage", "elf", "wizard")
+    hero.location = "The Whispering Cellar"
+    if marked:
+        hero.quest_flags["cellar_panel_marked"] = True
+    assert "Mage Hand" in hero.known_spells
+    return game, hero
+
+
 @pytest.mark.parametrize(
     "phrase,approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("podívat se na škrábance", "inspect"),
+        ("look at the scratches", "inspect"),
         ("I examine the scratches around the panel.", "inspect"),
         ("Přiložím ucho ke škvíře.", "listen"),
         ("I press my ear to the crack by the panel.", "listen"),
@@ -90,10 +102,90 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("rozeber dýku", None),
         ("break down the dagger", None),
         ("break down the stone panel", "force"),
+        ("otevřu desku kouzlem Mágova ruka", "mage_hand"),
+        ("použiju Mágovu ruku na desku", "mage_hand"),
+        ("cast Mage Hand on the stone slab", "mage_hand"),
+        ("vynutím otevření kamenné desky", "force"),
+        ("otevřu desku", "force"),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):
     assert classify_cellar_panel_approach(phrase, in_cellar=True) == approach
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("otevřu desku kouzlem Mágova ruka", "cs"),
+        ("Otevřít desku kouzlem Mágova ruka", "cs"),
+        ("použiju Mágovu ruku na desku", "cs"),
+        ("cast Mage Hand on the stone slab", "en"),
+    ],
+)
+def test_lite_named_mage_hand_binds_panel_interaction(phrase, language):
+    _, hero = _wizard_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language, inventory=list(hero.inventory))
+    assert proposal is not None
+    assert proposal.interaction_id == "cellar.panel_mage_hand"
+    if not phrase.startswith("Otevřít"):
+        assert proposal.approach == "mage_hand"
+    assert proposal.ability in ("Dexterity", None)
+
+
+@pytest.mark.asyncio
+async def test_named_mage_hand_force_negative_stays_athletics():
+    _, hero = _wizard_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "vynutím otevření kamenné desky",
+        pkg,
+        language="cs",
+        inventory=list(hero.inventory),
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "cellar.panel_force"
+    assert proposal.approach == "force"
+    assert proposal.ability == "Athletics"
+
+
+@pytest.mark.asyncio
+async def test_generic_open_without_spell_name_stays_force_not_mage_hand():
+    _, hero = _wizard_hero()
+    result = await interpret_player_text(
+        "otevřu desku",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.panel_force"
+    assert result.proposal.interaction_id != "cellar.panel_mage_hand"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("otevřu desku kouzlem Mágova ruka", "cs"),
+        ("cast Mage Hand on the stone slab", "en"),
+    ],
+)
+async def test_interpret_named_mage_hand_reaches_panel_mage_hand(phrase, language):
+    _, hero = _wizard_hero()
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.panel_mage_hand"
+    assert result.proposal.approach == "mage_hand"
 
 
 def test_cellar_dismantle_stays_craft():
@@ -112,9 +204,52 @@ def test_cellar_dismantle_stays_craft():
 
 
 @pytest.mark.parametrize(
+    "phrase",
+    [
+        "inspect the wine bottles",
+        "prohledat regál s vínem",
+        "search behind the wine barrels",
+    ],
+)
+def test_lite_maps_cellar_furniture_search_to_survey(phrase):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs" if "regál" in phrase else "en")
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert not proposal.narrative_only
+    assert "Whispering Cellar" in proposal.normalized_action
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "inspect the surviving rats",
+        "search the footprint tracker in the corner",
+    ],
+)
+def test_lite_cellar_ambient_search_does_not_match_unrelated_words(phrase):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is None or proposal.interaction_id != "explore.survey"
+
+
+def test_lite_panel_and_wine_phrasing_prefers_panel_inspect():
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("look at the panel and the wine bottles", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id != "explore.survey"
+    assert proposal.approach == "inspect"
+    assert "panel" in proposal.normalized_action.casefold()
+
+
+@pytest.mark.parametrize(
     "phrase,expected_approach",
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("podívat se na škrábance", "inspect"),
         ("Přiložím ucho ke škvíře u desky.", "listen"),
         ("Zkusím ji vypáčit dýkou.", "pry"),
         ("Zatlačím na desku celou vahou.", "force"),
@@ -285,6 +420,27 @@ async def test_czech_inspect_reaches_engine_and_marks_panel():
     assert hero.quest_flags.get("cellar_panel_marked")
     joined = " ".join(turn.events).casefold()
     assert "panel" in joined or "scratch" in joined
+
+
+@pytest.mark.asyncio
+async def test_czech_infinitive_scratch_inspect_reaches_engine_and_marks_panel():
+    game, hero = _hero(marked=False, dagger=False)
+    result = await interpret_player_text(
+        "podívat se na škrábance",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "cellar.inspect_panel"
+    assert result.proposal.approach == "inspect"
+    assert not result.proposal.narrative_only
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert hero.quest_flags.get("cellar_panel_marked")
+    joined = " ".join(turn.events).casefold()
+    assert "panel" in joined or "scratch" in joined or "škráb" in joined
 
 
 @pytest.mark.asyncio

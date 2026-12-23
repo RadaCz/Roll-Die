@@ -40,7 +40,10 @@ FLAG_RUMORMONGER_STUNG = "waterway_ferry_rumormonger_stung"
 FLAG_STORY_XP_STING = "story_xp_waterway_ferry_rumormonger_awarded"
 FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
 FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
+FLAG_PILGRIM_FEAR_NAMED = "waterway_pilgrim_fear_named"
+FLAG_POST_BRASS_FENCE_CASED = "waterway_post_brass_fence_cased"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
+FLAG_BREACH_WARDED = "waterway_silt_breach_warded"
 
 KOBOID_TEMPLATE = "kobold"
 BREACH_XP = 55
@@ -75,6 +78,7 @@ def breach_resolved(flags: dict) -> bool:
         or flags.get(FLAG_BREACH_PAID)
         or flags.get(FLAG_BREACH_HUSHED)
         or flags.get(FLAG_BREACH_FOUGHT)
+        or flags.get(FLAG_BREACH_WARDED)
         or flags.get(FLAG_BREACH_COMPLETE)
     )
 
@@ -99,6 +103,38 @@ def breach_needs_river_resolution(flags: dict) -> bool:
     )
 
 
+def breach_bargain_available(flags: dict) -> bool:
+    """Crypt silence leaves the nest deaf to parley — coin, hush, ward, or steel remain."""
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        return False
+    return True
+
+
+def breach_hush_available(flags: dict) -> bool:
+    """Steel at the Echo Ward or silt-heart agitates the tunnel — stealth hush is off the table."""
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        return False
+    return True
+
+
+def breach_ward_available(flags: dict) -> bool:
+    """Bound memory from the silt-heart opens a Religion ward that sleeps the nest without coin."""
+    return bool(flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"))
+
+
+def breach_resolution_hint(flags: dict) -> str:
+    parts = ["Deal, buy them off, or fight"]
+    if breach_ward_available(flags):
+        parts.insert(0, "Bind the tunnel with your echo ward")
+    if breach_hush_available(flags):
+        parts.insert(1 if breach_ward_available(flags) else 0, "hush the nest with stealth")
+    if not breach_bargain_available(flags):
+        parts = [p for p in parts if not p.startswith("Deal")]
+    if not breach_hush_available(flags):
+        parts = [p for p in parts if "hush" not in p.casefold()]
+    return ", ".join(parts) + " before pilgrims cross."
+
+
 def persuade_breach_dc(flags: dict) -> int:
     dc = 13
     if flags.get(FLAG_MARA_BRIEFED) or flags.get("waterway_pilgrim_watch_complete"):
@@ -110,6 +146,73 @@ def persuade_breach_dc(flags: dict) -> int:
     if flags.get("soft_ledger_cut_heat"):
         dc += 1
     return max(8, dc)
+
+
+def scout_breach_dc(flags: dict) -> int:
+    """Scout check under the ferry chain — Echo Ward outcome shifts DC like river brass."""
+    dc = 12
+    if flags.get(FLAG_MARA_BRIEFED):
+        dc -= 2
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc -= 1
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc -= 2
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return max(8, dc)
+
+
+_ARCANE_CASTER_CLASSES = frozenset({"wizard", "sorcerer", "warlock"})
+
+
+def scout_breach_skill(
+    flags: dict,
+    folded: str,
+    *,
+    character_class: str | None = None,
+) -> str:
+    # The approach text is authoritative. character_class remains in the
+    # signature for save/API compatibility, but must never override a method
+    # the player actually named.
+    if re.search(
+        r"\b(stealth|hide|sneak|creep|shadow|plíž|pliz|náhle|nahle|schovat)\b",
+        folded,
+    ):
+        return "Stealth"
+    if re.search(
+        r"\b(arcana|arkan|arcane|rune|glyph|resonance|magical|magic|čarov|carov)\b",
+        folded,
+    ):
+        return "Arcana"
+    if re.search(
+        r"\b(athletics|force|pull|wrench|brace|pry|lift|hold|secure|lash|síla|sila)\b",
+        folded,
+    ):
+        return "Athletics"
+    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+        return "Investigation"
+    if re.search(r"\b(study|examine|inspect)\b", folded):
+        return "Investigation"
+    if (flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")) and re.search(
+        r"\b(listen|hear|pulse|commune|heartbeat|naslouchej|poslouchej|srdce|siltu)\b",
+        folded,
+    ):
+        return "Religion"
+    return "Survival"
+
+
+def preferred_scout_silt_breach_action(character: CharacterState, flags: dict) -> str:
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        return "hide in the chain shadow and listen at the ferry silt breach"
+    if cls in _ARCANE_CASTER_CLASSES:
+        return "study the arcane resonance at the ferry silt breach"
+    if cls == "fighter":
+        return "pull the ferry chain aside and inspect the silt breach"
+    echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
+    if echo_bound:
+        return "listen to the heartbeat under the ferry silt breach"
+    return "scout the ferry silt breach under the chain"
 
 
 def hush_breach_dc(flags: dict) -> int:
@@ -200,34 +303,19 @@ def preferred_brass_invent_scheme_action(character: CharacterState) -> str:
 
 
 def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
-    cls = (character.character_class or "").casefold()
     level = int(character.level or 1)
-    if cls == "rogue":
-        skill = (
-            "Deception"
-            if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded)
-            else "Stealth"
-        )
-        dc = 12 if level >= 5 else 14
-    elif cls == "fighter":
-        skill = "Intimidation"
-        dc = 13
-    elif cls == "cleric":
-        skill = (
-            "Persuasion"
-            if re.search(
-                r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b",
-                folded,
-            )
-            else "Insight"
-        )
-        dc = 13
-    elif cls == "wizard":
-        skill = "Investigation"
-        dc = 14
+    if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded):
+        skill, dc = "Deception", 12 if level >= 5 else 14
+    elif re.search(r"\b(sneak|stealth|shadow|plíž|pliz|schovat)\b", folded):
+        skill, dc = "Stealth", 12 if level >= 5 else 14
+    elif re.search(r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b", folded):
+        skill, dc = "Persuasion", 13
+    elif re.search(r"\b(insight|notice|read|vním|pozor|odhad)\b", folded):
+        skill, dc = "Insight", 13
+    elif re.search(r"\b(intimidat|threat|press|zastraš|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
     else:
-        skill = "Persuasion"
-        dc = 15
+        skill, dc = "Investigation", 14
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
         dc = max(10, dc - 1)
     return skill, dc
@@ -251,6 +339,11 @@ def _is_rumormonger_action(folded: str) -> bool:
 
 
 def _breach_path_tail(flags: dict) -> str:
+    if flags.get(FLAG_BREACH_WARDED):
+        return (
+            "You show him the bound echo ward still humming on the chain link — he marks the tunnel "
+            "sealed without sermon or shouted steel."
+        )
     if flags.get(FLAG_BREACH_HUSHED):
         return (
             "You describe hushing the nest without a claw finding stone — he bows because "
@@ -475,29 +568,52 @@ def _is_invent_scheme_action(folded: str) -> bool:
     return has_topic and (has_verb or re.search(r"\b(smuggl|runner|hawker|fence board)\b", folded))
 
 
-def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
-    cls = (character.character_class or "").casefold()
-    level = int(character.level or 1)
-    if cls == "rogue":
-        skill = (
-            "Stealth"
-            if re.search(r"\b(stealth|tail|shadow|sled|stalk|hide)\b", folded)
-            else "Investigation"
-        )
-        dc = 12 if level >= 5 else 14
-    elif cls == "fighter":
-        skill = "Intimidation"
-        dc = 13
-    elif cls == "cleric":
-        skill = "Insight"
-        dc = 13
-    elif cls == "wizard":
-        skill = "Investigation"
-        dc = 14
+def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
+    """Read the player's chosen approach, independent of character class."""
+    if re.search(r"\b(bluff|lie|pretend|fake|deceit|oklam)\b", folded):
+        skill, dc = "Deception", 12
+    elif re.search(r"\b(press|intimid|threat|demand|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
+    elif re.search(r"\b(magic|arcane|ward|echo|kouz|myst)\w*\b", folded):
+        skill, dc = "Arcana", 13
+    elif re.search(r"\b(religion|sacred|prayer|pilgrim|nábožen|nabozen)\w*\b", folded):
+        skill, dc = "Religion", 12
+    elif re.search(r"\b(persuade|reason|ask|talk|přesvědč|presvedc)\w*\b", folded):
+        skill, dc = "Persuasion", 13
     else:
-        skill = "Investigation"
-        dc = 15
+        skill, dc = "Insight", 14
     if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    return skill, dc
+
+
+def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
+    level = int(character.level or 1)
+    if re.search(r"\b(stealth|tail|shadow|sneak|stalk|hide|plíž|pliz)\b", folded):
+        skill, dc = "Stealth", 12 if level >= 5 else 14
+    elif re.search(r"\b(intimidat|threat|press|demand|zastras)\w*\b", folded):
+        skill, dc = "Intimidation", 13
+    elif re.search(r"\b(insight|read|notice|understand|vním|odhad)\w*\b", folded):
+        skill, dc = "Insight", 13
+    elif re.search(r"\b(arcana|arcane|magic|rune|glyph|kouz|myst)\w*\b", folded):
+        skill, dc = "Arcana", 14
+    elif re.search(r"\b(investigation|investigat|trace|case|study|map|track|prozkoum)\w*\b", folded):
+        skill, dc = "Investigation", 14
+    else:
+        skill, dc = "Investigation", 14
+    if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
+        dc = max(10, dc - 1)
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 1
+    if flags.get("waterway_market_fence_line_heard"):
+        dc = max(10, dc - 1)
+    if flags.get(FLAG_PILGRIM_FEAR_NAMED):
         dc = max(10, dc - 1)
     return skill, dc
 
@@ -608,7 +724,22 @@ def _is_post_brass_creative_river(folded: str) -> bool:
 def _is_post_brass_creative_mara(folded: str) -> bool:
     if not re.search(r"\b(mara|pilgrim|shrine|ferry)\b", folded):
         return False
-    return bool(re.search(r"\b(ask|what|fear|dread|still|whisper|worry)\b", folded))
+    return bool(
+        re.search(r"\b(ask|what|fear|fright|dread|still|whisper|worry)\b", folded)
+    )
+
+
+def post_brass_market_read_matches(text: str) -> bool:
+    """Repeatable fence read phrasing after the invent one-shot — open-intent gate."""
+    folded = _folded(text)
+    if _is_invent_scheme_action(folded):
+        return False
+    return _is_post_brass_creative_market(folded)
+
+
+def post_brass_river_read_matches(text: str) -> bool:
+    """Repeatable river read phrasing after brass-road closure — open-intent gate."""
+    return _is_post_brass_creative_river(_folded(text))
 
 
 def try_post_brass_creative_intent(
@@ -618,6 +749,8 @@ def try_post_brass_creative_intent(
     if character.in_combat:
         return None
     flags = character.quest_flags
+    if breach_needs_scout(flags):
+        return None
     if not waterway_brass_road_closed(flags):
         return None
     folded = _folded(action)
@@ -630,6 +763,10 @@ def try_post_brass_creative_intent(
             skill = "Perception" if re.search(r"\b(listen|watch)\b", folded) else "Survival"
         dc = 12
         if flags.get(FLAG_INVENT_SCHEME_DONE):
+            dc -= 1
+        if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+            dc -= 1
+        if flags.get(FLAG_POST_BRASS_FENCE_CASED):
             dc -= 1
         if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
             dc = max(10, dc - 1)
@@ -690,7 +827,16 @@ def try_post_brass_creative_intent(
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "Nib's board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.",
         ]
-        if flags.get(FLAG_INVENT_SCHEME_DONE):
+        if not flags.get(FLAG_POST_BRASS_FENCE_CASED):
+            flags[FLAG_POST_BRASS_FENCE_CASED] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_POST_BRASS_FENCE_CASED)
+            events.append(
+                "You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River "
+                "and scout or listen; that read eases by one step while runners remember you cased the fence."
+            )
+        elif flags.get(FLAG_INVENT_SCHEME_DONE):
             events.append(
                 "You already cased the runner cache; today's read still lands — travel chips stay honest, "
                 "or keep inventing in free text."
@@ -700,16 +846,18 @@ def try_post_brass_creative_intent(
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location == CORRIDOR and _is_post_brass_creative_mara(folded):
-        chip_phrase = "ask mara what pilgrims still fear on the shrine road"
-        if folded == chip_phrase:
-            events = [
-                "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
-                "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
-            ]
-            return TurnResult(action, events, True, costs_adventure_mana=False)
+        if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+            return TurnResult(
+                action,
+                [
+                    "Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.",
+                    "Stand at the Underground River and scout or listen; her worry eases those reads by one step.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
 
-        skill = "Insight"
-        dc = 12
+        skill, dc = _pilgrim_fear_skill_dc(character, flags, folded)
         roll, success, detail = engine.skill_check(character, skill, dc)
         skill_facts = {
             "skill": skill,
@@ -729,10 +877,15 @@ def try_post_brass_creative_intent(
                 save_facts={"skill": skill_facts},
                 costs_adventure_mana=False,
             )
+        flags[FLAG_PILGRIM_FEAR_NAMED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_PILGRIM_FEAR_NAMED)
         events = [
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
-            "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
+            "She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one "
+            "while pilgrims still trust empty hooks.",
         ]
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
@@ -849,15 +1002,9 @@ def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, actio
         return None
     if not re.search(r"\b(breach|ferry|chain|kobold|silt|claw|nest|tunnel|crossing)\b", folded):
         return None
-    dc = 12
     flags = character.quest_flags
-    if flags.get(FLAG_MARA_BRIEFED):
-        dc -= 2
-    if flags.get("echo_ward_silenced"):
-        dc -= 1
-    skill = "Survival"
-    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
-        skill = "Investigation"
+    dc = scout_breach_dc(flags)
+    skill = scout_breach_skill(flags, folded, character_class=character.character_class)
     check, success, lucky = engine.skill_check(character, skill, dc)
     skill_facts = {
         "skill": skill,
@@ -885,8 +1032,20 @@ def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, actio
         f"{skill} check: {check.total} vs DC {dc} — success.{lucky}",
         "Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole "
         "when market gossip masked their digging.",
-        "Deal, buy them off, hush the nest with stealth, or fight before pilgrims cross.",
+        breach_resolution_hint(flags),
     ]
+    if not breach_bargain_available(flags):
+        events.append(
+            "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears."
+        )
+    if not breach_hush_available(flags):
+        events.append(
+            "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them."
+        )
+    if breach_ward_available(flags):
+        events.append(
+            "Your bound echo warning can ward the mouth if Religion still answers at the ferry stones."
+        )
     return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
 
@@ -905,6 +1064,48 @@ def _spawn_kobolds(character: CharacterState, *, ambush: bool, engine) -> tuple[
         lead=lead,
         engine=engine,
     )
+
+
+def try_reject_blocked_breach_resolution(
+    character: CharacterState, action: str
+) -> TurnResult | None:
+    """Typed bargain/hush must clarify when Echo outcomes removed those paths."""
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    folded = _folded(action)
+    bargain = re.search(
+        r"\b(deal|negotiate|persuade|bargain|přesvědč|presvedc)\b",
+        folded,
+    )
+    if bargain and not re.search(r"\b(pay|attack|fight|hush|stealth|hide)\b", folded):
+        if not breach_bargain_available(flags):
+            return TurnResult(
+                action,
+                [
+                    "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.",
+                    breach_resolution_hint(flags),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+    hush = re.search(
+        r"\b(hush|quiet|stealth|hide|sneak|mute|tiše|tise|plíž|pliz)\b",
+        folded,
+    )
+    if hush and not breach_hush_available(flags):
+        return TurnResult(
+            action,
+            [
+                "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.",
+                breach_resolution_hint(flags),
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    return None
 
 
 def try_fight_silt_breach(character: CharacterState, action: str, engine) -> tuple[TurnResult, object | None] | None:
@@ -928,7 +1129,7 @@ def try_deal_silt_breach(engine: "GameEngine", character: CharacterState, action
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
-    if not breach_needs_river_resolution(flags):
+    if not breach_needs_river_resolution(flags) or not breach_bargain_available(flags):
         return None
     folded = _folded(action)
     if not re.search(r"\b(deal|negotiate|persuade|bargain|přesvědč|presvedc)\b", folded):
@@ -995,11 +1196,76 @@ def try_pay_silt_breach(character: CharacterState, action: str, level_up) -> Tur
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
+def _has_echo_warning_charm(character: CharacterState) -> bool:
+    inv = {str(i).casefold() for i in (character.inventory or [])}
+    return "echo warning charm" in inv
+
+
+def ward_breach_dc(character: CharacterState, flags: dict) -> int:
+    dc = 12
+    if _has_echo_warning_charm(character):
+        dc -= 2
+    if flags.get(FLAG_MARA_BRIEFED):
+        dc -= 1
+    return max(9, dc)
+
+
+def try_ward_silt_breach(engine: "GameEngine", character: CharacterState, action: str) -> TurnResult | None:
+    """Echo-bound memory — Religion ward completes the breach without coin or kobold parley."""
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags) or not breach_ward_available(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(bind|ward|seal|commune|lay|hallow|zavěs|zaves|sváz|svaz)\b",
+        folded,
+    ):
+        return None
+    if not re.search(r"\b(breach|ferry|kobold|silt|tunnel|chain|nest|crossing|ward)\b", folded):
+        return None
+    if re.search(r"\b(attack|fight|pay|bribe|negotiate|hush|stealth|hide)\b", folded):
+        return None
+    dc = ward_breach_dc(character, flags)
+    check, success, lucky = engine.skill_check(character, "Religion", dc)
+    skill_facts = {
+        "skill": "Religion",
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "waterway_silt_breach_ward",
+    }
+    if not success:
+        return TurnResult(
+            action,
+            [
+                f"Religion check: {check.total} vs DC {dc} — failure.{lucky}",
+                "The bound warning slips on wet chalk — coin, stealth, or steel must still move the nest.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_BREACH_WARDED] = True
+    flags[FLAG_BREACH_HUSHED] = True
+    flags[FLAG_FERRY_HEAT_SOFTENED] = True
+    ward_gp = CACHE_GP // 2
+    character.gold = int(getattr(character, "gold", 0) or 0) + ward_gp
+    events = [
+        f"Religion check: {check.total} vs DC {dc} — success.{lucky}",
+        "You lash the echo ward onto the chain link — kobolds drag stolen chalk deeper without a claw finding stone.",
+        f"Warded brass flakes yield {ward_gp} gp from the settling silt.",
+    ]
+    events.extend(_complete_breach(character, engine._level_up, path="warded"))
+    return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+
 def try_hush_silt_breach(engine: "GameEngine", character: CharacterState, action: str) -> TurnResult | None:
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
-    if not breach_needs_river_resolution(flags):
+    if not breach_needs_river_resolution(flags) or not breach_hush_available(flags):
         return None
     folded = _folded(action)
     if not re.search(
@@ -1076,7 +1342,13 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
     from app.campaign_facts import record_fact_for_quest_flag
 
     record_fact_for_quest_flag(character, FLAG_BREACH_COMPLETE)
-    for path_flag in (FLAG_BREACH_DEAL, FLAG_BREACH_PAID, FLAG_BREACH_HUSHED, FLAG_BREACH_FOUGHT):
+    for path_flag in (
+        FLAG_BREACH_DEAL,
+        FLAG_BREACH_PAID,
+        FLAG_BREACH_HUSHED,
+        FLAG_BREACH_FOUGHT,
+        FLAG_BREACH_WARDED,
+    ):
         if flags.get(path_flag):
             record_fact_for_quest_flag(character, path_flag)
     if flags.get(FLAG_BREACH_HUSHED):
@@ -1118,6 +1390,9 @@ def try_waterway_silt_breach_arc(
     scout = try_scout_silt_breach(engine, character, action)
     if scout is not None:
         return scout, monster
+    ward = try_ward_silt_breach(engine, character, action)
+    if ward is not None:
+        return ward, monster
     deal = try_deal_silt_breach(engine, character, action)
     if deal is not None:
         return deal, monster
@@ -1130,6 +1405,9 @@ def try_waterway_silt_breach_arc(
     fight = try_fight_silt_breach(character, action, engine)
     if fight is not None:
         return fight
+    blocked = try_reject_blocked_breach_resolution(character, action)
+    if blocked is not None:
+        return blocked, monster
     return None
 
 

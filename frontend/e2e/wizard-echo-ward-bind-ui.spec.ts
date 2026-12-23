@@ -79,6 +79,28 @@ test('Wizard Echo Ward: accept → crypt → bind with Mage Hand disarm (no shad
   await page.getByRole('textbox').press('Enter');
   await streamRest;
   await waitForAdventureComposerReady(page);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    const slots = s.spell_slots as Record<string, number> | undefined;
+    return Number(slots?.['1'] ?? 0) > 0;
+  }, { timeout: 90_000 }).toBe(true);
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Forgotten Crypt|Zapomenut/i,
+  });
+  await waitForAdventureComposerReady(page);
+
+  const snap = await fetchCharacterState(request, token, characterId);
+  expect(snap.character_class?.toLowerCase()).toBe('wizard');
+  expect(snap.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
+
+  await expect(page.getByTestId('play-class-capability-hint')).toContainText(
+    /Mage Hand|Mágova ruka|Detect Magic|Zjisti kouzla/i,
+    { timeout: 30_000 },
+  );
+  const classChip = page.locator(
+    'button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"], button.suggested-chip[data-interaction-id="crypt.detect_magic_echo_ward"]',
+  );
+  await expect(classChip.first()).toBeVisible({ timeout: 45_000 });
 
   const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
   if (await studyById.first().isVisible().catch(() => false)) {

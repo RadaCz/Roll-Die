@@ -42,7 +42,7 @@ describe('buildSceneContextView', () => {
             interaction_id: 'market.ask_nib_bell',
             label: 'Persuade Nib',
             category: 'quest',
-            suggested_action_text: 'ask Nib about the shrine bell',
+            suggested_action_text: 'ask Nib about the shrine bell; persuade',
             outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
           },
           {
@@ -96,7 +96,7 @@ describe('buildSceneContextView', () => {
         interactionId: 'market.ask_nib_bell',
         label: 'Persuade Nib',
         summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
-        action: 'ask Nib about the shrine bell',
+        action: 'ask Nib about the shrine bell; persuade',
       },
       {
         interactionId: 'market.bluff_nib_bell',
@@ -123,6 +123,63 @@ describe('buildSceneContextView', () => {
         action: 'confront Nib with the broken-moon brass token',
       },
     ]);
+  });
+
+  it('shows post-war market brass invent costs from the scene package', () => {
+    const wizard = characterStub({
+      id: 'market-invent',
+      name: 'Sage',
+      character_class: 'wizard',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        interactions: [
+          {
+            interaction_id: 'market.invent_brass_scheme',
+            label: 'Invent a scheme against the brass smugglers',
+            category: 'talk',
+            suggested_action_text: 'trace the brass chalk smugglers at Nib fence with arcane study',
+            outcomes_summary: 'Investigation DC 14 — tie smears to repeat runners; success closes the one-shot invent beat.',
+          },
+          {
+            interaction_id: 'market.leave',
+            label: 'Travel to the shrine',
+            category: 'travel',
+            suggested_action_text: 'travel to the shrine',
+            outcomes_summary: 'Leave for the shrine.',
+          },
+        ],
+      }),
+    });
+  const view = buildSceneContextView(wizard);
+  expect(view?.approaches).toEqual([
+    {
+      interactionId: 'market.invent_brass_scheme',
+      label: 'Invent a scheme against the brass smugglers',
+      summary: 'Investigation DC 14 — tie smears to repeat runners; success closes the one-shot invent beat.',
+      action: 'trace the brass chalk smugglers at Nib fence with arcane study',
+    },
+  ]);
+  });
+
+  it('shows shrine gossip seal payoff in Scene approaches', () => {
+    const shrine = characterStub({
+      id: 'shrine-seal',
+      name: 'Vela',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        interactions: [
+          {
+            interaction_id: 'shrine.seal_waterway_gossip',
+            label: 'Seal the market gossip with Caldus',
+            category: 'talk',
+            suggested_action_text: 'tell Caldus to seal the market gossip with the wet brass chalk',
+            outcomes_summary: 'Caldus burns the rumor line in the shrine ledger and pays coffer gold — the post-war fence chalk dies here.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(shrine)?.approaches[0]?.interactionId).toBe('shrine.seal_waterway_gossip');
   });
 
   it('returns null outside Chapter One ScenePackage locations', () => {
@@ -468,7 +525,7 @@ describe('buildSceneContextView', () => {
             display_name: 'Nib',
             role: 'trader',
             talk_available: true,
-            talk_action_hint: 'ask Nib about the shrine bell',
+            talk_action_hint: 'ask Nib about the shrine bell; persuade',
           },
         ],
         interactions: [
@@ -476,7 +533,7 @@ describe('buildSceneContextView', () => {
             interaction_id: 'market.ask_nib_bell',
             label: 'Ask Nib about the shrine bell',
             category: 'quest',
-            suggested_action_text: 'ask Nib about the shrine bell',
+            suggested_action_text: 'ask Nib about the shrine bell; persuade',
           },
         ],
         quest_context: {
@@ -488,7 +545,7 @@ describe('buildSceneContextView', () => {
     });
 
     const view = buildSceneContextView(character);
-    expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell');
+    expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell; persuade');
     expect(view?.objective?.id).toBe('bell_acquired');
   });
 

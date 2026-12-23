@@ -37,9 +37,7 @@ export function InviteShareCard() {
         <p className="eyebrow">{t('GROW THE PARTY')}</p>
         <h2>{t('Invite friends')}</h2>
         <p>
-          {t(
-            'Share Doupě Draka with friends. Referral rewards are not implemented yet — this link simply opens the Mini App.',
-          )}
+          {t('Share Doupě Draka with friends — invite links help us grow the playtest.')}
         </p>
       </div>
       <div className="invite-share-actions">

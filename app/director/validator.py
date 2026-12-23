@@ -9,6 +9,27 @@ from app.engine.models import CharacterState
 
 from .models import StructuredActionProposal
 
+_LISTEN_SCOUT_RE = re.compile(
+    r"\b(listen|hear|heartbeat|pulse|commune|naslouchej|poslouchej)\b",
+    re.I,
+)
+
+
+def _canonical_chip_action(
+    proposal: StructuredActionProposal, row: dict[str, Any]
+) -> str:
+    """Catalog suggested text for chip clicks; keep player verbs when they change mechanics."""
+    player = (proposal.normalized_action or "").strip()
+    suggested = row.get("suggested_action_text") or ""
+    if (
+        proposal.interaction_id == "river.scout_silt_breach"
+        and player
+        and _LISTEN_SCOUT_RE.search(player)
+    ):
+        return player
+    return suggested or player
+
+
 _ALLOWED_APPROACHES = frozenset(
     {
         "inspect",
@@ -17,6 +38,8 @@ _ALLOWED_APPROACHES = frozenset(
         "pry",
         "thieves_tools",
         "force",
+        "mage_hand",
+        "guidance",
         "find_support",
         "refuse_open",
         "ambiguous",
@@ -151,6 +174,17 @@ def validate_proposal(
 
     interactions = {row["interaction_id"]: row for row in package.get("interactions") or []}
     if proposal.interaction_id and proposal.interaction_id not in interactions:
+        qc = package.get("quest_context") or {}
+        if proposal.interaction_id == "river.scout_silt_breach" and (
+            qc.get("waterway_silt_breach_scout_active")
+            or qc.get("objective_label") == "Scout the ferry silt breach"
+        ):
+            return StructuredActionProposal(
+                interaction_id=proposal.interaction_id,
+                normalized_action=proposal.normalized_action,
+                intent_kind=proposal.intent_kind or "explore",
+                confidence=proposal.confidence,
+            )
         return StructuredActionProposal(
             interaction_id=None,
             normalized_action=proposal.normalized_action,
@@ -197,7 +231,21 @@ def validate_proposal(
         elif ability:
             canonical = proposal.normalized_action or row.get("suggested_action_text") or ""
         else:
-            canonical = row.get("suggested_action_text") or proposal.normalized_action
+            player = (proposal.normalized_action or "").strip()
+            suggested = (row.get("suggested_action_text") or "").strip()
+            outcomes = str(row.get("outcomes_summary") or "")
+            if (
+                proposal.interaction_id == "market.ask_nib_bell"
+                and "No roll" in outcomes
+                and suggested
+            ):
+                # Proof-honor generic ask must reach the engine quest resolver.
+                canonical = suggested
+            elif player and suggested and player.casefold() != suggested.casefold():
+                # Keep the player's wording so method, item, and evidence survive.
+                canonical = player
+            else:
+                canonical = _canonical_chip_action(proposal, row)
         return StructuredActionProposal(
             interaction_id=proposal.interaction_id,
             normalized_action=canonical,

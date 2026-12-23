@@ -253,6 +253,38 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_toll_intimidated",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_intimidated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="intimidated_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The North Brass Yard",
+            ),
+        ),
+    ),
+    (
+        "green_hand_toll_deceived",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_deceived",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="deceived_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The North Brass Yard",
+            ),
+        ),
+    ),
+    (
         "green_hand_toll_paid",
         CampaignFact(
             fact_id="story:hero:green_hand_toll_paid",
@@ -547,6 +579,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_pilgrim_fear_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_fear_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_pilgrim_fear",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor", "The Underground River"),
+        ),
+    ),
+    (
+        "waterway_post_brass_fence_cased",
+        CampaignFact(
+            fact_id="story:hero:waterway_post_brass_fence_cased",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cased_waterway_post_brass_fence",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market", "The Underground River"),
+        ),
+    ),
+    (
         "soft_ledger_silt_market_hush_collected",
         CampaignFact(
             fact_id="story:hero:soft_ledger_silt_market_hush_collected",
@@ -624,6 +678,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             predicate="quelled_waterway_silt_breach",
             object_value="underground_river",
             scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "waterway_silt_breach_warded",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_warded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="warded_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
         ),
     ),
     (
@@ -1587,6 +1652,14 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
     ),
+    "story:hero:green_hand_toll_intimidated": (
+        "You frightened Rell into dropping the false toll — the courier mark is real, "
+        "but Green Hand fences remember the threat."
+    ),
+    "story:hero:green_hand_toll_deceived": (
+        "You bluffed Rell with a courier story — the mark opens one door, "
+        "and Vex will test whether the introduction was true."
+    ),
     "story:hero:green_hand_coda_ready": (
         "The brass road from landing to river is broken — Caldus waits to close the Green Hand war."
     ),
@@ -1648,6 +1721,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_pilgrim_watch_complete": (
         "You walked Caldus's pilgrim watch and read wet chalk where runners still cross the flood."
+    ),
+    "story:hero:waterway_pilgrim_fear_named": (
+        "Mara named what pilgrims still fear after the brass road closed — empty ferry chains ease your river reads."
+    ),
+    "story:hero:waterway_post_brass_fence_cased": (
+        "You cased Nib's fence after the brass road closed — the lantern hook you traced eases ferry-chain scout and listen reads."
     ),
     "story:hero:soft_ledger_silt_market_hush_collected": (
         "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."

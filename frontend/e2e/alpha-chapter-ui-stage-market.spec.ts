@@ -159,10 +159,18 @@ test('Alpha stage B: Market NPCs + altar moral → vault unlock (real state)', a
 
   await sendComposer(page, 'Zeptám se Niba na ukradený zvon.');
   state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bell_acquired).toBeFalsy();
+  expect(state.quest_flags?.nib_bell_persuasion_failed).toBeFalsy();
+
+  await expandSceneContext(page);
+  await clickInteraction(page, 'market.ask_nib_bell');
+  state = await fetchCharacterState(request, token, characterId!);
   const firstApproachFailed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
   expect(state.quest_flags?.bell_acquired || firstApproachFailed).toBe(true);
   const checkEvent = (await fetchCharacterEvents(request, token, characterId!, 20))
-    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+    .slice()
+    .reverse()
+    .find((row) => /Persuasion check:/i.test(row.result ?? ''));
   expect(checkEvent?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
   if (firstApproachFailed) {
     expect(state.quest_flags?.bell_acquired).toBeFalsy();

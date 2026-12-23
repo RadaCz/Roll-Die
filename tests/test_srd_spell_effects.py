@@ -84,7 +84,9 @@ def test_pin_coverage_counts():
     assert report.spell_count == 319
     assert report.generic_tuple >= 60
     assert report.generic_combat_only >= 55
-    assert report.engine_modeled_in_registry == 34
+    # Hunger of Hadar is an engine-only modeled spell absent from the pinned
+    # 2014 dump, so pin coverage is one below the 37-entry engine registry.
+    assert report.engine_modeled_in_registry == 36
     assert report.neither_mapped + report.generic_tuple == report.spell_count
 
 

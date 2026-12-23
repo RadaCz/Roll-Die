@@ -37,6 +37,7 @@ ENGINE_CONDITION_IDS = frozenset(
         "advantage_next_attack",
         "dazed",
         "disadvantage_next_attack",
+        "faerie_fire",
         "turned",
     }
 )

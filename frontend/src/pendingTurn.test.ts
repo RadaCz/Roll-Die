@@ -32,6 +32,32 @@ describe('pendingTurn idempotency', () => {
     expect(again.idempotencyKey).toBe('stable-key-abc');
   });
 
+  it('keeps the interaction ID attached to a retried scene action', () => {
+    const held = resolvePendingTurnKey(
+      'hero-1',
+      'inspect the stone panel',
+      null,
+      'cellar.inspect_panel',
+    );
+    expect(held.interaction_id).toBe('cellar.inspect_panel');
+
+    const retry = resolvePendingTurnKey(
+      'hero-1',
+      'inspect the stone panel',
+      held,
+      'cellar.inspect_panel',
+    );
+    expect(retry).toEqual(held);
+    expect(readPendingAction()).toEqual(held);
+  });
+
+  it('does not replay a different scene interaction with the old receipt', () => {
+    const first = resolvePendingTurnKey('hero-1', 'inspect the panel', null, 'cellar.inspect_panel');
+    const second = resolvePendingTurnKey('hero-1', 'inspect the panel', first, 'cellar.listen');
+    expect(second.interaction_id).toBe('cellar.listen');
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+  });
+
   it('isolates pending turns per character and action', () => {
     const cellar = idempotencyKeyForTurn('a', 'explore');
     const shrine = idempotencyKeyForTurn('b', 'explore');

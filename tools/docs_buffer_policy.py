@@ -142,6 +142,28 @@ def _git_diff_name_only(before: str, after: str) -> list[str]:
     return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
 
 
+def _push_contains_merge_commit(before: str, after: str) -> bool:
+    """Return whether the pushed range contains a merge commit.
+
+    A merge into the nightly branch is an integration event even when the
+    merge delta itself contains only documentation or screenshots. It must
+    receive the full product matrix rather than the docs-only fast path.
+    """
+    proc = subprocess.run(
+        ["git", "rev-list", "--merges", "--count", f"{before}..{after}"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or "git rev-list failed")
+    try:
+        return int(proc.stdout.strip() or "0") > 0
+    except ValueError as exc:
+        raise RuntimeError("git rev-list returned a non-integer merge count") from exc
+
+
 def _git_diff_unified_zero(before: str, after: str, path: str) -> str:
     proc = subprocess.run(
         ["git", "diff", "--unified=0", before, after, "--", path],
@@ -162,6 +184,9 @@ def cmd_ci_classify(ns: argparse.Namespace) -> int:
         print("false", end="")
         return 0
     try:
+        if _push_contains_merge_commit(before, after):
+            print("false", end="")
+            return 0
         files = _git_diff_name_only(before, after)
     except RuntimeError:
         print("false", end="")

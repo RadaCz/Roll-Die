@@ -35,7 +35,7 @@ SHOP_LOCATION = "The Goblin Market"
 SHOP_LISTINGS: tuple[ShopListing, ...] = (
     ShopListing(
         key=HEALING_POTION_ITEM_KEY,
-        aliases=("healing potion", "potion", "lektvar"),
+        aliases=("healing potion", "potion", "lektvar", "léčivý lektvar", "lečivý lektvar"),
         price_gp=catalog_list_price_gp(HEALING_POTION_ITEM_KEY),
         inventory_label="healing potion",
         shelf_name="Healing Potion (2d4+2 HP)",
@@ -43,7 +43,14 @@ SHOP_LISTINGS: tuple[ShopListing, ...] = (
     ),
     ShopListing(
         key="shortsword_plus_1",
-        aliases=("shortsword +1", "shortsword+1", "short sword +1", "+1 shortsword"),
+        aliases=(
+            "shortsword +1",
+            "shortsword+1",
+            "short sword +1",
+            "+1 shortsword",
+            "krátký meč +1",
+            "kratky mec +1",
+        ),
         price_gp=SHORTSWORD_PLUS_ONE_PRICE_GP,
         inventory_label="shortsword +1",
         shelf_name="Shortsword +1",
@@ -53,7 +60,14 @@ SHOP_LISTINGS: tuple[ShopListing, ...] = (
 
 # Sell-back only — Nib buys used gear the hero carries (no buy row in SHOP_LISTINGS).
 SELL_BACK_LISTINGS: tuple[ShopListing, ...] = (
-    ShopListing("shortsword", ("shortsword", "short sword"), 0, "shortsword", "Shortsword", sellable=True),
+    ShopListing(
+        "shortsword",
+        ("shortsword", "short sword", "krátký meč", "kratky mec"),
+        0,
+        "shortsword",
+        "Shortsword",
+        sellable=True,
+    ),
     ShopListing("longsword", ("longsword", "long sword"), 0, "longsword", "Longsword", sellable=True),
     ShopListing("rapier", ("rapier",), 0, "rapier", "Rapier", sellable=True),
     ShopListing("mace", ("mace",), 0, "mace", "Mace", sellable=True),
@@ -83,8 +97,15 @@ SELL_BACK_LISTINGS: tuple[ShopListing, ...] = (
     ShopListing("leather_armor", ("leather armor",), 0, "leather armor", "Leather armor", sellable=True),
     ShopListing("studded_leather", ("studded leather",), 0, "studded leather", "Studded leather", sellable=True),
     ShopListing("scale_mail", ("scale mail",), 0, "scale mail", "Scale mail", sellable=True),
-    ShopListing("chain_mail", ("chain mail",), 0, "chain mail", "Chain mail", sellable=True),
-    ShopListing("shield", ("shield",), 0, "shield", "Shield", sellable=True),
+    ShopListing(
+        "chain_mail",
+        ("chain mail", "kroužková zbroj", "kroužkovou zbroj", "krouzkova zbroj", "krouzkovou zbroj"),
+        0,
+        "chain mail",
+        "Chain mail",
+        sellable=True,
+    ),
+    ShopListing("shield", ("shield", "štít", "stit"), 0, "shield", "Shield", sellable=True),
 )
 
 _ALL_SELL_MATCH_LISTINGS: tuple[ShopListing, ...] = tuple(

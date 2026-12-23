@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Character } from '../types';
 import { CombatActionDeck, CombatHeroStrip } from './CombatUI';
@@ -140,7 +140,7 @@ describe('CombatActionDeck paralysis', () => {
     expect(screen.queryByRole('button', { name: /^Attack\b/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Advance/i })).not.toBeInTheDocument();
     const cont = screen.getByRole('button', { name: /^Continue$/i });
-    cont.click();
+    fireEvent.click(cont);
     expect(onAction).toHaveBeenCalledWith('end turn');
   });
 });

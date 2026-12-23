@@ -574,10 +574,15 @@ def corridor_green_hand_routing_interactions(character: CharacterState) -> list[
         )
     from app.engine.waterway_silt_breach import (
         FLAG_INVENT_SCHEME_DONE,
+        FLAG_PILGRIM_FEAR_NAMED,
         waterway_brass_road_closed,
     )
 
-    if waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE):
+    if (
+        waterway_brass_road_closed(flags)
+        and flags.get(FLAG_INVENT_SCHEME_DONE)
+        and not flags.get(FLAG_PILGRIM_FEAR_NAMED)
+    ):
         out.append(
             interaction_to_dict(
                 interaction_id="corridor.ask_mara_pilgrims_fear",
@@ -587,11 +592,13 @@ def corridor_green_hand_routing_interactions(character: CharacterState) -> list[
                 preconditions={
                     "not_in_combat": True,
                     "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                    "quest_flags_absent": [FLAG_PILGRIM_FEAR_NAMED],
                 },
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
+                requires_roll=True,
                 outcomes_summary=(
-                    "Mara names empty ferry chains and fence chalk that pretends claws remain — "
-                    "Invent your next move still holds on Normal."
+                    "Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — "
+                    "success sets campaign recall and eases post-coda river scout DC by 1."
                 ),
             )
         )
@@ -739,9 +746,26 @@ def brass_yard_interactions(
 def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[dict[str, Any]]:
     flags = character.quest_flags
     out: list[dict[str, Any]] = []
-    if not flags.get(FLAG_RIVER_KNOWN) or character.in_combat:
+    if character.in_combat:
         return out
-    if not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
+    from app.engine.waterway_silt_breach import (
+        FLAG_INVENT_SCHEME_DONE,
+        breach_report_pending,
+        ferry_standing_pending,
+        silt_breach_eligible,
+        waterway_brass_road_closed,
+    )
+
+    post_brass_river_reads = waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE)
+    waterway_tail = (
+        silt_breach_eligible(flags)
+        or breach_report_pending(flags)
+        or ferry_standing_pending(flags)
+        or post_brass_river_reads
+    )
+    if not flags.get(FLAG_RIVER_KNOWN) and not waterway_tail:
+        return out
+    if flags.get(FLAG_RIVER_KNOWN) and not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
         if not flags.get(FLAG_RIVER_DEAL_FAILED):
             out.append(
                 interaction_to_dict(
@@ -788,22 +812,23 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 resolution={"type": "engine_intent", "intent_kind": "attack"},
             )
         )
-    shrine_travel = _shrine_travel_action(character)
-    if (
-        flags.get(FLAG_RIVER_RECOVERED)
-        and not flags.get(FLAG_RIVER_COMPLETE)
-        and shrine_travel
-    ):
-        out.append(
-            interaction_to_dict(
-                interaction_id="river.report_caldus",
-                label=_shrine_travel_label("Take seals to Caldus", character),
-                category="travel",
-                suggested_action_text=shrine_travel,
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
+    if flags.get(FLAG_RIVER_KNOWN):
+        shrine_travel = _shrine_travel_action(character)
+        if (
+            flags.get(FLAG_RIVER_RECOVERED)
+            and not flags.get(FLAG_RIVER_COMPLETE)
+            and shrine_travel
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.report_caldus",
+                    label=_shrine_travel_label("Take seals to Caldus", character),
+                    category="travel",
+                    suggested_action_text=shrine_travel,
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                )
             )
-        )
     from app.engine.silt_heart_echo import silt_heart_echo_eligible
 
     if silt_heart_echo_eligible(flags) and not character.in_combat:
@@ -830,25 +855,26 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 outcomes_summary=summary,
             )
         )
-        out.append(
-            interaction_to_dict(
-                interaction_id="river.fight_silt_heart_echo",
-                label="Strike the silt-heart surge",
-                category="fight",
-                suggested_action_text="attack the silt-heart surge",
-                preconditions={
-                    "not_in_combat": True,
-                    "quest_flags_required": [
-                        "echo_ward_complete",
-                        "waterway_silt_heart_named",
-                        FLAG_RIVER_COMPLETE,
-                    ],
-                    "quest_flags_absent": ["silt_heart_echo_settled"],
-                },
-                resolution={"type": "engine_intent", "intent_kind": "explore"},
-                outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
+        if not flags.get("echo_ward_silenced"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.fight_silt_heart_echo",
+                    label="Strike the silt-heart surge",
+                    category="fight",
+                    suggested_action_text="attack the silt-heart surge",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "echo_ward_complete",
+                            "waterway_silt_heart_named",
+                            FLAG_RIVER_COMPLETE,
+                        ],
+                        "quest_flags_absent": ["silt_heart_echo_settled"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
+                )
             )
-        )
     if flags.get("silt_heart_echo_settled") and not character.in_combat:
         shrine_travel = _shrine_travel_action(character)
         if shrine_travel and not flags.get("waterway_river_ledger_closed"):
@@ -919,6 +945,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         breach_needs_scout,
         breach_report_pending,
         ferry_standing_pending,
+        preferred_scout_silt_breach_action,
         silt_breach_eligible,
     )
 
@@ -959,39 +986,78 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
 
     if silt_breach_eligible(flags) and not character.in_combat:
         if breach_needs_scout(flags):
+            echo_bound = flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")
+            scout_summary = (
+                "Listen for the silt heartbeat (Religion, softer DC when Echo Ward was bound) "
+                "or scout/search with Survival/Investigation; rogues hide-listen with Stealth; "
+                "arcane casters read resonance with Arcana; fighters wrench the chain with Athletics; "
+                "Mara briefing still helps."
+                if echo_bound
+                else (
+                    "Survival or Investigation under the ferry chain; rogues scout from shadow with "
+                    "Stealth; wizards study arcane resonance with Arcana; fighters pull the chain with "
+                    "Athletics; Mara briefing softens the read."
+                )
+            )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.scout_silt_breach",
                     label="Scout the ferry silt breach",
                     category="inspect",
-                    suggested_action_text="scout the ferry silt breach under the chain",
+                    suggested_action_text=preferred_scout_silt_breach_action(character, flags),
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": ["waterway_silt_breach_known"],
                         "quest_flags_absent": ["waterway_silt_breach_scouted"],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "explore"},
-                    outcomes_summary="Survival or Investigation under the ferry chain; Mara briefing softens the read.",
+                    outcomes_summary=scout_summary,
                 )
             )
         if breach_needs_river_resolution(flags):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.bargain_silt_breach",
-                    label="Bargain with the tunnel kobolds",
-                    category="talk",
-                    suggested_action_text="negotiate with the kobolds about the silt breach",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["waterway_silt_breach_scouted"],
-                        "quest_flags_absent": [
-                            "waterway_silt_breach_complete",
-                            "waterway_silt_breach_deal_failed",
-                        ],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "talk"},
-                )
+            from app.engine.waterway_silt_breach import (
+                breach_bargain_available,
+                breach_hush_available,
+                breach_ward_available,
             )
+
+            if breach_ward_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.ward_silt_breach",
+                        label="Ward the silt tunnel",
+                        category="explore",
+                        suggested_action_text="bind the echo ward on the ferry silt breach",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": ["waterway_silt_breach_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary=(
+                            "Religion check — bound Echo memory sleeps the nest without coin; "
+                            "Echo warning charm softens DC; yields ward brass gp."
+                        ),
+                    )
+                )
+            if breach_bargain_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.bargain_silt_breach",
+                        label="Bargain with the tunnel kobolds",
+                        category="talk",
+                        suggested_action_text="negotiate with the kobolds about the silt breach",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": [
+                                "waterway_silt_breach_complete",
+                                "waterway_silt_breach_deal_failed",
+                            ],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.pay_silt_breach",
@@ -1006,21 +1072,22 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.hush_silt_breach",
-                    label="Hush the silt tunnel",
-                    category="explore",
-                    suggested_action_text="hush the kobold tunnel with stealth",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["waterway_silt_breach_scouted"],
-                        "quest_flags_absent": ["waterway_silt_breach_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "explore"},
-                    outcomes_summary="Stealth DC — echo silence and Mara chalk lower the odds; softens ferry heat when it works.",
+            if breach_hush_available(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.hush_silt_breach",
+                        label="Hush the silt tunnel",
+                        category="explore",
+                        suggested_action_text="hush the kobold tunnel with stealth",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["waterway_silt_breach_scouted"],
+                            "quest_flags_absent": ["waterway_silt_breach_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary="Stealth DC — echo silence and Mara chalk lower the odds; softens ferry heat when it works.",
+                    )
                 )
-            )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.fight_silt_breach",
@@ -1043,6 +1110,24 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         )
     else:
         out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
+    if post_brass_river_reads:
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.post_brass_buyer_read",
+                label="Search for leftover brass buyers",
+                category="explore",
+                suggested_action_text="search the river for leftover brass buyers",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                requires_roll=True,
+                outcomes_summary=(
+                    "Perception or Survival at the ferry chain — no fresh buyers after the gossip chalk burned."
+                ),
+            )
+        )
     return out
 
 
@@ -1221,6 +1306,17 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
         )
         out.append(
             interaction_to_dict(
+                interaction_id="wharf.ask_crate_hush_price",
+                label="Ask Sera the crate hush price",
+                category="talk",
+                suggested_action_text="ask about crate hush price",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Learn crate hush gold and negotiation DC without paying.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
                 interaction_id="wharf.buy_hush",
                 label="Pay Sera crate hush gold",
                 category="talk",
@@ -1320,7 +1416,7 @@ def landing_interactions(
             out.append(
                 interaction_to_dict(
                     interaction_id="landing.persuade_rell",
-                    label="Persuade Rell to drop the false toll",
+                    label="Talk Rell down from the false toll",
                     category="talk",
                     suggested_action_text="persuade Rell to drop the toll",
                     preconditions={
@@ -1333,8 +1429,8 @@ def landing_interactions(
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                     outcomes_summary=(
-                        "Persuasion DC uses Chapter One mc_helped_bandit / abandon residue; "
-                        "one attempt only."
+                        "One social attempt. Persuasion can name a fence later; "
+                        "intimidation or a bluff still opens the pier, but Vex and Caldus remember the method."
                     ),
                 )
             )
@@ -1356,7 +1452,7 @@ def landing_interactions(
         out.append(
             interaction_to_dict(
                 interaction_id="landing.pay_toll",
-                label="Pay the Green Hand toll (8 gp)",
+                label="Pay the Green Hand toll",
                 category="talk",
                 suggested_action_text="pay the green hand toll",
                 preconditions={
@@ -1384,6 +1480,18 @@ def landing_interactions(
                     "Engage Rell's hired blade; only defeating that blade ends the toll. "
                     "Flee leaves the quest open."
                 ),
+            )
+        )
+    if flags.get(FLAG_LANDING_SURVEYED) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="landing.inspect_toll_rope",
+                label="Inspect the false toll rope",
+                category="inspect",
+                suggested_action_text="inspect the toll rope",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "inspect"},
+                outcomes_summary="See whether the cracked bells still bar the pier.",
             )
         )
     if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:

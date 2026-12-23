@@ -4,7 +4,8 @@ import { useI18n } from '../i18n';
 import { titleCase } from '../components/characterVitals';
 import { highestSpellLevel } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellDescription, displaySpellName, displaySpellRange } from './spellDisplay';
+import { spellCostLabel } from './spellPlayerCopy';
 
 export function SrdSpellReference({ character, spells }: { character: Character | null; spells: Spell[] }) {
   const { t, locale } = useI18n();
@@ -22,7 +23,7 @@ export function SrdSpellReference({ character, spells }: { character: Character 
   return (
     <div className="srd-spell-ref">
       <p className="notice-card" role="note">
-        {t('Full SRD reference for study. Your spellbook tab shows only what your hero knows. Catalog spells may lack engine support.')}
+        {t('Full SRD reference for study. Your spellbook tab shows only what your hero knows. Catalog entries may not be castable yet.')}
       </p>
       <div className="spell-scope" role="group" aria-label={t('Spell reference range')}>
         <button type="button" aria-pressed={scope === 'level'} className={scope === 'level' ? 'selected' : ''} onClick={() => { setScope('level'); setSpellLevel('all'); }}>
@@ -52,11 +53,18 @@ export function SrdSpellReference({ character, spells }: { character: Character 
               <span className="spell-level">{spell.level === 0 ? 'C' : spell.level}</span>
               <span className="spell-name">
                 <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                <small>{t(titleCase(spell.school))} · {spell.range}</small>
+                <small>{t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}</small>
               </span>
-              {spell.effect_modeled ? <span className="char-v2-tag">{t('Engine modeled')}</span> : <SpellNarrativeOnlyTag />}
+              {spell.effect_modeled ? (
+                <span className="char-v2-tag">{spellCostLabel(spell, t)}</span>
+              ) : (
+                <SpellNarrativeOnlyTag />
+              )}
+              {spell.engine_only && (
+                <span className="char-v2-tag">{t('Engine extension')}</span>
+              )}
             </summary>
-            <p>{spell.text}</p>
+            <p>{displaySpellDescription(spell.name, spell.text, locale)}</p>
           </details>
         ))}
         {!filtered.length && <p className="empty-note">{t('No spells match that search. Try another name or level.')}</p>}

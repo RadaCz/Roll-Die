@@ -97,7 +97,7 @@ describe('AdventureSceneContext', () => {
           display_name: 'Nib',
           role: 'trader',
           talk_available: true,
-          talk_action_hint: 'ask Nib about the shrine bell',
+          talk_action_hint: 'ask Nib about the shrine bell; persuade',
         },
       ],
       interactions: [
@@ -105,7 +105,7 @@ describe('AdventureSceneContext', () => {
           interaction_id: 'market.ask_nib_bell',
           label: 'Persuade Nib',
           category: 'quest',
-          suggested_action_text: 'ask Nib about the shrine bell',
+          suggested_action_text: 'ask Nib about the shrine bell; persuade',
           outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
         },
         {
@@ -146,7 +146,7 @@ describe('AdventureSceneContext', () => {
     expect(approaches).not.toHaveTextContent(/Persuasion|Deception|\bDC\b/);
 
     fireEvent.click(screen.getByTestId('scene-approach-market.bluff_nib_bell'));
-    expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff');
+    expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff', 'market.bluff_nib_bell');
   });
 
   it('auto-opens place furniture after arrive so Inspect is not buried', () => {
@@ -169,6 +169,51 @@ describe('AdventureSceneContext', () => {
     expect(root).toHaveClass('is-open');
     expect(screen.getByTestId('play-situation-title')).toHaveTextContent(/Stone panel|Kamenná deska/i);
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
+  });
+
+  it('localizes corridor brass-token focal title and silt state for CS', () => {
+    const character = characterStub({
+      id: 'corridor-brass-cs',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Sunken Corridor',
+      scene_package: {
+        ...cellarPkg(),
+        scene_id: 'the_sunken_corridor.default',
+        location_id: 'The Sunken Corridor',
+        description_facts: [
+          'Mara, a lantern-bearing scavenger, warns that something follows the waterway.',
+        ],
+        objects: [
+          {
+            object_id: 'corridor_broken_moon_brass_token',
+            label: 'Brass token stamped with a broken moon',
+            state: 'silt',
+            inspectable: true,
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.inspect_brass_token',
+            label: 'Study the brass token in the silt',
+            category: 'inspect',
+            suggested_action_text: 'inspect the brass token in the silt',
+          },
+        ],
+        npcs_present: [],
+        risks: [],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={vi.fn()} />);
+
+    const title = screen.getByTestId('play-situation-title');
+    expect(title).toHaveTextContent(/mosazný žeton/i);
+    expect(title).toHaveTextContent(/bahno/i);
+    expect(title).not.toHaveTextContent(/Brass token stamped/i);
+    expect(title).not.toHaveTextContent(/\bsilt\b/i);
+    const inspect = screen.getByRole('button', { name: /^Prozkoumat$/i });
+    expect(inspect).toHaveAttribute('data-action', 'inspect the brass token in the silt');
   });
 
   it('shows localized cellar costs before choosing an approach', () => {
@@ -224,7 +269,7 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent(/neúspěch vyčerpá tento postup/i);
 
     fireEvent.click(screen.getByTestId('scene-approach-cellar.panel_force'));
-    expect(onAction).toHaveBeenCalledWith('force open the stone panel');
+    expect(onAction).toHaveBeenCalledWith('force open the stone panel', 'cellar.panel_force');
   });
 
   it('updates the cellar risk after the tracks reveal a no-roll opening', () => {
@@ -357,7 +402,7 @@ describe('AdventureSceneContext', () => {
     const secureChoice = screen.getByTestId('scene-approach-river.secure_chain');
     expect(secureChoice).toHaveTextContent('Zajistit přívozní řetěz');
     fireEvent.click(secureChoice);
-    expect(onAction).toHaveBeenCalledWith('secure the ferry chain');
+    expect(onAction).toHaveBeenCalledWith('secure the ferry chain', 'river.secure_chain');
 
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy /></LocaleProvider>);
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>);
@@ -452,6 +497,44 @@ describe('AdventureSceneContext', () => {
     expect(root).not.toHaveTextContent(secondRisk);
   });
 
+  it('shows Czech market bell objective help in compact Play', () => {
+    const pressHint =
+      'Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, or trade the ledger if you earned it.';
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      scene_id: 'the_goblin_market.default',
+      location_id: 'The Goblin Market',
+      description_facts: ["Nib's stall still glitters under lantern smoke."],
+      npcs_present: [],
+      interactions: [],
+      objects: [],
+      quest_context: {
+        main_quest_step_id: 'bell_acquired',
+        objective_label: 'Obtain the bell from Nib',
+        objective_hint: pressHint,
+        objective_location: 'The Goblin Market',
+      },
+    };
+    const character = characterStub({
+      id: 'market-bell-hint-cs',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      scene_package: pkg,
+      quest_flags: { bell_quest_accepted: true },
+    });
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        playerFacingCompact
+        autoExpandOnArrive={false}
+      />,
+    );
+    const hint = screen.getByTestId('play-situation-objective-hint');
+    expect(hint).toHaveTextContent(/přesvědčování|blaf/i);
+    expect(hint).not.toHaveTextContent(/Persuasion, bluff/i);
+  });
+
   it('shows pre-invent objective coaching in compact Play before Details is opened', () => {
     const inventHint =
       'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.';
@@ -517,7 +600,7 @@ describe('AdventureSceneContext', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
     expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent('Damp stone and a sealed panel wait in the dark.');
     fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
-    expect(onAction).toHaveBeenCalledWith('inspect the stone panel');
+    expect(onAction).toHaveBeenCalledWith('inspect the stone panel', 'cellar.inspect_panel');
     fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
   });
@@ -630,7 +713,7 @@ describe('AdventureSceneContext', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Free|Osvobodit/i }));
-    expect(onAction).toHaveBeenCalledWith('free the prisoner');
+    expect(onAction).toHaveBeenCalledWith('free the prisoner', 'vault.free_prisoner');
   });
 
   it('stays available after journal events and routes Talk through onAction', () => {
@@ -657,7 +740,7 @@ describe('AdventureSceneContext', () => {
     );
     expect(screen.getByTestId('play-situation-title')).toHaveTextContent('Caldus');
     fireEvent.click(screen.getByRole('button', { name: /Mluvit|Talk/i }));
-    expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell');
+    expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell', 'shrine.talk_caldus_bell');
   });
 
   it('keeps scene context on AdventureScreen after the first journal event', () => {

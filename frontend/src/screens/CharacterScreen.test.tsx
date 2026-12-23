@@ -211,7 +211,7 @@ describe('CharacterScreen V2', () => {
       </LocaleProvider>,
     );
     expect(screen.getByTestId('char-darkvision-lead')).toHaveTextContent(
-      'Vidění ve tmě: 18 m. Zatím se projevuje jen v příběhu.',
+      'Vidění ve tmě: 18 m. Zatím jen v příběhu — pravidla vidění se neuplatňují.',
     );
   });
 });

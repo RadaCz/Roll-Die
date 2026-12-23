@@ -262,7 +262,7 @@ function AppContent() {
   const [calculating, setCalculating] = useState(false);
   const [calculation, setCalculation] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [lastRetryableAction, setLastRetryableAction] = useState<string | null>(null);
+  const [lastRetryableTurn, setLastRetryableTurn] = useState<StoredPendingAction | null>(null);
   const busyRef = useRef(false);
   const characterRef = useRef<Character | null>(null);
   const characterWriteSequenceRef = useRef(0);
@@ -688,7 +688,16 @@ function AppContent() {
     }
   };
 
-  const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
+  const takeAction = async (
+    action: string,
+    retryHeldOrInteractionId: StoredPendingAction | string | null = null,
+  ) => {
+    const retryHeld = typeof retryHeldOrInteractionId === 'string'
+      ? null
+      : retryHeldOrInteractionId;
+    const interactionId = typeof retryHeldOrInteractionId === 'string'
+      ? retryHeldOrInteractionId
+      : retryHeld?.interaction_id;
     // React state can lag one frame — ref gate prevents silent no-op stream misses on combat deck taps.
     if (!character || busyRef.current) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
@@ -701,13 +710,14 @@ function AppContent() {
     busyRef.current = true;
     setBusy(true);
     setError(null);
-    setLastRetryableAction(null);
+    setLastRetryableTurn(null);
     setTurnDelta(null);
     setActionFeedback(null);
     setQuestToast(null);
     let snapshot = characterRef.current?.id === character.id ? characterRef.current : character;
     const pendingEventId = -Date.now();
     let committed = false;
+    let pendingReceipt: StoredPendingAction | null = null;
     let streamCompleted = false;
     let streamedNarration = '';
     let resolvedFacts: string[] = [];
@@ -741,13 +751,17 @@ function AppContent() {
         const updatedCharacter = characterRef.current;
         if (updatedCharacter?.id === snapshot.id) snapshot = updatedCharacter;
       }
-      const pending = resolvePendingTurnKey(character.id, action, retryHeld);
+      const pending = resolvePendingTurnKey(character.id, action, retryHeld, interactionId);
+      pendingReceipt = pending;
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
       await streamRequest(`/characters/${character.id}/actions/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({
+          action,
+          ...(pending.interaction_id ? { interaction_id: pending.interaction_id } : {}),
+        }),
       }, event => {
         if (event.type === 'turn') {
           committed = true;
@@ -937,7 +951,25 @@ function AppContent() {
         const message = reason instanceof Error ? reason.message : t('The turn could not be completed.');
         if (reason instanceof ApiError && reason.status === 402) {
           setShowEnergyExhaustedModal(true);
-          setLastRetryableAction(action);
+          if (pendingReceipt) setLastRetryableTurn(pendingReceipt);
+        } else if (
+          reason instanceof ApiError
+          && reason.status === 409
+          && message === 'That scene interaction is no longer available; refresh the scene.'
+        ) {
+          // A stale scene click is not retryable: repeating the same ID would
+          // deterministically produce the same 409. Drop its receipt and load
+          // the authoritative ScenePackage before the player chooses again.
+          clearPendingAction();
+          setPendingTurn(null);
+          setLastRetryableTurn(null);
+          setTurnPhase('idle');
+          setError(presentError(message));
+          try {
+            await refreshCharacter(character.id);
+          } catch {
+            // Keep the explicit stale-scene message if the refresh itself is offline.
+          }
         } else if (reason instanceof ApiError && reason.status === 409 && isFallenError(message)) {
           setError(null);
           try {
@@ -947,7 +979,7 @@ function AppContent() {
           }
         } else {
           setError(presentError(message));
-          setLastRetryableAction(action);
+          if (pendingReceipt) setLastRetryableTurn(pendingReceipt);
         }
       }
     } finally {
@@ -1395,8 +1427,8 @@ function AppContent() {
             onOpenFeedback={() => navigate('feedback')}
             onDismissActionFeedback={() => setActionFeedback(null)}
             onRetryError={
-              lastRetryableAction
-                ? () => { if (!busy) void takeAction(lastRetryableAction); }
+              lastRetryableTurn
+                ? () => { if (!busy) void takeAction(lastRetryableTurn.action, lastRetryableTurn); }
                 : undefined
             }
           />
@@ -1413,12 +1445,12 @@ function AppContent() {
             character={character}
             locations={catalog?.locations ?? []}
             busy={busy}
-            onTravel={action => {
+            onTravel={(action, interactionId) => {
               // Land on Adventure (not Overview) after map travel so the journal
               // and quest chips remain the primary play surface.
               navStackRef.current = [];
               navigate('game');
-              void takeAction(action);
+              void takeAction(action, interactionId ?? null);
             }}
             onOpenQuests={() => navigate('quests')}
             onOpenJournal={() => navigate('journal')}

@@ -259,6 +259,9 @@ def test_api_ranged_attack_in_melee_disadvantage_in_events(api_client):
                 if entry.get("equipped_slot") == "weapon":
                     entry["definition_id"] = "shortbow"
                     entry["name"] = "shortbow"
+                elif entry.get("equipped_slot") == "shield":
+                    entry["equipped_slot"] = None
+                    entry["equipped"] = False
             if not any("arrow" in item.casefold() for item in hero.inventory):
                 hero.inventory.append("20 arrows")
             monster = build_monster("normal", "goblin")
