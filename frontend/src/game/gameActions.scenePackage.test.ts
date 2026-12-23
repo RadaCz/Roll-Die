@@ -1563,6 +1563,29 @@ describe('playActionChips quest priority contract', () => {
     if (speakIdx >= 0) expect(iouIdx).toBeLessThan(speakIdx);
   });
 
+  it('does not drop an authored moral continuation after the scene suggestion cap', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_refused_bandit: true, mc_bandit_refuse_scrap_taken: true },
+      scene_package: pkgFor('The Goblin Market', [
+        ...Array.from({ length: 9 }, (_, index) => ({
+          interaction_id: `market.secondary_${index}`,
+          label_key: `Secondary action ${index}`,
+          action: `secondary action ${index}`,
+          priority: 90 - index,
+        })),
+        {
+          interaction_id: 'market.press_refuse_iou',
+          label_key: 'Press Nib with the bloodstained IOU',
+          action: 'press Nib with the bloodstained IOU',
+          priority: 1,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => c.key === 'market.press_refuse_iou')).toBe(true);
+  });
+
   it('Goblin Market keeps Ask Nib about the shrine bell', () => {
     const character = stub({
       location: 'The Goblin Market',

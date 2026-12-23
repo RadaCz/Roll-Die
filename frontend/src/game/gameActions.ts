@@ -654,6 +654,7 @@ export function playActionChips(
     let nonGreenHandAdded = 0;
     for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
+      const authoredContinuationChip = isAuthoredContinuationPlayChip({ key: suggestion.interaction_id });
       const waterwayPinned =
         (waterwaySiltHeartReportPending(character)
           && suggestion.interaction_id === 'shrine.report_silt_heart_stilled')
@@ -665,8 +666,8 @@ export function playActionChips(
           && (suggestion.interaction_id === 'waterway.travel_ferry_breach_route'
             || suggestion.interaction_id === 'river.scout_silt_breach'));
       if (!greenHandChip) {
-        if (!waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
-        if (!waterwayPinned) nonGreenHandAdded += 1;
+        if (!authoredContinuationChip && !waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
+        if (!authoredContinuationChip && !waterwayPinned) nonGreenHandAdded += 1;
       }
       // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
       const iid = suggestion.interaction_id.toLowerCase();
@@ -963,6 +964,20 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key === 'shrine.travel_underground_river'
     || key === 'shrine.travel_echo_ward_corridor'
     || key === 'landing.travel_broken_moon_wharf'
+  );
+}
+
+/** Authored continuation beats must survive the scene-package suggestion cap. */
+export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
+  const key = chip.key.toLowerCase();
+  return (
+    key === 'corridor.inspect_brass_token'
+    || key === 'corridor.follow_scribe_chalk'
+    || key === 'bandit.bluff_captain'
+    || key === 'market.press_brass_moon_token'
+    || key === 'market.press_camp_bounty'
+    || isMoralAftermathPlayChip(chip)
+    || isGreenHandPlayChip(chip)
   );
 }
 

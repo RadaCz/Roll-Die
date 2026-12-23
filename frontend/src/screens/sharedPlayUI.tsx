@@ -14,8 +14,7 @@ import {
   resolveBackgroundFeatureChip,
   scoreClassCapabilityChip,
   scorePlayChip,
-  isGreenHandPlayChip,
-  isMoralAftermathPlayChip,
+  isAuthoredContinuationPlayChip,
   type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
@@ -945,17 +944,8 @@ function isAlwaysVisibleAuthoredChip(
   // These are authored continuation beats, not generic scene flavour. Keep
   // the explicit corridor discovery visible even when the row also has a
   // concrete travel leg and a class/background chip.
-  if (
-    key === 'corridor.inspect_brass_token'
-    || key === 'corridor.follow_scribe_chalk'
-    || key === 'bandit.bluff_captain'
-    || key === 'market.press_brass_moon_token'
-    || key === 'market.press_camp_bounty'
-  ) {
-    return true;
-  }
   if (key.startsWith('quest-travel-')) return true;
-  return isMoralAftermathPlayChip(chip) || isGreenHandPlayChip(chip);
+  return isAuthoredContinuationPlayChip(chip);
 }
 
 /** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
