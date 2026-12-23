@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `5b163fdd` — reaction fixes + validated harness repairs. [CI #1667](https://github.com/RadaCz/Roll-Die/actions/runs/51272022642) isolated a stale boss-phase marker after defeat; focused engine repair in progress. |
+| **Branch tip** | `4a3a5364` — defeat cleanup landed; dev TestClient transport pin is the second landing commit before the next exact-SHA CI run. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
@@ -50,6 +50,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Evidence:** [CI #1667](https://github.com/RadaCz/Roll-Die/actions/runs/51272022642) on exact `5b163fdd540432ea325a4c06e185fe28990fa27e` passed the three previously failing E2E branches but failed `e2e (journey spine)`: the final Warden never entered phase II. API states from the trace showed a fresh boss with `boss_phase=1`, HP below half, and stale `bell_warden_chorus_triggered=true` from a prior defeat. This is an engine defect, not permission to weaken the phase-II assertion.
 
 **Fix-forward:** normal/Hardcore defeat now calls the same encounter cleanup as other combat exits. It clears the combatant, reaction window, Shield, enemy spell riders, positioning, economy and boss marker before recovery is persisted. Existing normal 1-HP recovery, Hardcore death, inventory and story choices remain covered by regression assertions. A new Warden can fire a fresh Chorus after reload. Targeted phase/defeat/chapter/reaction proof: **65 passed**, no warnings. Final local backend proof: **3801 passed, 6 skipped**, with `-W error::starlette.exceptions.StarletteDeprecationWarning`; primary spine UI: **1 passed**, all phases pass, exit **0**.
+
+### 2026-12-23 — Starlette TestClient transport warning removed at the source
+
+**Fix-forward:** the development lock now includes hash-pinned `httpx2==2.18.1` support for Starlette's current TestClient transport, while runtime HTTPX remains independent. The dependency smoke test asserts that TestClient is backed by `httpx2.Client`; no warning suppression or production dependency change was introduced. Local full backend proof above is clean with the warning promoted to an error, `pip check` is clean, and `scripts/dependency_audit.py` remains clean with its existing two allowlisted IDs.
 
 ### 2026-12-22 — remaining combat economy holes closed
 

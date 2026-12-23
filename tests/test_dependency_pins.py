@@ -16,8 +16,10 @@ def test_opentelemetry_api_pinned_below_1_46():
 def test_fastapi_app_health_smoke():
     """ASGI stack serves a normal request (not only import)."""
     from fastapi.testclient import TestClient
+    import httpx2
 
     from app.api import app
 
     client = TestClient(app)
+    assert isinstance(client, httpx2.Client), "Starlette TestClient must use its supported HTTP transport"
     assert client.get("/health").status_code == 200
