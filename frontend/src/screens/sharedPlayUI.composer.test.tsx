@@ -323,6 +323,31 @@ describe('ActionComposer mobile UX', () => {
     expect(route).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps the trained bandit social approach in the primary deck', () => {
+    const banditHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Intimidation', 'Deception'],
+      quest_flags: {},
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.default',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.attack_captain', label_key: 'Attack the bandit captain', action: 'attack the bandit captain', priority: 90 },
+          { interaction_id: 'bandit.sneak_sentries', label_key: 'Sneak past sentries', action: 'sneak past the bandit sentries', priority: 80 },
+          { interaction_id: 'bandit.bluff_captain', label_key: 'Talk past the captain', action: 'bluff the bandit captain', priority: 70 },
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the bandit', priority: 60 },
+          { interaction_id: 'bandit.refuse_wounded', label_key: 'Refuse the wounded bandit', action: 'refuse the bandit', priority: 50 },
+        ],
+      },
+    };
+    renderComposer(banditHero, []);
+    expect(screen.getByRole('button', { name: /Talk past the captain/i })).toBeInTheDocument();
+  });
+
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
     vi.useFakeTimers();
     const actions: string[] = [];

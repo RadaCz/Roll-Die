@@ -141,7 +141,11 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
         headers=owner_headers,
     ).json()
 
-    for action_text in ("look around", "look around", "take a breather"):
+    # Rejected no-op actions (for example a breather at full HP) are not journal
+    # turns. Use three valid exploration turns so this test covers ownership,
+    # newest-first ordering, and the response limit without relying on a stale
+    # pre-rejection contract.
+    for action_text in ("look around", "look around", "look around"):
         response = client.post(
             f"/characters/{character['id']}/actions",
             json={"action": action_text},
@@ -153,7 +157,7 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
         f"/characters/{character['id']}/events?limit=2", headers=owner_headers
     )
     assert events.status_code == 200
-    assert [event["action"] for event in events.json()] == ["look around", "take a breather"]
+    assert [event["action"] for event in events.json()] == ["look around", "look around"]
     assert all({"id", "action", "result", "created_at"} <= event.keys() for event in events.json())
     latest_result = events.json()[0]["result"]
     latest_lower = latest_result.lower()

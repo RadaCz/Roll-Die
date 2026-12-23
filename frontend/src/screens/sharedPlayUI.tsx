@@ -11,6 +11,8 @@ import {
   actionRejectionCoach,
   playActionChips,
   primaryPlayChipKey,
+  resolveBackgroundFeatureChip,
+  scoreClassCapabilityChip,
   type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
@@ -805,12 +807,21 @@ function isMapTravelChip(chip: { key: string; run?: string }): boolean {
 
 function isSpecificTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
   const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
-  // Only an authored continuation leg is promoted into the primary deck.
-  // Generic travel (including the opening route to the Sunken Corridor) stays
-  // in overflow so the normal scene actions keep their stable three-chip row.
+  const key = chip.key.toLowerCase();
+  // A concrete, authored route is a scene move, not map clutter. This includes
+  // the first quest hop, the cellar's newly opened passage, and later
+  // continuation legs. Keep it in the capped primary deck so a player never
+  // has to open More actions just to follow the current objective.
   return isTravelChip(chip)
     && !isMapTravelChip(chip)
-    && (hay.includes('echo ward') || hay.includes('echo_ward'));
+    && (
+      key.startsWith('quest-travel-')
+      || key.includes('.travel')
+      || key.includes('.passage_')
+      || key.startsWith('travel.to_')
+      || hay.includes('echo ward')
+      || hay.includes('echo_ward')
+    );
 }
 
 function ExploreDiceChipButton({
@@ -983,21 +994,6 @@ export function ActionComposer(props: PlayScreenProps) {
   const sceneChips = pinExploreDiceRow
     ? chipsSorted.filter(chip => !isExploreDiceChip(chip))
     : chipsSorted;
-  // Keep the active scene readable, but never bury the next authored journey
-  // leg. A specific continuation route is a primary move (not overflow), while
-  // the generic map opener remains a quiet fourth affordance.
-  const specificTravelChip = sceneChips.find(isSpecificTravelChip);
-  const primaryContextChips = sceneChips.filter(chip => !isTravelChip(chip)).slice(0, 3);
-  const primarySceneChips = specificTravelChip
-    ? [...primaryContextChips.slice(0, 2), specificTravelChip]
-    : primaryContextChips;
-  const mapTravelChip = sceneChips.find(isMapTravelChip);
-  const visibleSceneChips = mapTravelChip && !primarySceneChips.some(chip => chip.key === mapTravelChip.key)
-    ? [...primarySceneChips, mapTravelChip]
-    : primarySceneChips;
-  const additionalSceneChips = sceneChips.filter(
-    chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
-  );
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -1005,6 +1001,56 @@ export function ActionComposer(props: PlayScreenProps) {
     t,
     characterSpells.length > 0,
     hasPotion,
+  );
+  // Keep the active scene readable, but never bury the next authored journey
+  // leg. A specific continuation route is a primary move (not overflow), while
+  // the generic map opener stays available through More actions.
+  const specificTravelChip = sceneChips.find(isSpecificTravelChip);
+  const contextChips = sceneChips.filter(chip => !isTravelChip(chip));
+  const pinnedCellarInspect = contextChips.find(chip => chip.key === 'cellar.inspect_panel');
+  const backgroundFeature = resolveBackgroundFeatureChip(character, t);
+  const backgroundFeatureContext = backgroundFeature
+    ? contextChips.find(
+      chip => (chip.action ?? '').toLowerCase() === backgroundFeature.action.toLowerCase(),
+    )
+    : undefined;
+  const classCapabilityContext = contextChips.find(
+    chip => scoreClassCapabilityChip(character, chip) > 0
+      && !/^attack\b/i.test(chip.action ?? ''),
+  ) ?? contextChips.find(chip => scoreClassCapabilityChip(character, chip) > 0);
+  const primaryContext = contextChips.find(chip => chip.key === primaryChip);
+  const contextCap = specificTravelChip ? 2 : 3;
+  const orderedContextChips = [
+    ...(pinnedCellarInspect ? [pinnedCellarInspect] : []),
+    ...(backgroundFeatureContext
+      && backgroundFeatureContext.key !== pinnedCellarInspect?.key
+      ? [backgroundFeatureContext]
+      : []),
+    ...(classCapabilityContext
+      && classCapabilityContext.key !== pinnedCellarInspect?.key
+      && classCapabilityContext.key !== backgroundFeatureContext?.key
+      ? [classCapabilityContext]
+      : []),
+    ...(primaryContext
+      && primaryContext.key !== pinnedCellarInspect?.key
+      && primaryContext.key !== backgroundFeatureContext?.key
+      && primaryContext.key !== classCapabilityContext?.key
+      ? [primaryContext]
+      : []),
+    ...contextChips.filter(
+      chip => chip.key !== pinnedCellarInspect?.key
+        && chip.key !== backgroundFeatureContext?.key
+        && chip.key !== classCapabilityContext?.key
+        && chip.key !== primaryContext?.key,
+    ),
+  ];
+  const primaryContextChips = orderedContextChips.slice(0, contextCap);
+  const primarySceneChips = specificTravelChip
+    ? [...primaryContextChips.slice(0, 2), specificTravelChip]
+    : primaryContextChips;
+  const visibleSceneChips = primarySceneChips;
+  const additionalSceneChips = sceneChips.filter(
+    chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
   );
 
   const actionSpellName = action.match(/^(?:cast|kouzli(?:t)?)\s+(.+?)(?:\s+at\s+.+)?$/i)?.[1]?.trim().replace(/\s+/g, ' ').toLowerCase();

@@ -244,7 +244,10 @@ def test_stream_idempotency_no_double_state(setup_db):
     ).json()
     cid = created["id"]
     idem = uuid.uuid4().hex
-    action = "travel to The Whispering Cellar"
+    # Travel to the current location is now a rejected no-op and deliberately
+    # creates no journal event. Use a valid exploration turn for the replay
+    # contract instead.
+    action = "look around"
     first = client.post(
         f"/characters/{cid}/actions/stream",
         headers={**headers, "Idempotency-Key": idem},
