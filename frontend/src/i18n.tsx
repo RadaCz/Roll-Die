@@ -180,6 +180,18 @@ const cs: Record<string, string> = {
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
   'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.':
     'Vojenská hodnost ti ukáže přístup mezi stany — plížení je tu snazší než holý boj se strážemi.',
+  'Elf Keen Senses train Perception — inspect or listen at the panel before forcing it.':
+    'Elfí bystré smysly trénují Vnímání — prohlédni nebo poslouchej u desky dřív, než ji vynutíš.',
+  'Elven Perception catches subtler water sounds — listen before you rush the stalker.':
+    'Elfí vnímání zachytí jemnější zvuky ve vodě — poslouchej, než na stopovače spěcháš.',
+  'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.':
+    'Bystré smysly usnadní čtení stop v prachu chodby — prozkoumej stopy, než vyrazíš dál.',
+  'Dwarven Stonecunning doubles History on stonework — bind the Echo Ward with History when you are ready.':
+    'Trpasličí kamenoznalost zdvojnásobí Historii u kamenictví — až budeš připraven, svázej Ozvěnovou bariéru Historií.',
+  'Dwarven Resilience steadies you against poison — vault hazards can still test your constitution saves.':
+    'Trpasličí odolnost ti pomáhá proti jedu — pasti v kryptě stejně prověří záchrany na Odolnost.',
+  'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.':
+    'Hobití statečnost pomáhá proti strachu — připrav se, až Sbor zvonů v Jamě prověří Moudrost.',
   'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
     'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
   'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.':

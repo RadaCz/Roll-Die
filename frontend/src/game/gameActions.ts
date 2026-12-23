@@ -1163,6 +1163,9 @@ export function scorePlayChip(
   const classCapability = scoreClassCapabilityChip(character, chip);
   if (classCapability > 0) return classCapability;
 
+  const raceCapability = scoreRaceCapabilityChip(character, chip);
+  if (raceCapability > 0) return raceCapability;
+
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
   const ferryRumormongerPending = Boolean(
     flags.waterway_market_gossip_sealed
@@ -1428,6 +1431,14 @@ function knowsGuidance(character: Character): boolean {
   return accessibleSpellNames(character).has('Guidance');
 }
 
+function heroRaceKey(character: Character): string {
+  return String(character.race_features?.race ?? character.race ?? '').toLowerCase();
+}
+
+function skillProficient(character: Character, skill: string): boolean {
+  return (character.skill_proficiencies ?? []).includes(skill);
+}
+
 /** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
 export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
   const klass = String(character.character_class || '').toLowerCase();
@@ -1475,6 +1486,25 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   return 0;
 }
 
+/** Boost authored interactions that align with engine-modeled racial traits (suggestion only). */
+export function scoreRaceCapabilityChip(character: Character, chip: PlayActionChip): number {
+  const race = heroRaceKey(character);
+  const key = chip.key.toLowerCase();
+  if (race === 'elf' && skillProficient(character, 'Perception')) {
+    if (
+      key === 'corridor.listen_water'
+      || key === 'corridor.inspect_tracks'
+      || key === 'cellar.inspect_panel'
+    ) {
+      return 921;
+    }
+  }
+  if (race === 'dwarf' && skillProficient(character, 'History') && key === 'crypt.bind_echo_history') {
+    return 922;
+  }
+  return 0;
+}
+
 /** Ongoing exploration — class tools the ScenePackage already exposes (not first-turn only). */
 export function explorationClassCapabilityHint(
   character: Character,
@@ -1487,7 +1517,18 @@ export function explorationClassCapabilityHint(
   const loc = character.location;
 
   if (loc === 'The Whispering Cellar' && !flags.cellar_panel_opened) {
-    return classOpeningAbilityHint(character, t);
+    const classHint = classOpeningAbilityHint(character, t);
+    if (classHint) return classHint;
+    if (
+      heroRaceKey(character) === 'elf'
+      && skillProficient(character, 'Perception')
+      && available('cellar.inspect_panel')
+    ) {
+      return t(
+        'Elf Keen Senses train Perception — inspect or listen at the panel before forcing it.',
+      );
+    }
+    return null;
   }
   if (
     loc === 'The Forgotten Crypt'
@@ -1516,6 +1557,15 @@ export function explorationClassCapabilityHint(
     }
     if (klass === 'fighter' && available('crypt.fight_echo_ward')) {
       return t('A Fighter can silence the ward by steel if study and spells are not your path.');
+    }
+    if (
+      heroRaceKey(character) === 'dwarf'
+      && skillProficient(character, 'History')
+      && available('crypt.bind_echo_history')
+    ) {
+      return t(
+        'Dwarven Stonecunning doubles History on stonework — bind the Echo Ward with History when you are ready.',
+      );
     }
     if (available('crypt.study_echo_ward')) {
       return t('Study the Echo Ward before you touch it — Investigation or Arcana applies.');
@@ -1569,6 +1619,39 @@ export function explorationClassCapabilityHint(
           'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.',
         );
       }
+      if (available('corridor.listen_water') && skillProficient(character, 'Perception')) {
+        return t(
+          'Elven Perception catches subtler water sounds — listen before you rush the stalker.',
+        );
+      }
+    }
+    if (
+      flags.mara_warned
+      && !flags.disc_track_sunken_corridor
+      && available('corridor.inspect_tracks')
+      && heroRaceKey(character) === 'elf'
+      && skillProficient(character, 'Perception')
+    ) {
+      return t(
+        'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.',
+      );
+    }
+  }
+  if (loc === 'The Vault of Echoes' && !flags.chapter_one_complete) {
+    const race = heroRaceKey(character);
+    if (race === 'dwarf') {
+      return t(
+        'Dwarven Resilience steadies you against poison — vault hazards can still test your constitution saves.',
+      );
+    }
+    if (
+      race === 'halfling'
+      && flags.vault_scribe_chorus_tip
+      && !flags.vault_scribe_chorus_tip_spent
+    ) {
+      return t(
+        'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.',
+      );
     }
   }
   if (loc === GOBLIN_MARKET) {

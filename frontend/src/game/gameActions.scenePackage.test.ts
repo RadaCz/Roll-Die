@@ -13,6 +13,7 @@ import {
   resolveCryptRelicChips,
   resolveQuestTravelAction,
   scoreClassCapabilityChip,
+  scoreRaceCapabilityChip,
   scorePlayChip,
 } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
@@ -2517,6 +2518,66 @@ describe('playActionChips quest priority contract', () => {
       afford: true,
     };
     expect(scoreClassCapabilityChip(soldier, sneakChip)).toBe(922);
+  });
+
+  it('surfaces elf perception coaching in cellar and boosts inspect chip', () => {
+    const elf = stub({
+      race: 'elf',
+      race_features: { race: 'elf', darkvision_ft: 60, traits: [] },
+      character_class: 'rogue',
+      location: 'The Whispering Cellar',
+      skill_proficiencies: ['Perception', 'Stealth'],
+      quest_flags: {},
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect panel',
+          action: 'inspect the stone panel',
+          priority: 90,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(elf, t)).toMatch(/Keen Senses/i);
+    const inspectChip = {
+      key: 'cellar.inspect_panel',
+      action: 'inspect the stone panel',
+      label: 'Inspect',
+      afford: true,
+    };
+    expect(scoreRaceCapabilityChip(elf, inspectChip)).toBe(921);
+    expect(scoreRaceCapabilityChip(elf, { ...inspectChip, key: 'cellar.panel_force' })).toBe(0);
+  });
+
+  it('surfaces dwarf stonecunning coaching and boosts History bind chip', () => {
+    const dwarf = stub({
+      race: 'dwarf',
+      character_class: 'fighter',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['History', 'Athletics'],
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.bind_echo_history',
+          label_key: 'Bind History',
+          action: 'bind the echo ward with History',
+          priority: 88,
+        },
+        {
+          interaction_id: 'crypt.study_echo_ward',
+          label_key: 'Study ward',
+          action: 'study the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(dwarf, t)).toMatch(/Stonecunning/i);
+    const bindChip = {
+      key: 'crypt.bind_echo_history',
+      action: 'bind the echo ward with History',
+      label: 'Bind',
+      afford: true,
+    };
+    expect(scoreRaceCapabilityChip(dwarf, bindChip)).toBe(922);
   });
 
   it('surfaces criminal contact bell coaching and boosts persuade chip after contact gift', () => {
