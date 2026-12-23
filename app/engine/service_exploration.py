@@ -40,7 +40,13 @@ class ExplorationSurface:
         self, character: CharacterState, action: str
     ) -> tuple[TurnResult, MonsterState | None]:
         if travel_targets_current_location(character.location, action):
-            return TurnResult(action, ["You are already here."], False), None
+            return TurnResult(
+                action,
+                ["You are already here."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), None
 
         destination = travel_destination_or_first_hop(
             character.location, action, character.quest_flags or {}
@@ -52,13 +58,21 @@ class ExplorationSurface:
                 message = "You cannot find a known route from here."
             else:
                 message = f"That route is not open. Nearby destinations: {', '.join(open_routes)}."
-            return TurnResult(action, [message], False), None
+            return TurnResult(
+                action,
+                [message],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), None
         if not travel_allowed(destination, character.quest_flags):
             reason = travel_lock_reason(destination, character.quest_flags)
             return TurnResult(
                 action,
                 [reason or "That path is still sealed."],
                 False,
+                action_rejected=True,
+                costs_adventure_mana=False,
             ), None
 
         if character.location not in character.visited_locations:

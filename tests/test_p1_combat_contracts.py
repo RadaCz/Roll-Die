@@ -50,6 +50,7 @@ def test_invalid_item_use_does_not_consume_combat_action(case: str):
     result, _ = game.resolve_action(hero, action, monster)
 
     assert not result.state_changed
+    assert result.action_rejected
     assert not hero.combat_flags.get("action_used")
 
 
@@ -90,11 +91,13 @@ def test_invalid_channel_divinity_does_not_consume_action():
 
     preserve, _ = game.resolve_action(cleric, "preserve life", monster)
     assert not preserve.state_changed
+    assert preserve.action_rejected
     assert not cleric.combat_flags.get("action_used")
     assert cleric.channel_divinity_available
 
     living, _ = game.resolve_action(cleric, "turn undead", monster)
     assert not living.state_changed
+    assert living.action_rejected
     assert not cleric.combat_flags.get("action_used")
     assert cleric.channel_divinity_available
 
