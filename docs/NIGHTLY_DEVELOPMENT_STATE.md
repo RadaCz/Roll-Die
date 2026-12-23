@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `4a3a5364` — defeat cleanup landed; dev TestClient transport pin is the second landing commit before the next exact-SHA CI run. |
+| **Branch tip** | `f162013c` — defeat cleanup + supported TestClient transport landed; CI #1668 isolated two valid-path E2E helper defects, repair in progress. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
@@ -54,6 +54,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 ### 2026-12-23 — Starlette TestClient transport warning removed at the source
 
 **Fix-forward:** the development lock now includes hash-pinned `httpx2==2.18.1` support for Starlette's current TestClient transport, while runtime HTTPX remains independent. The dependency smoke test asserts that TestClient is backed by `httpx2.Client`; no warning suppression or production dependency change was introduced. Local full backend proof above is clean with the warning promoted to an error, `pip check` is clean, and `scripts/dependency_audit.py` remains clean with its existing two allowlisted IDs.
+
+### 2026-12-23 — CI #1668: two valid-path E2E helper defects isolated
+
+**Evidence:** [CI #1668](https://github.com/RadaCz/Roll-Die/actions/runs/51321334272) on exact `f162013ca4eb2f32465de2f4a431fddd17f9621e` passed backend, PostgreSQL, frontend, all regression shards, all class journeys, alternate, critical journeys, responsive and visual checks. The registered `e2e (journey spine)` job stopped in phase 1 because the natural clean path failed Investigation, paid Vex hush at the yard (a valid branch that already completes the Green Hand adventure), then the helper incorrectly demanded the evidence-report chip. Its second clean-path attempt also exposed a helper contract bug: after a legitimate Echo Ward combat fallback, `waitForAdventureComposerReady()` waited for a textbox although combat correctly exposes only the combat deck.
+
+**Fix-forward:** the Green Hand helper now branches on the persisted `green_hand_adventure_complete` result and only requests Caldus's report when evidence is still pending. The shared E2E wait accepts either an idle adventure composer or an idle combat screen. Local evidence: E2E typecheck **exit 0**, clean first-run path **1 passed**, harness validator **0 errors / 0 warnings**, suite **ALL PHASES PASS** (478 s). The registered full spine is being rerun on the repair commit; no assertion was weakened.
 
 ### 2026-12-22 — remaining combat economy holes closed
 

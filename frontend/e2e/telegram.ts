@@ -519,6 +519,25 @@ export async function completeWizardCleric(page: Page, name: string) {
 
 export async function waitForAdventureComposerReady(page: Page) {
   const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  const combatScreen = page.locator('section.combat-screen').first();
+  let readySurface: 'combat' | 'composer' | '' = '';
+  await expect.poll(async () => {
+    if (await combatScreen.isVisible().catch(() => false)) {
+      readySurface = 'combat';
+      return readySurface;
+    }
+    if (await input.isVisible().catch(() => false)) {
+      readySurface = 'composer';
+      return readySurface;
+    }
+    return '';
+  }, { timeout: 90_000 }).toMatch(/combat|composer/);
+  if ((readySurface as string) === 'combat') {
+    // Combat intentionally has no adventure textbox. Its deck is the
+    // authoritative surface after a streamed combat action.
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
+    return;
+  }
   await expect(input).toBeEnabled({ timeout: 90_000 });
   const send = page.getByRole('button', { name: SEND_ACTION_BTN });
   await expect(send).not.toHaveAttribute('aria-busy', 'true');

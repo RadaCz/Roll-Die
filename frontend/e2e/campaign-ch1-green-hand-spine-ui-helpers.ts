@@ -235,13 +235,20 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     await submitNaturalAction('pay Vex hush gold');
   }
 
-  await travelToGoblinMarket(page);
-  await travelToShrineViaComposer(page);
-  await clickSuggestedChip(page, /Show Caldus the brass manifests|brass manifests|Caldus.*manifest/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.quest_flags?.green_hand_adventure_complete);
-  }, { timeout: 120_000 }).toBe(true);
+  // Investigation evidence needs a shrine report, while the natural fallback
+  // (pay Vex hush gold after a failed investigation) closes the yard branch in
+  // place. Do not wait for a report chip that the valid paid branch cannot
+  // expose.
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.green_hand_adventure_complete) {
+    await travelToGoblinMarket(page);
+    await travelToShrineViaComposer(page);
+    await clickSuggestedChip(page, /Show Caldus the brass manifests|brass manifests|Caldus.*manifest/i);
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_adventure_complete);
+    }, { timeout: 120_000 }).toBe(true);
+  }
 
   await travelToGoblinMarket(page);
   await clickSuggestedChip(page, /Broken Moon Wharf|Rozbit/i);
