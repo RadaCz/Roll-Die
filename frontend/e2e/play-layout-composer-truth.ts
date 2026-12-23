@@ -92,12 +92,16 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
 
 /** Fighter's opening scene: three primary decisions, map exit, and discoverable overflow. */
 export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWidth: number) {
-  expect(truth.chipCount).toBe(4);
+  expect(truth.chipCount).toBe(3);
   expect(truth.moreActionsVisible).toBe(true);
-  expect(truth.moreActionCount).toBe(1);
-  expect(truth.prominent.sort()).toEqual(['cellar.inspect_panel', 'cellar.panel_dex', 'cellar.panel_force']);
+  expect(truth.moreActionCount).toBe(2);
+  expect(truth.prominent.sort()).toEqual([
+    'cellar.inspect_panel',
+    'cellar.panel_force',
+    'travel.to_sunken_corridor',
+  ]);
   expect(truth.chipsWrap).toBe(true);
-  expect(truth.distinctChipRows).toBe(2);
+  expect(truth.distinctChipRows).toBe(1);
   expect(truth.scrollerOverflowX).toBe('hidden');
   expect(truth.scrollerOverflowY).toBe('auto');
   expect(truth.scrollerCanScrollVertically).toBe(false);
@@ -108,16 +112,9 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
   // The discoverable overflow toggle adds one compact row to the mobile
   // layout; the real guard is that the composer remains above bottom-nav.
   expect(truth.composerWrapHeight).toBeLessThanOrEqual(220);
-  for (const [index, width] of truth.chipWidths.entries()) {
+  for (const width of truth.chipWidths) {
     const threeColumnWidth = (viewportWidth - 16 - 2 * 4) / 3;
-    if (index < 3) {
-      expect(Math.abs(width - threeColumnWidth)).toBeLessThanOrEqual(3);
-    } else {
-      // The quest route may intentionally claim a full readable row when its
-      // Czech label is long; it must still stay inside the composer bounds.
-      expect(width).toBeGreaterThanOrEqual((viewportWidth - 16 - 4) / 2 - 3);
-      expect(width).toBeLessThanOrEqual(viewportWidth - 16 + 3);
-    }
+    expect(Math.abs(width - threeColumnWidth)).toBeLessThanOrEqual(3);
   }
   if (viewportWidth === 320) {
     expect(truth.illustrationHeight).toBeGreaterThanOrEqual(100);

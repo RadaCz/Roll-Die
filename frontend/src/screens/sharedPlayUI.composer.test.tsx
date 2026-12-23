@@ -348,6 +348,58 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('button', { name: /Talk past the captain/i })).toBeInTheDocument();
   });
 
+  it('keeps the corridor brass-token objective visible beside an active route', () => {
+    const corridorHero: Character = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      background: 'folk_hero',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.default',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.inspect_brass_token', label_key: 'Study the brass token in the silt', action: 'inspect the brass token in the silt', priority: 50 },
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 45 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 40 },
+          { interaction_id: 'corridor.listen_water', label_key: 'Listen to the water', action: 'listen to the water', priority: 35 },
+        ],
+      },
+    };
+    renderComposer(corridorHero, []);
+    const brass = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.inspect_brass_token"]',
+    );
+    expect(brass).not.toBeNull();
+    expect(brass).not.toHaveClass('suggested-chip-secondary');
+  });
+
+  it('keeps a moral IOU continuation visible in the primary deck', () => {
+    const marketHero: Character = {
+      ...hero,
+      location: 'The Goblin Market',
+      quest_flags: { mc_bandit_refuse_scrap_taken: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.default',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.press_refuse_iou', label_key: 'Press Nib with the bloodstained IOU', action: 'press Nib with the bloodstained IOU', priority: 30 },
+          { interaction_id: 'market.speak_nib', label_key: 'Speak with Nib', action: 'talk to Nib', priority: 45 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 40 },
+          { interaction_id: 'market.inspect_stall', label_key: "Inspect Nib's stall", action: "inspect Nib's stall", priority: 35 },
+        ],
+      },
+    };
+    renderComposer(marketHero, []);
+    const iou = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="market.press_refuse_iou"]',
+    );
+    expect(iou).not.toBeNull();
+    expect(iou).not.toHaveClass('suggested-chip-secondary');
+  });
+
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
     vi.useFakeTimers();
     const actions: string[] = [];

@@ -191,7 +191,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await moreActions.click();
     const moreActionsDialog = page.getByRole('dialog', { name: /Další akce|More actions/i });
     await expect(moreActionsDialog).toBeVisible();
-    await expect(moreActionsDialog.locator('button[data-interaction-id]')).toHaveCount(1);
+    await expect(moreActionsDialog.locator('button[data-interaction-id]')).toHaveCount(2);
     await moreActionsDialog.getByRole('button', { name: /Zavřít|Close/i }).click();
     await expect(moreActionsDialog).toBeHidden();
 

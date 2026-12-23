@@ -13,6 +13,9 @@ import {
   primaryPlayChipKey,
   resolveBackgroundFeatureChip,
   scoreClassCapabilityChip,
+  scorePlayChip,
+  isGreenHandPlayChip,
+  isMoralAftermathPlayChip,
   type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
@@ -20,6 +23,7 @@ import {
   firstSessionPlayHint,
   scenePrompt,
 } from '../game/gameActions';
+import { scenePackageForCharacter } from '../game/scenePackage';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { combatTurnStatusLine } from '../combat/combatTurnStatus';
@@ -819,6 +823,9 @@ function isSpecificTravelChip(chip: { key: string; action?: string; run?: string
       || key.includes('.travel')
       || key.includes('.passage_')
       || key.startsWith('travel.to_')
+      || (key.includes('.')
+        && hay.includes('travel to ')
+        && !/^travel to\b/i.test(chip.label.trim()))
       || hay.includes('echo ward')
       || hay.includes('echo_ward')
     );
@@ -930,6 +937,25 @@ function ExploreDiceChipButton({
   );
 }
 
+/** Authored continuation beats that must never be hidden behind the overflow menu. */
+function isAlwaysVisibleAuthoredChip(
+  chip: { key: string },
+): boolean {
+  const key = chip.key.toLowerCase();
+  // These are authored continuation beats, not generic scene flavour. Keep
+  // the explicit corridor discovery visible even when the row also has a
+  // concrete travel leg and a class/background chip.
+  if (
+    key === 'corridor.inspect_brass_token'
+    || key === 'market.press_brass_moon_token'
+    || key === 'market.press_camp_bounty'
+  ) {
+    return true;
+  }
+  if (key.startsWith('quest-travel-')) return true;
+  return isMoralAftermathPlayChip(chip) || isGreenHandPlayChip(chip);
+}
+
 /** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
 const PIN_EXPLORE_DICE_MIN_HEIGHT = 400;
 
@@ -1005,9 +1031,21 @@ export function ActionComposer(props: PlayScreenProps) {
   // Keep the active scene readable, but never bury the next authored journey
   // leg. A specific continuation route is a primary move (not overflow), while
   // the generic map opener stays available through More actions.
-  const specificTravelChip = sceneChips.find(isSpecificTravelChip);
   const contextChips = sceneChips.filter(chip => !isTravelChip(chip));
   const pinnedCellarInspect = contextChips.find(chip => chip.key === 'cellar.inspect_panel');
+  const scenePkg = scenePackageForCharacter(character);
+  const rankedContextChips = [...contextChips].sort((left, right) => {
+    const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
+    if (scoreDelta !== 0) return scoreDelta;
+    return contextChips.indexOf(left) - contextChips.indexOf(right);
+  });
+  const specificTravelChip = sceneChips
+    .filter(isSpecificTravelChip)
+    .sort((left, right) => {
+      const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
+      if (scoreDelta !== 0) return scoreDelta;
+      return sceneChips.indexOf(left) - sceneChips.indexOf(right);
+    })[0];
   const backgroundFeature = resolveBackgroundFeatureChip(character, t);
   const backgroundFeatureContext = backgroundFeature
     ? contextChips.find(
@@ -1018,35 +1056,45 @@ export function ActionComposer(props: PlayScreenProps) {
     chip => scoreClassCapabilityChip(character, chip) > 0
       && !/^attack\b/i.test(chip.action ?? ''),
   ) ?? contextChips.find(chip => scoreClassCapabilityChip(character, chip) > 0);
-  const primaryContext = contextChips.find(chip => chip.key === primaryChip);
+  const objectiveContext = rankedContextChips[0];
+  const authoredPriorityContext = rankedContextChips.filter(isAlwaysVisibleAuthoredChip);
   const contextCap = specificTravelChip ? 2 : 3;
   const orderedContextChips = [
     ...(pinnedCellarInspect ? [pinnedCellarInspect] : []),
+    ...authoredPriorityContext.filter(chip => chip.key !== pinnedCellarInspect?.key),
+    ...(objectiveContext && objectiveContext.key !== pinnedCellarInspect?.key
+      && !authoredPriorityContext.some(chip => chip.key === objectiveContext.key)
+      ? [objectiveContext]
+      : []),
     ...(backgroundFeatureContext
       && backgroundFeatureContext.key !== pinnedCellarInspect?.key
+      && backgroundFeatureContext.key !== objectiveContext?.key
+      && !authoredPriorityContext.some(chip => chip.key === backgroundFeatureContext.key)
       ? [backgroundFeatureContext]
       : []),
     ...(classCapabilityContext
       && classCapabilityContext.key !== pinnedCellarInspect?.key
+      && classCapabilityContext.key !== objectiveContext?.key
       && classCapabilityContext.key !== backgroundFeatureContext?.key
+      && !authoredPriorityContext.some(chip => chip.key === classCapabilityContext.key)
       ? [classCapabilityContext]
       : []),
-    ...(primaryContext
-      && primaryContext.key !== pinnedCellarInspect?.key
-      && primaryContext.key !== backgroundFeatureContext?.key
-      && primaryContext.key !== classCapabilityContext?.key
-      ? [primaryContext]
-      : []),
-    ...contextChips.filter(
+    ...rankedContextChips.filter(
       chip => chip.key !== pinnedCellarInspect?.key
+        && !authoredPriorityContext.some(priorityChip => priorityChip.key === chip.key)
+        && chip.key !== objectiveContext?.key
         && chip.key !== backgroundFeatureContext?.key
-        && chip.key !== classCapabilityContext?.key
-        && chip.key !== primaryContext?.key,
+        && chip.key !== classCapabilityContext?.key,
     ),
   ];
-  const primaryContextChips = orderedContextChips.slice(0, contextCap);
+  const authoredContextKeys = new Set(authoredPriorityContext.map(chip => chip.key));
+  const nonAuthoredContextChips = orderedContextChips.filter(chip => !authoredContextKeys.has(chip.key));
+  const primaryContextChips = [
+    ...authoredPriorityContext,
+    ...nonAuthoredContextChips.slice(0, Math.max(0, contextCap - authoredPriorityContext.length)),
+  ];
   const primarySceneChips = specificTravelChip
-    ? [...primaryContextChips.slice(0, 2), specificTravelChip]
+    ? [...primaryContextChips, specificTravelChip]
     : primaryContextChips;
   const visibleSceneChips = primarySceneChips;
   const additionalSceneChips = sceneChips.filter(

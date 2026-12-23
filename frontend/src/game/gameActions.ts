@@ -412,6 +412,22 @@ export function resolveQuestTravelAction(
       };
     }
   }
+  // Once the bell is in the party's hands, returning it to Caldus is the
+  // active Chapter One leg. Do not let a later timeline entry (for example the
+  // Bandit Camp lead) replace that route in the composer.
+  if (
+    (quests.bell_acquired || quests.bell_found)
+    && !quests.bell_quest_complete
+    && character.location !== SHRINE_OF_THE_FORGOTTEN
+  ) {
+    const hop = firstHopToward(character.location, SHRINE_OF_THE_FORGOTTEN, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
   if (echoCharmPresentationPending(character)) {
@@ -863,7 +879,7 @@ function isLevelGatePrepChip(chip: PlayActionChip, character: Character): boolea
   return chip.key.toLowerCase().startsWith('prep.seek_');
 }
 
-function isMoralAftermathPlayChip(chip: { key: string }): boolean {
+export function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   switch (chip.key.toLowerCase()) {
     case 'market.search_runner_cache':
     case 'market.press_runner_slip':
@@ -922,7 +938,7 @@ function isGreenHandEvidenceChip(key: string): boolean {
   );
 }
 
-function isGreenHandPlayChip(chip: { key: string }): boolean {
+export function isGreenHandPlayChip(chip: { key: string }): boolean {
   const key = chip.key.toLowerCase();
   return (
     key.startsWith('landing.')
@@ -1056,6 +1072,14 @@ export function scorePlayChip(
     if (key === 'corridor.ask_mara_deeper_pulse') return 977;
   }
 
+  if (
+    (flags.bell_acquired || flags.bell_found)
+    && character.location !== SHRINE_OF_THE_FORGOTTEN
+    && /travel to the shrine of the forgotten/i.test(action)
+  ) {
+    return 1001;
+  }
+
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
   // Labeled continuity travel that replaced a generic exit (same destination as quest travel).
@@ -1069,6 +1093,18 @@ export function scorePlayChip(
   }
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
+
+  // The broken-moon clue is the current Chapter One objective at the corridor;
+  // keep its authored inspect action ahead of background flavour and generic NPC
+  // talk so a capped UI row never hides the actual next discovery.
+  if (key === 'corridor.inspect_brass_token' && !flags.disc_clue_sunken_corridor) return 952;
+  if (
+    key === 'corridor.inspect_tracks'
+    && flags.mara_warned
+    && !flags.disc_track_sunken_corridor
+  ) {
+    return 951;
+  }
 
   const bgSpec = backgroundFeatureFor(character);
   if (

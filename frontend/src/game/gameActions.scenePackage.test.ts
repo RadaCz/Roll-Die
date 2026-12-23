@@ -1396,6 +1396,62 @@ describe('playActionChips quest priority contract', () => {
     expect(market?.key.startsWith('quest-travel-')).toBe(true);
   });
 
+  it('returns to the Shrine after acquiring the bell even when a later quest is active', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+      },
+    });
+    const travel = resolveQuestTravelAction(character, [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market'] },
+    ], t);
+    expect(travel).toEqual({
+      label: 'Travel to The Shrine of the Forgotten',
+      action: 'travel to The Shrine of the Forgotten',
+    });
+  });
+
+  it('keeps the authored return-bell route in play chips after Nib hands over the bell', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+      },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.return_bell_to_caldus',
+          label_key: 'Return the shrine bell to Caldus',
+          action: 'travel to The Shrine of the Forgotten',
+          priority: 55,
+        },
+        {
+          interaction_id: 'market.speak_nib',
+          label_key: 'Speak with Nib',
+          action: 'talk to Nib',
+          priority: 50,
+        },
+        {
+          interaction_id: 'market.inspect_stall',
+          label_key: "Inspect Nib's stall",
+          action: "inspect Nib's stall",
+          priority: 45,
+        },
+        {
+          interaction_id: 'travel.to_bandit_camp',
+          label_key: 'Travel to Bandit Camp',
+          action: 'travel to The Bandit Camp',
+          priority: 40,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.return_bell_to_caldus')).toBe(true);
+  });
+
   it('preserves labeled altar Market-route chip instead of stomping with quest-travel', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',
