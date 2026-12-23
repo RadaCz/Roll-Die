@@ -72,7 +72,7 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Tabulka níže = závislosti a odkazy na §.
 
-**Tip větve (coding):** `397e0949` — combat item UI parity for muted brass dust, on top of the organic first-run continuation and Green Hand visual proof; exact [CI #1658](https://github.com/RadaCz/Roll-Die/actions/runs/51198491435).
+**Tip větve (coding):** `8a85e42f` — clear mobile denial copy for blocked combat equipment changes, on top of combat item UI parity and the organic first-run continuation; exact [CI #1660](https://github.com/RadaCz/Roll-Die/actions/runs/51202676446).
 
 *Předpoklady v changelogu (SRD-A, ARCH-1.x, beat batches) — nejsou samostatné řádky fronty.*
 
@@ -306,7 +306,7 @@ Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-co
 
 **Proč:** Skupina **C** je **release candidate** dráha — ne další engine feature, ale důkazy před pozvánkou přátel: neřízený human playtest (**27**), zápis triáže do STATE (**28**), tabulka invite gate (Railway runtime SHA = CI-green tip, WebView checklist — **29**) a owner north star **30** (friends vertical slice accepted). [`queue-dod-contracts.json`](queue-dod-contracts.json) blokuje **C** na dokončení skupiny **B** (**23–26**). Bez položky **8** může být strojový spine zelený, ale chybí commitnuté playtest notes, SHA parita a formaální uzavření před mergem `main`.
 
-Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** — skupina **B** **DONE**; **TEĎ** human lead po machine MERGED **6–7** a combat/action/equipment/visual/continuation closure na tipu `397e0949`.
+Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** — skupina **B** **DONE**; **TEĎ** human lead po machine MERGED **6–7** a combat/action/equipment/visual/continuation closure na tipu `8a85e42f`.
 
 ---
 
