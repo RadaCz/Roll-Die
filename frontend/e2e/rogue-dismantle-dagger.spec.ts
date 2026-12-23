@@ -78,14 +78,15 @@ test('Rogue: dismantle the spare dagger, one white shard cannot fuse, reload', a
   await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
   await waitForAdventureComposerReady(page);
   await submitAdventureAction(page, 'fuse the white shards');
-  await expect(journal).toContainText(/need five white shards/i);
+  const outcome = page.getByTestId('action-outcome-panel');
+  await expect(outcome).toContainText(/need five white shards/i);
   state = await fetchCharacterState(request, token, characterId!);
   expect(countItem(state.inventory, 'White shard')).toBe(1);
   expect(countItem(state.inventory, 'Green shard')).toBe(0);
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await submitAdventureAction(page, 'dismantle the shortsword');
-  await expect(journal).toContainText(/still wearing that/i);
+  await expect(outcome).toContainText(/still wearing that/i);
   state = await fetchCharacterState(request, token, characterId!);
   expect(countItem(state.inventory, 'shortsword')).toBe(1);
   expect(countItem(state.inventory, 'White shard')).toBe(1);
