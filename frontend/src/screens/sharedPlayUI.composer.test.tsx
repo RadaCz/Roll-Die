@@ -348,6 +348,36 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('button', { name: /Talk past the captain/i })).toBeInTheDocument();
   });
 
+  it('does not hide an authored social continuation when a route also occupies the row', () => {
+    const banditHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Intimidation', 'Deception'],
+      quest_flags: {},
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.route_and_social',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.attack_captain', label_key: 'Attack the bandit captain', action: 'attack the bandit captain', priority: 90 },
+          { interaction_id: 'bandit.sneak_sentries', label_key: 'Sneak past sentries', action: 'sneak past the bandit sentries', priority: 80 },
+          { interaction_id: 'bandit.bluff_captain', label_key: 'Talk past the captain', action: 'bluff the bandit captain', priority: 70 },
+          { interaction_id: 'market.travel_moonbroken_landing', label_key: 'Travel to the Moonbroken Landing', action: 'travel to The Moonbroken Landing', priority: 60 },
+        ],
+      },
+    };
+    renderComposer(banditHero, []);
+
+    const social = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.bluff_captain"]',
+    );
+    expect(social).not.toBeNull();
+    expect(social).not.toHaveClass('suggested-chip-secondary');
+    expect(screen.getByRole('button', { name: /Travel to the Moonbroken Landing/i })).toBeInTheDocument();
+  });
+
   it('keeps the corridor brass-token objective visible beside an active route', () => {
     const corridorHero: Character = {
       ...hero,

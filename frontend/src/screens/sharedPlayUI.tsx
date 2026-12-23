@@ -947,6 +947,8 @@ function isAlwaysVisibleAuthoredChip(
   // concrete travel leg and a class/background chip.
   if (
     key === 'corridor.inspect_brass_token'
+    || key === 'corridor.follow_scribe_chalk'
+    || key === 'bandit.bluff_captain'
     || key === 'market.press_brass_moon_token'
     || key === 'market.press_camp_bounty'
   ) {
@@ -1056,7 +1058,12 @@ export function ActionComposer(props: PlayScreenProps) {
     chip => scoreClassCapabilityChip(character, chip) > 0
       && !/^attack\b/i.test(chip.action ?? ''),
   ) ?? contextChips.find(chip => scoreClassCapabilityChip(character, chip) > 0);
-  const objectiveContext = rankedContextChips[0];
+  // Keep the established scene-package lead for ordinary authored actions. The
+  // score is still used for the explicit always-visible set and for route
+  // selection, but replacing the lead wholesale makes older scenes silently
+  // lose their intended social/class action when a route is also present.
+  const primaryContext = contextChips.find(chip => chip.key === primaryChip);
+  const objectiveContext = primaryContext ?? rankedContextChips[0];
   const authoredPriorityContext = rankedContextChips.filter(isAlwaysVisibleAuthoredChip);
   const contextCap = specificTravelChip ? 2 : 3;
   const orderedContextChips = [
