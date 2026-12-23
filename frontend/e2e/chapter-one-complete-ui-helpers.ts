@@ -212,7 +212,7 @@ function bellWardenFromState(state: CharacterSnapshot): boolean {
 }
 
 async function combatUiShowsBellWardenPhaseTwo(page: Page): Promise<boolean> {
-  const text = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  const text = (await page.locator('.combat-boss-phase').allTextContents()).join(' ');
   return Boolean(text && BELL_WARDEN_PHASE_II.test(text));
 }
 
@@ -319,9 +319,11 @@ async function maybeMarkBellWardenPhaseTwoOnUi(
   state: CharacterSnapshot,
   tracker: BellWardenPhaseTwoTracker,
 ): Promise<void> {
-  if (tracker.labeled) return;
+  // Defeat/victory removes the combat scene. A probe must return to the fight
+  // driver so it can recover/re-engage, rather than await a deleted phase node.
+  if (tracker.labeled || !state.in_combat || !bellWardenFromState(state)) return;
   await syncPlayScreen(page);
-  const uiPhaseText = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  const uiPhaseText = (await page.locator('.combat-boss-phase').allTextContents()).join(' ');
   logBellWardenPhaseDebug('mark', state, uiPhaseText ?? '');
   if (await combatUiShowsBellWardenPhaseTwo(page)) {
     tracker.labeled = true;

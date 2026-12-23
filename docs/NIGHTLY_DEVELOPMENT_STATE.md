@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `4cb9f805` — reaction interruption, legality and actual-hit contracts; exact-SHA CI pending at landing. Later commits may contain the related handoff snapshot. |
+| **Branch tip** | `9bafd03c` — reaction interruption, legality and actual-hit contracts. [CI #1666](https://github.com/RadaCz/Roll-Die/actions/runs/51267147609) failed on three E2E proof paths; focused harness repair in progress. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
@@ -36,6 +36,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Integration check:** GitHub comparison at this landing was **307 ahead / 8 behind** `main` (`1ddde048`); the main-only tree delta from merge base `d0fc5a5d` contains five screenshot additions. `git merge-tree --write-tree HEAD origin/main` exited **0** with no conflicts and only those screenshot additions. This checks merge conflicts, not an actual merge/deploy or runtime acceptance.
 
 **Open:** physical Android/iOS Telegram WebView, Railway runtime SHA, human acceptance and the explicitly deferred RPG scope remain open. No production deployment or `main` merge was performed.
+
+### 2026-12-23 — CI #1666 failure classification and focused repair
+
+**Evidence:** [CI #1666](https://github.com/RadaCz/Roll-Die/actions/runs/51267147609) on exact `9bafd03c83b48e21c562c27c84d4d4a5714f4fb2` failed in `e2e (regression class slices)`, `e2e (regression open intent)` and `e2e (journey wizard)`. Backend, PostgreSQL and frontend passed. Docs contracts **#110** passed. The Starlette/httpx deprecation warning is present in CI as well as locally; it is not local-only.
+
+**Cause / fix-forward:** Inflict Wounds killed its target and the UI correctly closed combat; its spec still required a live combat-deck roll. It now verifies the persisted attack beat unconditionally and compares the visible roll/AC either in the live deck or the expanded saved journal after Victory. Both Warden timeouts stalled on a `.combat-boss-phase` text read after the engine had already respawned the defeated hero at the Cellar (`hp=1`, `in_combat=false` in trace/API). Phase probes now return when the fight is over and read existing nodes without waiting for a deleted card; active engine phase-II display assertions remain strict. No timeout or boss gate was increased.
+
+**Local repair proof:** `cleric-inflict-wounds.spec.ts` **1 passed** (runner **83 s**, exit **0**); `wizard-cantrip-finish.spec.ts` + `vault-captive-pit-ui-playpass.spec.ts` **4 passed** (runner **442 s**, exit **0**), including recovery/re-engagement, Caldus report and reload. `typecheck:e2e` exit **0**; harness validator **0 errors / 0 warnings**; harness/phase-timeout pytest **12 passed**. Exact-SHA CI for the repair remains pending at landing.
 
 ### 2026-12-22 — remaining combat economy holes closed
 
