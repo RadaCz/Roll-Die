@@ -808,16 +808,21 @@ function isMapTravelChip(chip: { key: string; run?: string }): boolean {
   return chip.key === 'travel' || chip.run === 'map';
 }
 
-/** Keep the same authored market pins as playActionChips after UI reordering. */
-function isMarketTradeChip(
+/** Owned sell chips only — buying fills the uncapped authored row and hides ledger/social beats. */
+function isOwnedMarketSellChip(
   chip: { action?: string },
   character: Character,
 ): boolean {
   if (character.location !== 'The Goblin Market' || character.in_combat) return false;
   const action = (chip.action ?? '').toLowerCase();
-  if (!action) return false;
-  if (action.startsWith('buy ') || action.startsWith('sell ')) return true;
-  return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
+  if (!action.startsWith('sell ')) return false;
+  const item = action.slice('sell '.length).trim();
+  if (!item) return false;
+  const inv = (character.inventory ?? []).map(entry => entry.toLowerCase().trim());
+  if (inv.some(entry => entry === item || entry.includes(item))) return true;
+  return (character.nib_shop_offers ?? []).some(
+    offer => offer.kind === 'sell' && offer.action.toLowerCase() === action,
+  );
 }
 
 function isNibBellSocialChip(
@@ -1089,7 +1094,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const primaryContext = contextChips.find(chip => chip.key === primaryChip);
   const objectiveContext = primaryContext ?? rankedContextChips[0];
   const pinnedMarketContext = rankedContextChips.filter(
-    chip => isMarketTradeChip(chip, character) || isNibBellSocialChip(chip, character),
+    chip => isOwnedMarketSellChip(chip, character) || isNibBellSocialChip(chip, character),
   );
   const authoredPriorityContext = [
     ...rankedContextChips.filter(isAlwaysVisibleAuthoredChip),

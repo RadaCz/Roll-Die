@@ -719,7 +719,7 @@ export function playActionChips(
     const bgFeature = resolveBackgroundFeatureChip(character, t);
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
     const questBoss = resolveQuestBossAction(character, t);
-    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+    if (questBoss) push('pit.attack_warden', questBoss.label, questBoss.action);
     for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
@@ -728,7 +728,7 @@ export function playActionChips(
     if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
 
     const questBoss = resolveQuestBossAction(character, t);
-    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+    if (questBoss) push('pit.attack_warden', questBoss.label, questBoss.action);
 
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel && questTravel.action !== npcTalk?.action) {
@@ -983,6 +983,9 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
     || key === 'bandit.bluff_captain'
     || key === 'market.press_brass_moon_token'
     || key === 'market.press_camp_bounty'
+    || key === 'market.confront_ledger'
+    || key === 'market.ledger_demand_gold'
+    || key === 'market.ledger_potion_discount'
     || isMoralAftermathPlayChip(chip)
     || isGreenHandPlayChip(chip)
   );
