@@ -161,6 +161,31 @@ def test_shield_reaction_cannot_spend_slot_without_access_to_spell():
     result, _ = game.resolve_action(hero, "cast Shield", monster)
 
     assert not result.state_changed
+    assert "known or prepared" in " ".join(result.events)
+    assert asdict(hero) == before
+
+
+@pytest.mark.parametrize("blocked_by,reason", [
+    ("slots", "no spell slot"),
+    ("reaction", "already used your reaction"),
+    ("paralysis", "incapacitated"),
+])
+def test_invalid_pending_shield_preserves_state_and_specific_reason(blocked_by, reason):
+    game, hero, monster = _fight()
+    game.resolve_action(hero, "step back 10 ft", monster)
+    assert has_pending_reaction(hero)
+    if blocked_by == "slots":
+        hero.spell_slots = {}
+    elif blocked_by == "reaction":
+        hero.combat_flags["reaction_used"] = True
+    else:
+        apply_player_condition(hero, "paralyzed", "ghoul", applied_at_round=3)
+    before = asdict(hero)
+
+    result, _ = game.resolve_action(hero, "cast Shield", monster)
+
+    assert not result.state_changed
+    assert reason in " ".join(result.events)
     assert asdict(hero) == before
 
 

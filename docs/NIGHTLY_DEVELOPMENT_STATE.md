@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `a67b74f9` — verified combat-economy code tip; later commits are handoff-only documentation snapshots. |
+| **Branch tip** | `4cb9f805` — reaction interruption, legality and actual-hit contracts; exact-SHA CI pending at landing. Later commits may contain the related handoff snapshot. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`a67b74f93f5ac8baec67391b5bdb50daa7fd687c`** — [full CI **#1662**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338), **`success`** (`head_sha` match; 21/21 executed jobs). Handoff docs contracts are also green on the latest docs-only snapshot. |
@@ -26,6 +26,16 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Open:** physical Telegram Android/iOS WebView plus Railway runtime SHA verification, and explicitly deferred traits/Arcane Tradition/unmodeled SRD spell catalog/forced-movement opportunity-attack coverage. Green Hand visual plates, action-economy, equipment, Spare the Dying, locked-route blockers, and the machine-proven organic first run are closed; this is not yet a human-accepted public alpha.
 
 **UI audit:** competitor screenshots reinforce a compact combat status strip, explicit Weapons/Spells/Items/Abilities grouping, readable action costs, and visible Main hand/Off hand/Armor/Ammo slots. These are useful readability references for Roll&Die; no competitor assets or copied UI were added.
+
+### 2026-12-23 — reaction interruption and actual-hit contracts
+
+**Shipped:** an opportunity-attack reaction now resumes the interrupted player turn without refreshing actions, movement, reaction or Shield duration; pending reactions prevent premature enemy-turn advancement. Paralyzed heroes and sleeping/turned foes cannot react. Shield validates spell access, slot and reaction before spending, preserves a specific rejection reason, and accepts Czech `seslat Štít` as well as English. On-hit saves now require a real hit, including opportunity attacks; misses and Shield deflections cannot apply ghoul paralysis.
+
+**Verify (local):** reaction/Dodge suite **41 passed** after updating two strict test spies to forward the new hit-facts parameter; related reaction/save/API contracts **76 passed**; existing combat-reactions + ghoul-paralysis browser slice **2 passed**, runner exit **0**, harness **0 errors / 0 warnings**. New API boundary fixtures verify CS/EN reaction resolution, persistence/reload and idempotent replay; they are not an organic-playthrough claim. The full backend run before the spy repair had **3794 passed, 2 failed, 6 skipped**, with the known local Starlette/httpx warning; final full-matrix proof is delegated to the push CI.
+
+**Integration check:** GitHub comparison at this landing was **307 ahead / 8 behind** `main` (`1ddde048`); the main-only tree delta from merge base `d0fc5a5d` contains five screenshot additions. `git merge-tree --write-tree HEAD origin/main` exited **0** with no conflicts and only those screenshot additions. This checks merge conflicts, not an actual merge/deploy or runtime acceptance.
+
+**Open:** physical Android/iOS Telegram WebView, Railway runtime SHA, human acceptance and the explicitly deferred RPG scope remain open. No production deployment or `main` merge was performed.
 
 ### 2026-12-22 — remaining combat economy holes closed
 
