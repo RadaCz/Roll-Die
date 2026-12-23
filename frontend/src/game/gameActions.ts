@@ -973,6 +973,7 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
   return (
     key === 'corridor.inspect_brass_token'
     || key === 'corridor.follow_scribe_chalk'
+    || key === 'corridor.press_vault_chorus_tip'
     // This is the authored Echo Ward continuation leg. It is emitted from the
     // corridor catalog after the river seals close, so it must bypass the
     // generic scene-suggestion cap just like the Green Hand routes do.
