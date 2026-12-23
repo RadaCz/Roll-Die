@@ -38,6 +38,7 @@ function extractCsKeys(i18nSource: string): Set<string> {
   const end = i18nSource.indexOf('\n};', start);
   const keys = new Set<string>();
   const quotedRe = /^\s*'((?:[^'\\]|\\.)*)':/;
+  const doubleQuotedRe = /^\s*"((?:[^"\\]|\\.)*)":/;
   const bareRe = /^\s*([A-Za-z][\w]*):/;
   for (const line of i18nSource.slice(start, end).split('\n')) {
     const quoted = line.match(quotedRe);
@@ -45,10 +46,24 @@ function extractCsKeys(i18nSource: string): Set<string> {
       keys.add(quoted[1].replace(/\\'/g, "'"));
       continue;
     }
+    const doubleQuoted = line.match(doubleQuotedRe);
+    if (doubleQuoted) {
+      keys.add(doubleQuoted[1].replace(/\\"/g, '"'));
+      continue;
+    }
     const bare = line.match(bareRe);
     if (bare) keys.add(bare[1]);
   }
   return keys;
+}
+
+function directChapterCatalogLabels(source: string): string[] {
+  const labels: string[] = [];
+  const labelRe = /\blabel\s*=\s*(?:"([^"\r\n]+)"|'((?:\\.|[^'\r\n])*)')/g;
+  for (const match of source.matchAll(labelRe)) {
+    labels.push((match[1] ?? match[2] ?? '').replace(/\\'/g, "'"));
+  }
+  return [...new Set(labels)].filter(Boolean);
 }
 
 function keysFromFile(relative: string): Set<string> {
@@ -68,5 +83,15 @@ describe('Czech UI translation coverage (Sprint 41 surfaces)', () => {
     for (const key of SPRINT41_EXTRA_KEYS) used.add(key);
     const missing = [...used].filter(key => !csKeys.has(key));
     expect(missing, `Missing cs entries: ${missing.join(' | ')}`).toEqual([]);
+  });
+
+  it('maps direct Chapter One action labels so Czech players never get a raw English chip', () => {
+    const csKeys = extractCsKeys(fs.readFileSync(path.join(ROOT, 'i18n.tsx'), 'utf8'));
+    const catalog = fs.readFileSync(
+      path.join(ROOT, '..', '..', 'app', 'director', 'chapter_one_catalog.py'),
+      'utf8',
+    );
+    const missing = directChapterCatalogLabels(catalog).filter(label => !csKeys.has(label));
+    expect(missing, `Missing Chapter One cs entries: ${missing.join(' | ')}`).toEqual([]);
   });
 });

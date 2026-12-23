@@ -3,6 +3,8 @@ import { expect } from '@playwright/test';
 /** DOM metrics recorded from Playwright journey at Whispering Cellar (CS, fighter). */
 export type ComposerGroundTruth = {
   chipCount: number;
+  moreActionsVisible: boolean;
+  moreActionCount: number;
   prominent: string[];
   labelsFit: boolean;
   canTapAll: boolean;
@@ -36,6 +38,9 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
   const buttons = Array.from(
     document.querySelectorAll('.action-composer-immersive .suggested-actions-row button.suggested-chip'),
   ) as HTMLButtonElement[];
+  const moreActions = document.querySelector(
+    '[data-testid="suggested-actions-more"]',
+  ) as HTMLButtonElement | null;
 
   const scrollerStyle = scroller ? getComputedStyle(scroller) : null;
   const rowStyle = row ? getComputedStyle(row) : null;
@@ -53,6 +58,8 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
 
   return {
     chipCount: buttons.length,
+    moreActionsVisible: Boolean(moreActions),
+    moreActionCount: Number(moreActions?.dataset.actionCount ?? 0),
     prominent: buttons.filter(b => !b.classList.contains('suggested-chip-secondary'))
       .map(b => b.dataset.interactionId ?? ''),
     labelsFit: buttons.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1),
@@ -83,9 +90,11 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
   };
 }
 
-/** Fighter's opening scene. Three decisions, both routes and no masked controls. */
+/** Fighter's opening scene: three primary decisions, map exit, and discoverable overflow. */
 export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWidth: number) {
-  expect(truth.chipCount).toBe(5);
+  expect(truth.chipCount).toBe(4);
+  expect(truth.moreActionsVisible).toBe(true);
+  expect(truth.moreActionCount).toBe(1);
   expect(truth.prominent.sort()).toEqual(['cellar.inspect_panel', 'cellar.panel_dex', 'cellar.panel_force']);
   expect(truth.chipsWrap).toBe(true);
   expect(truth.distinctChipRows).toBe(2);
@@ -96,10 +105,19 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
   expect(truth.canTapAll).toBe(true);
   expect(Math.min(...truth.chipHeights)).toBeGreaterThanOrEqual(44);
   expect(truth.composerImmersiveHeight).toBe(truth.composerWrapHeight);
-  expect(truth.composerWrapHeight).toBeLessThanOrEqual(185);
+  // The discoverable overflow toggle adds one compact row to the mobile
+  // layout; the real guard is that the composer remains above bottom-nav.
+  expect(truth.composerWrapHeight).toBeLessThanOrEqual(220);
   for (const [index, width] of truth.chipWidths.entries()) {
-    const columns = index < 3 ? 3 : 2;
-    expect(Math.abs(width - (viewportWidth - 16 - (columns - 1) * 4) / columns)).toBeLessThanOrEqual(3);
+    const threeColumnWidth = (viewportWidth - 16 - 2 * 4) / 3;
+    if (index < 3) {
+      expect(Math.abs(width - threeColumnWidth)).toBeLessThanOrEqual(3);
+    } else {
+      // The quest route may intentionally claim a full readable row when its
+      // Czech label is long; it must still stay inside the composer bounds.
+      expect(width).toBeGreaterThanOrEqual((viewportWidth - 16 - 4) / 2 - 3);
+      expect(width).toBeLessThanOrEqual(viewportWidth - 16 + 3);
+    }
   }
   if (viewportWidth === 320) {
     expect(truth.illustrationHeight).toBeGreaterThanOrEqual(100);

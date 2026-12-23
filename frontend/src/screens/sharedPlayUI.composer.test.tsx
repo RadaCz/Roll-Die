@@ -227,6 +227,48 @@ describe('ActionComposer mobile UX', () => {
     vi.useRealTimers();
   });
 
+  it('keeps the first three scene moves visible and puts the rest in More actions', () => {
+    const heroWithManySceneMoves: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_many_actions',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          { interaction_id: 'cellar.inspect_panel', label_key: 'Inspect the stone panel', action: 'inspect the stone panel', priority: 90 },
+          { interaction_id: 'cellar.listen', label_key: 'Listen at the door', action: 'listen at the door', priority: 80 },
+          { interaction_id: 'cellar.force', label_key: 'Force the hatch', action: 'force the hatch', priority: 70 },
+          { interaction_id: 'cellar.search', label_key: 'Search for more clues', action: 'search for more clues', priority: 60 },
+        ],
+      },
+    };
+    const actions: string[] = [];
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithManySceneMoves}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={action => actions.push(action)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: /More actions/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Search for more clues/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /More actions/i }));
+    const more = screen.getByRole('dialog', { name: /More actions/i });
+    const extra = within(more).getByRole('button', { name: /Search for more clues/i });
+    fireEvent.click(extra);
+    expect(actions).toContain('search for more clues');
+    expect(screen.queryByRole('dialog', { name: /More actions/i })).not.toBeInTheDocument();
+  });
+
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
     vi.useFakeTimers();
     const actions: string[] = [];

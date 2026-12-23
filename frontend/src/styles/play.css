@@ -1711,6 +1711,13 @@
   .adventure-screen .play-situation-compact-closed-row .play-situation-echo {
     grid-row: 5;
     margin-top: 4px;
+    display: block;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-echo-kicker {
+    display: inline;
+    margin: 0 0.4em 0 0;
+    white-space: nowrap;
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-objective-compact-collapsed {
@@ -1945,6 +1952,13 @@
 
   .composer-field-immersive {
     min-height: 34px;
+  }
+
+  /* The keyboard-shrunk viewport prioritizes typing and the three primary
+   * moves. Secondary scene moves remain reachable from the Play actions menu,
+   * so this toggle never collides with Telegram's fixed bottom navigation. */
+  .adventure-screen .suggested-actions-more-toggle {
+    display: none;
   }
 
   .game-screen.text-first .action-composer-wrap {
@@ -2531,6 +2545,42 @@
   mask-image: none;
   -webkit-mask-image: none;
   scrollbar-width: thin;
+}
+
+/* Keep the first viewport about the situation and three useful next moves.
+ * Less urgent authored actions remain one tap away in the same bottom sheet
+ * as the rest of the play tools instead of forming a dense chip wall. */
+.suggested-actions-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 3px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b58a3c) 32%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-raised, #202a1f) 62%, transparent);
+  color: var(--muted, #bfc5bb);
+  font: 650 0.76rem/1.2 var(--font-ui, Manrope, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.suggested-actions-more-toggle:hover:not(:disabled),
+.suggested-actions-more-toggle:focus-visible {
+  border-color: color-mix(in srgb, var(--gold, #b58a3c) 68%, transparent);
+  color: var(--text, #f2efe6);
+}
+
+.suggested-actions-more-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.scene-actions-sheet {
+  max-height: min(62dvh, 460px);
+  overflow-y: auto;
 }
 
 /* Play feed pacing — turn separators + compact peek (320–430px). */
@@ -5896,7 +5946,10 @@
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-scroll {
     margin: 0;
     overflow: hidden auto;
-    max-height: min(22dvh, 132px);
+    /* The primary deck plus the overflow affordance is intentionally bounded
+     * by its content; secondary actions live in the sheet, so no nested
+     * scrollbar should appear above Telegram's bottom navigation. */
+    max-height: none;
   }
 
   .adventure-screen.play-chapter-one-layout .suggested-actions-row {

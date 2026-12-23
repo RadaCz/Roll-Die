@@ -933,6 +933,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const [action, setAction] = useState('');
   const [selectedSpell, setSelectedSpell] = useState('');
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
+  const [sceneActionsOpen, setSceneActionsOpen] = useState(false);
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [pendingChipKey, setPendingChipKey] = useState('');
@@ -968,6 +969,17 @@ export function ActionComposer(props: PlayScreenProps) {
   const sceneChips = pinExploreDiceRow
     ? chipsSorted.filter(chip => !isExploreDiceChip(chip))
     : chipsSorted;
+  // Keep the active scene readable, but never bury the global map exit. The
+  // first three authored moves are the primary deck; generic Travel remains a
+  // quiet fourth affordance when it is not already among them.
+  const primarySceneChips = sceneChips.slice(0, 3);
+  const mapTravelChip = sceneChips.find(chip => isTravelChip(chip));
+  const visibleSceneChips = mapTravelChip && !primarySceneChips.some(chip => chip.key === mapTravelChip.key)
+    ? [...primarySceneChips, mapTravelChip]
+    : primarySceneChips;
+  const additionalSceneChips = sceneChips.filter(
+    chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
+  );
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -1001,10 +1013,12 @@ export function ActionComposer(props: PlayScreenProps) {
   };
 
   const closeActionMenu = useCallback(() => setActionMenuOpen(false), []);
+  const closeSceneActions = useCallback(() => setSceneActionsOpen(false), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
   const closeSpellSheet = useCallback(() => setSpellSheetOpen(false), []);
 
   useOverlayDismiss(actionMenuOpen, closeActionMenu, menuToggleRef);
+  useOverlayDismiss(sceneActionsOpen, closeSceneActions, menuToggleRef);
   useOverlayDismiss(helpOpen, closeHelp, menuToggleRef);
   useOverlayDismiss(spellSheetOpen, closeSpellSheet, menuToggleRef);
 
@@ -1018,7 +1032,12 @@ export function ActionComposer(props: PlayScreenProps) {
     first?.focus();
   }, [actionMenuOpen]);
 
+  useEffect(() => {
+    setSceneActionsOpen(false);
+  }, [character.location, character.scene_package?.scene_id]);
+
   const handleChip = (chip: PlayActionChip) => {
+    closeSceneActions();
     if (chip.run === 'map') {
       onOpenMap?.();
       return;
@@ -1117,10 +1136,10 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
-      {sceneChips.length > 0 && (
+      {visibleSceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {sceneChips.map((chip, index) => {
+            {visibleSceneChips.map((chip, index) => {
               const chipPending = busy && pendingChipKey === chip.key;
               return (
               <button
@@ -1147,6 +1166,20 @@ export function ActionComposer(props: PlayScreenProps) {
             );
             })}
           </div>
+          {additionalSceneChips.length > 0 && (
+            <button
+              type="button"
+              className="suggested-actions-more-toggle"
+              data-testid="suggested-actions-more"
+              data-action-count={additionalSceneChips.length}
+              aria-haspopup="dialog"
+              aria-expanded={sceneActionsOpen}
+              disabled={busy}
+              onClick={() => setSceneActionsOpen(true)}
+            >
+              {t('More actions')} · {additionalSceneChips.length}
+            </button>
+          )}
         </div>
       )}
       {exploreChip && pinExploreDiceRow && !character.in_combat && (
@@ -1161,6 +1194,49 @@ export function ActionComposer(props: PlayScreenProps) {
             t={t}
           />
         </div>
+      )}
+      {sceneActionsOpen && additionalSceneChips.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="composer-sheet-backdrop"
+            aria-label={t('Close')}
+            onClick={closeSceneActions}
+          />
+          <div
+            className="composer-action-sheet scene-actions-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('More actions')}
+          >
+            <div className="composer-action-sheet-head">
+              <p className="composer-action-sheet-title">{t('More actions')}</p>
+              <button
+                type="button"
+                className="composer-help-close"
+                aria-label={t('Close')}
+                onClick={closeSceneActions}
+              >
+                ×
+              </button>
+            </div>
+            <ul className="composer-action-sheet-list">
+              {additionalSceneChips.map(chip => (
+                <li key={chip.key}>
+                  <button
+                    type="button"
+                    data-interaction-id={chip.key}
+                    disabled={busy}
+                    onClick={() => handleChip(chip)}
+                  >
+                    <span aria-hidden="true">{chipGlyph(chip.key, chip.label)}</span>{' '}
+                    {t(chip.label)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
       {actionMenuOpen && (
         <>
@@ -1209,6 +1285,20 @@ export function ActionComposer(props: PlayScreenProps) {
               {!character.in_combat && character.hp < character.max_hp && (
                 <li>
                   <button type="button" disabled={busy} onClick={() => runMenuAction(() => onAction('rest'))}>◎ {t('Rest')}</button>
+                </li>
+              )}
+              {additionalSceneChips.length > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      closeActionMenu();
+                      setSceneActionsOpen(true);
+                    }}
+                  >
+                    ⋯ {t('More actions')}
+                  </button>
                 </li>
               )}
               <li>
