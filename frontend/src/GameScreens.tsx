@@ -1089,6 +1089,7 @@ export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigat
         <button
           type="button"
           className={active === item.key ? 'active' : ''}
+          aria-label={item.label}
           aria-current={active === item.key ? 'page' : undefined}
           key={item.key}
           data-testid={item.testId}
