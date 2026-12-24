@@ -8,14 +8,26 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **`5e76d30d`** (`origin/agent/nightly-development`) |
+| **Branch tip** | **`8d854fe1`** (`origin/agent/nightly-development`) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (poll before green claims)** | Tip **`5e76d30d`** — [run **51655549066**](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) **success** (`head_sha` match); prior **`bf747e24`** / [51651938810](https://github.com/RadaCz/DoupeDraka/actions/runs/51651938810). |
+| **CI (poll before green claims)** | Tip **`8d854fe1`** — [run **51657935404**](https://github.com/RadaCz/DoupeDraka/actions/runs/51657935404) **pending**; prior **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) success. |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
+
+### 2026-12-24 — Poison Spray E2E (Constitution rider chip)
+
+**Shipped:** `wizard-poison-spray.spec.ts` on cellar goblin fixture — asserts `poison_spray` on save damage beat + EN/CS combat chip; registered in `regression-class-slices` dedicated phase (`a572d09a`).
+
+**Verify (local):** `test_poison_spray_save_beat_marks_constitution_rider` **passed**; full Playwright run **not verified** locally (Node pin mismatch on host).
+
+**Open:** Eldritch Blast E2E; True Strike adjacent lane; #6a GH quest/journal coherence.
+
+### 2026-12-24 — Docs archive consolidation + CANONICAL living set
+
+**Shipped:** 23 audit bodies → `docs/archive/historical/`; redirect stubs; `CANONICAL_PRIORITY` sole now-order (`24fe57d7`…`8d854fe1`).
 
 ### 2026-12-24 — Chill Touch + Shocking Grasp rider chips (attack beats)
 

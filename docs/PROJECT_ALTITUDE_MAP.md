@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2025-12-24T20:10Z · **tip SHA:** `5e76d30d` (`origin/agent/nightly-development`)
+**Last updated:** 2025-12-24T20:05Z · **tip SHA:** `8d854fe1` (`origin/agent/nightly-development`)
 
 **Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#6a**.
 
-**CI (`ci.yml`):** [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) on `5e76d30d` — **success**; prior green `bf747e24` / [51651938810](https://github.com/RadaCz/DoupeDraka/actions/runs/51651938810).
+**CI (`ci.yml`):** [51657935404](https://github.com/RadaCz/DoupeDraka/actions/runs/51657935404) on `8d854fe1` — **pending**; prior `5e76d30d` / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) success.
 
 ## Alive (ships / active)
 
