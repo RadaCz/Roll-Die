@@ -8,14 +8,22 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `912a66b5` — Green Hand/Echo Ward helper repairs landed; CI #1669 is green on the exact SHA. |
+| **Branch tip** | `ae38edd0` — ruleset **38** modeled spells + True Strike E2E/harness; CI **51512234770** green on exact SHA. Next landing: Ray of Frost / Vicious Mockery combat chips (local proof). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | Product code tip **`912a66b5fad36c031729987e33ab967c051a7b97`** — [full CI **#1669**](https://github.com/RadaCz/Roll-Die/actions/runs/51329573192), **`success`** (`head_sha` match; 21/21 executed jobs). Docs contracts **#113** are also green. |
+| **Last verified green** | Product code tip **`ae38edd0`** — [full CI **51512234770**](https://github.com/RadaCz/Roll-Die/actions/runs/51512234770), **`success`** (`head_sha` match). Chain: ruleset 38 (`2b00a75f`), Guidance (`9339eee2`), True Strike E2E (`c389ae11`), pin coverage (`ae38edd0`). |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — owner Telegram WebView/Railway acceptance and deterministic coverage of the remaining deferred RPG surfaces. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — CPE **27–30** human prep + remaining modeled-cantrip UX / spell playpass gaps; owner Telegram WebView/Railway SHA. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
+
+### 2026-12-24 — modeled cantrip rider chips (Ray of Frost, Vicious Mockery)
+
+**Shipped:** combat resolution beats now carry `ray_frost_slow` on surviving Ray of Frost hits and `mockery_disadvantage` on failed Vicious Mockery saves; Play combat chips surface the SRD movement strip and next-attack disadvantage in EN/CS.
+
+**Verify (local):** `combatResolution.test.ts` **27 passed** (Node **24.24.0**); `test_ray_of_frost_reduces_enemy_movement_for_the_current_round` + `test_vicious_mockery_failed_save_applies_disadvantage` **exit 0**. Exact-SHA CI pending after push.
+
+**Open:** physical Telegram WebView + Railway SHA; bulk unmodeled catalog; Chill/Shocking/Acid/True Strike riders remain closed lanes.
 
 ### 2026-12-22 — deterministic combat contracts + combat item UI parity
 
