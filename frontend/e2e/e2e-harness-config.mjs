@@ -543,12 +543,13 @@ export const REGRESSION_PHASES = [
   ...REGRESSION_COUPLING_SMOKE_BODY,
 ];
 
-/** Job C — Responsive layout usability 320–430 (+ combat deck tap authority on narrow widths). */
+/** Job C — Responsive layout usability 320–430 (+ Rada #5a/#5b narrow combat/hub clearance). */
 export const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-play-ia-gaps.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
   ['--project=e2e-smoke', 'e2e/narrow-first-session-ui.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/mobile-viewports.spec.ts'],
   ['--project=e2e-dedicated', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
 ];
 
