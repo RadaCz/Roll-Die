@@ -51,6 +51,7 @@ describe('QuestChronicle Bell Warden objective', () => {
     renderQuest(<QuestChronicle character={hero(2)} />);
     expect(screen.getByTestId('quest-resume-card')).toBeInTheDocument();
     expect(screen.getByTestId('quest-resume-location')).toHaveTextContent(/Vault of Echoes|Komnata/i);
+    expect(screen.getByTestId('quest-active-badge')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Reach level 3 before the Bell Warden/i })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Bell Warden requires at least level/i);
     expect(screen.getByRole('status')).toHaveTextContent(/level 2/i);
@@ -71,6 +72,7 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByTestId('quest-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
     expect(screen.getByTestId('quest-continue-adventure')).toHaveTextContent(/Return to the fight|Vrátit se do boje/i);
     expect(screen.getByTestId('quest-still-open-objective')).toHaveAttribute('data-still-open', 'true');
+    expect(screen.getByTestId('quest-active-badge')).toHaveTextContent(/Active|Aktivní/i);
   });
 
   it('surfaces Echo Ward steel recall on quest continue path', () => {

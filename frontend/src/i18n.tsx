@@ -986,7 +986,10 @@ const cs: Record<string, string> = {
   'Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.': 'Každý průzkum háží jednou šestistrannou kostkou: při 1 se objeví nepřítel, jiný výsledek může odhalit stopy, klid nebo 1–4 zlaté mince. Po boji nebo útěku je další průzkum bezpečný. Odmítnuté akce nestojí kredity vypravce.',
   'tier': 'úroveň',
   'YOUR ADVENTURERS': 'TVOJI DOBRODRUZI',
+  Active: 'Aktivní',
   'Active:': 'Právě hraje:',
+  'Chapter One begins in the Whispering Cellar — create a hero to enter the world.':
+    'První kapitola začíná ve Šeptajícím sklepě — vytvoř hrdinu a vstoupíš do světa.',
   'Ready when you are': 'Až budeš připraven',
   'CURRENT ADVENTURER': 'AKTUÁLNÍ DOBRODRUH',
   'Level': 'Úroveň',

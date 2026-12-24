@@ -134,34 +134,6 @@ export function HomeScreen({
         </div>
       </div>
 
-      {!character && (
-        <div className="home-stat-grid">
-          {isLiteOnlyNarration(economy) ? (
-            <article className="stat-card mana-card mana-card-lite-hint">
-              <span className="stat-icon" aria-hidden="true">✧</span>
-              <div>
-                <small>{t('Lite storyteller')}</small>
-                <p className="home-lite-hint">{t('Story turns use the free offline narrator. This closed beta build uses Lite only — paid narration cannot be enabled in Settings.')}</p>
-              </div>
-            </article>
-          ) : (
-            <article className="stat-card mana-card">
-              <span className="stat-icon" aria-hidden="true">✧</span>
-              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp economy={economy} /></div>
-              <small>
-                {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
-                {' '}{t('tier')}
-              </small>
-            </article>
-          )}
-          <article className="stat-card">
-            <span className="stat-icon" aria-hidden="true">◈</span>
-            <div><small>{t('YOUR ADVENTURERS')}</small><strong>{Math.max(characters.length, character ? 1 : 0)}</strong></div>
-            <small>{t('Ready when you are')}</small>
-          </article>
-        </div>
-      )}
-
       {character ? (
         <article className="active-hero-card active-hero-card-focus home-fantasy-hero">
           <div className="active-hero-top">
@@ -315,16 +287,24 @@ export function HomeScreen({
           </div>
         </article>
       ) : (
-        <article className="empty-adventure-card">
-          <div className="empty-orbit" aria-hidden="true">✧</div>
+        <article
+          className="empty-adventure-card home-campaign-empty-panel"
+          data-testid="overview-campaign-empty"
+        >
+          <div className="home-campaign-empty-art" aria-hidden="true">
+            <span className="home-campaign-empty-glyph">⚔</span>
+          </div>
+          <p className="eyebrow">{t('CAMPAIGN')}</p>
           <h2>{t('Your story starts with a hero')}</h2>
-          <p>{t('Choose a ready-made adventurer or create one of your own.')}</p>
-          <button type="button" className="primary" onClick={onCreate}>{t('Create your character')} <span aria-hidden="true">→</span></button>
+          <p>{t('Chapter One begins in the Whispering Cellar — create a hero to enter the world.')}</p>
+          <button type="button" className="primary home-campaign-empty-cta" onClick={onCreate}>
+            {t('Create your character')} <span aria-hidden="true">→</span>
+          </button>
         </article>
       )}
 
       {!character && (
-      <section className="section-block">
+      <section className="section-block home-campaign-quick-start">
         <div className="section-heading">
           <div><p className="eyebrow">{t('QUICK START')}</p><h2>{t('Meet your first hero')}</h2></div>
           <button type="button" className="text-button" onClick={onCreate}>{t('Build your own')}</button>
