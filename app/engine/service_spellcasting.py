@@ -1340,6 +1340,7 @@ class SpellcastingPipeline:
                     damage=int(effect_facts.get("damage", damage)),
                     rolled_total=effect_facts.get("damage_rolled"),
                     half_on_success=bool(effect_facts.get("half_damage_on_success")),
+                    splash_secondary=bool(effect_facts.get("secondary_splash")),
                     mockery_disadvantage=mockery_disadv,
                     poison_spray=selected == "Poison Spray",
                     character=character,
