@@ -671,6 +671,22 @@ export function lastCombatBeat(events: JournalEvent[]): JournalEvent | null {
   return events[events.length - 1];
 }
 
+/** Keep player spell/attack resolution chips visible after a surviving foe swings back. */
+export function lastPlayerResolutionCombatBeat(events: JournalEvent[]): JournalEvent | null {
+  if (!events.length) return null;
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    const beats = event.resolution?.beats;
+    if (beats?.some(beat => beat.actor === 'hero')) {
+      return event;
+    }
+    if (/^cast /i.test(event.action) && beats?.length) {
+      return event;
+    }
+  }
+  return null;
+}
+
 /** @deprecated Combat V2 uses SVG silhouettes — returns icon key for tests only. */
 export function enemyPortraitGlyph(_name: string): string {
   return '';

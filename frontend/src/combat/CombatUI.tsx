@@ -11,6 +11,7 @@ import {
   isPlayerCombatTurn,
   isReactionWindow,
   lastCombatBeat,
+  lastPlayerResolutionCombatBeat,
   playerParalyzed,
 } from './combatActions';
 import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
@@ -464,14 +465,18 @@ export function CombatMoment({
 }) {
   const { t, locale } = useI18n();
   const beat = useMemo(() => lastCombatBeat(events), [events]);
+  const chipBeat = useMemo(
+    () => lastPlayerResolutionCombatBeat(events) ?? beat,
+    [events, beat],
+  );
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
   const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
   const encounterFromSurvey = useMemo(() => latestCombatWasTriggeredBySurveyRoll(events), [events]);
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
-    () => chipsFromResolution(beat?.resolution, locale),
-    [beat?.resolution, locale],
+    () => chipsFromResolution(chipBeat?.resolution, locale),
+    [chipBeat?.resolution, locale],
   );
   const nextHint = useMemo(
     () => suggestNextCombatAction(character, locale, t, spells),

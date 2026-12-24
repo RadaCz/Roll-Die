@@ -8,6 +8,7 @@ import {
   hasMutedBrassDust,
   isPlayerCombatTurn,
   lastCombatBeat,
+  lastPlayerResolutionCombatBeat,
   modeledCombatSpells,
 } from './combatActions';
 import type { Character, JournalEvent, Spell } from '../types';
@@ -340,6 +341,41 @@ describe('combatActions', () => {
       { id: 2, character_id: '1', action: 'attack goblin', result: 'Steel rings.\n\nAttack roll: 15 — hit.', created_at: new Date().toISOString() },
     ];
     expect(lastCombatBeat(events)?.action).toMatch(/attack/);
+  });
+
+  it('keeps last player resolution beat after foe counterattack', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        character_id: '1',
+        action: 'cast Poison Spray at Goblin scout',
+        result: 'Green vapour.',
+        created_at: new Date().toISOString(),
+        resolution: {
+          beats: [
+            {
+              kind: 'spell_damage',
+              subtype: 'saving_throw',
+              actor: 'hero',
+              spell_name: 'Poison Spray',
+              poison_spray: true,
+            },
+          ],
+        },
+      },
+      {
+        id: 2,
+        character_id: '1',
+        action: 'Goblin scout attacks',
+        result: 'A scimitar flashes.',
+        created_at: new Date().toISOString(),
+        resolution: {
+          beats: [{ kind: 'attack', actor: 'enemy', outcome: 'hit' }],
+        },
+      },
+    ];
+    expect(lastCombatBeat(events)?.action).toMatch(/Goblin scout attacks/);
+    expect(lastPlayerResolutionCombatBeat(events)?.action).toMatch(/Poison Spray/);
   });
 
   it('a new encounter closes the previous fight beat', () => {
