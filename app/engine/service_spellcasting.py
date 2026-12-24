@@ -404,8 +404,9 @@ class SpellcastingPipeline:
                 kind, dice, save_ability, save_on_success = remodeled
     
         damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep", "faerie_fire"}
+        enemy_aimed_kind = kind in {"true_strike"}
         npc_id: str | None = None
-        if damage_kind:
+        if damage_kind or enemy_aimed_kind:
             if monster and target_name and not SpellcastingPipeline.enemy_matches_target(monster, target_name):
                 facts = {
                     "spell_name": selected, "spell_level": level, "slot_level": None,
@@ -515,7 +516,7 @@ class SpellcastingPipeline:
                 costs_adventure_mana=False,
             ), monster
     
-        if character.in_combat and monster and damage_kind:
+        if character.in_combat and monster and (damage_kind or enemy_aimed_kind):
             from .combat_spell_range import evaluate_spell_enemy_range
     
             range_ctx = evaluate_spell_enemy_range(character, selected)
@@ -559,7 +560,7 @@ class SpellcastingPipeline:
             ), monster
     
         opening_events: list[str] = []
-        if damage_kind and monster and not character.in_combat:
+        if (damage_kind or enemy_aimed_kind) and monster and not character.in_combat:
             opening_events = self._engine._open_combat_encounter(character, monster)
     
         if character.in_combat:
@@ -680,9 +681,16 @@ class SpellcastingPipeline:
             from .combat_range import spell_ranged_disadvantage
     
             spell_range_disadv = spell_ranged_disadvantage(character, monster, selected)
-            from .conditions import monster_grants_advantage_to_attackers
+            from .conditions import (
+                monster_advantage_next_attack_source,
+                monster_grants_advantage_to_attackers,
+                monster_next_attack_advantage,
+            )
             from .encounters import monster_template_key, monster_wears_metal_armor
 
+            next_attack_adv_source = (
+                monster_advantage_next_attack_source(monster) if monster is not None else None
+            )
             metal_armor_advantage = (
                 selected == "Shocking Grasp"
                 and monster is not None
@@ -703,7 +711,9 @@ class SpellcastingPipeline:
                     ability_bonus,
                     range_disadvantage=spell_range_disadv,
                     target_advantage=(
-                        monster_grants_advantage_to_attackers(monster) or metal_armor_advantage
+                        monster_next_attack_advantage(monster)
+                        or monster_grants_advantage_to_attackers(monster)
+                        or metal_armor_advantage
                     ),
                     monster=monster,
                 )
@@ -732,6 +742,10 @@ class SpellcastingPipeline:
                 advantage_sources: list[str] = []
                 if metal_armor_advantage and roll_advantage:
                     advantage_sources.append("shocking_grasp_metal")
+                if next_attack_adv_source == "true_strike" and roll_advantage:
+                    advantage_sources.append("true_strike")
+                if next_attack_adv_source == "guiding_bolt" and roll_advantage:
+                    advantage_sources.append("guiding_bolt")
                 rolled = None
                 if hit:
                     critical = natural == 20
@@ -774,6 +788,14 @@ class SpellcastingPipeline:
                         advantage_sources=advantage_sources or None,
                     )
                 )
+                if next_attack_adv_source:
+                    from .conditions import consume_monster_advantage
+                    from .true_strike import end_true_strike_after_attack
+
+                    spent_source = next_attack_adv_source
+                    if consume_monster_advantage(monster):
+                        end_true_strike_after_attack(character, spent_source)
+                    next_attack_adv_source = None
             damage = total_damage
             effect_facts.update({"attacks": attacks, "damage": damage})
             if damage:
@@ -1025,6 +1047,32 @@ class SpellcastingPipeline:
             events.extend(ma_events)
             effect_facts.update({"mage_armor": applied, "ac": character.armor_class})
             spell_outcome = {"applied": applied, "ac": character.armor_class}
+        elif kind == "true_strike":
+            from .concentration import EFFECT_TRUE_STRIKE, start_concentration
+            from .true_strike import begin_true_strike
+
+            events.extend(
+                start_concentration(
+                    character,
+                    spell_name=selected,
+                    effect=EFFECT_TRUE_STRIKE,
+                )
+            )
+            begin_true_strike(character, monster)
+            from .combat_reactions import sync_monster_to_combatant
+
+            sync_monster_to_combatant(character, monster)
+            effect_facts.update(
+                {
+                    "concentration": selected,
+                    "rider_applied": True,
+                    "advantage_on_next_turn": True,
+                }
+            )
+            events.append(
+                f"True Strike guides your aim at {monster.name} — your first attack against them on your next turn has advantage."
+            )
+            spell_outcome = {"utility_effect": "true_strike", "target": monster.name}
         elif kind == "guidance":
             from .concentration import EFFECT_GUIDANCE, start_concentration
     

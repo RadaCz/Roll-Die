@@ -137,6 +137,23 @@ WIS_SAVE_MODIFIERS = {
 }
 
 # SRD 5.1 — worn metal armor (chain, plate, animated suits, chapter brass boss).
+# Chapter One — a second foe within 5 ft (Acid Splash adjacent save). Key = primary template.
+ENCOUNTER_ADJACENT_ALLY_TEMPLATE_KEY: dict[str, str] = {
+    "hobgoblin": "goblin",
+}
+
+
+def seed_combat_adjacent_ally(character: CharacterState, primary: MonsterState) -> list[str]:
+    ally_key = ENCOUNTER_ADJACENT_ALLY_TEMPLATE_KEY.get(monster_template_key(primary))
+    if not ally_key:
+        return []
+    from .combat_reactions import sync_adjacent_enemy_to_character
+
+    ally = build_monster(character.difficulty, ally_key)
+    sync_adjacent_enemy_to_character(character, ally)
+    return [f"{ally.name} fights beside {primary.name} within arm's reach."]
+
+
 MONSTER_METAL_ARMOR_TEMPLATE_KEYS = frozenset(
     {"hobgoblin", "animated_armor", "bell_warden"},
 )

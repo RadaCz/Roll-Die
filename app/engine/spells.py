@@ -133,9 +133,6 @@ def resolve_modeled_spell_effect(
 
 
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
-    "True Strike": (
-        "concentration; advantage on your first attack against the target on your next turn",
-    ),
     "Guidance": (
         "the d4 is rolled when cast, then spent on the next ability or skill check",
         "self only",
@@ -168,6 +165,7 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Spare the Dying": {"concentration": False, "casting_time": "action"},
     "Light": {"concentration": False, "casting_time": "action"},
     "Mage Hand": {"concentration": False, "casting_time": "action"},
+    "True Strike": {"concentration": True, "casting_time": "action"},
     "Faerie Fire": {"concentration": True, "casting_time": "action"},
     "Charm Person": {"concentration": False, "casting_time": "action"},
     # Hunger of Hadar is an engine-only level-three extension because the

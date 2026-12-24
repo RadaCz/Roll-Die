@@ -531,6 +531,9 @@ def parse_action_intent(action: str) -> ActionIntent:
     if CAST in kinds and REST in kinds and re.search(r"\bcast\s+sleep\b", folded):
         # Spell name "Sleep" must not collide with the rest verb "sleep".
         kinds.discard(REST)
+    if CAST in kinds and ATTACK in kinds and re.search(r"\bcast\s+true\s+strike\b", folded):
+        # Spell name "True Strike" must not collide with the attack verb "strike".
+        kinds.discard(ATTACK)
     if ATTACK in kinds and re.search(r"\bhit\s+die\b|\bhit\s+dice\b", folded):
         # "Hit Die" is a rest spend, not an attack.
         kinds.discard(ATTACK)

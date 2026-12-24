@@ -51,6 +51,9 @@ class PlayerCombatSurface:
         from .encounters import monster_template_key
 
         lines = list(ensure_encounter_distance(character, monster_template_key(monster)))
+        from .encounters import seed_combat_adjacent_ally
+
+        lines.extend(seed_combat_adjacent_ally(character, monster))
         lines.extend(self.roll_initiative(character, monster))
         if character.combat_turn == "enemy" and character.in_combat and monster.hp > 0:
             enemy_events, _ = self._engine._enemy_turn(character, monster)
@@ -125,23 +128,35 @@ class PlayerCombatSurface:
         range_disadvantage = weapon_melee_ranged_disadvantage(character, monster, range_ctx)
         from .conditions import (
             consume_monster_advantage,
+            monster_advantage_next_attack_source,
             monster_grants_advantage_to_attackers,
             monster_next_attack_advantage,
         )
 
-        guiding_adv = monster_next_attack_advantage(monster)
+        next_attack_adv_source = monster_advantage_next_attack_source(monster)
+        guiding_adv = next_attack_adv_source == "guiding_bolt"
+        true_strike_adv = next_attack_adv_source == "true_strike"
         attack_roll, natural, lucky_note = attack_advantage_roll(
             self._engine,
             character,
             bonus,
             range_disadvantage=range_disadvantage or heavy_weapon_disadvantage(character, weapon),
-            target_advantage=guiding_adv or monster_grants_advantage_to_attackers(monster),
+            target_advantage=(
+                monster_next_attack_advantage(monster)
+                or monster_grants_advantage_to_attackers(monster)
+            ),
             monster=monster,
         )
-        if guiding_adv:
+        if next_attack_adv_source:
             consume_monster_advantage(monster)
-            if "(advantage)" not in lucky_note:
+            if next_attack_adv_source == "true_strike":
+                from .true_strike import end_true_strike_after_attack
+
+                end_true_strike_after_attack(character, next_attack_adv_source)
+            if guiding_adv and "(advantage)" not in lucky_note:
                 lucky_note = (lucky_note + " (advantage — guiding light)").strip()
+            if true_strike_adv and "(advantage)" not in lucky_note:
+                lucky_note = (lucky_note + " (advantage — True Strike)").strip()
         if weakness_prep:
             lucky_note += " (bell weakness — advantage)"
         consume_bell_warden_weakness(character, monster_key)
@@ -179,6 +194,8 @@ class PlayerCombatSurface:
             advantage_sources.append("bell_weakness")
         if guiding_adv and roll_advantage:
             advantage_sources.append("guiding_bolt")
+        if true_strike_adv and roll_advantage:
+            advantage_sources.append("true_strike")
         attack_roll_meta = {
             "second_d20": second_d20,
             "advantage": roll_advantage,

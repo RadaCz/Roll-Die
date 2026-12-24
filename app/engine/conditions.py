@@ -421,6 +421,14 @@ def monster_next_attack_advantage(monster: MonsterState) -> bool:
     return monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK)
 
 
+def monster_advantage_next_attack_source(monster: MonsterState) -> str | None:
+    for cond in monster_conditions(monster):
+        if cond.get("condition_id") == ADVANTAGE_NEXT_ATTACK:
+            source = cond.get("source_id")
+            return str(source) if source else None
+    return None
+
+
 def consume_monster_advantage(monster: MonsterState) -> bool:
     if not monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK):
         return False
