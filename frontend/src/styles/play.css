@@ -3763,6 +3763,92 @@
   margin: 0 0 4px;
 }
 
+.combat-deck-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface-deep) 92%, #000);
+}
+
+.combat-deck-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.combat-deck-tabs button.active {
+  color: var(--fantasy-gold, var(--gold));
+  background: color-mix(in srgb, var(--fantasy-gold, var(--gold)) 12%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--fantasy-gold, var(--gold)) 70%, transparent);
+}
+
+.combat-deck-tab-count {
+  font-size: 0.65rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.combat-deck-tab-panel-wrap {
+  min-height: 0;
+}
+
+.combat-deck-tab-panel.combat-action-grid-main {
+  grid-template-columns: 1fr;
+}
+
+.combat-economy-fold {
+  margin-top: 4px;
+}
+
+.combat-economy-fold summary {
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home-campaign-spine-progress {
+  margin: 10px 0 6px;
+}
+
+.home-campaign-spine-track {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-soft) 16%, transparent);
+  overflow: hidden;
+}
+
+.home-campaign-spine-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fantasy-gold, var(--gold)) 85%, #fff),
+    color-mix(in srgb, var(--accent-verb) 70%, var(--fantasy-gold, var(--gold)))
+  );
+}
+
 .combat-hero-hp-track {
   width: 56px;
   margin-top: 2px;

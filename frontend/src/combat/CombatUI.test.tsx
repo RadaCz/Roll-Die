@@ -119,10 +119,12 @@ describe('CombatActionDeck paralysis', () => {
       <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
     );
 
+    fireEvent.click(screen.getByTestId('combat-deck-tab-abilities'));
     expect(screen.getByTestId('combat-tactics-explainer')).toHaveTextContent(
       'You can move after an attack; Sprint spends your main action.',
     );
     expect(screen.getByRole('button', { name: /Advance/i })).toBeEnabled();
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
   });
 
@@ -145,8 +147,8 @@ describe('CombatActionDeck paralysis', () => {
   });
 });
 
-describe('CombatActionDeck main heading', () => {
-  it('labels the four main action tiles on player turn', () => {
+describe('CombatActionDeck tab deck', () => {
+  it('shows Weapons / Spells / Items / Class abilities tabs on player turn', () => {
     const character: Character = {
       ...combatHero,
       combat_turn: 'player',
@@ -155,7 +157,10 @@ describe('CombatActionDeck main heading', () => {
     render(
       <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
     );
-    expect(screen.getByTestId('combat-deck-main-heading')).toHaveTextContent('Main choices');
+    expect(screen.getByTestId('combat-deck-tabs')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-deck-tab-spells')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
   });
 });
 

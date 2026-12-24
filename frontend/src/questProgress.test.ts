@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { chapterOneQuestProgress, visibleQuestTimeline } from './questProgress';
+import {
+  campaignOverviewEyebrow,
+  campaignSpineProgress,
+  chapterOneQuestProgress,
+  visibleQuestTimeline,
+} from './questProgress';
 
 describe('chapterOneQuestProgress', () => {
   it('starts with the Caldus quest', () => {
@@ -38,6 +43,35 @@ describe('chapterOneQuestProgress', () => {
       caldus_warden_victory_reported: true,
     });
     expect(next?.id).toBe('green_hand_quest_accepted');
+  });
+});
+
+describe('campaignOverviewEyebrow', () => {
+  it('stays on Chapter One until the bell spine completes', () => {
+    expect(campaignOverviewEyebrow({})).toBe('CHAPTER ONE');
+    expect(campaignOverviewEyebrow({ bell_quest_accepted: true })).toBe('CHAPTER ONE');
+  });
+
+  it('opens the next-chapter label after Warden report or Green Hand', () => {
+    expect(campaignOverviewEyebrow({ caldus_warden_victory_reported: true })).toBe('YOUR NEXT CHAPTER');
+    expect(campaignOverviewEyebrow({ green_hand_quest_accepted: true })).toBe('YOUR NEXT CHAPTER');
+  });
+});
+
+describe('campaignSpineProgress', () => {
+  it('starts in Bell and vault phase with zero completed spine steps', () => {
+    const progress = campaignSpineProgress({});
+    expect(progress.phaseKey).toBe('Spine phase: Bell and vault');
+    expect(progress.done).toBe(0);
+    expect(progress.total).toBeGreaterThan(10);
+  });
+
+  it('moves to Green Hand phase after the Warden report', () => {
+    const progress = campaignSpineProgress({
+      chapter_one_complete: true,
+      caldus_warden_victory_reported: true,
+    });
+    expect(progress.phaseKey).toBe('Spine phase: Green Hand war');
   });
 });
 

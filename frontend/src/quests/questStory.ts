@@ -18,6 +18,10 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'broken_moon_sera_exposed', messageKey: 'You lifted broken-moon crate seals at the pier — Caldus needs them before camp heat spikes.' },
   { flag: 'broken_moon_wharf_complete', messageKey: 'Sera\'s last Green Hand crate at the pier is settled.' },
   { flag: 'river_brass_scavenge_recovered', messageKey: 'River silt yielded shrine-marked seals — one Caldus report closes the last brass ledger.' },
+  {
+    flag: 'green_hand_coda_ready',
+    messageKey: 'The brass road ends at the river — Caldus at the shrine will judge how you walked it.',
+  },
   { flag: 'green_hand_campaign_complete', messageKey: 'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.' },
   { flag: 'echo_ward_quest_accepted', messageKey: 'You swore to face the Echo Ward beneath the Forgotten Crypt.' },
   { flag: 'echo_ward_complete', messageKey: 'The Echo Ward no longer hunts the returned bell\'s resonance.' },

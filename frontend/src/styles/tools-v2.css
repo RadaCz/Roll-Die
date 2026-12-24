@@ -49,8 +49,9 @@
 .spellbook-row {
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   gap: 8px 10px;
+  align-items: center;
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -88,8 +89,14 @@
   font-size: 0.72rem;
 }
 
+.spellbook-row-chevron {
+  grid-row: 1 / span 2;
+  align-self: center;
+  opacity: 0.55;
+}
+
 .spellbook-badges {
-  grid-column: 1 / -1;
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

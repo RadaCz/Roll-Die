@@ -1629,21 +1629,39 @@ const ITEMS_HUB = /^Use item\b|^Předmět\b|^Items\b|^Předměty\b/i;
 const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
 const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 
-async function openCombatHubIfNeeded(page: Page, hubPattern: RegExp, hubId?: string) {
+async function openCombatDeckTabIfNeeded(page: Page, tab: 'spells' | 'items' | 'abilities') {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const hub = hubId
-    ? deck.locator(`[data-combat-action-id="${hubId}"]`)
-    : deck.getByRole('button', { name: hubPattern });
+  const tabBtn = deck.getByTestId(`combat-deck-tab-${tab}`);
+  if ((await tabBtn.count()) > 0) {
+    if ((await tabBtn.getAttribute('aria-selected')) === 'true') return;
+    if (!(await tabBtn.isEnabled().catch(() => false))) return;
+    await tabBtn.click();
+    return;
+  }
+  const hubPattern = tab === 'items' ? ITEMS_HUB : ABILITIES_HUB;
+  const hub = deck.getByRole('button', { name: hubPattern });
   if ((await hub.count()) === 0) return;
   if ((await hub.getAttribute('aria-expanded')) === 'true') return;
   if (!(await hub.isEnabled().catch(() => false))) return;
   await hub.click();
 }
 
-/** Panel hub only for nested spell/item rows — class powers sit on the main deck strip. */
-function combatActionHubId(actionId: string): 'abilities' | 'items' | null {
-  if (actionId === 'potion') return 'items';
-  if (actionId.startsWith('spell-')) return 'abilities';
+/** Tab that reveals nested spell/item rows or class/movement actions. */
+function combatActionDeckTab(actionId: string): 'spells' | 'items' | 'abilities' | null {
+  if (actionId === 'potion' || actionId === 'muted_brass_dust') return 'items';
+  if (actionId.startsWith('spell-')) return 'spells';
+  if (
+    actionId === 'second_wind'
+    || actionId === 'turn_undead'
+    || actionId === 'preserve_life'
+    || actionId === 'advance'
+    || actionId === 'step_back'
+    || actionId === 'sprint'
+    || actionId === 'disengage'
+    || actionId === 'defend'
+  ) {
+    return 'abilities';
+  }
   return null;
 }
 
@@ -1689,9 +1707,9 @@ async function combatActionIdVisibleEnabled(page: Page, actionId: string): Promi
 
 async function tryRevealNestedCombatAction(page: Page, actionId: string): Promise<boolean> {
   if (await combatActionIdVisibleEnabled(page, actionId)) return true;
-  const hubId = combatActionHubId(actionId);
-  if (!hubId) return false;
-  await openCombatHubIfNeeded(page, hubId === 'items' ? ITEMS_HUB : ABILITIES_HUB, hubId);
+  const deckTab = combatActionDeckTab(actionId);
+  if (!deckTab) return false;
+  await openCombatDeckTabIfNeeded(page, deckTab);
   return combatActionIdVisibleEnabled(page, actionId);
 }
 
@@ -1779,8 +1797,8 @@ async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 45_000 });
   if (hub) {
-    const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
-    await openCombatHubIfNeeded(page, hub, hubId);
+    const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
+    if (tab) await openCombatDeckTabIfNeeded(page, tab);
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 15_000 });
@@ -1810,8 +1828,8 @@ export async function clickCombatDeckButtonAwaitState(
   await waitForCombatDeckReady(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   if (hub) {
-    const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
-    await openCombatHubIfNeeded(page, hub, hubId);
+    const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
+    if (tab) await openCombatDeckTabIfNeeded(page, tab);
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });

@@ -99,7 +99,9 @@ describe('CombatActionDeck submit contract', () => {
     expect(decisionContext).toHaveTextContent(/Main action.*spent/);
     expect(decisionContext.querySelector('[data-testid="combat-action-target-context"]')).not.toHaveTextContent('6/6 HP');
     expect(screen.getByTestId('combat-action-deck')).toContainElement(decisionContext);
+    fireEvent.click(screen.getByTestId('combat-deck-tab-abilities'));
     expect(screen.getByRole('button', { name: /^Advance/i })).toBeEnabled();
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
   });
 
@@ -137,7 +139,7 @@ describe('CombatActionDeck submit contract', () => {
     const { rerender } = renderDeck(
       <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={onAction} />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
+    fireEvent.click(screen.getByTestId('combat-deck-tab-spells'));
     fireEvent.click(screen.getByRole('button', { name: 'Fire Bolt' }));
     expect(onAction).toHaveBeenCalledWith('cast Fire Bolt at Goblin scout');
 
@@ -146,7 +148,7 @@ describe('CombatActionDeck submit contract', () => {
         <CombatActionDeck character={wizard} spells={spells} busy onAction={onAction} />
       </LocaleProvider>,
     );
-    expect(screen.getByRole('button', { name: /Cast spell/i })).toBeDisabled();
+    expect(screen.getByTestId('combat-deck-tab-spells')).toBeDisabled();
   });
 
   it('offers muted brass dust from the combat item panel', () => {
@@ -160,7 +162,7 @@ describe('CombatActionDeck submit contract', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Use item/i }));
+    fireEvent.click(screen.getByTestId('combat-deck-tab-items'));
     const dust = screen.getByRole('button', { name: /Use muted brass dust/i });
     expect(dust).toBeEnabled();
     fireEvent.click(dust);

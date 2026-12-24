@@ -96,7 +96,7 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   await dismissTurnMomentIfPresent(page);
 
   const endTurn = page.getByRole('button', { name: /^End turn\b|^Konec tahu\b/i });
-  const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
+  const hub = page.getByTestId('combat-deck-tab-spells');
   const cure = page.getByRole('button', { name: /^Cure Wounds\b|^Léčení ran\b/i });
 
   const hurt = await ensureHpBelowMaxForPotionUse(request, token, characterId!, 48);
@@ -121,7 +121,7 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   }, { timeout: 120_000, intervals: [300, 600, 1200] }).toBe(true);
 
   await expect(hub).toBeVisible({ timeout: 15_000 });
-  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+  if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
   if (!(await cure.isEnabled())) {
@@ -129,7 +129,7 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
     await clickStream(page, endTurn);
     await dismissTurnMomentIfPresent(page);
     await syncPlayScreen(page);
-    if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+    if ((await hub.getAttribute('aria-selected')) !== 'true') {
       await hub.click();
     }
   }

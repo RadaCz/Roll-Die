@@ -121,8 +121,8 @@ const clericBellWardenBlessTurn: BellWardenPlayerTurnHook = async ({ page, state
   if (/bless/i.test(String(state.concentration_spell ?? ''))) return false;
   if (clericSpellSlotsRemaining(state) <= 0) return false;
   if (!(await combatActionIdEnabled(page, 'spell-Bless'))) return false;
-  const abilities = page.locator('[data-combat-action-id="abilities"]').first();
-  if ((await abilities.getAttribute('aria-expanded')) !== 'true') {
+  const abilities = page.getByTestId('combat-deck-tab-spells');
+  if ((await abilities.getAttribute('aria-selected')) !== 'true') {
     await abilities.click();
   }
   await clickCombatId(page, 'spell-Bless');
@@ -288,9 +288,9 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.channel_divinity_available).toBe(true);
     expect(state.hp ?? 0).toBeGreaterThan(0);
     // Sacred Flame cantrip floor first (same fresh action window), then Channel next turn.
-    const castSpell = page.locator('[data-combat-action-id="abilities"]');
+    const castSpell = page.getByTestId('combat-deck-tab-spells');
     await expect(castSpell).toBeVisible({ timeout: 15_000 });
-    if ((await castSpell.getAttribute('aria-expanded')) !== 'true') {
+    if ((await castSpell.getAttribute('aria-selected')) !== 'true') {
       await castSpell.click();
     }
     await clickCombatId(page, 'spell-Sacred Flame');

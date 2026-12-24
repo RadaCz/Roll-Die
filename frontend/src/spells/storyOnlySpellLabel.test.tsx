@@ -135,7 +135,7 @@ describe('Story-only spell label (task 22)', () => {
         />
       </LocaleProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Seslat(?:\s+kouzlo)?|Cast spell/i }));
+    fireEvent.click(screen.getByTestId('combat-deck-tab-spells'));
     expect(screen.getByRole('button', { name: 'Ohnivá střela' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Magická střela' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mágova ruka' })).not.toBeInTheDocument();

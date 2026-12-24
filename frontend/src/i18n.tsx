@@ -535,6 +535,12 @@ const cs: Record<string, string> = {
   'No modeled combat spells right now — try Attack or a class feature when available.':
     'Teď nemáš modelovaná bojová kouzla — zkus Útok nebo schopnost povolání.',
   'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',
+  'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
+  'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
+  'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
+  'Spine phase: Echo Ward': 'Fáze kampaně: Echo Ward',
+  'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
+  'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',
   Dash: 'Sprint',

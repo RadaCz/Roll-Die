@@ -15,7 +15,12 @@ import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
 import { displayLocation } from './i18n/gameDisplay';
 import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
-import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
+import {
+  campaignOverviewEyebrow,
+  campaignSpineProgress,
+  questStepsFromCatalog,
+  visibleQuestTimelineForCharacter,
+} from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
 import { isPlayerVisibleJournalEvent } from './journal/chronicle';
@@ -90,6 +95,10 @@ export function HomeScreen({
   const questTimeline = character
     ? visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog))
   : null;
+  const spineProgress = character
+    ? campaignSpineProgress(flags, questStepsFromCatalog(questCatalog))
+    : null;
+  const campaignEyebrow = campaignOverviewEyebrow(flags);
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const emptyJournalOverview = events.length === 0 && !lastBeat;
@@ -112,7 +121,7 @@ export function HomeScreen({
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
       <div className={`welcome-banner home-fantasy-banner${character ? ' has-character' : ''}`}>
         <div>
-          <p className="eyebrow">{t('CHAPTER ONE')}</p>
+          <p className="eyebrow" data-testid="overview-campaign-eyebrow">{t(campaignEyebrow)}</p>
           <h1>
             {character
               ? freshCampaign
@@ -218,6 +227,23 @@ export function HomeScreen({
                 </p>
               </div>
             ) : null}
+            {spineProgress && spineProgress.total > 0 && (
+              <div
+                className="home-campaign-spine-progress"
+                data-testid="overview-campaign-progress"
+                role="group"
+                aria-label={t('Campaign spine')}
+              >
+                <p className="eyebrow">
+                  {t(spineProgress.phaseKey)}
+                  {' · '}
+                  {spineProgress.done}/{spineProgress.total}
+                </p>
+                <div className="home-campaign-spine-track" aria-hidden="true">
+                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
+                </div>
+              </div>
+            )}
             {questTimeline?.active && (
               <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
                 <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
@@ -988,23 +1014,26 @@ export function MoreScreen({
 
 export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigate: (screen: AppScreen) => void }) {
   const { t } = useI18n();
-  const moreScreens = MORE_HUB_SCREENS;
+  const moreScreens: AppScreen[] = MORE_HUB_SCREENS.filter(key => key !== 'journal');
   const characterScreens: AppScreen[] = ['character'];
   const active: AppScreen =
     screen === 'create' || screen === 'home'
       ? 'home'
       : screen === 'game'
         ? 'game'
-        : characterScreens.includes(screen)
-          ? 'character'
-          : moreScreens.includes(screen)
-            ? 'more'
-            : screen;
+        : screen === 'journal'
+          ? 'journal'
+          : characterScreens.includes(screen)
+            ? 'character'
+            : moreScreens.includes(screen)
+              ? 'more'
+              : screen;
   const items: Array<{ key: AppScreen; label: string; glyph: string }> = [
     { key: 'home', label: t('Overview'), glyph: '⌂' },
     { key: 'game', label: t('Adventure'), glyph: '⚔' },
     { key: 'character', label: t('Character'), glyph: '♙' },
-    { key: 'more', label: t('More'), glyph: '•••' },
+    { key: 'journal', label: t('Journal'), glyph: '▤' },
+    { key: 'more', label: t('More'), glyph: '⋯' },
   ];
   return (
     <nav className="bottom-nav" aria-label={t('Main navigation')}>

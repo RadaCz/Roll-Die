@@ -56,9 +56,9 @@ test('Wizard Light names the Perception advantage, and reload keeps it', async (
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
+  const hub = page.getByTestId('combat-deck-tab-spells');
   await expect(hub).toBeVisible({ timeout: 15_000 });
-  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+  if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
   const light = page.getByRole('button', { name: /^Light\b|^Světlo\b/i });

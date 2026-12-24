@@ -137,6 +137,43 @@ export function chapterOneQuestProgress(
   return { steps, next };
 }
 
+/** Overview banner eyebrow — Chapter One vs post–Bell Warden continuation (Green Hand / Echo Ward). */
+export function campaignOverviewEyebrow(flags: Record<string, boolean> = {}): string {
+  if (
+    flags.chapter_one_complete
+    || flags.caldus_warden_victory_reported
+    || flags.green_hand_quest_accepted
+    || flags.green_hand_campaign_complete
+    || flags.echo_ward_quest_accepted
+    || flags.echo_ward_complete
+  ) {
+    return 'YOUR NEXT CHAPTER';
+  }
+  return 'CHAPTER ONE';
+}
+
+/** Player-visible Chapter One spine completion for overview progress (quest catalog steps). */
+export function campaignSpineProgress(
+  flags: Record<string, boolean> = {},
+  stepSource?: QuestStep[],
+  completedStepIds?: string[] | null,
+) {
+  const source = resolveStepSource(stepSource);
+  const { steps } = chapterOneQuestProgress(flags, source, completedStepIds);
+  const done = steps.filter(step => step.status === 'done').length;
+  const total = steps.length;
+  let phaseKey = 'Spine phase: Bell and vault';
+  if (flags.echo_ward_complete) {
+    phaseKey = 'Spine phase: Pilgrim epilogue';
+  } else if (flags.green_hand_campaign_complete || flags.echo_ward_quest_accepted) {
+    phaseKey = 'Spine phase: Echo Ward';
+  } else if (flags.chapter_one_complete || flags.caldus_warden_victory_reported) {
+    phaseKey = 'Spine phase: Green Hand war';
+  }
+  const ratio = total > 0 ? done / total : 0;
+  return { done, total, phaseKey, ratio };
+}
+
 const CELLAR = 'The Whispering Cellar';
 const SHRINE = 'The Shrine of the Forgotten';
 const FORGOTTEN_CRYPT = 'The Forgotten Crypt';

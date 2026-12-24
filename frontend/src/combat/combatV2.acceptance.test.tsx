@@ -55,26 +55,28 @@ describe('AC16-2b class powers visible', () => {
       second_wind_available: true,
     };
     render(<CombatActionDeck character={windFighter} spells={spells} busy={false} onAction={vi.fn()} />);
+    fireEvent.click(screen.getByTestId('combat-deck-tab-abilities'));
     const strip = screen.getByTestId('combat-class-powers');
     expect(within(strip).getByRole('button', { name: /^Second Wind/ })).toBeInTheDocument();
   });
 });
 
 describe('AC16-2 action deck layout', () => {
-  it('exposes four main buttons without permanent hint list', () => {
+  it('exposes tabbed deck with weapon actions and folded economy', () => {
     const onAction = vi.fn();
     render(<CombatActionDeck character={fighter} spells={spells} busy={false} onAction={onAction} />);
     const deck = screen.getByRole('group', { name: 'Combat actions' });
-    expect(within(deck).getByTestId('combat-deck-main-heading')).toHaveTextContent('Main choices');
+    expect(within(deck).getByTestId('combat-deck-tabs')).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Attack/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Cast spell/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Use item/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Flee/ })).toBeInTheDocument();
+    fireEvent.click(within(deck).getByTestId('combat-deck-tab-spells'));
+    fireEvent.click(within(deck).getByTestId('combat-deck-tab-items'));
+    expect(within(deck).getByRole('button', { name: /Healing potion/i })).toBeInTheDocument();
+    const economyFold = deck.querySelector('.combat-economy-fold summary');
+    expect(economyFold).not.toBeNull();
+    fireEvent.click(economyFold!);
     const economy = within(deck).getByRole('list', { name: 'Action economy' });
     expect(within(economy).getAllByRole('listitem')).toHaveLength(3);
-    expect(economy).toHaveTextContent(/Main action/);
-    expect(economy).toHaveTextContent(/Bonus action/);
-    expect(economy).toHaveTextContent(/Reaction/);
     expect(deck.querySelector('.combat-action-hints')).toBeNull();
   });
 
@@ -128,7 +130,7 @@ describe('AC16-6 modeled spells only', () => {
     };
     expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt', 'Mage Hand']);
     render(<CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cast spell/ }));
+    fireEvent.click(screen.getByTestId('combat-deck-tab-spells'));
     expect(screen.getByRole('button', { name: 'Ohnivý paprsek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mágova ruka' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Štít' })).not.toBeInTheDocument();

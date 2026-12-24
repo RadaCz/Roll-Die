@@ -3,6 +3,7 @@ import type { Character, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
 import { titleCase } from '../components/characterVitals';
+import { IconChevron } from '../components/characterIcons';
 import {
   castBlockReasonKey,
   heroModeledSpellRows,
@@ -96,6 +97,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
                   <SpellNarrativeOnlyTag />
                 </span>
+                <IconChevron className="spellbook-row-chevron" />
               </button>
             </li>
           ))}
@@ -140,6 +142,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                     )}
                     {ready && <span className="char-v2-tag prepared">{t('Ready now')}</span>}
                   </span>
+                  <IconChevron className="spellbook-row-chevron" />
                 </button>
               </li>
             );
