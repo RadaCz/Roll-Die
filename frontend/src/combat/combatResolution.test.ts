@@ -416,6 +416,36 @@ describe('AC16-4 resolution chips', () => {
     expect(short[0]?.label).toBe('Sleep: 6 HP pool is not enough for Goblin scout');
   });
 
+  it('pins hero chips when combat_beat_focus is set on a combined turn', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'longsword',
+          attack_roll: { natural: 18, modifier: 5, total: 23 },
+          target_ac: 13,
+          outcome: 'hit',
+          damage: { total: 9 },
+        },
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          weapon: 'scimitar',
+          attack_roll: { natural: 5, modifier: 4, total: 9 },
+          target_ac: 16,
+          outcome: 'miss',
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(true);
+    expect(heroChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(false);
+    const allChips = chipsFromResolution(resolution, 'en');
+    expect(allChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(true);
+  });
+
   it('includes movement and shield reaction chips', () => {
     const resolution: TurnResolution = {
       beats: [

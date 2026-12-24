@@ -397,6 +397,11 @@ export type ActionOutcomeStatus =
   | 'narrative_only'
   | 'interrupted';
 
+export interface CombatBeatFocus {
+  last_hero_beat_index?: number;
+  last_enemy_beat_index?: number;
+}
+
 export interface TurnResolution {
   schema_version?: number;
   status?: ActionOutcomeStatus;
@@ -408,6 +413,8 @@ export interface TurnResolution {
   state_changed?: boolean;
   dm_interpretation?: string;
   beats?: TurnResolutionBeat[];
+  /** Pins hero/enemy beat indices for CombatMoment chips on combined turns. */
+  combat_beat_focus?: CombatBeatFocus;
 }
 
 export interface JournalEvent {

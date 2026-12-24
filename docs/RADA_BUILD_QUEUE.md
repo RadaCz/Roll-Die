@@ -2,9 +2,21 @@
 
 **Authority:** Player-facing **detail** (blast radius, sub-slices). **Single priority source (now / blocked-by):** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). Process history: [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Auto-advance:** [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc).
 
-**Tip header:** `edaafd74` — reconcile with [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) before trusting “next open” below.
+**Tip header:** `7a31a335` — **blocked-by:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) **Phase 1 #1–#4** before **Phase 2 #5** (#6a). CI **#1805** green on harness tip.
 
 **Source transcript:** [Full Rada game feature inventory](8768b2d9) (coordinator chat 2025-12-24). Infra/CI slices are a **secondary lane** after game-facing rows unless they block the gate.
+
+## Standing worker contract (hard — permanent)
+
+Implementation workers on `agent/nightly-development` **must never** self-stop, voluntary HALT, or end a turn idle while **any** open agent item remains in [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) or this inventory (partial, not started, or next numbered row).
+
+- **Only valid stop:** the **caller** explicitly writes **`stop`** (case-insensitive). No other wording authorizes ending the chain.
+- **Scope:** blast-radius splits, skills, altitude map, every queue item — **sequential**; **no** pausing for permission, status ack, or “should I continue?”
+- **Environment breaks:** diagnose, repair (`ci-fix-only`, harness, gates), and **continue** — **do not** wait on the caller unless AUTONOMIE **ask-only** blocks (destructive ops, secrets).
+
+`AGENT_CONTRACT` HALT gates govern **unsafe commits/edits**, not **open-queue continuation**. Pairs with [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc) § **No autonomous halt**.
+
+**MiniApp RPG mission (standing):** on every item, act as the full dev team toward a quality Telegram Mini App RPG ([`PERMANENT_OPERATING_MODE.md`](PERMANENT_OPERATING_MODE.md) § **Owner standing — product mission**) — understand the whole product, decide for player benefit, finish each part functionally; **not** bulk rewrite or code volume.
 
 **Blast radius (standing policy):** Every **new** row added to this table must include a **Blast radius** cell (files/systems/flows, what could break, test/smaller-slice note). Reference [`docs/agent-skills/blast-radius-map.md`](agent-skills/blast-radius-map.md), [`tools/agent_gates.py`](../tools/agent_gates.py) `SHARED_MODULE_GLOBS`, and [`.cursor/rules/blast-radius-map.mdc`](../.cursor/rules/blast-radius-map.mdc). Items with **large** radius (shared modules, combat engine, journey spine, i18n-wide, E2E matrix-wide) → **split** into sub-rows (`5a`, `5b`, …) or ordered nested bullets **here** before implementation — without duplicating EXECUTION_SEQUENCE order.
 
@@ -60,4 +72,4 @@
 
 ## Next open agent item
 
-**#6a** (green-hand-handoff) — Chapter One → Green Hand tolls (**next**). Parent **#5** closed after 5c. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) and [`RENAME_MAP_PLAYER_FACING.md`](RENAME_MAP_PLAYER_FACING.md).
+**Phase 2 #5** (Rada **#6a** green-hand-handoff) — **after** **Phase 1 #1–#4** mechanical spine. Parent **#5** closed after 5c. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) and [`RENAME_MAP_PLAYER_FACING.md`](RENAME_MAP_PLAYER_FACING.md).

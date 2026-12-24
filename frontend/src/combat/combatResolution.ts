@@ -751,15 +751,36 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
   return chips;
 }
 
+export type ChipsFromResolutionOptions = {
+  /** When set, show chips from the engine-pinned beat for that actor only. */
+  chipActor?: 'hero' | 'enemy';
+};
+
 export function chipsFromResolution(
   resolution: TurnResolution | null | undefined,
   locale: Locale,
+  options?: ChipsFromResolutionOptions,
 ): ResolutionChip[] {
   if (!resolution?.beats?.length) return [];
+  const allBeats = resolution.beats;
+  let beats = allBeats;
+  const focus = resolution.combat_beat_focus;
+  if (options?.chipActor === 'hero' && focus?.last_hero_beat_index != null) {
+    const pinned = allBeats[focus.last_hero_beat_index];
+    if (pinned) beats = [pinned];
+  } else if (options?.chipActor === 'enemy' && focus?.last_enemy_beat_index != null) {
+    const pinned = allBeats[focus.last_enemy_beat_index];
+    if (pinned) beats = [pinned];
+  }
   const chips: ResolutionChip[] = [];
-  resolution.beats.forEach((beat, index) => {
+  beats.forEach((beat, index) => {
+    const sourceIndex = beats.length === 1 && focus
+      ? (options?.chipActor === 'enemy'
+        ? focus.last_enemy_beat_index
+        : focus.last_hero_beat_index) ?? index
+      : index;
     beatToChips(beat, locale).forEach(chip => {
-      chips.push({ ...chip, id: `${index}-${chip.id}` });
+      chips.push({ ...chip, id: `${sourceIndex}-${chip.id}` });
     });
   });
   return chips;

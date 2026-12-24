@@ -475,7 +475,7 @@ export function CombatMoment({
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
-    () => chipsFromResolution(chipBeat?.resolution, locale),
+    () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'hero' }),
     [chipBeat?.resolution, locale],
   );
   const nextHint = useMemo(
