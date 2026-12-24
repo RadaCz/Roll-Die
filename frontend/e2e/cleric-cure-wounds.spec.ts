@@ -18,6 +18,7 @@ import {
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
+  ADVENTURE_NAV,
   apiTelegramToken,
   completeWizardCleric,
   mockTelegramWebApp,
@@ -73,7 +74,7 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   await waitForCharacterInventoryIdle(page);
   await expect(armorClass).toHaveText('12', { timeout: 20_000 });
 
-  await navigation.getByRole('button', { name: /^Adventure$/i }).click();
+  await navigation.getByRole('button', { name: ADVENTURE_NAV }).click();
   await expect(page.getByRole('heading', { name: /Whispering Cellar|Šeptající sklep/i })).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
