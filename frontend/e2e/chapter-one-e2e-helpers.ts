@@ -1379,6 +1379,26 @@ export const ADVENTURE_TAB = /^Adventure$|^Campaign$|^Hra$|^Kampaň$|^Dobrodruž
 export const OVERVIEW_TAB = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
 export const TOOLS_TAB = /^Tools$|^More$|^Nástroje$|^Více$/i;
 
+const OVERVIEW_RESUME_LOCATOR =
+  '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
+
+/** Home/Tools → Campaign play after reload; prefers hub resume over bottom-nav role churn. */
+async function openCampaignPlayFromAppShell(page: Page): Promise<void> {
+  const resume = page.locator(OVERVIEW_RESUME_LOCATOR).first();
+  if (await resume.isVisible({ timeout: 8_000 }).catch(() => false)) {
+    await resume.click();
+    return;
+  }
+  const continueBtn = page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
+  });
+  if (await continueBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    await continueBtn.click();
+    return;
+  }
+  await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
+}
+
 /**
  * Location title after Play redesign: world-stage h1 on adventure,
  * combat HUD badge while fighting. Prefer over banner / .adventure-scene-place.
@@ -2981,17 +3001,10 @@ export async function refreshAdventureUiAfterFixtureMutation(
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
     }
-    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
+    await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
   }
   await resolveAbilityChoiceIfPresent(page);
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
-  }
+  await openCampaignPlayFromAppShell(page);
 
   // After fixture mutations there are events → DM peek + journal; empty world stage alone is not enough.
   await expect

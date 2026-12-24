@@ -39,6 +39,6 @@ test('character inventory shows wielded weapon without redundant equip action', 
   await expect(page.getByText('This weapon is currently wielded.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Equip$/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Adventure$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await expect(page.getByRole('heading', { name: /Whispering|Šeptající/i })).toBeVisible({ timeout: 20_000 });
 });
