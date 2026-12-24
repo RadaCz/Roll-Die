@@ -303,6 +303,13 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    if (advantageSources.includes('shocking_grasp_metal') && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-shocking-metal`,
+        label: locale === 'cs' ? 'Kovová zbroj (výhoda)' : 'Metal armor (advantage)',
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);

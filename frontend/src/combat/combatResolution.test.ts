@@ -49,6 +49,30 @@ describe('AC16-4 resolution chips', () => {
     expect(plain).not.toContain('weapon +');
   });
 
+  it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Shocking Grasp',
+      attack_roll: {
+        natural: 18,
+        second_d20: 4,
+        modifier: 5,
+        total: 23,
+        advantage: true,
+      },
+      advantage_sources: ['shocking_grasp_metal'],
+      target_ac: 18,
+      outcome: 'hit',
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-shocking-metal')).toBe(true);
+    expect(en.some(c => c.label === 'Metal armor (advantage)')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Kovová zbroj (výhoda)')).toBe(true);
+  });
+
   it('surfaces Echo-shard Bell weakness advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
