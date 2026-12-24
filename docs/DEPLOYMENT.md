@@ -84,8 +84,67 @@ Railway login from agents — only the owner runs SHA smoke against prod.
 | Path | Status | Owner action |
 |------|--------|--------------|
 | **Railway** (historical prod Mini App + bot) | Documented above (`RAILWAY_PUBLIC_BASE_URL`, `verify_railway_invite_sha.py`) | Deploy API + frontend + bot; run SHA script after push |
-| **Fly.io** (`fly.toml`, `.github/workflows/fly-deploy.yml`) | Optional; workflow may fail until `FLY_API_TOKEN` and app exist | Configure secrets; not a gate for local UI commits |
-| **`main` merge** | Owner-only | Merge when WebView + Railway SHA acceptance pass (EXECUTION_SEQUENCE §19) |
+| **Fly.io** (`fly.toml`, `.github/workflows/fly-deploy.yml`) | Optional; workflow fails clearly until `FLY_API_TOKEN` and app exist | Configure secrets; not a gate for local UI commits |
+| **`main` merge** | Optional CI job when `NIGHTLY_PROMOTE_ENABLED=true` | Merge when WebView + prod SHA acceptance pass (EXECUTION_SEQUENCE §19) |
+
+### Pipeline automation (commit → phone)
+
+Honest split between **fully automated** steps (after one-time secrets) and **owner-once**
+setup. Agents never commit real tokens; use GitHub **Secrets** and **Variables** only.
+
+| Step | Automated when secrets/vars set | Requires Rada once |
+|------|----------------------------------|---------------------|
+| CI gate on push | Always (`ci.yml`) | — |
+| Fly deploy after green CI | `FLY_API_TOKEN` + `post-ci-deploy.yml` on **default branch** | `flyctl auth login`; `fly tokens create deploy -a doupedraka`; `gh secret set FLY_API_TOKEN` |
+| Fly `MINI_APP_URL` / `CORS_ORIGINS` | Set from live `*.fly.dev` hostname after deploy | First-time `fly_first_deploy.ps1` if app/volume missing |
+| Bot process on Fly | `flyctl scale count app=1 bot=1` in deploy job | — |
+| Telegram menu button | `BOT_TOKEN` secret → `scripts/ci/telegram_set_menu_button.sh` | BotFather domain allowlist for HTTPS host (Telegram policy) |
+| Railway Stars / env | `RAILWAY_TOKEN` + project/env/service IDs → `railway-env-sync.yml` | Railway token + IDs from dashboard; optional value secrets below |
+| Promote `agent/nightly-development` → `main` | `vars.NIGHTLY_PROMOTE_ENABLED=true` + green matrix | `NIGHTLY_PROMOTE_TOKEN` (PAT) if `main` is branch-protected |
+
+**One-time GitHub setup (PowerShell, no secret values echoed):**
+
+```powershell
+# Fly deploy bot (read/deploy only)
+flyctl auth login
+fly tokens create deploy -a doupedraka | gh secret set FLY_API_TOKEN --repo RadaCz/DoupeDraka
+
+# Telegram bot (same token as local .env BOT_TOKEN)
+gh secret set BOT_TOKEN --repo RadaCz/DoupeDraka
+
+# Optional Railway GraphQL sync
+gh secret set RAILWAY_TOKEN --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_PROJECT_ID --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_ENVIRONMENT_ID --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_SERVICE_ID --repo RadaCz/DoupeDraka
+# Optional runtime toggles (repo secrets, not committed):
+gh secret set TELEGRAM_STARS_ENABLED --repo RadaCz/DoupeDraka   # e.g. true
+gh secret set CLOSED_BETA_LITE_ONLY --repo RadaCz/DoupeDraka      # e.g. 0
+
+# Optional auto-promote after green CI
+gh variable set NIGHTLY_PROMOTE_ENABLED --repo RadaCz/DoupeDraka -b true
+gh secret set NIGHTLY_PROMOTE_TOKEN --repo RadaCz/DoupeDraka     # PAT with contents + PR merge
+
+# Public smoke URLs (not secret)
+gh variable set FLY_PUBLIC_BASE_URL --repo RadaCz/DoupeDraka -b "https://doupedraka.fly.dev"
+```
+
+**Workflows touched:**
+
+| File | Role |
+|------|------|
+| `.github/workflows/ci.yml` | Optional `promote-main` job (flag-gated) |
+| `.github/workflows/fly-deploy.yml` | Fly deploy, URL secrets, bot scale, Telegram button |
+| `.github/workflows/post-ci-deploy.yml` | Runs after **CI gate** success; calls fly deploy + Railway sync |
+| `.github/workflows/railway-env-sync.yml` | Manual Railway variable upsert |
+
+`post-ci-deploy` uses `workflow_run` — GitHub only dispatches it after this file exists on the
+**default branch** (`main`). Until then, use **Actions → post-ci deploy → Run workflow** or merge
+the workflow to `main` once.
+
+**Verify repo secrets (names only):** `gh secret list --repo RadaCz/DoupeDraka` and
+`gh variable list --repo RadaCz/DoupeDraka`. Empty output = automation steps skip or fail with
+annotated errors (not zero-touch yet).
 
 ### Telegram Stars + bot (Railway)
 
