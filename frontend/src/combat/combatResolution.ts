@@ -353,6 +353,20 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    const beamIndex = typeof beat.beam_index === 'number' ? beat.beam_index : null;
+    const beamTotal = typeof beat.beam_total === 'number' ? beat.beam_total : null;
+    if (beamIndex != null && beamTotal != null && beamTotal > 1 && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Paprsek zkázy' : 'Eldritch Blast');
+      chips.push({
+        id: `${kind}-eldritch-beam`,
+        label: locale === 'cs'
+          ? `${spell}: paprsek ${beamIndex}/${beamTotal}`
+          : `${spell}: beam ${beamIndex}/${beamTotal}`,
+        tone: 'neutral',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);
@@ -610,6 +624,18 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
             ? `${spell}: nevýhoda k dalšímu útoku protivníka`
             : `${spell}: disadvantage on the foe's next attack`,
           tone: 'hit',
+        });
+      }
+      if (beat.poison_spray === true) {
+        const spell = beat.spell_name
+          ? displaySpell(beat.spell_name, locale)
+          : (locale === 'cs' ? 'Jedovatý sprej' : 'Poison Spray');
+        chips.push({
+          id: 'spell-poison-spray',
+          label: locale === 'cs'
+            ? `${spell}: záchrana na Odolnost, dosah 10 stop`
+            : `${spell}: Constitution save, 10 ft range`,
+          tone: 'neutral',
         });
       }
     }

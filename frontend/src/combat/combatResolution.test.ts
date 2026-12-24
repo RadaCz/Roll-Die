@@ -159,6 +159,43 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('nemůže reagovat'))).toBe(true);
   });
 
+  it('surfaces Eldritch Blast beam index on multi-beam attacks', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Eldritch Blast',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      beam_index: 2,
+      beam_total: 2,
+      damage: { total: 5 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
+    expect(en.some(c => c.label.includes('beam 2/2'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('paprsek 2/2'))).toBe(true);
+  });
+
+  it('surfaces Poison Spray constitution range rider on save damage', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 8,
+      dc: 13,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-poison-spray')).toBe(true);
+    expect(en.some(c => c.label.includes('Constitution save'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
