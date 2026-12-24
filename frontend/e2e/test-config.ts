@@ -75,7 +75,7 @@ export const E2E_TELEGRAM_ID = {
    */
   fighterSecondWind: 780_830_016,
   /**
-   * Phase 2 Fighter Vertical Finish primary. Human fighter Gareth:
+   * Chapter One fighter vertical finish primary. Human fighter Gareth:
    * Dueling + Second Wind + Action Surge through `chapter_one_complete`.
    * Name must stay Gareth.
    */
@@ -138,13 +138,13 @@ export const E2E_TELEGRAM_ID = {
   /** Elf wizard who casts True Strike in a cellar fight. Name must stay Voss True. */
   wizardTrueStrike: 781_030_001,
   /**
-   * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
+   * Chapter One cleric vertical finish primary. Human cleric Heloise:
    * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.
    * Name must stay Heloise.
    */
   clericChannelFinish: 781_070_001,
   /**
-   * Phase 2 Wizard Vertical Finish primary. Elf wizard Aldric:
+   * Chapter One wizard vertical finish primary. Elf wizard Aldric:
    * Fire Bolt cantrip floor through `chapter_one_complete`.
    * Name must stay Aldric.
    */

@@ -103,11 +103,11 @@ export const DEDICATED_SPECS = {
   greenCraftedImbue: 'e2e/green-crafted-imbue.spec.ts',
   /** Human rogue: one green, the first shadow's spark, imbue the worn shortsword. */
   rogueSparkImbue: 'e2e/rogue-spark-imbue.spec.ts',
-  /** Phase 2 Fighter Vertical Finish: Dueling + Second Wind + Action Surge → chapter complete. */
+  /** Chapter One fighter vertical finish: Dueling + Second Wind + Action Surge → chapter complete. */
   fighterDuelingFinish: 'e2e/fighter-dueling-finish.spec.ts',
-  /** Phase 2 Cleric Vertical Finish: Channel Turn Undead + Sacred Flame → chapter complete. */
+  /** Chapter One cleric vertical finish: Channel Turn Undead + Sacred Flame → chapter complete. */
   clericChannelFinish: 'e2e/cleric-channel-finish.spec.ts',
-  /** Phase 2 Wizard Vertical Finish: Fire Bolt cantrip floor → chapter complete. */
+  /** Chapter One wizard vertical finish: Fire Bolt cantrip floor → chapter complete. */
   wizardCantripFinish: 'e2e/wizard-cantrip-finish.spec.ts',
   /** Phase 3A Bandit Open Intent: free-text camp → evidence → Caldus → reload. */
   phase3aBanditOpenIntent: 'e2e/bandit-camp-open-intent.spec.ts',
