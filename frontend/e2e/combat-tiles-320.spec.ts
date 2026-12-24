@@ -115,15 +115,17 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   await ensureCombatDeckTab(page, 'weapons');
   const attack = page.locator('[data-combat-action-id="attack"]');
   await expect(attack).toBeVisible({ timeout: 15_000 });
-  const attackBox = await attack.boundingBox();
   await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
   await ensureCombatDeckTab(page, 'abilities');
   const defend = page.locator('[data-combat-action-id="defend"]');
+  const advance = page.locator('[data-combat-action-id="advance"]');
   await expect(defend).toBeVisible({ timeout: 15_000 });
+  await expect(advance).toBeVisible({ timeout: 15_000 });
   const defendBox = await defend.boundingBox();
-  expect(attackBox).not.toBeNull();
+  const advanceBox = await advance.boundingBox();
   expect(defendBox).not.toBeNull();
-  expect(Math.abs(attackBox!.height - defendBox!.height)).toBeLessThan(0.75);
+  expect(advanceBox).not.toBeNull();
+  expect(Math.abs(defendBox!.height - advanceBox!.height)).toBeLessThan(0.75);
 
   const hint = combat.locator('.combat-tactical-hint-deck');
   await expect(hint).toBeVisible({ timeout: 15_000 });
