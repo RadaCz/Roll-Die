@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n';
 import type { Spell } from '../types';
 import { titleCase } from '../components/characterVitals';
 import { displaySpellName } from './spellDisplay';
@@ -6,7 +7,7 @@ type Translate = (key: string) => string;
 
 type Props = {
   spell: Spell;
-  locale: string;
+  locale: Locale;
   t: Translate;
   selected?: boolean;
   disabled?: boolean;
