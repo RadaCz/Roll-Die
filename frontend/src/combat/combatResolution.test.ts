@@ -49,6 +49,24 @@ describe('AC16-4 resolution chips', () => {
     expect(plain).not.toContain('weapon +');
   });
 
+  it('surfaces Acid Splash adjacent-target rider on the save chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Acid Splash',
+      splash_secondary: true,
+      success: false,
+      damage: 6,
+      dc: 15,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-acid-splash-secondary')).toBe(true);
+    expect(en.some(c => c.label.includes('within 5 ft'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('5 stop'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',

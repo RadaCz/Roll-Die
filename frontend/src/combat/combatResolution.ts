@@ -548,6 +548,15 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs DC ${beat.dc})` : ''}`,
         tone: ok ? 'neutral' : 'hit',
       });
+      if (beat.splash_secondary === true) {
+        chips.push({
+          id: 'spell-acid-splash-secondary',
+          label: locale === 'cs'
+            ? 'Kyselina zasáhla i sousedního protivníka (do 5 stop)'
+            : 'Acid splashes an adjacent foe (within 5 ft)',
+          tone: 'hit',
+        });
+      }
     }
     const enemy = beat.enemy;
     if (enemy?.name && enemy.hp_current != null) {
