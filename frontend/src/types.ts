@@ -89,6 +89,8 @@ export interface Character {
     economy?: {
       round?: number;
       player_turn?: boolean;
+      reaction_turn?: boolean;
+      reaction_prompt?: boolean;
       action_available?: boolean;
       bonus_available?: boolean;
       reaction_available?: boolean;

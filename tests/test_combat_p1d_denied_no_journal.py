@@ -103,6 +103,11 @@ def _assert_denial_persisted(
     assert asyncio.run(_count_events(character_id)) == events_before
     assert asyncio.run(_turn_count(character_id)) == turns_before
     assert response.json()["character"].get("turn_count", asyncio.run(_turn_count(character_id))) == turns_before
+    char = body.get("character", {})
+    if char.get("in_combat"):
+        economy = char.get("combat_tactics", {}).get("economy")
+        assert economy is not None, "denied in-combat actions must expose combat_tactics.economy"
+        assert economy.get("player_turn") is (char.get("combat_turn") == "player")
 
 
 @pytest.mark.integration

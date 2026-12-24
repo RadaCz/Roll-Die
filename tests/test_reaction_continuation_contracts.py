@@ -96,6 +96,11 @@ def test_last_movement_waits_for_opportunity_reaction_before_advancing(monkeypat
     assert hero.combat_turn == "reaction"
     assert hero.combat_round == 3
     assert hero.combat_movement_remaining_ft == 0
+    snap = economy_snapshot(hero)
+    assert snap["reaction_turn"] is True
+    assert snap["reaction_prompt"] is True
+    assert snap["player_turn"] is False
+    assert snap["reaction_available"] is True
 
 
 def test_completing_last_movement_reaction_advances_enemy_exactly_once(monkeypatch):

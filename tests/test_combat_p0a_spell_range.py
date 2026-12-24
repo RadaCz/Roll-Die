@@ -132,6 +132,8 @@ def test_combat_tactics_spells_payload():
     payload = character_api_payload(hero)
     economy = payload["combat_tactics"]["economy"]
     assert economy["player_turn"] is True
+    assert economy["reaction_turn"] is False
+    assert economy["reaction_prompt"] is False
     assert economy["action_available"] is True
     assert economy["reaction_available"] is True
     spells = payload["combat_tactics"]["spells"]
