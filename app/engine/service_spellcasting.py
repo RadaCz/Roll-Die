@@ -818,17 +818,29 @@ class SpellcastingPipeline:
             if character.in_combat:
                 before = int(getattr(character, "combat_distance_ft", 0) or 0)
                 character.combat_distance_ft = before + distance_ft
+                after = int(character.combat_distance_ft)
                 effect_facts.update(
                     {
                         "teleport_ft": distance_ft,
-                        "combat_distance_ft": character.combat_distance_ft,
+                        "combat_distance_ft": after,
                         "escaped_combat": False,
                         "provokes_opportunity_attack": False,
                     }
                 )
                 events.append(
                     f"{selected} blinks you {distance_ft} feet away "
-                    f"(now {character.combat_distance_ft} ft from the foe) — no opportunity attack."
+                    f"(now {after} ft from the foe) — no opportunity attack."
+                )
+                from .turn_resolution import beat_movement
+
+                self._engine._record_resolution_beat(
+                    beat_movement(
+                        actor="player",
+                        distance_ft={"from": before, "to": after},
+                        character=character,
+                        monster=monster,
+                        provokes_opportunity_attack=False,
+                    )
                 )
             else:
                 effect_facts.update({"teleport_ft": distance_ft, "escaped_combat": False})

@@ -232,6 +232,15 @@ def test_misty_step_teleports_in_combat_without_ending_fight():
     assert result.spell_facts["slot_consumed"]
     assert hero.spell_slots == {}
     assert not any(line.casefold().startswith("opportunity attack") for line in result.events)
+    movement_beats = [
+        beat
+        for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "movement"
+    ]
+    assert len(movement_beats) == 1
+    assert movement_beats[0]["actor"] == "player"
+    assert movement_beats[0]["distance_ft"] == {"from": 5, "to": 35}
+    assert movement_beats[0]["provokes_opportunity_attack"] is False
 
 
 def test_misty_step_outside_combat_spends_slot():

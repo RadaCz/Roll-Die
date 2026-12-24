@@ -2,7 +2,8 @@
 
 MVP constraints:
 - Single active ``combatant`` per fight; ``enemy_reaction_used`` applies to that foe only.
-- Forced movement and teleport are not modeled; they must not trigger OA (no fake hooks).
+- Modeled forced push / teleport record ``provokes_opportunity_attack: false`` on movement beats;
+  voluntary step-back still provokes OA via ``resolve_action`` combat movement.
 """
 
 from __future__ import annotations
