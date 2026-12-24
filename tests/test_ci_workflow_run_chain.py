@@ -22,7 +22,7 @@ def test_gate_workflow_includes_light_and_heavy_jobs():
     assert 'name: CI gate' in text
     assert "workflow_run:" not in text
     assert "one-commit-per-push" not in text
-    assert "cancel-in-progress: false" in text
+    assert "cancel-in-progress: ${{ github.ref == 'refs/heads/agent/nightly-development' }}" in text
     assert "contracts:" in text
     assert "backend-postgres:" in text
     assert "needs.contracts.result" in text
@@ -67,6 +67,19 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
         condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
         assert "needs.changes.result == 'success'" in condition
         assert "needs.contracts.result == 'success'" in condition
+        if job == "e2e-deps":
+            assert "needs.frontend.result == 'success'" in condition
         if job == "e2e":
             assert "needs.frontend.result == 'success'" in condition
             assert "needs.e2e-deps.result == 'success'" in condition
+
+    e2e_deps_needs = re.search(r"\n  e2e-deps:\n.*?needs: (\[[^\]]+\])", text, re.DOTALL)
+    assert e2e_deps_needs and "frontend" in e2e_deps_needs.group(1)
+
+    assert "needs.e2e.result == 'success'" in text
+    assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()
+    assert "agent/nightly-development" in text
+    assert "journey-cleric" in text
+
+    post = _text(REPO / ".github" / "workflows" / "post-ci-deploy.yml")
+    assert "full CI gate" in post

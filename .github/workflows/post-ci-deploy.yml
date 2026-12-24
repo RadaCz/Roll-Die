@@ -1,4 +1,6 @@
-# After green CI gate on invite/main: deploy Fly + optional Railway env + Telegram button.
+# After green full CI gate on invite/main: deploy Fly + optional Railway env + Telegram button.
+# workflow_run.conclusion == success means the entire ci.yml gate passed (contracts, frontend,
+# all E2E matrix shards on code pushes — not a fast-only nightly path).
 # workflow_run listeners need this file on the default branch (main) to fire automatically.
 
 name: post-ci deploy

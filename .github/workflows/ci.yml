@@ -1,4 +1,7 @@
-# CI gate + verify matrix in one workflow (workflow_run needs default branch; needs chain here).
+# CI gate + full verify matrix in one workflow (workflow_run needs default branch).
+# Policy (Rada): pushes to main and agent/nightly-development run the same full gate
+# (contracts → frontend → e2e-deps → E2E matrix shards). No ci-fast / fast-only nightly path.
+# promote-main requires the entire matrix green (all e2e shards + backend jobs).
 name: CI gate
 
 permissions:
@@ -11,12 +14,11 @@ on:
     branches: [main, agent/nightly-development]
   pull_request:
 
-# Keep the active matrix running: a newer docs-only run may skip the matrix and
-# needs a completed green ancestor as its verification basis. GitHub retains the
-# newest pending run in this per-ref concurrency group.
+# main: keep in-flight runs (stable baseline evidence). Nightly: cancel stale runs to
+# avoid Actions queue jams on rapid pushes (#1756).
 concurrency:
   group: ci-gate-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/agent/nightly-development' }}
 
 jobs:
   changes:
@@ -338,10 +340,11 @@ jobs:
   e2e-deps:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    needs: [contracts, changes]
+    needs: [contracts, changes, frontend]
     if: |
       always() && needs.changes.result == 'success' &&
       needs.contracts.result == 'success' &&
+      needs.frontend.result == 'success' &&
       needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
@@ -530,6 +533,7 @@ jobs:
     name: promote nightly → main (optional)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Full CI gate only — never promote on contracts/fast tier; all e2e matrix shards must succeed.
     needs: [changes, contracts, backend, backend-postgres, backend-slow, frontend, e2e]
     if: |
       vars.NIGHTLY_PROMOTE_ENABLED == 'true' &&
