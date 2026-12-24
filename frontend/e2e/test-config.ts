@@ -40,6 +40,8 @@ export const E2E_TELEGRAM_ID = {
   combatUiResolve: 779_300_000,
   combatExplorationContinuity: 779_400_000,
   firstSurveyCombatHandoff: 781_120_012,
+  /** Human wizard — cellar goblin scout via API; first journal spawn + Shield reaction window. */
+  firstFightReactionGuide: 781_120_013,
   banditMercyNibContinuity: 779_500_000,
   banditMoralAftermathUi: 779_600_000,
   altarMoralAftermathUi: 779_700_000,
