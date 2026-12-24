@@ -33,46 +33,60 @@ test.describe('Fantasy Combat + Character visual slice', () => {
   });
 });
 
-const COMBAT_NARROW_WIDTHS = [320, 375, 430] as const;
+/** Layout SOT short phones — see docs/frontend-layout-stacking.md (320×568 baseline). */
+const COMBAT_NAV_CLEARANCE_EPS = 3;
 
-for (const width of COMBAT_NARROW_WIDTHS) {
-  test(`combat deck and hero vitals clear nav + safe area @ ${width}px (Rada #5a)`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 740 });
+const COMBAT_NAV_CLEARANCE_CASES = [
+  { width: 320, height: 568 },
+  { width: 320, height: 640 },
+  { width: 375, height: 568 },
+  { width: 375, height: 640 },
+  { width: 430, height: 568 },
+  { width: 430, height: 640 },
+] as const;
+
+for (const { width, height } of COMBAT_NAV_CLEARANCE_CASES) {
+  test(`combat deck and End turn sit above bottom nav @ ${width}×${height} (Rada #5a)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.goto('/fantasy-chrome-preview.html?screen=combat');
     await page.evaluate(() => {
       document.documentElement.style.setProperty('--app-safe-top', '44px');
       document.documentElement.style.setProperty('--app-safe-bottom', '34px');
     });
-    await expect(page.getByTestId('combat-action-deck')).toHaveClass(/combat-action-deck-webview-safe/);
     await expect(page.getByTestId('combat-hero-hp')).toBeVisible();
     const endTurn = page.getByTestId('combat-end-turn');
     await endTurn.scrollIntoViewIfNeeded();
     await expect(endTurn).toBeVisible();
-    const layout = await page.evaluate(() => {
+
+    const layout = await page.evaluate((eps) => {
       const end = document.querySelector('[data-testid="combat-end-turn"]');
       const deck = document.querySelector('[data-testid="combat-action-deck"]');
-      const main = document.querySelector('.main-content');
+      const nav = document.querySelector('.bottom-nav');
       const shell = document.querySelector('.app-shell.play-active');
-      if (!end || !deck || !main || !shell) return null;
+      if (!end || !deck || !nav || !shell) return null;
       const endRect = end.getBoundingClientRect();
-      const mainRect = main.getBoundingClientRect();
+      const deckRect = deck.getBoundingClientRect();
+      const navTop = nav.getBoundingClientRect().top;
       const deckPadBottom = parseFloat(getComputedStyle(deck).paddingBottom) || 0;
       const combatDeckSafe = getComputedStyle(shell).getPropertyValue('--combat-deck-safe-bottom').trim();
-      const hp = document.querySelector('[data-testid="combat-hero-hp"]');
-      const hpRect = hp?.getBoundingClientRect();
+      const shortViewport = window.matchMedia('(max-height: 700px)').matches;
       return {
-        endInsideMain: endRect.bottom <= mainRect.bottom + 3,
-        hpInsideMain: hpRect ? hpRect.bottom <= mainRect.bottom + 3 : false,
+        endAboveNav: endRect.bottom <= navTop - eps,
+        deckAboveNav: deckRect.bottom <= navTop - eps,
         deckPadBottom,
         combatDeckSafe,
         endHeight: endRect.height,
+        shortViewport,
       };
-    });
+    }, COMBAT_NAV_CLEARANCE_EPS);
+
     expect(layout).toBeTruthy();
-    expect(layout!.endInsideMain).toBe(true);
-    expect(layout!.hpInsideMain).toBe(true);
+    expect(layout!.endAboveNav).toBe(true);
+    expect(layout!.deckAboveNav).toBe(true);
     expect(layout!.deckPadBottom).toBeLessThanOrEqual(16);
     expect(layout!.combatDeckSafe).toBe('0px');
-    expect(layout!.endHeight).toBeGreaterThanOrEqual(44);
+    if (layout!.shortViewport) {
+      expect(layout!.endHeight).toBeGreaterThanOrEqual(44);
+    }
   });
 }

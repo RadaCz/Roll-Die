@@ -316,18 +316,6 @@ describe('CombatActionDeck hub density (#2)', () => {
     expect(endTurn).toHaveAccessibleName(/^End turn$/i);
   });
 
-  it('marks the deck for narrow WebView safe-area CSS (Rada #5a)', () => {
-    render(
-      <CombatActionDeck
-        character={playerTurnWizard}
-        spells={[fireBoltSpell]}
-        busy={false}
-        onAction={vi.fn()}
-      />,
-    );
-    expect(screen.getByTestId('combat-action-deck')).toHaveClass('combat-action-deck-webview-safe');
-  });
-
   it('fires a quick-hub spell in one tap without opening the Spells tab first', () => {
     const onAction = vi.fn();
     render(
