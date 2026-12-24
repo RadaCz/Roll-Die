@@ -59,18 +59,15 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   const inventoryShortcut = page.getByTestId('character-inventory-shortcut');
   await expect(inventoryShortcut).toBeVisible();
   await inventoryShortcut.click();
-  const inventory = page.getByRole('region', { name: /Inventory/i });
-  await expect(inventory.getByRole('heading', { name: /Inventory/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Inventory/i })).toBeVisible();
   const armorClass = characterDefenseValue(page);
   await expect(armorClass).toHaveText('18');
 
-  await inventory.getByRole('button', { name: /scale mail/i }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^Unequip armor$/i }).click();
+  await page.getByTestId('inventory-unequip-scale mail').click();
   await waitForCharacterInventoryIdle(page);
   await expect(armorClass).toHaveText('14', { timeout: 20_000 });
 
-  await inventory.getByRole('button', { name: /shield/i }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^Unequip shield$/i }).click();
+  await page.getByTestId('inventory-unequip-shield').click();
   await waitForCharacterInventoryIdle(page);
   await expect(armorClass).toHaveText('12', { timeout: 20_000 });
 
