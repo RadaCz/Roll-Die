@@ -783,6 +783,27 @@ export function chipsFromResolution(
       chips.push({ ...chip, id: `${sourceIndex}-${chip.id}` });
     });
   });
+  if (
+    options?.chipActor === 'hero'
+    && focus?.last_hero_beat_index != null
+    && beats.length === 1
+  ) {
+    const pinnedIndex = focus.last_hero_beat_index;
+    const pinned = allBeats[pinnedIndex];
+    const pinnedHasSplashChip = pinned?.splash_secondary === true
+      || chips.some(chip => chip.id.endsWith('-spell-acid-splash-secondary'));
+    if (!pinnedHasSplashChip) {
+      allBeats.forEach((beat, index) => {
+        if (index === pinnedIndex || beat.actor !== 'hero' || beat.splash_secondary !== true) {
+          return;
+        }
+        const rider = beatToChips(beat, locale).find(chip => chip.id === 'spell-acid-splash-secondary');
+        if (rider && !chips.some(chip => chip.id === `${index}-${rider.id}`)) {
+          chips.push({ ...rider, id: `${index}-${rider.id}` });
+        }
+      });
+    }
+  }
   return chips;
 }
 

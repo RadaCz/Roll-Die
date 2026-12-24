@@ -416,6 +416,39 @@ describe('AC16-4 resolution chips', () => {
     expect(short[0]?.label).toBe('Sleep: 6 HP pool is not enough for Goblin scout');
   });
 
+  it('keeps Acid Splash adjacent rider when combat_beat_focus pins the primary save beat', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'spell_damage',
+          subtype: 'saving_throw',
+          actor: 'hero',
+          spell_name: 'Acid Splash',
+          splash_secondary: true,
+          success: false,
+          damage: 2,
+          dc: 14,
+          enemy: { name: 'Goblin scout', hp_current: 5, hp_max: 7 },
+        },
+        {
+          kind: 'spell_damage',
+          subtype: 'saving_throw',
+          actor: 'hero',
+          spell_name: 'Acid Splash',
+          success: false,
+          damage: 3,
+          dc: 14,
+          enemy: { name: 'Hobgoblin soldier', hp_current: 8, hp_max: 11 },
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 1 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.includes('Hobgoblin soldier'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('Acid splashes an adjacent foe'))).toBe(true);
+    expect(heroChips.filter(c => c.label.includes('Acid Splash: save')).length).toBe(1);
+  });
+
   it('pins hero chips when combat_beat_focus is set on a combined turn', () => {
     const resolution: TurnResolution = {
       beats: [

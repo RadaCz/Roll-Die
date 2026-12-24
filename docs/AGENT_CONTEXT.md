@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2025-12-24T22:35Z |
-| **origin tip (`agent/nightly-development`)** | **`0189d6dc`** — Phase 0 **#6** CI watcher |
-| **local HEAD** | **`0189d6dc`** |
-| **CI (`ci.yml`)** | Run **#1803** — `head_sha` **`be5bad11`** — **success** (owner ci-as-truth override). Prior **#1802** on `d3899578` **success**. |
+| **Last updated (UTC)** | 2025-12-24T22:31Z |
+| **origin tip (`agent/nightly-development`)** | **`bd687d6e`** — reaction-turn economy OA windows |
+| **local HEAD** | **`bd687d6e`** (uncommitted docs-rules push gate — not pushed) |
+| **CI (`ci.yml`)** | **#1808** `bd687d6e` **failure** — job **frontend unit tests** (2 tests / 1 file). **#1806** `63ffeb1b` **cancelled**. **#1807** `b272a010` **cancelled**. ci-as-truth base **not** `bd687d6e` until repair + green push. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -32,6 +32,8 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 **`d3899578` was pushed to `origin/agent/nightly-development` before Phase 0 process gate completed**, despite owner standing **process-before-engine**. Remediation **landed locally** as Phase 0 **#1–#5** docs-rules batch (this session); combat **`e98ed2c3`** pushes with it.
 
+**`bd687d6e` pushed while CI #1806 (`63ffeb1b`) was still `in_progress`** — owner standing **no push until origin tip `ci.yml` green**; **#1807** cancelled on superseded `b272a010`. Standing rule added Dec 2025 across build-queue + PERMANENT_OPERATING_MODE.
+
 ---
 
 ## Program summary (Roll&Die / Doupě Draka)
@@ -40,7 +42,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 - **Branch:** `agent/nightly-development` only for agent commits; `main` = owner promote + Railway.
 - **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Phase 0** (blocking) + **four product phases**, each **#1…#n**. Cite **`Phase N #k`**.
 - **Phase order:** **0** process → **1** engine (**#1–#4**) → **2** core loop → **3** platform → **4** proof & human WebView (**Phase 4 #8**).
-- **Now running (CANONICAL one-liner):** **Phase 0** landed (docs-rules); **Phase 1 #2** engine spine active; combat beats on tip after push.
+- **Now running (CANONICAL one-liner):** **Phase 1 #2** tactics API economy + **Phase 1 #3** CombatMoment chips landed; spine **#4** queued.
 
 ---
 
@@ -48,11 +50,11 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0 #1–#6** | Process & agent reliability | **landed** — `0189d6dc` CI watcher + dispatch |
-| **Phase 1 #1** | Persistence — GH/EW flags | on origin (`d3899578`) | Alembic/backfill still open |
-| **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `e98ed2c3` combat_beat_focus; pytest **44 passed** local |
-| **Phase 1 #3** | Combat beats → CombatMoment | on stack `e98ed2c3` | pushed with this batch |
-| cross | CI on new tip | **poll after push** | — |
+| **Phase 0 #1–#6** | Process & agent reliability | **shipped** — `be5bad11` / `0189d6dc` |
+| **Phase 1 #1** | Persistence — GH/EW flags | **partial** | `d3899578`; Alembic/backfill open |
+| **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `b272a010` `combat_tactics.economy` |
+| **Phase 1 #3** | Combat beats → CombatMoment | **partial** | `7737e3e4` hero chip pin |
+| cross | CI on new tip | **#1806–#1807** poll | — |
 | cross | Stability gate on red tip | standing | `stability-gate --working-tree` if origin CI red |
 | **Phase 2 #5** | Green Hand content | queued | Behind Phase 1 spine |
 
@@ -62,12 +64,14 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 **Just completed (this session):**
 
-- **Phase 0 #1–#5** — spawn validation, SOT locks, AGENTS bootstrap, single-writer AGENT_CONTEXT, coordinator spawn discipline.
-- **`e98ed2c3`** — `engine(combat): attach combat_beat_focus on finalized turns` (pytest 44 passed).
+- **`7737e3e4`** — Phase 1 **#3** hero `combat_beat_focus` chips (vitest 32 passed).
+- **`63ffeb1b`** — CANONICAL Phase 0 shipped + spine headers.
+- **`7013e16d` / `9adb2f7e`** — PERMANENT_OPERATING_MODE + spawn validator (on origin).
+- **`b272a010`** — Phase 1 **#2** `combat_tactics.economy` API + UI (pytest + vitest green local).
 
 **In progress:**
 
-- Push batch + CI poll on new tip.
+- CI **#1806–#1807**; Phase 1 **#2** / **#4** spine continuation.
 
 ---
 
@@ -96,6 +100,9 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 - **Permanent operating mode:** [`PERMANENT_OPERATING_MODE.md`](PERMANENT_OPERATING_MODE.md) — spawn template + validators, SOT locks, bootstrap pointers, CI dispatch sole spawn, handoff chain (ties rules without duplicating no-self-stop prose).
 - **No autonomous halt:** open CANONICAL or RADA inventory → workers do not self-stop; only caller **`stop`**; fix environment and continue — [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) § **Standing worker contract (hard — permanent)**.
+- **MiniApp RPG mission (standing):** on every item and session, build toward a quality full-featured Telegram Mini App RPG as a full dev team — player benefit, truly functional slices; not wholesale rewrite — [`PERMANENT_OPERATING_MODE.md`](PERMANENT_OPERATING_MODE.md) § **Owner standing — product mission** · GDD CPE.
+- **Pre-item analysis (standing — hard):** Before **every** queue item, the worker **MUST** use the altitude map, blast-radius assessment, and per-task skills already designed for this repo — agree direction first; avoid fix-up work from skipped analysis. **Every edit:** blast radius first ([`agent-skills/blast-radius-map.md`](agent-skills/blast-radius-map.md) · [`tools/agent_gates.py`](../tools/agent_gates.py) SHARED list · [`.cursor/rules/blast-radius-map.mdc`](../.cursor/rules/blast-radius-map.mdc)). **Skills:** load per task ([`agent-skills/README.md`](agent-skills/README.md) · [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §10). **Altitude / priority:** [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) (refresh when stale vs tip/CI/queue). No new process — canonical docs only.
+- **No push until tip CI green (hard — owner):** **NEVER** push to `origin/agent/nightly-development` until **`ci.yml`** success on the **current origin tip** `head_sha`; if that run is `pending` / `in_progress`, **wait** before the next push (local work / `ci-fix-only` OK). [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc) § **No push until origin tip CI green**.
 - **Read order:** this file → altitude map → CANONICAL (**Phase 0** first) → GDD before product/code.
 - **Worker bootstrap:** [`AGENTS.md`](../AGENTS.md) five ordered steps; handoff cites steps completed.
 - **SOT locks:** `tools/sot_editor_lock.py` — coordinator holds lock; no parallel SOT edits.
