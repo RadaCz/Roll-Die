@@ -265,10 +265,9 @@ DOCS_RULES_ONLY_GATE_MSG = (
     ".github/workflows/, Dockerfile)."
 )
 
-# Narrow exception: Rada personal inventory queue SOT may land standalone (blast-radius column, splits).
+# Narrow exception: sole queue SOT (`CANONICAL_PRIORITY`) may land standalone (+ optional audit buffer).
 RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
     {
-        "docs/RADA_BUILD_QUEUE.md",
         "docs/CANONICAL_PRIORITY.md",
         ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
     }
@@ -278,7 +277,6 @@ RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
 CANONICAL_STARTUP_STANDALONE_DOCS_PATHS = frozenset(
     {
         "AGENTS.md",
-        "docs/RADA_BUILD_QUEUE.md",
         "docs/PROJECT_ALTITUDE_MAP.md",
         "docs/NIGHTLY_DEVELOPMENT_STATE.md",
         "docs/CANONICAL_PRIORITY.md",
