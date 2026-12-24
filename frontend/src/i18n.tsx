@@ -1289,6 +1289,7 @@ const cs: Record<string, string> = {
   'Cast a spell': 'Seslat kouzlo',
   'Choose a known or prepared spell': 'Vyber naucene nebo pripravene kouzlo',
   'Cantrips': 'Triky',
+  'Leveled spells': 'Kouzla vyšší úrovně',
   'Level 1 spells': 'Kouzla 1. úrovně',
   'This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.': 'Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádná pozice se nespotrebuje.',
   'Spell resolved, effect not yet modeled': 'Kouzlo bylo rozpoznano, jeho efekt zatím není implementovan',

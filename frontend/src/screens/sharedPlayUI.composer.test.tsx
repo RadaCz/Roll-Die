@@ -140,6 +140,29 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
   });
 
+  it('groups cantrips with level monogram in the spell sheet at 320px', () => {
+    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation' };
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
+    window.dispatchEvent(new Event('resize'));
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Magic Missile', 'Fire Bolt'],
+        prepared_spells: ['Magic Missile', 'Fire Bolt'],
+        spell_slots: { '1': 2 },
+      },
+      [...spells, cantrip],
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
+    const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
+    expect(within(sheet).getByRole('heading', { name: /Cantrips/i })).toBeInTheDocument();
+    expect(within(sheet).getByRole('heading', { name: /Leveled spells/i })).toBeInTheDocument();
+    const fireBolt = within(sheet).getByRole('button', { name: /Fire Bolt/i });
+    expect(fireBolt.querySelector('.composer-spell-picker-level')).toHaveTextContent('C');
+    expect(fireBolt).toHaveTextContent(/Cantrip · Evocation/i);
+  });
+
   it('does not open an empty spell sheet when main action is spent in combat', () => {
     renderComposer({
       ...hero,

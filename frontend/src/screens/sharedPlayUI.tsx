@@ -40,6 +40,7 @@ import {
   spellsForPlayPicker,
 } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
+import { SpellPickerRow } from '../spells/SpellPickerRow';
 import {
   dismissExploreDiceCoach,
 } from '../game/playerOnboarding';
@@ -1022,6 +1023,8 @@ export function ActionComposer(props: PlayScreenProps) {
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const modeledPickerSpells = spellsForPlayPicker(character, spells, busy);
+  const pickerCantripSpells = modeledPickerSpells.filter(spell => spell.level === 0);
+  const pickerLeveledSpells = modeledPickerSpells.filter(spell => spell.level > 0);
   const castablePickerSpells = modeledPickerSpells.filter(
     spell => !spellPickerBlockReasonKey(character, spell, busy),
   );
@@ -1491,30 +1494,62 @@ export function ActionComposer(props: PlayScreenProps) {
                 ×
               </button>
             </div>
-            <ul className="composer-spell-sheet-list">
-              {modeledPickerSpells.map(spell => {
-                const blocked = spellPickerBlockReasonKey(character, spell, busy);
-                return (
-                <li key={spell.name}>
-                  <button
-                    type="button"
-                    disabled={Boolean(blocked)}
-                    className={selectedSpell === spell.name ? 'selected' : undefined}
-                    onClick={() => {
-                      setSelectedSpell(spell.name);
-                      setAction(buildCastAction(character, spell.name));
-                      closeSpellSheet();
-                      actionInputRef.current?.focus();
-                    }}
-                  >
-                    <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                    <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                    {blocked ? <small>{t(CAST_BLOCK_MESSAGES[blocked])}</small> : null}
-                  </button>
-                </li>
-                );
-              })}
-            </ul>
+            {pickerCantripSpells.length > 0 ? (
+              <section className="composer-spell-picker-group" aria-label={t('Cantrips')}>
+                <h3 className="composer-spell-picker-group-title">{t('Cantrips')}</h3>
+                <ul className="composer-spell-sheet-list">
+                  {pickerCantripSpells.map(spell => {
+                    const blocked = spellPickerBlockReasonKey(character, spell, busy);
+                    return (
+                      <li key={spell.name}>
+                        <SpellPickerRow
+                          spell={spell}
+                          locale={locale}
+                          t={t}
+                          selected={selectedSpell === spell.name}
+                          disabled={Boolean(blocked)}
+                          blockMessage={blocked ? t(CAST_BLOCK_MESSAGES[blocked]) : null}
+                          onPick={() => {
+                            setSelectedSpell(spell.name);
+                            setAction(buildCastAction(character, spell.name));
+                            closeSpellSheet();
+                            actionInputRef.current?.focus();
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            {pickerLeveledSpells.length > 0 ? (
+              <section className="composer-spell-picker-group" aria-label={t('Leveled spells')}>
+                <h3 className="composer-spell-picker-group-title">{t('Leveled spells')}</h3>
+                <ul className="composer-spell-sheet-list">
+                  {pickerLeveledSpells.map(spell => {
+                    const blocked = spellPickerBlockReasonKey(character, spell, busy);
+                    return (
+                      <li key={spell.name}>
+                        <SpellPickerRow
+                          spell={spell}
+                          locale={locale}
+                          t={t}
+                          selected={selectedSpell === spell.name}
+                          disabled={Boolean(blocked)}
+                          blockMessage={blocked ? t(CAST_BLOCK_MESSAGES[blocked]) : null}
+                          onPick={() => {
+                            setSelectedSpell(spell.name);
+                            setAction(buildCastAction(character, spell.name));
+                            closeSpellSheet();
+                            actionInputRef.current?.focus();
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
           </div>
         </>
       )}
