@@ -130,12 +130,12 @@ On conflict, higher rows win for **their scope** only:
 | 7 | Scoped SOT docs | Layout, gameplay contracts, journey harness, etc. |
 | 8 | Historical / archives | Non-binding reference |
 
-**Execution order:** [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) only. MERGED row detail when needed. Historical master queues and backlog prose **must not** set current work against GDD.
+**Execution order:** [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) only. Historical MERGED / EXECUTION_SEQUENCE ladders live under [`docs/archive/historical/`](docs/archive/historical/). Historical master queues **must not** set current work against GDD.
 
 ### Read sequence (every run)
 
 1. **[`design/GDD.md`](design/GDD.md)** — full read before product/engine work (mandatory).  
-2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** + **EXECUTION_SEQUENCE** §4 (*aktuální krok*).  
+2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** (CI/tip evidence) + **CANONICAL_PRIORITY** (*now running*).  
 3. **[`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md)** — when editing or classifying docs.  
 4. **This contract** — process and gates; apply **§1 Self-audit & capability honesty** before telling the owner what you cannot do.  
 5. **Prior handoff** — Latest **seven-section** block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**); **Parent / Grok Build voice coordinators** emit the same block before ending substantive turns — not only Task subagents ([`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc)).
@@ -196,7 +196,7 @@ Detail: [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-s
 
 ## 9. Work practices
 
-- Discover real state (code, tests, `docs/REPO_STATUS_CURRENT.md`, STATE) before editing.  
+- Discover real state (code, tests, [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)) before editing.  
 - Small vertical slices; concrete player value; few strong tests.  
 - Mobile widths 320–430 px for UI.  
 - **Proactive implications:** surface blast radius, missing layers, and paired gates/tests before the owner finds gaps.  
@@ -265,13 +265,13 @@ Full table: [`docs/agent-skills/hard-gates.md`](docs/agent-skills/hard-gates.md)
 **Roll&Die — autonomous product delivery (owner Dec 2025, non-duplicative):**
 
 - **Agent owns verification** — run gates, reproduce CI, update living docs; do not defer routine doc/CI hygiene to the owner.  
-- **Autonomous execution beats historical queues** — follow EXECUTION_SEQUENCE + STATE handoff; do not idle for permission on queued or approved slices.  
+- **Autonomous execution beats historical queues** — follow CANONICAL_PRIORITY + STATE handoff; do not idle for permission on queued or approved slices.  
 - **Missing WebView / human playtest feedback** does not block other safe engineering work; keep proof-type distinctions (Playwright ≠ WebView; CI ≠ fun).  
 - **Owner brings ideas; agent triages** — implement integrated player stages across layers; report decisions, not yes/no permission loops.
 
 On **slice or queue-item completion** (commit pushed or explicit no-commit handoff):
 
-- Take the **next actionable** step from **EXECUTION_SEQUENCE** / STATE (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) **without** owner ping and **without** waiting for prior CI green to **start** the next stage.  
+- Take the **next actionable** step from **CANONICAL_PRIORITY** / STATE slice history **without** owner ping and **without** waiting for prior CI green to **start** the next stage.  
 - Do **not** idle after push because CI is pending/red; continue queue progression or regression repair.  
 - On CI failure: diagnose and repair or revert from cause and evidence — **no arbitrary repair-commit cap**.  
 - **Stability gate** still HALT unrelated product/engine edits on red tip (`ci-fix-only` / harness / STATE repair allowed).  
@@ -358,7 +358,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | Docs-only CI vs autoadvance | “Exit 2 = docs-only” in cursor mirrors | **docs-only** tips may autoadvance when `last_full_matrix_green` ancestor verifies — see CI foundation §4. |
 | One commit vs slice+docs | Nightly “one commit” vs two-commit tranche landings | **One push unit:** 1 commit, or sanctioned product + `docs-rules:` pair (`one_push_policy.py`). |
 | STATE tip vs buffer | Session handoff updates STATE vs daytime pushes | **Buffer** tip/CI/handoff until daily flush or `docs-rules:` **second** after slice — §11 CI foundation; no tip-chase commits. |
-| Execution order | MERGED / STATE / P0–P4 tables | **EXECUTION_SEQUENCE** §2; autoadvance only SRD rows **5–9**. |
+| Execution order | MERGED / STATE / P0–P4 tables | **CANONICAL_PRIORITY**; autoadvance SRD rows **5–9** reads archived EXECUTION_SEQUENCE only. |
 
 ---
 
@@ -392,14 +392,14 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 |------|------|
 | [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) | **Binding ops contract** |
 | [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | CI gate, one-push, buffer §11, autoadvance scope |
-| [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) | Sole **teď / pak** execution order |
+| [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) | Sole **teď / pak** / now-running priority |
 | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Tip, CI evidence, handoff — maintain with ci-as-truth |
-| [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md) | Active row detail (subordinate to SEQUENCE) |
-| [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md) | Condensed product/release pointer |
+| [`docs/archive/historical/MERGED_WORK_QUEUE.md`](docs/archive/historical/MERGED_WORK_QUEUE.md) | MERGED 1–10 detail (historical; stub in `docs/`) |
+| [`design/GDD.md`](design/GDD.md) | Product bible (vision; not a status doc) |
 | [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) | Living vs historical taxonomy |
 | [`docs/NIGHTLY_AGENT_PROMPT.md`](docs/NIGHTLY_AGENT_PROMPT.md) | Cloud automation prompt (trigger checklist) |
 | [`docs/agent-skills/README.md`](docs/agent-skills/README.md) + `*.md` | Sixteen skill procedures |
-| [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) | **Historical** — not current work authority |
+| [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) | **Redirect stub** — body in `docs/archive/historical/`; not current work authority |
 
 ### Agents & tooling (unchanged consumers)
 
@@ -418,7 +418,7 @@ Owner **Cursor user rules** for destructive git/PR steps still apply where they 
 
 Full framework (diagrams, tables, tool paths): **[`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md)**.
 
-**One-line:** push → `ci.yml` classifies **docs-only** vs code → **contracts** always → verify matrix unless docs-only → on tip **success**, autoadvance uses full matrix or **last_full_matrix_green** ancestor → spawn **SRD tranches 6–10** only when EXECUTION_SEQUENCE rows **5–9** are actionable → everything else follows EXECUTION_SEQUENCE manually (Variant A continuous).
+**One-line:** push → `ci.yml` classifies **docs-only** vs code → **contracts** always → verify matrix unless docs-only → on tip **success**, autoadvance uses full matrix or **last_full_matrix_green** ancestor → spawn **SRD tranches 6–10** only when archived EXECUTION_SEQUENCE rows **5–9** are actionable → everything else follows **CANONICAL_PRIORITY** manually (Variant A continuous).
 
 ---
 

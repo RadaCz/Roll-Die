@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-24T20:45Z · **tip SHA:** `edaafd74` (`origin/agent/nightly-development`)
+**Last updated:** 2025-12-24T20:10Z · **tip SHA:** `5e76d30d` (`origin/agent/nightly-development`)
 
-**Priority SOT:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#6a** spine.
+**Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#6a**.
 
-**CI gate (`ci.yml`):** poll tip before push — [run **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) on `edaafd74` may be `in_progress` until conclusion; prior green [run **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810) on `bf747e24`.
+**CI (`ci.yml`):** [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) on `5e76d30d` — **success**; prior green `bf747e24` / [51651938810](https://github.com/RadaCz/DoupeDraka/actions/runs/51651938810).
 
 ## Alive (ships / active)
 
@@ -24,4 +24,4 @@
 - **Local E2E runner:** `.venv-e2e` / stdlib corruption can block `run-tests.mjs` locally; CI remains truth on push.
 - **Physical WebView:** Rada **#18** human; #5c adds checklist pointers only (Playwright ≠ Telegram).
 
-**Read next:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) · [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) · [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) §4.
+**Read next:** CANONICAL_PRIORITY → GDD. Queue duplicates removed; detail in `docs/archive/historical/` only.

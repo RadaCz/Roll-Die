@@ -26,15 +26,15 @@
 | 34.1 | Reaction sim repair | Automated combat / E2E | Test helpers call `decline reaction` when pending; production still requires player choice | `combat_reaction_pending` | Auto-decline in live game | Helpers only | `tests/test_sprint34_1_combat_reaction_simulation.py`, `combat_turn_helpers.py`, `chapter-one-e2e-helpers.ts` |
 | 35 / 35.1 | Level-up L1–L10 | `xp` ≥ 100 per level, cap **`MAX_MVP_LEVEL` (10)**; **no level-up at hp≤0** | Average hit-die HP; combat XP = one level per kill; story XP multi-loop; L2 Action Surge; L4/L8 ASI; L5 class peaks (Extra Attack, Uncanny Dodge, Destroy Undead, L3 slots) | `level`, `hp`, `max_hp`, `spell_slots`, `action_surge_available` | Random HP; level-up while dead; levels **> 10** | Full character payload | `test_sprint35_*`, `test_sprint35_1_*`, `test_sprint15_*`, `test_mvp_class_mechanics.py`, `e2e/level-progression.spec.ts`, `docs/SPRINT_35_LEVEL_PROGRESSION_ACCEPTANCE.md` |
 | 36 | Class features L2 | Level ≥ 2 per class gates | Rogue Cunning Dash/Disengage/Hide (bonus); Cleric CD Preserve Life + Turn Undead (`channel_divinity_available`); Wizard **Arcane Tradition deferred** | `combat_flags`, `channel_divinity_available`, movement/disengage flags | Fake tradition buttons; CD without spend | Persisted payload + idempotent `/actions` | `test_sprint36_class_features.py`, `test_sprint36_1_channel_idempotency.py`, `e2e/rogue-cunning-action.spec.ts`, `e2e/cleric-channel-divinity.spec.ts`, `docs/SPRINT_36_CLASS_FEATURES_ACCEPTANCE.md` |
-| 37 / 37.1 | Closed beta readiness | New hero → chapter complete | Journey map + risk E2E; Lite playable; 4 classes MVP; **Bell Warden boss via UI combat deck** (37.1) | quests, auth, billing, persistence | Claim beta without playtest | Human playtest protocol | `docs/SPRINT_37_CLOSED_BETA_READINESS.md`, `chapter-one-quest.spec.ts`, **`e2e/bell-warden-ui.spec.ts`**, `character-to-adventure.spec.ts`, `CLOSED_BETA_PLAYTEST_GUIDE.md` |
+| 37 / 37.1 | Closed beta readiness | New hero → chapter complete | Journey map + risk E2E; Lite playable; 4 classes MVP; **Bell Warden boss via UI combat deck** (37.1) | quests, auth, billing, persistence | Claim beta without playtest | Human playtest protocol | `docs/archive/sprints/SPRINT_37_CLOSED_BETA_READINESS.md`, `chapter-one-quest.spec.ts`, **`e2e/bell-warden-ui.spec.ts`**, `character-to-adventure.spec.ts`, [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) |
 
 ## E2E (Playwright) player journeys
 
 Not pytest-marked `e2e`; owned by `frontend/e2e/` projects: `chapter-journey`, `combat-saves`, `e2e-smoke`.  
-See `docs/DEVELOPMENT_WORKFLOW_V1.md` for when to run full Playwright matrix.
+See [`DEPLOYMENT.md`](DEPLOYMENT.md) § Agent local test workflow for when to run full Playwright matrix.
 
 ## Changing a contract
 
 1. Update the sprint acceptance doc (if any) and this row — **do not** change behavior only in tests.  
 2. Run `.\scripts\run_tests.ps1 regress` and targeted Playwright project from the dependency map.  
-3. Note the contract change in `PRODUCT_GAP_REGISTER_V1.md` if player-visible.
+3. Note player-visible contract changes in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) session log if material.

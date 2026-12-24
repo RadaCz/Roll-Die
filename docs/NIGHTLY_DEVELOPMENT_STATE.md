@@ -8,13 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **local ahead of origin** — #5c harness + playtest docs pending push; prior origin `edaafd74` (#5b `62721cb8`, `9d720d28`). |
+| **Branch tip** | **`5e76d30d`** (`origin/agent/nightly-development`) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`edaafd74`** — [CI **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) — poll `success` + `head_sha` before claims; prior **`bf747e24`** / **51651938810**. |
+| **CI (poll before green claims)** | Tip **`5e76d30d`** — [run **51655549066**](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) **success** (`head_sha` match); prior **`bf747e24`** / [51651938810](https://github.com/RadaCz/DoupeDraka/actions/runs/51651938810). |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
-| **Now running** | Rada **#6a** Ch1→GH handoff; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
-| **Next product work** | **#6a** playable GH segment; ES §2 **18–19** human/WebView in parallel. |
+| **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 
@@ -541,7 +540,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 
 ## Master queue (single writer) — structural archive **1–15** + numbering pro DoD **16–30**
 
-**North star:** [`NORTH_STAR.md`](NORTH_STAR.md) — product (GDD) + release (master **30**).
+**North star:** [`design/GDD.md`](../design/GDD.md) — product + release (master **30**).
 
 **Operating contract:** [`AGENTS.md`](../AGENTS.md) + [`docs/agent-skills/README.md`](agent-skills/README.md) (skills **1–15**, mirrored in [`.cursor/rules/`](../.cursor/rules/)). [`definition-of-done.md`](agent-skills/definition-of-done.md) — every row has **Done when**. [`stability-gate.md`](agent-skills/stability-gate.md) — **items 9+ do not start until item 7 is DONE** (exact-SHA green). While CI is red on tip, only **item 7** repairs (max **two** commits per failure class) plus **item 8** speedup if green.
 
@@ -900,23 +899,23 @@ World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 | [`docs/agent-skills/**`](agent-skills/README.md) (**18×** MD) | živá | 15 operating skills + README | AGENTS, `.cursor/rules/` | **nechat (SSOT agent proces)** |
 | [`docs/queue-dod-contracts.json`](queue-dod-contracts.json) | živá | DoD 17–30 machine registry | STATE § DoD | **nechat** |
 | [`docs/archive/sprints/SPRINT_*.md`](archive/sprints/SPRINT_12_INTERNAL_PLAYTEST_ACCEPTANCE.md) (**51×**) | mrtvá (archiv) | Sprint acceptance/report archiv | HISTORY_INDEX, pytest názvy | **moved 2025-12-10** → `docs/archive/sprints/` |
-| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | mrtvá | Starý master-plan status + SHAs | DOC_TRUTH_MAP, STATE | **smazat-kandidát**; odkaz v HISTORY |
+| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | stub → archiv | Starý master-plan status + SHAs | DOC_TRUTH_MAP, CANONICAL_PRIORITY | **2025-12-24** stub + `archive/historical/` |
 | [`PRODUCT_REALITY_CHECK.md`](PRODUCT_REALITY_CHECK.md) | mrtvá | Listopad 2025 audit | `product-reality-check-screenshots/` (živé PNG) | **archiv**; složka screenshotů **nechat** |
 | [`CLOSED_BETA_*`](CLOSED_BETA_PLAYTEST_GUIDE.md) (**2×**) | mrtvá | Closed Beta onboarding | CLOSED_ALPHA | **smazat-kandidát** nebo sloučit do ALPHA |
-| [`NARRATOR_V1.md`](NARRATOR_V1.md) / [`NARRATOR_V2.md`](NARRATOR_V2.md) | mrtvá / smíšená | Narrator P1/P2 historie (`clean-main`, starý `main` SHA) | `app/narrator.py`, SPRINT_13 | **sloučit** do jednoho „Narrator contracts“ nebo archiv |
+| [`archive/historical/NARRATOR_V1.md`](archive/historical/NARRATOR_V1.md) / [`NARRATOR_V2.md`](NARRATOR_V2.md) | archiv / smíšená | Narrator P1/P2 historie (`clean-main`, starý `main` SHA) | `app/narrator.py`, SPRINT_13 | V1 **archiv 2025-12-24**; sloučit kontrakty později |
 | [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | živá | Jednotný fyzický Telegram / invite QA SSOT | CLOSED_ALPHA, TELEGRAM_PHONE_QA, FRIENDS | **new 2025-12-10**; nahrazuje archiv `archive/qa/PHYSICAL_*`, `TELEGRAM_MOBILE_QA_V1` |
 | [`docs/archive/qa/`](archive/qa/PHYSICAL_TELEGRAM_QA_V1.md) PHYSICAL V1/V2 + MOBILE V1 | mrtvá (archiv) | Starší QA protokoly (obsah sloučen) | QA_PLAYTEST_PROTOCOL | **moved 2025-12-10** |
-| [`ADVENTURE_EXPERIENCE_V1_*`](ADVENTURE_EXPERIENCE_V1_AUDIT.md) (**2×**) + [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) | mrtvá | AE-1/2/3 audit a DM vize pre-ship | SCENE_PACKAGE spec, shipped director | **archiv**; pravda v kódu + SCENE_PACKAGE §1 |
+| [`archive/historical/ADVENTURE_EXPERIENCE_V1_*`](archive/historical/ADVENTURE_EXPERIENCE_V1_AUDIT.md) (**2×**) + [`archive/historical/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](archive/historical/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) | archiv | AE-1/2/3 audit a DM vize pre-ship | SCENE_PACKAGE spec, shipped director | **archiv 2025-12-24**; pravda v kódu + SCENE_PACKAGE §1 |
 | [`SCENE_PACKAGE_V1_SPEC.md`](SCENE_PACKAGE_V1_SPEC.md) | smíšená | Detailní ScenePackage V1 spec @ starý SHA | `scene_package.py`, OPEN_INTENT | **nechat** dokud není přepsáno; sync reconciliation § |
 | [`SPELLCASTING_CONTRACT_V1.md`](SPELLCASTING_CONTRACT_V1.md) | smíšená | Casting kontrakty V1 | `spells.py`, sprint 31–33 | **sloučit** do ENGINE.md nebo design SPELL |
-| [`COMBAT_*`](COMBAT_COMPLETE_AUDIT.md) (**6×**) + [`COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md) | mrtvá | Combat audity/specs pre-Alpha | ENGINE, sprint 25–34 | **archiv rodina** |
-| [`PRODUCT_UX_*`](PRODUCT_UX_AUDIT_V1.md) + [`PRODUCT_GAP_REGISTER_V1.md`](PRODUCT_GAP_REGISTER_V1.md) + [`PRODUCT_EXPERIENCE_REVAMP_1_AUDIT.md`](PRODUCT_EXPERIENCE_REVAMP_1_AUDIT.md) (**4×**) | mrtvá | UX redesign audity V1 | CORE_LOOP, FANTASY_PLAY (design/) | **archiv** |
-| [`GAMEPLAY_*`](GAMEPLAY_CONTRACTS_V1.md) (**2×**) | mrtvá | Gameplay completeness V1 | GDD | **archiv** |
-| [`STAGING_*`](STAGING_RUNBOOK_V1.md) (**2×**) + [`DEVELOPMENT_WORKFLOW_V1.md`](DEVELOPMENT_WORKFLOW_V1.md) | smíšená | Staging/runbook + workflow V1 | DEPLOYMENT, CLOSED_ALPHA | **sloučit** do DEPLOYMENT appendix |
+| [`COMBAT_COMPLETE_AUDIT.md`](COMBAT_COMPLETE_AUDIT.md) stub + [`archive/historical/COMBAT_*`](archive/historical/COMBAT_FEEL_P0_REPORT.md) | archiv | Combat audity/specs pre-Alpha | ENGINE, sprint 25–34 | **archiv rodina 2025-12-24** |
+| [`archive/historical/PRODUCT_UX_*`](archive/historical/PRODUCT_UX_AUDIT_V1.md) + stub [`PRODUCT_GAP_REGISTER_V1.md`](PRODUCT_GAP_REGISTER_V1.md) | archiv | UX redesign audity V1 | CORE_LOOP, FANTASY_PLAY (design/) | **archiv 2025-12-24** |
+| stub [`GAMEPLAY_COMPLETENESS_AUDIT_V1.md`](GAMEPLAY_COMPLETENESS_AUDIT_V1.md) + živé [`GAMEPLAY_CONTRACTS_V1.md`](GAMEPLAY_CONTRACTS_V1.md) | stub vs živá | Completeness audit vs contracts | GDD | audit **archiv**; contracts **živé** |
+| [`archive/historical/STAGING_*`](archive/historical/STAGING_RUNBOOK_V1.md) + stub [`DEVELOPMENT_WORKFLOW_V1.md`](DEVELOPMENT_WORKFLOW_V1.md) | archiv + stub | Staging/runbook + workflow V1 | DEPLOYMENT, CLOSED_ALPHA | **sloučeno** do DEPLOYMENT § Agent local test workflow |
 | [`E2E_HARNESS_CHECKPOINT_37_4.md`](E2E_HARNESS_CHECKPOINT_37_4.md) | smíšená | Harness snapshot sprint 37.4 | `frontend/e2e/run-tests.mjs`, item 16 | **nechat** do gate 16 DONE |
-| [`CHAPTER_ONE_*SPRINT_11*`](CHAPTER_ONE_ACCEPTANCE_QA_SPRINT_11_3.md) (**2×**) | mrtvá | Chapter One progression sprint 11 | SPRINT_22, e2e spine | **archiv** |
-| [`TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md`](TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md) | mrtvá | Starší test/gameplay diagnostika | ARCHITECTURE_ASSESSMENT | **archiv** |
-| [`AUDIT_4b167ea_*`](AUDIT_4b167ea_REMEDIATION_REPORT.md) + [`FINAL_CHANGE_AUDIT.md`](FINAL_CHANGE_AUDIT.md) | mrtvá | Point-in-time remediations | git log | **archiv** |
+| [`archive/historical/CHAPTER_ONE_*SPRINT_11*`](archive/historical/CHAPTER_ONE_ACCEPTANCE_QA_SPRINT_11_3.md) (**2×**) | archiv | Chapter One progression sprint 11 | SPRINT_22, e2e spine | **archiv 2025-12-24** |
+| [`archive/historical/TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md`](archive/historical/TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md) | archiv | Starší test/gameplay diagnostika | ARCHITECTURE_ASSESSMENT | **archiv 2025-12-24** |
+| [`archive/historical/AUDIT_4b167ea_*`](archive/historical/AUDIT_4b167ea_REMEDIATION_REPORT.md) + [`archive/historical/FINAL_CHANGE_AUDIT.md`](archive/historical/FINAL_CHANGE_AUDIT.md) | archiv | Point-in-time remediations | git log | **archiv 2025-12-24** |
 | [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md) | smíšená | Design research poznámky | GDD | **nechat** nebo přesun do `design/` |
 
 ### Priorita konsolidace (plán — bez mazání v této relaci)
@@ -978,4 +977,4 @@ Glob/root inventura: žádné `*pomoc*`, `*pomo*`, `*pomočka*`, root `*.py`, `d
 | Merge do survivor | **1** (`DEVELOPMENT_WORKFLOW_V1` → `DEPLOYMENT.md` § Agent local test workflow) |
 | Living cross-refs opraveny | **12** souborů (viz `_CONSOLIDATION_RESULT.md`) |
 
-**Queue SOT zmenšeno:** `CANONICAL_PRIORITY` (now) + `RADA_BUILD_QUEUE` (blast) + `EXECUTION_SEQUENCE` (history); `REPO_STATUS_CURRENT` → pointer-only; `NIGHTLY_DEVELOPMENT_BACKLOG` explicitně podřízený CANONICAL.
+**Queue SOT zmenšeno (2025-12-24 pass #2, local):** jen `CANONICAL_PRIORITY` (now + blast appendix); smazáno `NORTH_STAR`, `RADA_BUILD_QUEUE`, `REPO_STATUS`, `BACKLOG`; `EXECUTION_SEQUENCE` + `MERGED` → redirect stub + `archive/historical/`.

@@ -3,22 +3,17 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-16 — AGENTS router + AGENT_CONTRACT §19 dedup; authority hierarchy in AGENT_CONTRACT §6; tip per STATE Snapshot.
+**Last aligned:** 2025-12-24 — queue duplicate purge; **now** SOT = CANONICAL_PRIORITY only; tip per STATE Snapshot.
 
 ---
 
-## Začni tady (≈10 minut)
+## Agent startup (queue)
 
-0. [`design/GDD.md`](../design/GDD.md) — **povinně celé, dřív než cokoliv jiného.** Přeskočení je procesní chyba.
-1. [`NORTH_STAR.md`](NORTH_STAR.md) — condensed product + release north star.
-2. [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **teď / pak** (jediná lineární fronta).
-3. [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) — MERGED **1–10** index, master, Produktová mapping; layer vs tranche.
-4. **Tento soubor** — živá vs historická hierarchie (níže).
-5. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
-6. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + CI; pointer na SEQUENCE head.
-7. [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — MERGED **1–10** detail (závislosti, §).
-8. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` — **ne** 100 sprint MD najednou.
-9. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg`.
+1. [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) (~1 min)
+2. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — sole execution order
+3. [`design/GDD.md`](../design/GDD.md) — before product/code
+
+**This file** indexes living vs historical docs. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) = CI/tip evidence only. UI: open `docs/product-reality-check-screenshots/` + fantasy target plate.
 
 **Pravidlo:** kód + CI + STATE > všechno ostatní.
 
@@ -36,7 +31,7 @@
 
 Alpha Stage A–C Mini App slices are **DONE** on `main`. They are not the next **coding** lead. Friends-play blind spots stay human-gated.
 
-**Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*` may cite old HEAD/CI (e.g. `b3ba284` RED) — prefer STATE + REPO_STATUS + this map; do not mass-delete sprint history.
+**Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*` may cite old HEAD/CI — prefer STATE + CANONICAL + this map; do not mass-delete sprint history.
 
 ---
 
@@ -57,13 +52,10 @@ Hard living set for agents (always):
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) | **40k-foot** alive / dead / at-risk — consult before new work ([`.cursor/rules/project-altitude-map.mdc`](../.cursor/rules/project-altitude-map.mdc)) |
-| [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
+| [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) | **Now running** — sole queue SOT + blast appendix |
+| [`POLISH_PLAN.md`](POLISH_PLAN.md) | Player polish plan (not queue duplicate) |
 | [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Push → CI gate → verify → autoadvance → one-push → Ch1 design contract gates |
-| [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |
 | [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) | Queue numbering + layer/tranche vocabulary |
-| [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star; links execution ladder |
-| [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
-| [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | Canonical HEAD / CI / milestone snapshot |
 | [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | Unified physical Telegram / invite QA SSOT |
 | [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) | Invite + WebView checklist (W1–W11 detail) |
 | [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) | Device QA result table |
@@ -89,7 +81,7 @@ Also living (update when touching that area):
 | [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | Chapter One missing location plate commission pack (style: `whispering-cellar.webp`) |
 | [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md) | 2026-12-06 test-layer / structural honesty assessment (STATE § Architecture assessment) |
 
-**Authority hierarchy (2025-12):** GDD (product) → AGENT_CONTRACT (process) → RULESET_AUTHORITY (mechanics pins) → STATE (handoff snapshot) → code/CI on exact SHA → scoped SOT docs → historical. **Execution order:** EXECUTION_SEQUENCE only. **Avoid duplicate “current work” docs:** REPO_STATUS and this map index truth; ROADMAP / LEDGER / MASTER_PLAN_STATUS are pointers or historical — not competing queues.
+**Authority hierarchy (2025-12):** GDD (product) → AGENT_CONTRACT (process) → RULESET_AUTHORITY (mechanics pins) → CANONICAL_PRIORITY (now) + STATE (CI/tip evidence) → code/CI on exact SHA → scoped SOT docs → historical (`archive/historical/` for ex-EXECUTION_SEQUENCE / MERGED / RADA / NORTH_STAR). ROADMAP / LEDGER / MASTER_PLAN_STATUS are pointers or historical — not competing queues.
 
 ---
 
@@ -116,7 +108,8 @@ Agents **must open and look at** the image files — not only paths in markdown 
 | Doc / glob | Status |
 |------------|--------|
 | [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) | **Architecture contract still valid**; room-expansion phases **FROZEN** |
-| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | Historical master-plan + thin pointer — SHAs often stale |
+| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | **Redirect stub** — full body in `archive/historical/` |
+| `docs/archive/historical/*` | Point-in-time audits, Closed Beta, combat/UX V1, staging runbooks (**2025-12-24** consolidation) |
 | [`PRODUCT_REALITY_CHECK.md`](PRODUCT_REALITY_CHECK.md) | Nov 2025 audit — historical; screenshots folder still a **living visual gate** |
 | `docs/archive/sprints/SPRINT_*` | Sprint archives — **HISTORICAL**; use [`HISTORY_INDEX.md`](HISTORY_INDEX.md) then open one file if needed |
 | `docs/archive/qa/PHYSICAL_TELEGRAM_QA_*`, `TELEGRAM_MOBILE_QA_V1` | Superseded by [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) |

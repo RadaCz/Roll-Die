@@ -238,7 +238,7 @@ Live smoke (same as Railway helper): set `INVITE_BASE_URL` or `RAILWAY_PUBLIC_BA
 
 Do not confuse Fly with the optional self-hosted Docker staging runbook below.
 
-Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md).
 
 ## Continuous integration (GitHub Actions)
 
@@ -279,8 +279,7 @@ played the same scenario on production engine data. Physical Telegram WebView QA
 
 ## Self-hosted staging deployment (Lite-first, optional)
 
-Operational runbook: [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) (architecture, env,
-migrations, backup/rollback, smoke tests).
+Operational runbook (historical detail): [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md) (architecture, env, migrations, backup/rollback, smoke tests).
 
 **Compose stack:** root `docker-compose.yml` builds API (`Dockerfile`), production frontend
 (`frontend/Dockerfile` + `frontend/nginx.conf` proxy `/api` → `api:8000`), Postgres 16 (`pgdata`
@@ -288,7 +287,7 @@ volume), and Telegram bot (`python -m app.bot`). Public staging merges
 **`docker-compose.staging.yml`**: resets Postgres/API/bot ports, binds frontend **`127.0.0.1:5173:80`**
 only (HTTPS terminates on host reverse proxy).
 
-**First staging deploy order** (detail v [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) §4–§6):
+**First staging deploy order** (detail v [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md) §4–§6):
 
 1. Configure `.env.docker` on the server (never commit).
 2. `python scripts/staging_preflight.py .env.docker --mode staging` → exit 0.
@@ -400,3 +399,23 @@ and gateway metrics. `GET /ready` remains a minimal `SELECT 1` probe for orchest
 
 - FastAPI `@app.on_event("startup")` — migrate to lifespan handlers when touching `app/api.py` startup.
 - `datetime.utcnow()` in `app/api.py` — replace with timezone-aware `datetime.now(datetime.UTC)` in a focused pass.
+
+## Agent local test workflow
+
+Condensed from archived [`archive/historical/DEVELOPMENT_WORKFLOW_V1.md`](archive/historical/DEVELOPMENT_WORKFLOW_V1.md) (Sprint 28). Full historical staging runbooks: [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md), [`archive/historical/STAGING_DEVICE_VALIDATION_V1.md`](archive/historical/STAGING_DEVICE_VALIDATION_V1.md). **Invite QA (living):** [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md).
+
+| Goal | Command (repo root, PowerShell) |
+|------|----------------------------------|
+| Fast diagnostic | `.\scripts\run_tests.ps1 fast` |
+| Stop on first failure | `.\scripts\run_tests.ps1 diagnose` |
+| Gameplay regressions | `.\scripts\run_tests.ps1 regress` |
+| Slow story sims | `.\scripts\run_tests.ps1 slow` |
+| Full pytest | `.\scripts\run_tests.ps1 full` |
+| Frontend unit | `cd frontend; npm run test -- --run` |
+| Frontend build | `cd frontend; npm run build` |
+| E2E (local matrix) | `cd frontend; npm run test:e2e` |
+| Agent gates (pre-commit) | `python tools/agent_gates.py pre-commit` |
+
+**Postgres-only:** set `PYTEST_DATABASE_URL`, `alembic upgrade head`, then concurrency/migration tests per [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md).
+
+**Widen suite when:** UI-only → Vitest for touched files; engine rules → `regress` + blast map ([`agent-skills/blast-radius-map.md`](agent-skills/blast-radius-map.md)); API/DB → integration + Alembic job tests. Branch discipline and push gates: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md).

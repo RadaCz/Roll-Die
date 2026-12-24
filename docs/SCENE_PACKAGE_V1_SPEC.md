@@ -9,9 +9,9 @@
 
 | Document | Role after reconciliation |
 |----------|---------------------------|
-| `docs/ADVENTURE_EXPERIENCE_V1_AUDIT.md` | Baseline @ `9fa1001`; **partially obsolete** — see §1.3 |
-| `docs/ADVENTURE_EXPERIENCE_V1_DESIGN.md` | Forward design; **many P0/P1 items still open**; some overlap with shipped AE-1/2/3 |
-| `docs/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md` | Strategic target; ScenePackage/Director naming **adopted here** as V1 spec |
+| `docs/archive/historical/ADVENTURE_EXPERIENCE_V1_AUDIT.md` | Baseline @ `9fa1001`; **partially obsolete** — see §1.3 |
+| `docs/archive/historical/ADVENTURE_EXPERIENCE_V1_DESIGN.md` | Forward design; **many P0/P1 items still open**; some overlap with shipped AE-1/2/3 |
+| `docs/archive/historical/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md` | Strategic target; ScenePackage/Director naming **adopted here** as V1 spec |
 
 **Tests:** This task did **not** execute the test suite. Test files are cited from repository inspection only.
 
