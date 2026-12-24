@@ -8,13 +8,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **`edaafd74`** (`origin/agent/nightly-development`) — #5b hub scroll (`62721cb8`, `9d720d28`) on tip. |
+| **Branch tip** | **local ahead of origin** — #5c harness + playtest docs pending push; prior origin `edaafd74` (#5b `62721cb8`, `9d720d28`). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | **`edaafd74`** — [CI **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) — poll `success` + `head_sha` before claims; prior **`bf747e24`** / **51651938810**. |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
-| **Now running** | Rada **#5c** responsive smoke + WebView checklist pointer; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
-| **Next product work** | **#6a** Ch1→GH spine after #5c; ES §2 **18–19** human/WebView in parallel. |
+| **Now running** | Rada **#6a** Ch1→GH handoff; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
+| **Next product work** | **#6a** playable GH segment; ES §2 **18–19** human/WebView in parallel. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 

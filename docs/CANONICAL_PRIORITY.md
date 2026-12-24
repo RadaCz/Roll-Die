@@ -6,14 +6,14 @@
 
 ## Now running (one line)
 
-**Rada Lane A #5c responsive smoke + WebView checklist pointer → #6a spine (queue order).**
+**Rada Lane A #6a Ch1→GH spine (queue order); #5 parent slice closed after 5c.**
 
 ---
 
 ## Priority stack (when in doubt)
 
 1. **Green gate** — stability gate blocks unrelated product on red `origin/agent/nightly-development`.  
-2. **Rada Lane A** — **#5c** (active) → **#6a** … per table below.  
+2. **Rada Lane A** — **#6a** (active) … per table below.  
 3. **EXECUTION_SEQUENCE §2** — rows **18–19** (CPE human prep + WebView) run **in parallel** with product Lane A; they do **not** reorder Rada #5c. Row **20** is **PAK**.  
 4. **No push during in-progress E2E CI** on origin (poll once before batch push).
 
@@ -21,7 +21,7 @@
 
 ## Active
 
-Rada **#5c** — responsive E2E smoke registration + owner WebView checklist pointers for #5a/#5b narrow layout (human #18 unchanged).
+Rada **#6a** — Ch1→GH handoff + playable GH segment (large; see `RADA_BUILD_QUEUE.md`). Human WebView **#18** unchanged.
 
 ---
 
@@ -32,7 +32,7 @@ Rada **#5c** — responsive E2E smoke registration + owner WebView checklist poi
 | 1–4 | Combat HUD, density, inventory, campaign empty | med–low | **done** | `4cd292fe`…`e4011980` |
 | **5a** | Combat narrow WebView safe-area | med | **done** | `67b9e843`, `51101c3a`, `e27709cf` |
 | **5b** | Hub/home scroll density | med | **done** | `62721cb8`, `9d720d28` |
-| **5c** | Responsive smoke + WebView checklist pointer | low–med | **active** | human WebView: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
+| **5c** | Responsive smoke + WebView checklist pointer | low–med | **done** | `1803edc4`; human WebView: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
 | 6a→6c | Ch1→GH→Echo spine | very large | partial | after #5 parent slice |
 | 7a→7b | Fantasy visual pass | large | partial | queue order |
 | 8+ | Stars, Ch2, … | per `RADA_BUILD_QUEUE.md` | partial / not started | queue order |

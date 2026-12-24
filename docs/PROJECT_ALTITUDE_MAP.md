@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-24T20:45Z · **tip SHA:** `edaafd74` (`origin/agent/nightly-development`)
 
-**Priority SOT:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#5c** → **#6a**.
+**Priority SOT:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#6a** spine.
 
 **CI gate (`ci.yml`):** poll tip before push — [run **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) on `edaafd74` may be `in_progress` until conclusion; prior green [run **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810) on `bf747e24`.
 
@@ -10,7 +10,7 @@
 
 - **Branch:** `agent/nightly-development` only for agents; **`main`** = owner merge + Railway phone test.
 - **CI:** single **CI gate** (`ci.yml`); matrix slugs plain-language (`chapter-one-spine`, `regression-class-cellar`, `extended-smoke`, …).
-- **Rada Lane A:** #1–4 + **#5a** + **#5b** **done** (`62721cb8`, `9d720d28`); **#5c** responsive smoke + WebView checklist **active**.
+- **Rada Lane A:** #1–4 + **#5** sub-rows **done** (`5c` harness `1803edc4`); **#6a** Ch1→GH **active**.
 - **E2E rename:** landed through `bf747e24`; hub/combat narrow layout on tip.
 
 ## Dead (gone / human-only)
