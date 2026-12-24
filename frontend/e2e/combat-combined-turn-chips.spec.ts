@@ -62,18 +62,23 @@ test('combined turn shows hero and foe outcome chips at 430×560', async ({ page
   await syncPlayScreen(page);
 
   const events = await fetchCharacterEvents(request, token, fighter.id, 30);
-  const latestAttack = [...events].reverse().find(
-    event => /^attack/i.test(event.action) && event.resolution?.beats?.length,
-  );
-  expect(latestAttack?.resolution?.combat_beat_focus?.last_hero_beat_index, 'engine must pin hero beat').not.toBeUndefined();
+  const latestAttack = [...events].reverse().find(event => {
+    if (!/^attack/i.test(event.action)) return false;
+    const beats = (event.resolution as { beats?: unknown[] } | undefined)?.beats;
+    return Array.isArray(beats) && beats.length > 0;
+  });
+  const resolution = latestAttack?.resolution as {
+    beats?: { actor?: string }[];
+    combat_beat_focus?: { last_hero_beat_index?: number; last_enemy_beat_index?: number };
+  } | undefined;
+  expect(resolution?.combat_beat_focus?.last_hero_beat_index, 'engine must pin hero beat').not.toBeUndefined();
 
   const heroChips = page.getByTestId('combat-hero-outcome-chips');
   await expect(heroChips.locator('.combat-result-chip').first()).toBeVisible({ timeout: 20_000 });
 
-  const focus = latestAttack?.resolution?.combat_beat_focus;
-  const enemyIndex = focus?.last_enemy_beat_index;
+  const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
   if (enemyIndex != null) {
-    const enemyBeat = latestAttack?.resolution?.beats?.[enemyIndex];
+    const enemyBeat = resolution?.beats?.[enemyIndex];
     expect(enemyBeat?.actor).toBe('enemy');
     await expect(page.getByTestId('combat-foe-counter')).toBeVisible({ timeout: 10_000 });
     const foeBeat = flattenResolutionBeats(events).find(
