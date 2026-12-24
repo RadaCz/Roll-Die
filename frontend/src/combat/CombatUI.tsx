@@ -478,6 +478,12 @@ export function CombatMoment({
     () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'hero' }),
     [chipBeat?.resolution, locale],
   );
+  const foeChips = useMemo(
+    () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'enemy' }),
+    [chipBeat?.resolution, locale],
+  );
+  const showFoeCounter = foeChips.length > 0
+    && chipBeat?.resolution?.combat_beat_focus?.last_enemy_beat_index != null;
   const nextHint = useMemo(
     () => suggestNextCombatAction(character, locale, t, spells),
     [character, locale, t, spells],
@@ -556,7 +562,7 @@ export function CombatMoment({
               </p>
             )}
             {hasStructured ? (
-              <ul className="combat-result-chips" role="list">
+              <ul className="combat-result-chips" role="list" data-testid="combat-hero-outcome-chips">
                 {chips.map(chip => (
                   <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
                 ))}
@@ -569,6 +575,16 @@ export function CombatMoment({
               </ul>
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
+            )}
+            {showFoeCounter && (
+              <div className="combat-result-foe-counter" data-testid="combat-foe-counter">
+                <h3 className="combat-result-heading combat-result-foe-heading">{t('Foe counter')}</h3>
+                <ul className="combat-result-chips" role="list">
+                  {foeChips.map(chip => (
+                    <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </article>
           <article className="combat-result-layer combat-result-story">

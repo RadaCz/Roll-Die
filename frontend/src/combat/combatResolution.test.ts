@@ -475,6 +475,9 @@ describe('AC16-4 resolution chips', () => {
     const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
     expect(heroChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(true);
     expect(heroChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(false);
+    const foeChips = chipsFromResolution(resolution, 'en', { chipActor: 'enemy' });
+    expect(foeChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(true);
+    expect(foeChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(false);
     const allChips = chipsFromResolution(resolution, 'en');
     expect(allChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(true);
   });

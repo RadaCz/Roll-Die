@@ -4171,6 +4171,18 @@
   background: color-mix(in srgb, var(--surface-deep) 94%, #000);
 }
 
+.combat-result-foe-counter {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle, #2a3540) 65%, transparent);
+}
+
+.combat-result-foe-heading {
+  font-size: 0.72rem;
+  margin-bottom: 0.35rem;
+  opacity: 0.92;
+}
+
 .combat-result-heading {
   margin: 0 0 6px;
   font-size: 0.75rem;

@@ -343,6 +343,7 @@ const cs: Record<string, string> = {
   Tactics: 'Taktika',
   'Movement and defense': 'Pohyb a obrana',
   'Turn outcome': 'Výsledek',
+  'Foe counter': 'Protiúder nepřítele',
   'What next': 'Co dál',
   'Structured turn facts are unavailable for this entry.': 'U tohoto staršího záznamu podrobnosti tahu chybí.',
   'Mechanical details (legacy)': 'Mechanické podrobnosti (starší záznam)',
