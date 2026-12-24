@@ -85,6 +85,8 @@ export const DEDICATED_SPECS = {
   wizardChillTouch: 'e2e/wizard-chill-touch.spec.ts',
   /** Harness wizard: Shocking Grasp metal-armor advantage chip. */
   wizardShockingGraspMetal: 'e2e/wizard-shocking-grasp-metal.spec.ts',
+  /** Harness wizard: Acid Splash secondary target chip with adjacent goblin. */
+  wizardAcidSplash: 'e2e/wizard-acid-splash.spec.ts',
   /** Human rogue Mini App: cellar free text dismantles the spare dagger. */
   rogueDismantleDagger: 'e2e/rogue-dismantle-dagger.spec.ts',
   /** Human rogue: pack card dismantles the spare dagger into a white shard. */
@@ -271,6 +273,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.bardViciousMockery]: 180_000,
   [DEDICATED_SPECS.wizardChillTouch]: 180_000,
   [DEDICATED_SPECS.wizardShockingGraspMetal]: 180_000,
+  [DEDICATED_SPECS.wizardAcidSplash]: 180_000,
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.rogueDismantlePack]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
@@ -484,6 +487,7 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.bardViciousMockery, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardChillTouch, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardShockingGraspMetal, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardAcidSplash, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantlePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFuse, '--retries=0'),

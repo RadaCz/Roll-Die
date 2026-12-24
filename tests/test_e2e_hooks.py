@@ -106,6 +106,7 @@ def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
         f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
         f"/characters/{char_id}/__e2e/cellar-goblin-combat",
         f"/characters/{char_id}/__e2e/cellar-animated-armor-combat",
+        f"/characters/{char_id}/__e2e/cellar-hobgoblin-acid-splash-combat",
         f"/characters/{char_id}/__e2e/white-shards",
         f"/characters/{char_id}/__e2e/green-crafted",
     ):
@@ -172,6 +173,17 @@ def test_e2e_hooks_owner_and_endpoints(client, monkeypatch):
     assert hero_armor["in_combat"] is True
     assert hero_armor["combat_turn"] == "player"
     assert "animated" in (hero_armor.get("combatant") or {}).get("name", "").lower()
+
+    hob = client.post(
+        f"/characters/{char_id}/__e2e/cellar-hobgoblin-acid-splash-combat",
+        headers=headers,
+    )
+    assert hob.status_code == 200
+    hob_body = hob.json()
+    hero_hob = hob_body if hob_body.get("in_combat") is not None else hob_body["character"]
+    assert hero_hob["in_combat"] is True
+    assert hero_hob["combat_turn"] == "player"
+    assert (hero_hob.get("combat_adjacent_enemy") or {}).get("template_key") == "goblin"
     _clear_settings_cache()
 
 

@@ -425,6 +425,20 @@ export async function seedCellarAnimatedArmorCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Hobgoblin + adjacent goblin for Acid Splash secondary-target E2E. */
+export async function seedCellarHobgoblinAcidSplashCombat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/cellar-hobgoblin-acid-splash-combat`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E cellar hobgoblin acid splash combat seed failed').toBeTruthy();
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
 export async function seedBanditLedgerEvidence(
   request: APIRequestContext,
   token: string,
