@@ -39,7 +39,14 @@ def resolve_spell_save_damage(
         source_id=spell_name.casefold().replace(" ", "_"),
     )
     context = f"You cast {spell_name}."
-    save_result = perform_monster_saving_throw(engine, monster, request)
+    from app.e2e_rng import E2E_PIN_NEXT_MONSTER_SAVE_FAIL, parse_e2e_rng_base
+
+    roll_kw: dict = {}
+    if parse_e2e_rng_base() is not None and character.quest_flags.pop(
+        E2E_PIN_NEXT_MONSTER_SAVE_FAIL, None
+    ):
+        roll_kw["roll_d20"] = lambda: 1
+    save_result = perform_monster_saving_throw(engine, monster, request, **roll_kw)
     lines = format_saving_throw_lines(save_result, context=context)
     extras: dict = {}
 
