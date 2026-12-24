@@ -1,5 +1,6 @@
 """Green Hand / Moonbroken Landing — first post–Chapter One adventure beat.
 
+Player label: **Green Hand** (`green_hand_*` persistence keys unchanged — see `app.campaign_display_names`).
 Reuses existing travel, skill checks, combat spawn, quest flags, and campaign facts.
 Chapter One moral residue changes DCs and copy; no parallel engine.
 """

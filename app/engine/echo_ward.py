@@ -1,5 +1,7 @@
 """Echo Ward — post–Green Hand adventure with a different conflict shape.
 
+Player label: **Echo Ward** (`echo_ward_*` persistence keys unchanged — see `app.campaign_display_names`).
+
 Magic, exploration, a crypt ward trap, class-relevant options, and a moral bind/silence
 choice — not another brass smuggler ledger.
 

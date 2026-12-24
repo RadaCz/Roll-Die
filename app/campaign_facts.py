@@ -1,4 +1,8 @@
-"""Structured canonical campaign memory — engine-authored facts with stable identity."""
+"""Structured canonical campaign memory — engine-authored facts with stable identity.
+
+Player-facing labels for ``green_hand_*`` / ``echo_ward_*`` flag families (keys unchanged in saves):
+``app.campaign_display_names`` and ``docs/RENAME_MAP_PLAYER_FACING.md``.
+"""
 
 from __future__ import annotations
 

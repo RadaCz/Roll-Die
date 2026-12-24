@@ -28,7 +28,7 @@ from app.engine.service import GameEngine
 from app.engine.srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 
-def _hero_after_ch1_coda(game: GameEngine):
+def _hero_after_chapter_one_coda(game: GameEngine):
     hero = game.create_character(
         1,
         "Arin",
@@ -96,7 +96,7 @@ def test_echo_bound_lowers_toll_gold():
 
 def test_cold_stare_uses_intimidation_and_keeps_fail_forward(monkeypatch):
     game = GameEngine(random.Random(2))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     seen: list[str] = []
@@ -128,7 +128,7 @@ def test_cold_stare_uses_intimidation_and_keeps_fail_forward(monkeypatch):
 
 def test_missing_courier_mark_does_not_spend_the_toll_attempt():
     game = GameEngine(random.Random(4))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     result, _ = game.resolve_action(
@@ -148,7 +148,7 @@ def test_echo_silence_changes_landing_toll_price_and_survives_reload():
     from app.engine.green_hand_arc import toll_gold_gp
 
     game = GameEngine(random.Random(5))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_LANDING_SURVEYED] = True
     hero.location = LANDING
@@ -178,7 +178,7 @@ def test_echo_silence_changes_landing_toll_price_and_survives_reload():
 
 def test_conditional_pay_does_not_spend_toll_gold():
     game = GameEngine(random.Random(6))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_LANDING_SURVEYED] = True
     hero.location = LANDING
@@ -232,7 +232,7 @@ def test_echo_silence_closes_waterway_bargain_after_reload():
 
 def test_intimidate_rell_uses_intimidation_skill(monkeypatch):
     game = GameEngine(random.Random(2))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
 
@@ -256,7 +256,7 @@ def test_intimidate_rell_uses_intimidation_skill(monkeypatch):
 def test_moonbroken_cz_survey_free_text():
     """Representative CZ free-text agency at the landing (no per-class matrix)."""
     game = GameEngine(random.Random(3))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     result, _ = game.resolve_action(
@@ -271,7 +271,7 @@ def test_moonbroken_cz_survey_free_text():
 
 def test_accept_quest_and_pay_toll():
     game = GameEngine(random.Random(1))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     assert main_quest_step_id(hero.quest_flags) == "green_hand_quest_accepted"
 
     result, _ = game.resolve_action(hero, "ask Caldus about the green hand tolls", None)
@@ -304,7 +304,7 @@ def test_accept_quest_and_pay_toll():
 
 def test_inquire_persuade_does_not_roll_skill():
     game = GameEngine(random.Random(88))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     rolled = []
@@ -326,7 +326,7 @@ def test_inquire_persuade_does_not_roll_skill():
 
 def test_persuade_toll_with_real_bandit_mercy(monkeypatch):
     game = GameEngine(random.Random(2))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_MC_HELPED_BANDIT] = True
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
@@ -351,7 +351,7 @@ def test_persuade_toll_with_real_bandit_mercy(monkeypatch):
 
 def test_persuade_failure_blocks_retry(monkeypatch):
     game = GameEngine(random.Random(3))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
 
@@ -374,7 +374,7 @@ def test_persuade_failure_blocks_retry(monkeypatch):
 
 def test_persuade_failure_then_short_gold_pay_blocked_then_fight(monkeypatch):
     game = GameEngine(random.Random(31))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     hero.gold = 3
@@ -408,7 +408,7 @@ def test_persuade_failure_then_short_gold_pay_blocked_then_fight(monkeypatch):
 
 def test_flee_after_persuade_fail_omits_retry_words(monkeypatch):
     game = GameEngine(random.Random(32))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_TOLL_PERSUADE_FAILED] = True
     hero.location = LANDING
@@ -431,7 +431,7 @@ def test_flee_after_persuade_fail_omits_retry_words(monkeypatch):
 
 def test_fight_engage_does_not_complete_quest_flee_keeps_open(monkeypatch):
     game = GameEngine(random.Random(4))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     hero.hp = 40
@@ -465,7 +465,7 @@ def test_fight_engage_does_not_complete_quest_flee_keeps_open(monkeypatch):
 
 def test_fight_victory_requires_engaged_blade():
     game = GameEngine(random.Random(5))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     hero.hp = 40
@@ -485,7 +485,7 @@ def test_unrelated_landing_kill_does_not_complete_without_engage():
     from app.engine.encounters import build_monster
 
     game = GameEngine(random.Random(6))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     # No engage flag — random kill must not finish the toll.
@@ -498,7 +498,7 @@ def test_unrelated_landing_kill_does_not_complete_without_engage():
 
 def test_courier_and_soft_ledger_use_persuade_path(monkeypatch):
     game = GameEngine(random.Random(7))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_MC_HELPED_BANDIT] = True
     hero.location = LANDING
@@ -533,7 +533,7 @@ def test_scene_package_at_landing():
     from app.director.scene_package import build_scene_package
 
     game = GameEngine(random.Random(8))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     package = build_scene_package(hero)
@@ -553,7 +553,7 @@ def test_scene_package_at_landing():
 
 def test_caldus_follow_up_names_green_hand_road():
     game = GameEngine(random.Random(9))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     result, _ = game.resolve_action(hero, "talk to Caldus", None)
     joined = " ".join(result.events).casefold()
     assert "green hand" in joined or "moonbroken" in joined
@@ -566,7 +566,7 @@ def test_encode_decode_preserves_green_hand_flags():
     from app.engine.equipment import load_character_state
 
     game = GameEngine(random.Random(10))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_TOLL_PAID] = True
     hero.quest_flags[FLAG_QUEST_COMPLETE] = True
@@ -592,7 +592,7 @@ def test_intimidate_success_changes_soft_ledger_and_vex_dc(monkeypatch):
     from app.engine.green_hand_brass_yard import persuade_vex_dc
 
     game = GameEngine(random.Random(11))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     _succeed_landing_social(
@@ -620,7 +620,7 @@ def test_deceive_success_denies_named_fence_and_raises_vex_dc(monkeypatch):
     from app.engine.green_hand_brass_yard import persuade_vex_dc
 
     game = GameEngine(random.Random(12))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     _succeed_landing_social(
@@ -642,7 +642,7 @@ def test_deceive_success_denies_named_fence_and_raises_vex_dc(monkeypatch):
 
 def test_guidance_without_the_cantrip_does_not_spend_rells_attempt():
     game = GameEngine(random.Random(13))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     result, _ = game.resolve_action(
@@ -659,7 +659,7 @@ def test_inspect_toll_rope_names_the_pier_and_survives_survey():
     from app.director.scene_package import build_scene_package
 
     game = GameEngine(random.Random(14))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     result, _ = game.resolve_action(hero, "inspect the toll rope", None)
@@ -675,7 +675,7 @@ def test_showing_courier_mark_opens_soft_ledger_after_intimidation(monkeypatch):
     from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
 
     game = GameEngine(random.Random(15))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.location = LANDING
     _succeed_landing_social(
@@ -697,7 +697,7 @@ def test_empty_courier_mark_claim_does_not_open_vex():
     from app.engine.green_hand_brass_yard import FLAG_NORTH_YARD_KNOWN
 
     game = GameEngine(random.Random(16))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.location = "The North Brass Yard"
     hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
     result, _ = game.resolve_action(hero, "show Vex the courier mark", None)
@@ -771,7 +771,7 @@ def test_rell_guidance_uses_pending_die_without_recast():
 
 def test_rell_guidance_reject_does_not_spend_the_toll_attempt():
     game = GameEngine(random.Random(4))
-    hero = _hero_after_ch1_coda(game)
+    hero = _hero_after_chapter_one_coda(game)
     hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
     hero.quest_flags[FLAG_LANDING_SURVEYED] = True
     hero.location = LANDING
