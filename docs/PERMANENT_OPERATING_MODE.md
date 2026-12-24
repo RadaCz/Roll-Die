@@ -104,6 +104,12 @@ Workers continue the numbered inventory / CANONICAL chain until **caller `stop`*
 
 ---
 
+## 7.1 No push until origin tip CI green (hard — owner)
+
+**NEVER** push to `origin/agent/nightly-development` until the **`ci.yml`** test gate is **success** on the **current origin tip** `head_sha` (ci-as-truth: run # + matching SHA). If that run is **pending** or **in_progress**, **wait** for completion before the **next** push. Continue local commits and queue execution; only **push** is gated. Canonical mirror: [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc) § **No push until origin tip CI green** · [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) standing contract.
+
+---
+
 ## 8. Authority stack (one line)
 
 `AGENTS.md` → `GDD.md` → `AGENT_CONTRACT.md` → **CANONICAL Phase N #k** → code/CI. Historical ladders: [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) §2 **history only** — not live queue (**Phase 0 #4 partial**).

@@ -48,7 +48,7 @@ Before `CallDynamicTool` → `Task`, confirm the `prompt` string includes **all*
 | **Goal** | Active slice — cite **`Phase N #k`** from [`CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) + acceptance in one short block. |
 | **Tip SHA** | `origin/agent/nightly-development` tip + **local HEAD** if different; CI run # / conclusion if claiming green. |
 | **SOT / single editor** | Explicit: no parallel edits to CANONICAL, AGENT_CONTEXT, STATE, RADA_BUILD_QUEUE headers; coordinator holds [`sot-single-editor.mdc`](sot-single-editor.mdc) locks. |
-| **Read AGENT_CONTEXT** | Instruct worker to read [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) first (tip, owner gates, in-progress). |
+| **Read AGENT_CONTEXT + altitude map (live excerpts)** | Paste **concrete lines** from live [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) (**Last updated (UTC)** and/or **origin tip** from the CI sync table) and from live [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) (**Last updated** and/or **origin tip**). `validate_spawn_prompt.py` **HALT**s if excerpts are missing or do not match the current files — mentioning the filename alone is **not** enough. |
 | **Return HANDOFF** | Require seven-section block from [`HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) before worker exit. |
 | **Prior worker** | `## Prior worker handoff` — full prior block, or `none — first worker in chain` on first spawn. |
 

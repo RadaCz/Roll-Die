@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2025-12-24T22:42Z · **origin tip:** `0189d6dc` · **landed:** Phase 0 **#6** CI watcher + dispatch
+**Last updated:** 2025-12-24T22:20Z · **origin tip:** `b272a010` · **landed:** Phase 1 **#3** chips + **#2** economy API
 
-**Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 0 **#1–#6** done locally → **Phase 1 #2** engine spine next.
+**Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 1 mechanical spine **#2–#4** active.
 
-**CI (`ci.yml`):** run **#1803** on `be5bad11` **success** (owner override). Poll after Phase 0 #6 push.
+**CI (`ci.yml`):** **#1805** `7a31a335` **success**; **#1806–#1807** on newer tips — poll ci-as-truth.
 
 ## Alive (ships / active)
 

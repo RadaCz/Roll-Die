@@ -25,6 +25,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 STAMP_PATH = REPO / ".agent" / "reflection-stamp.json"
+BLAST_RADIUS_STAMP_PATH = REPO / ".agent" / "blast-radius-stamp.json"
+BRANCH_WORKER_LOCK_PATH = REPO / ".agent" / "locks" / "branch_worker.lock"
 DOD_STAMP_PATH = REPO / ".agent" / "dod-commit-stamp.json"
 QUALITY_GATE_16_PATH = REPO / "docs" / "quality-gate-16-spine.json"
 QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
@@ -357,8 +359,6 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
         return
     if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
         if is_rada_queue_standalone_docs_commit(paths):
-            return
-        if is_canonical_startup_standalone_docs_commit(paths):
             return
         if is_docs_archive_consolidation_standalone_commit(paths):
             return
@@ -1334,6 +1334,23 @@ def _latest_ci_conclusion(head_sha: str) -> str | None:
 def _is_repair_only(paths: list[str]) -> bool:
     if not paths:
         return False
+    normalized_paths = [p.replace("\\", "/") for p in paths]
+    # CI-fix bundle: resolver change under app/ with paired tests/ (no UI/harness mix).
+    if (
+        any(p.startswith("app/") for p in normalized_paths)
+        and any(p.startswith("tests/") for p in normalized_paths)
+        and all(
+            p.startswith("tests/")
+            or p.startswith("app/")
+            or p.startswith("docs/NIGHTLY_DEVELOPMENT_STATE")
+            or (
+                p.startswith("frontend/src/")
+                and (p.endswith(".test.ts") or p.endswith(".test.tsx"))
+            )
+            for p in normalized_paths
+        )
+    ):
+        return True
     for path in paths:
         normalized = path.replace("\\", "/")
         if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
@@ -1458,6 +1475,162 @@ def cmd_reflection_stamp(ns: argparse.Namespace) -> int:
     return 0
 
 
+def staged_paths_requiring_blast_radius(paths: list[str]) -> list[str]:
+    """Frontend/UI and engine paths require blast-radius stamp before commit."""
+    required: list[str] = []
+    for path in paths:
+        normalized = _normalize_gate_path(path)
+        if normalized.startswith("frontend/src/"):
+            required.append(normalized)
+        elif normalized.startswith("app/engine/"):
+            required.append(normalized)
+    return sorted(set(required))
+
+
+def require_blast_radius_stamp(staged: list[str]) -> None:
+    required = staged_paths_requiring_blast_radius(staged)
+    if not required:
+        return
+    if not BLAST_RADIUS_STAMP_PATH.is_file():
+        _die(
+            "blast-radius GATE (standing coordinator workflow): staged frontend/UI or "
+            "app/engine paths without a blast-radius stamp.\n"
+            f"  Paths requiring assessment: {required}\n"
+            "  Post blast-radius assessment (docs/agent-skills/blast-radius-map.md), then:\n"
+            f"    python tools/agent_gates.py blast-radius-stamp --paths {' '.join(required)}"
+        )
+    try:
+        stamp = json.loads(BLAST_RADIUS_STAMP_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"blast-radius GATE: stamp unreadable: {exc}")
+    stamped = {_normalize_gate_path(p) for p in (stamp.get("paths") or [])}
+    missing = [p for p in required if p not in stamped]
+    if missing:
+        _die(
+            "blast-radius GATE: stamp does not cover all staged engine/UI paths.\n"
+            f"  Missing from stamp: {missing}\n"
+            f"  Re-run blast-radius-stamp with the full staged path list."
+        )
+
+
+def cmd_blast_radius_stamp(ns: argparse.Namespace) -> int:
+    paths = sorted({_normalize_gate_path(p) for p in ns.paths})
+    BLAST_RADIUS_STAMP_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "paths": paths,
+        "digest": hashlib.sha256("\n".join(paths).encode()).hexdigest()[:16],
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    BLAST_RADIUS_STAMP_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"blast-radius stamp written: {BLAST_RADIUS_STAMP_PATH} ({len(paths)} paths)")
+    return 0
+
+
+def cmd_blast_radius_require(_: argparse.Namespace) -> int:
+    staged = staged_paths()
+    if staged:
+        require_blast_radius_stamp(staged)
+    return 0
+
+
+def _read_branch_worker_lock() -> dict | None:
+    if not BRANCH_WORKER_LOCK_PATH.is_file():
+        return None
+    try:
+        data = json.loads(BRANCH_WORKER_LOCK_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (json.JSONDecodeError, OSError):
+        return {"holder": "<unreadable>", "since": "?"}
+
+
+def cmd_single_worker_lock_check(_: argparse.Namespace) -> int:
+    lock = _read_branch_worker_lock()
+    if not lock:
+        return 0
+    holder = (os.environ.get("AGENT_WORKER_HOLDER") or "").strip()
+    lock_holder = str(lock.get("holder") or "").strip()
+    if holder and holder == lock_holder:
+        return 0
+    _die(
+        "single-worker-lock GATE (subagent-model / coordinator-workflow): another worker "
+        f"holds branch lock {lock_holder!r} since {lock.get('since')!r}.\n"
+        "  Only one implementation worker may commit on agent/nightly-development.\n"
+        "  If you own this session: python tools/agent_gates.py worker-lock-acquire --holder <id>\n"
+        f"  Lock file: {BRANCH_WORKER_LOCK_PATH}"
+    )
+    return 1
+
+
+def cmd_worker_lock_acquire(ns: argparse.Namespace) -> int:
+    holder = ns.holder.strip()
+    if not holder:
+        _die("worker-lock-acquire: --holder is required")
+    BRANCH_WORKER_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    existing = _read_branch_worker_lock()
+    if existing and str(existing.get("holder")) != holder and not ns.force:
+        _die(
+            f"single-worker-lock GATE: lock held by {existing.get('holder')!r}; "
+            "release or use --force"
+        )
+    payload = {
+        "holder": holder,
+        "branch": BRANCH,
+        "since": datetime.now(timezone.utc).isoformat(),
+    }
+    BRANCH_WORKER_LOCK_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"branch worker lock acquired: {holder}")
+    return 0
+
+
+def cmd_worker_lock_release(ns: argparse.Namespace) -> int:
+    holder = ns.holder.strip()
+    lock = _read_branch_worker_lock()
+    if not lock:
+        return 0
+    if str(lock.get("holder")) != holder and not ns.force:
+        _die(
+            f"single-worker-lock GATE: cannot release — lock held by {lock.get('holder')!r}, "
+            f"not {holder!r}"
+        )
+    if BRANCH_WORKER_LOCK_PATH.is_file():
+        BRANCH_WORKER_LOCK_PATH.unlink()
+    print(f"branch worker lock released: {holder}")
+    return 0
+
+
+def require_origin_tip_ci_green_for_push() -> None:
+    """Owner push rule: no push until ci.yml success on current origin tip (build-queue-auto-advance)."""
+    if _current_branch() != BRANCH:
+        return
+    tip = _origin_tip_sha()
+    if not tip:
+        _die(
+            "green-ci-before-push GATE: cannot resolve origin/agent/nightly-development tip "
+            "(git fetch origin)."
+        )
+    run = _latest_ci_run_for_sha(tip)
+    if not run:
+        _die(
+            "green-ci-before-push GATE: no ci.yml run found for origin tip "
+            f"{tip[:12]}… — cannot push (ci-as-truth)."
+        )
+    status = run.get("status")
+    conclusion = run.get("conclusion")
+    run_id = run.get("databaseId")
+    if status == "in_progress" or status == "queued" or status == "pending":
+        _die(
+            "green-ci-before-push GATE: origin tip CI is still in flight "
+            f"(status={status!r}, run_id={run_id}, tip={tip[:12]}…).\n"
+            "  Wait for ci.yml to complete success on the current tip before push."
+        )
+    if status != "completed" or conclusion != "success":
+        _die(
+            "green-ci-before-push GATE: origin tip CI is not green "
+            f"(status={status!r}, conclusion={conclusion!r}, run_id={run_id}, tip={tip[:12]}…).\n"
+            "  Repair or wait for green ci.yml on the tip you extend before push."
+        )
+
+
 def cmd_local_repro_mark(ns: argparse.Namespace) -> int:
     LOCAL_REPRO_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -1556,6 +1729,7 @@ def _frontend_typecheck_before_push() -> int:
 
 
 def cmd_cost_push(ns: argparse.Namespace) -> int:
+    require_origin_tip_ci_green_for_push()
     code = cmd_docs_buffer_local(ns)
     if code != 0:
         return code
@@ -1594,6 +1768,12 @@ def cmd_pre_commit(_: argparse.Namespace) -> int:
     code = cmd_open_intent_architecture(_)
     if code != 0:
         return code
+    code = cmd_single_worker_lock_check(_)
+    if code != 0:
+        return code
+    code = cmd_blast_radius_require(_)
+    if code != 0:
+        return code
     return cmd_clean_commit(_)
 
 
@@ -1624,6 +1804,25 @@ def main() -> int:
     sub.add_parser("reflection-require", help="Require stamp before shared-module edits")
     p_stamp = sub.add_parser("reflection-stamp", help="Record reflection after chat post")
     p_stamp.add_argument("--paths", nargs="+", required=True)
+    p_blast_stamp = sub.add_parser(
+        "blast-radius-stamp",
+        help="Record blast-radius assessment before staging frontend/src or app/engine",
+    )
+    p_blast_stamp.add_argument("--paths", nargs="+", required=True)
+    sub.add_parser(
+        "blast-radius-require",
+        help="Fail when staged frontend/src or app/engine lack blast-radius stamp",
+    )
+    sub.add_parser(
+        "single-worker-lock-check",
+        help="Fail pre-commit when another AGENT_WORKER_HOLDER holds branch lock",
+    )
+    p_w_acquire = sub.add_parser("worker-lock-acquire", help="Acquire single-worker branch lock")
+    p_w_acquire.add_argument("--holder", required=True)
+    p_w_acquire.add_argument("--force", action="store_true")
+    p_w_release = sub.add_parser("worker-lock-release", help="Release single-worker branch lock")
+    p_w_release.add_argument("--holder", required=True)
+    p_w_release.add_argument("--force", action="store_true")
 
     p_mark = sub.add_parser("local-repro-mark", help="Mark local repro (blocks naive push)")
     p_mark.add_argument("--failure-class", required=True)
@@ -1704,6 +1903,11 @@ def main() -> int:
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
+        "blast-radius-stamp": cmd_blast_radius_stamp,
+        "blast-radius-require": cmd_blast_radius_require,
+        "single-worker-lock-check": cmd_single_worker_lock_check,
+        "worker-lock-acquire": cmd_worker_lock_acquire,
+        "worker-lock-release": cmd_worker_lock_release,
         "local-repro-mark": cmd_local_repro_mark,
         "docs-buffer-ci": cmd_docs_buffer_ci,
         "docs-buffer-local": cmd_docs_buffer_local,

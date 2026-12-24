@@ -10,3 +10,5 @@ Do not claim green or fixed without **CI run # + head_sha + success**. Label loc
 Canonical: `AGENTS.md` § Operating contract #8 and `docs/agent-skills/ci-as-truth.md`.
 
 **Hard gate:** **HALT** on “green/fixed” without run # + `head_sha` + success; stability-gate uses `gh` for tip status.
+
+**Push gate:** **HALT** `git push` to `origin/agent/nightly-development` until tip `ci.yml` success on that `head_sha` (wait if run in flight) — [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) § **No push until origin tip CI green**.

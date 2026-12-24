@@ -29,8 +29,13 @@ Mirror for Cursor UI: [`.cursor/prompts/nightly-worker.md`](../../.cursor/prompt
 - Coordinator holds `tools/sot_editor_lock.py` locks while you run unless explicitly transferred (`SOT_LOCK_HOLDER`).
 - One sequential worker — no parallel `Task` on this branch.
 
-## Read AGENT_CONTEXT (excerpt)
-Paste from [`docs/AGENT_CONTEXT.md`](../AGENT_CONTEXT.md): **Last updated** line, origin tip, CI row summary, active Phase cite, in-progress, owner gates, process violations if any.
+## Read AGENT_CONTEXT (live excerpt — required for validator)
+Copy-paste **verbatim** from live [`docs/AGENT_CONTEXT.md`](../AGENT_CONTEXT.md) (CI sync table): **Last updated (UTC)** and/or **origin tip** `agent/nightly-development` short SHA, plus CI row / active Phase cite / in-progress as needed for the worker.
+
+## PROJECT_ALTITUDE_MAP (live excerpt — required for validator)
+Copy-paste **verbatim** from live [`docs/PROJECT_ALTITUDE_MAP.md`](../PROJECT_ALTITUDE_MAP.md): the **Last updated** timestamp and/or **origin tip** short SHA from the header line.
+
+`validate_spawn_prompt.py` compares these strings to the files on disk — stale SHAs or filename-only mentions **fail**.
 
 Worker bootstrap: [`AGENTS.md`](../../AGENTS.md) **Worker bootstrap** (steps 1–5); [`docs/PERMANENT_OPERATING_MODE.md`](../PERMANENT_OPERATING_MODE.md) chain overview.
 
@@ -57,7 +62,8 @@ Paste the prior worker’s full seven-section block here, **or** write: `none �
 | ## Goal | `goal` heading or `goal:` |
 | ## Tip | tip + 7–40 char hex SHA |
 | Files forbidden | parallel SOT / single editor |
-| Read AGENT_CONTEXT | `AGENT_CONTEXT` |
+| Read AGENT_CONTEXT | live excerpt: `Last updated (UTC)` and/or origin tip SHA from sync table |
+| PROJECT_ALTITUDE_MAP | live excerpt: header **Last updated** and/or **origin tip** |
 | Return HANDOFF | HANDOFF / seven-section / HANDOFF_TEMPLATE |
 | ## Prior worker handoff | exact `## Prior worker handoff` (or lowercase variant) |
 

@@ -438,9 +438,113 @@ def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypat
     marker.write_text("{}", encoding="utf-8")
     marker.unlink()
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
+    monkeypatch.setattr(g, "require_origin_tip_ci_green_for_push", lambda: None)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
     monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
+    monkeypatch.setattr(g, "_frontend_typecheck_before_push", lambda: 0)
     assert g.cmd_cost_push(argparse.Namespace()) == 0
+
+
+def test_blast_radius_gate_blocks_unstamped_frontend_src(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["frontend/src/combat/combatResolution.ts"],
+    )
+    if g.BLAST_RADIUS_STAMP_PATH.is_file():
+        g.BLAST_RADIUS_STAMP_PATH.unlink()
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_blast_radius_require(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "blast-radius GATE" in capsys.readouterr().err
+
+
+def test_blast_radius_gate_passes_with_matching_stamp(monkeypatch, tmp_path):
+    import argparse
+    import json
+
+    g = _load_gates()
+    paths = ["frontend/src/combat/combatResolution.ts"]
+    monkeypatch.setattr(g, "staged_paths", lambda: paths)
+    stamp = tmp_path / "blast.json"
+    stamp.write_text(
+        json.dumps({"paths": paths, "digest": "abc", "recorded_at": "now"}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(g, "BLAST_RADIUS_STAMP_PATH", stamp)
+    assert g.cmd_blast_radius_require(argparse.Namespace()) == 0
+
+
+def test_single_worker_lock_blocks_alien_holder(monkeypatch, tmp_path, capsys):
+    import argparse
+    import json
+
+    g = _load_gates()
+    lock = tmp_path / "branch_worker.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text(json.dumps({"holder": "other-worker", "since": "t"}), encoding="utf-8")
+    monkeypatch.setattr(g, "BRANCH_WORKER_LOCK_PATH", lock)
+    monkeypatch.delenv("AGENT_WORKER_HOLDER", raising=False)
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_single_worker_lock_check(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "single-worker-lock GATE" in capsys.readouterr().err
+
+
+def test_single_worker_lock_allows_matching_holder(monkeypatch, tmp_path):
+    import argparse
+    import json
+
+    g = _load_gates()
+    lock = tmp_path / "branch_worker.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text(json.dumps({"holder": "nightly-game-dev-1", "since": "t"}), encoding="utf-8")
+    monkeypatch.setattr(g, "BRANCH_WORKER_LOCK_PATH", lock)
+    monkeypatch.setenv("AGENT_WORKER_HOLDER", "nightly-game-dev-1")
+    assert g.cmd_single_worker_lock_check(argparse.Namespace()) == 0
+
+
+def test_green_ci_before_push_blocks_in_progress(monkeypatch, capsys):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "in_progress", "conclusion": None, "databaseId": 1},
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.require_origin_tip_ci_green_for_push()
+    assert exc_info.value.code == 1
+    assert "green-ci-before-push GATE" in capsys.readouterr().err
+
+
+def test_green_ci_before_push_allows_success(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "success", "databaseId": 1},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_cost_push_enforces_green_ci_on_origin_tip(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "require_origin_tip_ci_green_for_push",
+        lambda: (_ for _ in ()).throw(SystemExit(1)),
+    )
+    with pytest.raises(SystemExit):
+        g.cmd_cost_push(argparse.Namespace())
 
 
 def test_coordinator_task_validate_gate_rejects_bad_payload():

@@ -1,12 +1,38 @@
 ---
-description: When parent coordinators spawn Task vs work inline
-alwaysApply: false
+description: Coordinator queue-item operating sequence, Task spawn vs inline work
+alwaysApply: true
 ---
 > **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
-# Parent coordinator workflow (Task invocation)
+# Parent coordinator workflow
 
-Applies to **parent coordinator** agents (chat root) that may delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+Applies to **parent coordinator** agents (chat root) on **every queue item** (inline slice, spawn, or orchestration-only turn) and when delegating via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+
+## Operating sequence (start of **every** queue item — HALT if skipped)
+
+Before **any** orchestration, docs edit, spawn, or product slice for a new queue item, the coordinator **MUST** complete **all** steps below **in order**. **HALT** the item — do not edit, commit, or spawn — if any step is skipped or only assumed from chat memory.
+
+| # | Step | Source |
+|---|------|--------|
+| 1 | **Load and read** [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) — current **tip**, **CI state**, queue position, completed items, in-progress, owner gates | Single writer; refresh after prior handoff |
+| 2 | **Read** [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) — alive / dead / at-risk; refresh in-session if stale vs tip or CI | [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) |
+| 3 | **Blast-radius assessment** before **any** edit — paths touched, SHARED/risky scope, harness vs product class | [`.cursor/rules/blast-radius-map.mdc`](blast-radius-map.mdc) · [`docs/agent-skills/blast-radius-map.md`](../../docs/agent-skills/blast-radius-map.md) |
+| 4 | **Select skills** for this task type from [`docs/agent-skills/`](../../docs/agent-skills/) (index: [`README.md`](../../docs/agent-skills/README.md), **AGENT_CONTRACT** §10) | Load procedure files; do not improvise from rules alone |
+| 5 | **Verify previous item’s CI** is **green** on the **prior pushed `head_sha`** (ci-as-truth: Actions run # + matching `head_sha` + success) before **starting** this queue item | Owner override in chat per [`.cursor/rules/ci-as-truth.mdc`](ci-as-truth.mdc); local coding on an earlier slice may continue under AUTONOMIE — **this step is coordinator item boundaries** |
+
+**Handoff:** When emitting the seven-section block, **cite which steps 1–5 completed** (tip SHA read, map refresh yes/no, blast scope one-liner, skills loaded, prior CI run # + SHA or owner override).
+
+### Honesty — docs HALT vs mechanical proof
+
+Cursor and this repo **cannot** mechanically prove a human or agent **opened and read** `AGENT_CONTEXT.md` or the altitude map unless a separate validator inspects evidence (e.g. spawn prompt markers, session logs). Today:
+
+- [`.cursor/rules/main-agent-context.mdc`](main-agent-context.mdc) and this file state the **required** sequence (always-injected where `alwaysApply: true`).
+- `python tools/validate_spawn_prompt.py` only checks the spawn **prompt text** contains substring `AGENT_CONTEXT` — **not** proof the coordinator read the file before inline work.
+- **`agent_gates.py` read receipts** are **out of scope** for this rule change; do not add heavy gates here.
+
+**HALT on skip** is a **process contract** for coordinators; violation is orchestration failure, not a hook exit code, unless spawn validators fail separately below.
+
+**`alwaysApply: true`** — Required so parent coordinators receive this sequence every session (previously `false` and spawn-only; coordinators often worked inline without loading this file). Overlap with `main-agent-context.mdc` is intentional: this file adds **per–queue-item** step 5 (prior CI) and **handoff citation**; main-agent-context retains full startup chain including CANONICAL + GDD.
 
 ## CI watcher dispatch (sole spawn when pending)
 

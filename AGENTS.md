@@ -30,8 +30,14 @@ Do not duplicate process prose in this file. Tooling and Cloud prompts may still
 
 **Order is mandatory.** Step 0 is a hard gate — do not skip for “small” tasks.
 
-0. [`.cursor/rules/main-agent-context.mdc`](.cursor/rules/main-agent-context.mdc) + **[`docs/AGENT_CONTEXT.md`](docs/AGENT_CONTEXT.md)** — shared session memory (tip/CI, in-progress, bug classes); **single writer**; workers without chat history treat this as parent memory stand-in.  
-1. [`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc) + **[`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md)** — ~1 min alive/dead/risk; refresh on tip/CI/queue/workflow change.  
+0. **[Coordinator operating sequence](.cursor/rules/coordinator-workflow.mdc)** (every queue item; **HALT** if any sub-step skipped) — full rule: [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc). Sub-steps:
+   1. Read **[`docs/AGENT_CONTEXT.md`](docs/AGENT_CONTEXT.md)** — tip, CI state, queue position, completed items (**single writer**; workers without chat history use this as parent memory).
+   2. Read **[`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md)** — priority / alive-dead-risk; refresh if stale vs tip or CI ([`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc)).
+   3. **Blast-radius assessment** before any edit ([`.cursor/rules/blast-radius-map.mdc`](.cursor/rules/blast-radius-map.mdc) · [`docs/agent-skills/blast-radius-map.md`](docs/agent-skills/blast-radius-map.md)).
+   4. **Select skills** per task from [`docs/agent-skills/`](docs/agent-skills/) ([`README.md`](docs/agent-skills/README.md) · **AGENT_CONTRACT** §10).
+   5. **Verify previous queue item’s CI green** on prior pushed `head_sha` (run # + SHA) before starting this item — owner override per ci-as-truth; see coordinator-workflow for boundary vs AUTONOMIE.
+   - Also load [`.cursor/rules/main-agent-context.mdc`](.cursor/rules/main-agent-context.mdc) for single-writer and read-order pointers.
+1. [`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc) + **[`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md)** — ~1 min alive/dead/risk; refresh on tip/CI/queue/workflow change (step 0.2 if not already fresh).  
 2. [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) — **sole** *what to do next*; read **Phase 0** first, then active product phase rows.  
 3. [`design/GDD.md`](design/GDD.md) — mandatory full read before product/code.  
 4. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — especially §1–§4 when claiming limits, CI, or verification.
@@ -72,7 +78,7 @@ Prior handoff: seven-section block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF
 
 | Tier | Rules | Load |
 |------|--------|------|
-| **Always** | `main-agent-context.mdc`, `sot-single-editor.mdc`, `project-altitude-map.mdc`, `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `continuous-product-until-complete.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
+| **Always** | `main-agent-context.mdc`, `coordinator-workflow.mdc`, `sot-single-editor.mdc`, `project-altitude-map.mdc`, `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `continuous-product-until-complete.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
 | **On relevance** | Other [`.cursor/rules/`](.cursor/rules/) mirrors + [`docs/agent-skills/`](docs/agent-skills/) | When paths/skills apply; canonical prose in **AGENT_CONTRACT** + skill files |
 
 List and dedup status: [`AGENT_CONTRACT.md` §19](AGENT_CONTRACT.md#19-source-inventory-owner-dedup-complete).
