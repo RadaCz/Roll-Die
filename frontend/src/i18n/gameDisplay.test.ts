@@ -181,6 +181,12 @@ describe('gameDisplay', () => {
     );
     expect(presentEngineEventLine(levelUp, 'en')).toBe(levelUp);
     expect(presentEngineEventLine(feature, 'en')).toBe(feature);
+    const asiPrompt =
+      'Choose how to use your two ability points: +2 to one ability or +1 to each of two different abilities (maximum 20).';
+    expect(presentEngineEventLine(asiPrompt, 'cs')).toMatch(/2 body vlastností/);
+    expect(
+      presentEngineEventLine('New spells learned or prepared: Magic Missile, Shield.', 'cs'),
+    ).toMatch(/Nová kouzla/);
   });
 
   it('localizes exploration gold and rest facts', () => {

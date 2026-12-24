@@ -538,8 +538,22 @@ const cs: Record<string, string> = {
   'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
   'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
   'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
-  'Spine phase: Echo Ward': 'Fáze kampaně: Echo Ward',
+  'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová bariéra',
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
+  'Spine phase: River ledger closed': 'Fáze kampaně: říční účetní kniha uzavřena',
+  'Ask Caldus about the Green Hand tolls': 'Zeptej se Calda na mýtné Zelené ruky',
+  'Face the Echo Ward': 'Čel Ozvěnové bariéře',
+  'Ask Caldus about the Echo Ward': 'Zeptej se Calda na Ozvěnovou bariéru',
+  'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
+  'Close the Green Hand war with Caldus': 'Uzavři s Caldem válku Zelené ruky',
+  'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
+  'Silence the false tolls': 'Utiš falešné mýtné',
+  'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
+    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calda na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
+  'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
+    'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou bariéru v Kryptě zapomenutých.',
+  'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
+    'Slíbil jsi čelit Ozvěnové bariéře — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj strašidlo, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',

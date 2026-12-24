@@ -157,7 +157,13 @@ def travel_allowed(destination: str, quest_flags: dict) -> bool:
     if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
     if destination == "The Moonbroken Landing":
-        return bool(quest_flags.get("caldus_warden_victory_reported"))
+        if not quest_flags.get("caldus_warden_victory_reported"):
+            return False
+        if quest_flags.get("green_hand_quest_complete") or quest_flags.get(
+            "moonbroken_landing_surveyed"
+        ):
+            return True
+        return bool(quest_flags.get("green_hand_quest_accepted"))
     if destination == "The Soft Ledger Cut":
         return bool(quest_flags.get("green_hand_courier_met"))
     if destination == "The North Brass Yard":
@@ -172,8 +178,13 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
     if destination == "The Moonbroken Landing":
         if travel_allowed(destination, quest_flags):
             return None
+        if not quest_flags.get("caldus_warden_victory_reported"):
+            return (
+                "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+                "then the Moonbroken Landing opens beyond the Goblin Market."
+            )
         return (
-            "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+            "Locked — ask Caldus at the shrine about the Green Hand tolls, "
             "then the Moonbroken Landing opens beyond the Goblin Market."
         )
     if destination == "The Soft Ledger Cut":

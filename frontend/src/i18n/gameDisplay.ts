@@ -439,6 +439,30 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Nová schopnost: můžeš rozdělit 2 body vlastností (+2 k jedné, nebo +1 ke dvěma).',
   ],
   [
+    /^New class features: (.+)\.$/i,
+    (_features) => `Nové schopnosti: ${localizeMechanicsLine(_features, 'cs')}.`,
+  ],
+  [
+    /^Choose how to use your two ability points: \+2 to one ability or \+1 to each of two different abilities \(maximum 20\)\.$/i,
+    'Rozděl 2 body vlastností: +2 k jedné schopnosti, nebo +1 ke dvěma různým (maximum 20).',
+  ],
+  [
+    /^Choose how to use your two ability points before taking another turn\.$/i,
+    'Nejdřív rozděl 2 body vlastností — pak můžeš pokračovat v dalším tahu.',
+  ],
+  [
+    /^New spells learned or prepared: (.+)\.$/i,
+    (spells) => `Nová kouzla: ${spells}.`,
+  ],
+  [
+    /^Future progression \(not yet available in combat\): (.+)\.$/i,
+    (deferred) => `Budoucí postup (zatím ne v boji): ${deferred}.`,
+  ],
+  [
+    /^Quest accepted: silence the false tolls at the Moonbroken Landing\.$/i,
+    'Úkol přijat: utiš falešné mýto u Přístaviště zlomeného měsíce.',
+  ],
+  [
     /^You travel to (.+)\.$/i,
     (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
   ],

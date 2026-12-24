@@ -67,6 +67,18 @@ def test_travel_targets_current_location_article_insensitive():
     )
 
 
+def test_moonbroken_landing_requires_green_hand_quest_accepted():
+    flags = {"caldus_warden_victory_reported": True}
+    assert not travel_allowed("The Moonbroken Landing", flags)
+    reason = travel_lock_reason("The Moonbroken Landing", flags)
+    assert reason and "Green Hand tolls" in reason
+    flags["green_hand_quest_accepted"] = True
+    assert travel_allowed("The Moonbroken Landing", flags)
+    flags.pop("green_hand_quest_accepted")
+    flags["moonbroken_landing_surveyed"] = True
+    assert travel_allowed("The Moonbroken Landing", flags)
+
+
 def test_travel_already_here_from_engine(monkeypatch):
     game = GameEngine(random.Random(7))
     hero = game.create_character(1, "Vela", "human", "rogue", abilities={
