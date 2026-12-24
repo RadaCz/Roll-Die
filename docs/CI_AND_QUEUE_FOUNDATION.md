@@ -58,7 +58,7 @@ flowchart TD
   MANUAL --> IMPLEMENT
 ```
 
-**Coordinator / Variant B:** on **SUCCESS** for tip SHA, run autoadvance **before** guessing the next slice ([`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) TRIGGER §5). **GHA cannot spawn** subagents — `ci-autoadvance.yml` only validates and uploads `.agent/ci_autoadvance_pending.json` ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.5).
+**Coordinator / Variant B:** on **SUCCESS** for tip SHA, run autoadvance **before** guessing the next slice ([`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) TRIGGER §5). **GHA cannot spawn** subagents — local `tools/ci_autoadvance_execution_sequence.py` (or coordinator script) validates tip/SHA/matrix basis ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.5); the former `ci-autoadvance.yml` workflow was **removed** (inventory is **only** `ci.yml`).
 
 ---
 
@@ -260,8 +260,8 @@ Full table: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §18.
 
 | # | Rule |
 |---|------|
-| **(1) Buffer by day** | During the calendar day (**Europe/Prague**), **buffer** doc edits — do **not** land them on the branch tip until flush. **One flush per calendar day** (cron + at most one manual `workflow_dispatch` if cron missed). **Never** create a commit whose **only** purpose is syncing STATE **branch tip**, **CI run #**, or **handoff** lines; **deposit** those edits under **`.agent/docs-buffer/`** (mirror tree) until flush or until they ship as the **second** commit of a §3 sanctioned pair after a code slice. |
-| **(2) `docs-rules:` placement** | `docs-rules:` commits **only** as the **second** commit in a push, **after** a product / `engine-backend` / `harness-ci` / `ci-fix-only` slice. **No** standalone docs-only push during the day except the sanctioned subject **`docs-rules: daily docs flush`** from `tools/docs_flush.py` / [`.github/workflows/docs-daily-flush.yml`](../.github/workflows/docs-daily-flush.yml) `workflow_dispatch` (**once per day**). |
+| **(1) Buffer by day** | During the calendar day (**Europe/Prague**), **buffer** doc edits — do **not** land them on the branch tip until flush. **One flush per calendar day** (owner/coordinator runs `tools/docs_flush.py` manually — **no** GHA flush workflow). **Never** create a commit whose **only** purpose is syncing STATE **branch tip**, **CI run #**, or **handoff** lines; **deposit** those edits under **`.agent/docs-buffer/`** (mirror tree) until flush or until they ship as the **second** commit of a §3 sanctioned pair after a code slice. |
+| **(2) `docs-rules:` placement** | `docs-rules:` commits **only** as the **second** commit in a push, **after** a product / `engine-backend` / `harness-ci` / `ci-fix-only` slice. **No** standalone docs-only push during the day except a sanctioned **`docs-rules: buffered docs (…)`** flush from [`tools/docs_flush.py`](../tools/docs_flush.py) (**once per day**). |
 | **(3) One push unit** | **Max 2 commits per push**; if both code and docs ship together: **code commit first**, **`docs-rules:` second** — never three commits; never `docs-rules:` before harness / engine / product. Local `cost-push` and CI `one-commit-per-push` enforce the same logic as §3. |
 
 Agents **do not** push standalone docs-only commits to `agent/nightly-development` during the day (except daily flush). Deposit bufferable paths under **`.agent/docs-buffer/`** using the **mirror tree** (repo-relative paths preserved — see [`.agent/docs-buffer/README.md`](../.agent/docs-buffer/README.md)).
@@ -271,8 +271,8 @@ Agents **do not** push standalone docs-only commits to `agent/nightly-developmen
 | **Bufferable paths** | `docs/**`, `.cursor/**`, root `AGENT_CONTRACT.md`, `AGENTS.md` — classifier: [`tools/docs_buffer_policy.py`](../tools/docs_buffer_policy.py) |
 | **Non-bufferable** | e.g. `design/GDD.md`, `design/**`, app/frontend — **not** a bypass for daytime STATE churn (see §11.1) |
 | **Reading** | Main tree and buffer copy are both valid for agents; flush applies buffer → main tree |
-| **Flush schedule** | **00:00 Europe/Prague** calendar boundary; GHA cron **`23:00 UTC`** ([`docs-daily-flush.yml`](../.github/workflows/docs-daily-flush.yml)) + `workflow_dispatch` |
-| **Flush commit** | Exactly **one** `docs-rules: daily docs flush (…)` commit + **one push** (`tools/docs_flush.py flush`; `DOCS_FLUSH_BYPASS=1` only inside that workflow) |
+| **Flush schedule** | **Manual** — coordinator/owner runs `python tools/docs_flush.py flush` at most **once per calendar day** (Europe/Prague); no scheduled GitHub Actions flush job |
+| **Flush commit** | Exactly **one** `docs-rules: buffered docs (…)` commit + **one push** (`tools/docs_flush.py flush`; `DOCS_FLUSH_BYPASS=1` only when flush policy requires bypass) |
 | **Off-window gate** | CI job `docs-buffer-gate` + local `cost-push` → message contains **`wait for daily flush`** |
 | **Unaffected** | Code-change pushes; **sanctioned tranche pair** (product + `docs-rules:` closure — push is not `docs_only`) |
 | **SRD tranche docs half** | Prefer product push first; queue **STATE / EXECUTION_SEQUENCE** edits in buffer unless part of the **same push** as the product slice (second commit only) |
@@ -287,7 +287,7 @@ Agents **do not** push standalone docs-only commits to `agent/nightly-developmen
 
 | Forbidden | Why |
 |-----------|-----|
-| Repeated manual `python tools/docs_flush.py flush --day-label …` | At most **one** flush landing per calendar day (cron or single `workflow_dispatch`). Extra flushes fight one-push and matrix cadence. |
+| Repeated manual `python tools/docs_flush.py flush --day-label …` | At most **one** flush landing per calendar day. Extra flushes fight one-push and matrix cadence. |
 | **STATE tip-chase** commits | Example: `e3b0686` — `docs-rules:` whose sole delta is fixing **branch tip** / **CI run #** after a prior slice. Use **buffer** until daily flush or **`docs-rules:` second commit** after the referenced product SHA. |
 | **Mixed-path evasion** | Editing `design/GDD.md` or other **non-bufferable** files **only** so a push is not `docs_only` and `docs-buffer-gate` skips — while the real intent is daytime STATE / contract batching. Land GDD/product doc changes in **product commits**; land STATE / EXECUTION_SEQUENCE / skills in **buffer** or sanctioned pair **second** row. |
 | **docs-rules before slice** | Always fails `validate_sanctioned_tranche_commits` (CI **#914** class). Reorder locally before push; history rewrite on shared tip requires owner approval. |

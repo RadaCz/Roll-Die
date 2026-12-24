@@ -84,7 +84,7 @@ Railway login from agents — only the owner runs SHA smoke against prod.
 | Path | Status | Owner action |
 |------|--------|--------------|
 | **Railway** (historical prod Mini App + bot) | Documented above (`RAILWAY_PUBLIC_BASE_URL`, `verify_railway_invite_sha.py`) | Deploy API + frontend + bot; run SHA script after push |
-| **Fly.io** (`fly.toml`, `.github/workflows/fly-deploy.yml`) | Optional; workflow fails clearly until `FLY_API_TOKEN` and app exist | Configure secrets; not a gate for local UI commits |
+| **Fly.io** (`fly.toml`, manual `flyctl` / `scripts/fly_first_deploy.ps1`) | Optional; not in-repo GHA — deploy is owner-driven | Configure `FLY_API_TOKEN` locally if using CLI; not a gate for local UI commits |
 | **`main` merge** | Optional CI job when `NIGHTLY_PROMOTE_ENABLED=true` | Merge when WebView + prod SHA acceptance pass (EXECUTION_SEQUENCE §19) |
 
 ### Pipeline automation (commit → phone)
@@ -95,11 +95,11 @@ setup. Agents never commit real tokens; use GitHub **Secrets** and **Variables**
 | Step | Automated when secrets/vars set | Requires Rada once |
 |------|----------------------------------|---------------------|
 | CI gate on push | Always (`ci.yml`) — **full** matrix on `main` **and** `agent/nightly-development` (no fast-only nightly) | — |
-| Fly deploy after green CI | `FLY_API_TOKEN` + `post-ci-deploy.yml` on **default branch** | `flyctl auth login`; `fly tokens create deploy -a doupedraka`; `gh secret set FLY_API_TOKEN` |
+| Fly deploy after green CI | **Manual** — no `post-ci-deploy.yml` (removed); run `flyctl deploy` or `scripts/fly_first_deploy.ps1` after local/CI acceptance | `flyctl auth login`; `fly tokens create deploy -a doupedraka`; optional `gh secret set FLY_API_TOKEN` for future automation |
 | Fly `MINI_APP_URL` / `CORS_ORIGINS` | Set from live `*.fly.dev` hostname after deploy | First-time `fly_first_deploy.ps1` if app/volume missing |
 | Bot process on Fly | `flyctl scale count app=1 bot=1` in deploy job | — |
 | Telegram menu button | `BOT_TOKEN` secret → `scripts/ci/telegram_set_menu_button.sh` | BotFather domain allowlist for HTTPS host (Telegram policy) |
-| Railway Stars / env | `RAILWAY_TOKEN` + project/env/service IDs → `railway-env-sync.yml` | Railway token + IDs from dashboard; optional value secrets below |
+| Railway Stars / env | **Manual** Railway dashboard / CLI — `railway-env-sync.yml` workflow **removed** | Railway token + IDs from dashboard; optional value secrets below |
 | Promote `agent/nightly-development` → `main` | `vars.NIGHTLY_PROMOTE_ENABLED=true` + **full** CI gate green (all E2E shards + backend jobs) | `NIGHTLY_PROMOTE_TOKEN` (PAT) if `main` is branch-protected |
 
 **One-time GitHub setup (PowerShell, no secret values echoed):**
@@ -129,18 +129,13 @@ gh secret set NIGHTLY_PROMOTE_TOKEN --repo RadaCz/DoupeDraka     # PAT with cont
 gh variable set FLY_PUBLIC_BASE_URL --repo RadaCz/DoupeDraka -b "https://doupedraka.fly.dev"
 ```
 
-**Workflows touched:**
+**In-repo GitHub Actions (sole workflow file):**
 
 | File | Role |
 |------|------|
 | `.github/workflows/ci.yml` | Full gate on `main` + `agent/nightly-development`; optional `promote-main` after entire matrix green (flag-gated) |
-| `.github/workflows/fly-deploy.yml` | Fly deploy, URL secrets, bot scale, Telegram button |
-| `.github/workflows/post-ci-deploy.yml` | Runs after **full CI gate** workflow success; calls fly deploy + Railway sync |
-| `.github/workflows/railway-env-sync.yml` | Manual Railway variable upsert |
 
-`post-ci-deploy` uses `workflow_run` — GitHub only dispatches it after this file exists on the
-**default branch** (`main`). Until then, use **Actions → post-ci deploy → Run workflow** or merge
-the workflow to `main` once.
+Deploy/sync workflows (`fly-deploy.yml`, `post-ci-deploy.yml`, `railway-env-sync.yml`, `docs-daily-flush.yml`, `docs-contracts.yml`, `ci-verify.yml`) were **removed** — contract tests in `tests/test_deploy_workflows.py` enforce **only** `ci.yml` remains. Fly/Railway deploys are **manual** (see scripts above).
 
 **Verify repo secrets (names only):** `gh secret list --repo RadaCz/DoupeDraka` and
 `gh variable list --repo RadaCz/DoupeDraka`. Empty output = automation steps skip or fail with
@@ -233,7 +228,7 @@ Single image from root `Dockerfile` (FastAPI + `frontend/dist` on port **8000**)
    Creates app **`doupedraka`** (if missing), volume `doupedraka_data` for SQLite, imports secrets from `.env.docker` / `.env`, deploys with `DEPLOY_GIT_SHA`.
 4. Set `MINI_APP_URL` and `CORS_ORIGINS` to `https://<app>.fly.dev` (or custom domain), then `flyctl secrets set MINI_APP_URL=… CORS_ORIGINS=… -a doupedraka` and redeploy if needed.
 5. Telegram **bot** uses **long polling** (`app/bot.py`), not HTTP webhooks — after deploy: `flyctl scale count bot=1 -a doupedraka`. Update **BotFather** Menu Button to `MINI_APP_URL` (not `setWebhook`).
-6. CI (optional): repository secret `FLY_API_TOKEN` from `fly tokens create deploy -a doupedraka`; workflow [`.github/workflows/fly-deploy.yml`](../.github/workflows/fly-deploy.yml) on `agent/nightly-development`.
+6. Deploy is **manual** (`flyctl deploy` / `scripts/fly_first_deploy.ps1`); optional repository secret `FLY_API_TOKEN` for local or future automation — **no** in-repo Fly deploy workflow.
 
 **Postgres instead of SQLite:** attach `fly postgres` and set secret `DATABASE_URL=postgresql+asyncpg://…` + `DB_BOOTSTRAP=none`. Migrate Railway data with `pg_dump` / `pg_restore` (owner).
 
@@ -269,7 +264,7 @@ Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 | `e2e-deps` | npm/Python/Playwright cache warm (after frontend) |
 | `e2e` | Playwright matrix via `e2e/run-tests.mjs` |
 
-**Promote / deploy:** `promote-main` (optional) and `post-ci-deploy` require **workflow success** on the full gate — all required jobs including every `e2e` shard on non–docs-only pushes.
+**Promote:** optional job `promote-main` inside `ci.yml` runs only after **workflow success** on the full gate — all required jobs including every `e2e` shard on non–docs-only pushes. Post-CI deploy is **manual** (no `post-ci-deploy.yml`).
 
 `docs_only` pushes skip the heavy matrix but still run `contracts` (STATE tip-only changes on nightly are rejected by `docs-buffer-gate`).
 
