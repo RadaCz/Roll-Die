@@ -72,6 +72,8 @@ function continuationStepDone(id: string, flags: Record<string, boolean>): boole
       return Boolean(flags.echo_ward_quest_accepted || flags.echo_ward_complete);
     case 'echo_ward_complete':
       return Boolean(flags.echo_ward_complete);
+    case 'chapter_two_pilgrim_epilogue':
+      return Boolean(flags.waterway_river_ledger_closed);
     default:
       return Boolean(flags[id]);
   }
@@ -146,6 +148,8 @@ export function campaignOverviewEyebrow(flags: Record<string, boolean> = {}): st
     || flags.green_hand_campaign_complete
     || flags.echo_ward_quest_accepted
     || flags.echo_ward_complete
+    || flags.waterway_silt_heart_named
+    || flags.waterway_river_ledger_closed
   ) {
     return 'YOUR NEXT CHAPTER';
   }
@@ -163,7 +167,9 @@ export function campaignSpineProgress(
   const done = steps.filter(step => step.status === 'done').length;
   const total = steps.length;
   let phaseKey = 'Spine phase: Bell and vault';
-  if (flags.echo_ward_complete) {
+  if (flags.waterway_river_ledger_closed) {
+    phaseKey = 'Spine phase: River ledger closed';
+  } else if (flags.echo_ward_complete || flags.waterway_silt_heart_named) {
     phaseKey = 'Spine phase: Pilgrim epilogue';
   } else if (flags.green_hand_campaign_complete || flags.echo_ward_quest_accepted) {
     phaseKey = 'Spine phase: Echo Ward';

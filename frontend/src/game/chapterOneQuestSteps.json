@@ -130,5 +130,11 @@
     "label": "Face the Echo Ward",
     "hint": "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
     "location": "The Forgotten Crypt"
+  },
+  {
+    "id": "chapter_two_pilgrim_epilogue",
+    "label": "Walk the pilgrim river epilogue",
+    "hint": "After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.",
+    "location": "The Underground River"
   }
 ]

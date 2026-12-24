@@ -45,5 +45,5 @@ def test_natural_cleric_echo_ward_bind():
 
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_WARNING_CHARM in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
     assert spell_is_castable(hero, "Guidance")
