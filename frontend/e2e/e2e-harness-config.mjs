@@ -167,6 +167,13 @@ export const DEDICATED_SPECS = {
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
   riverOpenIntent: 'e2e/river-open-intent.spec.ts',
+  /** MVP backgrounds — Czech free text at chapter gift locations (not chip labels). */
+  banditSoldierRankFreeTextUi: 'e2e/bandit-soldier-rank-free-text-ui.spec.ts',
+  marketCriminalContactFreeTextUi: 'e2e/market-criminal-contact-free-text-ui.spec.ts',
+  shrineAcolyteShelterFreeTextUi: 'e2e/shrine-acolyte-shelter-free-text-ui.spec.ts',
+  corridorFolkHeroHospitalityFreeTextUi: 'e2e/corridor-folk-hero-hospitality-free-text-ui.spec.ts',
+  vaultSageResearchFreeTextUi: 'e2e/vault-sage-research-free-text-ui.spec.ts',
+  riverHermitDiscoveryFreeTextUi: 'e2e/river-hermit-discovery-free-text-ui.spec.ts',
   /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
   alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
   /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
@@ -443,6 +450,12 @@ const REGRESSION_OPEN_INTENT_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.banditSoldierRankFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.marketCriminalContactFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.shrineAcolyteShelterFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.corridorFolkHeroHospitalityFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.vaultSageResearchFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.riverHermitDiscoveryFreeTextUi, '--retries=0'),
 ];
 export const REGRESSION_OPEN_INTENT_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
