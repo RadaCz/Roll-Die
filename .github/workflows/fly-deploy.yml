@@ -1,4 +1,4 @@
-# Deploy agent/nightly-development (or manual) to Fly.io when fly.toml or app changes.
+# Deploy to Fly.io (CI post-gate, manual, or reusable workflow_call).
 # Repo secret: FLY_API_TOKEN from `fly tokens create deploy -a doupedraka`
 
 name: fly deploy
@@ -10,9 +10,16 @@ on:
         description: Git ref to deploy (default branch tip)
         required: false
         type: string
+  workflow_call:
+    inputs:
+      git_sha:
+        description: Commit SHA to record as DEPLOY_GIT_SHA
+        required: true
+        type: string
   push:
     branches:
       - agent/nightly-development
+      - main
     paths:
       - Dockerfile
       - fly.toml
@@ -22,38 +29,82 @@ on:
       - alembic/**
       - requirements.lock
       - .github/workflows/fly-deploy.yml
+      - scripts/ci/**
 
 concurrency:
   group: fly-deploy
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  missing-fly-token:
+    runs-on: ubuntu-latest
+    if: secrets.FLY_API_TOKEN == ''
+    steps:
+      - name: Fail with setup instructions
+        run: |
+          echo "::error::Repository secret FLY_API_TOKEN is not set. One-time owner setup:"
+          echo "::error::  flyctl auth login && fly tokens create deploy -a doupedraka"
+          echo "::error::  gh secret set FLY_API_TOKEN --repo RadaCz/DoupeDraka"
+          echo "::error::See docs/DEPLOYMENT.md § Pipeline automation"
+          exit 1
+
   deploy:
     runs-on: ubuntu-latest
-    if: github.repository_owner != ''
+    needs: [missing-fly-token]
+    if: always() && needs.missing-fly-token.result == 'skipped'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ inputs.ref || inputs.git_sha || github.sha }}
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
       - name: Deploy to Fly
+        id: fly
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          DEPLOY_SHA: ${{ inputs.git_sha || github.sha }}
         run: |
           flyctl deploy \
             --app doupedraka \
             --ha=false \
-            -e "DEPLOY_GIT_SHA=${{ github.sha }}" \
-            -e "GITHUB_SHA=${{ github.sha }}"
+            -e "DEPLOY_GIT_SHA=${DEPLOY_SHA}" \
+            -e "GITHUB_SHA=${DEPLOY_SHA}"
+          HOST=$(flyctl info --app doupedraka --json | python3 -c "import sys,json; print(json.load(sys.stdin)['Hostname'])")
+          echo "base_url=https://${HOST}" >> "$GITHUB_OUTPUT"
+
+      - name: Sync Fly public URL secrets
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          BASE: ${{ steps.fly.outputs.base_url }}
+        run: |
+          flyctl secrets set "MINI_APP_URL=${BASE}" "CORS_ORIGINS=${BASE}" -a doupedraka
+
+      - name: Ensure bot process scaled
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl scale count app=1 bot=1 -a doupedraka -y
 
       - name: Smoke health
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
-          HOST=$(flyctl info --app doupedraka --json | python3 -c "import sys,json; print(json.load(sys.stdin)['Hostname'])")
-          BASE="https://${HOST}"
+          BASE="${{ steps.fly.outputs.base_url }}"
           echo "Probing ${BASE}"
           curl -sf "${BASE}/health" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d.get('status')=='healthy', d"
           curl -sf "${BASE}/ready" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d.get('status')=='ready', d"
+
+      - name: Telegram menu button (optional)
+        if: secrets.BOT_TOKEN != ''
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          MINI_APP_URL: ${{ steps.fly.outputs.base_url }}
+        run: bash scripts/ci/telegram_set_menu_button.sh "$MINI_APP_URL"
+
+      - name: Telegram menu button skipped
+        if: secrets.BOT_TOKEN == ''
+        run: |
+          echo "::warning::BOT_TOKEN not in GitHub secrets — set Chat Menu Button manually or add secret and re-run."

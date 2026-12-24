@@ -525,3 +525,56 @@ jobs:
           RAILWAY_PUBLIC_BASE_URL: ${{ vars.RAILWAY_PUBLIC_BASE_URL }}
           INVITE_EXPECTED_SHA: ${{ vars.INVITE_EXPECTED_SHA }}
         run: node tools/smoke_railway_live.mjs
+
+  promote-main:
+    name: promote nightly → main (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [changes, contracts, backend, backend-postgres, backend-slow, frontend, e2e]
+    if: |
+      vars.NIGHTLY_PROMOTE_ENABLED == 'true' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/agent/nightly-development' &&
+      needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.backend.result == 'success' &&
+      needs.backend-postgres.result == 'success' &&
+      needs.backend-slow.result == 'success' &&
+      needs.frontend.result == 'success' &&
+      needs.e2e.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.NIGHTLY_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Promote agent/nightly-development to main
+        env:
+          GH_TOKEN: ${{ secrets.NIGHTLY_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          SRC="${GITHUB_SHA}"
+          git fetch origin agent/nightly-development main
+          if ! git merge-base --is-ancestor origin/main "origin/agent/nightly-development"; then
+            echo "::warning::main is not an ancestor of nightly — opening PR instead of direct push"
+            pr=$(gh pr list --base main --head agent/nightly-development --json number --jq '.[0].number // empty')
+            if [ -z "$pr" ]; then
+              gh pr create --base main --head agent/nightly-development \
+                --title "Promote agent/nightly-development (${SRC:0:7})" \
+                --body "Automated promote after green CI gate on ${SRC}."
+              pr=$(gh pr list --base main --head agent/nightly-development --json number --jq '.[0].number')
+            else
+              echo "PR #$pr already open"
+            fi
+            if [ -n "${{ secrets.NIGHTLY_PROMOTE_TOKEN }}" ]; then
+              gh pr merge "$pr" --merge --admin || gh pr merge "$pr" --merge || true
+            else
+              echo "::notice::Set NIGHTLY_PROMOTE_TOKEN to merge protected main without manual click"
+            fi
+            exit 0
+          fi
+          git push origin "${SRC}:refs/heads/main"

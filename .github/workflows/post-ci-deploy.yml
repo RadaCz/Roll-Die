@@ -1,0 +1,81 @@
+# After green CI gate on invite/main: deploy Fly + optional Railway env + Telegram button.
+# workflow_run listeners need this file on the default branch (main) to fire automatically.
+
+name: post-ci deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on agent/nightly-development or main to deploy
+        required: true
+        type: string
+  workflow_run:
+    workflows: [CI gate]
+    types: [completed]
+    branches:
+      - agent/nightly-development
+      - main
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push'
+      )
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+    steps:
+      - id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "sha=${{ inputs.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  fly:
+    needs: [gate]
+    uses: ./.github/workflows/fly-deploy.yml
+    with:
+      git_sha: ${{ needs.gate.outputs.sha }}
+    secrets: inherit
+
+  railway-env:
+    needs: [gate]
+    runs-on: ubuntu-latest
+    if: secrets.RAILWAY_TOKEN != ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+      - name: Sync Railway variables
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+          TELEGRAM_STARS_ENABLED: ${{ secrets.TELEGRAM_STARS_ENABLED }}
+          CLOSED_BETA_LITE_ONLY: ${{ secrets.CLOSED_BETA_LITE_ONLY }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BOT_API_TOKEN: ${{ secrets.BOT_API_TOKEN }}
+          MINI_APP_URL: ${{ vars.FLY_PUBLIC_BASE_URL }}
+          CORS_ORIGINS: ${{ vars.FLY_PUBLIC_BASE_URL }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+        run: bash scripts/ci/railway_sync_env.sh
+
+  railway-env-missing:
+    needs: [gate]
+    runs-on: ubuntu-latest
+    if: secrets.RAILWAY_TOKEN == ''
+    steps:
+      - run: |
+          echo "::notice::RAILWAY_TOKEN not set — skipping Railway env sync (historical prod path)."
+          echo "::notice::Add RAILWAY_* secrets to enable scripts/ci/railway_sync_env.sh in CI."
