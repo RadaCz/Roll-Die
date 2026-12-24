@@ -2,7 +2,7 @@
 
 **Authority:** This file resolves **Rada build queue** + **EXECUTION_SEQUENCE** + **CI reality** for *what runs now*. Does not replace GDD or `AGENT_CONTRACT.md` gates.
 
-**Last reconciled:** 2026-12-24T20:45Z · **origin tip:** `edaafd74` · **Last verified green:** [CI **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) on `edaafd74` — **poll conclusion** (`head_sha` match); prior **`bf747e24`** [51651938810](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810).
+**Last reconciled:** 2025-12-24T21:15Z · **origin tip:** `24fe57d7` · **CI on tip:** [51657817548](https://github.com/RadaCz/DoupeDraka/actions/runs/51657817548) **queued** — poll; last verified green **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066).
 
 ## Now running (one line)
 
