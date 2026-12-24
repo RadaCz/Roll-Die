@@ -65,10 +65,11 @@ test('creates a hero, completes a real game turn, and restores its journal after
   await expect(restoredFold.getByText(/Exploration roll|Průzkumný hod|Průzkum/i)).toBeVisible();
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(nav.getByRole('button')).toHaveCount(4);
+  await expect(nav.getByRole('button')).toHaveCount(5);
   await expect(nav.getByRole('button', { name: /^Overview$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Adventure$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Character$/i })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /^Journal$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^More$/i })).toBeVisible();
   await expect(page.locator('.quick-action-grid')).toHaveCount(0);
   await nav.getByRole('button', { name: /^More$/i }).click();

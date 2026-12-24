@@ -141,7 +141,11 @@ test('Rogue: Hide against the crypt shadow sets up Sneak Attack, reload', async 
   await expect(sneak).toBeVisible();
   await expect(sneak).toHaveText('Sneak Attack ready');
   await expect(sneak).toHaveAttribute('title', /1d6 extra on a hit with a finesse weapon/i);
-  await expect(page.getByText(/Bonus action — spent|Bonusová akce — použit/i)).toBeVisible();
+  const economyFold = page.locator('details.combat-economy-fold');
+  await economyFold.locator('summary').click();
+  await expect(page.getByTestId('combat-action-economy')).toContainText(
+    /Bonus action — spent|Bonusová akce — použit/i,
+  );
 
   await page.reload();
   await tryClickOverviewResume(page);

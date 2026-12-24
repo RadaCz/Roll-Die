@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  combatActionIdEnabled,
   fetchCharacterState,
   HERO_DISENGAGE_BEAT_MATCH,
   postGameAction,
@@ -53,5 +54,5 @@ test('disengage then step back avoids opportunity attack', async ({ page, reques
   expect(uiState.in_combat, 'Need an active fight to assert Disengage on the combat deck').toBeTruthy();
   // API started combat while Adventure Journal was still mounted — force combat deck sync.
   await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
-  await expect(page.locator('[data-combat-action-id="disengage"]')).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => combatActionIdEnabled(page, 'disengage'), { timeout: 15_000 }).toBeTruthy();
 });

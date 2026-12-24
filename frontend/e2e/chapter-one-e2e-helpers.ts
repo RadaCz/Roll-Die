@@ -1658,6 +1658,7 @@ function combatActionDeckTab(
   if (actionId.startsWith('spell-')) return 'spells';
   if (
     actionId === 'second_wind'
+    || actionId === 'action_surge'
     || actionId === 'turn_undead'
     || actionId === 'preserve_life'
     || actionId === 'hide'

@@ -226,7 +226,8 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     ).toMatch(/Second Wind restores \d+ HP/);
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await nav.getByRole('button', { name: /More|Více/i }).click();
-    await page.getByRole('button', { name: /Journal|Deník/i }).click();
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
     await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
     await expect(
       page.locator('.journal-mechanic').filter({

@@ -260,8 +260,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
           return;
         }
         await syncPlayScreen(page);
-        const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-        if (await button.isVisible().catch(() => false) && await button.isEnabled().catch(() => false)) {
+        if (await combatActionIdEnabled(page, actionId)) {
           return;
         }
         await endTurnIfNeeded();
