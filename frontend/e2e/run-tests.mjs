@@ -31,10 +31,10 @@ console.info(`[e2e] runner Node=${process.version} executable=${process.execPath
 if (process.version !== 'v24.24.0') {
   throw new Error(`[e2e] Node 24.24.0 is required; runner received ${process.version} at ${process.execPath}`);
 }
-const visualMode = argv.includes('--visual') || process.env.E2E_SUITE === 'visual';
+const visualMode = argv.includes('--visual') || process.env.E2E_SUITE === 'visual-play-screen';
 const continueOnError = argv.includes('--continue-on-error') || process.env.E2E_CONTINUE_ON_ERROR === '1';
 const suiteArg = argv.find(arg => arg.startsWith('--suite=')) || (process.env.E2E_JOB_SUITE ? `--suite=${process.env.E2E_JOB_SUITE}` : null);
-const suiteName = suiteArg ? suiteArg.slice('--suite='.length) : (visualMode ? 'visual' : 'full');
+const suiteName = suiteArg ? suiteArg.slice('--suite='.length) : (visualMode ? 'visual-play-screen' : 'full');
 const forwardedArgs = argv.filter(
   arg => arg !== '--visual' && arg !== '--continue-on-error' && !arg.startsWith('--suite='),
 );

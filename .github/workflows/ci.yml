@@ -3,7 +3,7 @@
 # (contracts → frontend → e2e-deps → E2E matrix shards). No ci-fast / fast-only nightly path.
 # promote-main requires the entire matrix green (all e2e shards + backend jobs).
 # Deploy/sync: manual owner ops only — no deploy workflows in this repo (see docs/DEPLOYMENT.md).
-name: CI gate
+name: CI test gate
 
 permissions:
   contents: read
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   changes:
+    name: classify changed files
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -51,6 +52,7 @@ jobs:
           echo "docs_only=$flag" >> "$GITHUB_OUTPUT"
 
   docs-buffer-gate:
+    name: docs buffer gate
     runs-on: ubuntu-latest
     timeout-minutes: 3
     needs: [changes]
@@ -69,6 +71,7 @@ jobs:
         run: python tools/agent_gates.py docs-buffer-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
 
   contracts:
+    name: contract gates
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [changes, docs-buffer-gate]
@@ -119,6 +122,7 @@ jobs:
 
   # --- verify matrix (after contracts; keep the active per-ref run intact) ---
   backend:
+    name: backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [contracts, changes]
@@ -160,6 +164,7 @@ jobs:
           retention-days: 7
 
   backend-postgres:
+    name: postgres backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [contracts, changes]
@@ -276,6 +281,7 @@ jobs:
             doupe-api:ci alembic check
 
   backend-slow:
+    name: slow backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [contracts, changes]
@@ -311,6 +317,7 @@ jobs:
           retention-days: 7
 
   frontend:
+    name: frontend unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [contracts, changes]
@@ -339,6 +346,7 @@ jobs:
       - run: npm run build
 
   e2e-deps:
+    name: e2e browser deps
     runs-on: ubuntu-latest
     timeout-minutes: 12
     needs: [contracts, changes, frontend]
@@ -397,34 +405,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - suite: critical
-            label: critical journeys
-          - suite: journey-spine
-            label: journey spine
-          - suite: journey-rogue
-            label: journey rogue
-          - suite: journey-fighter
-            label: journey fighter
-          - suite: journey-cleric
-            label: journey cleric
-          - suite: journey-wizard
-            label: journey wizard
-          - suite: journey-alt
-            label: journey alternate
-          - suite: regression-combat
-            label: regression combat
+          - suite: chapter-one-critical
+            label: chapter one critical
+          - suite: chapter-one-spine
+            label: chapter one spine
+          - suite: chapter-one-rogue
+            label: chapter one rogue
+          - suite: chapter-one-fighter
+            label: chapter one fighter
+          - suite: chapter-one-cleric
+            label: chapter one cleric
+          - suite: chapter-one-wizard
+            label: chapter one wizard
+          - suite: chapter-one-alternate
+            label: chapter one alternate
+          - suite: regression-combat-saves
+            label: combat saves
           - suite: regression-open-intent
-            label: regression open intent
-          - suite: regression-class-slices
-            label: regression class slices
-          - suite: regression-coupling-smoke
-            label: regression coupling smoke
-          - suite: responsive
+            label: open intent rooms
+          - suite: regression-class-cellar
+            label: class cellar spells
+          - suite: regression-resume-inventory
+            label: resume and inventory
+          - suite: responsive-layout
             label: responsive layout
-          - suite: visual
+          - suite: visual-play-screen
             label: visual play screen
-          - suite: extended
-            label: extended flows
+          - suite: extended-smoke
+            label: extended smoke
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -467,7 +475,7 @@ jobs:
           E2E_PYTHON: python
           E2E_JOB_SUITE: ${{ matrix.suite }}
           E2E_SKIP_HARNESS_VALIDATE: '1'
-          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual' && '1' || '' }}
+          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual-play-screen' && '1' || '' }}
         run: cd frontend && npm run test:e2e -- --suite=${{ matrix.suite }}
         timeout-minutes: 23
       - name: List E2E diagnostic artifacts

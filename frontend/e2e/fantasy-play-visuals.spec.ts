@@ -28,7 +28,7 @@ async function shot(page: Page, name: string) {
   }
 }
 
-test.describe('Fantasy Play visual slice', () => {
+test.describe('fantasy play screen visuals', () => {
   for (const width of WIDTHS) {
   test(`cellar Play hierarchy reads at ${width}px preview`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });

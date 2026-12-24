@@ -19,7 +19,7 @@ def _text(path: Path) -> str:
 
 def test_gate_workflow_includes_light_and_heavy_jobs():
     text = _text(CI_GATE)
-    assert 'name: CI gate' in text
+    assert 'name: CI test gate' in text
     assert "workflow_run:" not in text
     assert "one-commit-per-push" not in text
     assert "cancel-in-progress: ${{ github.ref == 'refs/heads/agent/nightly-development' }}" in text
@@ -75,6 +75,6 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
     assert "needs.e2e.result == 'success'" in text
     assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()
     assert "agent/nightly-development" in text
-    assert "journey-cleric" in text
+    assert "chapter-one-cleric" in text
 
     assert not (WORKFLOWS_DIR / "post-ci-deploy.yml").exists()

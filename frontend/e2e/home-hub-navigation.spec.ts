@@ -12,7 +12,7 @@ import { CAMPAIGN_PLAY_TAB } from './nav-tab-patterns.ts';
 
 test.describe.configure({ mode: 'serial' });
 
-test('travel stream posts dedupe on corridor return without excess /actions/stream 200s', async ({ page }, testInfo) => {
+test('home hub: corridor travel does not duplicate stream posts', async ({ page }, testInfo) => {
   const telegramId = 763_000_000 + testInfo.workerIndex;
   const streamStatuses: number[] = [];
   page.on('response', response => {

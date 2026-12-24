@@ -137,8 +137,8 @@ def test_queue_dod_ci_gate_jobs_reference_ci_yml():
     payload = json.loads(QUEUE_DOD.read_text(encoding="utf-8"))
     ci_src = CI_WORKFLOW.read_text(encoding="utf-8").lower()
     aliases = {
-        "backend + e2e (critical journeys)": ["backend", "critical"],
-        "backend + e2e (journey spine)": ["backend", "journey spine"],
+        "backend + e2e (chapter one critical)": ["backend", "chapter-one-critical"],
+        "backend + e2e (chapter one spine)": ["backend", "chapter one spine"],
         "backend + e2e (journey cleric or wizard)": ["backend", "journey"],
         "e2e (journey *)": ["e2e"],
         "e2e (responsive layout) + frontend": ["responsive", "frontend"],

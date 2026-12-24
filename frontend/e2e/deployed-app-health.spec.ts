@@ -17,7 +17,7 @@ const baseURL = (
   || ''
 ).replace(/\/$/, '');
 
-test.describe('railway live smoke', () => {
+test.describe('deployed app health', () => {
   test.skip(!baseURL, 'Set RAILWAY_PUBLIC_BASE_URL (or RAILWAY_PUBLIC_URL) for live Railway smoke');
 
   test('public health and readiness', async ({ request }) => {

@@ -29,10 +29,10 @@ def test_mara_regression_phase_not_on_e2e_smoke():
     assert "--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi" not in harness
 
 
-def test_regression_shards_cover_full_coupling_suite():
+def test_regression_shards_cover_full_resume_inventory_suite():
     harness = (FRONTEND / "e2e/e2e-harness-config.mjs").read_text(encoding="utf-8")
     assert "REGRESSION_COMBAT_PHASES" in harness
-    assert "regression-coupling-smoke" in harness
+    assert "regression-resume-inventory" in harness
     proc = __import__("subprocess").run(
         [
             "node",
@@ -44,10 +44,10 @@ import {
   SUITE_PHASES,
 } from './e2e/e2e-harness-config.mjs';
 const shards = [
-  ...SUITE_PHASES['regression-combat'],
+  ...SUITE_PHASES['regression-combat-saves'],
   ...SUITE_PHASES['regression-open-intent'],
-  ...SUITE_PHASES['regression-class-slices'],
-  ...SUITE_PHASES['regression-coupling-smoke'],
+  ...SUITE_PHASES['regression-class-cellar'],
+  ...SUITE_PHASES['regression-resume-inventory'],
 ];
 // GHA shards each open with CONTINUE_MAP_QUESTS_NAV_PHASE; local REGRESSION_PHASES dedupes to one.
 const expectedLocal = shards.length - 3;

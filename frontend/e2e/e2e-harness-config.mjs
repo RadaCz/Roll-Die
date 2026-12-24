@@ -13,20 +13,20 @@ export const E2E_EXPECTED_LLM_PROVIDER = 'fallback';
 export const E2E_EXPECTED_RNG_SEED = '27';
 export const E2E_EXPECTED_APP_ENV = 'test';
 export const CI_E2E_MATRIX_SUITES = [
-  'critical',
-  'journey-spine',
-  'journey-rogue',
-  'journey-fighter',
-  'journey-cleric',
-  'journey-wizard',
-  'journey-alt',
-  'regression-combat',
+  'chapter-one-critical',
+  'chapter-one-spine',
+  'chapter-one-rogue',
+  'chapter-one-fighter',
+  'chapter-one-cleric',
+  'chapter-one-wizard',
+  'chapter-one-alternate',
+  'regression-combat-saves',
   'regression-open-intent',
-  'regression-class-slices',
-  'regression-coupling-smoke',
-  'responsive',
-  'visual',
-  'extended',
+  'regression-class-cellar',
+  'regression-resume-inventory',
+  'responsive-layout',
+  'visual-play-screen',
+  'extended-smoke',
 ];
 export const LONG_JOURNEY_SPEC_MS = 240_000;
 
@@ -628,25 +628,25 @@ export function extendedSmokePhases() {
 export const EXTENDED_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...extendedSmokePhases()];
 
 export const SUITE_PHASES = {
-  critical: CRITICAL_PHASES,
-  'journey-spine': JOURNEY_SPINE_PHASES,
-  'journey-rogue': JOURNEY_ROGUE_PHASES,
-  'journey-fighter': JOURNEY_FIGHTER_PHASES,
-  'journey-cleric': JOURNEY_CLERIC_PHASES,
-  'journey-wizard': JOURNEY_WIZARD_PHASES,
-  'journey-alt': JOURNEY_ALT_PHASES,
-  // Local convenience — all journey shards in one sequential run.
+  'chapter-one-critical': CRITICAL_PHASES,
+  'chapter-one-spine': JOURNEY_SPINE_PHASES,
+  'chapter-one-rogue': JOURNEY_ROGUE_PHASES,
+  'chapter-one-fighter': JOURNEY_FIGHTER_PHASES,
+  'chapter-one-cleric': JOURNEY_CLERIC_PHASES,
+  'chapter-one-wizard': JOURNEY_WIZARD_PHASES,
+  'chapter-one-alternate': JOURNEY_ALT_PHASES,
+  // Local convenience — all chapter-one journey shards in one sequential run.
   journeys: JOURNEY_PHASES,
-  'regression-combat': REGRESSION_COMBAT_PHASES,
+  'regression-combat-saves': REGRESSION_COMBAT_PHASES,
   'regression-open-intent': REGRESSION_OPEN_INTENT_PHASES,
-  'regression-class-slices': REGRESSION_CLASS_SLICES_PHASES,
-  'regression-coupling-smoke': REGRESSION_COUPLING_SMOKE_PHASES,
+  'regression-class-cellar': REGRESSION_CLASS_SLICES_PHASES,
+  'regression-resume-inventory': REGRESSION_COUPLING_SMOKE_PHASES,
   // Local convenience — full regression in one sequential run.
   regression: REGRESSION_PHASES,
-  responsive: RESPONSIVE_PHASES,
-  // `--visual` / `--suite=visual` = minimal Play + chips proofs (not whole-UI dump archive).
-  visual: VISUAL_PHASES,
-  extended: EXTENDED_PHASES,
+  'responsive-layout': RESPONSIVE_PHASES,
+  // `--visual` / `--suite=visual-play-screen` = minimal Play + chips proofs.
+  'visual-play-screen': VISUAL_PHASES,
+  'extended-smoke': EXTENDED_PHASES,
   full: [
     ...CRITICAL_PHASES,
     ...JOURNEY_PHASES,

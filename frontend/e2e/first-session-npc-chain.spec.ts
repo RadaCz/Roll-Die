@@ -42,7 +42,7 @@ async function travelTo(page: import('@playwright/test').Page, pattern: RegExp) 
   await clickChip(page, pattern);
 }
 
-test('living first session: cellar → Mara → Caldus → Nib → consequence on return', async ({
+test('first session npc chain: cellar, Mara, Caldus, Nib, return consequence', async ({
   page,
   request,
 }, testInfo) => {

@@ -68,7 +68,7 @@
         "frontend/e2e/**"
       ],
       "ci_gate": {
-        "job": "backend + e2e (critical journeys)",
+        "job": "backend + e2e (chapter one critical)",
         "marker": "not slow / Playwright",
         "command": "pytest or playwright for each tightened test — green on tip CI #"
       },
@@ -88,7 +88,7 @@
         "frontend/e2e/**"
       ],
       "ci_gate": {
-        "job": "backend + e2e (journey spine)",
+        "job": "backend + e2e (chapter one spine)",
         "marker": "integration + Playwright",
         "command": "targeted pytest + one e2e spec green on CI #"
       },
@@ -207,7 +207,7 @@
         "frontend/e2e/**"
       ],
       "ci_gate": {
-        "job": "backend + e2e (journey spine)",
+        "job": "backend + e2e (chapter one spine)",
         "marker": "not slow",
         "command": "EN smoke test green on CI #"
       },

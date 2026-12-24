@@ -6,7 +6,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-test.describe('Fantasy Combat + Character visual slice', () => {
+test.describe('narrow combat and character layout', () => {
   for (const width of [320, 375, 430] as const) {
   test(`combat hierarchy reads at ${width}px preview`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
