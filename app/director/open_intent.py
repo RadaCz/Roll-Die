@@ -58,8 +58,12 @@ from .npc_open_intent import npc_open_intent_proposal  # noqa: E402
 from .river_open_intent import river_open_intent_proposal  # noqa: E402
 from .shrine_open_intent import shrine_open_intent_proposal  # noqa: E402
 from .vault_open_intent import vault_open_intent_proposal  # noqa: E402
+from .combat_open_intent import combat_open_intent_proposal  # noqa: E402
+from .soft_ledger_open_intent import soft_ledger_open_intent_proposal  # noqa: E402
+from .pit_open_intent import pit_open_intent_proposal  # noqa: E402
 
 OPEN_INTENT_HOOKS_BEFORE_ENGINE_INTENT: tuple[OpenIntentHook, ...] = (
+    combat_open_intent_proposal,
     _cellar_hook,
     bandit_open_intent_proposal,
     brass_yard_open_intent_proposal,
@@ -74,6 +78,8 @@ OPEN_INTENT_HOOKS_AFTER_ENGINE_INTENT: tuple[OpenIntentHook, ...] = (
     crypt_open_intent_proposal,
     river_open_intent_proposal,
     vault_open_intent_proposal,
+    soft_ledger_open_intent_proposal,
+    pit_open_intent_proposal,
 )
 
 

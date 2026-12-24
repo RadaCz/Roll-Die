@@ -1,0 +1,72 @@
+"""Open Intent — Soft Ledger Cut and Bell Warden's Pit free text."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.green_hand_arc import FLAG_COURIER_MET, FLAG_NORTH_YARD_KNOWN, SOFT_LEDGER
+from app.engine.service import GameEngine
+
+PIT = "The Bell Warden's Pit"
+
+
+def _hero_soft_ledger():
+    game = GameEngine()
+    hero = game.create_character(1, "Ledger Intent", "human", "fighter")
+    hero.location = SOFT_LEDGER
+    hero.quest_flags[FLAG_COURIER_MET] = True
+    return game, hero
+
+
+def _hero_pit_prep():
+    game = GameEngine()
+    hero = game.create_character(1, "Pit Intent", "human", "fighter")
+    hero.location = PIT
+    hero.level = 3
+    hero.quest_flags["vault_unlocked"] = True
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("read the soft ledger", "soft_ledger.read"),
+        ("přečtu měkkou účetní knihu", "soft_ledger.read"),
+        ("travel to The Goblin Market", "soft_ledger.travel_market"),
+    ],
+)
+def test_soft_ledger_open_intent_binds(phrase, interaction_id):
+    _, hero = _hero_soft_ledger()
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="en" if phrase.startswith("travel") else "cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+
+
+def test_soft_ledger_brass_yard_travel_when_known():
+    _, hero = _hero_soft_ledger()
+    hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("head to the North Brass Yard", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "soft_ledger.travel_brass_yard"
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("study the toll carving on the wall", "pit.inspect_toll_carving"),
+        ("attack the Bell Warden", "pit.attack_warden"),
+        ("zaútočím na strážce zvonu", "pit.attack_warden"),
+    ],
+)
+def test_pit_open_intent_binds(phrase, interaction_id):
+    _, hero = _hero_pit_prep()
+    pkg = build_scene_package(hero)
+    lang = "cs" if "zaútoč" in phrase else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id

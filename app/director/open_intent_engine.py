@@ -23,6 +23,9 @@ OPEN_INTENT_HOOK_ALLOWLIST = frozenset(
         "crypt_open_intent.py",
         "river_open_intent.py",
         "vault_open_intent.py",
+        "soft_ledger_open_intent.py",
+        "pit_open_intent.py",
+        "combat_open_intent.py",
     }
 )
 
