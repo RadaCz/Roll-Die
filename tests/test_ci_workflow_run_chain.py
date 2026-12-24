@@ -6,8 +6,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CI_GATE = REPO / ".github" / "workflows" / "ci.yml"
-CI_VERIFY_STUB = REPO / ".github" / "workflows" / "ci-verify.yml"
 CI_AUTO = REPO / ".github" / "workflows" / "ci-autoadvance.yml"
+WORKFLOWS_DIR = REPO / ".github" / "workflows"
 AGENT_GATES = REPO / "tools" / "agent_gates.py"
 PRE_COMMIT = REPO / ".githooks" / "pre-commit"
 PRE_PUSH = REPO / ".githooks" / "pre-push"
@@ -39,12 +39,8 @@ def test_local_commit_and_push_gates_do_not_enforce_commit_count():
     assert "cost-push" not in _text(PRE_COMMIT)
 
 
-def test_verify_stub_is_manual_only_until_main_merge():
-    text = _text(CI_VERIFY_STUB)
-    assert 'name: CI verify' in text
-    assert "workflow_dispatch:" in text
-    assert "workflow_run:" not in text
-    assert "backend-postgres:" not in text
+def test_no_secondary_ci_verify_workflow_file():
+    assert not (WORKFLOWS_DIR / "ci-verify.yml").exists()
 
 
 def test_autoadvance_artifact_workflow_has_no_in_repo_consumer():
@@ -81,6 +77,4 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
     assert "agent/nightly-development" in text
     assert "journey-cleric" in text
 
-    post = _text(REPO / ".github" / "workflows" / "post-ci-deploy.yml")
-    assert "workflow_run:" not in post
-    assert "workflow_dispatch:" in post
+    assert not (WORKFLOWS_DIR / "post-ci-deploy.yml").exists()

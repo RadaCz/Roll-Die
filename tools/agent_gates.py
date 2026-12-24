@@ -108,7 +108,6 @@ SHARED_MODULE_GLOBS = (
     "docs/NIGHTLY_DEVELOPMENT_STATE.md",
     "AGENTS.md",
     ".github/workflows/ci.yml",
-    ".github/workflows/ci-verify.yml",
 )
 
 
