@@ -539,6 +539,7 @@ export function CombatActionDeck({
   busy,
   turnPhase = 'idle',
   onAction,
+  events = [],
 }: {
   character: Character;
   narrationEconomy?: Economy | null;
@@ -546,6 +547,7 @@ export function CombatActionDeck({
   busy: boolean;
   turnPhase?: TurnPhase;
   onAction: (action: string) => void;
+  events?: JournalEvent[];
 }) {
   const { t, locale } = useI18n();
   const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
@@ -631,6 +633,10 @@ export function CombatActionDeck({
   const reactionHint = useMemo(
     () => buildReactionWindowHint(character, t),
     [character, t],
+  );
+  const showFirstFightReactionGuide = useMemo(
+    () => Boolean(reactionHint) && isFirstCombatEncounter(events),
+    [reactionHint, events],
   );
   const activeTarget = character.in_combat ? character.combatant : undefined;
   const activeTargetDistance = positioning?.distance_ft;
@@ -779,6 +785,18 @@ export function CombatActionDeck({
           className="combat-tactical-hint-wrap combat-tactical-hint-deck combat-reaction-hint"
           data-testid="combat-reaction-hint"
         >
+          {showFirstFightReactionGuide ? (
+            <p
+              className="combat-first-fight-reaction-guide"
+              role="note"
+              aria-label={t('First fight reaction guide')}
+              data-testid="combat-first-fight-reaction-guide"
+            >
+              {t(
+                'This is your first reaction window — the foe is striking. You get one Reaction each round; pick an option below or decline to take the hit.',
+              )}
+            </p>
+          ) : null}
           <p className="combat-tactical-hint" role="status">
             {reactionHint.summary}
           </p>

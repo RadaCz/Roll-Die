@@ -143,6 +143,72 @@ describe('AC16-7 no emoji in combat chrome', () => {
   });
 });
 
+describe('first fight reaction guide', () => {
+  const firstSpawnEvents: JournalEvent[] = [
+    {
+      id: 1,
+      action: 'search',
+      result: 'An enemy appears: Goblin scout (7 HP).\nInitiative: you first.',
+      created_at: new Date().toISOString(),
+    },
+  ];
+
+  it('shows a one-liner on the first encounter reaction deck', () => {
+    const wizard = {
+      ...fighter,
+      character_class: 'wizard',
+      combat_turn: 'reaction' as const,
+      combat_reaction_pending: { kind: 'shield_vs_attack' as const },
+      known_spells: ['Shield'],
+      spell_slots: { '1': 1 },
+    };
+    render(
+      <CombatActionDeck
+        character={wizard}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+        events={firstSpawnEvents}
+      />,
+    );
+    expect(screen.getByTestId('combat-first-fight-reaction-guide')).toHaveTextContent(
+      /first reaction window/i,
+    );
+    expect(screen.getByTestId('combat-reaction-hint')).toBeInTheDocument();
+  });
+
+  it('omits the one-liner after a second enemy spawn in the journal', () => {
+    const wizard = {
+      ...fighter,
+      character_class: 'wizard',
+      combat_turn: 'reaction' as const,
+      combat_reaction_pending: { kind: 'shield_vs_attack' as const },
+      known_spells: ['Shield'],
+      spell_slots: { '1': 1 },
+    };
+    const secondFightEvents: JournalEvent[] = [
+      ...firstSpawnEvents,
+      {
+        id: 2,
+        action: 'fight',
+        result: 'An enemy appears: Wolf (14 HP).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    render(
+      <CombatActionDeck
+        character={wizard}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+        events={secondFightEvents}
+      />,
+    );
+    expect(screen.queryByTestId('combat-first-fight-reaction-guide')).not.toBeInTheDocument();
+    expect(screen.getByTestId('combat-reaction-hint')).toBeInTheDocument();
+  });
+});
+
 describe('AC16-4 result card layers', () => {
   it('explains the table-to-app combat loop only for the first unplayed encounter', () => {
     const firstEncounter: JournalEvent[] = [

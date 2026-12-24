@@ -331,6 +331,9 @@ const cs: Record<string, string> = {
   Combat: 'Boj',
   'Combat actions': 'Bojové akce',
   'First fight guide': 'Nápověda k prvnímu souboji',
+  'First fight reaction guide': 'Nápověda k první reakci v souboji',
+  'This is your first reaction window — the foe is striking. You get one Reaction each round; pick an option below or decline to take the hit.':
+    'Poprvé ti nabízíme reakci — protivník útočí. V každém kole máš jednu Reakci; zvol možnost níže, nebo odmítni a přijmi zásah.',
   'Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.':
     'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
   'The d6 landed on 1 during your survey, bringing a foe into this scene.':

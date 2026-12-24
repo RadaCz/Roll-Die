@@ -179,6 +179,7 @@ export function CombatScreen(props: PlayScreenProps) {
         busy={busy}
         turnPhase={turnPhase}
         onAction={props.onAction}
+        events={events}
       />
     </section>
   );
