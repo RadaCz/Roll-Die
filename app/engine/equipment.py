@@ -408,6 +408,10 @@ def heavy_weapon_disadvantage(character: CharacterState, weapon: WeaponDefinitio
 
 
 def weapon_proficiency(character: CharacterState, weapon_key: str) -> bool:
+    from .race_features import dwarf_combat_training_weapon
+
+    if dwarf_combat_training_weapon(character, weapon_key):
+        return True
     spec = CLASS_SPECS.get(character.character_class)
     if spec is None:
         return weapon_key == "unarmed"
