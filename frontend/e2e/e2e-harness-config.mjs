@@ -81,6 +81,8 @@ export const DEDICATED_SPECS = {
   wizardRayOfFrost: 'e2e/wizard-ray-of-frost.spec.ts',
   /** Harness bard: Vicious Mockery disadvantage chip on failed save. */
   bardViciousMockery: 'e2e/bard-vicious-mockery.spec.ts',
+  /** Harness wizard: Chill Touch healing-block chip on surviving hit. */
+  wizardChillTouch: 'e2e/wizard-chill-touch.spec.ts',
   /** Human rogue Mini App: cellar free text dismantles the spare dagger. */
   rogueDismantleDagger: 'e2e/rogue-dismantle-dagger.spec.ts',
   /** Human rogue: pack card dismantles the spare dagger into a white shard. */
@@ -265,6 +267,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.fighterSecondWind]: 240_000,
   [DEDICATED_SPECS.wizardRayOfFrost]: 240_000,
   [DEDICATED_SPECS.bardViciousMockery]: 180_000,
+  [DEDICATED_SPECS.wizardChillTouch]: 180_000,
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.rogueDismantlePack]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
@@ -476,6 +479,7 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.fighterSecondWind, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardRayOfFrost, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.bardViciousMockery, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardChillTouch, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantlePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFuse, '--retries=0'),
