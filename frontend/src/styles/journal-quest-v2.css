@@ -3,16 +3,11 @@
 }
 
 .journal-resume-card {
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--border-subtle, color-mix(in srgb, var(--gold, #c9a45c) 28%, transparent));
+  margin: 0 0 var(--rd-space-4, 14px);
+  padding: var(--rd-space-3, 12px) var(--rd-space-4, 14px);
+  border: 1px solid var(--fantasy-card-border, color-mix(in srgb, var(--gold, #c9a45c) 28%, transparent));
   border-radius: 12px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--surface-raised, #141a18) 92%, transparent) 0%,
-      color-mix(in srgb, var(--surface, #0c100e) 90%, transparent) 100%
-    );
+  background: var(--fantasy-card-surface, color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 90%, var(--fantasy-metal, #242b36)));
 }
 
 .journal-resume-card > .eyebrow {

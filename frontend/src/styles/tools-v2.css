@@ -17,10 +17,10 @@
 }
 
 .spellbook-slots-card {
-  padding: 12px 14px;
+  padding: var(--rd-space-3, 12px) var(--rd-space-4, 14px);
   border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-deep);
+  border: 1px solid var(--fantasy-card-border, var(--border-subtle));
+  background: var(--fantasy-card-surface, var(--surface-deep));
 }
 
 .spellbook-slots-label {
@@ -48,14 +48,15 @@
 
 .spellbook-row {
   width: 100%;
+  min-height: 48px;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 8px 10px;
+  gap: var(--rd-space-2, 8px) 10px;
   align-items: center;
-  padding: 10px 12px;
+  padding: var(--rd-space-3, 10px) var(--rd-space-3, 12px);
   border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-deep);
+  border: 1px solid var(--fantasy-card-border, var(--border-subtle));
+  background: var(--fantasy-card-surface, var(--surface-deep));
   text-align: left;
   color: inherit;
 }
