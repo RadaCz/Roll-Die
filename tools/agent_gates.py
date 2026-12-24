@@ -268,8 +268,22 @@ DOCS_RULES_ONLY_GATE_MSG = (
 # Narrow exception: Rada personal inventory queue SOT may land standalone (blast-radius column, splits).
 RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
     {
+        "docs/RADA_BUILD_QUEUE.md",
         "docs/CANONICAL_PRIORITY.md",
         ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+    }
+)
+
+# 2025-12-24 startup reflex: single docs-rules commit for tip/queue headers (owner directive).
+CANONICAL_STARTUP_STANDALONE_DOCS_PATHS = frozenset(
+    {
+        "AGENTS.md",
+        "docs/RADA_BUILD_QUEUE.md",
+        "docs/PROJECT_ALTITUDE_MAP.md",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/CANONICAL_PRIORITY.md",
+        ".cursor/rules/agent-contract-router.mdc",
+        ".cursor/rules/project-altitude-map.mdc",
     }
 )
 
@@ -300,6 +314,14 @@ def is_rada_queue_standalone_docs_commit(paths: list[str]) -> bool:
     return bool(normalized) and normalized <= RADA_QUEUE_STANDALONE_DOCS_PATHS
 
 
+def is_canonical_startup_standalone_docs_commit(paths: list[str]) -> bool:
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = {_normalize_gate_path(p) for p in non_carry}
+    return bool(normalized) and normalized <= CANONICAL_STARTUP_STANDALONE_DOCS_PATHS
+
+
 def is_docs_archive_consolidation_standalone_commit(paths: list[str]) -> bool:
     """Standalone docs-rules commit archiving duplicate audits (must touch historical/)."""
     non_carry = [p for p in paths if not is_state_carry_along_path(p)]
@@ -328,6 +350,8 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
         return
     if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
         if is_rada_queue_standalone_docs_commit(paths):
+            return
+        if is_canonical_startup_standalone_docs_commit(paths):
             return
         if is_docs_archive_consolidation_standalone_commit(paths):
             return
