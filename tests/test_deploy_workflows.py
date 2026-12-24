@@ -21,13 +21,25 @@ def test_fly_deploy_requires_token_or_fails_clearly():
     assert "missing-fly-token" in text
     assert "setChatMenuButton" in text or "telegram_set_menu_button" in text
     assert "workflow_call:" in text
+    assert "workflow_dispatch:" in text
+    assert "\n  push:\n" not in text
 
 
-def test_post_ci_deploy_chains_ci_gate():
+def test_post_ci_deploy_is_manual_bundle_not_ci_chained():
     text = _text(POST)
-    assert "workflow_run:" in text
-    assert "CI gate" in text
+    assert "workflow_dispatch:" in text
+    assert "workflow_run:" not in text
     assert "fly-deploy.yml" in text
+    assert "railway_sync_env.sh" in text
+
+
+def test_ci_gate_has_no_deploy_jobs():
+    text = _text(CI)
+    assert "workflow_run:" not in text
+    assert "fly-deploy.yml" not in text
+    assert "railway_sync_env.sh" not in text
+    assert "railway-live-smoke:" not in text
+    assert "flyctl deploy" not in text
 
 
 def test_railway_sync_workflow_is_dispatch_only():

@@ -29,11 +29,10 @@ def test_smoke_script_skips_without_base_url():
     assert "SKIP" in (proc.stdout + proc.stderr)
 
 
-def test_ci_wires_optional_railway_live_smoke_job():
+def test_ci_does_not_run_live_railway_smoke():
     text = CI.read_text(encoding="utf-8")
-    assert "railway-live-smoke:" in text
-    assert "smoke_railway_live.mjs" in text
-    assert "vars.RAILWAY_PUBLIC_BASE_URL" in text
+    assert "railway-live-smoke:" not in text
+    assert "smoke_railway_live.mjs" not in text
 
 
 def test_harness_excludes_live_smoke_from_extended_batch():
