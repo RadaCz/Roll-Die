@@ -35,6 +35,26 @@ Opening Vite outside Telegram intentionally shows the authentication gate.
 
 Only use a temporary tunnel for your own QA and stop it afterward. The browser E2E
 suite uses synthetic signed `initData` and does not require Telegram or a real token.
+Synthetic Telegram auth for automated play is implemented in
+[`frontend/e2e/telegram.ts`](../frontend/e2e/telegram.ts) (`mockTelegramWebApp`) — that
+harness is the machine SOT for Mini App sign-in during Playwright runs; opening bare Vite
+in Chromium without the mock still shows the browser account gate.
+
+### Railway runtime SHA (machine prep)
+
+After a deploy, compare the live commit to the invite tip without pasting secrets:
+
+```powershell
+$env:RAILWAY_PUBLIC_BASE_URL = "https://<your-railway-host>"
+$env:INVITE_EXPECTED_SHA = "<green CI head_sha>"
+.\scripts\verify_railway_invite_from_env.ps1
+```
+
+Direct Python equivalent: [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py)
+(`GET /health` or `/api/health` → `git_sha` when `RAILWAY_GIT_COMMIT_SHA` or
+`DEPLOY_GIT_SHA` is set on the service). Exit **0** on match; exit **2** when health has no
+`git_sha`. If env vars are unset, the PowerShell helper exits **0** with a skip message — it
+does not fabricate SHA values.
 
 ## Database and containers
 
