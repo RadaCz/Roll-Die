@@ -376,6 +376,8 @@ const cs: Record<string, string> = {
   'Cast Shield': 'Seslat Štít',
   'Decline reaction': 'Odmítnout reakci',
   'Reaction — choose Shield or decline.': 'Reakce — zvol Shield nebo odmítni.',
+  'Reaction — Uncanny Dodge or decline.': 'Reakce — Neuvěřitelný úhyb nebo odmítni.',
+  'Reaction — resolve before continuing.': 'Reakce — nejdřív ji vyřeš, pak pokračuj.',
   'Reaction: +5 AC until your next turn; spends a level 1+ slot and your reaction.':
     'Reakce: +5 k AC do začátku tvého příštího tahu; spotřebuje slot 1+ a reakci.',
   'Let the attack resolve without casting Shield.': 'Nech útok proběhnout bez kouzla Shield.',
@@ -393,6 +395,8 @@ const cs: Record<string, string> = {
   'Bonus action: move without provoking opportunity attacks this turn.':
     'Bonusová akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
   'Opportunity attack': 'Útok příležitosti',
+  'Leaving melee reach may provoke an opportunity attack.':
+    'Odstoupení z dosahu na blízko může vyvolat útok příležitosti.',
   'Healing Word uses your bonus action in combat.': 'Healing Word v boji spotřebuje bonusovou akci.',
   'Stealth (bonus action) to gain advantage for Sneak Attack.':
     'Plížení (bonusová akce) pro výhodu ke Kradmému útoku.',
@@ -1717,6 +1721,16 @@ const cs: Record<string, string> = {
     'Můžeš seslat {spell} na dálku, nebo se přibliž — zbývá pohyb {move}.',
   'Combat hint: attack possible with disadvantage — {reason}.':
     'Útok je možný, ale s nevýhodou — {reason}.',
+  'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.':
+    'Odstoupení může vyvolat útok příležitosti — nejdřív Odpojení pro bezpečný ústup.',
+  'Combat hint: disengage active — retreat without provoking opportunity attacks.':
+    'Odpojení aktivní — pohyb nevyvolá útoky příležitosti.',
+  'Combat hint: disengage detail — step back uses movement only.':
+    'Odstoupení spotřebuje jen pohyb, ne hlavní akci.',
+  'Combat hint: cunning disengage uses bonus action.':
+    'Lestné Odpojení spotřebuje bonusovou akci.',
+  'Combat hint: disengage uses your action.':
+    'Odpojení spotřebuje hlavní akci.',
   'Cast {spell} from here.': 'Můžeš použít {spell} i z této vzdálenosti.',
   'Sprint — the foe is still far.': 'Nepřítel je daleko. Sprintem se dostaneš na dosah.',
   'Sprint to reach melee.': 'Zbývá jen Sprint — tím se dostaneš na dosah.',

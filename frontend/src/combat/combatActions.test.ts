@@ -94,6 +94,22 @@ describe('combatActions', () => {
     expect(ids.slice(0, 5)).toEqual(['advance', 'step_back', 'sprint', 'disengage', 'defend']);
   });
 
+  it('prioritizes disengage before step back when opportunity attack risk in melee', () => {
+    const melee: Character = {
+      ...fighter,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const ids = buildCombatActionDeck(melee, spells, t).tactics.map(a => a.id);
+    expect(ids.slice(0, 5)).toEqual(['advance', 'disengage', 'step_back', 'sprint', 'defend']);
+    const stepBack = buildCombatActionDeck(melee, spells, t).tactics.find(a => a.id === 'step_back');
+    expect(stepBack?.description).toMatch(/opportunity attack/i);
+  });
+
   it('puts flee on the main combat row', () => {
     const deck = buildCombatActionDeck(fighter, spells, t);
     expect(deck.main.map(a => a.id)).toEqual(['attack', 'abilities', 'items', 'flee']);

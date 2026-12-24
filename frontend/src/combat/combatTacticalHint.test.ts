@@ -161,4 +161,34 @@ describe('buildTacticalCombatHint', () => {
       'Combat tactics unavailable. Use movement and range actions below.',
     );
   });
+
+  it('coaches disengage before step back when in melee reach', () => {
+    const melee: Character = {
+      ...base,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const hint = buildTacticalCombatHint(melee, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/opportunity attack/i);
+    expect(hint?.summary).toMatch(/Disengage/i);
+  });
+
+  it('suppresses melee retreat hint during a pending reaction window', () => {
+    const reaction: Character = {
+      ...base,
+      combat_turn: 'reaction',
+      combat_reaction_pending: { kind: 'shield_vs_attack' },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    expect(buildTacticalCombatHint(reaction, 'en', identityT, [])).toBeNull();
+  });
 });

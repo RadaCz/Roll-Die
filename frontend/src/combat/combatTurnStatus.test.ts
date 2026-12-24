@@ -65,5 +65,11 @@ describe('combatTurnStatusLine', () => {
         t,
       ),
     ).toBe('Reaction — choose Shield or decline.');
+    expect(
+      combatTurnStatusLine(
+        { ...base, combat_turn: 'reaction', combat_reaction_pending: { kind: 'uncanny_dodge_vs_attack' } },
+        t,
+      ),
+    ).toBe('Reaction — Uncanny Dodge or decline.');
   });
 });

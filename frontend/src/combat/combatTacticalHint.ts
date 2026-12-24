@@ -174,6 +174,9 @@ export function buildTacticalCombatHint(
   if (!character.in_combat || character.combat_turn === 'enemy') {
     return { summary: t('Wait for the enemy turn.') };
   }
+  if (character.combat_turn === 'reaction' || character.combat_reaction_pending?.kind) {
+    return null;
+  }
 
   const tactics = readCombatTactics(character);
   if (!tactics) {
@@ -226,6 +229,29 @@ export function buildTacticalCombatHint(
     const summary = replaceAll(t('Attack possible with disadvantage — {reason}.'), { reason });
     const detail = replaceAll(t('Combat hint: attack possible with disadvantage — {reason}.'), { reason });
     return { summary, detail };
+  }
+
+  if (wr?.can_attack === true && distanceFt <= reachFt) {
+    const moveLeft = Math.max(0, tactics.movement_remaining_ft ?? 0);
+    const disengaged = Boolean(character.combat_flags?.disengaged);
+    const enemyReacted = Boolean(character.combat_flags?.enemy_reaction_used);
+    if (disengaged) {
+      return {
+        summary: t('Combat hint: disengage active — retreat without provoking opportunity attacks.'),
+        detail: t('Combat hint: disengage detail — step back uses movement only.'),
+      };
+    }
+    if (moveLeft > 0 && !enemyReacted) {
+      const isRogueCunning = character.character_class === 'rogue' && (character.level ?? 1) >= 2;
+      return {
+        summary: t(
+          'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.',
+        ),
+        detail: isRogueCunning
+          ? t('Combat hint: cunning disengage uses bonus action.')
+          : t('Combat hint: disengage uses your action.'),
+      };
+    }
   }
 
   return null;

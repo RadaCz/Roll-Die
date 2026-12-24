@@ -414,100 +414,116 @@ export function buildCombatActionDeck(
     paralysisReason,
   );
 
+  const reachFt = positioning?.weapon_range?.normal_ft ?? 5;
+  const distanceFt = positioning?.distance_ft;
+  const oaRisk = Boolean(
+    positioning
+    && distanceFt != null
+    && distanceFt <= reachFt
+    && moveStep > 0
+    && !character.combat_flags?.disengaged
+    && !character.combat_flags?.enemy_reaction_used,
+  );
+
   const tacticActions: CombatActionItem[] = [];
   if (character.in_combat && playerTurn) {
-    tacticActions.push(
-      wrap(
-        character,
-        playerTurn,
-        economy,
-        t,
-        {
-          id: 'advance',
-          kind: 'movement',
-          label: t('Advance'),
-          description: t('Move closer to the enemy (uses movement, not your Action).'),
-          icon: 'advance',
-          action: moveStep > 0 ? `advance ${moveStep} ft` : undefined,
-        },
-        moveStep <= 0 || paralyzed,
-        paralysisReason ?? t('No movement remaining this turn.'),
-      ),
-      wrap(
-        character,
-        playerTurn,
-        economy,
-        t,
-        {
-          id: 'step_back',
-          kind: 'movement',
-          label: t('Step back'),
-          description: t('Increase distance (uses movement, not your Action).'),
-          icon: 'retreat',
-          action: moveStep > 0 ? `step back ${moveStep} ft` : undefined,
-        },
-        moveStep <= 0 || paralyzed,
-        paralysisReason ?? t('No movement remaining this turn.'),
-      ),
-      wrap(
-        character,
-        playerTurn,
-        economy,
-        t,
-        {
-          id: 'sprint',
-          kind: 'movement',
-          label: t('Sprint'),
-          description: sprintDescription,
-          icon: 'sprint',
-          action: 'sprint',
-          economySlot: 'action',
-        },
-        paralyzed,
-        paralysisReason,
-      ),
-      wrap(
-        character,
-        playerTurn,
-        economy,
-        t,
-        {
-          id: 'disengage',
-          kind: 'defend',
-          label:
-            character.character_class === 'rogue' && (character.level ?? 1) >= 2
-              ? t('Disengage (Cunning)')
-              : t('Disengage'),
-          description:
-            character.character_class === 'rogue' && (character.level ?? 1) >= 2
-              ? t('Bonus action: move without provoking opportunity attacks this turn.')
-              : t('Action: move without provoking opportunity attacks this turn.'),
-          icon: 'disengage',
-          action: 'disengage',
-          economySlot:
-            character.character_class === 'rogue' && (character.level ?? 1) >= 2 ? 'bonus' : 'action',
-        },
-        paralyzed,
-        paralysisReason,
-      ),
-      wrap(
-        character,
-        playerTurn,
-        economy,
-        t,
-        {
-          id: 'defend',
-          kind: 'defend',
-          label: t('Defend'),
-          description: t('Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.'),
-          icon: 'defend',
-          action: 'defend',
-          economySlot: 'action',
-        },
-        paralyzed,
-        paralysisReason,
-      ),
+    const advance = wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'advance',
+        kind: 'movement',
+        label: t('Advance'),
+        description: t('Move closer to the enemy (uses movement, not your Action).'),
+        icon: 'advance',
+        action: moveStep > 0 ? `advance ${moveStep} ft` : undefined,
+      },
+      moveStep <= 0 || paralyzed,
+      paralysisReason ?? t('No movement remaining this turn.'),
     );
+    const stepBack = wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'step_back',
+        kind: 'movement',
+        label: t('Step back'),
+        description: oaRisk
+          ? t('Leaving melee reach may provoke an opportunity attack.')
+          : t('Increase distance (uses movement, not your Action).'),
+        icon: 'retreat',
+        action: moveStep > 0 ? `step back ${moveStep} ft` : undefined,
+      },
+      moveStep <= 0 || paralyzed,
+      paralysisReason ?? t('No movement remaining this turn.'),
+    );
+    const sprint = wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'sprint',
+        kind: 'movement',
+        label: t('Sprint'),
+        description: sprintDescription,
+        icon: 'sprint',
+        action: 'sprint',
+        economySlot: 'action',
+      },
+      paralyzed,
+      paralysisReason,
+    );
+    const disengage = wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'disengage',
+        kind: 'defend',
+        label:
+          character.character_class === 'rogue' && (character.level ?? 1) >= 2
+            ? t('Disengage (Cunning)')
+            : t('Disengage'),
+        description:
+          character.character_class === 'rogue' && (character.level ?? 1) >= 2
+            ? t('Bonus action: move without provoking opportunity attacks this turn.')
+            : t('Action: move without provoking opportunity attacks this turn.'),
+        icon: 'disengage',
+        action: 'disengage',
+        economySlot:
+          character.character_class === 'rogue' && (character.level ?? 1) >= 2 ? 'bonus' : 'action',
+      },
+      paralyzed,
+      paralysisReason,
+    );
+    const defend = wrap(
+      character,
+      playerTurn,
+      economy,
+      t,
+      {
+        id: 'defend',
+        kind: 'defend',
+        label: t('Defend'),
+        description: t('Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.'),
+        icon: 'defend',
+        action: 'defend',
+        economySlot: 'action',
+      },
+      paralyzed,
+      paralysisReason,
+    );
+    if (oaRisk) {
+      tacticActions.push(advance, disengage, stepBack, sprint, defend);
+    } else {
+      tacticActions.push(advance, stepBack, sprint, disengage, defend);
+    }
   }
 
   const classPowerActions = buildClassFeatureActions(character, playerTurn, economy, t);
