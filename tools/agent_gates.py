@@ -268,8 +268,19 @@ DOCS_RULES_ONLY_GATE_MSG = (
 # Narrow exception: Rada personal inventory queue SOT may land standalone (blast-radius column, splits).
 RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
     {
-        "docs/RADA_BUILD_QUEUE.md",
+        "docs/CANONICAL_PRIORITY.md",
         ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+    }
+)
+
+# 2025-12-24 docs consolidation: archive duplicate audits + redirect stubs (owner directive).
+DOCS_ARCHIVE_CONSOLIDATION_PREFIX = "docs/archive/historical/"
+DOCS_ARCHIVE_CONSOLIDATION_ALLOWLIST = frozenset(
+    {
+        "CANONICAL.md",
+        "AGENTS.md",
+        "AGENT_CONTRACT.md",
+        ".cursor/rules/project-altitude-map.mdc",
     }
 )
 
@@ -289,6 +300,23 @@ def is_rada_queue_standalone_docs_commit(paths: list[str]) -> bool:
     return bool(normalized) and normalized <= RADA_QUEUE_STANDALONE_DOCS_PATHS
 
 
+def is_docs_archive_consolidation_standalone_commit(paths: list[str]) -> bool:
+    """Standalone docs-rules commit archiving duplicate audits (must touch historical/)."""
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = [_normalize_gate_path(p) for p in non_carry]
+    if not any(p.startswith(DOCS_ARCHIVE_CONSOLIDATION_PREFIX) for p in normalized):
+        return False
+    for p in normalized:
+        if p.startswith(DOCS_ARCHIVE_CONSOLIDATION_PREFIX):
+            continue
+        if p.startswith("docs/") or p in DOCS_ARCHIVE_CONSOLIDATION_ALLOWLIST:
+            continue
+        return False
+    return True
+
+
 def reject_docs_rules_only_staging(paths: list[str]) -> None:
     """Fail when staged paths are docs-rules only (no substantive code/CI/test paths)."""
     if not paths:
@@ -300,6 +328,8 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
         return
     if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
         if is_rada_queue_standalone_docs_commit(paths):
+            return
+        if is_docs_archive_consolidation_standalone_commit(paths):
             return
         _die(f"{DOCS_RULES_ONLY_GATE_MSG}\n  Staged: {paths}")
 
