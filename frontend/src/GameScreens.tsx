@@ -34,6 +34,7 @@ import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
 import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
+import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 
 function ManaHelp({ economy }: { economy: Economy | null }) {
   const { t } = useI18n();
@@ -714,14 +715,13 @@ export function SettingsScreen({
   const { t, locale, setLocale } = useI18n();
   const liteOnlyNarration = isLiteOnlyNarration(economy);
   const starsOn = Boolean(economy?.stars_payments_enabled);
-  const devCheckoutOn = Boolean(economy?.dev_checkout_enabled);
+  const devCheckoutUi = devCheckoutUiEnabled(economy?.dev_checkout_enabled);
   const starsPackages = (economy?.packages ?? []).filter(pkg => typeof pkg.price_stars === 'number');
   const purchasePackages = starsPackages.length ? starsPackages : (economy?.packages ?? []);
-  const onPurchasePackage = starsOn && onPurchaseStarsPackage
-    ? onPurchaseStarsPackage
-    : devCheckoutOn && onDevCheckoutPackage
-      ? onDevCheckoutPackage
-      : undefined;
+  const devPackages = (economy?.packages ?? []).filter(pkg => !starsOn || typeof pkg.price_stars !== 'number');
+  const showStarsPurchase = starsOn && Boolean(onPurchaseStarsPackage);
+  const showDevPurchase = devCheckoutUi && Boolean(onDevCheckoutPackage);
+  const showAnyPurchase = showStarsPurchase || showDevPurchase;
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -854,45 +854,74 @@ export function SettingsScreen({
             <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
           </div>
         </article>
-      ) : onPurchasePackage ? (
+      ) : showAnyPurchase ? (
         <>
-          <section className="section-block" data-testid="settings-stars-purchase">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow"><span aria-hidden="true">{starsOn ? '⭐' : '🧪'}</span> {t('Narrator credits purchase')}</p>
-                <h2>{t('Buy narrator credits')}</h2>
+          {showStarsPurchase && (
+            <section className="section-block" data-testid="settings-stars-purchase">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow"><span aria-hidden="true">⭐</span> {t('Narrator credits purchase')}</p>
+                  <h2>{t('Buy narrator credits')}</h2>
+                </div>
               </div>
-            </div>
-            {starsOn ? (
               <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
-            ) : (
+              <div className="tier-list">
+                {purchasePackages.map(pkg => (
+                  <button
+                    type="button"
+                    key={pkg.key}
+                    className="tier-card"
+                    disabled={busy || purchaseBusy}
+                    onClick={() => onPurchaseStarsPackage!(pkg.key)}
+                  >
+                    <span className="tier-copy">
+                      <strong>{t(pkg.label)}</strong>
+                      <small>{pkg.mana.toFixed(1)} ⚡</small>
+                    </span>
+                    <span className="tier-cost">
+                      {typeof pkg.price_stars === 'number' ? (
+                        <>{pkg.price_stars} <small>⭐</small></>
+                      ) : (
+                        <small>⭐</small>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {purchaseNotice && !showDevPurchase && <p className="notice" role="status">{purchaseNotice}</p>}
+            </section>
+          )}
+          {showDevPurchase && (
+            <section className="section-block" data-testid="settings-dev-checkout">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow"><span aria-hidden="true">🧪</span> {t('Narrator credits purchase')}</p>
+                  <h2>{t('Buy narrator credits')}</h2>
+                </div>
+              </div>
               <p className="settings-tier-hint muted">{t('Dev checkout adds credits on this deployment only — not real Telegram Stars billing.')}</p>
-            )}
-            <div className="tier-list">
-              {purchasePackages.map(pkg => (
-                <button
-                  type="button"
-                  key={pkg.key}
-                  className="tier-card"
-                  disabled={busy || purchaseBusy}
-                  onClick={() => onPurchasePackage(pkg.key)}
-                >
-                  <span className="tier-copy">
-                    <strong>{t(pkg.label)}</strong>
-                    <small>{pkg.mana.toFixed(1)} ⚡</small>
-                  </span>
-                  <span className="tier-cost">
-                    {starsOn && typeof pkg.price_stars === 'number' ? (
-                      <>{pkg.price_stars} <small>⭐</small></>
-                    ) : (
+              <div className="tier-list">
+                {(devPackages.length ? devPackages : economy?.packages ?? []).map(pkg => (
+                  <button
+                    type="button"
+                    key={`dev-${pkg.key}`}
+                    className="tier-card"
+                    disabled={busy || purchaseBusy}
+                    onClick={() => onDevCheckoutPackage!(pkg.key)}
+                  >
+                    <span className="tier-copy">
+                      <strong>{t(pkg.label)}</strong>
+                      <small>{pkg.mana.toFixed(1)} ⚡</small>
+                    </span>
+                    <span className="tier-cost">
                       <small>{t('Dev')}</small>
-                    )}
-                  </span>
-                </button>
-              ))}
-            </div>
-            {purchaseNotice && <p className="notice" role="status">{purchaseNotice}</p>}
-          </section>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {purchaseNotice && <p className="notice" role="status">{purchaseNotice}</p>}
+            </section>
+          )}
           <section className="section-block">
             <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
             <div className="mana-explainer">

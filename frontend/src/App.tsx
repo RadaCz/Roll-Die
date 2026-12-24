@@ -26,6 +26,7 @@ import type {
 } from './types';
 import { ApiError } from './apiErrors';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
+import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
@@ -80,6 +81,7 @@ import {
   invalidateTelegramAuthCache,
   linkTelegramAccount,
   loginWithTelegramInitData,
+  telegramInitDataHeaders,
 } from './telegramAuth';
 import {
   clearBrowserSessionToken,
@@ -136,6 +138,9 @@ interface StreamActionEvent {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
+  for (const [key, value] of Object.entries(telegramInitDataHeaders())) {
+    headers.set(key, value);
+  }
   if (sessionToken) headers.set('Authorization', `Bearer ${sessionToken}`);
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
   if (!response.ok) {
@@ -159,6 +164,9 @@ async function streamRequest(
   onEvent: (event: StreamActionEvent) => void,
 ): Promise<void> {
   const headers = new Headers(init.headers);
+  for (const [key, value] of Object.entries(telegramInitDataHeaders())) {
+    headers.set(key, value);
+  }
   if (sessionToken) headers.set('Authorization', `Bearer ${sessionToken}`);
   headers.set('Accept', 'text/event-stream');
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
@@ -1558,7 +1566,11 @@ function AppContent() {
             telegramLinkNotice={telegramLinkNotice}
             onLinkTelegram={() => void linkTelegramFromSettings()}
             onPurchaseStarsPackage={economy?.stars_payments_enabled ? key => void purchaseStarsPackage(key) : undefined}
-            onDevCheckoutPackage={economy?.dev_checkout_enabled ? key => void purchaseDevCheckoutPackage(key) : undefined}
+            onDevCheckoutPackage={
+              devCheckoutUiEnabled(economy?.dev_checkout_enabled)
+                ? key => void purchaseDevCheckoutPackage(key)
+                : undefined
+            }
             purchaseBusy={starsPurchaseBusy}
             purchaseNotice={starsPurchaseNotice}
           />
