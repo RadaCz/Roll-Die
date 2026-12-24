@@ -56,6 +56,24 @@ Direct Python equivalent: [`tools/verify_railway_invite_sha.py`](../tools/verify
 `git_sha`. If env vars are unset, the PowerShell helper exits **0** with a skip message — it
 does not fabricate SHA values.
 
+### Live Railway smoke (CI optional tier)
+
+Parallel to Playwright `mockTelegramWebApp` (Chromium cannot host inside Telegram):
+
+```powershell
+$env:RAILWAY_PUBLIC_BASE_URL = "https://<your-railway-host>"
+# optional:
+$env:INVITE_EXPECTED_SHA = "<green tip sha>"
+node tools/smoke_railway_live.mjs
+```
+
+Playwright variant (same env, no local API/Vite):  
+`cd frontend && npx playwright test -c e2e/railway-live-smoke.config.ts`
+
+GitHub Actions job `railway live smoke (optional)` runs the Node script when repository
+variable `RAILWAY_PUBLIC_BASE_URL` is set; optional `INVITE_EXPECTED_SHA` enables SHA
+compare. Unset URL → skip exit **0** (matrix E2E unchanged).
+
 ## Database and containers
 
 ### SQLite (local default)
