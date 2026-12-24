@@ -7,6 +7,8 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  clickCombatActionIdAwaitState,
+  combatActionIdEnabled,
   fetchCharacterEvents,
   fetchCharacterState,
   syncPlayScreen,
@@ -116,7 +118,6 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   await expect(sneak).toHaveText('Sneak Attack');
 
   const attack = page.locator('[data-combat-action-id="attack"]');
-  const hideBtn = page.locator('[data-combat-action-id="hide"]');
   const endTurn = page.locator('[data-combat-action-id="end_turn"]');
   const distanceFt = () =>
     state.combat_tactics?.distance_ft
@@ -136,10 +137,12 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
 
     let hasAdvantage = flag(state, 'hidden') || flag(state, 'attack_advantage');
     if (!hasAdvantage) {
-      if (await hideBtn.isEnabled().catch(() => false)) {
-        const stream = playStreamResponse(page);
-        await hideBtn.click();
-        await stream;
+      if (await combatActionIdEnabled(page, 'hide')) {
+        await clickCombatActionIdAwaitState(page, 'hide', {
+          request,
+          token,
+          characterId: characterId!,
+        });
         await dismissTurnMomentIfPresent(page);
         state = await fetchCharacterState(request, token, characterId!);
         hasAdvantage = flag(state, 'hidden') || flag(state, 'attack_advantage');

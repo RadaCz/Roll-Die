@@ -8,7 +8,12 @@
  * Auth and character reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
+import {
+  clickCombatActionIdAwaitState,
+  fetchCharacterState,
+  syncPlayScreen,
+  type CharacterSnapshot,
+} from './chapter-one-e2e-helpers.ts';
 import {
   dismissTurnMomentIfPresent,
   completeCellarPanelViaUi,
@@ -120,11 +125,11 @@ test('Rogue: Hide against the crypt shadow sets up Sneak Attack, reload', async 
   const sneak = page.getByTestId('combat-sneak-attack-status');
   await expect(sneak).toHaveText('Sneak Attack');
 
-  const hide = page.locator('[data-combat-action-id="hide"]');
-  await expect(hide).toBeEnabled({ timeout: 20_000 });
-  const stream = playStreamResponse(page);
-  await hide.click();
-  await stream;
+  await clickCombatActionIdAwaitState(page, 'hide', {
+    request,
+    token,
+    characterId: characterId!,
+  });
   await dismissTurnMomentIfPresent(page);
 
   state = await fetchCharacterState(request, token, characterId!);

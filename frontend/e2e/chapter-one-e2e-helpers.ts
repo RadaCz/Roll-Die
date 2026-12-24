@@ -1654,11 +1654,17 @@ function combatActionDeckTab(actionId: string): 'spells' | 'items' | 'abilities'
     actionId === 'second_wind'
     || actionId === 'turn_undead'
     || actionId === 'preserve_life'
+    || actionId === 'hide'
+    || actionId === 'cunning_dash'
     || actionId === 'advance'
     || actionId === 'step_back'
     || actionId === 'sprint'
     || actionId === 'disengage'
     || actionId === 'defend'
+    || actionId === 'hide'
+    || actionId === 'dash'
+    || actionId === 'cunning_dash'
+    || actionId === 'cunning_disengage'
   ) {
     return 'abilities';
   }
