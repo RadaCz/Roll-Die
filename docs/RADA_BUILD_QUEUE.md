@@ -1,6 +1,8 @@
 # Rada build queue (inventory 8768b2d9)
 
-**Authority:** Player-facing product order for `agent/nightly-development` — **not** [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Auto-advance:** [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc).
+**Authority:** Player-facing **detail** (blast radius, sub-slices). **Single priority source (now / blocked-by):** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). Process history: [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Auto-advance:** [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc).
+
+**Tip header:** `bf747e24` — reconcile with [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) before trusting “next open” below.
 
 **Source transcript:** [Full Rada game feature inventory](8768b2d9) (coordinator chat 2025-12-24). Infra/CI slices are a **secondary lane** after game-facing rows unless they block the gate.
 
@@ -8,14 +10,14 @@
 
 ## Lane A — Game-facing (execute in order)
 
-| # | Item | Status (tip `e4011980`) | Ship evidence | Blast radius |
+| # | Item | Status (tip `bf747e24`) | Ship evidence | Blast radius |
 |---|------|-------------------------|---------------|--------------|
 | 1 | Combat HUD strip + deck tabs (matrix §1) | **done** | `4cd292fe` | **Retro (med):** `CombatUI`*, fantasy play CSS, deck tab state. Break: wrong tab deck, HUD clip on narrow WebView. Tests: CombatUI vitest (shipped). CI: `frontend`, `regression` if combat selectors shift. |
 | 2 | Combat + hub density, End Turn pin, one tap | **done** | `7eb8616f` | **Retro (med):** `CombatUI`, hub/play chrome, submit/action paths. Break: double-tap actions, End Turn off-screen. Tests: CombatUI + submit vitest. CI: `frontend`, combat E2E coupling if pin selectors change. |
 | 3 | Inventory rows + slot labels + inline Unequip (photo_52) | **done** | `1c569837` | **Retro (low–med):** `CharacterInventoryPanel`, inventory CSS/i18n slot badges. Break: unequip persist, CS labels. Tests: CharacterInventoryPanel vitest 16/16. CI: `frontend` only unless API equip touched. |
 | 4 | Campaign empty state + quest Active badge (photo_4 / photo_51) | **done** | `e4011980` | **Retro (low):** `HomeScreen` campaign empty, `QuestChronicle`/journal modal badge. Break: empty CTA routing, quest status display. Tests: HomeScreen + QuestChronicle vitest. CI: `frontend`; no engine/API. |
 | 5 | Responsive WebView combat/hub polish | partial — **execute 5a→5b→5c** | — | **Parent (large):** mobile safe-area, overflow, tap targets across play hub — see sub-rows. Reflection if `sharedPlayUI.tsx`. CI: `frontend` + **`e2e (responsive)`** shard. Human WebView ≠ Playwright. |
-| 5a | Combat HUD + composer safe-area / narrow width | partial | — | **Med:** `CombatUI`, `docs/frontend-layout-stacking.md`, play fantasy CSS. Break: clipped HP/deck, composer under Telegram chrome. **Slice first:** combat-only; vitest + one responsive spec. |
+| 5a | Combat HUD + composer safe-area / narrow width | **done** | `67b9e843`, `51101c3a` | **Med:** `CombatUI`, `docs/frontend-layout-stacking.md`, play fantasy CSS. Break: clipped HP/deck, composer under Telegram chrome. **Slice first:** combat-only; vitest + one responsive spec. |
 | 5b | Hub/home + quiet nav scroll density | partial | — | **Med:** `HomeScreen`/hub shells, 4-tab nav (not matrix #13 five-tab). Break: scroll trap, CTA hidden. Vitest hub screens; avoid EXECUTION_SEQUENCE hub freeze scope creep. |
 | 5c | Responsive E2E smoke + WebView checklist pointer | not started | — | **Low–med:** `frontend/e2e/**` responsive suite, harness validate. Break: matrix misconfig (`blast-radius-map` silent-config). Run `e2e (responsive)` locally before push; #18 remains human acceptance. |
 | 6 | Vertical Ch1 → GH → Echo | partial — **execute 6a→6b→6c** | — | **Parent (very large):** journey spine, directors, `app/engine/service.py`, persistence, **all `journey-spine` E2E shards**. Split mandatory; reflection on engine service + chapter-one helpers. |
@@ -54,7 +56,8 @@
 |------|--------|----------|----------------|
 | Remove deploy/noise workflows; single `ci.yml` gate | **done** | `3d3f7142` | **Retro (high CI, low product):** `.github/workflows/**`, `ci.yml`. Break: missing jobs, false green/red. Tests: `tests/test_*workflow*` 14 passed. All future pushes hit full matrix. |
 | DEPLOYMENT.md sync to manual-only deploy | partial | docs lag | **Low:** `docs/DEPLOYMENT.md` only. Break: owner deploy confusion — not CI. No reflection; land with docs-rules commit. |
+| **E2E/harness drift after rename** | **done** on `bf747e24` | CI **51651938810** green | Brittle nav anchor hygiene ships with #5b harness commit. |
 
 ## Next open agent item
 
-**#5a** — combat WebView safe-area / narrow-width polish (then **5b** → **5c**), parent row **#5**.
+**#5b** — hub/home WebView scroll density (**active**). Then **5c** (responsive + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) pointer), parent **#5**. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md).

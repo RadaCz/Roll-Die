@@ -1,9 +1,20 @@
 ---
-description: Standing — maintain and consult the 40k-foot alive/dead/risk map before any new work
+description: MANDATORY session start — read PROJECT_ALTITUDE_MAP.md before any work; keep map alive on every significant change
 alwaysApply: true
 ---
 
 # Project altitude map (living 40k-foot view)
+
+## Automatic reflex (Cursor / agents)
+
+This rule has **`alwaysApply: true`**. Cursor injects it into **every** chat and agent session on this repo — not optional, not on-demand.
+
+**Before any other action** (code, docs, queue, commit, push, spawn):
+
+1. **Read** [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) end-to-end (~1 minute aloud).
+2. If stale vs known tip / CI / queue, **update the map first** in the same session.
+
+Subagents: parent must paste the current map body (or path + Last updated + tip) into the Task prompt if the worker cannot rely on always-applied rules.
 
 **Canonical doc:** [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) — **alive** (what ships / active lanes), **dead** (removed workflows, human-only queue rows), **at risk** (stale refs, red tip, audits in flight).
 

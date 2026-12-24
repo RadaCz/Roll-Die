@@ -8,12 +8,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Pending push — Acid Splash adjacent-target E2E + `cellar-hobgoblin-acid-splash-combat` hook; prior **`2fbf0906`** green [CI **51524332148**](https://github.com/RadaCz/Roll-Die/actions/runs/51524332148) (`head_sha` match). Chain: Shocking metal E2E (`dde1de5c`…`f250ff02`), cantrip riders (`3abe0b93`). |
+| **Branch tip** | **`bf747e24`** (`origin/agent/nightly-development`) — E2E rename/harness family (`17ffedf9`…`bf747e24`). **#5b** hub scroll push pending this session. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`2fbf0906`** — [CI **51524332148**](https://github.com/RadaCz/Roll-Die/actions/runs/51524332148), **`success`** (`head_sha` match). Prior: **`3abe0b93`** / **51521325280**. Exact-SHA CI **pending** after next push. |
+| **Last verified green** | **`bf747e24`** — [CI **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810), **`success`** (`head_sha` match). Prior: **`2fbf0906`** / **51524332148**. Exact-SHA CI **pending** after #5b push. |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — CPE **27–30** human prep + remaining modeled-cantrip UX / spell playpass gaps; owner Telegram WebView/Railway SHA. |
+| **Now running** | Rada **#5b** hub WebView scroll density → **5c**; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
+| **Next product work** | **5c** responsive smoke + WebView checklist pointer; then **#6a** spine per Lane A. ES §2 **18–19** human/WebView in parallel. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 

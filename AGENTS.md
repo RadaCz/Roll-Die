@@ -20,7 +20,7 @@ Do not duplicate process prose in this file. Tooling and Cloud prompts may still
 | 7 | **Scoped tech SOT** | e.g. [`docs/frontend-layout-stacking.md`](docs/frontend-layout-stacking.md), [`docs/GAMEPLAY_CONTRACTS_V1.md`](docs/GAMEPLAY_CONTRACTS_V1.md) |
 | 8 | **Historical** | [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md), [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md), archives |
 
-**Execution order (teď / pak):** [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) only. Active row detail: [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md). **Tip / CI claims:** STATE + ci-as-truth (Actions run # + `head_sha` + success). Condensed pointer: [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md).
+**Execution order (teď / pak):** [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) (merged now/blocked) → [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) (history §2). Active row detail: [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md). **Tip / CI claims:** STATE + ci-as-truth (Actions run # + `head_sha` + success). Condensed pointer: [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md).
 
 **Not independent “what to build next” authorities:** [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) (historical), backlog prose that contradicts EXECUTION_SEQUENCE, `.agent/docs-buffer/**` (draft mirror only), sprint archives.
 
@@ -28,9 +28,11 @@ Do not duplicate process prose in this file. Tooling and Cloud prompts may still
 
 ## Startup (minimal)
 
-1. [`design/GDD.md`](design/GDD.md) — mandatory full read.  
-2. [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) + [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) §4 (*aktuální krok*).  
-3. [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) — alive / dead / CI-risk (~1 min; refresh on significant change).  
+**Order is mandatory.** Step 1 is a hard gate — do not skip for “small” tasks.
+
+1. [`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc) (always injected) + **[`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md)** — read **first**, every session (~1 min; refresh on tip/CI/queue/workflow change).  
+2. [`design/GDD.md`](design/GDD.md) — mandatory full read before product/code.  
+3. [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) + [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) §4 (*aktuální krok*).  
 4. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — especially §1–§4 when claiming limits, CI, or verification.  
 5. [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) when editing docs; MERGED § for the **active** id only.
 
@@ -42,7 +44,7 @@ Prior handoff: seven-section block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF
 
 | Tier | Rules | Load |
 |------|--------|------|
-| **Always** | `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `continuous-product-until-complete.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
+| **Always** | `project-altitude-map.mdc` (**read map first**), `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `continuous-product-until-complete.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
 | **On relevance** | Other [`.cursor/rules/`](.cursor/rules/) mirrors + [`docs/agent-skills/`](docs/agent-skills/) | When paths/skills apply; canonical prose in **AGENT_CONTRACT** + skill files |
 
 List and dedup status: [`AGENT_CONTRACT.md` §19](AGENT_CONTRACT.md#19-source-inventory-owner-dedup-complete).

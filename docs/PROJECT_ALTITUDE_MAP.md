@@ -1,29 +1,27 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-24T18:42Z · **tip SHA:** `fceab2fd` (`origin/agent/nightly-development`)
+**Last updated:** 2026-12-24T19:45Z · **tip SHA:** `bf747e24` (`origin/agent/nightly-development`; #5b push pending)
 
-**CI gate (`ci.yml`):** run [**51645176668**](https://github.com/RadaCz/DoupeDraka/actions/runs/51645176668) — **`in_progress`** on `fceab2fd` (**not verified**). Last **verified green:** `2fbf0906` — run **51524332148** `success`.
+**Priority SOT:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#5b** → **5c**.
+
+**CI gate (`ci.yml`):** **green** on tip — [run **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810), `head_sha` **`bf747e24`**, **`success`**. Poll before push if a new run is `in_progress`.
 
 ## Alive (ships / active)
 
 - **Branch:** `agent/nightly-development` only for agents; **`main`** = owner merge + Railway phone test.
-- **CI:** single **CI gate** matrix (`3d3f7142`); every push runs full product jobs.
-- **Product order:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) CPE — finish existing Ch1 path, modeled cantrips, no new rooms/Open Intent modules.
-- **Rada Lane A:** #1–4 **done**; **#5a** combat WebView safe-area (tip = rules + deck policy); **next agent item #5b** hub/home scroll density (parent #5).
-- **Recent player value:** cantrip combat chips (RoF, VM, Chill, Shocking, Acid Splash E2E hooks), combat economy + HUD/inventory/campaign empty slices.
+- **CI:** single **CI gate** (`ci.yml`); matrix slugs plain-language (`chapter-one-spine`, `regression-class-cellar`, `extended-smoke`, …).
+- **Rada Lane A:** #1–4 + **#5a** **done**; **#5b** hub scroll density **active**; **5c** next.
+- **E2E rename:** landed through `bf747e24`.
 
 ## Dead (gone / human-only)
 
-- **Removed workflows:** deploy/noise paths including **`docs-daily-flush`**, `fly-deploy`, `post-ci-deploy`, `railway-env-sync`, standalone `docs-contracts`, `ci-verify` — enforced by workflow tests; deploy **manual** per `DEPLOYMENT.md`.
-- **Agent queue skips:** #9 pricing design, #13 five-tab nav (EXECUTION_SEQUENCE freeze), #17 invites, #18 physical WebView CPE, #19 procedural D&D.
+- **Removed workflows:** `docs-daily-flush`, deploy/noise paths — only `ci.yml` remains.
+- **Old spec filenames:** `alpha-chapter-ui-stage-*`, `player-journey-hub`, `fantasy-combat-character-visual-slice` — replaced under `chapter-one-stage-*-ui`, `home-hub-navigation`, `narrow-combat-character-visuals`.
+- **Agent queue skips:** #9, #13, #17–#19 human/freeze.
 
 ## At risk
 
-- **Tip CI** unfinished — hold stability-sensitive product edits if gate goes **red** on `fceab2fd`.
-- **Doc lag:** `NIGHTLY_DEVELOPMENT_STATE.md` / `RADA_BUILD_QUEUE.md` header still cite older tip (`e4011980` / pending-push narrative) vs `fceab2fd`.
-- **`DEPLOYMENT.md`** partial sync to manual-only deploy.
-- **Stale test/doc refs** to deleted **`docs-daily-flush`** class (grep cleanup outstanding).
-- **Pending coordinator audits** (owner): `c6814007`, `dd3580b3`, `acc400b4`.
-- **Dirty working tree:** local `CombatUI.test.tsx` + fantasy E2E spec — not on tip.
+- **Local E2E runner:** `.venv-e2e` / stdlib corruption can block `run-tests.mjs` locally; CI remains truth on push.
+- **Uncommitted docs batch:** `CANONICAL_PRIORITY`, altitude rules/map, STATE header — land separate from product commits.
 
-**Read next:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) · [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) (#5b) · [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) §4.
+**Read next:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) · [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) · [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) §4.
