@@ -15,6 +15,7 @@ import {
   spellEffectModeledForPlay,
   spellEngineKind,
   spellPickerBlockReasonKey,
+  spellsForPlayPicker,
 } from './spellbook';
 
 const spells: Spell[] = [
@@ -233,6 +234,11 @@ describe('spellbook', () => {
   it('lists hero spell rows', () => {
     expect(heroSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile', 'Shield']);
     expect(heroSpellRows(fighter, spells)).toHaveLength(0);
+  });
+
+  it('orders play picker spells with leveled spells before cantrips', () => {
+    const names = spellsForPlayPicker(wizard, spells, false).map(spell => spell.name);
+    expect(names).toEqual(['Magic Missile', 'Fire Bolt']);
   });
 
   it('splits modeled vs story-only spell rows', () => {

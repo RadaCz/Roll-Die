@@ -192,6 +192,10 @@ const cs: Record<string, string> = {
     'Trpasličí odolnost ti pomáhá proti jedu — pasti v kryptě stejně prověří záchrany na Odolnost.',
   'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.':
     'Hobití statečnost pomáhá proti strachu — připrav se, až Sbor zvonů v Jamě prověří Moudrost.',
+  'Temple shelter reveals the thief\'s route — seek shelter of the faithful before you press the bell hunt.':
+    'Útočiště chrámu odhalí stopu zloděje — požádej o útočiště víry dřív, než půjdeš po zvonu.',
+  'Researcher training deciphers vault inscriptions — divine casters pair it with Guidance; wizards often cast Detect Magic before the Pit.':
+    'Výzkumný trénink rozluští nápisy v kryptě — kněží ho často spojí s Vedení; čarodějové před Jamou často sesílají Odhalení magie.',
   'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
     'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
   'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.':

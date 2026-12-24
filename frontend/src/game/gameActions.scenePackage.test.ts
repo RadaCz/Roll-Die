@@ -2580,6 +2580,40 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreRaceCapabilityChip(dwarf, bindChip)).toBe(922);
   });
 
+  it('surfaces acolyte shelter coaching and boosts shelter chip for clerics', () => {
+    const acolyte = stub({
+      character_class: 'cleric',
+      background: 'Acolyte',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {},
+    });
+    expect(explorationClassCapabilityHint(acolyte, t)).toMatch(/Temple shelter reveals the thief/i);
+    const shelterChip = {
+      key: 'seek shelter of the faithful',
+      action: 'seek shelter of the faithful',
+      label: 'Seek temple shelter',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(acolyte, shelterChip)).toBe(922);
+  });
+
+  it('surfaces sage vault coaching and boosts researcher chip for wizards', () => {
+    const sage = stub({
+      character_class: 'wizard',
+      background: 'Sage',
+      location: 'The Vault of Echoes',
+      quest_flags: {},
+    });
+    expect(explorationClassCapabilityHint(sage, t)).toMatch(/Researcher training deciphers vault/i);
+    const researchChip = {
+      key: 'use researcher training',
+      action: 'use researcher training',
+      label: 'Use researcher training',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(sage, researchChip)).toBe(922);
+  });
+
   it('surfaces criminal contact bell coaching and boosts persuade chip after contact gift', () => {
     const criminal = stub({
       character_class: 'rogue',

@@ -37,6 +37,7 @@ import {
   heroSpellRows,
   spellEffectModeledForPlay,
   spellPickerBlockReasonKey,
+  spellsForPlayPicker,
 } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
@@ -1020,7 +1021,7 @@ export function ActionComposer(props: PlayScreenProps) {
     if (!busy) setPendingChipKey('');
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
-  const modeledPickerSpells = characterSpells.filter(spell => spellEffectModeledForPlay(character, spell));
+  const modeledPickerSpells = spellsForPlayPicker(character, spells, busy);
   const castablePickerSpells = modeledPickerSpells.filter(
     spell => !spellPickerBlockReasonKey(character, spell, busy),
   );

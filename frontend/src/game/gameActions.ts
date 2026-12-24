@@ -1166,6 +1166,11 @@ export function scorePlayChip(
   const raceCapability = scoreRaceCapabilityChip(character, chip);
   if (raceCapability > 0) return raceCapability;
 
+  if (character.in_combat && key === 'spell') {
+    const klass = String(character.character_class || '').toLowerCase();
+    if (klass === 'wizard' || klass === 'cleric') return 919;
+  }
+
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
   const ferryRumormongerPending = Boolean(
     flags.waterway_market_gossip_sealed
@@ -1435,6 +1440,10 @@ function heroRaceKey(character: Character): string {
   return String(character.race_features?.race ?? character.race ?? '').toLowerCase();
 }
 
+function heroBackgroundKey(character: Character): string {
+  return String(character.background ?? '').toLowerCase().replace(/\s+/g, '_');
+}
+
 function skillProficient(character: Character, skill: string): boolean {
   return (character.skill_proficiencies ?? []).includes(skill);
 }
@@ -1482,6 +1491,21 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     if (klass === 'fighter') return 922;
     if (knowsGuidance(character)) return 922;
     if (skills.has('Investigation')) return 921;
+  }
+  const chipAction = (chip.action ?? chip.key).toLowerCase();
+  if (
+    heroBackgroundKey(character) === 'acolyte'
+    && chipAction === 'seek shelter of the faithful'
+    && (klass === 'cleric' || klass === 'wizard')
+  ) {
+    return 922;
+  }
+  if (
+    heroBackgroundKey(character) === 'sage'
+    && chipAction === 'use researcher training'
+    && (klass === 'wizard' || klass === 'cleric')
+  ) {
+    return 922;
   }
   return 0;
 }
@@ -1637,7 +1661,29 @@ export function explorationClassCapabilityHint(
       );
     }
   }
+  if (loc === SHRINE_OF_THE_FORGOTTEN) {
+    const spec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'acolyte'
+      && spec
+      && backgroundFeatureAvailable(character, spec)
+    ) {
+      return t(
+        'Temple shelter reveals the thief\'s route — seek shelter of the faithful before you press the bell hunt.',
+      );
+    }
+  }
   if (loc === 'The Vault of Echoes' && !flags.chapter_one_complete) {
+    const spec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'sage'
+      && spec
+      && backgroundFeatureAvailable(character, spec)
+    ) {
+      return t(
+        'Researcher training deciphers vault inscriptions — divine casters pair it with Guidance; wizards often cast Detect Magic before the Pit.',
+      );
+    }
     const race = heroRaceKey(character);
     if (race === 'dwarf') {
       return t(
