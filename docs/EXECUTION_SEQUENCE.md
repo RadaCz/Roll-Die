@@ -67,7 +67,15 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### TEĎ — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner)
+### TEĎ — **UI competitor sprint** (owner 2025-12-24) — Play spell picker + matrix
+
+| Co | Detail |
+|----|--------|
+| **Aktivní slice** | [`design/COMPETITOR_UI_MATRIX.md`](../design/COMPETITOR_UI_MATRIX.md) — Play composer **Pick a spell** (`SpellPickerRow`, Cantrips / Leveled spells). **Ne** 5-tab hub nav. |
+| **PAUSED** | Cantrip E2E harness fronta, Poison/Eldritch `SPELL_UNMAPPED_RIDERS` playpass, coaching micro-slices — kromě opravy červeného CI na tipu. |
+| **Paralelně (human)** | § **2** řádek **18–19** CPE **27–30** + WebView — owner důkaz, ne blokuje UI commit. |
+
+### PAUSED detail — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner)
 
 | Co | Detail |
 |----|--------|
