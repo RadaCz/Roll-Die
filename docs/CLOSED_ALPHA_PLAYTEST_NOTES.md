@@ -48,9 +48,9 @@ Ask without coaching. One line each is enough:
 
 ## Evidence (automated Mini App)
 
-- Stage A: `frontend/e2e/alpha-chapter-ui-stage-cellar.spec.ts`
-- Stage B: `frontend/e2e/alpha-chapter-ui-stage-market.spec.ts`
-- Stage C: `frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts`
+- Stage A: `frontend/e2e/chapter-one-stage-cellar-ui.spec.ts`
+- Stage B: `frontend/e2e/chapter-one-stage-market-ui.spec.ts`
+- Stage C: `frontend/e2e/chapter-one-stage-finale-ui.spec.ts`
 - Full critical gate: `frontend/e2e/chapter-one-complete-ui.spec.ts`
 - Responsive RC: `frontend/e2e/play-layout.spec.ts` @ 320/375/430 → `docs/pr-screenshots/rc-responsive/`
 - Alpha screenshots: `docs/pr-screenshots/alpha-chapter-ui/`

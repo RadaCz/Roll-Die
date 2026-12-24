@@ -94,7 +94,7 @@ Owner must merge feel / RC polish later if players should see nightly visuals. *
 | Physical Telegram WebView | **Unknown** | human only |
 
 Critical E2E gate: `frontend/e2e/chapter-one-complete-ui.spec.ts` (suite `critical` via `frontend/e2e/run-tests.mjs`).  
-Alpha slices: `alpha-chapter-ui-stage-{cellar,market,finale}.spec.ts` (regression).
+Alpha slices: `chapter-one-stage-{cellar,market,finale}-ui.spec.ts` (regression).
 
 ---
 

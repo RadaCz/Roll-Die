@@ -8,13 +8,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **`bf747e24`** (`origin/agent/nightly-development`) — E2E rename/harness family (`17ffedf9`…`bf747e24`). **#5b** hub scroll push pending this session. |
+| **Branch tip** | **`edaafd74`** (`origin/agent/nightly-development`) — #5b hub scroll (`62721cb8`, `9d720d28`) on tip. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`bf747e24`** — [CI **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810), **`success`** (`head_sha` match). Prior: **`2fbf0906`** / **51524332148**. Exact-SHA CI **pending** after #5b push. |
+| **Last verified green** | **`edaafd74`** — [CI **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) — poll `success` + `head_sha` before claims; prior **`bf747e24`** / **51651938810**. |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
-| **Now running** | Rada **#5b** hub WebView scroll density → **5c**; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
-| **Next product work** | **5c** responsive smoke + WebView checklist pointer; then **#6a** spine per Lane A. ES §2 **18–19** human/WebView in parallel. |
+| **Now running** | Rada **#5c** responsive smoke + WebView checklist pointer; queue SOT: [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). |
+| **Next product work** | **#6a** Ch1→GH spine after #5c; ES §2 **18–19** human/WebView in parallel. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 
@@ -966,3 +966,16 @@ Glob/root inventura: žádné `*pomoc*`, `*pomo*`, `*pomočka*`, root `*.py`, `d
 | **Přeskočeno** | `frontend/e2e/**` (vč. `support/grant-character-spells.py`, `chapter-one-e2e-helpers.ts`); `reports/**` bulk; bandit WIP / `app/` |
 
 **Smazané cesty (relativně k root):** `.aider.chat.history.md`, `.aider.input.history`, `.e2e-api-probe-err.txt`, `.e2e-api-probe-out.txt`, `.e2e-audit-chapter.txt`, `.e2e-bw-isolated.txt`, `.e2e-full-7phase.txt`, `.e2e-full-run-sprint192.txt`, `.e2e-full-run-sprint201.txt`, `.e2e-run1-log.txt`, `.e2e-run2-log.txt`, `.e2e-spell-save.txt`, `.e2e-sprint211-run.txt`, `.e2e-sprint211-run2.txt`, `.e2e-sprint3731-full.txt`, `.e2e-sprint3731-full2.txt`, `.pytest-flake-log-run1.txt`, `.pytest-flake-run-1.txt`, `.pytest-flake-run-2.txt`, `.pytest-flake-run-4.txt`, `.pytest-flake-run-6.txt`, `.pytest-flake-run-9.txt`, `.pytest-flake-run-10.txt`, `.pytest-flake-run-11.txt`, `.pytest-out.txt`, `.pytest-run.log`, `.pytest-sprint252-full.txt`, `.pytest-sprint27-diagnosis-2026-11-11.txt`, `.pytest-sprint27-diagnosis-full.txt`, `.pytest-sprint27-diagnosis-v2.txt`, `.pytest-sprint27-diagnosis-v3.txt`, `.pytest-sprint373-fast.txt`, `.pytest-strict-once.txt`, `.pytest-verify-full.txt`, `.vitest-gate.txt`.
+
+### Docs consolidation executed (2025-12-24, owner mandate #5b companion)
+
+**Tip při pass:** `edaafd74` · **no commit / no push**. Working note: [`_CONSOLIDATION_RESULT.md`](_CONSOLIDATION_RESULT.md).
+
+| Akce | Počet |
+|------|--------|
+| Přesun → `docs/archive/historical/` | **23** MD (Closed Beta, combat/UX audits, staging runbooks, MASTER_PLAN body, …) |
+| Redirect stub v `docs/` (inbound links) | **7** |
+| Merge do survivor | **1** (`DEVELOPMENT_WORKFLOW_V1` → `DEPLOYMENT.md` § Agent local test workflow) |
+| Living cross-refs opraveny | **12** souborů (viz `_CONSOLIDATION_RESULT.md`) |
+
+**Queue SOT zmenšeno:** `CANONICAL_PRIORITY` (now) + `RADA_BUILD_QUEUE` (blast) + `EXECUTION_SEQUENCE` (history); `REPO_STATUS_CURRENT` → pointer-only; `NIGHTLY_DEVELOPMENT_BACKLOG` explicitně podřízený CANONICAL.

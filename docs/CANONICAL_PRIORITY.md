@@ -2,26 +2,26 @@
 
 **Authority:** This file resolves **Rada build queue** + **EXECUTION_SEQUENCE** + **CI reality** for *what runs now*. Does not replace GDD or `AGENT_CONTRACT.md` gates.
 
-**Last reconciled:** 2026-12-24T19:45Z · **origin tip:** `bf747e24` (pre-#5b push) · **Last verified green:** [CI **51651938810**](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810) · `head_sha` **`bf747e24`** · **`success`**.
+**Last reconciled:** 2026-12-24T20:45Z · **origin tip:** `edaafd74` · **Last verified green:** [CI **51654389849**](https://github.com/RadaCz/Roll-Die/actions/runs/51654389849) on `edaafd74` — **poll conclusion** (`head_sha` match); prior **`bf747e24`** [51651938810](https://github.com/RadaCz/Roll-Die/actions/runs/51651938810).
 
 ## Now running (one line)
 
-**Rada Lane A #5b hub WebView scroll density → #5c responsive smoke + WebView checklist pointer → #6a spine (queue order).**
+**Rada Lane A #5c responsive smoke + WebView checklist pointer → #6a spine (queue order).**
 
 ---
 
 ## Priority stack (when in doubt)
 
 1. **Green gate** — stability gate blocks unrelated product on red `origin/agent/nightly-development`.  
-2. **Rada Lane A** — **#5b** (active) → **5c** → **#6a** … per table below.  
-3. **EXECUTION_SEQUENCE §2** — rows **18–19** (CPE human prep + WebView) run **in parallel** with product Lane A; they do **not** reorder Rada #5b. Row **20** is **PAK**.  
+2. **Rada Lane A** — **#5c** (active) → **#6a** … per table below.  
+3. **EXECUTION_SEQUENCE §2** — rows **18–19** (CPE human prep + WebView) run **in parallel** with product Lane A; they do **not** reorder Rada #5c. Row **20** is **PAK**.  
 4. **No push during in-progress E2E CI** on origin (poll once before batch push).
 
 ---
 
-## Active (none — ci-fix closed on green tip)
+## Active
 
-Harness rename drift on `bf747e24` is green; remaining hygiene (brittle nav anchor name) lands with #5b batch, not a separate queue gate.
+Rada **#5c** — responsive E2E smoke registration + owner WebView checklist pointers for #5a/#5b narrow layout (human #18 unchanged).
 
 ---
 
@@ -31,8 +31,8 @@ Harness rename drift on `bf747e24` is green; remaining hygiene (brittle nav anch
 |---|------|---------------|--------|---------------------|
 | 1–4 | Combat HUD, density, inventory, campaign empty | med–low | **done** | `4cd292fe`…`e4011980` |
 | **5a** | Combat narrow WebView safe-area | med | **done** | `67b9e843`, `51101c3a`, `e27709cf` |
-| **5b** | Hub/home scroll density | med | **in progress** | product + responsive E2E asserts this session |
-| 5c | Responsive smoke + WebView checklist pointer | low–med | **next** | after 5b; human WebView: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
+| **5b** | Hub/home scroll density | med | **done** | `62721cb8`, `9d720d28` |
+| **5c** | Responsive smoke + WebView checklist pointer | low–med | **active** | human WebView: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
 | 6a→6c | Ch1→GH→Echo spine | very large | partial | after #5 parent slice |
 | 7a→7b | Fantasy visual pass | large | partial | queue order |
 | 8+ | Stars, Ch2, … | per `RADA_BUILD_QUEUE.md` | partial / not started | queue order |
@@ -44,7 +44,7 @@ Harness rename drift on `bf747e24` is green; remaining hygiene (brittle nav anch
 | Single `ci.yml` gate | **done** | `3d3f7142` |
 | E2E plain-language rename | **done** on tip | `17ffedf9`, `48ad4d17`, `bf747e24` |
 | DEPLOYMENT.md sync | partial | docs |
-| **Altitude map + priority reflex** | landing with docs batch | map, rules, STATE header |
+| **Altitude map + priority reflex** | current on tip | map + CANONICAL + STATE header |
 
 ## EXECUTION_SEQUENCE alignment (not duplicate queue)
 
