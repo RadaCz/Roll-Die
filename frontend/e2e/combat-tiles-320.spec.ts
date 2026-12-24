@@ -114,7 +114,9 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
 
   await ensureCombatDeckTab(page, 'weapons');
   const attack = page.locator('[data-combat-action-id="attack"]');
+  await expect(attack).toBeVisible({ timeout: 15_000 });
   const attackBox = await attack.boundingBox();
+  await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
   await ensureCombatDeckTab(page, 'abilities');
   const defend = page.locator('[data-combat-action-id="defend"]');
   await expect(defend).toBeVisible({ timeout: 15_000 });
@@ -122,11 +124,11 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   expect(attackBox).not.toBeNull();
   expect(defendBox).not.toBeNull();
   expect(Math.abs(attackBox!.height - defendBox!.height)).toBeLessThan(0.75);
-  await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
 
   const hint = combat.locator('.combat-tactical-hint-deck');
   await expect(hint).toBeVisible({ timeout: 15_000 });
   await expect(hint).toContainText(/Sprintem|dosah|Přibliž|Advance|Sprint|melee/i);
+  await ensureCombatDeckTab(page, 'weapons');
   const grid = page.locator('.combat-action-grid-main');
   const hintBox = await hint.boundingBox();
   const gridBox = await grid.boundingBox();
