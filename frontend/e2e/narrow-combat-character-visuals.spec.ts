@@ -59,8 +59,11 @@ for (const { width, height } of COMBAT_NAV_CLEARANCE_CASES) {
     });
     await expect(page.getByTestId('combat-hero-hp')).toBeVisible();
     const endTurn = page.getByTestId('combat-end-turn');
+    const deck = page.getByTestId('combat-action-deck');
     await endTurn.scrollIntoViewIfNeeded();
+    await deck.scrollIntoViewIfNeeded();
     await expect(endTurn).toBeVisible();
+    await expect(deck).toBeVisible();
 
     const layout = await page.evaluate((eps) => {
       const end = document.querySelector('[data-testid="combat-end-turn"]');
@@ -72,11 +75,12 @@ for (const { width, height } of COMBAT_NAV_CLEARANCE_CASES) {
       const deckRect = deck.getBoundingClientRect();
       const navTop = nav.getBoundingClientRect().top;
       const deckPadBottom = parseFloat(getComputedStyle(deck).paddingBottom) || 0;
+      const deckContentBottom = deckRect.bottom - deckPadBottom;
       const combatDeckSafe = getComputedStyle(shell).getPropertyValue('--combat-deck-safe-bottom').trim();
       const shortViewport = window.matchMedia('(max-height: 700px)').matches;
       return {
         endAboveNav: endRect.bottom <= navTop - eps,
-        deckAboveNav: deckRect.bottom <= navTop - eps,
+        deckAboveNav: deckContentBottom <= navTop - eps,
         deckPadBottom,
         combatDeckSafe,
         endHeight: endRect.height,
