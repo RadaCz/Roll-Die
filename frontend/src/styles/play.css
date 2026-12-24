@@ -5780,6 +5780,30 @@
     overflow-wrap: anywhere;
     padding: 0 2px;
   }
+
+  /* Rada #5b — hub shells share home scroll density; main column keeps CTAs above bottom nav. */
+  .map-fantasy-screen,
+  .journal-fantasy-screen,
+  .settings-fantasy-screen,
+  .tools-fantasy-screen {
+    width: min(calc(100% - 20px), 700px);
+    padding-top: 14px;
+    padding-bottom: calc(16px + var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+
+  .main-content:has(
+    .home-fantasy-screen,
+    .map-fantasy-screen,
+    .journal-fantasy-screen,
+    .settings-fantasy-screen,
+    .tools-fantasy-screen
+  ) {
+    scroll-padding-bottom: calc(
+      var(--app-bottom-nav-height, 52px) + var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px)) + 12px
+    );
+  }
 }
 
 .combat-fantasy-screen .combat-deck-quick-eyebrow {

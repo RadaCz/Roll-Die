@@ -131,6 +131,9 @@ function PreviewApp() {
               onContinue={() => undefined}
               onCreate={() => undefined}
               onPreset={() => undefined}
+              onOpenMap={() => undefined}
+              onOpenQuests={() => undefined}
+              onOpenJournal={() => undefined}
             />
           ) : screen === 'combat' ? (
             <CombatScreen
