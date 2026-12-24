@@ -2177,6 +2177,67 @@ async def e2e_cellar_animated_armor_combat(
         return character_api_payload(character)
 
 
+@app.post("/characters/{character_id}/__e2e/cellar-hobgoblin-acid-splash-combat")
+async def e2e_cellar_hobgoblin_acid_splash_combat(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E combat: hobgoblin primary + adjacent goblin (Acid Splash rider), player turn."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.encounters import build_monster, seed_combat_adjacent_ally
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.location = "The Whispering Cellar"
+        character.in_combat = False
+        character.combatant = None
+        character.combat_adjacent_enemy = None
+        character.combat_reaction_pending = {}
+        monster = build_monster(character.difficulty, "hobgoblin")
+        character.in_combat = True
+        character.combat_round = 1
+        character.combat_turn = "player"
+        character.combat_flags = {
+            "action_used": False,
+            "bonus_action_used": False,
+            "reaction_used": False,
+        }
+        character.combat_distance_ft = 30
+        character.combat_movement_remaining_ft = character.speed
+        mark_player_turn_start(character)
+        character.combatant = asdict(monster)
+        seed_combat_adjacent_ally(character, monster)
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            ),
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await append_funnel_event(
+            session,
+            "first_combat_entered",
+            character_id=character_id,
+            metadata={"location": character.location, "source": "e2e_hook", "foe": "hobgoblin"},
+        )
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/__e2e/fallen")
 async def e2e_force_fallen(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Set hp to 0 so browser tests can exercise revive without simulating combat death."""
