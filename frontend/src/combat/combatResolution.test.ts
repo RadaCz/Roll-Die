@@ -468,4 +468,17 @@ describe('AC16-4 resolution chips', () => {
     const cs = beatToChips(beat, 'cs');
     expect(cs.some(c => c.label === 'Vynucený pohyb — bez OA')).toBe(true);
   });
+
+  it('surfaces player teleport without opportunity attack on movement beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'movement',
+      actor: 'player',
+      distance_ft: { from: 5, to: 35 },
+      provokes_opportunity_attack: false,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.label === 'Teleport — no opportunity attack')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
+  });
 });

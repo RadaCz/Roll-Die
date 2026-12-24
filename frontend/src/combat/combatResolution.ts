@@ -360,9 +360,16 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       tone: 'neutral',
     });
     if (beat.provokes_opportunity_attack === false) {
+      const teleportExempt = beat.actor === 'player';
       chips.push({
         id: 'movement-no-oa',
-        label: locale === 'cs' ? 'Vynucený pohyb — bez OA' : 'Forced move — no opportunity attack',
+        label: locale === 'cs'
+          ? teleportExempt
+            ? 'Teleport — bez OA'
+            : 'Vynucený pohyb — bez OA'
+          : teleportExempt
+            ? 'Teleport — no opportunity attack'
+            : 'Forced move — no opportunity attack',
         tone: 'neutral',
       });
     }
