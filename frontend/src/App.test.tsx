@@ -458,7 +458,7 @@ describe('Telegram Mini App', () => {
 
   it('shows the active enemy and only relevant combat choices during a fight', async () => {
     const combatant = { name: 'Goblin scout', hp: 4, max_hp: 7, armor_class: 13 };
-    setupApp([{ ...mockCharacter, in_combat: true, combatant }]);
+    setupApp([{ ...mockCharacter, in_combat: true, combat_turn: 'player', combatant }]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
@@ -478,6 +478,7 @@ describe('Telegram Mini App', () => {
       ...mockCharacter,
       character_class: 'wizard',
       in_combat: true,
+      combat_turn: 'player',
       combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
       spell_slots: { '1': 2 },
       max_spell_slots: { '1': 2 },
