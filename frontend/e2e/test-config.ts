@@ -33,6 +33,7 @@ export const E2E_TELEGRAM_ID = {
   /** Seeded cleric — corridor waterway stalker Light coaching (not Bandit Camp). */
   corridorClericStalkerLight: 777_000_052,
   banditSoldierRankFreeText: 777_000_053,
+  marketCriminalContactFreeText: 777_000_054,
   backgroundFeatures: 778_000_000,
   rogueCunning: 779_000_000,
   clericChannel: 779_100_000,
