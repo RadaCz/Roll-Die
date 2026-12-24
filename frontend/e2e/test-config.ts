@@ -34,6 +34,7 @@ export const E2E_TELEGRAM_ID = {
   corridorClericStalkerLight: 777_000_052,
   banditSoldierRankFreeText: 777_000_053,
   marketCriminalContactFreeText: 777_000_054,
+  shrineAcolyteShelterFreeText: 777_000_055,
   backgroundFeatures: 778_000_000,
   rogueCunning: 779_000_000,
   clericChannel: 779_100_000,
