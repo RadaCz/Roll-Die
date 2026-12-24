@@ -11,6 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   completeWizardFighter,
   HOME_HEADING,
+  HOME_NAV,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -42,7 +43,7 @@ for (const [index, width] of WIDTHS.entries()) {
 
     // Wizard continues into Adventure — open Overview for the campaign hub shot.
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await nav.getByRole('button', { name: /^Overview$/i }).click();
+    await nav.getByRole('button', { name: HOME_NAV }).click();
     const overview = page.getByTestId('overview-fantasy-screen');
     await expect(overview).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('overview-location')).toBeVisible();
@@ -74,7 +75,7 @@ for (const [index, width] of WIDTHS.entries()) {
     // Minimal visual keep: scene-first Play + chips (not Overview/Inventory/Map dump).
     await shot(page, 'play-chips', width);
 
-    await nav.getByRole('button', { name: /^Overview$/i }).click();
+    await nav.getByRole('button', { name: HOME_NAV }).click();
     await page.getByRole('button', { name: /^Map$/i }).click();
     const map = page.getByTestId('map-fantasy-screen');
     await expect(map).toBeVisible({ timeout: 15_000 });

@@ -4,7 +4,13 @@ import {
   assertComposerAboveBottomNav,
   assertNoHorizontalOverflow,
 } from './mobile-helpers.ts';
-import { completeWizardFighter, HOME_HEADING, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
+import {
+  completeWizardFighter,
+  HOME_HEADING,
+  HOME_NAV,
+  mockTelegramWebApp,
+  signedTelegramInitData,
+} from './telegram.ts';
 import { CAMPAIGN_PLAY_TAB } from './nav-tab-patterns.ts';
 
 const MOBILE_VIEWPORTS = [
@@ -30,7 +36,7 @@ MOBILE_VIEWPORTS.forEach((viewport, index) => {
     await assertBottomNavVisible(page);
 
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await nav.getByRole('button', { name: /^Overview$/i }).click();
+    await nav.getByRole('button', { name: HOME_NAV }).click();
     await assertNoHorizontalOverflow(page);
     await nav.getByRole('button', { name: /^Character$/i }).click();
     await assertNoHorizontalOverflow(page);
