@@ -115,6 +115,7 @@ describe('AC16-5 disabled reasons visible', () => {
     expect(decisionContext).toHaveTextContent(/Target:|Cíl:/i);
     expect(decisionContext).toHaveTextContent(/Distance:|Vzdálenost:/i);
     expect(decisionContext).toHaveTextContent(/Movement left:|Zbývá pohybu:/i);
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });
