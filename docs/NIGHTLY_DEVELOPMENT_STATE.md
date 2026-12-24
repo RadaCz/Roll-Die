@@ -8,22 +8,30 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `0d2766c9` — RoF slow + VM disadvantage E2E playpass (`3bb4e614` save-fail pin); prior product tip **`a65d7d58`** green [CI **51515111126**](https://github.com/RadaCz/Roll-Die/actions/runs/51515111126). Exact-SHA CI **pending** after push. |
+| **Branch tip** | Pending push — Shocking Grasp metal-armor E2E + `cellar-animated-armor-combat` hook; prior **`3abe0b93`** green [CI **51521325280**](https://github.com/RadaCz/Roll-Die/actions/runs/51521325280) (`head_sha` match). Chain: Chill/Shocking rider chips (`d8dfd0c5`…`716eed63`), STATE buffer (`3abe0b93`). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | Product code tip **`ae38edd0`** — [full CI **51512234770**](https://github.com/RadaCz/Roll-Die/actions/runs/51512234770), **`success`** (`head_sha` match). Chain: ruleset 38 (`2b00a75f`), Guidance (`9339eee2`), True Strike E2E (`c389ae11`), pin coverage (`ae38edd0`). |
+| **Last verified green** | **`3abe0b93`** — [CI **51521325280**](https://github.com/RadaCz/Roll-Die/actions/runs/51521325280), **`success`** (`head_sha` match). Prior long chain: **`ae38edd0`** / **51512234770**. Exact-SHA CI **pending** after next push. |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — CPE **27–30** human prep + remaining modeled-cantrip UX / spell playpass gaps; owner Telegram WebView/Railway SHA. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
 
+### 2026-12-24 — Chill Touch + Shocking Grasp rider chips (attack beats)
+
+**Shipped:** surviving Chill Touch hits carry `chill_touch_healing_blocked`; surviving Shocking Grasp hits carry `shocking_grasp_no_reactions`; Shocking Grasp vs metal armor keeps `shocking_grasp_metal` on attack beats (engine + UI chips EN/CS). Harness `wizard-chill-touch.spec.ts` + `wizard-shocking-grasp-metal.spec.ts` (`cellar-animated-armor-combat` hook) in class-slices.
+
+**Verify (local):** pytest rider + e2e hooks **32 passed**; `combatResolution.test.ts` **29 passed** (Node **24.24.0**); `wizard-chill-touch.spec.ts` + `wizard-shocking-grasp-metal.spec.ts` **exit 0** (runner). Prior [CI **51521325280**](https://github.com/RadaCz/Roll-Die/actions/runs/51521325280) green on **`3abe0b93`**; exact-SHA CI **pending** after this push.
+
+**Open:** physical Telegram WebView + Railway SHA; bulk unmodeled catalog; Acid Splash secondary / True Strike adjacent closed lanes; Poison Spray / Eldritch Blast — no rider beats.
+
 ### 2026-12-24 — modeled cantrip rider chips (Ray of Frost, Vicious Mockery)
 
 **Shipped:** combat resolution beats now carry `ray_frost_slow` on surviving Ray of Frost hits and `mockery_disadvantage` on failed Vicious Mockery saves; Play combat chips surface the SRD movement strip and next-attack disadvantage in EN/CS.
 
-**Verify (local):** `combatResolution.test.ts` **27 passed** (Node **24.24.0**); `test_ray_of_frost_reduces_enemy_movement_for_the_current_round` + `test_vicious_mockery_failed_save_applies_disadvantage` **exit 0**; E2E `wizard-ray-of-frost.spec.ts` + `bard-vicious-mockery.spec.ts` **exit 0** (scoped run, Node **24.24.0**). Exact-SHA CI pending after push.
+**Verify (local):** `combatResolution.test.ts` **27 passed** (Node **24.24.0**); RoF/VM pytests **exit 0**; E2E `wizard-ray-of-frost.spec.ts` + `bard-vicious-mockery.spec.ts` **exit 0** (Node **24.24.0**).
 
-**Open:** physical Telegram WebView + Railway SHA; bulk unmodeled catalog; Chill/Shocking/Acid/True Strike riders remain closed lanes; Poison Spray / Eldritch Blast have no rider chips (standard spell beats only).
+**Open:** see Chill/Shocking section above for current cantrip playpass gaps.
 
 ### 2026-12-22 — deterministic combat contracts + combat item UI parity
 
