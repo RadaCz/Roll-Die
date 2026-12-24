@@ -317,6 +317,18 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    if (beat.ray_frost_slow === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Mrazivý paprsek' : 'Ray of Frost');
+      chips.push({
+        id: `${kind}-ray-frost-slow`,
+        label: locale === 'cs'
+          ? `${spell}: −10 stop rychlosti do tvého příštího tahu`
+          : `${spell}: −10 ft speed until your next turn`,
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);
@@ -561,6 +573,18 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           label: locale === 'cs'
             ? 'Kyselina zasáhla i sousedního protivníka (do 5 stop)'
             : 'Acid splashes an adjacent foe (within 5 ft)',
+          tone: 'hit',
+        });
+      }
+      if (beat.mockery_disadvantage === true) {
+        const spell = beat.spell_name
+          ? displaySpell(beat.spell_name, locale)
+          : (locale === 'cs' ? 'Škádlivá urážka' : 'Vicious Mockery');
+        chips.push({
+          id: 'spell-mockery-disadvantage',
+          label: locale === 'cs'
+            ? `${spell}: nevýhoda k dalšímu útoku protivníka`
+            : `${spell}: disadvantage on the foe's next attack`,
           tone: 'hit',
         });
       }

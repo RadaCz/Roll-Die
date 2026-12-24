@@ -87,6 +87,42 @@ describe('AC16-4 resolution chips', () => {
   expect(beatToChips(attack, 'en').some(c => c.id === 'attack-true-strike')).toBe(true);
   });
 
+  it('surfaces Ray of Frost slow rider on the attack chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Ray of Frost',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      ray_frost_slow: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-ray-frost-slow')).toBe(true);
+    expect(en.some(c => c.label.includes('−10 ft speed'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('10 stop'))).toBe(true);
+  });
+
+  it('surfaces Vicious Mockery disadvantage on a failed save chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Vicious Mockery',
+      success: false,
+      damage: 4,
+      dc: 13,
+      mockery_disadvantage: true,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-mockery-disadvantage')).toBe(true);
+    expect(en.some(c => c.label.includes('disadvantage'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nevýhoda'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
