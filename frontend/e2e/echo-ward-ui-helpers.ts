@@ -9,16 +9,16 @@ import {
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
   ensureAdventureScreen,
+  clickCombatActionIdAwaitState,
   clickCombatDeckButtonAwaitState,
   closeCombatTurnIfStalled,
+  combatActionIdEnabled,
   resolveAbilityChoiceIfPresent,
   resolvePendingReactionForE2E,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 
 const ECHO_COMBAT_DECK = /combat actions|bojové akce/i;
-const ECHO_COMBAT_ATTACK = /^Attack\b|^Útok\b/i;
-const ECHO_COMBAT_END_TURN = /^End turn\b|^Konec tahu\b/i;
 const ECHO_COMBAT_DECLINE = /decline reaction|odmítnout reakci/i;
 
 /** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
@@ -451,17 +451,17 @@ async function resolveEchoWardShadowFightViaUi(
       continue;
     }
 
-    const deck = page.getByRole('group', { name: ECHO_COMBAT_DECK });
-    const attack = deck.getByRole('button', { name: ECHO_COMBAT_ATTACK });
-    if (await attack.isEnabled().catch(() => false)) {
-      await clickCombatDeckButtonAwaitState(
-        page,
-        request,
-        activeToken,
-        characterId,
-        ECHO_COMBAT_ATTACK,
-        'attack',
-      );
+    const clickMeta = {
+      request,
+      token: activeToken,
+      characterId,
+      state,
+    };
+    if (await combatActionIdEnabled(page, 'attack')) {
+      await clickCombatActionIdAwaitState(page, 'attack', {
+        ...clickMeta,
+        label: 'echo_ward_attack',
+      });
       await dismissTurnMomentIfPresent(page);
     }
 
@@ -473,16 +473,12 @@ async function resolveEchoWardShadowFightViaUi(
     const mid = await fetchCharacterState(request, activeToken, characterId);
     if (echoCombatReactionOpen(mid)) continue;
 
-    const endTurn = deck.getByRole('button', { name: ECHO_COMBAT_END_TURN });
-    if (await endTurn.isEnabled().catch(() => false)) {
-      await clickCombatDeckButtonAwaitState(
-        page,
-        request,
-        activeToken,
-        characterId,
-        ECHO_COMBAT_END_TURN,
-        'end_turn',
-      );
+    if (await combatActionIdEnabled(page, 'end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn', {
+        ...clickMeta,
+        state: mid,
+        label: 'echo_ward_end_turn',
+      });
       await dismissTurnMomentIfPresent(page);
     }
     await clearPendingCombatReactionForEchoFight(page, request, activeToken, characterId);

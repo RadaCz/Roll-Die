@@ -3110,29 +3110,25 @@ export async function ghoulUiPlayerCombatTurn(
 
   const flags = state.combat_flags ?? {};
   const distance = combatDistanceFt(state);
-  const advance = deck.getByRole('button', { name: ADVANCE_BTN });
-  const attack = deck.getByRole('button', { name: ATTACK_BTN });
-  const end = deck.getByRole('button', { name: END_TURN_BTN });
-  const decline = deck.getByRole('button', { name: DECLINE_REACTION });
 
-  if (await decline.isEnabled().catch(() => false)) {
+  if (await combatActionIdEnabled(page, 'decline_reaction')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, DECLINE_REACTION, 'decline_reaction');
     return;
   }
 
-  if (!flags.action_used && distance > MELEE_REACH_FT && await advance.isEnabled().catch(() => false)) {
+  if (!flags.action_used && distance > MELEE_REACH_FT && await combatActionIdEnabled(page, 'advance')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, ADVANCE_BTN, 'advance');
     return;
   }
 
-  if (!flags.action_used && await attack.isEnabled().catch(() => false)) {
+  if (!flags.action_used && await combatActionIdEnabled(page, 'attack')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, ATTACK_BTN, 'attack');
     if (await endCombatTurnViaUiIfSpent(page, request, token, characterId)) {
       return;
     }
   }
 
-  if (await end.isEnabled().catch(() => false)) {
+  if (await combatActionIdEnabled(page, 'end_turn')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, END_TURN_BTN, 'end_turn');
   }
 }
