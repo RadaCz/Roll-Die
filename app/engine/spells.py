@@ -134,10 +134,6 @@ def resolve_modeled_spell_effect(
 
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
     "Acid Splash": ("a second creature within 5 feet of the first",),
-    "Chill Touch": (
-        "the target cannot regain hit points until the start of your next turn",
-        "undead targets have disadvantage on attack rolls against you",
-    ),
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
     ),

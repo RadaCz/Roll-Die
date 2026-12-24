@@ -807,8 +807,27 @@ class SpellcastingPipeline:
                     )
                 elif selected == "Chill Touch":
                     from .class_features import is_undead_template
-                    from .conditions import DISADVANTAGE_NEXT_ATTACK, apply_monster_condition
+                    from .conditions import (
+                        CANNOT_REGAIN_HP,
+                        DISADVANTAGE_NEXT_ATTACK,
+                        apply_monster_condition,
+                    )
 
+                    apply_monster_condition(
+                        monster,
+                        CANNOT_REGAIN_HP,
+                        "chill_touch",
+                        applied_at_round=character.combat_round,
+                    )
+                    effect_facts.update(
+                        {
+                            "healing_blocked_until": "your_next_turn",
+                            "rider_applied": True,
+                        }
+                    )
+                    events.append(
+                        f"Chill Touch chills {monster.name} — they cannot regain hit points until your next turn."
+                    )
                     if is_undead_template(monster.template_key):
                         apply_monster_condition(
                             monster,
@@ -816,7 +835,7 @@ class SpellcastingPipeline:
                             "chill_touch",
                             applied_at_round=character.combat_round,
                         )
-                        effect_facts.update({"undead_attack_disadvantage": True, "rider_applied": True})
+                        effect_facts["undead_attack_disadvantage"] = True
                         events.append(
                             f"Chill Touch withers {monster.name}'s next attack against you with disadvantage."
                         )

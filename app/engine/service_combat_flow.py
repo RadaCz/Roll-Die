@@ -171,10 +171,19 @@ class CombatFlowSurface:
         return TurnResult(action, events, True), monster
 
     @staticmethod
-    def finish_player_combat_round(character: CharacterState) -> None:
+    def finish_player_combat_round(
+        character: CharacterState,
+        monster: MonsterState | None = None,
+    ) -> None:
         if character.in_combat:
             character.combat_turn = "player"
             character.combat_round += 1
+            if monster is not None:
+                from .combat_reactions import sync_monster_to_combatant
+                from .conditions import clear_monster_cannot_regain_hp
+
+                if clear_monster_cannot_regain_hp(monster):
+                    sync_monster_to_combatant(character, monster)
             from .class_features import mark_player_turn_start
 
             mark_player_turn_start(character)

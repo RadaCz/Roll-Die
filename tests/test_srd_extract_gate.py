@@ -48,9 +48,10 @@ _DAMAGE_TUPLE_FIELDS = frozenset(
 KNOWN_NON_SRD_CONDITION_IDS = frozenset(
     {
         "advantage_next_attack",
+        "cannot_regain_hp",
         "dazed",
         "disadvantage_next_attack",
-    "faerie_fire",
+        "faerie_fire",
         "turned",
     }
 )
