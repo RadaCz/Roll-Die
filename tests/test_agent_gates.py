@@ -100,6 +100,33 @@ def test_reject_docs_rules_only_allows_with_product_ui():
     )
 
 
+def test_reject_docs_rules_only_allows_rada_queue_standalone():
+    g = _load_gates()
+    g.reject_docs_rules_only_staging(
+        [
+            "docs/RADA_BUILD_QUEUE.md",
+            ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+        ]
+    )
+
+
+def test_clean_commit_allows_rada_queue_standalone_docs(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: [
+            "docs/RADA_BUILD_QUEUE.md",
+            ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+        ],
+    )
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+
+
 def test_clean_commit_allows_state_with_product_ui(monkeypatch):
     import argparse
 

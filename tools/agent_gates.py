@@ -264,6 +264,29 @@ DOCS_RULES_ONLY_GATE_MSG = (
     ".github/workflows/, Dockerfile)."
 )
 
+# Narrow exception: Rada personal inventory queue SOT may land standalone (blast-radius column, splits).
+RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
+    {
+        "docs/RADA_BUILD_QUEUE.md",
+        ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+    }
+)
+
+
+def _normalize_gate_path(path: str) -> str:
+    p = path.replace("\\", "/")
+    if p.startswith("./"):
+        p = p[2:]
+    return p
+
+
+def is_rada_queue_standalone_docs_commit(paths: list[str]) -> bool:
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = {_normalize_gate_path(p) for p in non_carry}
+    return bool(normalized) and normalized <= RADA_QUEUE_STANDALONE_DOCS_PATHS
+
 
 def reject_docs_rules_only_staging(paths: list[str]) -> None:
     """Fail when staged paths are docs-rules only (no substantive code/CI/test paths)."""
@@ -275,6 +298,8 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
     if not non_carry:
         return
     if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        if is_rada_queue_standalone_docs_commit(paths):
+            return
         _die(f"{DOCS_RULES_ONLY_GATE_MSG}\n  Staged: {paths}")
 
 
