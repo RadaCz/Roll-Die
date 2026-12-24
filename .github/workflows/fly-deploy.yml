@@ -1,0 +1,59 @@
+# Deploy agent/nightly-development (or manual) to Fly.io when fly.toml or app changes.
+# Repo secret: FLY_API_TOKEN from `fly tokens create deploy -a doupedraka`
+
+name: fly deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy (default branch tip)
+        required: false
+        type: string
+  push:
+    branches:
+      - agent/nightly-development
+    paths:
+      - Dockerfile
+      - fly.toml
+      - app/**
+      - frontend/**
+      - localization/**
+      - alembic/**
+      - requirements.lock
+      - .github/workflows/fly-deploy.yml
+
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.repository_owner != ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl deploy \
+            --app doupedraka \
+            --ha=false \
+            -e "DEPLOY_GIT_SHA=${{ github.sha }}" \
+            -e "GITHUB_SHA=${{ github.sha }}"
+
+      - name: Smoke health
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          HOST=$(flyctl info --app doupedraka --json | python3 -c "import sys,json; print(json.load(sys.stdin)['Hostname'])")
+          BASE="https://${HOST}"
+          echo "Probing ${BASE}"
+          curl -sf "${BASE}/health" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d.get('status')=='healthy', d"
+          curl -sf "${BASE}/ready" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d.get('status')=='ready', d"

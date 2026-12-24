@@ -122,10 +122,28 @@ Develop on **`main`** only. Deploy or tag releases from commits with green CI on
 — CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** **6/6 success** (DM-2B). Alembic head: **`v006`**
 (journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code.
 
-**Railway:** a GitHub-connected deployment is in use (single-service Dockerfile). The
-**runtime commit SHA was not independently verified** in repository maintenance audits —
-confirm in the Railway project. Do not confuse Railway with the optional self-hosted
-Docker staging runbook below.
+**Railway (legacy):** a GitHub-connected single-service Dockerfile deployment was used;
+prefer **Fly.io** for new deploys (see below).
+
+### Fly.io (production Mini App — free tier, no card)
+
+Single image from root `Dockerfile` (FastAPI + `frontend/dist` on port **8000**).
+
+1. Install CLI: [fly.io/docs/hands-on/install-flyctl/](https://fly.io/docs/hands-on/install-flyctl/) (or `flyctl` from [superfly/flyctl releases](https://github.com/superfly/flyctl/releases)).
+2. `flyctl auth signup` or `flyctl auth login` (owner — agent cannot complete interactive login).
+3. From repo root: `.\scripts\fly_first_deploy.ps1`  
+   Creates app **`doupedraka`** (if missing), volume `doupedraka_data` for SQLite, imports secrets from `.env.docker` / `.env`, deploys with `DEPLOY_GIT_SHA`.
+4. Set `MINI_APP_URL` and `CORS_ORIGINS` to `https://<app>.fly.dev` (or custom domain), then `flyctl secrets set MINI_APP_URL=… CORS_ORIGINS=… -a doupedraka` and redeploy if needed.
+5. Telegram **bot** uses **long polling** (`app/bot.py`), not HTTP webhooks — after deploy: `flyctl scale count bot=1 -a doupedraka`. Update **BotFather** Menu Button to `MINI_APP_URL` (not `setWebhook`).
+6. CI (optional): repository secret `FLY_API_TOKEN` from `fly tokens create deploy -a doupedraka`; workflow [`.github/workflows/fly-deploy.yml`](../.github/workflows/fly-deploy.yml) on `agent/nightly-development`.
+
+**Postgres instead of SQLite:** attach `fly postgres` and set secret `DATABASE_URL=postgresql+asyncpg://…` + `DB_BOOTSTRAP=none`. Migrate Railway data with `pg_dump` / `pg_restore` (owner).
+
+**Custom domain:** `flyctl certs add your.domain -a doupedraka` → DNS CNAME/A per `flyctl certs show`.
+
+Live smoke (same as Railway helper): set `INVITE_BASE_URL` or `RAILWAY_PUBLIC_BASE_URL` to the Fly HTTPS origin and run `node tools/smoke_railway_live.mjs`.
+
+Do not confuse Fly with the optional self-hosted Docker staging runbook below.
 
 Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 
