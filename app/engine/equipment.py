@@ -14,7 +14,7 @@ MARTIAL_WEAPON_KEYS = frozenset({
 })
 SIMPLE_WEAPON_KEYS = frozenset({
     "mace", "dagger", "unarmed", "quarterstaff", "javelin", "spear",
-    "handaxe", "light_crossbow", "sling", "club", "greatclub",
+    "handaxe", "light_hammer", "light_crossbow", "sling", "club", "greatclub",
 })
 
 STARTING_INVENTORY_BY_CLASS: dict[str, list[str]] = {
@@ -96,6 +96,9 @@ INVENTORY_GEAR: dict[str, tuple[str | None, int]] = {
     "javelin": ("javelin", 0),
     "spear": ("spear", 0),
     "handaxe": ("handaxe", 0),
+    "battleaxe": ("battleaxe", 0),
+    "warhammer": ("warhammer", 0),
+    "light hammer": ("light_hammer", 0),
     "quarterstaff": ("quarterstaff", 0),
     "20 arrows": (None, 0),
     "19 arrows": (None, 0),
@@ -128,6 +131,27 @@ WEAPONS: dict[str, WeaponDefinition] = {
     ),
     "handaxe": WeaponDefinition(
         "handaxe", "handaxe", "1d6", "strength", thrown_normal_ft=20, thrown_long_ft=60
+    ),
+    "battleaxe": WeaponDefinition(
+        "battleaxe", "battleaxe", "1d8", "strength", properties=("versatile",), damage_type="slashing"
+    ),
+    "warhammer": WeaponDefinition(
+        "warhammer",
+        "warhammer",
+        "1d8",
+        "strength",
+        properties=("versatile",),
+        damage_type="bludgeoning",
+    ),
+    "light_hammer": WeaponDefinition(
+        "light_hammer",
+        "light hammer",
+        "1d4",
+        "strength",
+        thrown_normal_ft=20,
+        thrown_long_ft=60,
+        properties=("light", "thrown"),
+        damage_type="bludgeoning",
     ),
     "javelin": WeaponDefinition(
         "javelin", "javelin", "1d6", "strength", thrown_normal_ft=30, thrown_long_ft=120, damage_type="piercing"

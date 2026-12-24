@@ -507,12 +507,17 @@ _MARKET = "The Goblin Market"
 _CRYPT = "The Forgotten Crypt"
 _MARKET_JUNK_FLAG = "market_junk_handaxe"
 _CRYPT_BIER_FLAG = "crypt_bier_spear"
+_CRYPT_WARHAMMER_FLAG = "crypt_niche_warhammer"
 _MARKET_JUNK_RE = re.compile(
     r"\b(?:junk|copper\s+scales|harampád\w*|harampad\w*|veteš\w*|vetes\w*)\b",
     re.IGNORECASE,
 )
 _CRYPT_BIER_RE = re.compile(
     r"\b(?:biers?|már(?:y|ách|ami)|mar(?:y|ach|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    re.IGNORECASE,
+)
+_CRYPT_WARHAMMER_RE = re.compile(
+    r"\b(?:warhammer|war\s+hammer|mauls?|heavy\s+hammer|kladiv\w*)\b",
     re.IGNORECASE,
 )
 
@@ -543,6 +548,18 @@ def try_chapter_spare_finds(character: CharacterState, action: str) -> TurnResul
             label="spear",
             found="A spear lies across a collapsed bier, left with the dead. It is spare gear — dismantle it, or keep it.",
             again="You already took the spear from the collapsed bier.",
+        )
+    if character.location == _CRYPT and _CRYPT_WARHAMMER_RE.search(folded):
+        return _take_spare_once(
+            character,
+            action,
+            flag=_CRYPT_WARHAMMER_FLAG,
+            label="warhammer",
+            found=(
+                "A dwarven warhammer leans in a burial niche, too heavy for the dead who were buried "
+                "without it. It is spare gear — dismantle it, or keep it."
+            ),
+            again="You already took the warhammer from the burial niche.",
         )
     return None
 
