@@ -15,7 +15,7 @@ type Props = {
   onPick: () => void;
 };
 
-/** Shared row pattern: level monogram, title, school/level subtitle, chevron (competitor IA on Roll&Die chrome). */
+/** Play composer spell sheet row — monogram, subtitle, block reason, chevron. */
 export function SpellPickerRow({
   spell,
   locale,
