@@ -1375,7 +1375,8 @@ export async function earnChapterOneShopGold(
 /** Matches EN label and CS `Dobrodružný deník` (also legacy no-diacritic / word-order variants). */
 // i18n may use ASCII "Dobrodruzny deník" or diacritic "Dobrodružný deník".
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-const ADVENTURE_TAB = /^Adventure$|^Hra$|^Dobrodružství$/i;
+export const ADVENTURE_TAB = /^Adventure$|^Campaign$|^Hra$|^Kampaň$|^Dobrodružství$/i;
+export const OVERVIEW_TAB = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
 
 /**
  * Location title after Play redesign: world-stage h1 on adventure,
@@ -2808,7 +2809,7 @@ export async function completeBellWardenBossViaUI(
       await continueBtn.click();
     } else {
       const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+      await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
     }
     await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
     await waitForGameScreenIdle(page);
@@ -2980,7 +2981,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
     }
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$|^Dobrodružství$/i }).click();
+    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
   await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
@@ -2989,7 +2990,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
   } else {
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
 
   // After fixture mutations there are events → DM peek + journal; empty world stage alone is not enough.
@@ -3063,7 +3064,7 @@ export async function refreshCombatUiAfterFixtureMutation(
   } else {
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
 
   try {

@@ -66,8 +66,8 @@ test('creates a hero, completes a real game turn, and restores its journal after
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(nav.getByRole('button')).toHaveCount(5);
-  await expect(nav.getByRole('button', { name: /^Overview$/i })).toBeVisible();
-  await expect(nav.getByRole('button', { name: /^Adventure$/i })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /^Home$|^Overview$/i })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /^Campaign$|^Adventure$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Character$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Journal$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^More$/i })).toBeVisible();
