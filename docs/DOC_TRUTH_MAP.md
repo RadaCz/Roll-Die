@@ -56,6 +56,7 @@ Hard living set for agents (always):
 | [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
+| [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) | **40k-foot** alive / dead / at-risk — consult before new work ([`.cursor/rules/project-altitude-map.mdc`](../.cursor/rules/project-altitude-map.mdc)) |
 | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
 | [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Push → CI gate → verify → autoadvance → one-push → Ch1 design contract gates |
 | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |

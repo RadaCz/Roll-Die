@@ -366,7 +366,8 @@ describe('Telegram Mini App', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: /an adventure awaits/i })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Story turns use the free offline narrator/i)).toBeInTheDocument();
+    expect(screen.getByTestId('overview-campaign-empty')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /create your character/i })).toBeInTheDocument();
     expect(requests.map(item => item.url)).toContain('/api/reference');
     expect(localStorage.getItem('api_token')).toBeNull();
     expect(localStorage.getItem('active_character_id')).toBeNull();

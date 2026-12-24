@@ -1,0 +1,39 @@
+---
+description: Standing — maintain and consult the 40k-foot alive/dead/risk map before any new work
+alwaysApply: true
+---
+
+# Project altitude map (living 40k-foot view)
+
+**Canonical doc:** [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) — **alive** (what ships / active lanes), **dead** (removed workflows, human-only queue rows), **at risk** (stale refs, red tip, audits in flight).
+
+**Pairs with:** [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc), [`.cursor/rules/autonomy.mdc`](autonomy.mdc). **Does not replace** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) or [`docs/RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) for *execution order* — only orientation and risk before coding.
+
+## Startup gate (mandatory)
+
+Before **any new slice** (product, harness, or docs-rules batch):
+
+1. Read [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) aloud-speed (~1 minute).
+2. If **Last updated** is stale vs your trigger (push landed, CI finished, queue row added, workflow deleted), **refresh the map in the same session** before deeper reads.
+
+Detail handoff remains [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md); this map is the **compressed** project picture.
+
+## Keep the map alive
+
+Update [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) on **every significant change**, not only after failures:
+
+| Trigger | Refresh at minimum |
+|--------|---------------------|
+| Push to `agent/nightly-development` | **tip SHA**; CI row if known |
+| CI `ci.yml` gate completes (green or red) | **run #** + conclusion + `head_sha` match note |
+| Workflow added/removed under `.github/workflows/` | **dead** / **alive** CI bullets |
+| New or renumbered row in `RADA_BUILD_QUEUE.md` | **alive** Lane A/B next item |
+| Major harness or product slice lands | **alive** lane one-liner; move finished to done evidence in STATE, summarize here |
+
+**Shape:** body ~**150–250 words** (bullets OK); readable aloud under **one minute**. UTC **Last updated** line required.
+
+## Forbidden
+
+- Treating the map as a second backlog or reordering EXECUTION_SEQUENCE / RADA_BUILD_QUEUE from it.
+- Starting substantial work with a map older than the latest tip or CI conclusion you know about.
+- Bloat: no sprint dumps, no duplicate MERGED prose — pointers only.

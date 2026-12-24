@@ -30,8 +30,9 @@ Do not duplicate process prose in this file. Tooling and Cloud prompts may still
 
 1. [`design/GDD.md`](design/GDD.md) — mandatory full read.  
 2. [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) + [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) §4 (*aktuální krok*).  
-3. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — especially §1–§4 when claiming limits, CI, or verification.  
-4. [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) when editing docs; MERGED § for the **active** id only.
+3. [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) — alive / dead / CI-risk (~1 min; refresh on significant change).  
+4. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — especially §1–§4 when claiming limits, CI, or verification.  
+5. [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) when editing docs; MERGED § for the **active** id only.
 
 Prior handoff: seven-section block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
 
