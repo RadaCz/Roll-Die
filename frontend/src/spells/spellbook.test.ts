@@ -15,6 +15,7 @@ import {
   spellEffectModeledForPlay,
   spellEngineKind,
   spellPickerBlockReasonKey,
+  spellPickerDamageBadge,
   spellsForPlayPicker,
 } from './spellbook';
 
@@ -245,5 +246,11 @@ describe('spellbook', () => {
   it('splits modeled vs story-only spell rows', () => {
     expect(heroModeledSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile']);
     expect(heroStoryOnlySpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Shield']);
+  });
+
+  it('returns combat dice badges for modeled attack and save spells', () => {
+    expect(spellPickerDamageBadge(spells[0])).toBe('2d10');
+    expect(spellPickerDamageBadge(spells[2])).toBe('3d4+3');
+    expect(spellPickerDamageBadge(spells[1])).toBeNull();
   });
 });
