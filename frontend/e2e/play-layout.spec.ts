@@ -155,12 +155,15 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       expect(artBox!.height).toBeGreaterThanOrEqual(120);
     }
 
-    // Czech nav labels on the product path.
+    // Czech bottom nav (IA: Úvod / Kampaň / Nástroje) — stable via data-testid.
+    await expect(page.getByTestId('bottom-nav-home')).toBeVisible();
+    await expect(page.getByTestId('bottom-nav-campaign')).toBeVisible();
+    await expect(page.getByTestId('bottom-nav-character')).toBeVisible();
+    await expect(page.getByTestId('bottom-nav-tools')).toBeVisible();
     const nav = page.getByRole('navigation', { name: MAIN_NAV });
-    await expect(nav.getByRole('button', { name: /^Přehled$/i })).toBeVisible();
-    await expect(nav.getByRole('button', { name: /^Hra$/i })).toBeVisible();
-    await expect(nav.getByRole('button', { name: /^Postava$/i })).toBeVisible();
-    await expect(nav.getByRole('button', { name: /^Více$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Úvod$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Kampaň$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Nástroje$/i })).toBeVisible();
 
     await assertPlayStoryFillsMiddle(page);
     await assertComposerAboveBottomNav(page);

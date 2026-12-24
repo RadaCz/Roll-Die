@@ -80,7 +80,7 @@ test('A green-crafted longsword takes magic weapon when the player says so', asy
   await expect(pack.getByRole('button', { name: /Longsword/i })).toBeVisible();
   await expect(pack.getByRole('button', { name: /Green shard/i })).toBeVisible();
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await submitAdventureAction(page, 'imbue the longsword with magic weapon');
   const journal = page.getByRole('log', { name: JOURNAL });

@@ -54,7 +54,7 @@ for (const [index, width] of WIDTHS.entries()) {
     await pack.scrollIntoViewIfNeeded();
     await expect(pack.getByText(/YOUR PACK|TVŮJ BATOH/i)).toBeVisible();
 
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await page.getByTestId('bottom-nav-campaign').click();
     await waitForAdventureComposerReady(page);
     const illustration = page.getByTestId('play-scene-illustration');
     await expect(illustration).toBeVisible();
@@ -80,7 +80,7 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(map).toBeVisible({ timeout: 15_000 });
     await expect(map.locator('.map-fantasy-current')).toBeVisible();
 
-    await nav.getByRole('button', { name: /^More$/i }).click();
+    await page.getByTestId('bottom-nav-tools').click();
     await page.getByRole('button', { name: /^Settings\b/i }).click();
     const settings = page.locator('.settings-screen');
     await expect(settings).toBeVisible();

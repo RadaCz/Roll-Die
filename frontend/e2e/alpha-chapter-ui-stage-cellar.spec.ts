@@ -307,11 +307,11 @@ test('Wizard: defeats the Bell Warden, tells Caldus, leaves, and comes back', as
   );
 
   const nav = page.getByRole('navigation', { name: MAIN_NAV });
-  await nav.getByRole('button', { name: /^Overview$|^Přehled$|^Home$/i }).click();
+  await page.getByTestId('bottom-nav-home').click();
   await expect(page.getByTestId('overview-fantasy-screen')).toBeVisible({ timeout: 20_000 });
   await expect(journal).toHaveCount(0);
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   token = await apiTelegramToken(request, initData);
   const returned = await fetchCharacterState(request, token, characterId!);

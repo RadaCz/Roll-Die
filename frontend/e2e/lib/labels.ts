@@ -17,6 +17,7 @@ export const ADVENTURE_JOURNAL =
 
 export const MAIN_NAV = /Main navigation|Hlavní navigace/i;
 export const MORE_HEADING = /^More$|^Více$/i;
+export const TOOLS_NAV = /^Tools$|^More$|^Nástroje$|^Více$/i;
 export const JOURNAL_CARD = /Journal.*Story and action history|Deník.*Příběh a historie/i;
 
 export const CHARACTER_DEFENSE_LABEL = /^(?:Defense \(AC\)|Obrana \(OČ\))$/i;
@@ -40,6 +41,6 @@ export const OVERVIEW_RESUME_OR_ENTER_NAME =
 
 export const MAP_HEADING = /^Map$|^Mapa$/i;
 export const QUESTS_HEADING = /^Quests$|^Úkoly$/i;
-export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$/i;
-export const MORE_NAV = /^More$|^Více$/i;
+export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
+export const MORE_NAV = TOOLS_NAV;
 export const QUESTS_NAV = /^Quests\b|^Úkoly\b/i;

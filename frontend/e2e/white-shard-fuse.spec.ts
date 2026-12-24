@@ -65,7 +65,7 @@ test('Five white shards fuse into one green shard when the player says so', asyn
   await expect(pack.getByRole('button', { name: /White shard/i })).toBeVisible();
   await expect(pack.getByText('×5')).toBeVisible();
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await submitAdventureAction(page, 'fuse the white shards');
   const journal = page.getByRole('log', { name: JOURNAL });

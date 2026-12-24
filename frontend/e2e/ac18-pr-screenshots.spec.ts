@@ -155,7 +155,7 @@ test('PR screenshot after character 375px at level cap', async ({ page, request 
   await page.locator('.char-v2-vitals-primary').screenshot({
     path: `${OUT}/after-vitals-375-cap.png`,
   });
-  await nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i }).click();
+  await page.getByTestId('bottom-nav-home').click();
   await expect(page.getByText(/Pokračuj tam, kde jsi skončil/i)).toBeVisible();
   await page.locator('.hero-card-footer').screenshot({
     path: `${OUT}/after-home-375-cap.png`,

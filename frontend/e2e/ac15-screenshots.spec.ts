@@ -154,8 +154,8 @@ for (const width of WIDTHS) {
     }
 
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await expect(nav.getByRole('button', { name: /^More$|^Více$/i })).toBeVisible();
-    const homeTab = nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i });
+    await expect(page.getByTestId('bottom-nav-tools')).toBeVisible();
+    const homeTab = page.getByTestId('bottom-nav-home');
     await homeTab.scrollIntoViewIfNeeded();
     await homeTab.click();
     await expect(page.getByText(/Pokračuj tam, kde jsi skončil/i)).toBeVisible({ timeout: 15_000 });

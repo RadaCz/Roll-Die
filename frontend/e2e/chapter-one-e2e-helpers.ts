@@ -1377,6 +1377,7 @@ export async function earnChapterOneShopGold(
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 export const ADVENTURE_TAB = /^Adventure$|^Campaign$|^Hra$|^Kampaň$|^Dobrodružství$/i;
 export const OVERVIEW_TAB = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
+export const TOOLS_TAB = /^Tools$|^More$|^Nástroje$|^Více$/i;
 
 /**
  * Location title after Play redesign: world-stage h1 on adventure,
@@ -1565,8 +1566,7 @@ export async function openMap(page: Page) {
     }
     await expect(overlay).toHaveCount(0, { timeout: 15_000 });
   }
-  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-  await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
+  await page.getByTestId('bottom-nav-tools').click();
   await page.getByRole('button', { name: /Map|Mapa/i }).click();
   await expect(page.getByRole('heading', { name: /^Map$|^Mapa$/i })).toBeVisible({ timeout: 15_000 });
 }

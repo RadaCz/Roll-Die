@@ -58,7 +58,7 @@ for (const width of WIDTHS) {
     await completeWizardFighter(page, `Mobile Char ${width}`);
 
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
+    await page.getByTestId('bottom-nav-tools').click();
     await page.getByRole('button', { name: /Character|Postava/i }).click();
     await expect(page.getByTestId('character-fantasy-screen')).toBeVisible();
 

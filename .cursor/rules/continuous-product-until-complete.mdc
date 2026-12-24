@@ -1,0 +1,38 @@
+---
+description: Standing — ship entire Roll&Die to GDD-complete playthrough; promote main on CI green without owner ping
+alwaysApply: true
+---
+
+# Continuous product until complete (standing — Rada)
+
+**Pairs with:** [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (queue execution, stability gate, when to ask). This rule adds **product horizon** and **main promotion**; it does **not** replace HALT gates, ci-as-truth, or clean-commit discipline.
+
+**Overrides for execution:** [`.cursor/rules/owner-direction-first.mdc`](owner-direction-first.mdc) — no „co teď chceš?“ pings, no treating sub-slices as terminal stops, no waiting for owner to continue the fronta. Rada tests on phone **after** Railway deploy from `main`.
+
+## Horizon
+
+Work **continuously** on the **entire** Roll&Die (Doupě Draka) until a **GDD-complete** playable phone playthrough exists (**start → finish**), per [`design/GDD.md`](../../design/GDD.md) CPE scope and [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md).
+
+- Sub-slices, MERGED rows, and single commits are **waypoints**, not session boundaries.
+- Parallel streams (content, Ch1→Echo vertical slice, UI matrix, harness/ci-fix-only) stay in flight while tip allows — same as AUTONOMIE queue progression.
+
+## No stop for owner ping
+
+- Do **not** pause the fronta for approval, status questions, or „should I continue?“
+- **Ask** only where AUTONOMIE already limits: destructive ops, secrets, or empty queue without standing directive (this rule **is** a standing directive).
+
+## Promote `main` on tip CI success
+
+When **`agent/nightly-development` tip** has **CI gate success** with ci-as-truth evidence (**Actions run #** + **`head_sha`** match on the gate workflow):
+
+1. **Merge or fast-forward promote** `agent/nightly-development` → `main` **without waiting for Rada** (merge commit or documented repo promote path).
+2. **Push** `main`; note Railway autodeploy for owner phone testing.
+3. **Immediately** continue the next [`EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) item on `agent/nightly-development` — do not idle for owner ack.
+
+Still forbidden without explicit owner chat: force-push `main`, production secret changes, deploy bypass of CI gate.
+
+## Handoff tone
+
+Parent/subagent returns stay **minimal** (SHAs, active slice one-liner) unless a hard external blocker (e.g. missing secrets) stops work.
+
+Canonical mirror pointer: [`AGENTS.md`](../../AGENTS.md) § Cursor rules (always tier).

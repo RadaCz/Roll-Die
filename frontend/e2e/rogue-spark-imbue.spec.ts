@@ -242,7 +242,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(state)?.enchantment?.damage_bonus).toBe(1);
   expect(shortsword(state)?.crafted_from_green).toBeFalsy();
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
@@ -588,7 +588,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(chorusRollDisclosure).toBeVisible();
   await chorusRollDisclosure.locator('summary').click();
   await expect(historyJournal).toContainText(chorusRollLine);
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await expect(journal).toBeVisible();
   expect(
     wardenBeats.some(beat =>

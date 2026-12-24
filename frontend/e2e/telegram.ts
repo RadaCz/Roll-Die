@@ -31,7 +31,9 @@ export const MAIN_NAV = /main navigation|hlavní navigace/i;
 export const ACTION_TEXTBOX = /your action|tvoje akce/i;
 export const SEND_ACTION_BTN = /send action|odeslat akci/i;
 export const SENDING_ACTION_STATUS = /sending your action|odesílám tvoji akci/i;
-export const ADVENTURE_NAV = /^Adventure$|^Play$|^Hra$|^Dobrodružství$/i;
+export const ADVENTURE_NAV = /^Adventure$|^Play$|^Campaign$|^Hra$|^Kampaň$|^Dobrodružství$/i;
+export const HOME_NAV = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
+export const TOOLS_NAV = /^Tools$|^More$|^Nástroje$|^Více$/i;
 
 export function signedTelegramInitData(
   userId: number,
@@ -321,7 +323,7 @@ export async function openCharacterCreation(page: Page) {
 
   if (entryKind === 'returning') {
     const nav = page.getByRole('navigation', { name: MAIN_NAV });
-    await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
+    await page.getByTestId('bottom-nav-tools').click();
     const createAnother = page.getByRole('button', { name: /create another adventurer|vytvořit dalšího dobrodruha/i });
     await createAnother.scrollIntoViewIfNeeded();
     await createAnother.click();
@@ -493,7 +495,7 @@ export async function completeWizardWizardCaster(page: Page, name: string) {
 /** Change language through the same Settings controls a player uses. */
 export async function setPlayLanguage(page: Page, language: 'en' | 'cs') {
   const navigation = page.getByRole('navigation', { name: MAIN_NAV });
-  await navigation.getByRole('button', { name: /More|Více/i }).click({ timeout: 10_000 });
+  await page.getByTestId('bottom-nav-tools').click({ timeout: 10_000 });
   const settings = page.getByRole('button', { name: /Settings|Nastavení/i }).first();
   await expect(settings, 'Settings must be available from the More tab').toBeVisible({ timeout: 10_000 });
   await settings.click({ timeout: 10_000 });

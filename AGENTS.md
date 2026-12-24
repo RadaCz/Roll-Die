@@ -41,7 +41,7 @@ Prior handoff: seven-section block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF
 
 | Tier | Rules | Load |
 |------|--------|------|
-| **Always** | `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
+| **Always** | `agent-contract-router.mdc`, `agent-hard-gates.mdc`, `autonomy.mdc`, `continuous-product-until-complete.mdc`, `subagent-model.mdc`, `verify-data-path-first.mdc`, `coordinator-handoff.mdc` | Every agent session |
 | **On relevance** | Other [`.cursor/rules/`](.cursor/rules/) mirrors + [`docs/agent-skills/`](docs/agent-skills/) | When paths/skills apply; canonical prose in **AGENT_CONTRACT** + skill files |
 
 List and dedup status: [`AGENT_CONTRACT.md` §19](AGENT_CONTRACT.md#19-source-inventory-owner-dedup-complete).

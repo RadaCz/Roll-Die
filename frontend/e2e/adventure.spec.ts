@@ -70,9 +70,9 @@ test('creates a hero, completes a real game turn, and restores its journal after
   await expect(nav.getByRole('button', { name: /^Campaign$|^Adventure$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Character$/i })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Journal$/i })).toBeVisible();
-  await expect(nav.getByRole('button', { name: /^More$/i })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /^Tools$|^More$/i })).toBeVisible();
   await expect(page.locator('.quick-action-grid')).toHaveCount(0);
-  await nav.getByRole('button', { name: /^More$/i }).click();
+  await page.getByTestId('bottom-nav-tools').click();
   await expect(page.getByRole('heading', { name: /^More$/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /Map/i })).toBeVisible();
   await page.getByRole('button', { name: /Quests/i }).click();

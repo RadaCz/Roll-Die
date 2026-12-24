@@ -5,7 +5,7 @@ alwaysApply: true
 
 # AUTONOMIE — continuous queue execution
 
-**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). This file is the **extended** operator contract for when to stop vs continue. Full execution contract: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE**.
+**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). Product horizon + **`main` promote on CI green:** [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (Rada standing). This file is the **extended** operator contract for when to stop vs continue. Full execution contract: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE**.
 
 ## When to keep working
 

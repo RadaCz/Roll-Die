@@ -105,7 +105,7 @@ test('Rogue: spare kit, market handaxe, and crypt spear fuse into one green, rel
   await expect(pack.getByRole('button', { name: /White shard/i })).toBeVisible();
   await expect(pack.getByText('×5')).toBeVisible();
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await submitAdventureAction(page, 'fuse the white shards');
   await expect(journal).toContainText(/five white shards fuse into one green shard/i);

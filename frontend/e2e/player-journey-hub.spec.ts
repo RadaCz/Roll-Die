@@ -8,6 +8,7 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
 } from './telegram.ts';
+import { CAMPAIGN_PLAY_TAB } from './nav-tab-patterns.ts';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -36,7 +37,7 @@ test('primary hub screens stay reachable without duplicate stream posts', async 
   await input.fill('travel to The Sunken Corridor');
   await send.click();
   await expect.poll(() => streamStatuses.filter(s => s === 200).length, { timeout: 90_000 }).toBe(1);
-  await nav.getByRole('button', { name: /^Adventure$/i }).click();
+  await nav.getByRole('button', { name: CAMPAIGN_PLAY_TAB }).click();
   await waitForAdventureComposerReady(page);
   await waitForAdventureComposerIdle(page);
 
