@@ -139,10 +139,15 @@ const WORD_FIXES: Array<[string, string]> = [
   ['zasahuji', 'zasahují'],
 ];
 
+function escapeRegExp(token: string): string {
+  return token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function applyCzechDiacritics(value: string): string {
   let out = value;
   for (const [from, to] of WORD_FIXES) {
-    out = out.split(from).join(to);
+    const pattern = new RegExp(`\\b${escapeRegExp(from)}\\b`, 'g');
+    out = out.replace(pattern, to);
   }
   return out;
 }
