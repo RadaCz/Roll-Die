@@ -343,6 +343,22 @@ function criminalContactBellPayoffActive(flags: Record<string, boolean>): boolea
   );
 }
 
+function waterwayStalkerChallengeOpen(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    (flags.mara_warned || flags.heard_waterway_danger)
+    && !flags.stalker_trail_found
+    && !flags.corridor_stalker_spooked
+  );
+}
+
+function riverCrossingOpen(flags: Record<string, boolean>): boolean {
+  return !(
+    flags.river_chain_secured
+    || flags.river_acrobatics_crossed
+    || flags.river_shard_parted
+  );
+}
+
 function nextNibBellApproachChipKey(character: Character): string | null {
   const pkg = character.scene_package;
   if (scenePackageExposesInteraction(pkg, 'market.ask_nib_bell')) return 'market.ask_nib_bell';
@@ -1473,6 +1489,18 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   const flagsBellPayoff = criminalContactBellPayoffActive(flags);
   if (flagsBellPayoff && nextNibBellApproachChipKey(character) === key) return 922;
 
+  if (flags.folk_hero_mara_bond && waterwayStalkerChallengeOpen(flags)) {
+    if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
+      return 922;
+    }
+    if (key === 'corridor.face_stalker' || key === 'corridor.listen_water') return 922;
+  }
+
+  if (flags.hermit_river_revelation && riverCrossingOpen(flags)) {
+    if (key === 'river.secure_chain' && skills.has('Athletics')) return 922;
+    if (key === 'river.balance_chain' && skills.has('Acrobatics')) return 922;
+  }
+
   if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
     return 922;
   }
@@ -1625,11 +1653,24 @@ export function explorationClassCapabilityHint(
     }
   }
   if (loc === 'The Sunken Corridor') {
-    const stalkerActive = Boolean(flags.mara_warned || flags.heard_waterway_danger)
-      && !flags.stalker_trail_found
-      && !flags.corridor_stalker_spooked;
+    const folkSpec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'folk_hero'
+      && folkSpec
+      && backgroundFeatureAvailable(character, folkSpec)
+    ) {
+      return t(
+        'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.',
+      );
+    }
+    const stalkerActive = waterwayStalkerChallengeOpen(flags);
     if (stalkerActive) {
       const skills = new Set(character.skill_proficiencies ?? []);
+      if (flags.folk_hero_mara_bond) {
+        return t(
+          'Mara\'s bond softens the waterway stalker — listen, Light, or a careful approach land easier.',
+        );
+      }
       if (
         available('corridor.face_stalker_light')
         && accessibleSpellNames(character).has('Light')
@@ -1658,6 +1699,30 @@ export function explorationClassCapabilityHint(
     ) {
       return t(
         'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.',
+      );
+    }
+  }
+  if (loc === 'The Underground River' && riverCrossingOpen(flags)) {
+    const hermitSpec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'hermit'
+      && hermitSpec
+      && backgroundFeatureAvailable(character, hermitSpec)
+    ) {
+      return t(
+        'Your hermit discovery lights the ferry chain — share it before Athletics or Acrobatics crossings spend.',
+      );
+    }
+    const skills = new Set(character.skill_proficiencies ?? []);
+    if (
+      flags.hermit_river_revelation
+      && (
+        (available('river.secure_chain') && skills.has('Athletics'))
+        || (available('river.balance_chain') && skills.has('Acrobatics'))
+      )
+    ) {
+      return t(
+        'Hermit insight steadies the broken chain grip — Athletics and Acrobatics crossings run softer here.',
       );
     }
   }

@@ -198,6 +198,14 @@ const cs: Record<string, string> = {
     'Výzkumný trénink rozluští nápisy v kryptě — kněží ho často spojí s Vedení; čarodějové před Jamou často sesílají Odhalení magie.',
   'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
     'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
+  'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.':
+    'Lidová pohostinnost ti vyslouží Marino varování — volej ji, než se vodní otravce uzavře.',
+  'Mara\'s bond softens the waterway stalker — listen, Light, or a careful approach land easier.':
+    'Mara ti ulehčí vodního otravce — poslech, Světlo nebo opatrný přístup teď dopadnou lépe.',
+  'Your hermit discovery lights the ferry chain — share it before Athletics or Acrobatics crossings spend.':
+    'Poustevnické zjevení osvětlí přívozní řetěz — sdílej je, než vyčerpáš Atletiku nebo Akrobacii.',
+  'Hermit insight steadies the broken chain grip — Athletics and Acrobatics crossings run softer here.':
+    'Poustevnický vhled stabilizuje úchop zlomeného řetězu — přechody Atletikou a Akrobacií jsou tu snazší.',
   'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.':
     'Trhové zvěsti od kontaktu Niba stále tlačí do kouta — použij další sociální čip, než důkaz nebo vyčerpané cesty zavřou možnosti.',
   'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.':

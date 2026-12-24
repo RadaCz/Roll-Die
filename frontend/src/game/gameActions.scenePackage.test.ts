@@ -2664,4 +2664,121 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreClassCapabilityChip(criminal, persuadeChip)).toBe(922);
     expect(scoreClassCapabilityChip(criminal, bluffChip)).toBe(0);
   });
+
+  it('surfaces folk hero hospitality coaching and boosts stalker chips after Mara bond', () => {
+    const folkHeroFresh = stub({
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      quest_flags: {},
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(folkHeroFresh, t)).toMatch(/Rustic hospitality earns Mara/i);
+
+    const folkHeroBond = stub({
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      skill_proficiencies: ['Athletics', 'Perception'],
+      quest_flags: {
+        mara_warned: true,
+        folk_hero_mara_bond: true,
+        bg_folk_hero_hospitality_used: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.listen_water',
+          label_key: 'Listen for stalker',
+          action: 'listen for the waterway stalker',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.face_stalker',
+          label_key: 'Face stalker',
+          action: 'face the waterway stalker',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(folkHeroBond, t)).toMatch(/Mara's bond softens/i);
+    const listenChip = {
+      key: 'corridor.listen_water',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    const faceChip = {
+      key: 'corridor.face_stalker',
+      action: 'face the waterway stalker',
+      label: 'Face',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(folkHeroBond, listenChip)).toBe(922);
+    expect(scoreClassCapabilityChip(folkHeroBond, faceChip)).toBe(922);
+  });
+
+  it('surfaces hermit discovery coaching and boosts river chain chips after revelation', () => {
+    const hermitFresh = stub({
+      character_class: 'cleric',
+      background: 'hermit',
+      location: 'The Underground River',
+      quest_flags: {},
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.inspect_chain',
+          label_key: 'Inspect chain',
+          action: 'inspect the ferry chain',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(hermitFresh, t)).toMatch(/hermit discovery lights the ferry chain/i);
+
+    const hermitRevealed = stub({
+      character_class: 'fighter',
+      background: 'hermit',
+      location: 'The Underground River',
+      skill_proficiencies: ['Athletics', 'Acrobatics'],
+      quest_flags: {
+        bg_hermit_discovery_used: true,
+        hermit_river_revelation: true,
+      },
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.secure_chain',
+          label_key: 'Secure chain',
+          action: 'secure the ferry chain',
+          priority: 85,
+        },
+        {
+          interaction_id: 'river.balance_chain',
+          label_key: 'Balance chain',
+          action: 'balance across the ferry chain',
+          priority: 80,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(hermitRevealed, t)).toMatch(/Hermit insight steadies/i);
+    const athleticsChip = {
+      key: 'river.secure_chain',
+      action: 'secure the ferry chain',
+      label: 'Secure',
+      afford: true,
+    };
+    const acrobaticsChip = {
+      key: 'river.balance_chain',
+      action: 'balance across the ferry chain',
+      label: 'Balance',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(hermitRevealed, athleticsChip)).toBe(922);
+    expect(scoreClassCapabilityChip(hermitRevealed, acrobaticsChip)).toBe(922);
+  });
 });
