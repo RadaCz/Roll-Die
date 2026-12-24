@@ -204,6 +204,37 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Hunger of Hadar': 'save',
 };
 
+/** Representative combat dice for Play picker rows (SRD combat index samples). */
+const SPELL_PICKER_DAMAGE: Partial<Record<string, string>> = {
+  'Acid Splash': '2d6',
+  'Burning Hands': '3d6',
+  'Chill Touch': '1d8',
+  'Cure Wounds': '1d8+',
+  'Eldritch Blast': '1d10',
+  'Fire Bolt': '2d10',
+  'Fireball': '8d6',
+  'Guiding Bolt': '4d6',
+  'Healing Word': '1d4+',
+  'Inflict Wounds': '3d10',
+  'Lightning Bolt': '8d6',
+  'Magic Missile': '3d4+3',
+  'Poison Spray': '1d12',
+  'Ray of Frost': '1d8',
+  'Sacred Flame': '1d8',
+  'Scorching Ray': '2d6',
+  'Shocking Grasp': '1d8',
+  'Thunderwave': '2d8',
+  'Vicious Mockery': '1d4',
+};
+
+export function spellPickerDamageBadge(spell: Spell, character?: Character): string | null {
+  const kind = spellEngineKind(spell, character);
+  if (kind === 'utility' || kind === 'unsupported') {
+    return null;
+  }
+  return SPELL_PICKER_DAMAGE[spell.name] ?? null;
+}
+
 export function spellEngineKind(spell: Spell, character?: Character): SpellEngineKind {
   // Detect Magic is intentionally scene-scoped: its utility effect is real in
   // the Crypt/Vault contracts even though it is not a global combat effect in

@@ -2,6 +2,7 @@ import type { Locale } from '../i18n';
 import type { Spell } from '../types';
 import { titleCase } from '../components/characterVitals';
 import { displaySpellName } from './spellDisplay';
+import { spellPickerDamageBadge } from './spellbook';
 
 type Translate = (key: string) => string;
 
@@ -27,6 +28,7 @@ export function SpellPickerRow({
 }: Props) {
   const levelLabel = spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`);
   const subtitle = `${levelLabel} · ${t(titleCase(spell.school))}`;
+  const damageBadge = spellPickerDamageBadge(spell);
 
   return (
     <button
@@ -49,8 +51,13 @@ export function SpellPickerRow({
         <small>{subtitle}</small>
         {blockMessage ? <span className="composer-spell-picker-block">{blockMessage}</span> : null}
       </span>
+      {damageBadge ? (
+        <span className="composer-spell-picker-damage" aria-hidden="true">
+          {damageBadge}
+        </span>
+      ) : null}
       <span className="composer-spell-picker-chevron" aria-hidden="true">
-        ›
+        {selected ? '✓' : '›'}
       </span>
     </button>
   );

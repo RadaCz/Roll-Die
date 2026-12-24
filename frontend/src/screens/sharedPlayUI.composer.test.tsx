@@ -161,6 +161,7 @@ describe('ActionComposer mobile UX', () => {
     const fireBolt = within(sheet).getByRole('button', { name: /Fire Bolt/i });
     expect(fireBolt.querySelector('.composer-spell-picker-level')).toHaveTextContent('C');
     expect(fireBolt).toHaveTextContent(/Cantrip · Evocation/i);
+    expect(fireBolt).toHaveTextContent('2d10');
   });
 
   it('does not open an empty spell sheet when main action is spent in combat', () => {
