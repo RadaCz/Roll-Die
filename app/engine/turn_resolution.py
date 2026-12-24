@@ -40,6 +40,44 @@ def attack_outcome(*, natural: int, hit: bool) -> str:
     return "miss"
 
 
+_COMBAT_CHIP_BEAT_KINDS = frozenset(
+    {
+        "attack",
+        "spell_damage",
+        "spell_effect",
+        "healing",
+        "defend",
+        "flee",
+        "disengage",
+        "movement",
+        "saving_throw",
+        "damage",
+        "reaction",
+        "check",
+    }
+)
+
+
+def combat_beat_focus(beats: list[dict[str, Any]]) -> dict[str, int]:
+    """Pin hero/enemy beat indices for CombatMoment chip selection on combined turns."""
+    last_hero: int | None = None
+    last_enemy: int | None = None
+    for index, beat in enumerate(beats):
+        if beat.get("kind") not in _COMBAT_CHIP_BEAT_KINDS:
+            continue
+        actor = beat.get("actor")
+        if actor == "hero":
+            last_hero = index
+        elif actor == "enemy":
+            last_enemy = index
+    focus: dict[str, int] = {}
+    if last_hero is not None:
+        focus["last_hero_beat_index"] = last_hero
+    if last_enemy is not None:
+        focus["last_enemy_beat_index"] = last_enemy
+    return focus
+
+
 def attach_participant_hp(
     beat: dict[str, Any],
     *,
@@ -695,5 +733,8 @@ def finalize_turn_resolution(
     if beats:
         existing = dict(result.resolution or {})
         existing["beats"] = beats
+        beat_focus = combat_beat_focus(beats)
+        if beat_focus:
+            existing["combat_beat_focus"] = beat_focus
         result.resolution = existing
     return attach_action_outcome(result, beats=beats or None)
