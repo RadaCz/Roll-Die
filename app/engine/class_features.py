@@ -320,7 +320,7 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
             character.channel_divinity_available = True
         elif klass == "wizard":
             deferred.append("Arcane Tradition")
-    elif level == 4:
+    elif level in (4, 8):
         character.pending_ability_score_improvement = True
         mechanical.append("Ability Score Improvement (choose +2 or +1/+1)")
     elif level == 5:

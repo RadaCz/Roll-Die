@@ -1,4 +1,4 @@
-"""Tests for L4 ASI and L5 class features added in Batch 3."""
+"""Tests for L4/L8 ASI and L5 class features added in Batch 3."""
 import random
 
 from app.engine.class_features import ASI_BOOST, ABILITY_CAP, reconcile_level_gated_features
@@ -69,6 +69,20 @@ class TestLevelFourASI:
         assert any("Ability Score Improvement" in e for e in events), (
             f"Level-up events missing ASI message: {events}"
         )
+
+    def test_level_eight_grants_second_asi(self):
+        game, hero = _hero("rogue")
+        _level_up_to(game, hero, 7)
+        dex_before_l8 = hero.abilities["dexterity"]
+        hero.xp += XP_THRESHOLD
+        events, _ = game._level_up(hero)
+        assert hero.level == 8
+        assert hero.pending_ability_score_improvement is True
+        assert any("Ability Score Improvement" in e for e in events)
+        result, _ = game.resolve_action(hero, "Improve Dexterity by 2", None)
+        assert result.state_changed
+        expected = min(ABILITY_CAP, dex_before_l8 + ASI_BOOST)
+        assert hero.abilities["dexterity"] == expected
 
     def test_level_four_waits_for_player_choice_and_keeps_other_turns_unchanged(self):
         game, hero = _hero("cleric")
