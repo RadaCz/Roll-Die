@@ -65,7 +65,11 @@ def test_moonbroken_landing_in_graph():
 
 def test_landing_requires_warden_report():
     assert not travel_allowed(LANDING, {"chapter_one_complete": True})
-    assert travel_allowed(LANDING, {"caldus_warden_victory_reported": True})
+    assert not travel_allowed(LANDING, {"caldus_warden_victory_reported": True})
+    assert travel_allowed(
+        LANDING,
+        {"caldus_warden_victory_reported": True, "green_hand_quest_accepted": True},
+    )
     assert not travel_allowed(SOFT_LEDGER, {"green_hand_quest_complete": True})
     assert travel_allowed(SOFT_LEDGER, {"green_hand_courier_met": True})
 

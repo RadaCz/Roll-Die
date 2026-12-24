@@ -125,32 +125,35 @@ def resolve_pending_ability_choice_for_test(
     game: GameEngine,
     hero: CharacterState,
 ) -> None:
-    """Make a deterministic legal L4 choice when a test fixture needs later turns."""
-    if not hero.pending_ability_score_improvement:
-        return
+    """Make deterministic legal ASI choices until the hero can act again (L4, L8, …)."""
+    guard = 0
+    while hero.pending_ability_score_improvement:
+        guard += 1
+        if guard > 8:
+            raise AssertionError("Too many pending ability improvements in simulation")
 
-    class_spec = CLASSES.get(hero.character_class)
-    primary = getattr(class_spec, "primary", None)
-    scores = hero.abilities or {}
-    focused = next(
-        (
-            ability
-            for ability in (primary, *ABILITY_ORDER)
-            if ability in ABILITY_ORDER and scores.get(ability, 10) <= 18
-        ),
-        None,
-    )
-    if focused:
-        action = f"Improve {focused} by 2"
-    else:
-        eligible = [ability for ability in ABILITY_ORDER if scores.get(ability, 10) <= 19]
-        if len(eligible) < 2:
-            raise AssertionError("Pending ability choice has no legal allocation in simulation")
-        action = f"Improve {eligible[0]} and {eligible[1]} by 1"
+        class_spec = CLASSES.get(hero.character_class)
+        primary = getattr(class_spec, "primary", None)
+        scores = hero.abilities or {}
+        focused = next(
+            (
+                ability
+                for ability in (primary, *ABILITY_ORDER)
+                if ability in ABILITY_ORDER and scores.get(ability, 10) <= 18
+            ),
+            None,
+        )
+        if focused:
+            action = f"Improve {focused} by 2"
+        else:
+            eligible = [ability for ability in ABILITY_ORDER if scores.get(ability, 10) <= 19]
+            if len(eligible) < 2:
+                raise AssertionError("Pending ability choice has no legal allocation in simulation")
+            action = f"Improve {eligible[0]} and {eligible[1]} by 1"
 
-    result, _ = game.resolve_action(hero, action, None)
-    if result.action_rejected or hero.pending_ability_score_improvement:
-        raise AssertionError(f"Simulation ability choice was rejected: {result.events!r}")
+        result, _ = game.resolve_action(hero, action, None)
+        if result.action_rejected:
+            raise AssertionError(f"Simulation ability choice was rejected: {result.events!r}")
 
 
 def resolve_action_with_pending_ability_choice(
