@@ -45,6 +45,7 @@ def character_api_payload(character: CharacterState) -> dict:
     if package is not None:
         payload["scene_package"] = package
     if character.in_combat:
+        from .engine.combat_action_economy import economy_snapshot
         from .engine.combat_positioning import positioning_facts
         from .engine.combat_range import combat_range_facts
         from .engine.combat_spell_range import combat_spell_tactics
@@ -54,6 +55,7 @@ def character_api_payload(character: CharacterState) -> dict:
             **positioning_facts(character),
             "weapon_range": combat_range_facts(character, equipped_weapon(character)),
             "spells": combat_spell_tactics(character),
+            "economy": economy_snapshot(character),
         }
     from .engine.shop import nib_shop_offers_for_character
 

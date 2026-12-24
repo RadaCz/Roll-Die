@@ -86,6 +86,16 @@ export interface Character {
       can_cast: boolean;
       denial?: string | null;
     }>;
+    economy?: {
+      round?: number;
+      player_turn?: boolean;
+      action_available?: boolean;
+      bonus_available?: boolean;
+      reaction_available?: boolean;
+      action_used?: boolean;
+      bonus_used?: boolean;
+      reaction_used?: boolean;
+    };
   };
 }
 

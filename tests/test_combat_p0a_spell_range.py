@@ -130,6 +130,10 @@ def test_healing_spell_always_ok_at_any_distance(game: GameEngine):
 def test_combat_tactics_spells_payload():
     hero, _ = _wizard_in_combat(121)
     payload = character_api_payload(hero)
+    economy = payload["combat_tactics"]["economy"]
+    assert economy["player_turn"] is True
+    assert economy["action_available"] is True
+    assert economy["reaction_available"] is True
     spells = payload["combat_tactics"]["spells"]
     by_name = {row["name"]: row for row in spells}
     assert by_name["Fire Bolt"]["range_ft"] == 120
