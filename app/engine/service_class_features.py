@@ -100,7 +100,14 @@ class ClassFeatureSurface:
             ok, lines, class_facts = use_arcane_recovery(character)
             events.extend(lines)
             changed = ok
-            return TurnResult(action, events, changed, class_facts=class_facts, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                events,
+                changed,
+                class_facts=class_facts,
+                costs_adventure_mana=False,
+                action_rejected=not changed,
+            ), monster
 
         if feature == "action_surge" or ACTION_SURGE_PATTERN.search(text):
             ok, lines, class_facts = use_action_surge(character)
@@ -115,7 +122,7 @@ class ClassFeatureSurface:
                     False,
                     class_facts=class_facts,
                     costs_adventure_mana=False,
-                    action_rejected=bool(character.in_combat),
+                    action_rejected=True,
                 ), monster
             return TurnResult(
                 action,
@@ -140,7 +147,7 @@ class ClassFeatureSurface:
                     False,
                     class_facts=class_facts,
                     costs_adventure_mana=False,
-                    action_rejected=character.in_combat,
+                    action_rejected=True,
                 ), monster
             if character.in_combat:
                 cost_ok, cost_reason = reserve_combat_cost(character, "action")
@@ -169,7 +176,7 @@ class ClassFeatureSurface:
                 changed,
                 class_facts=class_facts,
                 costs_adventure_mana=False,
-                action_rejected=character.in_combat and not changed,
+                action_rejected=not changed,
             ), (
                 None if not character.in_combat or (monster and monster.hp <= 0) else monster
             )
@@ -193,7 +200,13 @@ class ClassFeatureSurface:
                 events,
                 changed,
                 class_facts=class_facts,
-                action_rejected=character.in_combat and not changed,
+                action_rejected=not changed,
             ), monster
 
-        return TurnResult(action, ["That class feature cannot be used here."], False), monster
+        return TurnResult(
+            action,
+            ["That class feature cannot be used here."],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        ), monster

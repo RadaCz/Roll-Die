@@ -79,6 +79,14 @@ export const DEDICATED_SPECS = {
   fighterSecondWind: 'e2e/fighter-second-wind-shadow.spec.ts',
   /** Elf wizard creation: Ray of Frost instead of Fire Bolt, then a cellar cast. */
   wizardRayOfFrost: 'e2e/wizard-ray-of-frost.spec.ts',
+  /** Harness bard: Vicious Mockery disadvantage chip on failed save. */
+  bardViciousMockery: 'e2e/bard-vicious-mockery.spec.ts',
+  /** Harness wizard: Chill Touch healing-block chip on surviving hit. */
+  wizardChillTouch: 'e2e/wizard-chill-touch.spec.ts',
+  /** Harness wizard: Shocking Grasp metal-armor advantage chip. */
+  wizardShockingGraspMetal: 'e2e/wizard-shocking-grasp-metal.spec.ts',
+  /** Harness wizard: Acid Splash secondary target chip with adjacent goblin. */
+  wizardAcidSplash: 'e2e/wizard-acid-splash.spec.ts',
   /** Human rogue Mini App: cellar free text dismantles the spare dagger. */
   rogueDismantleDagger: 'e2e/rogue-dismantle-dagger.spec.ts',
   /** Human rogue: pack card dismantles the spare dagger into a white shard. */
@@ -163,10 +171,19 @@ export const DEDICATED_SPECS = {
   wizardLight: 'e2e/wizard-light.spec.ts',
   /** Human cleric: Spare the Dying in a cellar fight names that she is still standing. */
   clericSpareDying: 'e2e/cleric-spare-the-dying.spec.ts',
+  /** Elf wizard: True Strike in a cellar fight names next-turn attack advantage. */
+  wizardTrueStrike: 'e2e/wizard-true-strike.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
   riverOpenIntent: 'e2e/river-open-intent.spec.ts',
+  /** MVP backgrounds — Czech free text at chapter gift locations (not chip labels). */
+  banditSoldierRankFreeTextUi: 'e2e/bandit-soldier-rank-free-text-ui.spec.ts',
+  marketCriminalContactFreeTextUi: 'e2e/market-criminal-contact-free-text-ui.spec.ts',
+  shrineAcolyteShelterFreeTextUi: 'e2e/shrine-acolyte-shelter-free-text-ui.spec.ts',
+  corridorFolkHeroHospitalityFreeTextUi: 'e2e/corridor-folk-hero-hospitality-free-text-ui.spec.ts',
+  vaultSageResearchFreeTextUi: 'e2e/vault-sage-research-free-text-ui.spec.ts',
+  riverHermitDiscoveryFreeTextUi: 'e2e/river-hermit-discovery-free-text-ui.spec.ts',
   /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
   alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
   /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
@@ -253,6 +270,10 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueSneakAttackShadow]: 240_000,
   [DEDICATED_SPECS.fighterSecondWind]: 240_000,
   [DEDICATED_SPECS.wizardRayOfFrost]: 240_000,
+  [DEDICATED_SPECS.bardViciousMockery]: 180_000,
+  [DEDICATED_SPECS.wizardChillTouch]: 180_000,
+  [DEDICATED_SPECS.wizardShockingGraspMetal]: 180_000,
+  [DEDICATED_SPECS.wizardAcidSplash]: 180_000,
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.rogueDismantlePack]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
@@ -298,6 +319,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.clericCureWounds]: 240_000,
   [DEDICATED_SPECS.wizardLight]: 240_000,
   [DEDICATED_SPECS.clericSpareDying]: 240_000,
+  [DEDICATED_SPECS.wizardTrueStrike]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -385,6 +407,11 @@ export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
+/**
+ * Five phases (same count as wizard): primary Ch1 finish + bind/silence/fight campaign
+ * UI specs + narrow echo-ward bind. Wall-clock was dominated by GH spine skill polls on
+ * cleric natural-closure seed 2 — not extra specs vs wizard (fighter/rogue shard fewer).
+ */
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericBind, '--retries=0'),
@@ -443,6 +470,12 @@ const REGRESSION_OPEN_INTENT_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.banditSoldierRankFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.marketCriminalContactFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.shrineAcolyteShelterFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.corridorFolkHeroHospitalityFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.vaultSageResearchFreeTextUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.riverHermitDiscoveryFreeTextUi, '--retries=0'),
 ];
 export const REGRESSION_OPEN_INTENT_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
@@ -456,6 +489,10 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.fighterSecondWind, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardRayOfFrost, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.bardViciousMockery, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardChillTouch, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardShockingGraspMetal, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardAcidSplash, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantlePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFuse, '--retries=0'),
@@ -473,6 +510,7 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericCureWounds, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardLight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardTrueStrike, '--retries=0'),
 ];
 export const REGRESSION_CLASS_SLICES_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
@@ -544,6 +582,7 @@ export const VISUAL_PHASES = [
 
 /** Specs owned by other suites — excluded from extended smoke batch. */
 export const SMOKE_OWNED_ELSEWHERE = new Set([
+  'railway-live-smoke.spec.ts',
   'cellar-panel-puzzle.spec.ts',
   'inventory-gameplay.spec.ts',
   'playtest-4-action-retry.spec.ts',

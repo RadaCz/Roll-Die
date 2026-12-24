@@ -332,6 +332,41 @@ export function resolveCryptRelicChips(
   return chips;
 }
 
+function criminalContactBellPayoffActive(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.bg_criminal_contact_used
+    && flags.bell_market_rumor
+    && flags.bell_quest_accepted
+    && !flags.bell_acquired
+    && !flags.bell_found
+    && !flags.bell_quest_complete
+  );
+}
+
+function waterwayStalkerChallengeOpen(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    (flags.mara_warned || flags.heard_waterway_danger)
+    && !flags.stalker_trail_found
+    && !flags.corridor_stalker_spooked
+  );
+}
+
+function riverCrossingOpen(flags: Record<string, boolean>): boolean {
+  return !(
+    flags.river_chain_secured
+    || flags.river_acrobatics_crossed
+    || flags.river_shard_parted
+  );
+}
+
+function nextNibBellApproachChipKey(character: Character): string | null {
+  const pkg = character.scene_package;
+  if (scenePackageExposesInteraction(pkg, 'market.ask_nib_bell')) return 'market.ask_nib_bell';
+  if (scenePackageExposesInteraction(pkg, 'market.bluff_nib_bell')) return 'market.bluff_nib_bell';
+  if (scenePackageExposesInteraction(pkg, 'market.intimidate_nib_bell')) return 'market.intimidate_nib_bell';
+  return null;
+}
+
 /** Prefer a proficient camp social skill when Deception is untrained. */
 export function preferredBanditSocialAction(character: Character): string {
   const skills = new Set(character.skill_proficiencies ?? []);
@@ -405,6 +440,22 @@ export function resolveQuestTravelAction(
   }
   if (waterwayFenceLinePending(character) && character.location !== GOBLIN_MARKET) {
     const hop = firstHopToward(character.location, GOBLIN_MARKET, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
+  // Once the bell is in the party's hands, returning it to Caldus is the
+  // active Chapter One leg. Do not let a later timeline entry (for example the
+  // Bandit Camp lead) replace that route in the composer.
+  if (
+    (quests.bell_acquired || quests.bell_found)
+    && !quests.bell_quest_complete
+    && character.location !== SHRINE_OF_THE_FORGOTTEN
+  ) {
+    const hop = firstHopToward(character.location, SHRINE_OF_THE_FORGOTTEN, quests);
     if (hop && hop !== character.location) {
       return {
         label: t(`Travel to ${hop}`),
@@ -638,6 +689,7 @@ export function playActionChips(
     let nonGreenHandAdded = 0;
     for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
+      const authoredContinuationChip = isAuthoredContinuationPlayChip({ key: suggestion.interaction_id });
       const waterwayPinned =
         (waterwaySiltHeartReportPending(character)
           && suggestion.interaction_id === 'shrine.report_silt_heart_stilled')
@@ -649,8 +701,8 @@ export function playActionChips(
           && (suggestion.interaction_id === 'waterway.travel_ferry_breach_route'
             || suggestion.interaction_id === 'river.scout_silt_breach'));
       if (!greenHandChip) {
-        if (!waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
-        if (!waterwayPinned) nonGreenHandAdded += 1;
+        if (!authoredContinuationChip && !waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
+        if (!authoredContinuationChip && !waterwayPinned) nonGreenHandAdded += 1;
       }
       // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
       const iid = suggestion.interaction_id.toLowerCase();
@@ -702,7 +754,7 @@ export function playActionChips(
     const bgFeature = resolveBackgroundFeatureChip(character, t);
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
     const questBoss = resolveQuestBossAction(character, t);
-    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+    if (questBoss) push('pit.attack_warden', questBoss.label, questBoss.action);
     for (const shop of resolveMarketShopChips(character, t, locale)) {
       push(shop.action, shop.label, shop.action);
     }
@@ -711,7 +763,7 @@ export function playActionChips(
     if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
 
     const questBoss = resolveQuestBossAction(character, t);
-    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+    if (questBoss) push('pit.attack_warden', questBoss.label, questBoss.action);
 
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel && questTravel.action !== npcTalk?.action) {
@@ -863,7 +915,7 @@ function isLevelGatePrepChip(chip: PlayActionChip, character: Character): boolea
   return chip.key.toLowerCase().startsWith('prep.seek_');
 }
 
-function isMoralAftermathPlayChip(chip: { key: string }): boolean {
+export function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   switch (chip.key.toLowerCase()) {
     case 'market.search_runner_cache':
     case 'market.press_runner_slip':
@@ -922,7 +974,7 @@ function isGreenHandEvidenceChip(key: string): boolean {
   );
 }
 
-function isGreenHandPlayChip(chip: { key: string }): boolean {
+export function isGreenHandPlayChip(chip: { key: string }): boolean {
   const key = chip.key.toLowerCase();
   return (
     key.startsWith('landing.')
@@ -947,6 +999,31 @@ function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key === 'shrine.travel_underground_river'
     || key === 'shrine.travel_echo_ward_corridor'
     || key === 'landing.travel_broken_moon_wharf'
+  );
+}
+
+/** Authored continuation beats must survive the scene-package suggestion cap. */
+export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
+  const key = chip.key.toLowerCase();
+  return (
+    key === 'corridor.inspect_brass_token'
+    || key === 'corridor.follow_scribe_chalk'
+    || key === 'corridor.press_vault_chorus_tip'
+    // This is the authored Echo Ward continuation leg. It is emitted from the
+    // corridor catalog after the river seals close, so it must bypass the
+    // generic scene-suggestion cap just like the Green Hand routes do.
+    || key === 'corridor.travel_river_for_echo_ward'
+    // Soft Ledger hush is an authored payoff: the active objective is to ask
+    // Mara for the pilgrim-pier route, not to fall back to generic conversation.
+    || key === 'corridor.ask_mara_pilgrim_pier'
+    || key === 'bandit.bluff_captain'
+    || key === 'market.press_brass_moon_token'
+    || key === 'market.press_camp_bounty'
+    || key === 'market.confront_ledger'
+    || key === 'market.ledger_demand_gold'
+    || key === 'market.ledger_potion_discount'
+    || isMoralAftermathPlayChip(chip)
+    || isGreenHandPlayChip(chip)
   );
 }
 
@@ -1056,6 +1133,14 @@ export function scorePlayChip(
     if (key === 'corridor.ask_mara_deeper_pulse') return 977;
   }
 
+  if (
+    (flags.bell_acquired || flags.bell_found)
+    && character.location !== SHRINE_OF_THE_FORGOTTEN
+    && /travel to the shrine of the forgotten/i.test(action)
+  ) {
+    return 1001;
+  }
+
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
   // Labeled continuity travel that replaced a generic exit (same destination as quest travel).
@@ -1070,6 +1155,18 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  // The broken-moon clue is the current Chapter One objective at the corridor;
+  // keep its authored inspect action ahead of background flavour and generic NPC
+  // talk so a capped UI row never hides the actual next discovery.
+  if (key === 'corridor.inspect_brass_token' && !flags.disc_clue_sunken_corridor) return 952;
+  if (
+    key === 'corridor.inspect_tracks'
+    && flags.mara_warned
+    && !flags.disc_track_sunken_corridor
+  ) {
+    return 951;
+  }
+
   const bgSpec = backgroundFeatureFor(character);
   if (
     bgSpec
@@ -1081,6 +1178,14 @@ export function scorePlayChip(
 
   const classCapability = scoreClassCapabilityChip(character, chip);
   if (classCapability > 0) return classCapability;
+
+  const raceCapability = scoreRaceCapabilityChip(character, chip);
+  if (raceCapability > 0) return raceCapability;
+
+  if (character.in_combat && key === 'spell') {
+    const klass = String(character.character_class || '').toLowerCase();
+    if (klass === 'wizard' || klass === 'cleric') return 919;
+  }
 
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
   const ferryRumormongerPending = Boolean(
@@ -1347,6 +1452,18 @@ function knowsGuidance(character: Character): boolean {
   return accessibleSpellNames(character).has('Guidance');
 }
 
+function heroRaceKey(character: Character): string {
+  return String(character.race_features?.race ?? character.race ?? '').toLowerCase();
+}
+
+function heroBackgroundKey(character: Character): string {
+  return String(character.background ?? '').toLowerCase().replace(/\s+/g, '_');
+}
+
+function skillProficient(character: Character, skill: string): boolean {
+  return (character.skill_proficiencies ?? []).includes(skill);
+}
+
 /** Boost authored class/tool interactions in the composer cap — suggestion only, never auto-execution. */
 export function scoreClassCapabilityChip(character: Character, chip: PlayActionChip): number {
   const klass = String(character.character_class || '').toLowerCase();
@@ -1362,12 +1479,28 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   if (byClass[klass]?.includes(key)) return 922;
   if (key === 'crypt.study_echo_ward' && (skills.has('Arcana') || skills.has('Investigation'))) return 921;
   if (key === 'bandit.sneak_sentries' && !flags.bandit_stealth_challenge_done && skills.has('Stealth')) {
+    if (flags.soldier_bandit_layout) return 922;
     return 921;
   }
   if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
     const preferred = preferredBanditSocialAction(character).toLowerCase();
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
   }
+  const flagsBellPayoff = criminalContactBellPayoffActive(flags);
+  if (flagsBellPayoff && nextNibBellApproachChipKey(character) === key) return 922;
+
+  if (flags.folk_hero_mara_bond && waterwayStalkerChallengeOpen(flags)) {
+    if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
+      return 922;
+    }
+    if (key === 'corridor.face_stalker' || key === 'corridor.listen_water') return 922;
+  }
+
+  if (flags.hermit_river_revelation && riverCrossingOpen(flags)) {
+    if (key === 'river.secure_chain' && skills.has('Athletics')) return 922;
+    if (key === 'river.balance_chain' && skills.has('Acrobatics')) return 922;
+  }
+
   if (key === 'corridor.face_stalker_light' && accessibleSpellNames(character).has('Light')) {
     return 922;
   }
@@ -1387,6 +1520,40 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     if (knowsGuidance(character)) return 922;
     if (skills.has('Investigation')) return 921;
   }
+  const chipAction = (chip.action ?? chip.key).toLowerCase();
+  if (
+    heroBackgroundKey(character) === 'acolyte'
+    && chipAction === 'seek shelter of the faithful'
+    && (klass === 'cleric' || klass === 'wizard')
+  ) {
+    return 922;
+  }
+  if (
+    heroBackgroundKey(character) === 'sage'
+    && chipAction === 'use researcher training'
+    && (klass === 'wizard' || klass === 'cleric')
+  ) {
+    return 922;
+  }
+  return 0;
+}
+
+/** Boost authored interactions that align with engine-modeled racial traits (suggestion only). */
+export function scoreRaceCapabilityChip(character: Character, chip: PlayActionChip): number {
+  const race = heroRaceKey(character);
+  const key = chip.key.toLowerCase();
+  if (race === 'elf' && skillProficient(character, 'Perception')) {
+    if (
+      key === 'corridor.listen_water'
+      || key === 'corridor.inspect_tracks'
+      || key === 'cellar.inspect_panel'
+    ) {
+      return 921;
+    }
+  }
+  if (race === 'dwarf' && skillProficient(character, 'History') && key === 'crypt.bind_echo_history') {
+    return 922;
+  }
   return 0;
 }
 
@@ -1402,7 +1569,18 @@ export function explorationClassCapabilityHint(
   const loc = character.location;
 
   if (loc === 'The Whispering Cellar' && !flags.cellar_panel_opened) {
-    return classOpeningAbilityHint(character, t);
+    const classHint = classOpeningAbilityHint(character, t);
+    if (classHint) return classHint;
+    if (
+      heroRaceKey(character) === 'elf'
+      && skillProficient(character, 'Perception')
+      && available('cellar.inspect_panel')
+    ) {
+      return t(
+        'Elf Keen Senses train Perception — inspect or listen at the panel before forcing it.',
+      );
+    }
+    return null;
   }
   if (
     loc === 'The Forgotten Crypt'
@@ -1432,6 +1610,15 @@ export function explorationClassCapabilityHint(
     if (klass === 'fighter' && available('crypt.fight_echo_ward')) {
       return t('A Fighter can silence the ward by steel if study and spells are not your path.');
     }
+    if (
+      heroRaceKey(character) === 'dwarf'
+      && skillProficient(character, 'History')
+      && available('crypt.bind_echo_history')
+    ) {
+      return t(
+        'Dwarven Stonecunning doubles History on stonework — bind the Echo Ward with History when you are ready.',
+      );
+    }
     if (available('crypt.study_echo_ward')) {
       return t('Study the Echo Ward before you touch it — Investigation or Arcana applies.');
     }
@@ -1455,17 +1642,35 @@ export function explorationClassCapabilityHint(
       && available('bandit.sneak_sentries')
       && skills.has('Stealth')
     ) {
+      if (flags.soldier_bandit_layout) {
+        return t(
+          'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.',
+        );
+      }
       return t(
         'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.',
       );
     }
   }
   if (loc === 'The Sunken Corridor') {
-    const stalkerActive = Boolean(flags.mara_warned || flags.heard_waterway_danger)
-      && !flags.stalker_trail_found
-      && !flags.corridor_stalker_spooked;
+    const folkSpec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'folk_hero'
+      && folkSpec
+      && backgroundFeatureAvailable(character, folkSpec)
+    ) {
+      return t(
+        'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.',
+      );
+    }
+    const stalkerActive = waterwayStalkerChallengeOpen(flags);
     if (stalkerActive) {
       const skills = new Set(character.skill_proficiencies ?? []);
+      if (flags.folk_hero_mara_bond) {
+        return t(
+          'Mara\'s bond softens the waterway stalker — listen, Light, or a careful approach land easier.',
+        );
+      }
       if (
         available('corridor.face_stalker_light')
         && accessibleSpellNames(character).has('Light')
@@ -1479,6 +1684,85 @@ export function explorationClassCapabilityHint(
           'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.',
         );
       }
+      if (available('corridor.listen_water') && skillProficient(character, 'Perception')) {
+        return t(
+          'Elven Perception catches subtler water sounds — listen before you rush the stalker.',
+        );
+      }
+    }
+    if (
+      flags.mara_warned
+      && !flags.disc_track_sunken_corridor
+      && available('corridor.inspect_tracks')
+      && heroRaceKey(character) === 'elf'
+      && skillProficient(character, 'Perception')
+    ) {
+      return t(
+        'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.',
+      );
+    }
+  }
+  if (loc === 'The Underground River' && riverCrossingOpen(flags)) {
+    const hermitSpec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'hermit'
+      && hermitSpec
+      && backgroundFeatureAvailable(character, hermitSpec)
+    ) {
+      return t(
+        'Your hermit discovery lights the ferry chain — share it before Athletics or Acrobatics crossings spend.',
+      );
+    }
+    const skills = new Set(character.skill_proficiencies ?? []);
+    if (
+      flags.hermit_river_revelation
+      && (
+        (available('river.secure_chain') && skills.has('Athletics'))
+        || (available('river.balance_chain') && skills.has('Acrobatics'))
+      )
+    ) {
+      return t(
+        'Hermit insight steadies the broken chain grip — Athletics and Acrobatics crossings run softer here.',
+      );
+    }
+  }
+  if (loc === SHRINE_OF_THE_FORGOTTEN) {
+    const spec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'acolyte'
+      && spec
+      && backgroundFeatureAvailable(character, spec)
+    ) {
+      return t(
+        'Temple shelter reveals the thief\'s route — seek shelter of the faithful before you press the bell hunt.',
+      );
+    }
+  }
+  if (loc === 'The Vault of Echoes' && !flags.chapter_one_complete) {
+    const spec = backgroundFeatureFor(character);
+    if (
+      heroBackgroundKey(character) === 'sage'
+      && spec
+      && backgroundFeatureAvailable(character, spec)
+    ) {
+      return t(
+        'Researcher training deciphers vault inscriptions — divine casters pair it with Guidance; wizards often cast Detect Magic before the Pit.',
+      );
+    }
+    const race = heroRaceKey(character);
+    if (race === 'dwarf') {
+      return t(
+        'Dwarven Resilience steadies you against poison — vault hazards can still test your constitution saves.',
+      );
+    }
+    if (
+      race === 'halfling'
+      && flags.vault_scribe_chorus_tip
+      && !flags.vault_scribe_chorus_tip_spent
+    ) {
+      return t(
+        'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.',
+      );
     }
   }
   if (loc === GOBLIN_MARKET) {
@@ -1521,6 +1805,18 @@ export function explorationClassCapabilityHint(
         return t(
           'Nib should honor your shrine proof for the bell — bluff and threats stay unspent if you prefer.',
         );
+      }
+      if (criminalContactBellPayoffActive(flags)) {
+        if (available('market.ask_nib_bell')) {
+          return t(
+            'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.',
+          );
+        }
+        if (nextNibBellApproachChipKey(character)) {
+          return t(
+            'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.',
+          );
+        }
       }
       if (available('market.bluff_nib_bell') && skills.has('Deception')) {
         return t(

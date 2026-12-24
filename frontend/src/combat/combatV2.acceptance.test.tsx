@@ -55,25 +55,28 @@ describe('AC16-2b class powers visible', () => {
       second_wind_available: true,
     };
     render(<CombatActionDeck character={windFighter} spells={spells} busy={false} onAction={vi.fn()} />);
+    fireEvent.click(screen.getByTestId('combat-deck-tab-abilities'));
     const strip = screen.getByTestId('combat-class-powers');
     expect(within(strip).getByRole('button', { name: /^Second Wind/ })).toBeInTheDocument();
   });
 });
 
 describe('AC16-2 action deck layout', () => {
-  it('exposes four main buttons without permanent hint list', () => {
+  it('exposes tabbed deck with weapon actions and folded economy', () => {
     const onAction = vi.fn();
     render(<CombatActionDeck character={fighter} spells={spells} busy={false} onAction={onAction} />);
     const deck = screen.getByRole('group', { name: 'Combat actions' });
+    expect(within(deck).getByTestId('combat-deck-tabs')).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Attack/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Cast spell/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Use item/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Flee/ })).toBeInTheDocument();
+    fireEvent.click(within(deck).getByTestId('combat-deck-tab-spells'));
+    fireEvent.click(within(deck).getByTestId('combat-deck-tab-items'));
+    expect(within(deck).getByRole('button', { name: /Healing potion/i })).toBeInTheDocument();
+    const economyFold = deck.querySelector('.combat-economy-fold summary');
+    expect(economyFold).not.toBeNull();
+    fireEvent.click(economyFold!);
     const economy = within(deck).getByRole('list', { name: 'Action economy' });
     expect(within(economy).getAllByRole('listitem')).toHaveLength(3);
-    expect(economy).toHaveTextContent(/Main action/);
-    expect(economy).toHaveTextContent(/Bonus action/);
-    expect(economy).toHaveTextContent(/Reaction/);
     expect(deck.querySelector('.combat-action-hints')).toBeNull();
   });
 
@@ -112,6 +115,7 @@ describe('AC16-5 disabled reasons visible', () => {
     expect(decisionContext).toHaveTextContent(/Target:|Cíl:/i);
     expect(decisionContext).toHaveTextContent(/Distance:|Vzdálenost:/i);
     expect(decisionContext).toHaveTextContent(/Movement left:|Zbývá pohybu:/i);
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });
@@ -127,7 +131,7 @@ describe('AC16-6 modeled spells only', () => {
     };
     expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt', 'Mage Hand']);
     render(<CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cast spell/ }));
+    fireEvent.click(screen.getByTestId('combat-deck-tab-spells'));
     expect(screen.getByRole('button', { name: 'Ohnivý paprsek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mágova ruka' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Štít' })).not.toBeInTheDocument();
@@ -140,6 +144,72 @@ describe('AC16-7 no emoji in combat chrome', () => {
     const deck = screen.getByRole('group', { name: 'Combat actions' });
     expect(deck.textContent).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
     expect(deck.querySelectorAll('svg').length).toBeGreaterThan(0);
+  });
+});
+
+describe('first fight reaction guide', () => {
+  const firstSpawnEvents: JournalEvent[] = [
+    {
+      id: 1,
+      action: 'search',
+      result: 'An enemy appears: Goblin scout (7 HP).\nInitiative: you first.',
+      created_at: new Date().toISOString(),
+    },
+  ];
+
+  it('shows a one-liner on the first encounter reaction deck', () => {
+    const wizard = {
+      ...fighter,
+      character_class: 'wizard',
+      combat_turn: 'reaction' as const,
+      combat_reaction_pending: { kind: 'shield_vs_attack' as const },
+      known_spells: ['Shield'],
+      spell_slots: { '1': 1 },
+    };
+    render(
+      <CombatActionDeck
+        character={wizard}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+        events={firstSpawnEvents}
+      />,
+    );
+    expect(screen.getByTestId('combat-first-fight-reaction-guide')).toHaveTextContent(
+      /first reaction window/i,
+    );
+    expect(screen.getByTestId('combat-reaction-hint')).toBeInTheDocument();
+  });
+
+  it('omits the one-liner after a second enemy spawn in the journal', () => {
+    const wizard = {
+      ...fighter,
+      character_class: 'wizard',
+      combat_turn: 'reaction' as const,
+      combat_reaction_pending: { kind: 'shield_vs_attack' as const },
+      known_spells: ['Shield'],
+      spell_slots: { '1': 1 },
+    };
+    const secondFightEvents: JournalEvent[] = [
+      ...firstSpawnEvents,
+      {
+        id: 2,
+        action: 'fight',
+        result: 'An enemy appears: Wolf (14 HP).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    render(
+      <CombatActionDeck
+        character={wizard}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+        events={secondFightEvents}
+      />,
+    );
+    expect(screen.queryByTestId('combat-first-fight-reaction-guide')).not.toBeInTheDocument();
+    expect(screen.getByTestId('combat-reaction-hint')).toBeInTheDocument();
   });
 });
 

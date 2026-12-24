@@ -13,6 +13,7 @@ import {
   resolveCryptRelicChips,
   resolveQuestTravelAction,
   scoreClassCapabilityChip,
+  scoreRaceCapabilityChip,
   scorePlayChip,
 } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
@@ -1396,6 +1397,62 @@ describe('playActionChips quest priority contract', () => {
     expect(market?.key.startsWith('quest-travel-')).toBe(true);
   });
 
+  it('returns to the Shrine after acquiring the bell even when a later quest is active', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+      },
+    });
+    const travel = resolveQuestTravelAction(character, [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market'] },
+    ], t);
+    expect(travel).toEqual({
+      label: 'Travel to The Shrine of the Forgotten',
+      action: 'travel to The Shrine of the Forgotten',
+    });
+  });
+
+  it('keeps the authored return-bell route in play chips after Nib hands over the bell', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+      },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.return_bell_to_caldus',
+          label_key: 'Return the shrine bell to Caldus',
+          action: 'travel to The Shrine of the Forgotten',
+          priority: 55,
+        },
+        {
+          interaction_id: 'market.speak_nib',
+          label_key: 'Speak with Nib',
+          action: 'talk to Nib',
+          priority: 50,
+        },
+        {
+          interaction_id: 'market.inspect_stall',
+          label_key: "Inspect Nib's stall",
+          action: "inspect Nib's stall",
+          priority: 45,
+        },
+        {
+          interaction_id: 'travel.to_bandit_camp',
+          label_key: 'Travel to Bandit Camp',
+          action: 'travel to The Bandit Camp',
+          priority: 40,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(chip => chip.key === 'market.return_bell_to_caldus')).toBe(true);
+  });
+
   it('preserves labeled altar Market-route chip instead of stomping with quest-travel', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',
@@ -1505,6 +1562,29 @@ describe('playActionChips quest priority contract', () => {
     const speakIdx = chips.findIndex(c => c.key === 'market.speak_nib');
     expect(iouIdx).toBeGreaterThanOrEqual(0);
     if (speakIdx >= 0) expect(iouIdx).toBeLessThan(speakIdx);
+  });
+
+  it('does not drop an authored moral continuation after the scene suggestion cap', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_refused_bandit: true, mc_bandit_refuse_scrap_taken: true },
+      scene_package: pkgFor('The Goblin Market', [
+        ...Array.from({ length: 9 }, (_, index) => ({
+          interaction_id: `market.secondary_${index}`,
+          label_key: `Secondary action ${index}`,
+          action: `secondary action ${index}`,
+          priority: 90 - index,
+        })),
+        {
+          interaction_id: 'market.press_refuse_iou',
+          label_key: 'Press Nib with the bloodstained IOU',
+          action: 'press Nib with the bloodstained IOU',
+          priority: 1,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => c.key === 'market.press_refuse_iou')).toBe(true);
   });
 
   it('Goblin Market keeps Ask Nib about the shrine bell', () => {
@@ -2412,5 +2492,293 @@ describe('playActionChips quest priority contract', () => {
     expect(preferredBanditSocialAction(fighter)).toBe('bluff the bandit captain');
     expect(scoreClassCapabilityChip(fighter, bluffChip)).toBe(921);
     expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
+  });
+
+  it('surfaces soldier layout stealth coaching and boosts sneak chip after military rank', () => {
+    const soldier = stub({
+      character_class: 'fighter',
+      background: 'soldier',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Stealth', 'Athletics'],
+      quest_flags: { soldier_bandit_layout: true, bg_soldier_rank_used: true },
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'bandit.sneak_sentries',
+          label_key: 'Sneak past sentries',
+          action: 'sneak past the bandit sentries',
+          priority: 85,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(soldier, t)).toMatch(/soldier bearing maps the tent lanes/i);
+    const sneakChip = {
+      key: 'bandit.sneak_sentries',
+      action: 'sneak past the bandit sentries',
+      label: 'Sneak',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(soldier, sneakChip)).toBe(922);
+  });
+
+  it('surfaces elf perception coaching in cellar and boosts inspect chip', () => {
+    const elf = stub({
+      race: 'elf',
+      race_features: { race: 'elf', darkvision_ft: 60, traits: [] },
+      character_class: 'rogue',
+      location: 'The Whispering Cellar',
+      skill_proficiencies: ['Perception', 'Stealth'],
+      quest_flags: {},
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect panel',
+          action: 'inspect the stone panel',
+          priority: 90,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(elf, t)).toMatch(/Keen Senses/i);
+    const inspectChip = {
+      key: 'cellar.inspect_panel',
+      action: 'inspect the stone panel',
+      label: 'Inspect',
+      afford: true,
+    };
+    expect(scoreRaceCapabilityChip(elf, inspectChip)).toBe(921);
+    expect(scoreRaceCapabilityChip(elf, { ...inspectChip, key: 'cellar.panel_force' })).toBe(0);
+  });
+
+  it('surfaces dwarf stonecunning coaching and boosts History bind chip', () => {
+    const dwarf = stub({
+      race: 'dwarf',
+      character_class: 'fighter',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['History', 'Athletics'],
+      quest_flags: { echo_ward_quest_accepted: true },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.bind_echo_history',
+          label_key: 'Bind History',
+          action: 'bind the echo ward with History',
+          priority: 88,
+        },
+        {
+          interaction_id: 'crypt.study_echo_ward',
+          label_key: 'Study ward',
+          action: 'study the echo ward',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(dwarf, t)).toMatch(/Stonecunning/i);
+    const bindChip = {
+      key: 'crypt.bind_echo_history',
+      action: 'bind the echo ward with History',
+      label: 'Bind',
+      afford: true,
+    };
+    expect(scoreRaceCapabilityChip(dwarf, bindChip)).toBe(922);
+  });
+
+  it('surfaces acolyte shelter coaching and boosts shelter chip for clerics', () => {
+    const acolyte = stub({
+      character_class: 'cleric',
+      background: 'Acolyte',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {},
+    });
+    expect(explorationClassCapabilityHint(acolyte, t)).toMatch(/Temple shelter reveals the thief/i);
+    const shelterChip = {
+      key: 'seek shelter of the faithful',
+      action: 'seek shelter of the faithful',
+      label: 'Seek temple shelter',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(acolyte, shelterChip)).toBe(922);
+  });
+
+  it('surfaces sage vault coaching and boosts researcher chip for wizards', () => {
+    const sage = stub({
+      character_class: 'wizard',
+      background: 'Sage',
+      location: 'The Vault of Echoes',
+      quest_flags: {},
+    });
+    expect(explorationClassCapabilityHint(sage, t)).toMatch(/Researcher training deciphers vault/i);
+    const researchChip = {
+      key: 'use researcher training',
+      action: 'use researcher training',
+      label: 'Use researcher training',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(sage, researchChip)).toBe(922);
+  });
+
+  it('surfaces criminal contact bell coaching and boosts persuade chip after contact gift', () => {
+    const criminal = stub({
+      character_class: 'rogue',
+      background: 'Criminal',
+      location: 'The Goblin Market',
+      skill_proficiencies: ['Persuasion', 'Stealth'],
+      quest_flags: {
+        bg_criminal_contact_used: true,
+        bell_market_rumor: true,
+        bell_quest_accepted: true,
+      },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.ask_nib_bell',
+          label_key: 'Persuade Nib',
+          action: 'ask Nib about the shrine bell; persuade',
+          priority: 90,
+        },
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label_key: 'Bluff Nib',
+          action: 'ask Nib about the shrine bell; bluff',
+          priority: 88,
+        },
+        {
+          interaction_id: 'market.intimidate_nib_bell',
+          label_key: 'Threaten Nib',
+          action: 'ask Nib about the shrine bell; threaten',
+          priority: 86,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(criminal, t)).toMatch(
+      /criminal contact confirmed Nib fenced/i,
+    );
+    const persuadeChip = {
+      key: 'market.ask_nib_bell',
+      action: 'ask Nib about the shrine bell; persuade',
+      label: 'Persuade',
+      afford: true,
+    };
+    const bluffChip = {
+      key: 'market.bluff_nib_bell',
+      action: 'ask Nib about the shrine bell; bluff',
+      label: 'Bluff',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(criminal, persuadeChip)).toBe(922);
+    expect(scoreClassCapabilityChip(criminal, bluffChip)).toBe(0);
+  });
+
+  it('surfaces folk hero hospitality coaching and boosts stalker chips after Mara bond', () => {
+    const folkHeroFresh = stub({
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      quest_flags: {},
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(folkHeroFresh, t)).toMatch(/Rustic hospitality earns Mara/i);
+
+    const folkHeroBond = stub({
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      skill_proficiencies: ['Athletics', 'Perception'],
+      quest_flags: {
+        mara_warned: true,
+        folk_hero_mara_bond: true,
+        bg_folk_hero_hospitality_used: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.listen_water',
+          label_key: 'Listen for stalker',
+          action: 'listen for the waterway stalker',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.face_stalker',
+          label_key: 'Face stalker',
+          action: 'face the waterway stalker',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(folkHeroBond, t)).toMatch(/Mara's bond softens/i);
+    const listenChip = {
+      key: 'corridor.listen_water',
+      action: 'listen for the waterway stalker',
+      label: 'Listen',
+      afford: true,
+    };
+    const faceChip = {
+      key: 'corridor.face_stalker',
+      action: 'face the waterway stalker',
+      label: 'Face',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(folkHeroBond, listenChip)).toBe(922);
+    expect(scoreClassCapabilityChip(folkHeroBond, faceChip)).toBe(922);
+  });
+
+  it('surfaces hermit discovery coaching and boosts river chain chips after revelation', () => {
+    const hermitFresh = stub({
+      character_class: 'cleric',
+      background: 'hermit',
+      location: 'The Underground River',
+      quest_flags: {},
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.inspect_chain',
+          label_key: 'Inspect chain',
+          action: 'inspect the ferry chain',
+          priority: 50,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(hermitFresh, t)).toMatch(/hermit discovery lights the ferry chain/i);
+
+    const hermitRevealed = stub({
+      character_class: 'fighter',
+      background: 'hermit',
+      location: 'The Underground River',
+      skill_proficiencies: ['Athletics', 'Acrobatics'],
+      quest_flags: {
+        bg_hermit_discovery_used: true,
+        hermit_river_revelation: true,
+      },
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.secure_chain',
+          label_key: 'Secure chain',
+          action: 'secure the ferry chain',
+          priority: 85,
+        },
+        {
+          interaction_id: 'river.balance_chain',
+          label_key: 'Balance chain',
+          action: 'balance across the ferry chain',
+          priority: 80,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(hermitRevealed, t)).toMatch(/Hermit insight steadies/i);
+    const athleticsChip = {
+      key: 'river.secure_chain',
+      action: 'secure the ferry chain',
+      label: 'Secure',
+      afford: true,
+    };
+    const acrobaticsChip = {
+      key: 'river.balance_chain',
+      action: 'balance across the ferry chain',
+      label: 'Balance',
+      afford: true,
+    };
+    expect(scoreClassCapabilityChip(hermitRevealed, athleticsChip)).toBe(922);
+    expect(scoreClassCapabilityChip(hermitRevealed, acrobaticsChip)).toBe(922);
   });
 });

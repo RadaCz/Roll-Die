@@ -55,7 +55,9 @@ for (const build of CLASS_BUILDS) {
       await expect(page.getByText(build.sheetSkill)).toBeVisible();
     }
     if ('sheetSpellName' in build && build.sheetSpellName) {
-      await expect(page.locator('.char-v2-spell-list').getByText(build.sheetSpellName, { exact: true })).toBeVisible();
+      await expect(
+        page.locator('.char-v2-spell-chip-name').getByText(build.sheetSpellName, { exact: true }),
+      ).toBeVisible();
     }
     if ('useElfWizardPath' in build && build.useElfWizardPath) {
       await expect(page.getByRole('heading', { name: /Spells & abilities/i })).toBeVisible();

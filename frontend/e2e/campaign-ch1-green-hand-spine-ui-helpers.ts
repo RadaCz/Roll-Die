@@ -11,7 +11,10 @@ import {
 import { clickSuggestedChip, pinNextE2eSkillSuccess } from './echo-ward-ui-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
-/** One chip click with a full natural poll; pin and retry only if the beat never lands. */
+/** Natural pass window before harness pin+retry (avoids burning full timeout on failed rolls). */
+const FIRST_NATURAL_SKILL_POLL_MS = 25_000;
+
+/** One chip click with a short natural poll; pin and retry only if the beat never lands. */
 async function clickSkillChipPreferNaturalPass(
   page: Page,
   request: APIRequestContext,
@@ -22,8 +25,9 @@ async function clickSkillChipPreferNaturalPass(
   timeoutMs = 90_000,
 ) {
   await clickSuggestedChip(page, chipPattern);
+  const firstPassMs = Math.min(FIRST_NATURAL_SKILL_POLL_MS, timeoutMs);
   try {
-    await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+    await expect.poll(success, { timeout: firstPassMs }).toBe(true);
     return;
   } catch {
     await pinNextE2eSkillSuccess(request, token, characterId);
@@ -88,6 +92,11 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   options: { natural?: boolean } = {},
 ) {
   const natural = options.natural === true;
+  const bootstrap = await fetchCharacterState(request, token, characterId);
+  // Cleric natural-closure seed 2 fails GH Investigation surveys without pin — each miss
+  // used to wait the full skill poll twice (~3×90s per campaign spec on journey-cleric).
+  const pinSkillChecksFirst =
+    !natural && String(bootstrap.character_class ?? '').toLowerCase() === 'cleric';
   const submitNaturalAction = async (text: string) => {
     const stream = playStreamResponse(page);
     await page.getByRole('textbox').fill(text);
@@ -95,6 +104,26 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     await stream;
     await waitForAdventureComposerReady(page);
   };
+  const clickSkillChipHarness = async (
+    pattern: RegExp,
+    success: () => Promise<boolean>,
+    timeoutMs = 90_000,
+  ) => {
+    if (pinSkillChecksFirst) {
+      await clickOneShotSkillChip(page, request, token, characterId, pattern, success, timeoutMs);
+      return;
+    }
+    await clickSkillChipPreferNaturalPass(
+      page,
+      request,
+      token,
+      characterId,
+      pattern,
+      success,
+      timeoutMs,
+    );
+  };
+
   const clickChallenge = async (
     pattern: RegExp,
     success: () => Promise<boolean>,
@@ -102,15 +131,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     timeoutMs = 90_000,
   ) => {
     if (!natural) {
-      await clickSkillChipPreferNaturalPass(
-        page,
-        request,
-        token,
-        characterId,
-        pattern,
-        success,
-        timeoutMs,
-      );
+      await clickSkillChipHarness(pattern, success, timeoutMs);
       return true;
     }
     await clickSuggestedChip(page, pattern);
@@ -217,11 +238,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   if (natural) {
     await clickSuggestedChip(page, /Investigate brass manifests|Investigate|Vyšetři|manifest/i);
   } else {
-    await clickSkillChipPreferNaturalPass(
-      page,
-      request,
-      token,
-      characterId,
+    await clickSkillChipHarness(
       /Investigate brass manifests|Investigate|Vyšetři|manifest/i,
       async () => {
         const s = await fetchCharacterState(request, token, characterId);
@@ -260,11 +277,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   if (natural) {
     await clickSuggestedChip(page, /Investigate crate|Investigate|Vyšetři|crate seals/i);
   } else {
-    await clickSkillChipPreferNaturalPass(
-      page,
-      request,
-      token,
-      characterId,
+    await clickSkillChipHarness(
       /Investigate crate|Investigate|Vyšetři|crate seals/i,
       async () => {
         const s = await fetchCharacterState(request, token, characterId);
@@ -372,11 +385,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   if (natural) {
     await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
   } else {
-    await clickSkillChipPreferNaturalPass(
-      page,
-      request,
-      token,
-      characterId,
+    await clickSkillChipHarness(
       /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
       async () => {
         const s = await fetchCharacterState(request, token, characterId);

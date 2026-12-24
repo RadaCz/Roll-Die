@@ -247,8 +247,10 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
   await submitAdventureAction(page, 'take a short rest');
-  await expect(journal).toContainText(/short rest/i);
-  await expect(journal).toContainText(/short rest and recover|already at full health/i);
+  // A rejected full-health rest is deliberately not a journal turn. The
+  // player-facing Action Outcome panel is the contract for this P0 path.
+  const restOutcome = page.getByTestId('action-outcome-panel');
+  await expect(restOutcome).toContainText(/short rest|full health/i);
   await submitAdventureAction(page, 'attack the skeleton');
   await expect(page.locator('.combat-result-chip', { hasText: /weapon \+1|zbraň \+1/i })).toBeVisible({
     timeout: 15_000,
@@ -572,8 +574,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
     `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
   );
-  await nav.getByRole('button', { name: /More|Více/i }).click();
-  await page.getByRole('button', { name: /Journal|Deník/i }).click();
+  await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
   await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
   const historyJournal = page.getByRole('log', { name: JOURNAL });
   await expect(historyJournal).toBeVisible();

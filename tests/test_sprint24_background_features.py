@@ -115,6 +115,55 @@ def test_soldier_czech_military_rank_free_text():
     assert hero.quest_flags["soldier_bandit_layout"]
 
 
+@pytest.mark.parametrize(
+    ("bg", "location", "phrase", "flag", "side_flag"),
+    [
+        (
+            "acolyte",
+            "The Shrine of the Forgotten",
+            "Požádám o útočiště víry.",
+            FLAG_ACOLYTE,
+            "acolyte_shrine_sanctuary_lore",
+        ),
+        (
+            "criminal",
+            "The Goblin Market",
+            "Využiji kontakt z podsvětí.",
+            FLAG_CRIMINAL,
+            "bell_market_rumor",
+        ),
+        (
+            "folk_hero",
+            "The Sunken Corridor",
+            "Spolehnu na lidovou pohostinnost.",
+            FLAG_FOLK_HERO,
+            "mara_warned",
+        ),
+        (
+            "sage",
+            "The Vault of Echoes",
+            "Použiji výzkum z nápisů v kryptě.",
+            FLAG_SAGE,
+            "sage_vault_toll_lore",
+        ),
+        (
+            "hermit",
+            "The Underground River",
+            "Vzpomenu na poustevnické zjevení.",
+            FLAG_HERMIT,
+            "hermit_river_revelation",
+        ),
+    ],
+)
+def test_mvp_background_czech_free_text(bg, location, phrase, flag, side_flag):
+    _, hero = _hero(bg, location)
+    result = try_background_feature(hero, phrase)
+    assert result is not None
+    assert result.state_changed
+    assert hero.quest_flags[flag]
+    assert hero.quest_flags[side_flag]
+
+
 def test_resolve_action_integration_persistence():
     game, hero = _hero("criminal", "The Goblin Market")
     result, _ = game.resolve_action(hero, "use criminal contact", None)

@@ -15,6 +15,7 @@ import {
   spellEffectModeledForPlay,
   spellEngineKind,
   spellPickerBlockReasonKey,
+  spellsForPlayPicker,
 } from './spellbook';
 
 const spells: Spell[] = [
@@ -101,6 +102,7 @@ describe('spellbook', () => {
   it('builds targeted combat cast', () => {
     const inCombat = { ...wizard, in_combat: true, combat_turn: 'player', combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 } };
     expect(buildCastAction(inCombat, 'Fire Bolt')).toBe('cast Fire Bolt at Goblin');
+    expect(buildCastAction(inCombat, 'True Strike')).toBe('cast True Strike at Goblin');
     expect(castSpellAction('Magic Missile', 'Goblin')).toBe('cast Magic Missile at Goblin');
   });
 
@@ -233,6 +235,11 @@ describe('spellbook', () => {
   it('lists hero spell rows', () => {
     expect(heroSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile', 'Shield']);
     expect(heroSpellRows(fighter, spells)).toHaveLength(0);
+  });
+
+  it('orders play picker spells with leveled spells before cantrips', () => {
+    const names = spellsForPlayPicker(wizard, spells, false).map(spell => spell.name);
+    expect(names).toEqual(['Magic Missile', 'Fire Bolt']);
   });
 
   it('splits modeled vs story-only spell rows', () => {

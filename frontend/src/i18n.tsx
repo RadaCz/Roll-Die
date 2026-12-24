@@ -110,6 +110,7 @@ const cs: Record<string, string> = {
   Character: 'Postava',
   SUGGESTED: 'DOPORUČENO',
   'Suggested actions': 'Doporučené akce',
+  'More actions': 'Další akce',
   'GROW THE PARTY': 'ROZŠIŘ DRUŽINU',
   'Invite friends': 'Pozvi přátele',
   'Share Doupě Draka with friends — invite links help us grow the playtest.': 'Sdílej Doupě Draka s přáteli — pozvánky nám pomáhají s playtestem.',
@@ -177,6 +178,36 @@ const cs: Record<string, string> = {
     'Než se Ozvěnové bariéry dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
   'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.':
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
+  'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.':
+    'Vojenská hodnost ti ukáže přístup mezi stany — plížení je tu snazší než holý boj se strážemi.',
+  'Elf Keen Senses train Perception — inspect or listen at the panel before forcing it.':
+    'Elfí bystré smysly trénují Vnímání — prohlédni nebo poslouchej u desky dřív, než ji vynutíš.',
+  'Elven Perception catches subtler water sounds — listen before you rush the stalker.':
+    'Elfí vnímání zachytí jemnější zvuky ve vodě — poslouchej, než na stopovače spěcháš.',
+  'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.':
+    'Bystré smysly usnadní čtení stop v prachu chodby — prozkoumej stopy, než vyrazíš dál.',
+  'Dwarven Stonecunning doubles History on stonework — bind the Echo Ward with History when you are ready.':
+    'Trpasličí kamenoznalost zdvojnásobí Historii u kamenictví — až budeš připraven, svázej Ozvěnovou bariéru Historií.',
+  'Dwarven Resilience steadies you against poison — vault hazards can still test your constitution saves.':
+    'Trpasličí odolnost ti pomáhá proti jedu — pasti v kryptě stejně prověří záchrany na Odolnost.',
+  'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.':
+    'Hobití statečnost pomáhá proti strachu — připrav se, až Sbor zvonů v Jamě prověří Moudrost.',
+  'Temple shelter reveals the thief\'s route — seek shelter of the faithful before you press the bell hunt.':
+    'Útočiště chrámu odhalí stopu zloděje — požádej o útočiště víry dřív, než půjdeš po zvonu.',
+  'Researcher training deciphers vault inscriptions — divine casters pair it with Guidance; wizards often cast Detect Magic before the Pit.':
+    'Výzkumný trénink rozluští nápisy v kryptě — kněží ho často spojí s Vedení; čarodějové před Jamou často sesílají Odhalení magie.',
+  'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
+    'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
+  'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.':
+    'Lidová pohostinnost ti vyslouží Marino varování — volej ji, než se vodní otravce uzavře.',
+  'Mara\'s bond softens the waterway stalker — listen, Light, or a careful approach land easier.':
+    'Mara ti ulehčí vodního otravce — poslech, Světlo nebo opatrný přístup teď dopadnou lépe.',
+  'Your hermit discovery lights the ferry chain — share it before Athletics or Acrobatics crossings spend.':
+    'Poustevnické zjevení osvětlí přívozní řetěz — sdílej je, než vyčerpáš Atletiku nebo Akrobacii.',
+  'Hermit insight steadies the broken chain grip — Athletics and Acrobatics crossings run softer here.':
+    'Poustevnický vhled stabilizuje úchop zlomeného řetězu — přechody Atletikou a Akrobacií jsou tu snazší.',
+  'The contact\'s market rumor still corners Nib — use the next social chip before proof or spent paths close options.':
+    'Trhové zvěsti od kontaktu Niba stále tlačí do kouta — použij další sociální čip, než důkaz nebo vyčerpané cesty zavřou možnosti.',
   'Light can reveal the waterway stalker with a steadier read — a raw listen or careful approach remain options.':
     'Světlo může vodního otravce odhalit jistěji — holé poslouchání nebo opatrný přístup pořád zůstávají možnosti.',
   'Trained Stealth can help you approach the waterway stalker carefully — Light or a straight listen remain options.':
@@ -300,6 +331,9 @@ const cs: Record<string, string> = {
   Combat: 'Boj',
   'Combat actions': 'Bojové akce',
   'First fight guide': 'Nápověda k prvnímu souboji',
+  'First fight reaction guide': 'Nápověda k první reakci v souboji',
+  'This is your first reaction window — the foe is striking. You get one Reaction each round; pick an option below or decline to take the hit.':
+    'Poprvé ti nabízíme reakci — protivník útočí. V každém kole máš jednu Reakci; zvol možnost níže, nebo odmítni a přijmi zásah.',
   'Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.':
     'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
   'The d6 landed on 1 during your survey, bringing a foe into this scene.':
@@ -339,12 +373,16 @@ const cs: Record<string, string> = {
   'You are paralyzed this turn and cannot act.': 'Jsi paralyzovaný. Tento tah nemůžeš jednat.',
   'Action economy': 'Ekonomika akcí',
   'Main action': 'Hlavní akce',
+  'Main choices': 'Hlavní volby',
+  'Conditions': 'Stavy',
   'Action': 'Akce',
   'Bonus action': 'Bonusová akce',
   'Reaction': 'Reakce',
   'Cast Shield': 'Seslat Štít',
   'Decline reaction': 'Odmítnout reakci',
   'Reaction — choose Shield or decline.': 'Reakce — zvol Shield nebo odmítni.',
+  'Reaction — Uncanny Dodge or decline.': 'Reakce — Neuvěřitelný úhyb nebo odmítni.',
+  'Reaction — resolve before continuing.': 'Reakce — nejdřív ji vyřeš, pak pokračuj.',
   'Reaction: +5 AC until your next turn; spends a level 1+ slot and your reaction.':
     'Reakce: +5 k AC do začátku tvého příštího tahu; spotřebuje slot 1+ a reakci.',
   'Let the attack resolve without casting Shield.': 'Nech útok proběhnout bez kouzla Shield.',
@@ -362,6 +400,8 @@ const cs: Record<string, string> = {
   'Bonus action: move without provoking opportunity attacks this turn.':
     'Bonusová akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
   'Opportunity attack': 'Útok příležitosti',
+  'Leaving melee reach may provoke an opportunity attack.':
+    'Odstoupení z dosahu na blízko může vyvolat útok příležitosti.',
   'Healing Word uses your bonus action in combat.': 'Healing Word v boji spotřebuje bonusovou akci.',
   'Stealth (bonus action) to gain advantage for Sneak Attack.':
     'Plížení (bonusová akce) pro výhodu ke Kradmému útoku.',
@@ -495,6 +535,12 @@ const cs: Record<string, string> = {
   'No modeled combat spells right now — try Attack or a class feature when available.':
     'Teď nemáš modelovaná bojová kouzla — zkus Útok nebo schopnost povolání.',
   'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',
+  'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
+  'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
+  'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
+  'Spine phase: Echo Ward': 'Fáze kampaně: Echo Ward',
+  'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
+  'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',
   Dash: 'Sprint',
@@ -632,6 +678,7 @@ const cs: Record<string, string> = {
   'Adventuring clothes. No armor bonus.': 'Cestovní oblečení. Bez bonusu zbroje.',
   'Spells & abilities': 'Kouzla a schopnosti',
   'Castable spells': 'Kouzla k seslání',
+  'Spell descriptions': 'Popisy kouzel',
   'Story-only catalog': 'Jen katalog (příběh)',
   'Chapter navigation': 'Navigace kapitolou',
   'Class features': 'Schopnosti povolání',
@@ -1117,6 +1164,11 @@ const cs: Record<string, string> = {
   'About Adventure Mana': 'O dobrodružné mane',
   'Adventure Mana pays for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.': 'Dobrodružná mana: v closed betě hraješ na Lite, změněné tahy jsou zdarma.',
   'Top-ups are not available yet': 'Dobití zatím není dostupné',
+  'Dev checkout adds credits on this deployment only — not real Telegram Stars billing.':
+    'Dev checkout přidá kredity jen na tomto nasazení — nejde o reálnou platbu Telegram Stars.',
+  'Dev checkout applied — narrator credits added to your balance.':
+    'Dev checkout proběhl — kredity vypravěče jsou na účtu.',
+  Dev: 'Dev',
   'Buy narrator credits': 'Koupit narrator credits',
   'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
   'Narrator credits purchase': 'Nákup narrator credits',
@@ -1251,6 +1303,7 @@ const cs: Record<string, string> = {
   'Cast a spell': 'Seslat kouzlo',
   'Choose a known or prepared spell': 'Vyber naucene nebo pripravene kouzlo',
   'Cantrips': 'Triky',
+  'Leveled spells': 'Kouzla vyšší úrovně',
   'Level 1 spells': 'Kouzla 1. úrovně',
   'This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.': 'Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádná pozice se nespotrebuje.',
   'Spell resolved, effect not yet modeled': 'Kouzlo bylo rozpoznano, jeho efekt zatím není implementovan',
@@ -1538,6 +1591,62 @@ const cs: Record<string, string> = {
   'Take the altar offering': 'Vzít dar z oltáře',
   'Respect the altar': 'Respektovat oltář',
   'Inspect the offering bowl': 'Prohlédnout mísu na dary',
+  "Wash pilgrim-marked coins at Nib's stall": 'Vyprat poutnické mince u Nibova stánku',
+  'Pay Nib to wash the pilgrim-marked coins': 'Zaplatit Nibovi za vyprání poutnických mincí',
+  'Return toward the shrine to wash pilgrim-marked coins': 'Vrátit se ke svatyni a vyprat poutnické mince',
+  'Attack the bandit captain': 'Zaútočit na banditského kapitána',
+  'Attack the brass echo': 'Zaútočit na mosaznou ozvěnu',
+  'Bind the echo (keep the warning)': 'Svázat ozvěnu (ponechat varování)',
+  "Bluff Nib with the packing slip": 'Obelhat Niba dodacím lístkem',
+  'Carefully balance along the chain': 'Opatrně přejít po řetězu',
+  "Case Nib's fence for runner gossip": 'Prověřit Nibův plot kvůli zprávám běžce',
+  'Claim the shrine pilgrim favor from Nib': 'Vyzvednout poutnickou přízeň svatyně u Niba',
+  "Collect pilgrim charity at Nib's stall": 'Vyzvednout poutnický dar u Nibova stánku',
+  "Collect the runner's fence tip at Nib's stall": 'Vyzvednout tip běžce u Nibova stánku',
+  'Collect the Soft Ledger hush': 'Vyzvednout úplatek za ticho ve Výřezu měkké účetní knihy',
+  'Disarm the Echo Ward glyph trap': 'Zneškodnit past z glyfů Ozvěnové stráže',
+  "Face Nib's abandon heat at the Market": 'Čelit Nibovu příplatku za opuštění na tržišti',
+  "Follow the scribe's chalk trail toward the Vault": 'Sledovat písařovu křídovou stopu ke Komnatě ozvěn',
+  'Follow the waterway to the Underground River': 'Sledovat vodní cestu k Podzemní řece',
+  'Force open the fence board': 'Vylomit prkno plotu silou',
+  "Hear Nib's fence-line gossip": 'Vyslechnout Nibovy klepy u plotu',
+  'Inspect the cracked sarcophagus': 'Prohlédnout prasklý sarkofág',
+  "Intimidate Nib with the packing slip": 'Zastrašit Niba dodacím lístkem',
+  'Invent a scheme against the brass smugglers': 'Vymyslet plán proti pašerákům mosazi',
+  'Lift the glyph with Mage Hand': 'Zvednout glyf kouzlem Mágova ruka',
+  'Listen for the waterway stalker': 'Naslouchat vodnímu pronásledovateli',
+  'Look around again': 'Rozhlédnout se znovu',
+  'Part the water with the Echo shard': 'Rozestoupit vodu střepem ozvěny',
+  "Persuade Nib with the packing slip": 'Přesvědčit Niba dodacím lístkem',
+  "Pick the fence board with thieves' tools": 'Vypáčit prkno zlodějským nářadím',
+  "Pick the glyph with thieves' tools": 'Vypáčit glyf zlodějským nářadím',
+  "Press into the Vault while Caldus's Chorus tip holds": 'Tlačit do Komnaty, dokud platí Caldusův tip ke Sboru',
+  'Press into the Vault while the Echo bell flaw holds': 'Tlačit do Komnaty, dokud platí slabina ozvěnového zvonu',
+  'Press Nib with the bloodstained IOU': 'Přitlačit na Niba zakrváceným úpisem',
+  "Press Nib with the runner's packing slip": 'Přitlačit na Niba dodacím lístkem běžce',
+  "Return toward the shrine for pilgrim charity at Nib's": 'Vrátit se ke svatyni pro poutnický dar u Niba',
+  "Return toward the shrine for the runner's fence tip at Nib's": 'Vrátit se ke svatyni pro tip běžce u Niba',
+  'Return toward the shrine to press Nib with the bloodstained IOU': 'Vrátit se ke svatyni a přitlačit na Niba zakrváceným úpisem',
+  "Return toward the shrine to press Nib with the packing slip": 'Vrátit se ke svatyni a přitlačit na Niba dodacím lístkem',
+  'Reveal the Echo Ward with Detect Magic': 'Odhalit Ozvěnovou stráž kouzlem Detekce magie',
+  'Reveal the vault bells with Detect Magic': 'Odhalit zvony komnaty kouzlem Detekce magie',
+  'Reveal the wards with Detect Magic': 'Odhalit ochrany kouzlem Detekce magie',
+  'Seal the market gossip with Caldus': 'Zapečetit tržní klepy s Caldusovou pomocí',
+  "Search the abandoned captain's stash": 'Prohledat opuštěnou kapitánovu skrýš',
+  'Search the fence board with Guidance': 'Prohledat prkno plotu s Vedením',
+  "Search the loose fence board behind Nib's stall": 'Prohledat uvolněné prkno za Nibovým stánkem',
+  "Search the refused bandit's scrap": 'Prohledat odmítnutý banditský útržek',
+  "Seek Nib's softer potions after Mara's ferry held": 'Hledat u Niba levnější lektvary po Mařině přívozu',
+  "Seek Nib's softer potions after the quiet vault free": 'Hledat u Niba levnější lektvary po tichém osvobození v Komnatě',
+  "Show Nib the runner's packing slip": 'Ukázat Nibovi dodací lístek běžce',
+  'Silence the echo (erase the memory)': 'Umlčet ozvěnu (vymazat vzpomínku)',
+  'Sting the ferry rumormonger': 'Uštknout přívozního šiřitele fám',
+  'Take a long rest': 'Dát si dlouhý odpočinek',
+  'Take a short rest': 'Dát si krátký odpočinek',
+  'Take the river crossing toward the Forgotten Crypt': 'Vydat se přes řeku k Zapomenuté kryptě',
+  "Take the runner's tip to Nib's fence board": 'Donést tip běžce k Nibovu prknu plotu',
+  'Study the Echo Ward': 'Prostudovat Ozvěnovou stráž',
+  'Secure the ferry chain': 'Zajistit přívozní řetěz',
   'Ask Caldus about the green hand': 'Zeptej se Calduse na zelenou ruku',
   'Study the map fragment': 'Prostudovat útržek mapy',
   'Learn what the green hand brand on the map fragment means.':
@@ -1630,6 +1739,36 @@ const cs: Record<string, string> = {
     'Můžeš seslat {spell} na dálku, nebo se přibliž — zbývá pohyb {move}.',
   'Combat hint: attack possible with disadvantage — {reason}.':
     'Útok je možný, ale s nevýhodou — {reason}.',
+  'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.':
+    'Odstoupení může vyvolat útok příležitosti — nejdřív Odpojení pro bezpečný ústup.',
+  'Combat hint: disengage active — retreat without provoking opportunity attacks.':
+    'Odpojení aktivní — pohyb nevyvolá útoky příležitosti.',
+  'Combat hint: disengage detail — step back uses movement only.':
+    'Odstoupení spotřebuje jen pohyb, ne hlavní akci.',
+  'Combat hint: cunning disengage uses bonus action.':
+    'Lestné Odpojení spotřebuje bonusovou akci.',
+  'Combat hint: disengage uses your action.':
+    'Odpojení spotřebuje hlavní akci.',
+  'Combat hint: reaction — cast Shield for +5 AC or decline.':
+    'Reakce — seslat Shield (+5 AC) nebo odmítnout.',
+  'Combat hint: reaction shield detail — spends a spell slot and your reaction.':
+    'Shield spotřebuje kouzlo (slot 1+) i tvou reakci v tomto kole.',
+  'Combat hint: reaction — Shield unavailable; decline to let the attack through.':
+    'Reakce — Shield nelze; odmítni a nech útok projít.',
+  'Combat hint: reaction shield blocked detail — need Shield prepared and a level 1+ slot.':
+    'Shield vyžaduje připravené kouzlo a volný slot úrovně 1+.',
+  'Combat hint: reaction already spent — attack resolves without Shield.':
+    'Reakce už je spotřebovaná — útok proběhne bez Shieldu.',
+  'Combat hint: reaction — halve this hit with Uncanny Dodge or decline.':
+    'Reakce — poloviční zásah přes Neuvěřitelný úhyb, nebo odmítni.',
+  'Combat hint: reaction uncanny detail — spends your one reaction this round.':
+    'Neuvěřitelný úhyb spotřebuje tvou jedinou reakci v tomto kole.',
+  'Combat hint: reaction already spent — this attack resolves at full damage.':
+    'Reakce už je spotřebovaná — útok dopadne v plné síle.',
+  'Combat hint: reaction — take the hit or decline the reaction prompt.':
+    'Reakce — přijmi zásah, nebo odmítni nabídku reakce.',
+  'Combat hint: reaction — choose an option or decline before continuing.':
+    'Reakce — zvol možnost nebo odmítni, než budeš pokračovat.',
   'Cast {spell} from here.': 'Můžeš použít {spell} i z této vzdálenosti.',
   'Sprint — the foe is still far.': 'Nepřítel je daleko. Sprintem se dostaneš na dosah.',
   'Sprint to reach melee.': 'Zbývá jen Sprint — tím se dostaneš na dosah.',

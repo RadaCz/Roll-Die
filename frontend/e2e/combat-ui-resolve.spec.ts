@@ -5,6 +5,7 @@ import {
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
+  ensureCombatDeckTab,
   fetchCharacterState,
   syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
@@ -83,6 +84,7 @@ test('UI combat driver: explore encounter, close distance, finish via deck', asy
   let dist = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? openingDistance;
   let move = state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
   if (dist <= 5) {
+    await ensureCombatDeckTab(page, 'abilities');
     for (let step = 0; step < 4 && move > 0; step += 1) {
       const stepBack = deck.locator('[data-combat-action-id="step_back"]');
       if (!(await stepBack.isEnabled().catch(() => false))) break;
@@ -102,6 +104,7 @@ test('UI combat driver: explore encounter, close distance, finish via deck', asy
   }
 
   if (dist > 5) {
+    await ensureCombatDeckTab(page, 'abilities');
     const sprint = deck.locator('[data-combat-action-id="sprint"]');
     await expect(sprint, 'Out-of-melee fights must expose Sprint on the combat deck').toBeVisible();
     if (move === 0 && !(state.combat_flags?.action_used)) {
@@ -184,6 +187,7 @@ test('UI keeps split movement after a Wizard spends their Action', async ({ page
     ?? 0;
   expect(movementBefore, 'A fresh Wizard turn must expose movement').toBeGreaterThan(15);
 
+  await ensureCombatDeckTab(page, 'abilities');
   const defend = deck.locator('[data-combat-action-id="defend"]');
   await expect(defend, 'Defend must be available as the Wizard action').toBeEnabled();
   const defendStream = page.waitForResponse(
@@ -215,6 +219,7 @@ test('UI keeps split movement after a Wizard spends their Action', async ({ page
 
   const distance = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
   const movementAction = distance <= 5 ? 'step_back' : 'advance';
+  await ensureCombatDeckTab(page, 'abilities');
   const move = deck.locator(`[data-combat-action-id="${movementAction}"]`);
   await expect(move, 'The remaining movement control must stay usable after Defend').toBeEnabled();
   const moveStream = page.waitForResponse(

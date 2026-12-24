@@ -1,5 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 
+/** Re-validate Mini App identity on stream/chip actions when initData is available. */
+export function telegramInitDataHeaders(): Record<string, string> {
+  const initData = window.Telegram?.WebApp?.initData;
+  return initData ? { 'X-Telegram-Init-Data': initData } : {};
+}
+
 let telegramAuthInFlight: { initData: string; promise: Promise<string> } | null = null;
 let cachedTelegramAuth: { initData: string; token: string } | null = null;
 

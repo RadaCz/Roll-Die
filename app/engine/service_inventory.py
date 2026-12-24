@@ -54,7 +54,13 @@ class InventorySurface:
             or ("use" in folded and "warning charm" in folded)
         ):
             if character.quest_flags.get(FLAG_CHARM_SPENT):
-                return TurnResult(action, ["The Echo warning charm's blessing is already spent."], False), monster
+                return TurnResult(
+                    action,
+                    ["The Echo warning charm's blessing is already spent."],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
             if character.location != SHRINE:
                 return TurnResult(
                     action,
@@ -64,6 +70,7 @@ class InventorySurface:
                     ],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             from .combat_action_economy import reserve_combat_cost
 
@@ -113,7 +120,13 @@ class InventorySurface:
             if character.quest_flags.get(FLAG_DUST_SPENT) and not character.quest_flags.get(
                 FLAG_DUST_STEALTH_READY
             ):
-                return TurnResult(action, ["The muted brass dust is already spent."], False), monster
+                return TurnResult(
+                    action,
+                    ["The muted brass dust is already spent."],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
             if character.in_combat:
                 from .combat_action_economy import reserve_combat_cost
 
@@ -146,9 +159,21 @@ class InventorySurface:
 
         potion = next((item for item in character.inventory if "potion" in item.casefold()), None)
         if potion is None:
-            return TurnResult(action, ["You have no usable potion."], False), monster
+            return TurnResult(
+                action,
+                ["You have no usable potion."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         if character.hp >= character.max_hp:
-            return TurnResult(action, ["You are already at full health."], False), monster
+            return TurnResult(
+                action,
+                ["You are already at full health."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         if character.in_combat:
             from .combat_action_economy import reserve_combat_cost
 
@@ -191,13 +216,25 @@ class InventorySurface:
             ok, message = craft_white_shards(character, in_combat=bool(character.in_combat))
         else:
             ok, message = craft_green_shards(character, game.rng, in_combat=bool(character.in_combat))
-        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+        return TurnResult(
+            action,
+            [message],
+            ok,
+            costs_adventure_mana=False,
+            action_rejected=not ok,
+        )
 
     def imbue_gear(self, character: CharacterState, action: str) -> TurnResult:
         from .item_crafting import imbue_crafted_gear
 
         ok, message = imbue_crafted_gear(character, action, in_combat=bool(character.in_combat))
-        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+        return TurnResult(
+            action,
+            [message],
+            ok,
+            costs_adventure_mana=False,
+            action_rejected=not ok,
+        )
 
     def equip_item(
         self,
@@ -233,7 +270,13 @@ class InventorySurface:
             query = match.group(1).strip() if match else action
             ok, message = equip_item_from_query(character, query)
         if not ok:
-            return TurnResult(action, [message], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                [message],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         if not in_combat:
             return TurnResult(action, [message], True, costs_adventure_mana=False), monster
 

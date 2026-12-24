@@ -139,6 +139,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/economy"),
         ("POST", "/economy/topup"),
         ("POST", "/economy/stars/invoice"),
+        ("POST", "/economy/dev-checkout"),
         # Admin token-gated
         ("GET", "/admin/stats"),
         ("GET", "/admin/funnel"),
@@ -149,6 +150,8 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         # E2E-only seeds (gated by e2e hooks / environment)
         ("POST", "/characters/{character_id}/__e2e/bandit-ledger-evidence"),
         ("POST", "/characters/{character_id}/__e2e/cellar-goblin-combat"),
+        ("POST", "/characters/{character_id}/__e2e/cellar-animated-armor-combat"),
+        ("POST", "/characters/{character_id}/__e2e/cellar-hobgoblin-acid-splash-combat"),
         ("POST", "/characters/{character_id}/__e2e/fallen"),
         ("POST", "/characters/{character_id}/__e2e/white-shards"),
         ("POST", "/characters/{character_id}/__e2e/green-crafted"),
@@ -160,6 +163,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/characters/{character_id}/__e2e/echo-silence-payoff"),
         ("POST", "/characters/{character_id}/__e2e/echo-fight-hp-floor"),
         ("POST", "/characters/{character_id}/__e2e/pin-next-skill-success"),
+        ("POST", "/characters/{character_id}/__e2e/pin-next-monster-save-fail"),
     }
 )
 

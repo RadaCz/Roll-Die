@@ -165,3 +165,34 @@ def test_engine_resolves_normalized_sneak_from_open_intent():
     events = " ".join(result.events)
     assert "Stealth" in events
     assert hero.quest_flags.get(FLAG_STEALTH_DONE) or hero.quest_flags.get(FLAG_EVIDENCE)
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,ability",
+    [
+        (
+            "I use the tent shadows to get past the sentries.",
+            "bandit.sneak_sentries",
+            "Stealth",
+        ),
+        (
+            "Chci projít kolem hlídek v krytu.",
+            "bandit.sneak_sentries",
+            "Stealth",
+        ),
+        (
+            "I want to deceive the captain to let us through.",
+            "bandit.bluff_captain",
+            "Deception",
+        ),
+    ],
+)
+def test_bandit_creative_pass_watch_binds_skill_method(phrase, interaction_id, ability):
+    _, hero = _hero_at_camp()
+    pkg = build_scene_package(hero)
+    lang = "cs" if any(ord(c) > 127 for c in phrase) else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.ability == ability
+    assert not proposal.needs_clarification

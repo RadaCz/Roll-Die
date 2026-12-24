@@ -32,6 +32,8 @@
     "pretest:e2e:responsive": "node ../tools/assert-project-runtime.mjs",
     "test:e2e:visual": "node e2e/run-tests.mjs --suite=visual",
     "pretest:e2e:visual": "node ../tools/assert-project-runtime.mjs",
+    "test:e2e:railway-live": "node ../tools/smoke_railway_live.mjs",
+    "pretest:e2e:railway-live": "node ../tools/assert-project-runtime.mjs",
     "test:e2e:extended": "node e2e/run-tests.mjs --suite=extended",
     "pretest:e2e:extended": "node ../tools/assert-project-runtime.mjs",
     "test:e2e:full": "node e2e/run-tests.mjs --suite=full",

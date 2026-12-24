@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Character, Spell } from '../types';
-import { buildTacticalCombatHint } from './combatTacticalHint';
+import { buildReactionWindowHint, buildTacticalCombatHint } from './combatTacticalHint';
 
 const identityT = (key: string) => key;
 
@@ -160,5 +160,75 @@ describe('buildTacticalCombatHint', () => {
     expect(buildTacticalCombatHint(noTactics, 'en', identityT, [])?.summary).toBe(
       'Combat tactics unavailable. Use movement and range actions below.',
     );
+  });
+
+  it('coaches disengage before step back when in melee reach', () => {
+    const melee: Character = {
+      ...base,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const hint = buildTacticalCombatHint(melee, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/opportunity attack/i);
+    expect(hint?.summary).toMatch(/Disengage/i);
+  });
+
+  it('suppresses melee retreat hint during a pending reaction window', () => {
+    const reaction: Character = {
+      ...base,
+      combat_turn: 'reaction',
+      combat_reaction_pending: { kind: 'shield_vs_attack' },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    expect(buildTacticalCombatHint(reaction, 'en', identityT, [])).toBeNull();
+  });
+});
+
+describe('buildReactionWindowHint', () => {
+  const wizardShield: Character = {
+    ...base,
+    combat_turn: 'reaction',
+    combat_reaction_pending: { kind: 'shield_vs_attack' },
+    known_spells: ['Shield'],
+    spell_slots: { '1': 2 },
+  };
+
+  it('coaches Shield vs decline when wizard can cast', () => {
+    const hint = buildReactionWindowHint(wizardShield, identityT);
+    expect(hint?.summary).toMatch(/Shield/i);
+    expect(hint?.detail).toMatch(/spell slot/i);
+  });
+
+  it('explains blocked Shield when no slot', () => {
+    const hint = buildReactionWindowHint(
+      { ...wizardShield, spell_slots: { '1': 0 } },
+      identityT,
+    );
+    expect(hint?.summary).toMatch(/unavailable/i);
+    expect(hint?.detail).toMatch(/level 1\+/i);
+  });
+
+  it('coaches Uncanny Dodge for rogue L5', () => {
+    const hint = buildReactionWindowHint(
+      {
+        ...base,
+        character_class: 'rogue',
+        level: 5,
+        combat_turn: 'reaction',
+        combat_reaction_pending: { kind: 'uncanny_dodge_vs_attack' },
+        uncanny_dodge_available: true,
+      },
+      identityT,
+    );
+    expect(hint?.summary).toMatch(/Uncanny Dodge/i);
   });
 });

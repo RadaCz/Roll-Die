@@ -118,8 +118,8 @@ test('Cleric: Sacred Flame exploits the crypt shadow, reload', async ({ page, re
 
   await waitForPlayerCombatTurn(request, token, characterId!);
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
-  const castSpell = deck.locator('[data-combat-action-id="abilities"]');
-  if ((await castSpell.getAttribute('aria-expanded')) !== 'true') {
+  const castSpell = deck.getByTestId('combat-deck-tab-spells');
+  if ((await castSpell.getAttribute('aria-selected')) !== 'true') {
     await castSpell.click();
   }
   const sacred = deck.locator('[data-combat-action-id="spell-Sacred Flame"]');

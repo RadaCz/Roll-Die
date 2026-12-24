@@ -2,7 +2,7 @@
 
 Canonical rules live in [`../design/RULESET_v1.md`](../design/RULESET_v1.md). This file exists so sprint docs can reference `docs/RULESET_v1.md` without duplicating content.
 
-**Chapter 1 MVP level cap:** `MAX_MVP_LEVEL = 5` in `app/engine/ruleset_v1.py`. Backend refuses level-ups above 5; the character sheet hides further XP progress and explains the lock when at cap; catalog `/reference` exposes `ruleset.max_level` from that constant.
+**MVP level cap:** `MAX_MVP_LEVEL = 10` in `app/engine/ruleset_v1.py`. Backend refuses level-ups above 10; the character sheet hides further XP progress and explains the lock when at cap; catalog `/reference` exposes `ruleset.max_level` from that constant.
 
 **Separate gate — Bell Warden access:** minimum character **level 3** (`BELL_WARDEN_MIN_LEVEL` in `frontend/src/chapterOneMap.ts` / engine pit tier). Do **not** confuse boss access level with the overall MVP level cap.
 

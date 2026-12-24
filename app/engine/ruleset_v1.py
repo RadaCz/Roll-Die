@@ -10,7 +10,7 @@ from __future__ import annotations
 RULESET_EDITION = "SRD 5.1"
 RULESET_LABEL = "DoupěDraka Ruleset v1"
 # Chapter 1 expanded: L1–L5 (ASI at 4, Extra Attack / L3+ spells at 5).
-MAX_MVP_LEVEL = 5
+MAX_MVP_LEVEL = 10
 
 MVP_RACES: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
 MVP_CLASSES: frozenset[str] = frozenset({"fighter", "rogue", "cleric", "wizard"})

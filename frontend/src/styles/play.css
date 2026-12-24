@@ -1711,6 +1711,13 @@
   .adventure-screen .play-situation-compact-closed-row .play-situation-echo {
     grid-row: 5;
     margin-top: 4px;
+    display: block;
+  }
+
+  .adventure-screen .play-situation-compact-closed-row .play-situation-echo-kicker {
+    display: inline;
+    margin: 0 0.4em 0 0;
+    white-space: nowrap;
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-objective-compact-collapsed {
@@ -1945,6 +1952,17 @@
 
   .composer-field-immersive {
     min-height: 34px;
+  }
+
+  /* The keyboard-shrunk viewport prioritizes typing and the three primary
+   * moves. The secondary route remains available as Play actions → Travel,
+   * so it never collides with Telegram's fixed bottom navigation. */
+  .adventure-screen .suggested-actions-row .suggested-chip-secondary {
+    display: none;
+  }
+
+  .adventure-screen .suggested-actions-more-toggle {
+    display: none;
   }
 
   .game-screen.text-first .action-composer-wrap {
@@ -2533,6 +2551,42 @@
   scrollbar-width: thin;
 }
 
+/* Keep the first viewport about the situation and three useful next moves.
+ * Less urgent authored actions remain one tap away in the same bottom sheet
+ * as the rest of the play tools instead of forming a dense chip wall. */
+.suggested-actions-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 3px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b58a3c) 32%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-raised, #202a1f) 62%, transparent);
+  color: var(--muted, #bfc5bb);
+  font: 650 0.76rem/1.2 var(--font-ui, Manrope, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.suggested-actions-more-toggle:hover:not(:disabled),
+.suggested-actions-more-toggle:focus-visible {
+  border-color: color-mix(in srgb, var(--gold, #b58a3c) 68%, transparent);
+  color: var(--text, #f2efe6);
+}
+
+.suggested-actions-more-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.scene-actions-sheet {
+  max-height: min(62dvh, 460px);
+  overflow-y: auto;
+}
+
 /* Play feed pacing — turn separators + compact peek (320–430px). */
 .play-feed-pacing .journal-beat-play-feed {
   margin-bottom: 16px;
@@ -2763,19 +2817,103 @@
     touch-action: none;
   }
 
-  .composer-spell-sheet-list button {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+  .composer-spell-picker-row {
     min-height: 52px;
     font-size: 1rem;
     line-height: 1.3;
   }
 
-  .composer-spell-sheet-list small {
+  .composer-spell-picker-copy small {
     font-size: 0.78rem;
     line-height: 1.25;
   }
+}
+
+.composer-spell-picker-group + .composer-spell-picker-group {
+  margin-top: 12px;
+}
+
+.composer-spell-picker-group-title {
+  margin: 0 0 6px;
+  font: 700 0.82rem var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.composer-spell-picker-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.composer-spell-picker-row.selected,
+.composer-spell-picker-row:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-verb) 14%, transparent);
+}
+
+.composer-spell-picker-row:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.composer-spell-picker-level {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, var(--accent-verb)) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--fantasy-stone-deep, var(--surface-deep)) 80%, transparent);
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fantasy-gold, var(--accent-verb));
+}
+
+.composer-spell-picker-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.composer-spell-picker-copy strong {
+  font: 600 0.95rem var(--font-ui);
+  color: var(--text-soft);
+}
+
+.composer-spell-picker-copy small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.composer-spell-picker-block {
+  color: var(--warn, #e8a87c);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.composer-spell-picker-chevron {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--muted);
 }
 
 .composer-spell-sheet-list {
@@ -2786,32 +2924,8 @@
   gap: 4px;
 }
 
-.composer-spell-sheet-list button {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--text-soft);
-  font: 600 0.95rem var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-
-.composer-spell-sheet-list button.selected,
-.composer-spell-sheet-list button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-verb) 14%, transparent);
-}
-
-.composer-spell-sheet-list small {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
+.composer-spell-sheet-list li {
+  list-style: none;
 }
 
 .tabular-nums {
@@ -3198,7 +3312,7 @@
 }
 
 .combat-tactical-hint-wrap.combat-tactical-hint-deck {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 .combat-tactical-hint-deck .combat-tactical-hint {
@@ -3595,6 +3709,154 @@
   font-size: 0.62rem;
 }
 
+.combat-stat-token {
+  min-width: 4.25rem;
+  padding: 4px 8px 5px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--text-soft) 22%, transparent);
+  background: color-mix(in srgb, var(--surface-deep) 92%, #000);
+}
+
+.combat-stat-token.combat-stat-hp {
+  border-color: color-mix(in srgb, #c45a48 42%, transparent);
+  background: color-mix(in srgb, #c45a48 10%, var(--surface-deep));
+}
+
+.combat-stat-token.combat-stat-hp strong {
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+.combat-stat-token.combat-stat-ac {
+  border-color: color-mix(in srgb, var(--gold) 38%, transparent);
+  background: color-mix(in srgb, var(--gold) 9%, var(--surface-deep));
+}
+
+.combat-stat-token.combat-stat-ac strong {
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+.combat-stat-token .combat-hero-hp-track {
+  width: 100%;
+  margin-top: 3px;
+}
+
+.combat-hero-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.combat-hero-conditions-label {
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.combat-deck-main-heading {
+  margin: 0 0 4px;
+}
+
+.combat-deck-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface-deep) 92%, #000);
+}
+
+.combat-deck-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.combat-deck-tabs button.active {
+  color: var(--fantasy-gold, var(--gold));
+  background: color-mix(in srgb, var(--fantasy-gold, var(--gold)) 12%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--fantasy-gold, var(--gold)) 70%, transparent);
+}
+
+.combat-deck-tabs button.combat-deck-tab-muted:not(.active) {
+  opacity: 0.55;
+}
+
+.combat-deck-tab-count {
+  font-size: 0.65rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.combat-deck-tab-count-muted {
+  opacity: 0.45;
+}
+
+.combat-deck-tab-panel-wrap {
+  min-height: 0;
+}
+
+.combat-deck-tab-panel.combat-action-grid-main {
+  grid-template-columns: 1fr;
+}
+
+.combat-economy-fold {
+  margin-top: 4px;
+}
+
+.combat-economy-fold summary {
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home-campaign-spine-progress {
+  margin: 10px 0 6px;
+}
+
+.home-campaign-spine-track {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-soft) 16%, transparent);
+  overflow: hidden;
+}
+
+.home-campaign-spine-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fantasy-gold, var(--gold)) 85%, #fff),
+    color-mix(in srgb, var(--accent-verb) 70%, var(--fantasy-gold, var(--gold)))
+  );
+}
+
 .combat-hero-hp-track {
   width: 56px;
   margin-top: 2px;
@@ -3614,6 +3876,7 @@
 }
 
 .combat-first-fight-guide,
+.combat-first-fight-reaction-guide,
 .combat-survey-trigger {
   margin: 0;
   padding: 7px 9px;
@@ -4272,13 +4535,43 @@
   }
 
   .combat-hero-primary-stats {
-    justify-content: flex-start;
-    gap: 5px 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 6px;
     width: 100%;
+  }
+
+  .combat-stat-token {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .combat-decision-context .combat-economy-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .combat-decision-context .combat-economy-strip li {
+    justify-content: center;
+    text-align: center;
+    padding: 4px 3px;
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+
+  .combat-decision-context .combat-economy-strip li span {
+    display: block;
+    overflow-wrap: anywhere;
   }
 
   .combat-hero-resources {
     gap: 3px 8px;
+  }
+
+  .combat-deck-main-heading {
+    margin-bottom: 3px;
   }
 
   .combat-v2-story {
@@ -4530,6 +4823,20 @@
 
 .combat-fantasy-screen .combat-stat small {
   color: color-mix(in srgb, var(--muted) 90%, var(--fantasy-gold, #c9a45c));
+}
+
+.combat-fantasy-screen .combat-stat-token.combat-stat-hp {
+  border-color: color-mix(in srgb, var(--fantasy-risk, #c45a48) 50%, transparent);
+  background: color-mix(in srgb, var(--fantasy-risk, #c45a48) 12%, var(--fantasy-stone-1, #10141a));
+}
+
+.combat-fantasy-screen .combat-stat-token.combat-stat-ac {
+  border-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, var(--fantasy-stone-1, #10141a));
+}
+
+.combat-fantasy-screen .combat-stat-token strong {
+  color: var(--fantasy-gold-bright, #e8d5a3);
 }
 
 .combat-fantasy-screen .combat-action-deck {
@@ -5896,7 +6203,10 @@
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-scroll {
     margin: 0;
     overflow: hidden auto;
-    max-height: min(22dvh, 132px);
+    /* The primary deck plus the overflow affordance is intentionally bounded
+     * by its content; secondary actions live in the sheet, so no nested
+     * scrollbar should appear above Telegram's bottom navigation. */
+    max-height: none;
   }
 
   .adventure-screen.play-chapter-one-layout .suggested-actions-row {
@@ -6197,5 +6507,30 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+  }
+}
+
+/* Final keyboard-viewport override: this file has later short-phone rules,
+   so keep the composer contract authoritative when Telegram shrinks the
+   visual viewport to roughly half height. */
+@media (max-width: 430px) and (max-height: 380px) {
+  .adventure-screen.play-chapter-one-layout .action-composer-wrap {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .adventure-screen.play-chapter-one-layout .action-composer-immersive {
+    padding-top: 0 !important;
+    padding-bottom: calc(var(--app-safe-bottom, var(--tg-safe-bottom, 0px))) !important;
+    row-gap: 0 !important;
+  }
+
+  .adventure-screen.play-chapter-one-layout .composer-field-immersive {
+    min-height: 34px !important;
+  }
+
+  .adventure-screen.play-chapter-one-layout .suggested-actions-row .suggested-chip-secondary,
+  .adventure-screen.play-chapter-one-layout .suggested-actions-more-toggle {
+    display: none !important;
   }
 }

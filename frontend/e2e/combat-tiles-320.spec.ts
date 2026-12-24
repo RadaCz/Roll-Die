@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { ensureCombatDeckTab, startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 import { csMetres } from './combat-metres-locale.ts';
 import {
@@ -102,8 +102,8 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   await expect(movementStrong).toHaveText(csMetres('4,5'));
   expect(await movementStrong.evaluate(el => el.getClientRects().length)).toBe(1);
 
-  const abilities = page.locator('[data-combat-action-id="abilities"]');
-  const items = page.locator('[data-combat-action-id="items"]');
+  const abilities = page.getByTestId('combat-deck-tab-spells');
+  const items = page.getByTestId('combat-deck-tab-items');
   await expect(abilities).toBeVisible();
   await expect(items).toBeVisible();
   const abilitiesBox = await abilities.boundingBox();
@@ -112,18 +112,23 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   expect(itemsBox).not.toBeNull();
   expect(boxesOverlap(abilitiesBox!, itemsBox!)).toBe(false);
 
+  await ensureCombatDeckTab(page, 'weapons');
   const attack = page.locator('[data-combat-action-id="attack"]');
-  const defend = page.locator('[data-combat-action-id="defend"]');
+  await expect(attack).toBeVisible({ timeout: 15_000 });
   const attackBox = await attack.boundingBox();
+  await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
+  await ensureCombatDeckTab(page, 'abilities');
+  const defend = page.locator('[data-combat-action-id="defend"]');
+  await expect(defend).toBeVisible({ timeout: 15_000 });
   const defendBox = await defend.boundingBox();
   expect(attackBox).not.toBeNull();
   expect(defendBox).not.toBeNull();
   expect(Math.abs(attackBox!.height - defendBox!.height)).toBeLessThan(0.75);
-  await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
 
   const hint = combat.locator('.combat-tactical-hint-deck');
   await expect(hint).toBeVisible({ timeout: 15_000 });
   await expect(hint).toContainText(/Sprintem|dosah|Přibliž|Advance|Sprint|melee/i);
+  await ensureCombatDeckTab(page, 'weapons');
   const grid = page.locator('.combat-action-grid-main');
   const hintBox = await hint.boundingBox();
   const gridBox = await grid.boundingBox();

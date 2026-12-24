@@ -59,10 +59,22 @@ class ActionRouter:
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
         if character.hp <= 0 and not is_spare_the_dying_action(action):
-            return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
+            return TurnResult(
+                action,
+                [f"{character.name} has fallen and can no longer act."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         text = action.lower().strip()
         if not text:
-            return TurnResult(action, ["Say what your character attempts."], False), monster
+            return TurnResult(
+                action,
+                ["Say what your character attempts."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         intent = parse_action_intent(action)
         if (
             character.pending_ability_score_improvement
@@ -99,6 +111,7 @@ class ActionRouter:
                 ["Your command mixes conflicting goals — choose attack, talk, movement, or magic clearly."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
         if intent.kind == REJECTED:
             return TurnResult(
@@ -106,6 +119,7 @@ class ActionRouter:
                 ["You hold back and do nothing — the game state is unchanged."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
 
         # Before story handlers. "fuse" contains "use", and the vault echo check
@@ -134,6 +148,7 @@ class ActionRouter:
                     changed,
                     spell_facts=spell_facts,
                     costs_adventure_mana=False,
+                    action_rejected=not changed,
                 ), None
 
             from .bandit_moral_aftermath import try_bandit_moral_aftermath
@@ -229,7 +244,13 @@ class ActionRouter:
             if quest_result is not None:
                 return quest_result, monster
             msg = unresolved_quest_message(character)
-            return TurnResult(action, [msg], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                [msg],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
 
         if intent.kind == SHOP:
             return self._engine._shop(character, action), monster
@@ -268,7 +289,13 @@ class ActionRouter:
 
         if intent.kind == DEFEND:
             if monster is None or not character.in_combat:
-                return TurnResult(action, ["You take a guarded stance, but there is no active enemy."], False), monster
+                return TurnResult(
+                    action,
+                    ["You take a guarded stance, but there is no active enemy."],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
             blocked = self._engine._require_player_combat_turn(character, action)
             if blocked:
                 return blocked, monster
@@ -313,7 +340,13 @@ class ActionRouter:
 
             if any(phrase in text for phrase in HIT_DIE_VERBS):
                 if monster is not None or character.in_combat:
-                    return TurnResult(action, ["You cannot spend a Hit Die while a fight is raging."], False), monster
+                    return TurnResult(
+                        action,
+                        ["You cannot spend a Hit Die while a fight is raging."],
+                        False,
+                        costs_adventure_mana=False,
+                        action_rejected=True,
+                    ), monster
                 from .class_hit_dice import (
                     class_hit_die,
                     hit_dice_maximum,
@@ -329,6 +362,7 @@ class ActionRouter:
                         ["You can spend another Hit Die only at the end of a short rest."],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ), monster
                 if hit_dice_remaining(character) <= 0:
                     maximum = hit_dice_maximum(character.level)
@@ -337,6 +371,7 @@ class ActionRouter:
                         [f"No Hit Dice left (0 of {maximum})."],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ), monster
                 if character.hp >= character.max_hp:
                     return TurnResult(
@@ -344,6 +379,7 @@ class ActionRouter:
                         ["You have no wounds for another Hit Die."],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ), monster
                 hit_die = class_hit_die(character.character_class)
                 healing = self._engine.roll(
@@ -368,7 +404,13 @@ class ActionRouter:
 
             if any(phrase in text for phrase in SHORT_REST_VERBS):
                 if monster is not None or character.in_combat:
-                    return TurnResult(action, ["You cannot take a short rest while a fight is raging."], False), monster
+                    return TurnResult(
+                        action,
+                        ["You cannot take a short rest while a fight is raging."],
+                        False,
+                        action_rejected=True,
+                        costs_adventure_mana=False,
+                    ), monster
                 if not short_rest_allowed(character):
                     return TurnResult(
                         action,
@@ -378,6 +420,7 @@ class ActionRouter:
                         ],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ), monster
                 from .class_hit_dice import class_hit_die, hit_die_journal, mark_hit_die_spent
 
@@ -422,6 +465,7 @@ class ActionRouter:
                         ["You are already at full health — a short rest changes nothing."],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ), monster
                 character.hp += restored
                 mark_short_rest(character)
@@ -449,7 +493,13 @@ class ActionRouter:
                     rest_facts={"kind": "short", "hp_restored": restored, "hit_die": hit_die},
                 ), monster
             if monster is not None or character.in_combat:
-                return TurnResult(action, ["You cannot rest while a fight is still raging."], False), monster
+                return TurnResult(
+                    action,
+                    ["You cannot rest while a fight is still raging."],
+                    False,
+                    action_rejected=True,
+                    costs_adventure_mana=False,
+                ), monster
             if not long_rest_allowed(character):
                 return TurnResult(
                     action,
@@ -460,6 +510,7 @@ class ActionRouter:
                     ],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             character.spell_slots = {int(level): int(count) for level, count in character.spell_slots.items()}
             character.max_spell_slots = {int(level): int(count) for level, count in character.max_spell_slots.items()}
@@ -508,6 +559,7 @@ class ActionRouter:
                     ["You are already at full health and all spell slots are restored."],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             character.hp = character.max_hp
             character.spell_slots = {
@@ -639,7 +691,13 @@ class ActionRouter:
 
         if intent.kind in (TRAVEL, EXPLORE):
             if monster is not None or character.in_combat:
-                return TurnResult(action, ["You cannot explore safely while a fight is still raging."], False), monster
+                return TurnResult(
+                    action,
+                    ["You cannot explore safely while a fight is still raging."],
+                    False,
+                    action_rejected=True,
+                    costs_adventure_mana=False,
+                ), monster
             if intent.kind == TRAVEL or is_travel_action(action):
                 travel_result, travel_monster = self._engine._travel(character, action)
                 return travel_result, travel_monster if travel_monster is not None else monster
@@ -675,6 +733,7 @@ class ActionRouter:
                 ],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
 
         gate = keyword_handler_gate(action)

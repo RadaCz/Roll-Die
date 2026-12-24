@@ -246,11 +246,14 @@ class GameEngine:
             character, action, monster, prefix_events=prefix_events
         )
 
-    @staticmethod
-    def _finish_player_combat_round(character: CharacterState) -> None:
+    def _finish_player_combat_round(
+        self,
+        character: CharacterState,
+        monster: MonsterState | None = None,
+    ) -> None:
         from .service_combat_flow import CombatFlowSurface
 
-        CombatFlowSurface.finish_player_combat_round(character)
+        CombatFlowSurface.finish_player_combat_round(character, monster)
 
     def _enemy_strike_roll(
         self,

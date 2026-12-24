@@ -98,8 +98,8 @@
           "name": "Dwarven Combat Training",
           "text": "Proficiency with battleaxe, handaxe, light hammer and warhammer.",
           "trait_id": "dwarven_combat_training",
-          "modeled": false,
-          "deferred": true
+          "modeled": true,
+          "deferred": false
         },
         {
           "name": "Stonecunning",

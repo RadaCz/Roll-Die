@@ -26,7 +26,8 @@ import type {
 } from './types';
 import { ApiError } from './apiErrors';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
-import { purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
+import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
+import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
@@ -80,6 +81,7 @@ import {
   invalidateTelegramAuthCache,
   linkTelegramAccount,
   loginWithTelegramInitData,
+  telegramInitDataHeaders,
 } from './telegramAuth';
 import {
   clearBrowserSessionToken,
@@ -136,6 +138,9 @@ interface StreamActionEvent {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
+  for (const [key, value] of Object.entries(telegramInitDataHeaders())) {
+    headers.set(key, value);
+  }
   if (sessionToken) headers.set('Authorization', `Bearer ${sessionToken}`);
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
   if (!response.ok) {
@@ -159,6 +164,9 @@ async function streamRequest(
   onEvent: (event: StreamActionEvent) => void,
 ): Promise<void> {
   const headers = new Headers(init.headers);
+  for (const [key, value] of Object.entries(telegramInitDataHeaders())) {
+    headers.set(key, value);
+  }
   if (sessionToken) headers.set('Authorization', `Bearer ${sessionToken}`);
   headers.set('Accept', 'text/event-stream');
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
@@ -603,9 +611,16 @@ function AppContent() {
     const enteredGame = screen === 'game' && prevScreenRef.current !== 'game';
     prevScreenRef.current = screen;
     if (enteredGame && character?.id && !busy) {
-      void refreshCharacter(character.id);
+      // Fixture-driven and background mutations can change both the current
+      // character snapshot and the journal while the user is on another tab.
+      // Re-entering Adventure must refresh both surfaces; refreshing only the
+      // character leaves the play screen with a fresh scene but no journal.
+      void Promise.all([
+        refreshCharacter(character.id),
+        refreshEvents(character.id),
+      ]);
     }
-  }, [screen, character?.id, busy, refreshCharacter]);
+  }, [screen, character?.id, busy, refreshCharacter, refreshEvents]);
 
   useEffect(() => {
     const syncFromServer = () => {
@@ -1033,6 +1048,24 @@ function AppContent() {
     const economyData = await request<Economy>('/economy');
     setEconomy(economyData);
   }, []);
+
+  const purchaseDevCheckoutPackage = async (packageKey: string) => {
+    setStarsPurchaseBusy(true);
+    setStarsPurchaseNotice(null);
+    try {
+      await purchaseNarratorCreditsDevCheckout(request, packageKey);
+      setStarsPurchaseNotice(t('Dev checkout applied — narrator credits added to your balance.'));
+      await refreshEconomy();
+    } catch (reason) {
+      setStarsPurchaseNotice(
+        reason instanceof Error
+          ? presentError(reason.message)
+          : t('Payment failed. Try again or contact /paysupport in the bot.'),
+      );
+    } finally {
+      setStarsPurchaseBusy(false);
+    }
+  };
 
   const purchaseStarsPackage = async (packageKey: string) => {
     setStarsPurchaseBusy(true);
@@ -1533,6 +1566,11 @@ function AppContent() {
             telegramLinkNotice={telegramLinkNotice}
             onLinkTelegram={() => void linkTelegramFromSettings()}
             onPurchaseStarsPackage={economy?.stars_payments_enabled ? key => void purchaseStarsPackage(key) : undefined}
+            onDevCheckoutPackage={
+              devCheckoutUiEnabled(economy?.dev_checkout_enabled)
+                ? key => void purchaseDevCheckoutPackage(key)
+                : undefined
+            }
             purchaseBusy={starsPurchaseBusy}
             purchaseNotice={starsPurchaseNotice}
           />

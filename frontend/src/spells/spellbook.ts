@@ -20,6 +20,7 @@ export const TARGETED_COMBAT_SPELLS = new Set([
   'Poison Spray',
   'Ray of Frost',
   'Shocking Grasp',
+  'True Strike',
   'Fireball',
   'Lightning Bolt',
   'Call Lightning',
@@ -231,6 +232,24 @@ export function heroSpellRows(character: Character, spells: Spell[]): HeroSpellR
       known: known.has(spell.name),
       prepared: prepared.has(spell.name),
     }));
+}
+
+/** Mobile Play composer: castable and prepared spells surface first in the picker sheet. */
+export function spellsForPlayPicker(character: Character, spells: Spell[], busy: boolean): Spell[] {
+  const rows = heroSpellRows(character, spells).filter(row => spellEffectModeledForPlay(character, row.spell));
+  return rows
+    .slice()
+    .sort((left, right) => {
+      const leftBlocked = spellPickerBlockReasonKey(character, left.spell, busy) ? 1 : 0;
+      const rightBlocked = spellPickerBlockReasonKey(character, right.spell, busy) ? 1 : 0;
+      if (leftBlocked !== rightBlocked) return leftBlocked - rightBlocked;
+      const leftLeveled = left.spell.level > 0 ? 0 : 1;
+      const rightLeveled = right.spell.level > 0 ? 0 : 1;
+      if (leftLeveled !== rightLeveled) return leftLeveled - rightLeveled;
+      if (left.prepared !== right.prepared) return left.prepared ? -1 : 1;
+      return left.spell.level - right.spell.level || left.spell.name.localeCompare(right.spell.name);
+    })
+    .map(row => row.spell);
 }
 
 /** Engine-modeled spells the hero knows — combat/sheet “available” list. */

@@ -15,7 +15,12 @@ import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
 import { displayLocation } from './i18n/gameDisplay';
 import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
-import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
+import {
+  campaignOverviewEyebrow,
+  campaignSpineProgress,
+  questStepsFromCatalog,
+  visibleQuestTimelineForCharacter,
+} from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
 import { isPlayerVisibleJournalEvent } from './journal/chronicle';
@@ -29,6 +34,7 @@ import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
 import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
+import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 
 function ManaHelp({ economy }: { economy: Economy | null }) {
   const { t } = useI18n();
@@ -90,6 +96,10 @@ export function HomeScreen({
   const questTimeline = character
     ? visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog))
   : null;
+  const spineProgress = character
+    ? campaignSpineProgress(flags, questStepsFromCatalog(questCatalog))
+    : null;
+  const campaignEyebrow = campaignOverviewEyebrow(flags);
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const emptyJournalOverview = events.length === 0 && !lastBeat;
@@ -112,7 +122,7 @@ export function HomeScreen({
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
       <div className={`welcome-banner home-fantasy-banner${character ? ' has-character' : ''}`}>
         <div>
-          <p className="eyebrow">{t('CHAPTER ONE')}</p>
+          <p className="eyebrow" data-testid="overview-campaign-eyebrow">{t(campaignEyebrow)}</p>
           <h1>
             {character
               ? freshCampaign
@@ -218,6 +228,23 @@ export function HomeScreen({
                 </p>
               </div>
             ) : null}
+            {spineProgress && spineProgress.total > 0 && (
+              <div
+                className="home-campaign-spine-progress"
+                data-testid="overview-campaign-progress"
+                role="group"
+                aria-label={t('Campaign spine')}
+              >
+                <p className="eyebrow">
+                  {t(spineProgress.phaseKey)}
+                  {' · '}
+                  {spineProgress.done}/{spineProgress.total}
+                </p>
+                <div className="home-campaign-spine-track" aria-hidden="true">
+                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
+                </div>
+              </div>
+            )}
             {questTimeline?.active && (
               <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
                 <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
@@ -658,6 +685,7 @@ export function SettingsScreen({
   telegramLinkNotice,
   onLinkTelegram,
   onPurchaseStarsPackage,
+  onDevCheckoutPackage,
   purchaseBusy,
   purchaseNotice,
 }: {
@@ -680,13 +708,20 @@ export function SettingsScreen({
   telegramLinkNotice?: string | null;
   onLinkTelegram?: () => void;
   onPurchaseStarsPackage?: (packageKey: string) => void;
+  onDevCheckoutPackage?: (packageKey: string) => void;
   purchaseBusy?: boolean;
   purchaseNotice?: string | null;
 }) {
   const { t, locale, setLocale } = useI18n();
   const liteOnlyNarration = isLiteOnlyNarration(economy);
   const starsOn = Boolean(economy?.stars_payments_enabled);
+  const devCheckoutUi = devCheckoutUiEnabled(economy?.dev_checkout_enabled);
   const starsPackages = (economy?.packages ?? []).filter(pkg => typeof pkg.price_stars === 'number');
+  const purchasePackages = starsPackages.length ? starsPackages : (economy?.packages ?? []);
+  const devPackages = (economy?.packages ?? []).filter(pkg => !starsOn || typeof pkg.price_stars !== 'number');
+  const showStarsPurchase = starsOn && Boolean(onPurchaseStarsPackage);
+  const showDevPurchase = devCheckoutUi && Boolean(onDevCheckoutPackage);
+  const showAnyPurchase = showStarsPurchase || showDevPurchase;
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -819,37 +854,74 @@ export function SettingsScreen({
             <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
           </div>
         </article>
-      ) : starsOn && onPurchaseStarsPackage ? (
+      ) : showAnyPurchase ? (
         <>
-          <section className="section-block" data-testid="settings-stars-purchase">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow"><span aria-hidden="true">⭐</span> {t('Narrator credits purchase')}</p>
-                <h2>{t('Buy narrator credits')}</h2>
+          {showStarsPurchase && (
+            <section className="section-block" data-testid="settings-stars-purchase">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow"><span aria-hidden="true">⭐</span> {t('Narrator credits purchase')}</p>
+                  <h2>{t('Buy narrator credits')}</h2>
+                </div>
               </div>
-            </div>
-            <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
-            <div className="tier-list">
-              {starsPackages.map(pkg => (
-                <button
-                  type="button"
-                  key={pkg.key}
-                  className="tier-card"
-                  disabled={busy || purchaseBusy}
-                  onClick={() => onPurchaseStarsPackage(pkg.key)}
-                >
-                  <span className="tier-copy">
-                    <strong>{t(pkg.label)}</strong>
-                    <small>{pkg.mana.toFixed(1)} ⚡</small>
-                  </span>
-                  <span className="tier-cost">
-                    {pkg.price_stars} <small>⭐</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-            {purchaseNotice && <p className="notice" role="status">{purchaseNotice}</p>}
-          </section>
+              <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
+              <div className="tier-list">
+                {purchasePackages.map(pkg => (
+                  <button
+                    type="button"
+                    key={pkg.key}
+                    className="tier-card"
+                    disabled={busy || purchaseBusy}
+                    onClick={() => onPurchaseStarsPackage!(pkg.key)}
+                  >
+                    <span className="tier-copy">
+                      <strong>{t(pkg.label)}</strong>
+                      <small>{pkg.mana.toFixed(1)} ⚡</small>
+                    </span>
+                    <span className="tier-cost">
+                      {typeof pkg.price_stars === 'number' ? (
+                        <>{pkg.price_stars} <small>⭐</small></>
+                      ) : (
+                        <small>⭐</small>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {purchaseNotice && !showDevPurchase && <p className="notice" role="status">{purchaseNotice}</p>}
+            </section>
+          )}
+          {showDevPurchase && (
+            <section className="section-block" data-testid="settings-dev-checkout">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow"><span aria-hidden="true">🧪</span> {t('Narrator credits purchase')}</p>
+                  <h2>{t('Buy narrator credits')}</h2>
+                </div>
+              </div>
+              <p className="settings-tier-hint muted">{t('Dev checkout adds credits on this deployment only — not real Telegram Stars billing.')}</p>
+              <div className="tier-list">
+                {(devPackages.length ? devPackages : economy?.packages ?? []).map(pkg => (
+                  <button
+                    type="button"
+                    key={`dev-${pkg.key}`}
+                    className="tier-card"
+                    disabled={busy || purchaseBusy}
+                    onClick={() => onDevCheckoutPackage!(pkg.key)}
+                  >
+                    <span className="tier-copy">
+                      <strong>{t(pkg.label)}</strong>
+                      <small>{pkg.mana.toFixed(1)} ⚡</small>
+                    </span>
+                    <span className="tier-cost">
+                      <small>{t('Dev')}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {purchaseNotice && <p className="notice" role="status">{purchaseNotice}</p>}
+            </section>
+          )}
           <section className="section-block">
             <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
             <div className="mana-explainer">
@@ -988,23 +1060,26 @@ export function MoreScreen({
 
 export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigate: (screen: AppScreen) => void }) {
   const { t } = useI18n();
-  const moreScreens = MORE_HUB_SCREENS;
+  const moreScreens: AppScreen[] = MORE_HUB_SCREENS.filter(key => key !== 'journal');
   const characterScreens: AppScreen[] = ['character'];
   const active: AppScreen =
     screen === 'create' || screen === 'home'
       ? 'home'
       : screen === 'game'
         ? 'game'
-        : characterScreens.includes(screen)
-          ? 'character'
-          : moreScreens.includes(screen)
-            ? 'more'
-            : screen;
+        : screen === 'journal'
+          ? 'journal'
+          : characterScreens.includes(screen)
+            ? 'character'
+            : moreScreens.includes(screen)
+              ? 'more'
+              : screen;
   const items: Array<{ key: AppScreen; label: string; glyph: string }> = [
     { key: 'home', label: t('Overview'), glyph: '⌂' },
     { key: 'game', label: t('Adventure'), glyph: '⚔' },
     { key: 'character', label: t('Character'), glyph: '♙' },
-    { key: 'more', label: t('More'), glyph: '•••' },
+    { key: 'journal', label: t('Journal'), glyph: '▤' },
+    { key: 'more', label: t('More'), glyph: '⋯' },
   ];
   return (
     <nav className="bottom-nav" aria-label={t('Main navigation')}>

@@ -149,6 +149,7 @@ def test_invalid_combat_equipment_does_not_consume_action():
     result, _ = game.resolve_action(fighter, "equip nonexistent relic", monster)
 
     assert not result.state_changed
+    assert result.action_rejected
     assert equipped_weapon(fighter).key == before
     assert not fighter.combat_flags.get("action_used")
 

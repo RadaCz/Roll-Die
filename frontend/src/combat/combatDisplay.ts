@@ -40,9 +40,17 @@ export function isPreStrikeCombatBeat(events: JournalEvent[]): boolean {
   return blob.includes('an enemy appears:') || blob.includes('initiative:');
 }
 
+/** Journal rows that mark the start of a distinct combat encounter (survey spawn or attack-opened initiative). */
+function combatOpeningJournalRows(events: JournalEvent[]): JournalEvent[] {
+  return events.filter(event => (
+    /an enemy appears:/i.test(event.result)
+    || /\binitiative:\s*you\s+\d+/i.test(event.result)
+  ));
+}
+
 /** Show first-fight coaching only while the campaign's first encounter awaits its opening action. */
 export function isFirstCombatEncounter(events: JournalEvent[]): boolean {
-  return events.filter(event => /an enemy appears:/i.test(event.result)).length === 1;
+  return combatOpeningJournalRows(events).length === 1;
 }
 
 /** True when the current/latest encounter explicitly records a natural survey d6 trigger. */

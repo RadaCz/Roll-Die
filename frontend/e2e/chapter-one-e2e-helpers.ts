@@ -231,7 +231,8 @@ export type CharacterSnapshot = {
   quest_flags?: Record<string, boolean>;
   location: string;
   in_combat?: boolean;
-  combatant?: { name?: string; hp?: number; max_hp?: number } | null;
+  combatant?: { name?: string; hp?: number; max_hp?: number; template_key?: string } | null;
+  combat_adjacent_enemy?: { name?: string; hp?: number; max_hp?: number; template_key?: string } | null;
   combat_turn?: string;
   combat_round?: number;
   dodging?: boolean;
@@ -408,6 +409,34 @@ export async function seedCellarGoblinCombat(
     { headers: { Authorization: `Bearer ${token}` } },
   );
   expect(response.ok(), 'E2E cellar goblin combat seed failed').toBeTruthy();
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
+/** Deterministic cellar animated armor fight for metal-armor Shocking Grasp E2E. */
+export async function seedCellarAnimatedArmorCombat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/cellar-animated-armor-combat`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E cellar animated armor combat seed failed').toBeTruthy();
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
+/** Hobgoblin + adjacent goblin for Acid Splash secondary-target E2E. */
+export async function seedCellarHobgoblinAcidSplashCombat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/cellar-hobgoblin-acid-splash-combat`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E cellar hobgoblin acid splash combat seed failed').toBeTruthy();
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
@@ -874,7 +903,7 @@ const CRYPT_RELIC_XP = 10;
 const ECHO_SHARD_ITEM = 'Echo shard';
 /** Keep in sync with `app/engine/chapter_one_progression.py` and `ruleset_v1.MAX_MVP_LEVEL`. */
 const CRYPT_RELIC_XP_PER_LEVEL = 100;
-const CRYPT_RELIC_MAX_MVP_LEVEL = 5;
+const CRYPT_RELIC_MAX_MVP_LEVEL = 10;
 
 type XpProgressSnapshot = { level: number; xp: number };
 
@@ -1600,21 +1629,52 @@ const ITEMS_HUB = /^Use item\b|^Předmět\b|^Items\b|^Předměty\b/i;
 const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
 const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 
-async function openCombatHubIfNeeded(page: Page, hubPattern: RegExp, hubId?: string) {
+export async function ensureCombatDeckTab(
+  page: Page,
+  tab: 'weapons' | 'spells' | 'items' | 'abilities',
+) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const hub = hubId
-    ? deck.locator(`[data-combat-action-id="${hubId}"]`)
-    : deck.getByRole('button', { name: hubPattern });
+  const tabBtn = deck.getByTestId(`combat-deck-tab-${tab}`);
+  if ((await tabBtn.count()) > 0) {
+    if ((await tabBtn.getAttribute('aria-selected')) === 'true') return;
+    if (!(await tabBtn.isEnabled().catch(() => false))) return;
+    await tabBtn.click();
+    return;
+  }
+  const hubPattern = tab === 'items' ? ITEMS_HUB : ABILITIES_HUB;
+  const hub = deck.getByRole('button', { name: hubPattern });
   if ((await hub.count()) === 0) return;
   if ((await hub.getAttribute('aria-expanded')) === 'true') return;
   if (!(await hub.isEnabled().catch(() => false))) return;
   await hub.click();
 }
 
-/** Panel hub only for nested spell/item rows — class powers sit on the main deck strip. */
-function combatActionHubId(actionId: string): 'abilities' | 'items' | null {
-  if (actionId === 'potion') return 'items';
-  if (actionId.startsWith('spell-')) return 'abilities';
+/** Tab that reveals nested spell/item rows or class/movement actions. */
+export function combatActionDeckTab(
+  actionId: string,
+): 'weapons' | 'spells' | 'items' | 'abilities' | null {
+  if (actionId === 'attack' || actionId === 'flee') return 'weapons';
+  if (actionId === 'potion' || actionId === 'muted_brass_dust') return 'items';
+  if (actionId.startsWith('spell-')) return 'spells';
+  if (
+    actionId === 'second_wind'
+    || actionId === 'action_surge'
+    || actionId === 'turn_undead'
+    || actionId === 'preserve_life'
+    || actionId === 'hide'
+    || actionId === 'cunning_dash'
+    || actionId === 'advance'
+    || actionId === 'step_back'
+    || actionId === 'sprint'
+    || actionId === 'disengage'
+    || actionId === 'defend'
+    || actionId === 'hide'
+    || actionId === 'dash'
+    || actionId === 'cunning_dash'
+    || actionId === 'cunning_disengage'
+  ) {
+    return 'abilities';
+  }
   return null;
 }
 
@@ -1660,9 +1720,9 @@ async function combatActionIdVisibleEnabled(page: Page, actionId: string): Promi
 
 async function tryRevealNestedCombatAction(page: Page, actionId: string): Promise<boolean> {
   if (await combatActionIdVisibleEnabled(page, actionId)) return true;
-  const hubId = combatActionHubId(actionId);
-  if (!hubId) return false;
-  await openCombatHubIfNeeded(page, hubId === 'items' ? ITEMS_HUB : ABILITIES_HUB, hubId);
+  const deckTab = combatActionDeckTab(actionId);
+  if (!deckTab) return false;
+  await ensureCombatDeckTab(page, deckTab);
   return combatActionIdVisibleEnabled(page, actionId);
 }
 
@@ -1750,8 +1810,8 @@ async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 45_000 });
   if (hub) {
-    const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
-    await openCombatHubIfNeeded(page, hub, hubId);
+    const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
+    if (tab) await ensureCombatDeckTab(page, tab);
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 15_000 });
@@ -1781,8 +1841,12 @@ export async function clickCombatDeckButtonAwaitState(
   await waitForCombatDeckReady(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   if (hub) {
-    const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
-    await openCombatHubIfNeeded(page, hub, hubId);
+    const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
+    if (tab) await ensureCombatDeckTab(page, tab);
+  } else if (name === ATTACK_BTN) {
+    await ensureCombatDeckTab(page, 'weapons');
+  } else if (name === ADVANCE_BTN || name === DEFEND_BTN) {
+    await ensureCombatDeckTab(page, 'abilities');
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
@@ -2898,10 +2962,25 @@ export async function refreshAdventureUiAfterFixtureMutation(
   const pendingAuth = options?.initData
     ? beginCaptureTelegramAuth(page, options.initData)
     : null;
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
   if (pendingAuth) {
+    // A cold Telegram reload mints a fresh ApiKey. Callers that opt into this
+    // path receive that Bearer explicitly, otherwise their API token would be
+    // pruned later while the UI keeps working with the new one.
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
     if (options?.tokenRef) options.tokenRef.current = activeToken;
+  } else {
+    // Keep the existing API session. Switching away from and back to Adventure
+    // invokes App's authoritative refreshCharacter without minting another
+    // Telegram ApiKey, so fixture-driven map assertions cannot invalidate the
+    // token held by the surrounding journey helper.
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await expect(nav).toBeVisible({ timeout: 15_000 });
+    const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
+    if (await characterTab.isVisible().catch(() => false)) {
+      await characterTab.click();
+    }
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$|^Dobrodružství$/i }).click();
   }
   await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
@@ -3031,29 +3110,25 @@ export async function ghoulUiPlayerCombatTurn(
 
   const flags = state.combat_flags ?? {};
   const distance = combatDistanceFt(state);
-  const advance = deck.getByRole('button', { name: ADVANCE_BTN });
-  const attack = deck.getByRole('button', { name: ATTACK_BTN });
-  const end = deck.getByRole('button', { name: END_TURN_BTN });
-  const decline = deck.getByRole('button', { name: DECLINE_REACTION });
 
-  if (await decline.isEnabled().catch(() => false)) {
+  if (await combatActionIdEnabled(page, 'decline_reaction')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, DECLINE_REACTION, 'decline_reaction');
     return;
   }
 
-  if (!flags.action_used && distance > MELEE_REACH_FT && await advance.isEnabled().catch(() => false)) {
+  if (!flags.action_used && distance > MELEE_REACH_FT && await combatActionIdEnabled(page, 'advance')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, ADVANCE_BTN, 'advance');
     return;
   }
 
-  if (!flags.action_used && await attack.isEnabled().catch(() => false)) {
+  if (!flags.action_used && await combatActionIdEnabled(page, 'attack')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, ATTACK_BTN, 'attack');
     if (await endCombatTurnViaUiIfSpent(page, request, token, characterId)) {
       return;
     }
   }
 
-  if (await end.isEnabled().catch(() => false)) {
+  if (await combatActionIdEnabled(page, 'end_turn')) {
     await clickCombatDeckButtonAwaitState(page, request, token, characterId, END_TURN_BTN, 'end_turn');
   }
 }

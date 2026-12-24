@@ -9,16 +9,16 @@ import {
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
   ensureAdventureScreen,
+  clickCombatActionIdAwaitState,
   clickCombatDeckButtonAwaitState,
   closeCombatTurnIfStalled,
+  combatActionIdEnabled,
   resolveAbilityChoiceIfPresent,
   resolvePendingReactionForE2E,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 
 const ECHO_COMBAT_DECK = /combat actions|bojové akce/i;
-const ECHO_COMBAT_ATTACK = /^Attack\b|^Útok\b/i;
-const ECHO_COMBAT_END_TURN = /^End turn\b|^Konec tahu\b/i;
 const ECHO_COMBAT_DECLINE = /decline reaction|odmítnout reakci/i;
 
 /** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
@@ -89,6 +89,19 @@ export async function pinNextE2eSkillSuccess(
 ) {
   const res = await request.post(
     `${E2E_API_BASE}/characters/${characterId}/__e2e/pin-next-skill-success`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(res.ok(), await res.text()).toBeTruthy();
+}
+
+/** Harness-only: next monster saving throw fails (natural 1 + modifier). */
+export async function pinNextE2eMonsterSaveFail(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const res = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/pin-next-monster-save-fail`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
   expect(res.ok(), await res.text()).toBeTruthy();
@@ -438,17 +451,17 @@ async function resolveEchoWardShadowFightViaUi(
       continue;
     }
 
-    const deck = page.getByRole('group', { name: ECHO_COMBAT_DECK });
-    const attack = deck.getByRole('button', { name: ECHO_COMBAT_ATTACK });
-    if (await attack.isEnabled().catch(() => false)) {
-      await clickCombatDeckButtonAwaitState(
-        page,
-        request,
-        activeToken,
-        characterId,
-        ECHO_COMBAT_ATTACK,
-        'attack',
-      );
+    const clickMeta = {
+      request,
+      token: activeToken,
+      characterId,
+      state,
+    };
+    if (await combatActionIdEnabled(page, 'attack')) {
+      await clickCombatActionIdAwaitState(page, 'attack', {
+        ...clickMeta,
+        label: 'echo_ward_attack',
+      });
       await dismissTurnMomentIfPresent(page);
     }
 
@@ -460,16 +473,12 @@ async function resolveEchoWardShadowFightViaUi(
     const mid = await fetchCharacterState(request, activeToken, characterId);
     if (echoCombatReactionOpen(mid)) continue;
 
-    const endTurn = deck.getByRole('button', { name: ECHO_COMBAT_END_TURN });
-    if (await endTurn.isEnabled().catch(() => false)) {
-      await clickCombatDeckButtonAwaitState(
-        page,
-        request,
-        activeToken,
-        characterId,
-        ECHO_COMBAT_END_TURN,
-        'end_turn',
-      );
+    if (await combatActionIdEnabled(page, 'end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn', {
+        ...clickMeta,
+        state: mid,
+        label: 'echo_ward_end_turn',
+      });
       await dismissTurnMomentIfPresent(page);
     }
     await clearPendingCombatReactionForEchoFight(page, request, activeToken, characterId);
@@ -655,6 +664,14 @@ export async function proveMutedBrassStealthAdvantageAtBanditCamp(
   }
   const journal = page.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i });
   await expect(journal).toBeVisible({ timeout: 30_000 });
+  // Long continuation journeys archive older beats behind the product's
+  // Earlier story fold. The event is still part of the player's journal; open
+  // that authored fold before querying its mechanics instead of assuming the
+  // latest ten beats are the only rendered history.
+  const earlierStory = journal.locator('[data-testid="play-earlier-beats-fold"]').first();
+  if (await earlierStory.isVisible().catch(() => false)) {
+    await earlierStory.locator(':scope > summary').click();
+  }
   const sneakBySeparator = journal.locator('article').filter({
     has: page.getByRole('separator', { name: /sneak past the bandit sentries/i }),
   });

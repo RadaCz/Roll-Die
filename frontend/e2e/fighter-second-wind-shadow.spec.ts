@@ -14,7 +14,13 @@
  * Auth and character reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen, waitForPlayerCombatTurn } from './chapter-one-e2e-helpers.ts';
+import {
+  clickCombatActionIdAwaitState,
+  ensureCombatDeckTab,
+  fetchCharacterState,
+  syncPlayScreen,
+  waitForPlayerCombatTurn,
+} from './chapter-one-e2e-helpers.ts';
 import {
   dismissTurnMomentIfPresent,
   completeCellarPanelViaUi,
@@ -125,31 +131,31 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect((state.hp ?? 0)).toBeGreaterThan(0);
   const hero = page.getByRole('group', { name: /your hero|tvůj hrdina/i });
 
-  const endTurnBtn = page.locator('[data-combat-action-id="end_turn"]');
-  let stream: ReturnType<typeof playStreamResponse>;
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
 
   // Exactly one invite when the shadow has not already wounded us on initiative.
   await waitForPlayerCombatTurn(request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat && (state.hp ?? maxHp) >= maxHp) {
-    const disengage = page.locator('[data-combat-action-id="disengage"]');
-    await expect(disengage).toBeEnabled({ timeout: 20_000 });
-    stream = playStreamResponse(page);
-    await disengage.click();
-    await stream;
+    await clickCombatActionIdAwaitState(page, 'disengage', {
+      request,
+      token,
+      characterId: characterId!,
+    });
     await dismissTurnMomentIfPresent(page);
 
-    const stepBack = page.locator('[data-combat-action-id="step_back"]');
-    await expect(stepBack).toBeEnabled({ timeout: 20_000 });
-    stream = playStreamResponse(page);
-    await stepBack.click();
-    await stream;
+    await clickCombatActionIdAwaitState(page, 'step_back', {
+      request,
+      token,
+      characterId: characterId!,
+    });
     await dismissTurnMomentIfPresent(page);
 
-    await expect(endTurnBtn).toBeEnabled({ timeout: 20_000 });
-    stream = playStreamResponse(page);
-    await endTurnBtn.click();
-    await stream;
+    await clickCombatActionIdAwaitState(page, 'end_turn', {
+      request,
+      token,
+      characterId: characterId!,
+    });
     await dismissTurnMomentIfPresent(page);
   }
 
@@ -174,11 +180,14 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(state.second_wind_available).toBe(true);
   await expect(hero).toContainText(new RegExp(`${hpBeforeSecondWind}/${maxHp}`));
 
-  const secondWind = page.locator('[data-combat-action-id="second_wind"]');
+  await ensureCombatDeckTab(page, 'abilities');
+  const secondWind = deck.locator('[data-combat-action-id="second_wind"]');
   await expect(secondWind).toBeEnabled({ timeout: 20_000 });
-  stream = playStreamResponse(page);
-  await secondWind.click();
-  await stream;
+  await clickCombatActionIdAwaitState(page, 'second_wind', {
+    request,
+    token,
+    characterId: characterId!,
+  });
   await dismissTurnMomentIfPresent(page);
 
   state = await fetchCharacterState(request, token, characterId!);
@@ -207,5 +216,6 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(told.second_wind_available).toBe(false);
   expect((told.combatant?.hp ?? 0)).toBeGreaterThan(0);
   await expect(hero).toContainText(new RegExp(`${told.hp}/${maxHp}`));
-  await expect(page.locator('[data-combat-action-id="second_wind"]')).toHaveCount(0);
+  await ensureCombatDeckTab(page, 'abilities');
+  await expect(deck.locator('[data-combat-action-id="second_wind"]')).toHaveCount(0);
 });

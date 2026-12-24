@@ -303,6 +303,70 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    if (advantageSources.includes('shocking_grasp_metal') && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-shocking-metal`,
+        label: locale === 'cs' ? 'Kovová zbroj (výhoda)' : 'Metal armor (advantage)',
+        tone: 'hit',
+      });
+    }
+    if (advantageSources.includes('true_strike') && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-true-strike`,
+        label: locale === 'cs' ? 'Pravé zásahy (výhoda)' : 'True Strike (advantage)',
+        tone: 'hit',
+      });
+    }
+    if (beat.ray_frost_slow === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Mrazivý paprsek' : 'Ray of Frost');
+      chips.push({
+        id: `${kind}-ray-frost-slow`,
+        label: locale === 'cs'
+          ? `${spell}: −10 stop rychlosti do tvého příštího tahu`
+          : `${spell}: −10 ft speed until your next turn`,
+        tone: 'hit',
+      });
+    }
+    if (beat.chill_touch_healing_blocked === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Ledový dotek' : 'Chill Touch');
+      chips.push({
+        id: `${kind}-chill-heal-block`,
+        label: locale === 'cs'
+          ? `${spell}: protivník nezíská HP do tvého příštího tahu`
+          : `${spell}: foe cannot regain HP until your next turn`,
+        tone: 'hit',
+      });
+    }
+    if (beat.shocking_grasp_no_reactions === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Šokující stisk' : 'Shocking Grasp');
+      chips.push({
+        id: `${kind}-shocking-no-reactions`,
+        label: locale === 'cs'
+          ? `${spell}: protivník nemůže reagovat do tvého příštího tahu`
+          : `${spell}: foe cannot take reactions until your next turn`,
+        tone: 'hit',
+      });
+    }
+    const beamIndex = typeof beat.beam_index === 'number' ? beat.beam_index : null;
+    const beamTotal = typeof beat.beam_total === 'number' ? beat.beam_total : null;
+    if (beamIndex != null && beamTotal != null && beamTotal > 1 && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Paprsek zkázy' : 'Eldritch Blast');
+      chips.push({
+        id: `${kind}-eldritch-beam`,
+        label: locale === 'cs'
+          ? `${spell}: paprsek ${beamIndex}/${beamTotal}`
+          : `${spell}: beam ${beamIndex}/${beamTotal}`,
+        tone: 'neutral',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);
@@ -359,6 +423,20 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         : `Distance ${from} → ${to} ft`,
       tone: 'neutral',
     });
+    if (beat.provokes_opportunity_attack === false) {
+      const teleportExempt = beat.actor === 'player';
+      chips.push({
+        id: 'movement-no-oa',
+        label: locale === 'cs'
+          ? teleportExempt
+            ? 'Teleport — bez OA'
+            : 'Vynucený pohyb — bez OA'
+          : teleportExempt
+            ? 'Teleport — no opportunity attack'
+            : 'Forced move — no opportunity attack',
+        tone: 'neutral',
+      });
+    }
     return chips;
   }
 
@@ -527,6 +605,39 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs DC ${beat.dc})` : ''}`,
         tone: ok ? 'neutral' : 'hit',
       });
+      if (beat.splash_secondary === true) {
+        chips.push({
+          id: 'spell-acid-splash-secondary',
+          label: locale === 'cs'
+            ? 'Kyselina zasáhla i sousedního protivníka (do 5 stop)'
+            : 'Acid splashes an adjacent foe (within 5 ft)',
+          tone: 'hit',
+        });
+      }
+      if (beat.mockery_disadvantage === true) {
+        const spell = beat.spell_name
+          ? displaySpell(beat.spell_name, locale)
+          : (locale === 'cs' ? 'Škádlivá urážka' : 'Vicious Mockery');
+        chips.push({
+          id: 'spell-mockery-disadvantage',
+          label: locale === 'cs'
+            ? `${spell}: nevýhoda k dalšímu útoku protivníka`
+            : `${spell}: disadvantage on the foe's next attack`,
+          tone: 'hit',
+        });
+      }
+      if (beat.poison_spray === true) {
+        const spell = beat.spell_name
+          ? displaySpell(beat.spell_name, locale)
+          : (locale === 'cs' ? 'Jedovatý sprej' : 'Poison Spray');
+        chips.push({
+          id: 'spell-poison-spray',
+          label: locale === 'cs'
+            ? `${spell}: záchrana na Odolnost, dosah 10 stop`
+            : `${spell}: Constitution save, 10 ft range`,
+          tone: 'neutral',
+        });
+      }
     }
     const enemy = beat.enemy;
     if (enemy?.name && enemy.hp_current != null) {
@@ -562,9 +673,13 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? (locale === 'cs'
             ? `${spell}: výhoda k dalšímu obratnostnímu ověření`
             : `${spell}: advantage on your next Dexterity check`)
-          : (locale === 'cs'
-            ? `${spell}: výhoda k dalšímu vnímání`
-            : `${spell}: advantage on your next Perception check`);
+          : effect === 'true_strike'
+            ? (locale === 'cs'
+              ? `${spell}: výhoda k prvnímu útoku proti cíli příští kolo`
+              : `${spell}: advantage on your first attack against the target next turn`)
+            : (locale === 'cs'
+              ? `${spell}: výhoda k dalšímu vnímání`
+              : `${spell}: advantage on your next Perception check`);
     chips.push({ id: 'spell-utility', label, tone: 'hit' });
     return chips;
   }

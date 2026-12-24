@@ -2,7 +2,8 @@
 
 MVP constraints:
 - Single active ``combatant`` per fight; ``enemy_reaction_used`` applies to that foe only.
-- Forced movement and teleport are not modeled; they must not trigger OA (no fake hooks).
+- Modeled forced push / teleport record ``provokes_opportunity_attack: false`` on movement beats;
+  voluntary step-back still provokes OA via ``resolve_action`` combat movement.
 """
 
 from __future__ import annotations
@@ -19,8 +20,9 @@ FLAG_DISENGAGED = "disengaged"
 FLAG_ENEMY_REACTION_USED = "enemy_reaction_used"
 FLAG_ENEMY_RAY_FROST_SLOWED = "enemy_ray_of_frost_slowed"
 FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS = "enemy_shocking_grasp_no_reactions"
-# Documented contract for future forced-movement / teleport hooks (Sprint 30).
+# Documented contract for forced-movement / teleport hooks (Sprint 30+).
 VOLUNTARY_MOVEMENT_OA = True
+FORCED_MOVEMENT_PROVOKES_OA = False
 
 
 def movement_left_melee_reach(before_ft: int, after_ft: int) -> bool:
@@ -82,9 +84,34 @@ def opportunity_attack_preamble(*, attacker_is_player: bool, defender_name: str)
     return f"Opportunity attack — {defender_name} lashes out as you withdraw."
 
 
+def monster_from_combat_dict(data: dict | None) -> MonsterState | None:
+    if not data:
+        return None
+    from .models import MonsterState
+
+    fields = MonsterState.__dataclass_fields__
+    return MonsterState(**{key: data[key] for key in fields if key in data})
+
+
+def sync_adjacent_enemy_to_character(
+    character: CharacterState, monster: MonsterState | None
+) -> None:
+    if monster is None:
+        character.combat_adjacent_enemy = None
+    else:
+        from dataclasses import asdict
+
+        character.combat_adjacent_enemy = asdict(monster)
+
+
+def get_combat_adjacent_enemy(character: CharacterState) -> MonsterState | None:
+    return monster_from_combat_dict(character.combat_adjacent_enemy)
+
+
 def sync_monster_to_combatant(character: CharacterState, monster: MonsterState | None) -> None:
     if monster is None:
         character.combatant = None
+        character.combat_adjacent_enemy = None
     else:
         from dataclasses import asdict
 

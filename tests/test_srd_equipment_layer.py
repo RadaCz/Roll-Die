@@ -25,11 +25,13 @@ _EXPECTED_PIN_WEAPON_COUNT = 36
 _EXPECTED_PIN_ARMOR_COUNT = 13
 _EXPECTED_PDF_MATCHED_COUNT = 73
 _ENGINE_WEAPON_KEYS = (
+        "battleaxe",
         "dagger",
         "handaxe",
         "heavy_crossbow",
         "javelin",
         "light_crossbow",
+        "light_hammer",
         "longbow",
         "longsword",
         "mace",
@@ -38,7 +40,8 @@ _ENGINE_WEAPON_KEYS = (
         "scimitar",
         "shortbow",
         "shortsword",
-        "spear"
+        "spear",
+        "warhammer"
 )
 _ENGINE_ARMOR_KEYS = (
         "chain_mail",

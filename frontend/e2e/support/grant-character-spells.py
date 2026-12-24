@@ -15,11 +15,12 @@ from app.db import decode_character_state, encode_character_state  # noqa: E402
 
 def _parse_args(
     argv: list[str],
-) -> tuple[str, str, list[str], int | None, int | None, str | None]:
+) -> tuple[str, str, list[str], int | None, int | None, str | None, str | None]:
     if len(argv) < 3:
         raise SystemExit(
             "usage: grant-character-spells.py <e2e.db> <character_id> "
-            "[spell ...] [--distance-ft N] [--movement-ft N] [--condition ID]"
+            "[spell ...] [--distance-ft N] [--movement-ft N] [--condition ID] "
+            "[--character-class CLASS]"
         )
     db_path = argv[1]
     character_id = argv[2]
@@ -27,8 +28,13 @@ def _parse_args(
     distance_ft: int | None = None
     movement_ft: int | None = None
     condition_id: str | None = None
+    character_class: str | None = None
     i = 3
     while i < len(argv):
+        if argv[i] == "--character-class" and i + 1 < len(argv):
+            character_class = argv[i + 1]
+            i += 2
+            continue
         if argv[i] == "--distance-ft" and i + 1 < len(argv):
             distance_ft = int(argv[i + 1])
             i += 2
@@ -43,11 +49,11 @@ def _parse_args(
             continue
         spells.append(argv[i])
         i += 1
-    return db_path, character_id, spells, distance_ft, movement_ft, condition_id
+    return db_path, character_id, spells, distance_ft, movement_ft, condition_id, character_class
 
 
 def main() -> None:
-    db_path, character_id, spells, distance_ft, movement_ft, condition_id = _parse_args(
+    db_path, character_id, spells, distance_ft, movement_ft, condition_id, character_class = _parse_args(
         sys.argv
     )
     conn = sqlite3.connect(db_path)
@@ -58,12 +64,18 @@ def main() -> None:
     if row is None:
         raise SystemExit(f"character not found: {character_id}")
     payload = decode_character_state(row[0])
+    if character_class:
+        payload["character_class"] = character_class
+        from app.engine.spells import SPELLCASTING_ABILITIES
+
+        payload["spellcasting_ability"] = SPELLCASTING_ABILITIES.get(character_class, "charisma")
+    spell_class = payload.get("character_class") or ""
     prepared = list(payload.get("prepared_spells") or [])
     known = list(payload.get("known_spells") or [])
     for spell in spells:
         if spell in prepared or spell in known:
             continue
-        if payload.get("character_class") in {"wizard", "sorcerer", "bard"}:
+        if spell_class in {"wizard", "sorcerer", "bard"}:
             known.append(spell)
         else:
             prepared.append(spell)

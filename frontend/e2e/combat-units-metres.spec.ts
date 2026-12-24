@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ensureCombatDeckTab,
   fetchCharacterState,
   startCellarCombat,
   syncPlayScreen,
@@ -23,8 +24,6 @@ import {
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const ADVANCE_BTN = /^Advance\b|^Přiblížit|^Priblizit/i;
-
 function patchE2ECombatDistance(characterId: string, distanceFt: number) {
   const dbDir = process.env.E2E_DATABASE_DIRECTORY;
   const e2ePython = process.env.E2E_PYTHON;
@@ -79,7 +78,9 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   await expect(targetContext).toContainText(csMetres('18'));
   await expect(combat.locator('.combat-battlefield-caption')).toContainText(csMetres('18'));
 
-  const advance = page.getByRole('button', { name: ADVANCE_BTN });
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  await ensureCombatDeckTab(page, 'abilities');
+  const advance = deck.locator('[data-combat-action-id="advance"]');
   await expect(advance).toBeEnabled();
   const stream = playStreamResponse(page);
   await advance.click();

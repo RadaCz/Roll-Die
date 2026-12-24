@@ -11,6 +11,10 @@ import {
   actionRejectionCoach,
   playActionChips,
   primaryPlayChipKey,
+  resolveBackgroundFeatureChip,
+  scoreClassCapabilityChip,
+  scorePlayChip,
+  isAuthoredContinuationPlayChip,
   type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
@@ -18,6 +22,7 @@ import {
   firstSessionPlayHint,
   scenePrompt,
 } from '../game/gameActions';
+import { scenePackageForCharacter } from '../game/scenePackage';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { combatTurnStatusLine } from '../combat/combatTurnStatus';
@@ -32,8 +37,10 @@ import {
   heroSpellRows,
   spellEffectModeledForPlay,
   spellPickerBlockReasonKey,
+  spellsForPlayPicker,
 } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
+import { SpellPickerRow } from '../spells/SpellPickerRow';
 import {
   dismissExploreDiceCoach,
 } from '../game/playerOnboarding';
@@ -799,6 +806,66 @@ function isTravelChip(chip: { key: string; action?: string; run?: string; label:
   return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
 }
 
+function isMapTravelChip(chip: { key: string; run?: string }): boolean {
+  return chip.key === 'travel' || chip.run === 'map';
+}
+
+/** Owned sell chips only — buying fills the uncapped authored row and hides ledger/social beats. */
+function isOwnedMarketSellChip(
+  chip: { action?: string },
+  character: Character,
+): boolean {
+  if (character.location !== 'The Goblin Market' || character.in_combat) return false;
+  const action = (chip.action ?? '').toLowerCase();
+  if (!action.startsWith('sell ')) return false;
+  const item = action.slice('sell '.length).trim();
+  if (!item) return false;
+  const inv = (character.inventory ?? []).map(entry => entry.toLowerCase().trim());
+  if (inv.some(entry => entry === item || entry.includes(item))) return true;
+  return (character.nib_shop_offers ?? []).some(
+    offer => offer.kind === 'sell' && offer.action.toLowerCase() === action,
+  );
+}
+
+function isNibBellSocialChip(
+  chip: { key: string },
+  character: Character,
+): boolean {
+  const flags = character.quest_flags ?? {};
+  if (!flags.bell_quest_accepted || flags.bell_acquired || flags.bell_found) return false;
+  switch (chip.key.toLowerCase()) {
+    case 'market.ask_nib_bell':
+    case 'market.bluff_nib_bell':
+    case 'market.intimidate_nib_bell':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function isSpecificTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
+  const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
+  const key = chip.key.toLowerCase();
+  // A concrete, authored route is a scene move, not map clutter. This includes
+  // the first quest hop, the cellar's newly opened passage, and later
+  // continuation legs. Keep it in the capped primary deck so a player never
+  // has to open More actions just to follow the current objective.
+  return isTravelChip(chip)
+    && !isMapTravelChip(chip)
+    && (
+      key.startsWith('quest-travel-')
+      || key.includes('.travel')
+      || key.includes('.passage_')
+      || key.startsWith('travel.to_')
+      || (key.includes('.')
+        && hay.includes('travel to ')
+        && !/^travel to\b/i.test(chip.label.trim()))
+      || isAuthoredContinuationPlayChip(chip)
+      || hay.includes('echo ward')
+      || hay.includes('echo_ward')
+    );
+}
+
 function ExploreDiceChipButton({
   chip,
   busy,
@@ -905,18 +972,47 @@ function ExploreDiceChipButton({
   );
 }
 
+/** Authored continuation beats that must never be hidden behind the overflow menu. */
+function isAlwaysVisibleAuthoredChip(
+  chip: { key: string },
+): boolean {
+  const key = chip.key.toLowerCase();
+  // These are authored continuation beats, not generic scene flavour. Keep
+  // the explicit corridor discovery visible even when the row also has a
+  // concrete travel leg and a class/background chip.
+  if (key.startsWith('quest-travel-')) return true;
+  return isAuthoredContinuationPlayChip(chip);
+}
+
 /** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
 const PIN_EXPLORE_DICE_MIN_HEIGHT = 400;
 
+function effectiveViewportHeight(): number {
+  if (typeof window === 'undefined') return 0;
+  const visual = window.visualViewport;
+  if (!visual) return window.innerHeight;
+  const keyboardGap = window.innerHeight - visual.height - (visual.offsetTop || 0);
+  // Software keyboard shrinks the visual viewport while layout height stays put.
+  if (keyboardGap > 48) return visual.height;
+  return window.innerHeight;
+}
+
 function usePinExploreDiceChipRow(): boolean {
   const [pinned, setPinned] = useState(
-    () => typeof window !== 'undefined' && window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT,
+    () => typeof window !== 'undefined' && effectiveViewportHeight() >= PIN_EXPLORE_DICE_MIN_HEIGHT,
   );
   useEffect(() => {
-    const sync = () => setPinned(window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT);
+    const sync = () => setPinned(effectiveViewportHeight() >= PIN_EXPLORE_DICE_MIN_HEIGHT);
     sync();
     window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
+    const visual = window.visualViewport;
+    visual?.addEventListener('resize', sync);
+    visual?.addEventListener('scroll', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      visual?.removeEventListener('resize', sync);
+      visual?.removeEventListener('scroll', sync);
+    };
   }, []);
   return pinned;
 }
@@ -933,6 +1029,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const [action, setAction] = useState('');
   const [selectedSpell, setSelectedSpell] = useState('');
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
+  const [sceneActionsOpen, setSceneActionsOpen] = useState(false);
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [pendingChipKey, setPendingChipKey] = useState('');
@@ -942,7 +1039,9 @@ export function ActionComposer(props: PlayScreenProps) {
     if (!busy) setPendingChipKey('');
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
-  const modeledPickerSpells = characterSpells.filter(spell => spellEffectModeledForPlay(character, spell));
+  const modeledPickerSpells = spellsForPlayPicker(character, spells, busy);
+  const pickerCantripSpells = modeledPickerSpells.filter(spell => spell.level === 0);
+  const pickerLeveledSpells = modeledPickerSpells.filter(spell => spell.level > 0);
   const castablePickerSpells = modeledPickerSpells.filter(
     spell => !spellPickerBlockReasonKey(character, spell, busy),
   );
@@ -976,6 +1075,103 @@ export function ActionComposer(props: PlayScreenProps) {
     characterSpells.length > 0,
     hasPotion,
   );
+  // Keep the active scene readable, but never bury the next authored journey
+  // leg. A specific continuation route is a primary move (not overflow), while
+  // the generic map opener stays available through More actions.
+  const contextChips = sceneChips.filter(chip => !isTravelChip(chip));
+  const pinnedCellarInspect = contextChips.find(chip => chip.key === 'cellar.inspect_panel');
+  const scenePkg = scenePackageForCharacter(character);
+  const rankedContextChips = [...contextChips].sort((left, right) => {
+    const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
+    if (scoreDelta !== 0) return scoreDelta;
+    return contextChips.indexOf(left) - contextChips.indexOf(right);
+  });
+  const specificTravelChips = sceneChips
+    .filter(isSpecificTravelChip)
+    .sort((left, right) => {
+      const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
+      if (scoreDelta !== 0) return scoreDelta;
+      return sceneChips.indexOf(left) - sceneChips.indexOf(right);
+    });
+  const specificTravelChip = specificTravelChips[0];
+  const authoredTravelChips = specificTravelChips.filter(isAlwaysVisibleAuthoredChip);
+  const genericSpecificTravelChip = specificTravelChips.find(
+    chip => !isAlwaysVisibleAuthoredChip(chip),
+  );
+  const backgroundFeature = resolveBackgroundFeatureChip(character, t);
+  const backgroundFeatureContext = backgroundFeature
+    ? contextChips.find(
+      chip => (chip.action ?? '').toLowerCase() === backgroundFeature.action.toLowerCase(),
+    )
+    : undefined;
+  const classCapabilityContext = contextChips.find(
+    chip => scoreClassCapabilityChip(character, chip) > 0
+      && !/^attack\b/i.test(chip.action ?? ''),
+  ) ?? contextChips.find(chip => scoreClassCapabilityChip(character, chip) > 0);
+  // Keep the established scene-package lead for ordinary authored actions. The
+  // score is still used for the explicit always-visible set and for route
+  // selection, but replacing the lead wholesale makes older scenes silently
+  // lose their intended social/class action when a route is also present.
+  const primaryContext = contextChips.find(chip => chip.key === primaryChip);
+  const objectiveContext = primaryContext ?? rankedContextChips[0];
+  const pinnedMarketContext = rankedContextChips.filter(
+    chip => isOwnedMarketSellChip(chip, character) || isNibBellSocialChip(chip, character),
+  );
+  const authoredPriorityContext = [
+    ...rankedContextChips.filter(isAlwaysVisibleAuthoredChip),
+    ...pinnedMarketContext,
+    // A one-time background feature is authored content with a real engine
+    // effect. Treat it like a continuation, otherwise a crowded scene can
+    // silently move it behind More actions.
+    ...(backgroundFeatureContext ? [backgroundFeatureContext] : []),
+  ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
+  const contextCap = specificTravelChip ? 2 : 3;
+  const orderedContextChips = [
+    ...(pinnedCellarInspect ? [pinnedCellarInspect] : []),
+    ...authoredPriorityContext.filter(chip => chip.key !== pinnedCellarInspect?.key),
+    ...(objectiveContext && objectiveContext.key !== pinnedCellarInspect?.key
+      && !authoredPriorityContext.some(chip => chip.key === objectiveContext.key)
+      ? [objectiveContext]
+      : []),
+    ...(backgroundFeatureContext
+      && backgroundFeatureContext.key !== pinnedCellarInspect?.key
+      && backgroundFeatureContext.key !== objectiveContext?.key
+      && !authoredPriorityContext.some(chip => chip.key === backgroundFeatureContext.key)
+      ? [backgroundFeatureContext]
+      : []),
+    ...(classCapabilityContext
+      && classCapabilityContext.key !== pinnedCellarInspect?.key
+      && classCapabilityContext.key !== objectiveContext?.key
+      && classCapabilityContext.key !== backgroundFeatureContext?.key
+      && !authoredPriorityContext.some(chip => chip.key === classCapabilityContext.key)
+      ? [classCapabilityContext]
+      : []),
+    ...rankedContextChips.filter(
+      chip => chip.key !== pinnedCellarInspect?.key
+        && !authoredPriorityContext.some(priorityChip => priorityChip.key === chip.key)
+        && chip.key !== objectiveContext?.key
+        && chip.key !== backgroundFeatureContext?.key
+        && chip.key !== classCapabilityContext?.key,
+    ),
+  ];
+  const authoredContextKeys = new Set(authoredPriorityContext.map(chip => chip.key));
+  const nonAuthoredContextChips = orderedContextChips.filter(chip => !authoredContextKeys.has(chip.key));
+  const primaryContextChips = [
+    ...authoredPriorityContext,
+    ...nonAuthoredContextChips.slice(0, Math.max(0, contextCap - authoredPriorityContext.length)),
+  ];
+  const primarySceneChips = [
+    ...primaryContextChips,
+    ...authoredTravelChips,
+    ...(genericSpecificTravelChip
+      && !authoredTravelChips.some(chip => chip.key === genericSpecificTravelChip.key)
+      ? [genericSpecificTravelChip]
+      : []),
+  ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
+  const visibleSceneChips = primarySceneChips;
+  const additionalSceneChips = sceneChips.filter(
+    chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
+  );
 
   const actionSpellName = action.match(/^(?:cast|kouzli(?:t)?)\s+(.+?)(?:\s+at\s+.+)?$/i)?.[1]?.trim().replace(/\s+/g, ' ').toLowerCase();
   const actionSpell = characterSpells.find(spell => spell.name.toLowerCase() === actionSpellName);
@@ -1001,10 +1197,12 @@ export function ActionComposer(props: PlayScreenProps) {
   };
 
   const closeActionMenu = useCallback(() => setActionMenuOpen(false), []);
+  const closeSceneActions = useCallback(() => setSceneActionsOpen(false), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
   const closeSpellSheet = useCallback(() => setSpellSheetOpen(false), []);
 
   useOverlayDismiss(actionMenuOpen, closeActionMenu, menuToggleRef);
+  useOverlayDismiss(sceneActionsOpen, closeSceneActions, menuToggleRef);
   useOverlayDismiss(helpOpen, closeHelp, menuToggleRef);
   useOverlayDismiss(spellSheetOpen, closeSpellSheet, menuToggleRef);
 
@@ -1018,7 +1216,15 @@ export function ActionComposer(props: PlayScreenProps) {
     first?.focus();
   }, [actionMenuOpen]);
 
+  useEffect(() => {
+    setSceneActionsOpen(false);
+    setSpellSheetOpen(false);
+    setActionMenuOpen(false);
+    setHelpOpen(false);
+  }, [character.location, character.scene_package?.scene_id]);
+
   const handleChip = (chip: PlayActionChip) => {
+    closeSceneActions();
     if (chip.run === 'map') {
       onOpenMap?.();
       return;
@@ -1117,10 +1323,10 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
-      {sceneChips.length > 0 && (
+      {visibleSceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {sceneChips.map((chip, index) => {
+            {visibleSceneChips.map((chip, index) => {
               const chipPending = busy && pendingChipKey === chip.key;
               return (
               <button
@@ -1131,7 +1337,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 title={chip.action ? t(chip.action) : undefined}
                 className={[
                   'suggested-chip',
-                  index >= 3 || isTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
+                  index >= 3 || isMapTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
                   chip.key === primaryChip ? 'suggested-chip-primary' : '',
                   chipPending ? 'suggested-chip-pending' : '',
                 ].filter(Boolean).join(' ')}
@@ -1147,6 +1353,20 @@ export function ActionComposer(props: PlayScreenProps) {
             );
             })}
           </div>
+          {additionalSceneChips.length > 0 && (
+            <button
+              type="button"
+              className="suggested-actions-more-toggle"
+              data-testid="suggested-actions-more"
+              data-action-count={additionalSceneChips.length}
+              aria-haspopup="dialog"
+              aria-expanded={sceneActionsOpen}
+              disabled={busy}
+              onClick={() => setSceneActionsOpen(true)}
+            >
+              {t('More actions')} · {additionalSceneChips.length}
+            </button>
+          )}
         </div>
       )}
       {exploreChip && pinExploreDiceRow && !character.in_combat && (
@@ -1161,6 +1381,49 @@ export function ActionComposer(props: PlayScreenProps) {
             t={t}
           />
         </div>
+      )}
+      {sceneActionsOpen && additionalSceneChips.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="composer-sheet-backdrop"
+            aria-label={t('Close')}
+            onClick={closeSceneActions}
+          />
+          <div
+            className="composer-action-sheet scene-actions-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('More actions')}
+          >
+            <div className="composer-action-sheet-head">
+              <p className="composer-action-sheet-title">{t('More actions')}</p>
+              <button
+                type="button"
+                className="composer-help-close"
+                aria-label={t('Close')}
+                onClick={closeSceneActions}
+              >
+                ×
+              </button>
+            </div>
+            <ul className="composer-action-sheet-list">
+              {additionalSceneChips.map(chip => (
+                <li key={chip.key}>
+                  <button
+                    type="button"
+                    data-interaction-id={chip.key}
+                    disabled={busy}
+                    onClick={() => handleChip(chip)}
+                  >
+                    <span aria-hidden="true">{chipGlyph(chip.key, chip.label)}</span>{' '}
+                    {t(chip.label)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
       {actionMenuOpen && (
         <>
@@ -1211,6 +1474,20 @@ export function ActionComposer(props: PlayScreenProps) {
                   <button type="button" disabled={busy} onClick={() => runMenuAction(() => onAction('rest'))}>◎ {t('Rest')}</button>
                 </li>
               )}
+              {additionalSceneChips.length > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      closeActionMenu();
+                      setSceneActionsOpen(true);
+                    }}
+                  >
+                    ⋯ {t('More actions')}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
@@ -1237,30 +1514,62 @@ export function ActionComposer(props: PlayScreenProps) {
                 ×
               </button>
             </div>
-            <ul className="composer-spell-sheet-list">
-              {modeledPickerSpells.map(spell => {
-                const blocked = spellPickerBlockReasonKey(character, spell, busy);
-                return (
-                <li key={spell.name}>
-                  <button
-                    type="button"
-                    disabled={Boolean(blocked)}
-                    className={selectedSpell === spell.name ? 'selected' : undefined}
-                    onClick={() => {
-                      setSelectedSpell(spell.name);
-                      setAction(buildCastAction(character, spell.name));
-                      closeSpellSheet();
-                      actionInputRef.current?.focus();
-                    }}
-                  >
-                    <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                    <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                    {blocked ? <small>{t(CAST_BLOCK_MESSAGES[blocked])}</small> : null}
-                  </button>
-                </li>
-                );
-              })}
-            </ul>
+            {pickerCantripSpells.length > 0 ? (
+              <section className="composer-spell-picker-group" aria-label={t('Cantrips')}>
+                <h3 className="composer-spell-picker-group-title">{t('Cantrips')}</h3>
+                <ul className="composer-spell-sheet-list">
+                  {pickerCantripSpells.map(spell => {
+                    const blocked = spellPickerBlockReasonKey(character, spell, busy);
+                    return (
+                      <li key={spell.name}>
+                        <SpellPickerRow
+                          spell={spell}
+                          locale={locale}
+                          t={t}
+                          selected={selectedSpell === spell.name}
+                          disabled={Boolean(blocked)}
+                          blockMessage={blocked ? t(CAST_BLOCK_MESSAGES[blocked]) : null}
+                          onPick={() => {
+                            setSelectedSpell(spell.name);
+                            setAction(buildCastAction(character, spell.name));
+                            closeSpellSheet();
+                            actionInputRef.current?.focus();
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            {pickerLeveledSpells.length > 0 ? (
+              <section className="composer-spell-picker-group" aria-label={t('Leveled spells')}>
+                <h3 className="composer-spell-picker-group-title">{t('Leveled spells')}</h3>
+                <ul className="composer-spell-sheet-list">
+                  {pickerLeveledSpells.map(spell => {
+                    const blocked = spellPickerBlockReasonKey(character, spell, busy);
+                    return (
+                      <li key={spell.name}>
+                        <SpellPickerRow
+                          spell={spell}
+                          locale={locale}
+                          t={t}
+                          selected={selectedSpell === spell.name}
+                          disabled={Boolean(blocked)}
+                          blockMessage={blocked ? t(CAST_BLOCK_MESSAGES[blocked]) : null}
+                          onPick={() => {
+                            setSelectedSpell(spell.name);
+                            setAction(buildCastAction(character, spell.name));
+                            closeSpellSheet();
+                            actionInputRef.current?.focus();
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
           </div>
         </>
       )}

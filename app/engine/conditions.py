@@ -17,6 +17,7 @@ DAZED_ID = "dazed"
 TURNED_ID = "turned"
 DISADVANTAGE_NEXT_ATTACK = "disadvantage_next_attack"
 ADVANTAGE_NEXT_ATTACK = "advantage_next_attack"
+CANNOT_REGAIN_HP = "cannot_regain_hp"
 UNCONSCIOUS_ID = "unconscious"
 
 DODGE_ENDING_CONDITIONS = frozenset({
@@ -420,6 +421,14 @@ def monster_next_attack_advantage(monster: MonsterState) -> bool:
     return monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK)
 
 
+def monster_advantage_next_attack_source(monster: MonsterState) -> str | None:
+    for cond in monster_conditions(monster):
+        if cond.get("condition_id") == ADVANTAGE_NEXT_ATTACK:
+            source = cond.get("source_id")
+            return str(source) if source else None
+    return None
+
+
 def consume_monster_advantage(monster: MonsterState) -> bool:
     if not monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK):
         return False
@@ -453,6 +462,40 @@ def consume_monster_disadvantage(monster: MonsterState) -> bool:
         c for c in monster_conditions(monster) if c.get("condition_id") != DISADVANTAGE_NEXT_ATTACK
     ]
     return True
+
+
+def monster_cannot_regain_hp(monster: MonsterState) -> bool:
+    return monster_has_condition(monster, CANNOT_REGAIN_HP)
+
+
+def clear_monster_cannot_regain_hp(monster: MonsterState) -> bool:
+    if not monster_cannot_regain_hp(monster):
+        return False
+    monster.conditions = [
+        c for c in monster_conditions(monster) if c.get("condition_id") != CANNOT_REGAIN_HP
+    ]
+    return True
+
+
+def try_apply_monster_healing(
+    monster: MonsterState,
+    amount: int,
+    *,
+    source: str = "healing",
+) -> tuple[int, list[str]]:
+    """Apply healing to a monster unless a regain block (Chill Touch) is active."""
+    if amount <= 0:
+        return 0, []
+    if monster_cannot_regain_hp(monster):
+        return 0, [
+            f"{monster.name} cannot regain hit points ({source} blocked by Chill Touch)."
+        ]
+    before = monster.hp
+    monster.hp = min(monster.max_hp, monster.hp + amount)
+    gained = monster.hp - before
+    if gained <= 0:
+        return 0, []
+    return gained, [f"{monster.name} regains {gained} hit points ({source})."]
 
 
 def condition_labels(character: CharacterState) -> list[str]:

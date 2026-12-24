@@ -853,13 +853,15 @@ async def get_economy(user: User = Depends(get_user_by_token)) -> dict:
                 await session.commit()
                 tier = "lite"
     stars_on = stars_payments_enabled(settings)
+    dev_checkout_on = bool(settings.dev_checkout_enabled)
     return {
         "balance": economy.to_units(user.energy_tenths),
         "balance_tenths": user.energy_tenths,
         "tier": tier,
         "tiers": _available_narration_tiers(),
-        "packages": economy.package_list(include_stars=stars_on),
+        "packages": economy.package_list(include_stars=stars_on or dev_checkout_on),
         "stars_payments_enabled": stars_on,
+        "dev_checkout_enabled": dev_checkout_on,
     }
 
 @app.post("/economy/tier")
@@ -959,6 +961,39 @@ async def admin_stars_refund(
     if result is None:
         raise HTTPException(404, "No paid Stars invoice for that charge id")
     return result
+
+
+@app.post("/economy/dev-checkout")
+@limiter.limit(get_settings().economy_tier_rate_limit, key_func=session_or_client_ip_key)
+async def dev_checkout_narrator_credits(
+    request: Request,
+    body: TopUpRequest,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Local / staging checkout — grants credits without Telegram Stars (DEV_CHECKOUT_ENABLED only)."""
+    if not get_settings().dev_checkout_enabled:
+        raise HTTPException(503, "Dev checkout is not enabled on this deployment.")
+    try:
+        package = economy.package_for(body.package)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    async with Session() as session:
+        record = await session.get(User, user.id)
+        if not record:
+            raise HTTPException(404, "User not found")
+        record.energy_tenths += package.mana_tenths
+        session.add(
+            EnergyTransaction(
+                user_id=record.id,
+                amount_tenths=package.mana_tenths,
+                reason="dev_checkout",
+                detail=package.key,
+                balance_after=record.energy_tenths,
+            )
+        )
+        await session.commit()
+    logger.info(f"Dev checkout for {user.username}: +{economy.to_units(package.mana_tenths)} ({package.key})")
+    return {"balance": economy.to_units(record.energy_tenths), "balance_tenths": record.energy_tenths}
 
 
 @app.post("/economy/topup")
@@ -1441,7 +1476,13 @@ async def action(
         billing_tier,
         stored_tier,
         state_changed,
-    ) = await commit_action_turn(character_id, payload, user, idempotency_key)
+    ) = await commit_action_turn(
+        character_id,
+        payload,
+        user,
+        idempotency_key,
+        telegram_init_data=request.headers.get("X-Telegram-Init-Data"),
+    )
     if replayed:
         logger.info(f"Replayed committed turn for character {character_id}")
         return response
@@ -1510,7 +1551,13 @@ async def action_stream(
         billing_tier,
         stored_tier,
         state_changed,
-    ) = await commit_action_turn(character_id, payload, user, idempotency_key)
+    ) = await commit_action_turn(
+        character_id,
+        payload,
+        user,
+        idempotency_key,
+        telegram_init_data=request.headers.get("X-Telegram-Init-Data"),
+    )
 
     async def events():
         yield sse_message("turn", response.model_dump())
@@ -1655,6 +1702,8 @@ async def commit_action_turn(
     payload: ActionRequest,
     user: User,
     idempotency_key: str,
+    *,
+    telegram_init_data: str | None = None,
 ) -> tuple[ActionResponse, NarrationContext | None, int | None, str, bool, int, str, str, bool]:
     """Resolve and persist the engine turn under the version fence.
 
@@ -1667,6 +1716,14 @@ async def commit_action_turn(
       4. write state, ledger entry, event and idempotency receipt in ONE commit
       5. return the committed turn; narration happens after the commit
     """
+    from app.auth.telegram_action import verify_action_telegram_init_data
+
+    verify_action_telegram_init_data(
+        telegram_init_data,
+        user,
+        settings=get_settings(),
+    )
+
     text = payload.action.strip()
     requested_interaction_id = (payload.interaction_id or "").strip()
     if not text:
@@ -2113,6 +2170,126 @@ async def e2e_cellar_goblin_combat(
             "first_combat_entered",
             character_id=character_id,
             metadata={"location": character.location, "source": "e2e_hook"},
+        )
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/cellar-animated-armor-combat")
+async def e2e_cellar_animated_armor_combat(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E combat: Whispering Cellar animated armor (metal), player turn, action free."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.encounters import build_monster
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.location = "The Whispering Cellar"
+        character.in_combat = False
+        character.combatant = None
+        character.combat_reaction_pending = {}
+        monster = build_monster(character.difficulty, "animated_armor")
+        character.in_combat = True
+        character.combat_round = 1
+        character.combat_turn = "player"
+        character.combat_flags = {
+            "action_used": False,
+            "bonus_action_used": False,
+            "reaction_used": False,
+        }
+        character.combat_distance_ft = MELEE_REACH_FT
+        character.combat_movement_remaining_ft = character.speed
+        mark_player_turn_start(character)
+        character.combatant = asdict(monster)
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            ),
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await append_funnel_event(
+            session,
+            "first_combat_entered",
+            character_id=character_id,
+            metadata={"location": character.location, "source": "e2e_hook", "foe": "animated_armor"},
+        )
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/cellar-hobgoblin-acid-splash-combat")
+async def e2e_cellar_hobgoblin_acid_splash_combat(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E combat: hobgoblin primary + adjacent goblin (Acid Splash rider), player turn."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.encounters import build_monster, seed_combat_adjacent_ally
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.location = "The Whispering Cellar"
+        character.in_combat = False
+        character.combatant = None
+        character.combat_adjacent_enemy = None
+        character.combat_reaction_pending = {}
+        monster = build_monster(character.difficulty, "hobgoblin")
+        character.in_combat = True
+        character.combat_round = 1
+        character.combat_turn = "player"
+        character.combat_flags = {
+            "action_used": False,
+            "bonus_action_used": False,
+            "reaction_used": False,
+        }
+        character.combat_distance_ft = 30
+        character.combat_movement_remaining_ft = character.speed
+        mark_player_turn_start(character)
+        character.combatant = asdict(monster)
+        seed_combat_adjacent_ally(character, monster)
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            ),
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await append_funnel_event(
+            session,
+            "first_combat_entered",
+            character_id=character_id,
+            metadata={"location": character.location, "source": "e2e_hook", "foe": "hobgoblin"},
         )
         await session.commit()
         return character_api_payload(character)
@@ -2674,6 +2851,41 @@ async def e2e_pin_next_skill_success(
             raise HTTPException(404, "Character not found")
         character = load_character_state(decode_character_state(record.payload))
         character.quest_flags[E2E_PIN_NEXT_SKILL_SUCCESS] = True
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/pin-next-monster-save-fail")
+async def e2e_pin_next_monster_save_fail(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: force the next monster saving throw to fail (natural 1 + modifier). Harness-only."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.e2e_rng import E2E_PIN_NEXT_MONSTER_SAVE_FAIL
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.quest_flags[E2E_PIN_NEXT_MONSTER_SAVE_FAIL] = True
         claimed = await session.execute(
             update(CharacterRecord)
             .where(

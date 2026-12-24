@@ -194,6 +194,38 @@ describe('CharacterScreen V2', () => {
     unmount();
   });
 
+  it('groups modeled spells into cantrip and known spell chip grids', () => {
+    const spellsList: Spell[] = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', range: '120 feet', text: 'Zap.', effect_modeled: true },
+      { name: 'Magic Missile', level: 1, school: 'evocation', range: '120 feet', text: 'Darts.', effect_modeled: true },
+      { name: 'Shield', level: 1, school: 'abjuration', range: 'Self', text: 'Nope.', effect_modeled: false },
+    ];
+    const wiz: Character = {
+      ...hero,
+      character_class: 'wizard',
+      known_spells: ['Fire Bolt', 'Magic Missile', 'Shield'],
+      prepared_spells: ['Fire Bolt', 'Magic Missile', 'Shield'],
+      spell_slots: { 1: 1 },
+      max_spell_slots: { 1: 1 },
+      spellcasting_ability: 'int',
+    };
+    render(
+      <LocaleProvider>
+        <CharacterScreen
+          character={wiz}
+          characters={[wiz]}
+          spells={spellsList}
+          onSelect={() => {}}
+          onCreate={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('list', { name: /Cantrips|Cantripty/i })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /Known spells|Známá kouzla/i })).toBeInTheDocument();
+    expect(screen.getAllByText('Fire Bolt').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Magic Missile').length).toBeGreaterThanOrEqual(1);
+  });
+
   it('shows darkvision range in meters and narrative hint on the character sheet (cs)', () => {
     localStorage.setItem('app_locale', 'cs');
     const elf: Character = {

@@ -17,6 +17,7 @@ def test_backend_postgres_job_runs_fast_layer_on_postgres():
     assert 'pytest -q -m "not slow"' in postgres_block
     assert "DOUPE_LIVE_HTTP" in postgres_block
     assert "public.ecr.aws/docker/library/postgres:16" in postgres_block
+    assert "Start PostgreSQL (ECR mirror, retry image pull)" in postgres_block
     assert "Build API Docker image" in postgres_block
     assert "doupe-api:ci alembic check" in postgres_block
     assert "doupedraka_runtime_ci" in postgres_block

@@ -56,6 +56,7 @@ _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "spare-the-dying": ("spare_dying", "", None, None),
     "light": ("light", "", None, None),
     "mage-hand": ("mage_hand", "", None, None),
+    "true-strike": ("true_strike", "", None, None),
     "mage-armor": ("mage_armor", "", None, None),
     "shield": ("reaction_shield", "", None, None),
     "misty-step": ("teleport", "30", None, None),
@@ -113,6 +114,7 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Poison Spray",
     "Ray of Frost",
     "Shocking Grasp",
+    "True Strike",
 )
 
 

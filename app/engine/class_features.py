@@ -214,6 +214,9 @@ def mark_player_turn_start(character: CharacterState) -> None:
     # character's next turn begins.
     character.dodging = False
     clear_enemy_spell_riders(character)
+    from .true_strike import arm_true_strike_at_player_turn_start
+
+    arm_true_strike_at_player_turn_start(character)
     reset_player_turn_economy(character)
     reset_movement_on_player_turn(character)
 

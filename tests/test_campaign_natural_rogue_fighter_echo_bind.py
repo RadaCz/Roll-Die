@@ -49,7 +49,7 @@ def test_natural_rogue_echo_ward_bind_with_thieves_tools():
 
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_WARNING_CHARM in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
 
 
 def test_natural_fighter_echo_ward_bind_with_dex_disarm():
@@ -61,4 +61,4 @@ def test_natural_fighter_echo_ward_bind_with_dex_disarm():
 
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_WARNING_CHARM in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"

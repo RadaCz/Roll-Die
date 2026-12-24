@@ -115,6 +115,28 @@ describe('combatDisplay', () => {
     expect(isFirstCombatEncounter([])).toBe(false);
   });
 
+  it('treats an attack-opened first fight as the debut encounter', () => {
+    const attackOpened: JournalEvent[] = [
+      {
+        id: 2,
+        action: 'attack goblin scout',
+        result: 'Initiative: you 14 (DEX), Goblin scout 11 (DEX). You act first.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const secondFight = [
+      ...attackOpened,
+      {
+        id: 8,
+        action: 'explore',
+        result: 'An enemy appears: Goblin scout (7 HP).\nInitiative: you 10 (DEX), Goblin scout 12 (DEX). Goblin scout acts first.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    expect(isFirstCombatEncounter(attackOpened)).toBe(true);
+    expect(isFirstCombatEncounter(secondFight)).toBe(false);
+  });
+
   it('connects a natural survey roll of 1 to combat without mislabeling a forced noise encounter', () => {
     const naturalSpawn: JournalEvent = {
       id: 1,

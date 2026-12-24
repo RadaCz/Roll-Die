@@ -18,11 +18,16 @@ KEEN_SENSES = "keen_senses"
 FEY_ANCESTRY = "fey_ancestry"
 DWARVEN_RESILIENCE = "dwarven_resilience"
 STONECUNNING = "stonecunning"
+DWARVEN_COMBAT_TRAINING = "dwarven_combat_training"
 LUCKY = "lucky"
 BRAVE = "brave"
 HUMAN_VERSATILE = "versatile"
 
-DEFERRED_TRAITS: frozenset[str] = frozenset({TRANCE, "halfling_nimbleness", "dwarven_combat_training"})
+DWARVEN_COMBAT_TRAINING_WEAPONS: frozenset[str] = frozenset(
+    {"battleaxe", "handaxe", "light_hammer", "warhammer"}
+)
+
+DEFERRED_TRAITS: frozenset[str] = frozenset({TRANCE, "halfling_nimbleness"})
 
 
 @dataclass(frozen=True)
@@ -62,7 +67,12 @@ MVP_RACE_TRAITS: dict[str, tuple[ModeledRaceTrait, ...]] = {
             "Double proficiency on History checks about stonework (tagged checks).",
             modeled=True,
         ),
-        _trait("dwarven_combat_training", "Dwarven Combat Training", "Weapon proficiencies.", modeled=False, deferred=True),
+        _trait(
+            DWARVEN_COMBAT_TRAINING,
+            "Dwarven Combat Training",
+            "Proficiency with battleaxe, handaxe, light hammer, and warhammer.",
+            modeled=True,
+        ),
     ),
     "halfling": (
         _trait(LUCKY, "Lucky", "Reroll natural 1 on attacks, ability checks, and saves.", modeled=True),
@@ -85,13 +95,26 @@ def darkvision_range_ft(character: CharacterState) -> int | None:
     return None
 
 
-def ensure_race_proficiencies(character: CharacterState) -> None:
-    """Idempotent backfill for legacy saves (Elf Perception)."""
-    if character.race != "elf":
+def ensure_dwarf_weapon_proficiencies(character: CharacterState) -> None:
+    """Dwarven Combat Training — weapon keys resolve in equipment.weapon_proficiency()."""
+    if character.race != "dwarf":
         return
-    skills = list(character.skill_proficiencies)
-    if "Perception" not in skills:
-        character.skill_proficiencies = skills + ["Perception"]
+
+
+def dwarf_combat_training_weapon(character: CharacterState, weapon_key: str) -> bool:
+    if character.race != "dwarf":
+        return False
+    return weapon_key.casefold() in DWARVEN_COMBAT_TRAINING_WEAPONS
+
+
+def ensure_race_proficiencies(character: CharacterState) -> None:
+    """Idempotent backfill for legacy saves (Elf Perception; dwarf weapon hooks)."""
+    if character.race == "elf":
+        skills = list(character.skill_proficiencies)
+        if "Perception" not in skills:
+            character.skill_proficiencies = skills + ["Perception"]
+    elif character.race == "dwarf":
+        ensure_dwarf_weapon_proficiencies(character)
 
 
 def halfling_lucky_reroll(

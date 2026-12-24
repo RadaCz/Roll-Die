@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
+  combatActionIdEnabled,
+  ensureCombatDeckTab,
   fetchCharacterState,
   refreshCombatUiAfterFixtureMutation,
   seedCellarGoblinCombat,
@@ -43,6 +45,7 @@ test('fighter attacks through main combat deck', async ({ page, request }, testI
   const token = await apiTelegramToken(request, initData);
   const before = await fetchCharacterState(request, token, characterId!);
   await openCombatDeck(page, request, token, characterId!);
+  await ensureCombatDeckTab(page, 'weapons');
   const attackBtn = page.locator('[data-combat-action-id="attack"]');
   await expect(attackBtn).toBeEnabled();
   const stream = page.waitForResponse(
@@ -68,8 +71,7 @@ test('wizard casts a picked modeled spell through combat deck', async ({ page, r
   const hero = await fetchCharacterState(request, token, characterId!);
   expect(hero.known_spells?.length ?? 0).toBeGreaterThan(0);
   await openCombatDeck(page, request, token, characterId!);
-  const castHub = page.locator('[data-combat-action-id="abilities"]');
-  await castHub.click();
+  await ensureCombatDeckTab(page, 'spells');
   const spellBtn = page.locator('[data-combat-action-id^="spell-"]').first();
   await expect(spellBtn).toBeVisible();
   await spellBtn.click();
@@ -99,7 +101,7 @@ test('cleric opens combat deck after spell picks', async ({ page, request }, tes
   const hero = await fetchCharacterState(request, token, characterId!);
   expect(hero.prepared_spells?.length ?? 0).toBeGreaterThan(0);
   await openCombatDeck(page, request, token, characterId!);
-  await expect(page.locator('[data-combat-action-id="attack"]')).toBeVisible();
+  expect(await combatActionIdEnabled(page, 'attack')).toBe(true);
 });
 
 test('step-by-step wizard persists chosen spells on character sheet', async ({ page }, testInfo) => {

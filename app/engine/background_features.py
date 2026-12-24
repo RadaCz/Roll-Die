@@ -35,7 +35,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Shrine of the Forgotten",
         FLAG_ACOLYTE,
         re.compile(
-            r"\b(?:seek|request|use)\b.{0,40}\b(?:shelter of the faithful|temple shelter|útočiště víry)\b",
+            r"\b(?:seek|request|use|požád\w*|žád\w*|hled\w*|vyhled\w*)\b.{0,40}"
+            r"\b(?:shelter of the faithful|temple shelter|útočiště víry)\b",
             re.IGNORECASE,
         ),
         "seek shelter of the faithful",
@@ -45,7 +46,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Goblin Market",
         FLAG_CRIMINAL,
         re.compile(
-            r"\b(?:use|call on|contact)\b.{0,32}\b(?:criminal contact|underworld contact|kontakt z podsvětí)\b",
+            r"\b(?:use|call on|contact|využ\w*|zavol\w*|oslov\w*)\b.{0,32}"
+            r"\b(?:criminal contact|underworld contact|kontakt z podsvětí|kontakt(?:u)? podsvětí)\b",
             re.IGNORECASE,
         ),
         "use criminal contact",
@@ -55,7 +57,7 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Sunken Corridor",
         FLAG_FOLK_HERO,
         re.compile(
-            r"\b(?:call on|invoke|use|spolehnout(?:\s+na)?)\b.{0,32}"
+            r"\b(?:call on|invoke|use|spolehn\w*(?:\s+na)?)\b.{0,32}"
             r"\b(?:rustic hospitality|lidovou pohostinnost|pohostinnost)\b",
             re.IGNORECASE,
         ),
@@ -66,7 +68,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Vault of Echoes",
         FLAG_SAGE,
         re.compile(
-            r"\b(?:use|apply)\b.{0,32}\b(?:researcher training|researcher|výzkumník|výzkum)\b",
+            r"\b(?:use|apply|použij\w*|využij\w*|uplatn\w*)\b.{0,32}"
+            r"\b(?:researcher training|researcher|výzkumník\w*|výzkum\w*)\b",
             re.IGNORECASE,
         ),
         "use researcher training",
@@ -87,7 +90,8 @@ FEATURES: tuple[BackgroundFeatureSpec, ...] = (
         "The Underground River",
         FLAG_HERMIT,
         re.compile(
-            r"\b(?:share|invoke|recall)\b.{0,40}\b(?:hermit discovery|your discovery|poustevnické zjevení)\b",
+            r"\b(?:share|invoke|recall|vzpom\w*|připom\w*|sdíl\w*)\b.{0,40}"
+            r"\b(?:hermit discovery|your discovery|poustevnické zjevení)\b",
             re.IGNORECASE,
         ),
         "share hermit discovery",

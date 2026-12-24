@@ -8,6 +8,7 @@ from .models import CharacterState, MonsterState
 
 DEFAULT_START_DISTANCE_FT = 5
 MELEE_REACH_FT = 5
+THUNDERWAVE_PUSH_FT = 10
 
 # Encounter-specific opening distance (feet).
 ENCOUNTER_START_DISTANCE_FT: dict[str, int] = {
@@ -157,6 +158,25 @@ def enemy_movement_toward(character: CharacterState, profile: MonsterCombatProfi
         return []
     character.combat_distance_ft = distance - step
     return [f"{profile.template_key.replace('_', ' ').title()} closes {step} ft (now {character.combat_distance_ft} ft)."]
+
+
+def apply_forced_enemy_push_away(
+    character: CharacterState,
+    push_ft: int,
+) -> tuple[int, int, list[str]]:
+    """SRD forced movement — increases distance without provoking opportunity attacks."""
+    before = max(0, int(character.combat_distance_ft or 0))
+    step = max(0, int(push_ft))
+    after = before + step
+    character.combat_distance_ft = after
+    foe = (
+        character.combatant.get("name", "the enemy")
+        if character.combatant
+        else "the enemy"
+    )
+    return before, after, [
+        f"Forced movement pushes {foe} {step} ft away (now {after} ft) — no opportunity attack."
+    ]
 
 
 def enemy_retreat_from_melee(character: CharacterState, profile: MonsterCombatProfile, *, target_ft: int = 30) -> list[str]:

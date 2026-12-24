@@ -60,7 +60,7 @@ def test_natural_quiet_pay_path_to_echo_ward_bind():
     resolve_echo_bind(game, hero)
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_WARNING_CHARM in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
     assert "echo_ward_complete" in hero.quest_flags
 
     return_from_echo_crypt_to_shrine(game, hero)
@@ -88,7 +88,7 @@ def test_natural_chapter_one_bridge_to_echo_silence_and_caldus():
     assert hero.quest_flags.get(FLAG_SILENCED)
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_MUTED_DUST in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
 
     return_from_echo_crypt_to_shrine(game, hero)
     line = _caldus_echo_ward_line(hero, hero.quest_flags)
@@ -118,7 +118,7 @@ def test_natural_chapter_one_bridge_to_echo_fight_and_caldus():
     assert hero.quest_flags.get(FLAG_FOUGHT)
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_MUTED_DUST in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
 
     return_from_echo_crypt_to_shrine(game, hero)
     line = _caldus_echo_ward_line(hero, hero.quest_flags)
@@ -148,7 +148,7 @@ def test_natural_chapter_one_cleric_bridge_to_echo_fight_and_caldus():
     assert hero.quest_flags.get(FLAG_FOUGHT)
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_MUTED_DUST in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
 
     return_from_echo_crypt_to_shrine(game, hero)
     line = _caldus_echo_ward_line(hero, hero.quest_flags)
@@ -178,7 +178,7 @@ def test_natural_chapter_one_wizard_bridge_to_echo_fight_and_caldus():
     assert hero.quest_flags.get(FLAG_FOUGHT)
     assert hero.quest_flags.get(FLAG_COMPLETE)
     assert ITEM_MUTED_DUST in hero.inventory
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "chapter_two_pilgrim_epilogue"
 
     return_from_echo_crypt_to_shrine(game, hero)
     line = _caldus_echo_ward_line(hero, hero.quest_flags)

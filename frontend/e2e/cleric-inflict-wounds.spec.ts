@@ -58,9 +58,9 @@ async function combatDeck(page: Page) {
 
 async function openInflictWoundsSpellDeck(page: Page) {
   const deck = await combatDeck(page);
-  const hub = deck.locator('[data-combat-action-id="abilities"]');
+  const hub = deck.getByTestId('combat-deck-tab-spells');
   await expect(hub).toBeVisible({ timeout: 15_000 });
-  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+  if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
   const spellButton = deck.locator('[data-combat-action-id="spell-Inflict Wounds"]');

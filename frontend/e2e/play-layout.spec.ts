@@ -12,6 +12,7 @@ import {
   assertNoHorizontalOverflow,
   alignPlayCompactOpeningStake,
   assertPlayStoryFillsMiddle,
+  scrollLatestPlayNarrationIntoView,
   simulateMobileKeyboard,
 } from './mobile-helpers.ts';
 import {
@@ -185,6 +186,15 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(chipMetrics.hasFadeMask).toBe(false);
     assertComposerGroundTruth(composerTruth, viewport.width);
 
+    const moreActions = page.getByTestId('suggested-actions-more');
+    await expect(moreActions).toBeVisible();
+    await moreActions.click();
+    const moreActionsDialog = page.getByRole('dialog', { name: /Další akce|More actions/i });
+    await expect(moreActionsDialog).toBeVisible();
+    await expect(moreActionsDialog.locator('button[data-interaction-id]')).toHaveCount(2);
+    await moreActionsDialog.getByRole('button', { name: /Zavřít|Close/i }).click();
+    await expect(moreActionsDialog).toBeHidden();
+
     await expect(page.locator('#adventure-action-input')).toBeEnabled();
     await expect(page.locator('#adventure-action-input')).toHaveAttribute(
       'placeholder',
@@ -246,6 +256,17 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await expect(input).toBeFocused();
     await expect(input).toBeInViewport({ ratio: 0.99 });
     await assertComposerAboveBottomNav(page);
+    const playActionsToggle = page.getByRole('button', { name: /Herní akce|Play actions/i });
+    await playActionsToggle.click();
+    const playActionsDialog = page.getByRole('dialog', { name: /Herní akce|Play actions/i });
+    await expect(playActionsDialog).toBeVisible();
+    await expect(playActionsDialog.getByRole('button', { name: /Cestovat|Travel/i })).toBeVisible();
+    const overflowFromMenu = playActionsDialog.getByRole('button', { name: /Další akce|More actions/i });
+    await expect(overflowFromMenu).toBeVisible();
+    await overflowFromMenu.click();
+    await expect(page.getByRole('dialog', { name: /Další akce|More actions/i })).toBeVisible();
+    await page.getByRole('dialog', { name: /Další akce|More actions/i })
+      .getByRole('button', { name: /Zavřít|Close/i }).click();
     await page.screenshot({ path: testInfo.outputPath('keyboard.png'), scale: 'css' });
     await input.clear();
     await page.setViewportSize(viewport);
@@ -261,6 +282,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await expect(latest.locator('.journal-action')).toContainText('Prohlédnout kamennou desku');
     const narration = latest.locator('.journal-narration-prose').first();
     await expect(narration).toContainText(/deska|rýhy|škrábanc/i);
+    await scrollLatestPlayNarrationIntoView(page);
     await expect(narration).toBeInViewport({ ratio: 0.99 });
     await page.screenshot({ path: testInfo.outputPath('inspect.png'), scale: 'css' });
     await expect(scene.getByTestId('play-situation-title')).toContainText(/škrábanc/i);

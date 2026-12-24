@@ -12,7 +12,10 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  clickCombatActionIdAwaitState,
   combatActionIdEnabled,
+  combatActionDeckTab,
+  ensureCombatDeckTab,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
@@ -78,6 +81,8 @@ async function clickCombatId(page: Page, actionId: string) {
   await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   await expect(deck).toBeVisible({ timeout: 20_000 });
+  const deckTab = combatActionDeckTab(actionId);
+  if (deckTab) await ensureCombatDeckTab(page, deckTab);
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
   await expect(button).toBeVisible({ timeout: 15_000 });
   await expect(button).toBeEnabled({ timeout: 15_000 });
@@ -121,8 +126,8 @@ const clericBellWardenBlessTurn: BellWardenPlayerTurnHook = async ({ page, state
   if (/bless/i.test(String(state.concentration_spell ?? ''))) return false;
   if (clericSpellSlotsRemaining(state) <= 0) return false;
   if (!(await combatActionIdEnabled(page, 'spell-Bless'))) return false;
-  const abilities = page.locator('[data-combat-action-id="abilities"]').first();
-  if ((await abilities.getAttribute('aria-expanded')) !== 'true') {
+  const abilities = page.getByTestId('combat-deck-tab-spells');
+  if ((await abilities.getAttribute('aria-selected')) !== 'true') {
     await abilities.click();
   }
   await clickCombatId(page, 'spell-Bless');
@@ -260,12 +265,13 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
           return;
         }
         await syncPlayScreen(page);
-        const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-        if (await button.isVisible().catch(() => false) && await button.isEnabled().catch(() => false)) {
+        if (await combatActionIdEnabled(page, actionId)) {
           return;
         }
         await endTurnIfNeeded();
       }
+      const deckTab = combatActionDeckTab(actionId);
+      if (deckTab) await ensureCombatDeckTab(page, deckTab);
       await expect(
         deck.locator(`[data-combat-action-id="${actionId}"]`).first(),
         `${actionId} must become enabled on a fresh player action`,
@@ -288,9 +294,9 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.channel_divinity_available).toBe(true);
     expect(state.hp ?? 0).toBeGreaterThan(0);
     // Sacred Flame cantrip floor first (same fresh action window), then Channel next turn.
-    const castSpell = page.locator('[data-combat-action-id="abilities"]');
+    const castSpell = page.getByTestId('combat-deck-tab-spells');
     await expect(castSpell).toBeVisible({ timeout: 15_000 });
-    if ((await castSpell.getAttribute('aria-expanded')) !== 'true') {
+    if ((await castSpell.getAttribute('aria-selected')) !== 'true') {
       await castSpell.click();
     }
     await clickCombatId(page, 'spell-Sacred Flame');
@@ -320,10 +326,11 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       await syncPlayScreen(page);
     }
     expect(state.channel_divinity_available ?? (await fetchCharacterState(request, token, characterId!)).channel_divinity_available).toBe(true);
-    await expect(page.locator('[data-combat-action-id="turn_undead"]').first()).toBeEnabled({
-      timeout: 20_000,
+    await clickCombatActionIdAwaitState(page, 'turn_undead', {
+      request,
+      token,
+      characterId: characterId!,
     });
-    await clickCombatId(page, 'turn_undead');
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.channel_divinity_available).toBe(false);

@@ -8,7 +8,8 @@ from dataclasses import asdict
 import pytest
 
 from app.engine.catalog import ABILITY_ORDER, standard_abilities
-from app.engine.equipment import load_character_state
+from app.engine.equipment import attack_modifier, load_character_state, weapon_proficiency
+from app.engine.equipment import WEAPONS
 from app.engine.race_features import (
     apply_poison_damage_resistance,
     darkvision_range_ft,
@@ -39,6 +40,11 @@ def test_reference_traits_modeled_flags():
     assert nimble["deferred"] is True
     trance = next(t for t in public_race_reference_traits("elf") if t["trait_id"] == "trance")
     assert trance["deferred"] is True
+    combat = next(
+        t for t in public_race_reference_traits("dwarf") if t["trait_id"] == "dwarven_combat_training"
+    )
+    assert combat["modeled"] is True
+    assert combat["deferred"] is False
 
 
 def test_enrich_character_dict_darkvision(game: GameEngine):
@@ -52,6 +58,46 @@ def test_enrich_character_dict_darkvision(game: GameEngine):
 def test_elf_keen_senses_perception_on_create(game: GameEngine):
     elf = _fighter(game, "elf")
     assert "Perception" in elf.skill_proficiencies
+
+
+def test_dwarf_combat_training_weapon_proficiency(game: GameEngine):
+    base = dict(standard_abilities("wizard"))
+    dwarf_wiz = game.create_character(1, "Dwarf Wiz", "dwarf", "wizard", base)
+    human_wiz = game.create_character(1, "Human Wiz", "human", "wizard", base)
+    for weapon in ("battleaxe", "handaxe", "light_hammer", "warhammer"):
+        assert weapon_proficiency(dwarf_wiz, weapon)
+        assert not weapon_proficiency(human_wiz, weapon)
+    assert not weapon_proficiency(dwarf_wiz, "longsword")
+
+
+def test_dwarf_combat_training_attack_bonus_on_handaxe(game: GameEngine):
+    base = dict(standard_abilities("wizard"))
+    dwarf_wiz = game.create_character(1, "Dwarf Wiz", "dwarf", "wizard", base)
+    human_wiz = game.create_character(1, "Human Wiz", "human", "wizard", base)
+    handaxe = WEAPONS["handaxe"]
+    assert attack_modifier(dwarf_wiz, handaxe) == attack_modifier(human_wiz, handaxe) + 2
+
+
+def test_crypt_spare_warhammer_once(game: GameEngine):
+    from app.engine.discoveries import try_chapter_spare_finds
+
+    dwarf = _fighter(game, "dwarf")
+    dwarf.location = "The Forgotten Crypt"
+    result = try_chapter_spare_finds(dwarf, "search the burial niche for a warhammer")
+    assert result is not None and result.state_changed
+    assert dwarf.inventory.count("warhammer") == 1
+    again = try_chapter_spare_finds(dwarf, "look for the maul in the niche")
+    assert again is not None and not again.state_changed
+
+
+def test_dwarf_combat_training_warhammer_in_weapons_catalog(game: GameEngine):
+    warhammer = WEAPONS["warhammer"]
+    assert warhammer.damage == "1d8"
+    assert warhammer.damage_type == "bludgeoning"
+    base = dict(standard_abilities("wizard"))
+    dwarf_wiz = game.create_character(1, "Dwarf Wiz", "dwarf", "wizard", base)
+    human_wiz = game.create_character(1, "Human Wiz", "human", "wizard", base)
+    assert attack_modifier(dwarf_wiz, warhammer) == attack_modifier(human_wiz, warhammer) + 2
 
 
 def test_elf_perception_backfill_on_load(game: GameEngine):

@@ -67,6 +67,9 @@ test('kill simulation: about:blank return keeps hero, location, and journal stat
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 45_000 });
+  // Scene-first play_reload: heading alone is insufficient — stakes shell must survive reload.
+  await expect(page.getByTestId('adventure-scene-context')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId('play-world-location')).toBeVisible();
   await assertContinueMapQuestsNav(page);
   await waitForAdventureComposerReady(page);
 

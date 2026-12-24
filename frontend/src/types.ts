@@ -366,6 +366,8 @@ export interface TurnResolutionBeat {
   damage_rolled?: number;
   half_damage_on_success?: boolean;
   distance_ft?: { from: number; to: number };
+  /** False when SRD forced movement / teleport must not provoke opportunity attacks. */
+  provokes_opportunity_attack?: boolean;
   healing?: number;
   source?: string;
   source_label?: string;
@@ -440,6 +442,8 @@ export interface Economy {
   tiers: Array<{ key: string; label: string; cost: number; description: string }>;
   packages: Array<{ key: string; label: string; mana: number; price_rub: number; price_stars?: number }>;
   stars_payments_enabled?: boolean;
+  /** Grants narrator credits without Telegram Stars when DEV_CHECKOUT_ENABLED (local/staging). */
+  dev_checkout_enabled?: boolean;
 }
 
 export type AppScreen =

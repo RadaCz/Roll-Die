@@ -119,37 +119,41 @@ export async function scrollPlayFeedProseIntoViewport(locator: Locator, minRatio
       // Fall through to chapter-main scroll nudge.
     }
     return locator.evaluate((el, min) => {
-    const viewportRatio = (node: Element) => {
-      const r = node.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const ix = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
-      const iy = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-      const area = r.width * r.height;
-      return area > 0 ? (ix * iy) / area : 0;
-    };
-    const main = document.querySelector(
-      '.adventure-screen.play-chapter-one-layout .play-chapter-main, .play-chapter-main',
-    );
-    const target = el instanceof HTMLElement ? el : null;
-    if (!target) return 0;
-    const margin = 12;
-    for (let guard = 0; guard < 16; guard += 1) {
-      const ratio = viewportRatio(target);
-      if (ratio >= min) return ratio;
-      if (main instanceof HTMLElement && main.scrollHeight > main.clientHeight + 2) {
-        const r = target.getBoundingClientRect();
-        if (r.top < margin) main.scrollTop += r.top - margin;
-        else if (r.bottom > window.innerHeight - margin) main.scrollTop += r.bottom - (window.innerHeight - margin);
-        else if (r.top > margin + 8) main.scrollTop += r.top - (margin + 8);
-        const maxScroll = main.scrollHeight - main.clientHeight;
-        if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
-        if (main.scrollTop < 0) main.scrollTop = 0;
-        continue;
+      const main = document.querySelector(
+        '.adventure-screen.play-chapter-one-layout .play-chapter-main, .play-chapter-main',
+      );
+      const viewportRatio = (node: Element) => {
+        const r = node.getBoundingClientRect();
+        const mainRect = main instanceof HTMLElement ? main.getBoundingClientRect() : null;
+        const left = Math.max(r.left, 0, mainRect?.left ?? 0);
+        const top = Math.max(r.top, 0, mainRect?.top ?? 0);
+        const right = Math.min(r.right, window.innerWidth, mainRect?.right ?? window.innerWidth);
+        const bottom = Math.min(r.bottom, window.innerHeight, mainRect?.bottom ?? window.innerHeight);
+        const ix = Math.max(0, right - left);
+        const iy = Math.max(0, bottom - top);
+        const area = r.width * r.height;
+        return area > 0 ? (ix * iy) / area : 0;
+      };
+      const target = el instanceof HTMLElement ? el : null;
+      if (!target) return 0;
+      const margin = 12;
+      for (let guard = 0; guard < 16; guard += 1) {
+        const ratio = viewportRatio(target);
+        if (ratio >= min) return ratio;
+        if (main instanceof HTMLElement && main.scrollHeight > main.clientHeight + 2) {
+          const r = target.getBoundingClientRect();
+          const mainRect = main.getBoundingClientRect();
+          if (r.top < mainRect.top + margin) main.scrollTop += r.top - (mainRect.top + margin);
+          else if (r.bottom > mainRect.bottom - margin) main.scrollTop += r.bottom - (mainRect.bottom - margin);
+          else if (r.top > mainRect.top + margin + 8) main.scrollTop += r.top - (mainRect.top + margin + 8);
+          const maxScroll = main.scrollHeight - main.clientHeight;
+          if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
+          if (main.scrollTop < 0) main.scrollTop = 0;
+          continue;
+        }
+        target.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
-      target.scrollIntoView({ block: 'center', inline: 'nearest' });
-    }
-    return viewportRatio(target);
+      return viewportRatio(target);
   }, minRatio);
   }, {
     message: `prose should reach viewport ratio ≥ ${minRatio} inside mobile play scrollport`,

@@ -33,6 +33,11 @@ export const E2E_TELEGRAM_ID = {
   /** Seeded cleric — corridor waterway stalker Light coaching (not Bandit Camp). */
   corridorClericStalkerLight: 777_000_052,
   banditSoldierRankFreeText: 777_000_053,
+  marketCriminalContactFreeText: 777_000_054,
+  shrineAcolyteShelterFreeText: 777_000_055,
+  corridorFolkHeroHospitalityFreeText: 777_000_056,
+  vaultSageResearchFreeText: 777_000_057,
+  riverHermitDiscoveryFreeText: 777_000_058,
   backgroundFeatures: 778_000_000,
   rogueCunning: 779_000_000,
   clericChannel: 779_100_000,
@@ -40,6 +45,8 @@ export const E2E_TELEGRAM_ID = {
   combatUiResolve: 779_300_000,
   combatExplorationContinuity: 779_400_000,
   firstSurveyCombatHandoff: 781_120_012,
+  /** Human wizard — cellar goblin scout via API; first journal spawn + Shield reaction window. */
+  firstFightReactionGuide: 781_120_013,
   banditMercyNibContinuity: 779_500_000,
   banditMoralAftermathUi: 779_600_000,
   altarMoralAftermathUi: 779_700_000,
@@ -75,6 +82,14 @@ export const E2E_TELEGRAM_ID = {
   fighterDuelingFinish: 781_060_001,
   /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
   wizardRayOfFrost: 780_850_001,
+  /** Harness bard (DB grant): Vicious Mockery save-fail → disadvantage chip. Name must stay Lyra Mock. */
+  bardViciousMockery: 781_041_001,
+  /** Harness wizard (DB grant): Chill Touch surviving hit → healing block chip. Name must stay Fenn Chill. */
+  wizardChillTouch: 781_042_001,
+  /** Harness wizard (DB grant): Shocking Grasp vs metal armor → advantage chip. Name must stay Voss Spark. */
+  wizardShockingGraspMetal: 781_042_002,
+  /** Harness wizard (DB grant): Acid Splash adjacent goblin → splash chip. Name must stay Sera Acid. */
+  wizardAcidSplash: 781_042_003,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
   /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
@@ -118,6 +133,8 @@ export const E2E_TELEGRAM_ID = {
   wizardLight: 781_010_001,
   /** Human cleric who casts default Spare the Dying while standing. Name must stay Nia. */
   clericSpareDying: 781_020_001,
+  /** Elf wizard who casts True Strike in a cellar fight. Name must stay Voss True. */
+  wizardTrueStrike: 781_030_001,
   /**
    * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
    * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.

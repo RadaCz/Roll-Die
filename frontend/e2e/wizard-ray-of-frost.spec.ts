@@ -8,15 +8,17 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   clickCombatActionIdAwaitState,
   combatActionIdEnabled,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
   settleCombatEconomyForMainAction,
   syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
-  completeCellarPanelViaUi,
   submitAdventureAction,
   tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
+import { pinNextE2eSkillSuccess } from './echo-ward-ui-helpers.ts';
 import {
   CELLAR_HEADING,
   ENTER_ADVENTURE_BTN,
@@ -105,7 +107,12 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   } else {
     await submitAdventureAction(page, 'inspect the stone panel');
   }
-  state = await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_force');
+  // This scenario specifically asserts the noisy force route. Pin only the
+  // intended engine check so a legitimate failed Athletics roll cannot make
+  // the UI helper fall through to the wizard's preferred quiet Mage Hand chip.
+  await pinNextE2eSkillSuccess(request, token, characterId!);
+  await submitAdventureAction(page, 'force open the stone panel');
+  state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.cellar_panel_noise_alert).toBe(true);
   for (let attempt = 0; attempt < 8 && !state.in_combat; attempt += 1) {
     const survey = page.getByTestId('explore-dice-chip');
@@ -139,6 +146,16 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
     /Ray of Frost/i,
     { timeout: 15_000 },
   );
+
+  const castEvents = await fetchCharacterEvents(request, token, characterId!, 40);
+  const frostAttack = flattenResolutionBeats(castEvents).find(
+    beat => beat.kind === 'attack' && /ray of frost/i.test(String(beat.spell_name ?? '')),
+  );
+  expect(frostAttack?.outcome, 'Ray of Frost must resolve an attack beat').toBe('hit');
+  expect(frostAttack?.ray_frost_slow, 'Surviving hit should carry the slow rider').toBe(true);
+  await expect(
+    page.locator('.combat-result-chip', { hasText: /−10 ft speed|10 stop rychlosti/i }),
+  ).toBeVisible({ timeout: 15_000 });
 
   const cast = await fetchCharacterState(request, token, characterId!);
   expect(cast.known_spells ?? []).toContain('Ray of Frost');

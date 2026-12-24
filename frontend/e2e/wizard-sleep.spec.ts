@@ -109,9 +109,9 @@ test('Wizard creation keeps Sleep and combat casts it', async ({ page, request }
   await dismissTurnMomentIfPresent(page);
   await waitForPlayerCombatTurn(request, token, characterId!);
 
-  const hub = page.locator('[data-combat-action-id="abilities"]');
+  const hub = page.getByTestId('combat-deck-tab-spells');
   await expect(hub).toBeVisible({ timeout: 15_000 });
-  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+  if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
   const sleepButton = page.locator('[data-combat-action-id="spell-Sleep"]');

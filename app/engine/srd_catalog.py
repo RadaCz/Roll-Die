@@ -35,6 +35,7 @@ PIN_FILES = {
 ENGINE_CONDITION_IDS = frozenset(
     {
         "advantage_next_attack",
+        "cannot_regain_hp",
         "dazed",
         "disadvantage_next_attack",
         "faerie_fire",

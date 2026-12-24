@@ -49,6 +49,177 @@ describe('AC16-4 resolution chips', () => {
     expect(plain).not.toContain('weapon +');
   });
 
+  it('surfaces Acid Splash adjacent-target rider on the save chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Acid Splash',
+      splash_secondary: true,
+      success: false,
+      damage: 6,
+      dc: 15,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-acid-splash-secondary')).toBe(true);
+    expect(en.some(c => c.label.includes('within 5 ft'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('5 stop'))).toBe(true);
+  });
+
+  it('surfaces True Strike utility and attack advantage chips', () => {
+  const utility: TurnResolutionBeat = {
+    kind: 'spell_utility',
+    actor: 'hero',
+    spell_name: 'True Strike',
+    utility_effect: 'true_strike',
+  };
+  expect(beatToChips(utility, 'en').some(c => c.label.includes('next turn'))).toBe(true);
+  const attack: TurnResolutionBeat = {
+    kind: 'attack',
+    actor: 'hero',
+    attack_roll: { natural: 18, second_d20: 4, modifier: 5, total: 23, advantage: true },
+    advantage_sources: ['true_strike'],
+    target_ac: 18,
+    outcome: 'hit',
+    damage: { total: 6 },
+  };
+  expect(beatToChips(attack, 'en').some(c => c.id === 'attack-true-strike')).toBe(true);
+  });
+
+  it('surfaces Ray of Frost slow rider on the attack chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Ray of Frost',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      ray_frost_slow: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-ray-frost-slow')).toBe(true);
+    expect(en.some(c => c.label.includes('−10 ft speed'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('10 stop'))).toBe(true);
+  });
+
+  it('surfaces Vicious Mockery disadvantage on a failed save chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Vicious Mockery',
+      success: false,
+      damage: 4,
+      dc: 13,
+      mockery_disadvantage: true,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-mockery-disadvantage')).toBe(true);
+    expect(en.some(c => c.label.includes('disadvantage'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nevýhoda'))).toBe(true);
+  });
+
+  it('surfaces Chill Touch healing block on a surviving hit', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Chill Touch',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      chill_touch_healing_blocked: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-chill-heal-block')).toBe(true);
+    expect(en.some(c => c.label.includes('cannot regain HP'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nezíská HP'))).toBe(true);
+  });
+
+  it('surfaces Shocking Grasp no-reactions rider on a surviving hit', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Shocking Grasp',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      shocking_grasp_no_reactions: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-shocking-no-reactions')).toBe(true);
+    expect(en.some(c => c.label.includes('cannot take reactions'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nemůže reagovat'))).toBe(true);
+  });
+
+  it('surfaces Eldritch Blast beam index on multi-beam attacks', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Eldritch Blast',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      beam_index: 2,
+      beam_total: 2,
+      damage: { total: 5 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
+    expect(en.some(c => c.label.includes('beam 2/2'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('paprsek 2/2'))).toBe(true);
+  });
+
+  it('surfaces Poison Spray constitution range rider on save damage', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 8,
+      dc: 13,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-poison-spray')).toBe(true);
+    expect(en.some(c => c.label.includes('Constitution save'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
+  });
+
+  it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Shocking Grasp',
+      attack_roll: {
+        natural: 18,
+        second_d20: 4,
+        modifier: 5,
+        total: 23,
+        advantage: true,
+      },
+      advantage_sources: ['shocking_grasp_metal'],
+      target_ac: 18,
+      outcome: 'hit',
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-shocking-metal')).toBe(true);
+    expect(en.some(c => c.label === 'Metal armor (advantage)')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Kovová zbroj (výhoda)')).toBe(true);
+  });
+
   it('surfaces Echo-shard Bell weakness advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
@@ -453,5 +624,32 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(beat, 'en')[0]?.label).not.toMatch(/Bless/i);
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('4 (druhý 17; nevýhoda)');
     expect(beatToChips(beat, 'cs')[0]?.label).not.toMatch(/Požehnání/i);
+  });
+
+  it('surfaces forced movement without opportunity attack on movement beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'movement',
+      actor: 'enemy',
+      distance_ft: { from: 5, to: 15 },
+      provokes_opportunity_attack: false,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'movement-no-oa')).toBe(true);
+    expect(en.some(c => c.label === 'Forced move — no opportunity attack')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Vynucený pohyb — bez OA')).toBe(true);
+  });
+
+  it('surfaces player teleport without opportunity attack on movement beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'movement',
+      actor: 'player',
+      distance_ft: { from: 5, to: 35 },
+      provokes_opportunity_attack: false,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.label === 'Teleport — no opportunity attack')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
   });
 });

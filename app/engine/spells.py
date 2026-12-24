@@ -133,20 +133,8 @@ def resolve_modeled_spell_effect(
 
 
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
-    "Acid Splash": ("a second creature within 5 feet of the first",),
-    "Chill Touch": (
-        "the target cannot regain hit points until the start of your next turn",
-        "undead targets have disadvantage on attack rolls against you",
-    ),
-    "Shocking Grasp": (
-        "advantage on the attack if the target is wearing metal armor",
-    ),
-    "True Strike": (
-        "concentration; advantage on your first attack against the target on your next turn",
-    ),
     "Guidance": (
         "the d4 is rolled when cast, then spent on the next ability or skill check",
-        "self only",
     ),
     "Light": (
         "no darkness system; the next Perception check has advantage instead of a 20-foot light",
@@ -176,6 +164,7 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Spare the Dying": {"concentration": False, "casting_time": "action"},
     "Light": {"concentration": False, "casting_time": "action"},
     "Mage Hand": {"concentration": False, "casting_time": "action"},
+    "True Strike": {"concentration": True, "casting_time": "action"},
     "Faerie Fire": {"concentration": True, "casting_time": "action"},
     "Charm Person": {"concentration": False, "casting_time": "action"},
     # Hunger of Hadar is an engine-only level-three extension because the

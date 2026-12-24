@@ -22,7 +22,14 @@ export function combatTurnStatusLine(
       : t('The narrator is shaping the moment…');
   }
   if (isReactionWindow(character)) {
-    return t('Reaction — choose Shield or decline.');
+    const kind = character.combat_reaction_pending?.kind;
+    if (kind === 'uncanny_dodge_vs_attack') {
+      return t('Reaction — Uncanny Dodge or decline.');
+    }
+    if (kind === 'shield_vs_attack') {
+      return t('Reaction — choose Shield or decline.');
+    }
+    return t('Reaction — resolve before continuing.');
   }
   if (isPlayerCombatTurn(character) && playerParalyzed(character)) {
     return t('You are paralyzed this turn and cannot act.');

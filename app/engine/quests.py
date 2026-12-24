@@ -243,6 +243,13 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
         "The Forgotten Crypt",
     ),
+    # Chapter Two epilogue — pilgrim river / silt-heart (overlay lived here without spine ids).
+    QuestStepPublic(
+        "chapter_two_pilgrim_epilogue",
+        "Walk the pilgrim river epilogue",
+        "After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.",
+        "The Underground River",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -1087,6 +1094,8 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(flags.get("echo_ward_quest_accepted") or flags.get("echo_ward_complete"))
     if step_id == "echo_ward_complete":
         return bool(flags.get("echo_ward_complete"))
+    if step_id == "chapter_two_pilgrim_epilogue":
+        return bool(flags.get("waterway_river_ledger_closed"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
@@ -1103,6 +1112,7 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         "green_hand_campaign_complete",
         "echo_ward_quest_accepted",
         "echo_ward_complete",
+        "chapter_two_pilgrim_epilogue",
     }:
         return True
     if step_id == "bell_acquired":
@@ -1205,6 +1215,10 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
     if step_id == "echo_ward_complete":
         return bool(
             flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete")
+        )
+    if step_id == "chapter_two_pilgrim_epilogue":
+        return bool(
+            flags.get("echo_ward_complete") and not flags.get("waterway_river_ledger_closed")
         )
     if flags.get("chapter_one_complete"):
         return False

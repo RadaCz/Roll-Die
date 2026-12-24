@@ -1723,6 +1723,13 @@ async function mapHopToNamed(
   }
 
   const place = LOCATION_BUTTON[destName]!;
+  // MapNodeState derives its lock/adjacency view from the current ScenePackage.
+  // Some UI journeys mutate the authoritative character through a fixture API
+  // between hops; reload the app before asserting the graph so the test proves
+  // the player-facing map contract instead of inspecting a stale scene package.
+  if (!before.in_combat) {
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId);
+  }
   await openMap(page);
   // The visible graph is the primary map route now. Older helpers used to find
   // route-list buttons even when that list was always open; it is collapsed by

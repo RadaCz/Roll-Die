@@ -90,6 +90,18 @@ def test_refuse_iou_unspent_changes_travel_chips():
     assert "market.press_refuse_iou" in _ids(build_scene_package(hero))
 
 
+def test_refuse_iou_remains_available_after_chapter_completion_until_collected():
+    _, hero = _hero(
+        MARKET,
+        mc_refused_bandit=True,
+        mc_bandit_refuse_scrap_taken=True,
+        chapter_one_complete=True,
+        caldus_warden_victory_reported=True,
+    )
+
+    assert "market.press_refuse_iou" in _ids(build_scene_package(hero))
+
+
 def test_altar_favor_outranks_runner_cache_on_same_travel_exit():
     _, hero = _hero(
         CORRIDOR,

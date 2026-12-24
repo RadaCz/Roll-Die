@@ -2099,7 +2099,6 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         if (
             flags.get("mc_bandit_refuse_scrap_taken")
             and not flags.get("mc_bandit_refuse_iou_collected")
-            and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
             out.append(
@@ -2110,7 +2109,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="press Nib with the bloodstained IOU",
                     preconditions={
                         "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
-                        "quest_flags_absent": ["mc_bandit_refuse_iou_collected", "chapter_one_complete"],
+                        "quest_flags_absent": ["mc_bandit_refuse_iou_collected"],
                         "not_in_combat": True,
                     },
                     resolution={

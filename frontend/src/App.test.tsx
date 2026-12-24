@@ -492,7 +492,7 @@ describe('Telegram Mini App', () => {
 
     expect(await screen.getByText('L1: 2/2')).toBeInTheDocument();
     const combatActions = screen.getByRole('group', { name: 'Combat actions' });
-    fireEvent.click(within(combatActions).getByRole('button', { name: /^Cast spell\b/i }));
+    fireEvent.click(within(combatActions).getByTestId('combat-deck-tab-spells'));
     expect(screen.getByRole('button', { name: 'Fire Bolt' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Magic Missile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cure Wounds' })).not.toBeInTheDocument();
@@ -619,10 +619,9 @@ describe('Telegram Mini App', () => {
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
 
-    const travelButtons = screen.getAllByRole('button', { name: 'Travel' });
-    fireEvent.click(travelButtons[travelButtons.length - 1]);
-    fireEvent.click(await screen.findByRole('button', { name: /The Sunken Corridor · Available route/i }));
-    // Adjacent legal hops travel on one map tap — no separate confirm sheet.
+    fireEvent.click(await screen.findByRole('button', { name: /Travel to The Sunken Corridor/i }));
+    // The active quest hop is a direct primary action; the generic map remains
+    // available from More actions for players who want to choose another route.
     await waitFor(() => {
       expect(requests.some(item =>
         item.url.endsWith('/actions/stream') && item.body?.action === 'travel to The Sunken Corridor',

@@ -243,7 +243,7 @@ class CombatEnemyTurn:
                 character, monster, events,
             )
             return events, {**save_facts, **next_save}
-        game._finish_player_combat_round(character)
+        game._finish_player_combat_round(character, monster)
         return events, save_facts
 
     def resolve_decline_reaction(
@@ -477,14 +477,14 @@ class CombatEnemyTurn:
             return [], {}
         reset_enemy_reaction_for_new_enemy_turn(character)
         if monster_unconscious(monster):
-            game._finish_player_combat_round(character)
+            game._finish_player_combat_round(character, monster)
             return (
                 [f"{monster.name} sleeps through the round, oblivious to the fight."],
                 {},
             )
         if monster_is_turned(monster):
             clear_monster_turned(monster)
-            game._finish_player_combat_round(character)
+            game._finish_player_combat_round(character, monster)
             return (
                 [f"{monster.name} is turned and cannot bring itself to attack this round."],
                 {},
@@ -555,7 +555,7 @@ class CombatEnemyTurn:
             )
         else:
             events.append(f"{monster.name} cannot reach you this turn.")
-            game._finish_player_combat_round(character)
+            game._finish_player_combat_round(character, monster)
             return events, save_facts
 
         from .reactive_spells import has_pending_reaction

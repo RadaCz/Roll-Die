@@ -413,8 +413,8 @@ describe('buildSceneContextView', () => {
       }),
     });
     const view = buildSceneContextView(character);
-    expect(view?.objective?.label).toMatch(/Muted brass dust|Echo Ward silence/i);
-    expect(view?.objective?.hint).toMatch(/muted brass dust|Caldus|shrine/i);
+    expect(view?.objective?.label).toMatch(/Muted brass dust|Echo Ward silence|pilgrim river epilogue/i);
+    expect(view?.objective?.hint).toMatch(/muted brass dust|Caldus|shrine|silt-heart|pilgrim watch/i);
   });
 
   it('surfaces GH-to-Echo coaching on adventure objective without Quests tab', () => {

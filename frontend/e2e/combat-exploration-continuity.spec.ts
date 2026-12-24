@@ -12,12 +12,16 @@ import {
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
+  clickCombatActionIdAwaitState,
   fetchCharacterEvents,
   fetchCharacterState,
+  refreshCombatUiAfterFixtureMutation,
+  startCellarCombat,
   syncPlayScreen,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  completeCharacterWizard,
   completeWizardFighter,
   mockTelegramWebApp,
   mockTelegramWebAppReturning,
@@ -280,4 +284,63 @@ test('new hero: first d6 survey enters combat in the same scene with a clear han
     /Exploration roll: 1 on a six-sided die/i.test(event.result)
       && /An enemy appears:/i.test(event.result)
   )), 'The d6 result and encounter must persist in the journal').toBe(true);
+});
+
+test('new hero: first reaction deck shows debut coaching one-liner', async ({
+  page,
+  request,
+}) => {
+  const telegramId = E2E_TELEGRAM_ID.firstFightReactionGuide;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/');
+  await completeCharacterWizard(page, {
+    name: 'Reaction Guide',
+    race: 'Human',
+    characterClass: 'Wizard',
+    background: 'Sage',
+  });
+
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+
+  await startCellarCombat(request, token, characterId!, 'goblin scout');
+  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
+  await expect(page.getByTestId('combat-fantasy-screen')).toBeVisible({ timeout: 15_000 });
+
+  let state = await fetchCharacterState(request, token, characterId!);
+  await clickCombatActionIdAwaitState(page, 'spell-Fire Bolt', {
+    request,
+    token,
+    characterId: characterId!,
+    state,
+    label: 'first_fight_fire_bolt',
+  });
+
+  state = await fetchCharacterState(request, token, characterId!);
+  await clickCombatActionIdAwaitState(page, 'end_turn', {
+    request,
+    token,
+    characterId: characterId!,
+    state,
+    label: 'first_fight_end_turn',
+  });
+
+  await expect(page.getByTestId('combat-first-fight-reaction-guide')).toContainText(
+    /first reaction window/i,
+    { timeout: 30_000 },
+  );
+  await expect(page.getByTestId('combat-reaction-hint')).toBeVisible();
+
+  state = await fetchCharacterState(request, token, characterId!);
+  if (state.combat_turn === 'reaction' || state.combat_reaction_pending?.kind) {
+    await clickCombatActionIdAwaitState(page, 'decline_reaction', {
+      request,
+      token,
+      characterId: characterId!,
+      state,
+      label: 'decline_first_shield',
+    });
+  }
 });

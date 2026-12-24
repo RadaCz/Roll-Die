@@ -119,10 +119,12 @@ describe('CombatActionDeck paralysis', () => {
       <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
     );
 
+    expect(screen.getByTestId('combat-deck-tab-abilities')).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByTestId('combat-tactics-explainer')).toHaveTextContent(
       'You can move after an attack; Sprint spends your main action.',
     );
     expect(screen.getByRole('button', { name: /Advance/i })).toBeEnabled();
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
   });
 
@@ -142,6 +144,95 @@ describe('CombatActionDeck paralysis', () => {
     const cont = screen.getByRole('button', { name: /^Continue$/i });
     fireEvent.click(cont);
     expect(onAction).toHaveBeenCalledWith('end turn');
+  });
+});
+
+describe('CombatActionDeck tab deck', () => {
+  it('shows Weapons / Spells / Items / Class abilities tabs on player turn', () => {
+    const character: Character = {
+      ...combatHero,
+      combat_turn: 'player',
+      conditions: [],
+    };
+    render(
+      <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tabs')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-deck-tab-spells')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
+    expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
+  });
+
+  it('opens Class abilities tab by default when attack is out of reach but class powers are ready', () => {
+    const cleric: Character = {
+      ...combatHero,
+      character_class: 'cleric',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      channel_divinity_available: true,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
+      },
+    };
+    render(
+      <CombatActionDeck character={cleric} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-abilities')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Turn Undead/i })).toBeInTheDocument();
+  });
+
+  it('keeps the player tab across player turns when it still has enabled actions', () => {
+    const cleric: Character = {
+      ...combatHero,
+      character_class: 'cleric',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      channel_divinity_available: true,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 10,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
+      },
+    };
+    const { rerender } = render(
+      <CombatActionDeck character={cleric} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
+    rerender(
+      <CombatActionDeck
+        character={{ ...cleric, combat_turn: 'enemy' }}
+        spells={[]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    rerender(
+      <CombatActionDeck character={{ ...cleric, combat_turn: 'player' }} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+describe('CombatHeroStrip vitals (narrow)', () => {
+  it('exposes compact HP/AC tokens and grouped condition chips at 320px', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
+    window.dispatchEvent(new Event('resize'));
+    const { container } = render(<CombatHeroStrip character={combatHero} />);
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(2);
+    expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent('8/12');
+    expect(screen.getByTestId('combat-hero-ac')).toHaveTextContent('12');
+    expect(screen.getByTestId('combat-hero-conditions')).toBeInTheDocument();
+    expect(container.querySelector('.combat-hero-hp-track')).toBeTruthy();
   });
 });
 

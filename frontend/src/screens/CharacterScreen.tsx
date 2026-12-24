@@ -41,6 +41,7 @@ import {
   spellWorksInPlayLabel,
 } from '../spells/spellPlayerCopy';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
+import { CharacterSpellChipGrid } from '../character/CharacterSpellChipGrid';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { combatInterruptView } from '../combat/combatInterruptCopy';
@@ -110,6 +111,14 @@ export function CharacterScreen({
   const storySpellRows = useMemo(
     () => (character ? heroStoryOnlySpellRows(character, spells) : []),
     [character, spells],
+  );
+  const modeledCantripRows = useMemo(
+    () => modeledSpellRows.filter(row => row.spell.level === 0),
+    [modeledSpellRows],
+  );
+  const modeledLeveledRows = useMemo(
+    () => modeledSpellRows.filter(row => row.spell.level > 0),
+    [modeledSpellRows],
   );
   const features = useMemo(
     () => (character ? classFeatureLines(character, t) : []),
@@ -552,71 +561,77 @@ export function CharacterScreen({
             <p className="char-v2-section-lead char-v2-spell-section-lead">
               {t(SPELL_SECTION_LEAD)}
             </p>
-            {castableSpellRows.length > 0 ? (
-              <>
-                <h3 className="char-v2-subsection-title">{t('Castable spells')}</h3>
-                <ul className="char-v2-spell-list">
-                  {castableSpellRows.map(({ spell, known, prepared }) => (
-                    <li key={spell.name} className="char-v2-spell-row">
-                      <div className="char-v2-spell-head">
-                        <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                        <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                      </div>
-                      <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
-                      <div className="char-v2-spell-tags">
-                        {known && <span className="char-v2-tag">{t('Known')}</span>}
-                        {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                        <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
-                        <span className="char-v2-tag prepared">{t('Ready now')}</span>
-                        {spellCombatTimingHint(spell, t) && (
-                          <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : modeledNotReadyRows.length > 0 ? (
-              <p className="empty-note">{t('No modeled spells are ready to cast right now (check slots or combat turn).')}</p>
-            ) : (
+            {modeledSpellRows.length === 0 ? (
               <p className="empty-note">{t('No modeled combat spells are ready.')}</p>
+            ) : (
+              <>
+                <CharacterSpellChipGrid
+                  title={t('Cantrips')}
+                  rows={modeledCantripRows}
+                  character={character}
+                  locale={locale}
+                  t={t}
+                />
+                <CharacterSpellChipGrid
+                  title={t('Known spells')}
+                  rows={modeledLeveledRows}
+                  character={character}
+                  locale={locale}
+                  t={t}
+                />
+                {castableSpellRows.length === 0 && modeledNotReadyRows.length > 0 ? (
+                  <p className="empty-note">
+                    {t('No modeled spells are ready to cast right now (check slots or combat turn).')}
+                  </p>
+                ) : null}
+                <details className="char-v2-spell-story-details">
+                  <summary>
+                    {t('Spell descriptions')}
+                    {' '}
+                    (
+                    {modeledSpellRows.length}
+                    )
+                  </summary>
+                  <ul className="char-v2-spell-list" data-testid="character-spell-modeled-descriptions">
+                    {modeledSpellRows.map(({ spell, known, prepared }) => {
+                      const block = castBlockReasonKey(character, spell, false);
+                      const statusLabel = spellWorksInPlayLabel(spell, character, t);
+                      const ready = block === null;
+                      return (
+                        <li key={spell.name} className={`char-v2-spell-row${ready ? '' : ' muted'}`}>
+                          <div className="char-v2-spell-head">
+                            <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                            <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                          </div>
+                          <p className="char-v2-spell-text">
+                            {displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}
+                          </p>
+                          <div className="char-v2-spell-tags">
+                            {known && <span className="char-v2-tag">{t('Known')}</span>}
+                            {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                            <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
+                            {ready ? (
+                              <span className="char-v2-tag prepared">{t('Ready now')}</span>
+                            ) : null}
+                            {statusLabel && (
+                              <span className="char-v2-tag warn">{statusLabel}</span>
+                            )}
+                            {spellCombatTimingHint(spell, t) && (
+                              <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
+                            )}
+                            {block && <span className="char-v2-tag warn">{t(CAST_BLOCK_MESSAGES[block])}</span>}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </>
             )}
-            {modeledNotReadyRows.length > 0 ? (
-              <details className="char-v2-spell-story-details">
-                <summary>{t('Modeled spells (not ready)')} ({modeledNotReadyRows.length})</summary>
-                <ul className="char-v2-spell-list">
-                  {modeledNotReadyRows.map(({ spell, known, prepared }) => {
-                    const block = character ? castBlockReasonKey(character, spell, false) : null;
-                    const statusLabel = spellWorksInPlayLabel(spell, character!, t);
-                    return (
-                      <li key={spell.name} className="char-v2-spell-row muted">
-                        <div className="char-v2-spell-head">
-                          <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                          <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                        </div>
-                        <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
-                        <div className="char-v2-spell-tags">
-                          {known && <span className="char-v2-tag">{t('Known')}</span>}
-                          {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                          <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
-                          {statusLabel && (
-                            <span className="char-v2-tag warn">{statusLabel}</span>
-                          )}
-                          {spellCombatTimingHint(spell, t) && (
-                            <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
-                          )}
-                          {block && <span className="char-v2-tag warn">{t(CAST_BLOCK_MESSAGES[block])}</span>}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </details>
-            ) : null}
             {storySpellRows.length > 0 ? (
               <details className="char-v2-spell-story-details">
                 <summary>{t('Story-only catalog')} ({storySpellRows.length})</summary>
-                <ul className="char-v2-spell-list">
+                <ul className="char-v2-spell-list" data-testid="character-spell-story-list">
                   {storySpellRows.map(({ spell, known, prepared }) => (
                     <li key={spell.name} className="char-v2-spell-row muted">
                       <div className="char-v2-spell-head">

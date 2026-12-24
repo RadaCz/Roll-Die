@@ -62,9 +62,9 @@ test('Wizard Mage Armor shows the new AC, and reload keeps it', async ({ page, r
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
+  const hub = page.getByTestId('combat-deck-tab-spells');
   await expect(hub).toBeVisible({ timeout: 15_000 });
-  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+  if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
   const mageArmor = page.getByRole('button', { name: /^Mage Armor\b|^Mágova zbroj\b/i });

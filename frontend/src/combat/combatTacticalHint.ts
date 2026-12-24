@@ -8,6 +8,7 @@ import {
   type SpellEngineKind,
 } from '../spells/spellbook';
 import type { Character, Spell } from '../types';
+import { buildReactionCombatActions, isReactionWindow } from './combatActions';
 import { readCombatEconomy } from './combatEconomy';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 
@@ -162,6 +163,62 @@ function meleeClosureSummary(
 }
 
 /**
+ * Coaching strip while the reaction deck is open (Shield, Uncanny Dodge, decline).
+ */
+export function buildReactionWindowHint(
+  character: Character,
+  t: (key: string) => string,
+): CombatTacticalHint | null {
+  if (!isReactionWindow(character)) return null;
+  const kind = character.combat_reaction_pending?.kind;
+  const actions = buildReactionCombatActions(character, t);
+  const hasShield = actions.some(row => row.id === 'cast_shield');
+  const hasUncanny = actions.some(row => row.id === 'uncanny_dodge');
+  const reactionSpent = Boolean(character.combat_flags?.reaction_used);
+
+  if (kind === 'uncanny_dodge_vs_attack') {
+    if (hasUncanny) {
+      return {
+        summary: t(
+          'Combat hint: reaction — halve this hit with Uncanny Dodge or decline.',
+        ),
+        detail: t('Combat hint: reaction uncanny detail — spends your one reaction this round.'),
+      };
+    }
+    if (reactionSpent) {
+      return {
+        summary: t('Combat hint: reaction already spent — this attack resolves at full damage.'),
+      };
+    }
+    return {
+      summary: t('Combat hint: reaction — take the hit or decline the reaction prompt.'),
+    };
+  }
+
+  if (kind === 'shield_vs_attack') {
+    if (hasShield) {
+      return {
+        summary: t('Combat hint: reaction — cast Shield for +5 AC or decline.'),
+        detail: t('Combat hint: reaction shield detail — spends a spell slot and your reaction.'),
+      };
+    }
+    if (reactionSpent) {
+      return {
+        summary: t('Combat hint: reaction already spent — attack resolves without Shield.'),
+      };
+    }
+    return {
+      summary: t('Combat hint: reaction — Shield unavailable; decline to let the attack through.'),
+      detail: t('Combat hint: reaction shield blocked detail — need Shield prepared and a level 1+ slot.'),
+    };
+  }
+
+  return {
+    summary: t('Combat hint: reaction — choose an option or decline before continuing.'),
+  };
+}
+
+/**
  * Engine-backed tactical hint for combat UI (distance, movement, sprint, spells).
  * When API omits combat_tactics, returns a safe generic line (no invented options).
  */
@@ -173,6 +230,9 @@ export function buildTacticalCombatHint(
 ): CombatTacticalHint | null {
   if (!character.in_combat || character.combat_turn === 'enemy') {
     return { summary: t('Wait for the enemy turn.') };
+  }
+  if (character.combat_turn === 'reaction' || character.combat_reaction_pending?.kind) {
+    return null;
   }
 
   const tactics = readCombatTactics(character);
@@ -226,6 +286,29 @@ export function buildTacticalCombatHint(
     const summary = replaceAll(t('Attack possible with disadvantage — {reason}.'), { reason });
     const detail = replaceAll(t('Combat hint: attack possible with disadvantage — {reason}.'), { reason });
     return { summary, detail };
+  }
+
+  if (wr?.can_attack === true && distanceFt <= reachFt) {
+    const moveLeft = Math.max(0, tactics.movement_remaining_ft ?? 0);
+    const disengaged = Boolean(character.combat_flags?.disengaged);
+    const enemyReacted = Boolean(character.combat_flags?.enemy_reaction_used);
+    if (disengaged) {
+      return {
+        summary: t('Combat hint: disengage active — retreat without provoking opportunity attacks.'),
+        detail: t('Combat hint: disengage detail — step back uses movement only.'),
+      };
+    }
+    if (moveLeft > 0 && !enemyReacted) {
+      const isRogueCunning = character.character_class === 'rogue' && (character.level ?? 1) >= 2;
+      return {
+        summary: t(
+          'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.',
+        ),
+        detail: isRogueCunning
+          ? t('Combat hint: cunning disengage uses bonus action.')
+          : t('Combat hint: disengage uses your action.'),
+      };
+    }
   }
 
   return null;

@@ -46,7 +46,7 @@ Gate: `tools/validate_srd_hook_graph.py`, `tests/test_srd_hook_graph.py`.
 
 | Gate | Constant | Meaning |
 |------|----------|---------|
-| MVP level cap | `ruleset_v1.MAX_MVP_LEVEL` (5) | No XP level-ups above cap |
+| MVP level cap | `ruleset_v1.MAX_MVP_LEVEL` (10) | No XP level-ups above cap |
 | Bell Warden fight | `BELL_WARDEN_MIN_LEVEL` (3) in `frontend/src/chapterOneMap.ts` + engine pit tier | Boss access, not global cap |
 
 ## Intentional deviations (owner-locked)
@@ -57,8 +57,8 @@ Listed in [`design/GDD.md`](../design/GDD.md) § **CONTRADICTIONS** (e.g. Rogue 
 
 Aligned to engine @ same commit:
 
-- **37** `MODELED_SPELL_EFFECTS` — `GAMEPLAY_CONTRACTS_V1`, `SPELLCASTING_CONTRACT_V1`, `design/RULESET_v1.md`, `GAMEPLAY_COMPLETENESS_AUDIT_V1`
-- **Level cap 5** — sprint 35 contract row; design RULESET L4–L5 table (modeled vs UI caveats)
+- **38** `MODELED_SPELL_EFFECTS` — `GAMEPLAY_CONTRACTS_V1`, `SPELLCASTING_CONTRACT_V1`, `design/RULESET_v1.md`, `GAMEPLAY_COMPLETENESS_AUDIT_V1`
+- **Level cap 10** — sprint 35 contract row; design RULESET L4–L5 table (modeled vs UI caveats)
 - **Rogue Hide L1** bonus + DC 12 — `design/RULESET_v1.md`, `docs/RULESET_v1.md` (house rules in GDD CONTRADICTIONS unchanged)
 - **Cleric L2** Aid + Prayer of Healing — `design/RULESET_v1.md` §3 / §8
 
@@ -71,7 +71,7 @@ Cross-walk: [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md).
 
 **CI (doc drift):** `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_authority_contract.py` in the `contracts` job — reads `ruleset_v1` / `MODELED_SPELL_EFFECTS` directly (**no** `ruleset_v1` re-export slice; item **10** skipped).
 
-**Locked without new owner fork:** cap **5**, **37** modeled spells, Rogue **L1 Hide + DC 12**, Cleric **L2 Aid/Prayer**, solo MVP combat profile, catalog show + `effect_modeled` cast block, Life domain only mechanical subclass, imbue craft, GDD **CONTRADICTIONS** binding. Bell Warden **L3** gate separate from cap.
+**Locked without new owner fork:** cap **10**, **38** modeled spells, Rogue **L1 Hide + DC 12**, Cleric **L2 Aid/Prayer**, solo MVP combat profile, catalog show + `effect_modeled` cast block, Life domain only mechanical subclass, imbue craft, GDD **CONTRADICTIONS** binding. Bell Warden **L3** gate separate from cap.
 
 ## Deferred mechanical forks
 

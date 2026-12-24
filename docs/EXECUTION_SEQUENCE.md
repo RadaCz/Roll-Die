@@ -67,11 +67,16 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### TEĎ — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner)
+### TEĎ — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner) + **UI competitor sprint**
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | Product code tip `a67b74f93f5ac8baec67391b5bdb50daa7fd687c` — [Actions run **51259756338**](https://github.com/RadaCz/Roll-Die/actions/runs/51259756338) **`success`** (`head_sha` match; 21/21 executed jobs); latest handoff-only docs snapshot also passed docs contracts |
+| **UI sprint (ACTIVE)** | [`design/COMPETITOR_UI_MATRIX.md`](../design/COMPETITOR_UI_MATRIX.md) — Play composer **Pick a spell** (`SpellPickerRow`, Cantrips / Leveled spells). **Ne** 5-tab hub nav. |
+| **UI sprint (PAUSED)** | Cantrip E2E harness fronta, Poison/Eldritch `SPELL_UNMAPPED_RIDERS` playpass, coaching micro-slices — kromě opravy červeného CI na tipu. |
+
+| Co | Detail |
+|----|--------|
+| **Tip (verified green)** | Product code tip `ae38edd0` — [Actions run **51512234770**](https://github.com/RadaCz/Roll-Die/actions/runs/51512234770) **`success`** (`head_sha` match). Modeled-spell chain: ruleset 38 (`2b00a75f`), Guidance (`9339eee2`), True Strike E2E (`c389ae11`), pin (`ae38edd0`). |
 | **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
 | **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
 | **Scope** | Action economy, equipment, Spare the Dying, locked-route display, Green Hand plates, UI-only continuation travel, organic first-run proof, harness warning cleanup, invalid-before-economy caller guards, and inventory-panel action blockers jsou na tipu uzavřené; otevřené zůstávají human CPE/WebView důkazy a explicitně odložený SRD obsah; **ne** reopen billing / layout / Second Wind bez nové regrese |
