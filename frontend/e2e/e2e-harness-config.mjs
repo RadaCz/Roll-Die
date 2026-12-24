@@ -647,6 +647,20 @@ export const SUITE_PHASES = {
   // `--visual` / `--suite=visual-play-screen` = minimal Play + chips proofs.
   'visual-play-screen': VISUAL_PHASES,
   'extended-smoke': EXTENDED_PHASES,
+  // Legacy matrix slugs (pre-48ad4d17) — local runners only; CI uses plain-language keys above.
+  critical: CRITICAL_PHASES,
+  'journey-spine': JOURNEY_SPINE_PHASES,
+  'journey-rogue': JOURNEY_ROGUE_PHASES,
+  'journey-fighter': JOURNEY_FIGHTER_PHASES,
+  'journey-cleric': JOURNEY_CLERIC_PHASES,
+  'journey-wizard': JOURNEY_WIZARD_PHASES,
+  'journey-alt': JOURNEY_ALT_PHASES,
+  'regression-combat': REGRESSION_COMBAT_PHASES,
+  'regression-class-slices': REGRESSION_CLASS_SLICES_PHASES,
+  'regression-coupling-smoke': REGRESSION_COUPLING_SMOKE_PHASES,
+  responsive: RESPONSIVE_PHASES,
+  visual: VISUAL_PHASES,
+  extended: EXTENDED_PHASES,
   full: [
     ...CRITICAL_PHASES,
     ...JOURNEY_PHASES,
