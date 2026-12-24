@@ -3971,6 +3971,19 @@
 
 .combat-deck-tab-label-short {
   display: none;
+  pointer-events: none;
+}
+
+@media (min-width: 431px) {
+  .combat-deck-tabs button .combat-deck-tab-label-short {
+    display: none !important;
+    pointer-events: none;
+  }
+}
+
+/* Inactive tab label variant must not occupy layout or steal taps from the tab button. */
+.combat-deck-tabs button .combat-deck-tab-label[aria-hidden='true'] {
+  pointer-events: none;
 }
 
 .combat-deck-tab-label {
@@ -4061,6 +4074,7 @@
 .home-campaign-spine-progress-prominent .home-campaign-spine-title {
   grid-column: 1;
   grid-row: 1;
+  min-width: 0;
   color: var(--fantasy-gold-bright, var(--gold));
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -4069,6 +4083,7 @@
 .home-campaign-spine-progress-prominent .home-campaign-spine-phase {
   grid-column: 1;
   grid-row: 2;
+  min-width: 0;
   color: color-mix(in srgb, var(--text) 88%, var(--muted));
   font-weight: 600;
   font-size: var(--rd-type-label, 0.68rem);
@@ -4081,6 +4096,8 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
+  flex-shrink: 0;
+  pointer-events: none;
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 45%, transparent);
@@ -4274,6 +4291,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  isolation: isolate;
   position: sticky;
   bottom: 0;
   z-index: 8;
@@ -4801,6 +4819,11 @@
     overflow: hidden;
   }
 
+  /* Eyebrow is clipped at this cap — hide it so ghost text does not paint over deck tabs. */
+  .combat-deck-quick-hub .combat-deck-quick-eyebrow {
+    display: none;
+  }
+
   .combat-deck-quick-scroll {
     display: flex;
     flex-wrap: nowrap;
@@ -4978,11 +5001,13 @@
   }
 
   .combat-deck-tab-label-full {
-    display: none;
+    display: none !important;
+    pointer-events: none;
   }
 
   .combat-deck-tab-label-short {
-    display: inline;
+    display: inline-flex !important;
+    pointer-events: none;
   }
 
   .combat-decision-context .combat-economy-strip {
@@ -5507,7 +5532,21 @@
   color: var(--fantasy-parchment-ink, #2a1f14);
 }
 
+.home-first-session-hint {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .home-resume-combat {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
   margin: 0 0 10px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -5968,10 +6007,21 @@
   gap: 6px 12px;
 }
 
-/* Sticky combat deck is z-index 8 — keep first-fight coaching tappable above it on short viewports. */
+/* Sticky combat deck is z-index 8 — coach sits in the deck band and must stay tappable on short viewports. */
 .combat-screen.combat-v2 .combat-basics-onboarding {
   position: relative;
   z-index: 9;
+  flex-shrink: 0;
+  margin: 0;
+  pointer-events: auto;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 55%, transparent) 0%,
+      color-mix(in srgb, #152018 96%, var(--fantasy-gold, #c9a45c) 4%) 42%,
+      color-mix(in srgb, #152018 98%, var(--fantasy-gold, #c9a45c) 2%) 100%
+    );
+  box-shadow: 0 -6px 14px color-mix(in srgb, #000 28%, transparent);
 }
 
 .explore-dice-onboarding p {
@@ -7039,8 +7089,10 @@
 
 @media (max-width: 430px) and (max-height: 700px) {
   .combat-screen.combat-v2 .combat-deck-quick-hub {
-    max-height: 44px;
+    max-height: none;
     margin-bottom: 2px;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .combat-screen.combat-v2 .combat-deck-tab-panel-wrap {
