@@ -366,6 +366,8 @@ export interface TurnResolutionBeat {
   damage_rolled?: number;
   half_damage_on_success?: boolean;
   distance_ft?: { from: number; to: number };
+  /** False when SRD forced movement / teleport must not provoke opportunity attacks. */
+  provokes_opportunity_attack?: boolean;
   healing?: number;
   source?: string;
   source_label?: string;

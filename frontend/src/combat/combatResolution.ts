@@ -359,6 +359,13 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         : `Distance ${from} → ${to} ft`,
       tone: 'neutral',
     });
+    if (beat.provokes_opportunity_attack === false) {
+      chips.push({
+        id: 'movement-no-oa',
+        label: locale === 'cs' ? 'Vynucený pohyb — bez OA' : 'Forced move — no opportunity attack',
+        tone: 'neutral',
+      });
+    }
     return chips;
   }
 

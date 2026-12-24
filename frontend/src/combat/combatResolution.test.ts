@@ -454,4 +454,18 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('4 (druhý 17; nevýhoda)');
     expect(beatToChips(beat, 'cs')[0]?.label).not.toMatch(/Požehnání/i);
   });
+
+  it('surfaces forced movement without opportunity attack on movement beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'movement',
+      actor: 'enemy',
+      distance_ft: { from: 5, to: 15 },
+      provokes_opportunity_attack: false,
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'movement-no-oa')).toBe(true);
+    expect(en.some(c => c.label === 'Forced move — no opportunity attack')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label === 'Vynucený pohyb — bez OA')).toBe(true);
+  });
 });
