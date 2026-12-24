@@ -11,7 +11,7 @@ alwaysApply: true
 
 ## Horizon
 
-Work **continuously** on the **entire** Roll&Die (Doupě Draka) until a **GDD-complete** playable phone playthrough exists (**start → finish**), per [`design/GDD.md`](../../design/GDD.md) CPE scope and [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md).
+Work **continuously** on the **entire** Roll&Die (Doupě Draka) until a **GDD-complete** playable phone playthrough exists (**start → finish**), per [`design/GDD.md`](../../design/GDD.md) CPE scope and [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md).
 
 - Sub-slices, MERGED rows, and single commits are **waypoints**, not session boundaries.
 - Parallel streams (content, Ch1→Echo vertical slice, UI matrix, harness/ci-fix-only) stay in flight while tip allows — same as AUTONOMIE queue progression.
@@ -27,7 +27,7 @@ When **`agent/nightly-development` tip** has **full CI gate success** (all E2E m
 
 1. **Merge or fast-forward promote** `agent/nightly-development` → `main` **without waiting for Rada** (merge commit or documented repo promote path).
 2. **Push** `main`; note Railway autodeploy for owner phone testing.
-3. **Immediately** continue the next [`EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) item on `agent/nightly-development` — do not idle for owner ack.
+3. **Immediately** continue the next [`CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) item on `agent/nightly-development` — do not idle for owner ack.
 
 Still forbidden without explicit owner chat: force-push `main`, production secret changes, deploy bypass of CI gate.
 

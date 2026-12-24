@@ -1,0 +1,5 @@
+{
+  "status": "idle",
+  "action": null,
+  "note": "Populated by tools/ci_dispatch_next_worker.py after CI test gate completes on agent/nightly-development."
+}

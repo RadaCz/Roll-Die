@@ -45,6 +45,7 @@ dist/
 reports/
 # Agent scratch (version only the docs flush buffer mirror)
 .agent/*
+!.agent/ci_dispatch.json
 !.agent/docs-buffer/
 !.agent/docs-buffer/**
 SRD_CC_v5.1.pdf

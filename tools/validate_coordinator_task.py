@@ -21,6 +21,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CI_DISPATCH_JSON = REPO_ROOT / ".agent" / "ci_dispatch.json"
+
 IMPLEMENTATION_SUBAGENT_TYPES = frozenset(
     {
         "explore",
@@ -199,6 +202,32 @@ def _extract_task_arguments(
     )
 
 
+def _ci_dispatch_pending_error(subagent_type: str | None) -> str | None:
+    import os
+
+    if subagent_type in REVIEW_SUBAGENT_TYPES:
+        return None
+    if os.environ.get("DISPATCH_SPAWN_OVERRIDE", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    ):
+        return None
+    if not CI_DISPATCH_JSON.is_file():
+        return None
+    try:
+        data = json.loads(CI_DISPATCH_JSON.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+    if isinstance(data, dict) and data.get("status") == "pending":
+        lock = data.get("lock_id") or data.get("lock")
+        return (
+            f"ci_dispatch status=pending (lock={lock}) — CI watcher is sole spawn authority; "
+            "consume .agent/ci_dispatch.json + prompt_path first, or set DISPATCH_SPAWN_OVERRIDE=1 for owner override"
+        )
+    return None
+
+
 def validate_task_arguments(
     args: dict[str, Any], *, repo_root: Path | None = None
 ) -> list[str]:
@@ -230,6 +259,10 @@ def validate_task_arguments(
             f"unknown subagent_type {subagent_type!r} — "
             f"expected one of: {', '.join(sorted(ALL_SUBAGENT_TYPES))}"
         )
+    else:
+        pending_err = _ci_dispatch_pending_error(subagent_type)
+        if pending_err:
+            errors.append(pending_err)
 
     resume = args.get("resume")
     if subagent_type in IMPLEMENTATION_SUBAGENT_TYPES and not resume:

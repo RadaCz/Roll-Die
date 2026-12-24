@@ -8,15 +8,21 @@
 
 ## Last updated / tip / CI
 
+<!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2025-12-24T21:30Z |
-| **origin tip (`agent/nightly-development`)** | *(pushing)* — local HEAD **`a264eaf8`** (`docs-rules: Phase 0 #1-#5`) on **`e98ed2c3`** combat |
-| **local HEAD** | **`a264eaf8`** — Phase 0 landed; **`e98ed2c3`** combat beats below |
-| **CI (`ci.yml`)** | Run **#1802** — `head_sha` **`d38995789257b04b9866ffc4a70f932fe48f26c6`** — **success** (owner override ci-as-truth). Next run: poll after push. |
-| **Owner commit gate** | **Lifted** — Phase 0 docs-rules + combat push authorized this session. |
+| **Last updated (UTC)** | 2025-12-24T22:35Z |
+| **origin tip (`agent/nightly-development`)** | **`9561c2e4`** — Phase 0 **#6** CI watcher (pushing) |
+| **local HEAD** | **`9561c2e4`** |
+| **CI (`ci.yml`)** | Run **#1803** — `head_sha` **`be5bad11`** — **success** (owner ci-as-truth override). Prior **#1802** on `d3899578` **success**. |
+| **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
+<!-- agent-context-ci-sync:end -->
+
+| Field | Value |
+|-------|--------|
+| **Owner commit gate** | **Lifted** — Phase 0 docs-rules + combat push authorized this session. |
 
 Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) · compressed map: [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md)
 
@@ -42,7 +48,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0 #1–#5** | Process & agent reliability | **landed** (docs-rules commit this session) |
+| **Phase 0 #1–#6** | Process & agent reliability | **landed** — `9561c2e4` CI watcher + dispatch |
 | **Phase 1 #1** | Persistence — GH/EW flags | on origin (`d3899578`) | Alembic/backfill still open |
 | **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `e98ed2c3` combat_beat_focus; pytest **44 passed** local |
 | **Phase 1 #3** | Combat beats → CombatMoment | on stack `e98ed2c3` | pushed with this batch |
@@ -74,6 +80,15 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 | **Riposte / lastCombatBeat** | Spell chips after foe riposte | `finalize_turn_resolution` → `lastCombatBeat` |
 
 **Rule:** Repeated same failure class → trace **engine → persistence → API → stream → React combatant** with evidence before harness-only tweaks.
+
+---
+
+## Automation
+
+- **CI watcher (Phase 0 #6):** On each **CI test gate** completion for `agent/nightly-development`, **`Agent context CI sync`** runs `tools/sync_agent_context_ci.py` then `tools/ci_dispatch_next_worker.py`, commits AGENT_CONTEXT + **`.agent/ci_dispatch.json`** + **`.agent/docs-buffer/ci_dispatch_prompt.md`** when changed.
+- **Sole spawn authority:** While dispatch `status` is **`pending`**, only that prompt may start the **next one** sequential worker (green → Phase 1 next open row; red → ci-fix + `local-repro-mark`, no push until local green). Coordinators HALT manual `Task` — see [`.cursor/rules/ci-context-watcher.mdc`](../.cursor/rules/ci-context-watcher.mdc).
+- **Cursor bridge:** Actions cannot call `Task`; parent or Cursor Cloud Automation reads dispatch after pull ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2).
+- **`workflow_run` on `main`:** Auto-trigger requires sync workflow on default branch; until then, run both scripts locally after CI milestones.
 
 ---
 

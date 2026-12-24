@@ -13,7 +13,7 @@ On **integrated player-stage completion** (related commits batch-pushed, or expl
 
 - Work through related actionable queue rows as one coherent player stage when they form one experience. Keep commits atomic by class and locally verify the combined stage before one batch push.
 - Do not make an atomic commit or queue row an automatic push boundary. Local verification and commits may continue as the stage develops.
-- After the stage batch push, take the next actionable step from [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) without owner ping or waiting for the prior CI conclusion.
+- After the stage batch push, take the next actionable step from [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) without owner ping or waiting for the prior CI conclusion.
 - If CI is pending or in progress after the batch, continue allowed work. A failure requires cause-based repair; the stability gate still blocks unrelated product edits on a failed origin tip.
 - Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** for that session until STATE is updated).
 
@@ -41,7 +41,7 @@ Otherwise: complete the connected player experience through its existing layers;
 
 ## CI and owner override
 
-- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next EXECUTION_SEQUENCE step.
+- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next CANONICAL_PRIORITY step.
 - When the owner declares green for the session, do **not** block on re-fetching CI — proceed to the next queue item until STATE is updated (pairs with `subagent-model.mdc` / `ci-as-truth.mdc` owner override).
 
 Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog** ([`docs/agent-skills/autonomous-backlog.md`](../docs/agent-skills/autonomous-backlog.md) — queue source of truth; sequencing aligns with this rule and subagent-model).

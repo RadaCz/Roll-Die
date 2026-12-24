@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Rada build queue auto-advance (full chain — standing)
 
-**Pairs with:** [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) (alive/dead/risk map), [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (product horizon), [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (AUTONOMIE), [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc) (Variant A loop). **Does not replace** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) for repo process order; this rule governs **Rada's personal feature inventory** build queue on `agent/nightly-development`.
+**Pairs with:** [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) (alive/dead/risk map), [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (product horizon), [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (AUTONOMIE), [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc) (Variant A loop). **Does not replace** [`docs/CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) for repo *teď / pak* order (map Rada rows via CANONICAL **Phase N #k** table); this rule governs **Rada's personal feature inventory** chain on `agent/nightly-development`.
 
-**Inventory source:** [`docs/RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) (canonical order, refreshed from transcript **[Full Rada game feature inventory](8768b2d9)**). Game-facing **Lane A** first; infra **Lane B** when blocking or after the current game slice. Human-only rows (#17–#18) are out of agent auto-queue.
+**Inventory source:** [`docs/RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) (blast detail, refreshed from transcript **[Full Rada game feature inventory](8768b2d9)**). Game-facing **Lane A** first; infra **Lane B** when blocking or after the current game slice. Human-only rows (#17–#18) are out of agent auto-queue.
 
 ## Mandatory continuation (no idle gap)
 
@@ -17,7 +17,9 @@ After **any** Rada build-queue item **ships** on `agent/nightly-development`:
 - Atomic commit(s) for the item are **pushed** to `origin/agent/nightly-development`.
 - HALT gates still apply (`stability-gate` before unrelated product edits on a red origin tip, `pre-commit`, `clean-commit`, `cost-push`, scoped reflection when required).
 
-**Immediately** in the **same worker continuation** (parent `Task` or `nightly-game-dev` inline — **not** a coordinator turn that only reports):
+**Immediately** in the **same worker continuation** (one active `Task` or `nightly-game-dev` inline — **not** parallel Tasks; **not** a coordinator turn that only reports):
+
+**Spawn discipline:** Queue chaining is **sequential** — finish item *n* in worker A (or hand off), **then** spawn **at most one** successor Task for item *n+1*. **Forbidden:** parallel `Task` / `run_in_background` overlap on this repo ([`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §17, [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc)).
 
 1. Start the **next numbered open item** in the inventory prioritized list (**#1 → #2 → #3 → … → #20**; skip items already **done**).
 2. When the numbered open queue is **exhausted**, select the **next highest-priority unfinished** row from the **full inventory table** (partial / not started) — **do not stop idle**.

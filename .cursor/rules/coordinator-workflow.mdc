@@ -8,6 +8,14 @@ alwaysApply: false
 
 Applies to **parent coordinator** agents (chat root) that may delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
 
+## CI watcher dispatch (sole spawn when pending)
+
+When **`.agent/ci_dispatch.json`** has `"status": "pending"` ([`ci-context-watcher.mdc`](ci-context-watcher.mdc)):
+
+1. **HALT** manual `Task` spawn — consume `prompt_path` and spawn **one** worker from that dispatch only.
+2. `python tools/validate_coordinator_task.py` **fails** on implementation spawns until dispatch is claimed/completed or owner sets `DISPATCH_SPAWN_OVERRIDE=1`.
+3. Watcher is the **only** authorized spawner for that CI milestone (no parallel coordinator + watcher Tasks).
+
 ## Sequential single-worker spawning (HALT on collision)
 
 **Binding on `D:\DoupeDraka` / `agent/nightly-development`:**
@@ -25,7 +33,8 @@ Owner may override parallel review-only types (`bugbot`, `security-review`, `ci-
 | Trigger | Action |
 |---------|--------|
 | Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
-| GitHub Actions **CI completed** on `agent/nightly-development` and the parent is orchestrating (not the CI webhook worker itself) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion; worker applies SUCCESS vs FAILURE gate in [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
+| **`.agent/ci_dispatch.json`** `status=pending` after CI sync workflow | Read `prompt_path`; spawn **one** **`nightly-game-dev`** (`composer-2.5`) — do **not** invent a parallel prompt. |
+| GitHub Actions **CI completed** without dispatch file (legacy / pre-#6) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion per [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
 | Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **one** **`nightly-game-dev`** (`composer-2.5`) — not parallel `generalPurpose` / second Task on the same item. |
 | **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |
 

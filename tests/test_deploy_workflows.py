@@ -32,7 +32,7 @@ def test_deploy_workflow_files_removed():
 
 def test_only_ci_gate_workflow_remains():
     yml_files = sorted(p.name for p in WORKFLOWS.glob("*.yml"))
-    assert yml_files == ["ci.yml"]
+    assert yml_files == ["agent-context-ci-sync.yml", "ci.yml"]
 
 
 def test_ci_gate_has_no_deploy_jobs():

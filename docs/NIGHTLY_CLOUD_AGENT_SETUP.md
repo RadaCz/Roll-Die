@@ -130,6 +130,17 @@ Steps:
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. Obtain **human approval** of the draft automation config before enablement. After enablement: each push triggers CI; when that workflow **completes**, the automation runs per the table above.
 
+### 4.2.2 CI dispatch file (Phase 0 #6 bridge)
+
+After **CI test gate** completes, workflow **Agent context CI sync** may commit:
+
+| Artifact | Role |
+|----------|------|
+| `.agent/ci_dispatch.json` | `status`, `action` (`start_worker` \| `start_ci_fix`), tip/run ids, `prompt_path`, single-flight `lock_id` |
+| `.agent/docs-buffer/ci_dispatch_prompt.md` | Full worker prompt (AGENT_CONTEXT excerpt + CANONICAL Phase 1 assignment or ci-fix logs) |
+
+**Cloud / coordinator wake:** `git pull` → if `status == pending`, read `prompt_path` → spawn **one** sequential worker → set dispatch to `claimed` then `completed` after handoff. While `pending`, manual coordinator `Task` is blocked (`validate_coordinator_task.py`) unless owner `DISPATCH_SPAWN_OVERRIDE=1`. See [`.cursor/rules/ci-context-watcher.mdc`](../.cursor/rules/ci-context-watcher.mdc).
+
 ### 4.5 Optional local SRD queue helper (not an agent runner)
 
 GitHub Actions **cannot** invoke Cursor `CallDynamicTool` / `Task` (no platform token in repo). The active CPE stage and EXECUTION_SEQUENCE select work; the helper below is only for an explicitly active legacy SRD import row, not a required step after green CI.

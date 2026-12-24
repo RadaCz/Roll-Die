@@ -338,9 +338,25 @@ Gate: `tests/test_rate_limit_route_gate.py`.
 
 ---
 
-## 17. Subagent models
+## 17. Subagent models and coordinator spawn (sequential)
 
 Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`, `explore`, custom `.cursor/agents/*`). Parent must set `model` on every **Task** invocation.
+
+### Sequential single-worker spawning (mandatory — collision prevention)
+
+On **`D:\DoupeDraka`** / branch **`agent/nightly-development`**, parent coordinators **MUST** treat Task spawn as a **single-lane queue**:
+
+| Rule | Requirement |
+|------|-------------|
+| **One Task at a time** | At most **one** active `CallDynamicTool` → `cursor` / **`Task`** (or equivalent subagent) touching this repo. **No** second spawn until the prior worker **finishes** (returns) or emits an **explicit seven-section handoff** per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md). |
+| **`run_in_background`** | **Forbidden** for implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, custom `.cursor/agents/*`) on this repo — always **`false`**. Background overlap counts as a **second worker** and collides with single-writer + git tip ownership. |
+| **Parallel Tasks** | **Forbidden** on the same repo/workspace (e.g. two `nightly-game-dev` Tasks, or `explore` + `nightly-game-dev` concurrently). Wide search: **inline** parent or **sequential** `explore` after the implementation worker hands off — not in parallel. |
+| **Pre-check** | Before spawn: STATE § Single-writer limit; validate payload (`tools/validate_coordinator_task.py` exit **0**). If another run is in progress → **HALT spawn**; report conflict. |
+| **Chain** | Next Task only after prior worker handoff is pasted under `## Prior worker handoff` in the new `prompt` ([`coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc), [`task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc)). |
+
+**Exceptions (owner-only):** review/diagnosis types (`bugbot`, `security-review`, `ci-investigator`) when explicitly requested — still **no** overlapping implementation Tasks on the same branch unless owner overrides in chat.
+
+Mirrors: [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc), [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc).
 
 ---
 

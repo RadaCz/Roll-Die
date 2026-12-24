@@ -1,0 +1,67 @@
+# After CI test gate completes on agent/nightly-development, sync run status into AGENT_CONTEXT.
+# Listener must exist on default branch (main) for workflow_run to fire — see ci-context-watcher.mdc.
+name: Agent context CI sync
+
+permissions:
+  contents: write
+  actions: read
+
+on:
+  workflow_run:
+    workflows: ["CI test gate"]
+    types: [completed]
+    branches: [agent/nightly-development]
+
+concurrency:
+  group: agent-context-ci-sync-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    if: >-
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      github.event.workflow_run.head_branch == 'agent/nightly-development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/nightly-development
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync CI row into AGENT_CONTEXT
+        env:
+          GITHUB_EVENT_WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python tools/sync_agent_context_ci.py \
+            --tip-sha "${{ github.event.workflow_run.head_sha }}" \
+            --touch-altitude-map
+      - name: Enqueue next worker dispatch (CI watcher bridge)
+        run: |
+          python tools/ci_dispatch_next_worker.py \
+            --tip-sha "${{ github.event.workflow_run.head_sha }}" \
+            --run-id "${{ github.event.workflow_run.id }}" \
+            --run-number "${{ github.event.workflow_run.run_number }}" \
+            --conclusion "${{ github.event.workflow_run.conclusion }}"
+      - name: Commit docs-rules sync + dispatch artifact
+        run: |
+          paths="docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md .agent/ci_dispatch.json .agent/docs-buffer/ci_dispatch_prompt.md"
+          if git diff --quiet -- $paths 2>/dev/null; then
+            echo "no dispatch/doc diff"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md .agent/ci_dispatch.json
+          if [ -f .agent/docs-buffer/ci_dispatch_prompt.md ]; then
+            git add .agent/docs-buffer/ci_dispatch_prompt.md
+          fi
+          git commit -m "$(cat <<'EOF'
+docs-rules: sync CI status to AGENT_CONTEXT
+
+Machine-maintained CI/tip row + ci_dispatch worker bridge after CI test gate on agent/nightly-development.
+EOF
+)"
+          git push

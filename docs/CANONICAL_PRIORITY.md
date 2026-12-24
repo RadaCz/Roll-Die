@@ -42,6 +42,7 @@
 | 3 | **Mandatory worker bootstrap before code** | **done (local)** | [`AGENTS.md`](../AGENTS.md) **Worker bootstrap**; handoff cites steps completed. Read **Phase 0** in CANONICAL before Phase 1 rows. |
 | 4 | **Docs unification** | **done (local)** | Synced: `HANDOFF_TEMPLATE.md`, `AGENTS.md`, `autonomous-backlog.mdc`, `.cursor/agents/nightly-game-dev.md` → **CANONICAL / Phase N #k**; EXECUTION_SEQUENCE = redirect only. **Land with Phase 0 commit batch after CI green on `d3899578`.** |
 | 5 | **Resume + handoff rule (no blank Task spawns)** | **done (local)** | [`.cursor/rules/coordinator-workflow.mdc`](../.cursor/rules/coordinator-workflow.mdc) + [`subagent-model.mdc`](../.cursor/rules/subagent-model.mdc): prefer `resume` + agent id **or** full `## Prior worker handoff` + AGENT_CONTEXT delta; forbid one-line generic prompts. |
+| 6 | **CI watcher → AGENT_CONTEXT + worker dispatch** | **done (local)** | `sync_agent_context_ci.py` + `ci_dispatch_next_worker.py` + `agent-context-ci-sync.yml` + [ci-context-watcher.mdc](../.cursor/rules/ci-context-watcher.mdc). Post–**CI test gate**: sync CI row → **`.agent/ci_dispatch.json`** (sole spawn when `pending`). **Push with Phase 0 #6 batch**; **`workflow_run` live after merge to `main`**. |
 
 ---
 

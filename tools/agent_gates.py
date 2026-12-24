@@ -132,6 +132,8 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_dependency_audit.py",
     "tests/test_validate_coordinator_task.py",
     "tests/test_validate_spawn_prompt.py",
+    "tests/test_ci_dispatch_next_worker.py",
+    "tests/test_deploy_workflows.py",
     "tests/test_docs_invariants.py",
     "tests/test_docs_flush_buffer.py",
     "tests/test_srd_hook_graph.py",
@@ -157,6 +159,8 @@ def primary_commit_class(path: str) -> str:
         "tools/docs_flush.py",
         "tools/sot_editor_lock.py",
         "tools/validate_spawn_prompt.py",
+        "tools/sync_agent_context_ci.py",
+        "tools/ci_dispatch_next_worker.py",
         "coordinator-task-payload.json",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
@@ -175,6 +179,7 @@ def primary_commit_class(path: str) -> str:
         normalized.startswith("docs/")
         or normalized.startswith(".agent/docs-buffer/")
         or normalized.startswith(".agent/locks/")
+        or normalized == ".agent/ci_dispatch.json"
         or normalized == "AGENTS.md"
         or normalized == "AGENT_CONTRACT.md"
         or normalized.startswith(".cursor/agents/")
@@ -990,7 +995,7 @@ PHASE_0_SOT_PAIR = frozenset({"docs/CANONICAL_PRIORITY.md", "docs/AGENT_CONTEXT.
 
 
 def is_phase_0_process_reliability_commit(paths: list[str]) -> bool:
-    """Phase 0 #1-#5: CANONICAL + AGENT_CONTEXT with process harness (coordinator lock)."""
+    """Phase 0 #1-#6: CANONICAL + AGENT_CONTEXT with process harness (coordinator lock)."""
     if not os.environ.get("SOT_LOCK_HOLDER"):
         return False
     sot_norm = {
@@ -1002,7 +1007,10 @@ def is_phase_0_process_reliability_commit(paths: list[str]) -> bool:
         if is_state_carry_along_path(path):
             continue
         normalized = _normalize_gate_path(path)
-        if normalized in PHASE_0_SOT_PAIR or normalized == ".agent/locks/README.md":
+        if normalized in PHASE_0_SOT_PAIR or normalized in (
+            ".agent/locks/README.md",
+            ".agent/ci_dispatch.json",
+        ):
             continue
         if primary_commit_class(path) not in ("docs-rules", "harness-ci"):
             return False

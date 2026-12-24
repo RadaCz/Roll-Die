@@ -14,6 +14,7 @@ Repo default for **implementation** workers: **`composer-2.5`** (Composer ecosys
 On this repo, parent coordinators **MUST NOT**:
 
 - Invoke **more than one** `Task` at a time (no parallel subagents on the same workspace / `agent/nightly-development`).
+- Spawn a manual implementation `Task` while **`.agent/ci_dispatch.json`** is **`pending`** — CI watcher owns that milestone ([`ci-context-watcher.mdc`](ci-context-watcher.mdc)); override only via `DISPATCH_SPAWN_OVERRIDE=1` in owner chat.
 - Set **`run_in_background: true`** on implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, custom `.cursor/agents/*`) — treat background Task as a second writer.
 - Spawn a new worker before the prior Task **returns** or delivers the **seven-section handoff** ([`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md)).
 

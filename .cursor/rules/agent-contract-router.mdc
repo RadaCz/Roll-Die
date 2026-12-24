@@ -18,9 +18,13 @@ alwaysApply: true
 7. Scoped SOT docs (layout, gameplay contracts, journey JSON)  
 8. Historical / archive docs  
 
-**Queue order (teď / pak):** [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) only. Historical MERGED ladder: [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) (redirect stub). **Green/fixed claims:** ci-as-truth (run # + `head_sha`). Other `.cursor/rules/*.mdc` files are **skill mirrors** — load on relevance; do not treat them as competing rulebooks.
+**Queue order (teď / pak):** [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) only — **four phases**, each **#1…#n**; cite **`Phase N #k`** (no global queue). Historical MERGED ladder: [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) (redirect stub). **Green/fixed claims:** ci-as-truth (run # + `head_sha`). Other `.cursor/rules/*.mdc` files are **skill mirrors** — load on relevance; do not treat them as competing rulebooks.
 
 **Session start (before this hierarchy drives edits):** [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) + [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) — mandatory read; `alwaysApply` injects the rule every turn.
+
+## Coordinator spawn (sequential — same repo)
+
+Parent coordinators on **`D:\DoupeDraka`**: **forbid** parallel **`Task`** invocations and **`run_in_background: true`** for implementation workers while any sibling worker still owns the branch. **One Task at a time**; next spawn only after **finish** or **explicit handoff** ([`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md)). Canonical prose: **AGENT_CONTRACT §17**; triggers: [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc).
 
 ## Proof types (do not conflate)
 

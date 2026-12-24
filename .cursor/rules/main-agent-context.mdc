@@ -36,4 +36,5 @@ alwaysApply: true
 ## Pairs with
 
 - [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) — altitude detail and map refresh triggers (read **after** AGENT_CONTEXT per order above).
+- [`.cursor/rules/ci-context-watcher.mdc`](ci-context-watcher.mdc) — CI table rows in AGENT_CONTEXT are **machine-maintained** after each CI gate completion; humans update other sections only.
 - [`.cursor/rules/agent-contract-router.mdc`](agent-contract-router.mdc) — authority hierarchy pointer.

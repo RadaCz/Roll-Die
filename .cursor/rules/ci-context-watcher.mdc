@@ -1,0 +1,44 @@
+---
+description: CI sync + sole worker dispatch authority after CI test gate on nightly tip
+alwaysApply: true
+---
+
+# CI context watcher (AGENT_CONTEXT + worker dispatch)
+
+## Pipeline (each CI test gate completion on `agent/nightly-development`)
+
+1. **`Agent context CI sync`** (`.github/workflows/agent-context-ci-sync.yml`) — triggered by `workflow_run` on **CI test gate** (`types: completed`).
+2. `tools/sync_agent_context_ci.py` — updates `docs/AGENT_CONTEXT.md` marker block (+ optional altitude map tip line).
+3. `tools/ci_dispatch_next_worker.py` — writes **`.agent/ci_dispatch.json`** (`status: pending`) + **`.agent/docs-buffer/ci_dispatch_prompt.md`**:
+   - **success** on tip → `action: start_worker` — next open **Phase 1** row from CANONICAL.
+   - **failure** → `action: start_ci_fix` — failed job summary + `local-repro-mark` / **no push until local green**.
+
+## Sole spawn authority (HALT coordinators)
+
+While **`.agent/ci_dispatch.json`** has `"status": "pending"`:
+
+- **Only** the consumer of that dispatch may spawn the **next single** implementation worker (`nightly-game-dev`, `generalPurpose`, `explore`, …).
+- Parent coordinators **must not** manually `Task` spawn (mechanical block: `tools/validate_coordinator_task.py` unless `DISPATCH_SPAWN_OVERRIDE=1` owner override).
+- **Never parallel** — watcher dispatch is at most **one** pending worker; chain remains sequential per [`subagent-model.mdc`](subagent-model.mdc).
+
+After spawn: set dispatch `status` to `claimed` (then `completed` after seven-section handoff). Workers follow prompt + full `docs/AGENT_CONTEXT.md` + [`HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md).
+
+## Cursor / cloud bridge (honest limits)
+
+GitHub Actions **cannot** call Cursor `Task`. Dispatch file is the contract for:
+
+- **Variant A:** parent coordinator reads `prompt_path` after pull and spawns **one** Task.
+- **Variant B:** Cursor Automation (CI completed) per [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](../../docs/NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 — same prompt body.
+
+No `repository_dispatch` consumer is wired in-repo today.
+
+## Human edit policy
+
+- **Do not hand-edit** AGENT_CONTEXT CI sync markers except workflow bootstrap/repair.
+- **Do not** clear `pending` dispatch without spawning or explicit owner override.
+
+## GitHub caveat
+
+`workflow_run` listeners fire only when this workflow exists on **default branch (`main`)**. Until promoted: run sync + dispatch scripts locally after CI milestones.
+
+Canonical: **Phase 0 #6** in [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md).

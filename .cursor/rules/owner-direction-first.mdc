@@ -17,4 +17,4 @@ Neposílej dlouhé problem reporty k přečtení. Místo toho: stručný kontext
 
 ## Co zůstává
 
-AUTONOMIE a fronta z [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) platí; tato pravidla upravují **komunikaci s ownerem**, ne HALT gate ani ci-as-truth důkazy vůči systému.
+AUTONOMIE a fronta z [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) platí; tato pravidla upravují **komunikaci s ownerem**, ne HALT gate ani ci-as-truth důkazy vůči systému.
