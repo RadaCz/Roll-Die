@@ -15,15 +15,15 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 REQUIRED_DOCS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("docs/RULESET_AUTHORITY.md", ("MAX_MVP_LEVEL", "37", "MODELED_SPELL_EFFECTS")),
-    ("docs/RULESET_STEP2_OWNER_DECISIONS.md", ("Deferred mechanical forks", "A1", "37")),
-    ("docs/RULESET_CONTRACT_MATRIX.md", ("37", "MAX_MVP_LEVEL", "BELL_WARDEN")),
-    ("docs/GAMEPLAY_CONTRACTS_V1.md", ("37", "MAX_MVP_LEVEL")),
+    ("docs/RULESET_AUTHORITY.md", ("MAX_MVP_LEVEL", "38", "MODELED_SPELL_EFFECTS")),
+    ("docs/RULESET_STEP2_OWNER_DECISIONS.md", ("Deferred mechanical forks", "A1", "38")),
+    ("docs/RULESET_CONTRACT_MATRIX.md", ("38", "MAX_MVP_LEVEL", "BELL_WARDEN")),
+    ("docs/GAMEPLAY_CONTRACTS_V1.md", ("38", "MAX_MVP_LEVEL")),
     ("docs/RULESET_v1.md", ("MAX_MVP_LEVEL", "BELL_WARDEN_MIN_LEVEL")),
-    ("design/RULESET_v1.md", ("37", "MODELED_SPELL_EFFECTS")),
+    ("design/RULESET_v1.md", ("38", "MODELED_SPELL_EFFECTS")),
 )
 
-DOC_SPELL_COUNT_RE = re.compile(r"\b37\b")
+DOC_SPELL_COUNT_RE = re.compile(r"\b38\b")
 DOC_CAP_FIVE_RE = re.compile(
     r"MAX_MVP_LEVEL.*\(?\s*5\s*\)?|cap\s+\*?\*?5\*?\*?|level\s+cap\s+\*?\*?5",
     re.IGNORECASE,
