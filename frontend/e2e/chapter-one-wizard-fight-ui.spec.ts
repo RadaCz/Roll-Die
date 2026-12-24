@@ -4,7 +4,7 @@
  * Natural closure path — no Bandit Camp sneak_sentries phase. Playwright ≠ Telegram WebView. Name must stay Orin.
  */
 import { expect, test } from '@playwright/test';
-import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
+import { playGreenHandCampaignSpineToEchoAccept } from './chapter-one-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,

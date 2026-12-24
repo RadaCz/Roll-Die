@@ -117,25 +117,25 @@ export const DEDICATED_SPECS = {
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
-  /** Main RC: one session UI Ch1 → GH → Echo bind → shrine continue (no story-seed). */
+  /** Main RC: one session UI Chapter One → Green Hand → Echo Ward bind → shrine continue (no story-seed). */
   campaignContinuousSameHero: 'e2e/chapter-one-same-hero-ui.spec.ts',
-  /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
+  /** Chapter One natural closure → Green Hand spine → Echo Ward accept → crypt bind. */
   campaignCh1Entry: 'e2e/chapter-one-rogue-entry-ui.spec.ts',
-  /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  /** Chapter One closure → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
   campaignCh1Silence: 'e2e/chapter-one-rogue-silence-ui.spec.ts',
-  /** Ch1 natural closure → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  /** Chapter One closure → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
   campaignCh1Fight: 'e2e/chapter-one-rogue-fight-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo bind → shrine charm chain. */
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward bind → shrine charm chain. */
   campaignCh1ClericBind: 'e2e/chapter-one-cleric-bind-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
   campaignCh1ClericSilence: 'e2e/chapter-one-cleric-silence-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
   campaignCh1ClericFight: 'e2e/chapter-one-cleric-fight-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo bind → shrine charm chain. */
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward bind → shrine charm chain. */
   campaignCh1WizardBind: 'e2e/chapter-one-wizard-bind-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
   campaignCh1WizardSilence: 'e2e/chapter-one-wizard-silence-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
   campaignCh1WizardFight: 'e2e/chapter-one-wizard-fight-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
@@ -411,8 +411,8 @@ export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
 /**
- * Five phases (same count as wizard): primary Ch1 finish + bind/silence/fight campaign
- * UI specs + narrow echo-ward bind. Wall-clock was dominated by GH spine skill polls on
+ * Five phases (same count as wizard): primary Chapter One finish + bind/silence/fight campaign
+ * UI specs + narrow echo-ward bind. Wall-clock was dominated by Green Hand spine skill polls on
  * cleric natural-closure seed 2 — not extra specs vs wizard (fighter/rogue shard fewer).
  */
 export const JOURNEY_CLERIC_PHASES = [

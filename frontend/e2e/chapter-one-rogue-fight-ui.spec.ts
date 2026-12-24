@@ -3,7 +3,7 @@
  * Mirrors pytest `test_natural_chapter_one_bridge_to_echo_fight_and_caldus` (fighter seed 2 UI path).
  */
 import { expect, test } from '@playwright/test';
-import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
+import { playGreenHandCampaignSpineToEchoAccept } from './chapter-one-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,

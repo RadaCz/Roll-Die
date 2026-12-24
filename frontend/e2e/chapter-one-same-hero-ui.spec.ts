@@ -17,7 +17,7 @@ import { playChapterOneCompleteUiJourney } from './chapter-one-complete-ui-journ
 import {
   playGreenHandCampaignSpineToEchoAccept,
   travelToShrineViaComposer,
-} from './campaign-ch1-green-hand-spine-ui-helpers.ts';
+} from './chapter-one-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
   resolveAbilityChoiceIfPresent,

@@ -29,7 +29,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
-import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
+import { playGreenHandCampaignSpineToEchoAccept } from './chapter-one-green-hand-spine-ui-helpers.ts';
 
 test('Green Hand: UI chips through Echo bind to Mara pilgrim pier', async ({ page, request }, testInfo) => {
   test.setTimeout(600_000);

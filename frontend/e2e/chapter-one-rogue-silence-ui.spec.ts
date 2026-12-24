@@ -3,7 +3,7 @@
  * Mirrors pytest `test_natural_chapter_one_bridge_to_echo_silence_and_caldus`.
  */
 import { expect, test } from '@playwright/test';
-import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
+import { playGreenHandCampaignSpineToEchoAccept } from './chapter-one-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
