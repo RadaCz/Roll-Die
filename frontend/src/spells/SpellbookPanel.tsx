@@ -96,9 +96,6 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
                   <SpellNarrativeOnlyTag />
                 </span>
-                <span className="spellbook-row-chevron" aria-hidden="true">
-                  ›
-                </span>
               </button>
             </li>
           ))}
@@ -142,9 +139,6 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                       <span className="char-v2-tag">{spellCombatTimingHint(spell, t)}</span>
                     )}
                     {ready && <span className="char-v2-tag prepared">{t('Ready now')}</span>}
-                  </span>
-                  <span className="spellbook-row-chevron" aria-hidden="true">
-                    ›
                   </span>
                 </button>
               </li>
