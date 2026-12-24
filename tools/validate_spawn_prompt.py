@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Validate Task spawn prompt text has mandatory parent checklist sections.
 
+Template: docs/agent-skills/spawn-worker-prompt-template.md
+Rule: .cursor/rules/task-spawn-require-prompt.mdc (HALT if this script exits non-zero)
+
 Reads stdin or a file path. Complements validate_coordinator_task.py (JSON shape).
 
 Usage:
