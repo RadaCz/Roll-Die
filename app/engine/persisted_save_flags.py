@@ -1,4 +1,4 @@
-"""Stable ``quest_flags`` keys for save persistence (CANONICAL Phase 1 #11).
+"""Stable ``quest_flags`` keys for save persistence (CANONICAL Phase 1 #1).
 
 Player-facing rename policy: keys stay snake_case in saves — see
 ``docs/RENAME_MAP_PLAYER_FACING.md`` and ``app.campaign_display_names``.

@@ -1,4 +1,4 @@
-"""Phase 1 #11 — quest_flags ↔ campaign_facts persistence spine."""
+"""Phase 1 #1 — quest_flags ↔ campaign_facts persistence spine."""
 
 from __future__ import annotations
 

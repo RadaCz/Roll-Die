@@ -1,6 +1,6 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2025-12-24T22:40Z · **origin tip:** `9561c2e4` · **landed:** Phase 0 **#6** CI watcher + dispatch
+**Last updated:** 2025-12-24T22:42Z · **origin tip:** `0189d6dc` · **landed:** Phase 0 **#6** CI watcher + dispatch
 
 **Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 0 **#1–#6** done locally → **Phase 1 #2** engine spine next.
 

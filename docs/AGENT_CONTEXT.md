@@ -12,8 +12,8 @@
 | Field | Value |
 |-------|--------|
 | **Last updated (UTC)** | 2025-12-24T22:35Z |
-| **origin tip (`agent/nightly-development`)** | **`9561c2e4`** — Phase 0 **#6** CI watcher (pushing) |
-| **local HEAD** | **`9561c2e4`** |
+| **origin tip (`agent/nightly-development`)** | **`0189d6dc`** — Phase 0 **#6** CI watcher |
+| **local HEAD** | **`0189d6dc`** |
 | **CI (`ci.yml`)** | Run **#1803** — `head_sha` **`be5bad11`** — **success** (owner ci-as-truth override). Prior **#1802** on `d3899578` **success**. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
@@ -48,7 +48,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0 #1–#6** | Process & agent reliability | **landed** — `9561c2e4` CI watcher + dispatch |
+| **Phase 0 #1–#6** | Process & agent reliability | **landed** — `0189d6dc` CI watcher + dispatch |
 | **Phase 1 #1** | Persistence — GH/EW flags | on origin (`d3899578`) | Alembic/backfill still open |
 | **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `e98ed2c3` combat_beat_focus; pytest **44 passed** local |
 | **Phase 1 #3** | Combat beats → CombatMoment | on stack `e98ed2c3` | pushed with this batch |
