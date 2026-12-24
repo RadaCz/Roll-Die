@@ -78,9 +78,7 @@ def test_wizard_combat_cantrips_use_srd_dice_and_track_remaining_riders():
     assert "True Strike" not in MODELED_SPELL_EFFECTS
     assert "True Strike" in SPELL_UNMAPPED_RIDERS
     assert "Ray of Frost" not in SPELL_UNMAPPED_RIDERS
-    assert SPELL_UNMAPPED_RIDERS["Shocking Grasp"] == (
-        "advantage on the attack if the target is wearing metal armor",
-    )
+    assert "Shocking Grasp" not in SPELL_UNMAPPED_RIDERS
 
 
 def test_unmodeled_cleric_and_wizard_level_one_spells_stay_off_the_resolver():

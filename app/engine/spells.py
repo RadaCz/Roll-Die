@@ -138,9 +138,6 @@ SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
         "the target cannot regain hit points until the start of your next turn",
         "undead targets have disadvantage on attack rolls against you",
     ),
-    "Shocking Grasp": (
-        "advantage on the attack if the target is wearing metal armor",
-    ),
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
     ),

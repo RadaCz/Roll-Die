@@ -681,7 +681,19 @@ class SpellcastingPipeline:
     
             spell_range_disadv = spell_ranged_disadvantage(character, monster, selected)
             from .conditions import monster_grants_advantage_to_attackers
-    
+            from .encounters import monster_template_key, monster_wears_metal_armor
+
+            metal_armor_advantage = (
+                selected == "Shocking Grasp"
+                and monster is not None
+                and monster_wears_metal_armor(monster_template_key(monster))
+            )
+            if metal_armor_advantage:
+                effect_facts["metal_armor_advantage"] = True
+                events.append(
+                    f"Shocking Grasp leaps to {monster.name}'s metal — advantage on the attack."
+                )
+
             attacks = []
             total_damage = 0
             for _ in range(beams):
@@ -690,7 +702,9 @@ class SpellcastingPipeline:
                     character,
                     ability_bonus,
                     range_disadvantage=spell_range_disadv,
-                    target_advantage=monster_grants_advantage_to_attackers(monster),
+                    target_advantage=(
+                        monster_grants_advantage_to_attackers(monster) or metal_armor_advantage
+                    ),
                     monster=monster,
                 )
                 hit = natural == 20 or (
@@ -701,6 +715,23 @@ class SpellcastingPipeline:
                     attack_facts["disadvantage"] = True
                     if roll_note.strip():
                         attack_facts["roll_note"] = roll_note.strip()
+                roll_values = tuple(getattr(attack_roll, "values", ()) or ())
+                second_d20: int | None = None
+                if len(roll_values) >= 2:
+                    if roll_values[0] == natural:
+                        second_d20 = int(roll_values[1])
+                    elif roll_values[1] == natural:
+                        second_d20 = int(roll_values[0])
+                    else:
+                        second_d20 = int(roll_values[1])
+                note_fold = roll_note.casefold()
+                roll_disadvantage = len(roll_values) >= 2 and "disadvantage" in note_fold
+                roll_advantage = (
+                    len(roll_values) >= 2 and "advantage" in note_fold and not roll_disadvantage
+                )
+                advantage_sources: list[str] = []
+                if metal_armor_advantage and roll_advantage:
+                    advantage_sources.append("shocking_grasp_metal")
                 rolled = None
                 if hit:
                     critical = natural == 20
@@ -737,6 +768,10 @@ class SpellcastingPipeline:
                         spell_name=selected,
                         damage=rolled,
                         damage_dice=f"{damage_count}d{damage_die}" if rolled else None,
+                        second_d20=second_d20,
+                        advantage=roll_advantage,
+                        disadvantage=roll_disadvantage,
+                        advantage_sources=advantage_sources or None,
                     )
                 )
             damage = total_damage

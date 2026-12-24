@@ -37,6 +37,59 @@ def test_ray_of_frost_reduces_enemy_movement_for_the_current_round():
     assert any("closes 20 ft (now 40 ft)" in event for event in result.events)
 
 
+def test_shocking_grasp_has_advantage_against_metal_armor():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Shocking Grasp")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    monster = MonsterState(
+        name="Animated armor",
+        template_key="animated_armor",
+        hp=40,
+        max_hp=40,
+        armor_class=18,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Shocking Grasp at animated armor", monster)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert effect["metal_armor_advantage"] is True
+    attacks = effect["attacks"]
+    assert len(attacks) == 1
+    roll = attacks[0]["roll"]
+    assert len(roll["rolls"]) == 2
+    assert any("metal — advantage" in event for event in cast.events)
+
+
+def test_shocking_grasp_skips_metal_advantage_against_leather():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Shocking Grasp")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    monster = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=15,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Shocking Grasp at goblin", monster)
+
+    effect = cast.spell_facts["effect"]
+    assert not effect.get("metal_armor_advantage")
+    attacks = effect["attacks"]
+    assert len(attacks) == 1
+    roll = attacks[0]["roll"]
+    assert len(roll["rolls"]) == 1
+    assert not any("metal — advantage" in event for event in cast.events)
+
+
 def test_shocking_grasp_suppresses_opportunity_attack_until_next_turn():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)

@@ -136,6 +136,17 @@ WIS_SAVE_MODIFIERS = {
     "goblin": -1,
 }
 
+# SRD 5.1 — worn metal armor (chain, plate, animated suits, chapter brass boss).
+MONSTER_METAL_ARMOR_TEMPLATE_KEYS = frozenset(
+    {"hobgoblin", "animated_armor", "bell_warden"},
+)
+
+
+def monster_wears_metal_armor(template_key: str) -> bool:
+    key = (template_key or "").strip().casefold()
+    return key in MONSTER_METAL_ARMOR_TEMPLATE_KEYS
+
+
 # SRD traits that MonsterTemplate / EnemySaveAbility cannot store.
 SRD_UNMAPPED_MONSTER_TRAITS: dict[str, tuple[str, ...]] = {
     "goblin": ("Nimble Escape: Disengage or Hide as a bonus action",),
