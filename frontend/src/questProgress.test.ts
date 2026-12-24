@@ -28,7 +28,8 @@ describe('chapterOneQuestProgress', () => {
       step => !step.id.startsWith('green_hand_')
         && !step.id.startsWith('broken_moon_')
         && !step.id.startsWith('river_brass_')
-        && !step.id.startsWith('echo_ward_'),
+        && !step.id.startsWith('echo_ward_')
+        && !step.id.startsWith('chapter_two_'),
     );
     expect(
       chapterCoreDone
