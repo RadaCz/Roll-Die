@@ -94,3 +94,48 @@ for (const { width, height } of COMBAT_NAV_CLEARANCE_CASES) {
     }
   });
 }
+
+const HUB_NAV_CLEARANCE_EPS = 3;
+
+const HUB_NAV_CLEARANCE_CASES = [
+  { width: 320, height: 568 },
+  { width: 320, height: 640 },
+  { width: 375, height: 568 },
+  { width: 430, height: 568 },
+] as const;
+
+for (const { width, height } of HUB_NAV_CLEARANCE_CASES) {
+  test(`overview continue CTA clears bottom nav @ ${width}×${height} (Rada #5b)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/fantasy-chrome-preview.html?screen=home');
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--app-safe-top', '44px');
+      document.documentElement.style.setProperty('--app-safe-bottom', '34px');
+      document.documentElement.style.setProperty('--tg-safe-bottom', '34px');
+    });
+    await expect(page.getByTestId('overview-fantasy-screen')).toBeVisible();
+    const continueBtn = page.locator('.home-fantasy-screen .continue-button');
+    await continueBtn.scrollIntoViewIfNeeded();
+    await expect(continueBtn).toBeVisible();
+
+    const layout = await page.evaluate((eps) => {
+      const btn = document.querySelector('.home-fantasy-screen .continue-button');
+      const nav = document.querySelector('.bottom-nav');
+      const main = document.querySelector('.main-content');
+      if (!btn || !nav || !main) return null;
+      const btnRect = btn.getBoundingClientRect();
+      const navTop = nav.getBoundingClientRect().top;
+      const scrollPad = getComputedStyle(main).scrollPaddingBottom;
+      return {
+        ctaAboveNav: btnRect.bottom <= navTop - eps,
+        ctaMinTap: btnRect.height >= 44,
+        scrollPad,
+      };
+    }, HUB_NAV_CLEARANCE_EPS);
+
+    expect(layout).toBeTruthy();
+    expect(layout!.ctaAboveNav).toBe(true);
+    expect(layout!.ctaMinTap).toBe(true);
+    expect(parseFloat(layout!.scrollPad)).toBeGreaterThan(52);
+  });
+}

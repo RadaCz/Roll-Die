@@ -124,7 +124,7 @@ const NAV_ANCHORS = new Set([
   'continue-map-quests-nav.spec.ts',
   'telegram-webview-resume.spec.ts',
   'combat-exploration-continuity.spec.ts',
-  'player-journey-hub.spec.ts',
+  'home-hub-navigation.spec.ts',
   'first-session.spec.ts',
 ]);
 
