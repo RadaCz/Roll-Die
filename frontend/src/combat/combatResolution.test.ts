@@ -67,6 +67,26 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('5 stop'))).toBe(true);
   });
 
+  it('surfaces True Strike utility and attack advantage chips', () => {
+  const utility: TurnResolutionBeat = {
+    kind: 'spell_utility',
+    actor: 'hero',
+    spell_name: 'True Strike',
+    utility_effect: 'true_strike',
+  };
+  expect(beatToChips(utility, 'en').some(c => c.label.includes('next turn'))).toBe(true);
+  const attack: TurnResolutionBeat = {
+    kind: 'attack',
+    actor: 'hero',
+    attack_roll: { natural: 18, second_d20: 4, modifier: 5, total: 23, advantage: true },
+    advantage_sources: ['true_strike'],
+    target_ac: 18,
+    outcome: 'hit',
+    damage: { total: 6 },
+  };
+  expect(beatToChips(attack, 'en').some(c => c.id === 'attack-true-strike')).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',

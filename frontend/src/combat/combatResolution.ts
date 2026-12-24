@@ -310,6 +310,13 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    if (advantageSources.includes('true_strike') && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-true-strike`,
+        label: locale === 'cs' ? 'Pravé zásahy (výhoda)' : 'True Strike (advantage)',
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);
@@ -592,9 +599,13 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? (locale === 'cs'
             ? `${spell}: výhoda k dalšímu obratnostnímu ověření`
             : `${spell}: advantage on your next Dexterity check`)
-          : (locale === 'cs'
-            ? `${spell}: výhoda k dalšímu vnímání`
-            : `${spell}: advantage on your next Perception check`);
+          : effect === 'true_strike'
+            ? (locale === 'cs'
+              ? `${spell}: výhoda k prvnímu útoku proti cíli příští kolo`
+              : `${spell}: advantage on your first attack against the target next turn`)
+            : (locale === 'cs'
+              ? `${spell}: výhoda k dalšímu vnímání`
+              : `${spell}: advantage on your next Perception check`);
     chips.push({ id: 'spell-utility', label, tone: 'hit' });
     return chips;
   }
