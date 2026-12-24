@@ -37,7 +37,7 @@ def test_ci_does_not_run_live_railway_smoke():
 
 def test_harness_excludes_live_smoke_from_extended_batch():
     text = HARNESS.read_text(encoding="utf-8")
-    assert "'railway-live-smoke.spec.ts'" in text
+    assert "'deployed-app-health.spec.ts'" in text
 
 
 def test_deployment_docs_mention_live_smoke():
