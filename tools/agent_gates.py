@@ -1178,7 +1178,13 @@ def _is_repair_only(paths: list[str]) -> bool:
     if not paths:
         return False
     for path in paths:
-        if path.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+        normalized = path.replace("\\", "/")
+        if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+            continue
+        if normalized.startswith("frontend/src/") and (
+            normalized.endswith(".test.ts")
+            or normalized.endswith(".test.tsx")
+        ):
             continue
         cls = primary_commit_class(path)
         if cls in ("harness-ci", "docs-rules"):
