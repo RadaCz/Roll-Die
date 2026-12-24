@@ -1,7 +1,6 @@
-# After green full CI gate on invite/main: deploy Fly + optional Railway env + Telegram button.
-# workflow_run.conclusion == success means the entire ci.yml gate passed (contracts, frontend,
-# all E2E matrix shards on code pushes — not a fast-only nightly path).
-# workflow_run listeners need this file on the default branch (main) to fire automatically.
+# Manual deploy bundle: Fly deploy + optional Railway env sync (+ Telegram button via fly-deploy).
+# Not chained to CI gate — run workflow_dispatch after green CI when you want to ship.
+# Listeners on workflow_run were removed so main CI stays test-only (Rada 2025-12).
 
 name: post-ci deploy
 
@@ -12,12 +11,6 @@ on:
         description: Commit on agent/nightly-development or main to deploy
         required: true
         type: string
-  workflow_run:
-    workflows: [CI gate]
-    types: [completed]
-    branches:
-      - agent/nightly-development
-      - main
 
 permissions:
   contents: read
@@ -26,22 +19,11 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push'
-      )
     outputs:
       sha: ${{ steps.pick.outputs.sha }}
     steps:
       - id: pick
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "sha=${{ inputs.sha }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "sha=${{ inputs.sha }}" >> "$GITHUB_OUTPUT"
 
   fly:
     needs: [gate]

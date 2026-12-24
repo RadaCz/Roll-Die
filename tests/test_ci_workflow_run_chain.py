@@ -82,4 +82,5 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
     assert "journey-cleric" in text
 
     post = _text(REPO / ".github" / "workflows" / "post-ci-deploy.yml")
-    assert "full CI gate" in post
+    assert "workflow_run:" not in post
+    assert "workflow_dispatch:" in post
