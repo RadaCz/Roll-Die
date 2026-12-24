@@ -107,9 +107,7 @@ def test_service_has_no_parallel_modeled_spell_table():
 
 
 def test_unmapped_riders_subset_of_generic_or_legacy():
-    # True Strike has riders only — no combat/utility tuple until explicitly modeled.
-    modeled_riders = {n for n in SPELL_UNMAPPED_RIDERS if n != "True Strike"}
-    for name in modeled_riders:
+    for name in SPELL_UNMAPPED_RIDERS:
         resolved = resolve_modeled_spell_effect(name, caster_level=5, slot_level=3)
         assert resolved is not None, name
 

@@ -136,6 +136,18 @@ def test_shocking_grasp_suppresses_opportunity_attack_until_next_turn():
     assert "enemy_shocking_grasp_no_reactions" not in hero.combat_flags
 
 
+def test_hobgoblin_encounter_seeds_adjacent_goblin_for_acid_splash():
+    from app.engine.encounters import build_monster, seed_combat_adjacent_ally
+
+    hero = create_hero("wizard")
+    primary = build_monster("normal", "hobgoblin")
+    lines = seed_combat_adjacent_ally(hero, primary)
+
+    assert lines
+    assert hero.combat_adjacent_enemy is not None
+    assert hero.combat_adjacent_enemy["template_key"] == "goblin"
+
+
 def test_acid_splash_hits_adjacent_creature_within_five_feet():
     game = GameEngine(random.Random(1))
     _fail_save_max_damage(game)
@@ -236,6 +248,55 @@ def test_chill_touch_blocks_enemy_healing_until_the_casters_next_turn():
     assert not monster_cannot_regain_hp(monster)
     gained, _ = try_apply_monster_healing(monster, 3, source="regeneration")
     assert gained == 3
+
+
+def test_true_strike_grants_advantage_on_the_next_turns_first_attack_only():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "True Strike")
+    begin_combat(hero)
+    hero.combat_distance_ft = 30
+    monster = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=18,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast True Strike at goblin scout", monster)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert effect["advantage_on_next_turn"] is True
+    assert hero.concentration_spell == "True Strike"
+    assert any("next turn has advantage" in event for event in cast.events)
+
+    from app.engine.class_features import attack_advantage_roll, mark_player_turn_start
+    from app.engine.combat_reactions import monster_from_combat_dict, sync_monster_to_combatant
+    from app.engine.conditions import consume_monster_advantage, monster_next_attack_advantage
+    from app.engine.true_strike import end_true_strike_after_attack
+
+    sync_monster_to_combatant(hero, monster)
+    assert not monster_next_attack_advantage(monster)
+    mark_player_turn_start(hero)
+    armed = monster_from_combat_dict(hero.combatant)
+    assert armed is not None
+    assert monster_next_attack_advantage(armed)
+
+    attack_roll, _, note = attack_advantage_roll(
+        game,
+        hero,
+        5,
+        target_advantage=monster_next_attack_advantage(armed),
+        monster=armed,
+    )
+    assert len(attack_roll.values) == 2
+    assert "advantage" in note
+    assert consume_monster_advantage(armed)
+    end_true_strike_after_attack(hero, "true_strike")
+    assert hero.concentration_spell == ""
 
 
 def test_chill_touch_gives_an_undead_enemy_disadvantage_on_its_next_attack():
