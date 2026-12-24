@@ -86,6 +86,8 @@ export const E2E_TELEGRAM_ID = {
   bardViciousMockery: 781_041_001,
   /** Harness wizard (DB grant): Chill Touch surviving hit → healing block chip. Name must stay Fenn Chill. */
   wizardChillTouch: 781_042_001,
+  /** Harness wizard (DB grant): Shocking Grasp vs metal armor → advantage chip. Name must stay Voss Spark. */
+  wizardShockingGraspMetal: 781_042_002,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
   /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
