@@ -136,8 +136,8 @@ describe('Telegram back navigation', () => {
   it('hides BackButton on root tabs and shows on nested screens', async () => {
     const { backBtn } = mountAppWithHero(backHandlers);
     await waitFor(() => expect(backBtn.show).not.toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /^(tools|more|více)$/i }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: /^(tools|more|více)$/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /^(tools|more|nástroje|více)$/i }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: /^(tools|more|nástroje|více)$/i })).toBeInTheDocument());
     expect(backBtn.show).not.toHaveBeenCalled();
     const settings = within(screen.getByRole('main')).getByRole('button', { name: /settings/i });
     fireEvent.click(settings);
