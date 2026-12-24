@@ -125,6 +125,8 @@ export const E2E_TELEGRAM_ID = {
   wizardLight: 781_010_001,
   /** Human cleric who casts default Spare the Dying while standing. Name must stay Nia. */
   clericSpareDying: 781_020_001,
+  /** Elf wizard who casts True Strike in a cellar fight. Name must stay Voss True. */
+  wizardTrueStrike: 781_030_001,
   /**
    * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
    * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.

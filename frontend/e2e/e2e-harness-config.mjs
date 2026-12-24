@@ -163,6 +163,8 @@ export const DEDICATED_SPECS = {
   wizardLight: 'e2e/wizard-light.spec.ts',
   /** Human cleric: Spare the Dying in a cellar fight names that she is still standing. */
   clericSpareDying: 'e2e/cleric-spare-the-dying.spec.ts',
+  /** Elf wizard: True Strike in a cellar fight names next-turn attack advantage. */
+  wizardTrueStrike: 'e2e/wizard-true-strike.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -305,6 +307,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.clericCureWounds]: 240_000,
   [DEDICATED_SPECS.wizardLight]: 240_000,
   [DEDICATED_SPECS.clericSpareDying]: 240_000,
+  [DEDICATED_SPECS.wizardTrueStrike]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -486,6 +489,7 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericCureWounds, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardLight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardTrueStrike, '--retries=0'),
 ];
 export const REGRESSION_CLASS_SLICES_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
