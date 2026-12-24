@@ -765,6 +765,8 @@ const cs: Record<string, string> = {
     'Triky nikdy neberou slot. Každé kouzlo s úrovní při seslání spotřebuje jeden slot té úrovně nebo vyšší.',
   'Cantrip — no spell slot': 'Trik — bez slotu',
   'Uses a level {level} spell slot': 'Spotřebuje slot úrovně {level}',
+  'Lv. {level}': 'Úr. {level}',
+  'Lv. {level} ({left})': 'Úr. {level} ({left})',
   'Rulebook only — not castable yet': 'Jen v pravidlech — zatím nelze seslat',
   'Works in play': 'Funguje ve hře',
   'Not castable yet': 'Zatím nelze seslat',

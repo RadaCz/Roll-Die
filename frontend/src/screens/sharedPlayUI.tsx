@@ -1524,6 +1524,7 @@ export function ActionComposer(props: PlayScreenProps) {
                       <li key={spell.name}>
                         <SpellPickerRow
                           spell={spell}
+                          character={character}
                           locale={locale}
                           t={t}
                           selected={selectedSpell === spell.name}
@@ -1552,6 +1553,7 @@ export function ActionComposer(props: PlayScreenProps) {
                       <li key={spell.name}>
                         <SpellPickerRow
                           spell={spell}
+                          character={character}
                           locale={locale}
                           t={t}
                           selected={selectedSpell === spell.name}

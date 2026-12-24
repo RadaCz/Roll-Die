@@ -157,8 +157,17 @@ export function hasSpellSlots(character: Character): boolean {
 
 export function slotAvailableForSpell(character: Character, spellLevel: number): boolean {
   if (spellLevel === 0) return true;
+  return spellSlotsRemainingAtOrAbove(character, spellLevel) > 0;
+}
+
+/** Slots at this spell level or higher (what SRD casting can spend). */
+export function spellSlotsRemainingAtOrAbove(character: Character, spellLevel: number): number {
+  if (spellLevel === 0) return 0;
   const slots = character.spell_slots ?? {};
-  return Object.entries(slots).some(([level, count]) => Number(level) >= spellLevel && count > 0);
+  return Object.entries(slots).reduce(
+    (sum, [level, count]) => (Number(level) >= spellLevel ? sum + (count ?? 0) : sum),
+    0,
+  );
 }
 
 export type SpellEngineKind =

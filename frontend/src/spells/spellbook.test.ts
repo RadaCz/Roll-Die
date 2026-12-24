@@ -16,6 +16,7 @@ import {
   spellEngineKind,
   spellPickerBlockReasonKey,
   spellPickerDamageBadge,
+  spellSlotsRemainingAtOrAbove,
   spellsForPlayPicker,
 } from './spellbook';
 
@@ -210,6 +211,12 @@ describe('spellbook', () => {
   it('reports slot availability', () => {
     expect(slotAvailableForSpell({ ...wizard, spell_slots: { 1: 0 } }, 1)).toBe(false);
     expect(slotAvailableForSpell(wizard, 0)).toBe(true);
+  });
+
+  it('sums spell slots at or above the spell level', () => {
+    expect(spellSlotsRemainingAtOrAbove(wizard, 1)).toBe(2);
+    expect(spellSlotsRemainingAtOrAbove({ ...wizard, spell_slots: { 1: 1, 2: 1 } }, 1)).toBe(2);
+    expect(spellSlotsRemainingAtOrAbove(wizard, 0)).toBe(0);
   });
 
   it('keeps an active Call Lightning storm castable after its slot is spent', () => {

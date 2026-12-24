@@ -162,6 +162,9 @@ describe('ActionComposer mobile UX', () => {
     expect(fireBolt.querySelector('.composer-spell-picker-level')).toHaveTextContent('C');
     expect(fireBolt).toHaveTextContent(/Cantrip · Evocation/i);
     expect(fireBolt).toHaveTextContent('2d10');
+    const magicMissile = within(sheet).getByRole('button', { name: /Magic Missile/i });
+    expect(magicMissile).toHaveTextContent('Lv. 1 (2)');
+    expect(magicMissile).toHaveTextContent('3d4+3');
   });
 
   it('does not open an empty spell sheet when main action is spent in combat', () => {
