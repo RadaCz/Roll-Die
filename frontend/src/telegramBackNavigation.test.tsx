@@ -117,11 +117,12 @@ describe('Telegram back navigation', () => {
     await waitFor(() => expect(screen.getByTestId('overview-fantasy-screen')).toBeInTheDocument());
   });
 
-  it('returns Adventure → Quests → Adventure', async () => {
+  it('returns Campaign → Quests → Campaign', async () => {
     mountAppWithHero(backHandlers);
     await waitFor(() => expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: /^adventure$/i }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /^adventure$/i })).toHaveClass('active'));
+    const campaignTab = screen.getByRole('button', { name: /^(campaign|adventure|kampaň|dobrodružství)$/i });
+    fireEvent.click(campaignTab);
+    await waitFor(() => expect(campaignTab).toHaveClass('active'));
     const questBtn = screen.queryByRole('button', { name: /view current quest/i })
       ?? screen.queryByRole('button', { name: /^quests$/i });
     expect(questBtn).toBeTruthy();
@@ -129,14 +130,14 @@ describe('Telegram back navigation', () => {
     await act(async () => {
       pressTelegramBack(backHandlers);
     });
-    await waitFor(() => expect(screen.getByRole('button', { name: /adventure/i })).toHaveClass('active'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^(campaign|adventure|kampaň|dobrodružství)$/i })).toHaveClass('active'));
   });
 
   it('hides BackButton on root tabs and shows on nested screens', async () => {
     const { backBtn } = mountAppWithHero(backHandlers);
     await waitFor(() => expect(backBtn.show).not.toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /more/i }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: /more/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /^(tools|more|více)$/i }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: /^(tools|more|více)$/i })).toBeInTheDocument());
     expect(backBtn.show).not.toHaveBeenCalled();
     const settings = within(screen.getByRole('main')).getByRole('button', { name: /settings/i });
     fireEvent.click(settings);
