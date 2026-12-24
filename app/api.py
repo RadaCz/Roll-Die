@@ -1476,7 +1476,13 @@ async def action(
         billing_tier,
         stored_tier,
         state_changed,
-    ) = await commit_action_turn(character_id, payload, user, idempotency_key)
+    ) = await commit_action_turn(
+        character_id,
+        payload,
+        user,
+        idempotency_key,
+        telegram_init_data=request.headers.get("X-Telegram-Init-Data"),
+    )
     if replayed:
         logger.info(f"Replayed committed turn for character {character_id}")
         return response
@@ -1545,7 +1551,13 @@ async def action_stream(
         billing_tier,
         stored_tier,
         state_changed,
-    ) = await commit_action_turn(character_id, payload, user, idempotency_key)
+    ) = await commit_action_turn(
+        character_id,
+        payload,
+        user,
+        idempotency_key,
+        telegram_init_data=request.headers.get("X-Telegram-Init-Data"),
+    )
 
     async def events():
         yield sse_message("turn", response.model_dump())
@@ -1690,6 +1702,8 @@ async def commit_action_turn(
     payload: ActionRequest,
     user: User,
     idempotency_key: str,
+    *,
+    telegram_init_data: str | None = None,
 ) -> tuple[ActionResponse, NarrationContext | None, int | None, str, bool, int, str, str, bool]:
     """Resolve and persist the engine turn under the version fence.
 
@@ -1702,6 +1716,14 @@ async def commit_action_turn(
       4. write state, ledger entry, event and idempotency receipt in ONE commit
       5. return the committed turn; narration happens after the commit
     """
+    from app.auth.telegram_action import verify_action_telegram_init_data
+
+    verify_action_telegram_init_data(
+        telegram_init_data,
+        user,
+        settings=get_settings(),
+    )
+
     text = payload.action.strip()
     requested_interaction_id = (payload.interaction_id or "").strip()
     if not text:
