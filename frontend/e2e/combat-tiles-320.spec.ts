@@ -117,6 +117,7 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   const attackBox = await attack.boundingBox();
   await ensureCombatDeckTab(page, 'abilities');
   const defend = page.locator('[data-combat-action-id="defend"]');
+  await expect(defend).toBeVisible({ timeout: 15_000 });
   const defendBox = await defend.boundingBox();
   expect(attackBox).not.toBeNull();
   expect(defendBox).not.toBeNull();
