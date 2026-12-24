@@ -768,6 +768,13 @@ class SpellcastingPipeline:
                     total_damage += dealt
                     attack_facts["damage_roll"] = self._engine._roll_facts(rolled)
                 attacks.append(attack_facts)
+                frost_slow = (
+                    selected == "Ray of Frost"
+                    and hit
+                    and rolled is not None
+                    and monster is not None
+                    and monster.hp > rolled.total
+                )
                 self._engine._record_resolution_beat(
                     beat_attack(
                         actor="hero",
@@ -786,6 +793,7 @@ class SpellcastingPipeline:
                         advantage=roll_advantage,
                         disadvantage=roll_disadvantage,
                         advantage_sources=advantage_sources or None,
+                        ray_frost_slow=frost_slow,
                     )
                 )
                 if next_attack_adv_source:
@@ -1316,6 +1324,8 @@ class SpellcastingPipeline:
                 )
             )
         elif save_result is not None and kind not in {"heal", "spell_attack", "multi_attack"}:
+            save_succeeded = save_result.get("success", save_result.get("succeeded", True))
+            mockery_disadv = selected == "Vicious Mockery" and not save_succeeded
             self._engine._record_resolution_beat(
                 beat_spell_save_damage(
                     spell_name=selected,
@@ -1323,6 +1333,7 @@ class SpellcastingPipeline:
                     damage=int(effect_facts.get("damage", damage)),
                     rolled_total=effect_facts.get("damage_rolled"),
                     half_on_success=bool(effect_facts.get("half_damage_on_success")),
+                    mockery_disadvantage=mockery_disadv,
                     character=character,
                     monster=monster,
                 )

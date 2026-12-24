@@ -451,3 +451,9 @@ def test_vicious_mockery_failed_save_applies_disadvantage():
     assert result.spell_facts["effect"].get("disadvantage_next_attack") is True
     assert any("disadvantage on its next attack" in event for event in result.events)
     assert not any("effect is not modeled" in event for event in result.events)
+    save_beats = [
+        b for b in (result.resolution.get("beats") or [])
+        if b.get("kind") == "spell_damage" and b.get("spell_name") == "Vicious Mockery"
+    ]
+    assert save_beats
+    assert save_beats[0].get("mockery_disadvantage") is True

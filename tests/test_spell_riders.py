@@ -48,6 +48,10 @@ def test_ray_of_frost_reduces_enemy_movement_for_the_current_round():
     assert any("slows Bell Warden by 10 ft" in event for event in result.events)
     # Bell Warden's 30-ft speed is reduced to 20 ft, so it remains at 40 ft.
     assert any("closes 20 ft (now 40 ft)" in event for event in result.events)
+    beats = result.resolution.get("beats") or []
+    attack_beats = [b for b in beats if b.get("kind") == "attack" and b.get("spell_name") == "Ray of Frost"]
+    assert attack_beats
+    assert attack_beats[0].get("ray_frost_slow") is True
 
 
 def test_shocking_grasp_has_advantage_against_metal_armor():

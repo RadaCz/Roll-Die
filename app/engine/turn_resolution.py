@@ -83,6 +83,7 @@ def beat_attack(
     advantage: bool = False,
     disadvantage: bool = False,
     advantage_sources: list[str] | None = None,
+    ray_frost_slow: bool = False,
 ) -> dict[str, Any]:
     attack_roll: dict[str, Any] = {
         "natural": natural,
@@ -113,6 +114,8 @@ def beat_attack(
         beat["dueling_bonus"] = dueling_bonus
     if advantage_sources:
         beat["advantage_sources"] = list(advantage_sources)
+    if ray_frost_slow:
+        beat["ray_frost_slow"] = True
     if spell_name:
         beat["spell_name"] = spell_name
     elif weapon:
@@ -480,6 +483,7 @@ def beat_spell_save_damage(
     rolled_total: int | None = None,
     half_on_success: bool = False,
     splash_secondary: bool = False,
+    mockery_disadvantage: bool = False,
     character: CharacterState,
     monster: MonsterState | None = None,
 ) -> dict[str, Any]:
@@ -496,6 +500,8 @@ def beat_spell_save_damage(
     }
     if splash_secondary:
         beat["splash_secondary"] = True
+    if mockery_disadvantage:
+        beat["mockery_disadvantage"] = True
     if rolled_total is not None:
         beat["damage_rolled"] = rolled_total
     if half_on_success:
