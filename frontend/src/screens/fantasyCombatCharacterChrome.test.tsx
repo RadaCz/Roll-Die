@@ -67,7 +67,8 @@ describe('Fantasy Combat + Character chrome', () => {
     expect(screen.getByTestId('combat-fantasy-screen')).toBeInTheDocument();
     expect(screen.getByTestId('combat-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
-    expect(screen.getByText('Obrana (OČ)')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-hero-ac')).toHaveTextContent('16');
+    expect(screen.getByLabelText(/Obrana \(OČ\)\s*16/)).toBeInTheDocument();
     expect(screen.getByTestId('combat-enemy-name')).toHaveTextContent(/Goblin|skaut|Skřet/i);
     expect(screen.getByTestId('combat-enemy-hp')).toHaveTextContent(/2\s*\/\s*7/);
     expect(screen.getByTestId('combat-enemy-portrait')).toBeInTheDocument();
