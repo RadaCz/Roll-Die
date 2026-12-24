@@ -21,3 +21,5 @@ Skills in `docs/agent-skills/` are **contracts**, not suggestions. Before the ac
 **Not mechanically enforceable (agent must still refuse):** verification-before-claim, ci-as-truth wording, autonomous backlog choice, documentation coherence prose, human WebView gates. See `docs/agent-skills/hard-gates.md`.
 
 **Never bypass:** `--no-verify`, hidden mixed staging, push “to see if CI is still red” when local repro exists.
+
+**Commit autonomy (gates ≠ owner ping):** Passing the table above **authorizes** commit/push under AUTONOMIE when **prior parent-tip CI was green** — not blocked by generic Cursor “commit only when user asks” user rules. Owner chat **vetoes** only per [`autonomy.mdc`](autonomy.mdc) § When to ask; [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §12.

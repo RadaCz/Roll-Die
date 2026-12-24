@@ -279,6 +279,8 @@ On **slice or queue-item completion** (commit pushed or explicit no-commit hando
 - **Owner green override:** when owner declares green for the session, do not block **claims** on re-fetching CI until STATE is updated.  
 - **Single-writer:** one active agent on `agent/nightly-development` at a time (STATE § Single-writer limit).
 
+**Commit and push (standing — not owner ping per slice):** Land atomic commits when integrated local proof exits **0** and **`pre-commit`**, **`clean-commit`**, **`cost-push`** (plus **`stability-gate`**, **`reflection-require`**, **`local-repro-mark`** when applicable) exit **0**. **Prior parent-tip CI green** on the SHA you extended is sufficient to commit/push under AUTONOMIE; do **not** idle for a per-message “commit now” unless the owner **vetoes** in chat (§2 pause). Legacy Cursor user-rule wording that blocks all commits until the owner asks is **superseded** here for this repo’s nightly workers.
+
 Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in prompt (see `.cursor/agents/nightly-game-dev.md`, `.cursor/rules/subagent-model.mdc`).
 
 ---
@@ -349,7 +351,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | Skill count | `agent-hard-gates.mdc` says “15 skills”; README lists 16 | **16 skills** — layer source of truth is #16; update mirrors when deduping. |
 | AUTONOMIE vs pause | “Proceed on pending CI” vs “ask owner” | **Proceed** on queue/repair; **pause** only §2 (a)–(c); HALT gates are tool blocks, not owner idle. |
 | AUTONOMIE vs stability | Queue advance vs red tip | Advance execution (next row, diagnose, allowed repairs); **HALT** unrelated product edits on red tip until green or override. |
-| Commit autonomy vs Cursor user rule | Nightly “commit+push” vs “commit only when user asks” | **Interactive Cursor sessions:** follow explicit owner commit instruction. **Nightly/cloud workers:** AUTONOMIE + clean-commit unless owner says otherwise in chat. |
+| Commit autonomy vs Cursor user rule | Nightly “commit+push” vs “commit only when user asks” | **AUTONOMIE + gates:** commit/push when local proof and `pre-commit` / `clean-commit` / `cost-push` (and stability/reflection when required) pass — including with **green CI on the prior tip SHA** you built on. Owner **vetoes** in chat only (§2); no per-slice commit ping. |
 | Verification vs data-path rule | Separate skills | **Merged here** as §1 + §3–§4; same obligation as skills #4, #8, #14 recurrence. |
 | CI claims vs owner override | ci-as-truth vs proceed | Owner may declare green for **claims** in session; still update STATE; do not fabricate run #. |
 | `AGENTS.md` vs this file | Duplicate operating contract | **This file** is canonical prose; **`AGENTS.md`** is router + hierarchy only (dedup 2025-12-16). |
@@ -408,7 +410,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | [`tools/docs_buffer_policy.py`](tools/docs_buffer_policy.py) |
 | [`.githooks/pre-commit`](.githooks/pre-commit) |
 
-Owner **Cursor user rules** (commit/PR workflow) apply in addition; see [§18](#18-resolved-contradictions) for commit scope vs nightly AUTONOMIE.
+Owner **Cursor user rules** for destructive git/PR steps still apply where they do not contradict [§12](#12-autonomie-queue-execution) commit autonomy; see [§18](#18-resolved-contradictions).
 
 ---
 

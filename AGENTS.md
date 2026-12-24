@@ -63,6 +63,6 @@ List and dedup status: [`AGENT_CONTRACT.md` §19](AGENT_CONTRACT.md#19-source-in
 
 ## Git / branch (pointer)
 
-Agents commit on **`agent/nightly-development`** only; never `main` force-push or production deploy. Push discipline and docs buffer → **AGENT_CONTRACT §12–§13** and [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md).
+Agents commit on **`agent/nightly-development`** only; never `main` force-push or production deploy. **Commit/push:** AUTONOMIE + gate exits **0** (prior tip CI green is enough; no per-slice owner commit ping) → **AGENT_CONTRACT §12**. Push discipline and docs buffer → **§13** and [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md).
 
 **Subagent model:** `composer-2.5` for implementation workers; parent **Task** must set `model` explicitly → **AGENT_CONTRACT §17**.

@@ -13,4 +13,6 @@ alwaysApply: false
 
 Canonical: `AGENTS.md` § Operating contract #3 and `docs/agent-skills/clean-commits.md`.
 
+**AUTONOMIE commit:** When `clean-commit` (and `pre-commit` / `cost-push`) exit **0**, commit/push is **expected** for nightly workers — including with green **prior** tip CI — not gated on per-message owner approval ([`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §12).
+
 **No docs-state-only commits (owner directive, mechanical gate):** Do not open a commit whose staged files are only `docs/NIGHTLY_DEVELOPMENT_STATE.md` or other snapshot-only tip/CI churn. `python tools/agent_gates.py clean-commit` rejects that class fail-closed. Land STATE diffs in the **same** commit as the related product, engine, or harness-ci change they describe — not as a follow-up STATE-only push and not as a `docs-rules:` commit by itself.

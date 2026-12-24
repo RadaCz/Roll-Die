@@ -33,6 +33,12 @@ Ask only before:
 
 Otherwise: complete the connected player experience through its existing layers; gates from `AGENTS.md` still apply (stability, clean-commit, cost-push, verification-before-claim, ci-as-truth).
 
+## Commit and push
+
+- **Allowed** when integrated local proof and **`pre-commit`**, **`clean-commit`**, **`cost-push`** exit **0** (plus stability/reflection/local-repro when required).
+- **Prior tip CI green** on the parent SHA you extended is sufficient; do **not** wait for owner “commit now” each slice unless owner **vetoes** in chat (§ When to ask).
+- Canonical: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §12 + [§18](../AGENT_CONTRACT.md#18-resolved-contradictions) vs legacy user-rule “commit only when asked.”
+
 ## CI and owner override
 
 - **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next EXECUTION_SEQUENCE step.

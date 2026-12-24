@@ -5,6 +5,7 @@ Invoked by the agent before commits/pushes and by .githooks/pre-commit.
 Canonical skill text: docs/agent-skills/*.md
 
 Gate rev 2025-12-16: reject docs-rules-only staging (parity with docs-state-only; tip ef9afa6).
+Commit/push when gates pass + prior parent-tip CI green: AGENT_CONTRACT §12 (not per-chat owner commit ping).
 """
 
 from __future__ import annotations
