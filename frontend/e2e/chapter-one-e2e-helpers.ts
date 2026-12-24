@@ -231,7 +231,8 @@ export type CharacterSnapshot = {
   quest_flags?: Record<string, boolean>;
   location: string;
   in_combat?: boolean;
-  combatant?: { name?: string; hp?: number; max_hp?: number } | null;
+  combatant?: { name?: string; hp?: number; max_hp?: number; template_key?: string } | null;
+  combat_adjacent_enemy?: { name?: string; hp?: number; max_hp?: number; template_key?: string } | null;
   combat_turn?: string;
   combat_round?: number;
   dodging?: boolean;
