@@ -80,6 +80,41 @@ function combatDeckTabEnabledCounts(
   return { weapons, spells, items, abilities };
 }
 
+type CombatQuickHubEntry = { item: CombatActionItem; tab: CombatDeckTab };
+
+function buildCombatQuickHub(
+  deck: CombatActionDeckModel,
+  economy: ReturnType<typeof readCombatEconomy>,
+  t: (key: string) => string,
+  character: Character,
+  activeTab: CombatDeckTab,
+  maxPerTab = 2,
+): CombatQuickHubEntry[] {
+  const enabled = (item: CombatActionItem) => !item.disabled && Boolean(item.action);
+  const out: CombatQuickHubEntry[] = [];
+  const push = (item: CombatActionItem, tab: CombatDeckTab) => {
+    if (tab === activeTab) return;
+    if (!enabled(item)) return;
+    if (out.some(entry => entry.item.id === item.id)) return;
+    const tabCount = out.filter(entry => entry.tab === tab).length;
+    if (tabCount >= maxPerTab) return;
+    out.push({ item, tab });
+  };
+
+  for (const item of deck.main) {
+    if (item.kind === 'attack' || item.kind === 'flee') push(item, 'weapons');
+  }
+  for (const item of deck.abilityActions) {
+    if (item.kind === 'spell' && !spellDeckItemEnabled(item, economy, t, character)) continue;
+    push(item, 'spells');
+  }
+  for (const item of deck.classPowerActions) push(item, 'abilities');
+  for (const item of deck.tactics) push(item, 'abilities');
+  for (const item of deck.itemActions) push(item, 'items');
+
+  return out;
+}
+
 function pickPreferredCombatDeckTab(
   enabled: Record<CombatDeckTab, number>,
   deck: CombatActionDeckModel,
@@ -772,11 +807,15 @@ export function CombatActionDeck({
     { id: 'items', label: t('Items'), count: tabCounts.items, enabledCount: enabledTabCounts.items },
     {
       id: 'abilities',
-      label: t('Class abilities'),
+      label: t('Abilities tab'),
       count: tabCounts.abilities,
       enabledCount: enabledTabCounts.abilities,
     },
   ];
+  const quickHub = useMemo(
+    () => buildCombatQuickHub(deck, economy, t, character, deckTab),
+    [deck, economy, character, deckTab, t],
+  );
   const mainDenialLine = useMemo(() => {
     const unique = new Set<string>();
     for (const item of deck.main) {
@@ -994,13 +1033,48 @@ export function CombatActionDeck({
         </div>
       ) : (
         <>
+          {quickHub.length > 0 ? (
+            <div
+              className="combat-deck-quick-hub"
+              role="group"
+              aria-label={t('Ready this turn')}
+              data-testid="combat-deck-quick-hub"
+            >
+              <p className="combat-deck-quick-eyebrow">{t('Ready this turn')}</p>
+              <div className="combat-deck-quick-scroll">
+                {quickHub.map(({ item, tab }) => {
+                  const spellBlocked = item.kind === 'spell' && item.action
+                    ? economyDenialReason(economy, spellEconomySlot(item.label), t, character)
+                    : undefined;
+                  const merged: CombatActionItem = spellBlocked
+                    ? { ...item, disabled: true, disabledReason: spellBlocked }
+                    : item;
+                  return (
+                    <CombatActionButton
+                      key={`quick-${item.id}`}
+                      item={merged}
+                      busy={busy}
+                      pendingId={pendingId}
+                      primary={item.kind === 'attack'}
+                      onPress={() => {
+                        if (merged.action && !merged.disabled) fire(merged.action, merged.id);
+                        else setDeckTab(tab);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <div
             className="combat-deck-tabs"
             role="tablist"
             aria-label={t('Combat actions')}
             data-testid="combat-deck-tabs"
           >
-            {deckTabDefs.map(tab => (
+            {deckTabDefs.map(tab => {
+              const countLabel = tab.enabledCount > 0 ? tab.enabledCount : tab.count > 0 ? 0 : null;
+              return (
               <button
                 key={tab.id}
                 type="button"
@@ -1016,14 +1090,15 @@ export function CombatActionDeck({
                 disabled={busy}
                 onClick={() => setDeckTab(tab.id)}
               >
-                <span className="combat-deck-tab-label">{tab.label}</span>
-                {tab.enabledCount > 0 ? (
-                  <span className="combat-deck-tab-count" aria-hidden="true">{tab.enabledCount}</span>
-                ) : tab.count > 0 ? (
-                  <span className="combat-deck-tab-count combat-deck-tab-count-muted" aria-hidden="true">0</span>
-                ) : null}
+                <span className="combat-deck-tab-label">
+                  {tab.label}
+                  {countLabel != null ? (
+                    <span className="combat-deck-tab-count" aria-hidden="true"> {countLabel}</span>
+                  ) : null}
+                </span>
               </button>
-            ))}
+            );
+            })}
           </div>
           <div
             className="combat-deck-tab-panel-wrap"

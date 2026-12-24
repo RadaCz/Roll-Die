@@ -1358,13 +1358,12 @@ export function ActionComposer(props: PlayScreenProps) {
               type="button"
               className="suggested-actions-more-toggle"
               data-testid="suggested-actions-more"
-              data-action-count={additionalSceneChips.length}
               aria-haspopup="dialog"
               aria-expanded={sceneActionsOpen}
               disabled={busy}
               onClick={() => setSceneActionsOpen(true)}
             >
-              {t('More actions')} · {additionalSceneChips.length}
+              {t('More actions')}
             </button>
           )}
         </div>

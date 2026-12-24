@@ -122,14 +122,14 @@ const spellList = [
 ];
 
 function ensureBottomNav() {
-  if (!screen.queryByRole('button', { name: 'More' })) {
-    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+  if (!screen.queryByRole('button', { name: 'Tools' })) {
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure|pokračovat/i }));
   }
 }
 
 function openMoreSubscreen(label: string | RegExp) {
   ensureBottomNav();
-  fireEvent.click(screen.getByRole('button', { name: 'More' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
   const pattern = typeof label === 'string'
     ? new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
     : label;
@@ -529,7 +529,7 @@ describe('Telegram Mini App', () => {
     expect(await screen.findByRole('heading', { name: /meet your adventurer/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /enter the adventure/i }));
     expect(await screen.findByRole('heading', { name: /the whispering cellar/i })).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Overview' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Home' }));
     expect(await screen.findByRole('heading', { name: /your adventure begins, rada/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
@@ -540,7 +540,7 @@ describe('Telegram Mini App', () => {
     await waitFor(() => expect(requests.some(item =>
       item.url.endsWith('/actions/stream') && item.body?.action === 'look around the cellar',
     )).toBe(true));
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Overview' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Home' }));
     expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
 
     const createRequest = requests.find(item => item.url === '/api/characters' && item.method === 'POST');
@@ -662,7 +662,7 @@ describe('Telegram Mini App', () => {
     expect(screen.getByText('Enemies are tougher, hit harder, and reward more XP.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /dangerous.*reward more XP/i }));
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/settings` && item.body?.difficulty === 'hard')).toBe(true));
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Your action' }), { target: { value: 'attack goblin' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
     await waitFor(() => expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(true));
@@ -891,7 +891,7 @@ describe('Telegram Mini App', () => {
     setupApp([mockCharacter]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     expect(
       await screen.findByTestId('play-first-turn-hint'),
     ).toHaveTextContent(/shrine|chip/i);
@@ -901,7 +901,7 @@ describe('Telegram Mini App', () => {
     setupApp([mockCharacter]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Map$/i }));
     expect(await screen.findByRole('heading', { name: /^Map$/i })).toBeInTheDocument();
   });
@@ -910,7 +910,7 @@ describe('Telegram Mini App', () => {
     setupApp([mockCharacter]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     fireEvent.click(await screen.findByRole('button', { name: 'View current quest' }));
     expect(await screen.findByRole('heading', { name: 'Quests' })).toBeInTheDocument();
   });
@@ -924,7 +924,7 @@ describe('Telegram Mini App', () => {
     setupApp([preBoss]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     expect(await screen.findByText(/Bell Warden requires at least level 3/i)).toBeInTheDocument();
     expect(screen.getByText(/You are level 2/i)).toBeInTheDocument();
   });
@@ -938,7 +938,7 @@ describe('Telegram Mini App', () => {
     setupApp([ready]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
-    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Campaign' }));
     await screen.findByRole('button', { name: 'View current quest' });
     expect(screen.queryByText(/Bell Warden requires at least level 3/i)).not.toBeInTheDocument();
   });
@@ -962,14 +962,14 @@ describe('Telegram Mini App', () => {
 
     expect(await screen.findByRole('heading', { name: 'Nastavení' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Hlavní navigace' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Přehled' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hra' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Úvod' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Kampaň' })).toBeInTheDocument();
     expect(localStorage.getItem('app_locale')).toBe('cs');
     expect(document.documentElement.lang).toBe('cs');
-    fireEvent.click(screen.getByRole('button', { name: 'Hra' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kampaň' }));
     expect(await screen.findByRole('heading', { name: 'Šeptající sklep' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Přehled' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Více' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Úvod' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nástroje' }));
     fireEvent.click(await screen.findByRole('button', { name: /dalsiho dobrodruha|dalšího dobrodruha/i }));
     expect(document.getElementById('wizard-title')).toHaveTextContent(/begin|zacit|začít/i);
   });

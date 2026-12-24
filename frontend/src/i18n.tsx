@@ -584,6 +584,8 @@ const cs: Record<string, string> = {
   Buy: 'Koupit',
   Sell: 'Prodat',
   'Class abilities': 'Třídní schopnosti',
+  'Abilities tab': 'Schopnosti',
+  'Ready this turn': 'Připraveno tento tah',
   'Adventure gear — read the description above. No equip or use action on this item in chapter one.':
     'Dobrodružné vybavení — přečti popis výše. V první kapitole na tento předmět není akce vybavení ani použití.',
   'Ammunition for bows and crossbows. Loaded automatically when you attack with a ranged weapon.':

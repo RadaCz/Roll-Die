@@ -201,6 +201,25 @@ export function HomeScreen({
             </div>
           )}
           <article className="home-resume-card home-fantasy-resume" aria-labelledby="home-resume-title">
+            {spineProgress && spineProgress.total > 0 && (
+              <div
+                className="home-campaign-spine-progress home-campaign-spine-progress-prominent"
+                data-testid="overview-campaign-progress"
+                role="group"
+                aria-label={t('Campaign spine')}
+              >
+                <p className="eyebrow">
+                  {t('Campaign')}
+                  {' · '}
+                  {t(spineProgress.phaseKey)}
+                  {' · '}
+                  {spineProgress.done}/{spineProgress.total}
+                </p>
+                <div className="home-campaign-spine-track" aria-hidden="true">
+                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
+                </div>
+              </div>
+            )}
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
             {fight ? (
@@ -228,23 +247,6 @@ export function HomeScreen({
                 </p>
               </div>
             ) : null}
-            {spineProgress && spineProgress.total > 0 && (
-              <div
-                className="home-campaign-spine-progress"
-                data-testid="overview-campaign-progress"
-                role="group"
-                aria-label={t('Campaign spine')}
-              >
-                <p className="eyebrow">
-                  {t(spineProgress.phaseKey)}
-                  {' · '}
-                  {spineProgress.done}/{spineProgress.total}
-                </p>
-                <div className="home-campaign-spine-track" aria-hidden="true">
-                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
-                </div>
-              </div>
-            )}
             {questTimeline?.active && (
               <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
                 <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
@@ -1074,12 +1076,12 @@ export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigat
             : moreScreens.includes(screen)
               ? 'more'
               : screen;
-  const items: Array<{ key: AppScreen; label: string; glyph: string }> = [
-    { key: 'home', label: t('Overview'), glyph: '⌂' },
-    { key: 'game', label: t('Adventure'), glyph: '⚔' },
-    { key: 'character', label: t('Character'), glyph: '♙' },
-    { key: 'journal', label: t('Journal'), glyph: '▤' },
-    { key: 'more', label: t('More'), glyph: '⋯' },
+  const items: Array<{ key: AppScreen; label: string; glyph: string; testId?: string }> = [
+    { key: 'home', label: t('Home'), glyph: '⌂', testId: 'bottom-nav-home' },
+    { key: 'game', label: t('Campaign'), glyph: '⛨', testId: 'bottom-nav-campaign' },
+    { key: 'character', label: t('Character'), glyph: '♙', testId: 'bottom-nav-character' },
+    { key: 'journal', label: t('Journal'), glyph: '▤', testId: 'bottom-nav-journal' },
+    { key: 'more', label: t('Tools'), glyph: '⚙', testId: 'bottom-nav-tools' },
   ];
   return (
     <nav className="bottom-nav" aria-label={t('Main navigation')}>
@@ -1089,6 +1091,7 @@ export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigat
           className={active === item.key ? 'active' : ''}
           aria-current={active === item.key ? 'page' : undefined}
           key={item.key}
+          data-testid={item.testId}
           onClick={() => onNavigate(item.key)}
         >
           <span aria-hidden="true">{item.glyph}</span>
