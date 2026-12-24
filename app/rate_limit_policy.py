@@ -149,6 +149,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         # E2E-only seeds (gated by e2e hooks / environment)
         ("POST", "/characters/{character_id}/__e2e/bandit-ledger-evidence"),
         ("POST", "/characters/{character_id}/__e2e/cellar-goblin-combat"),
+        ("POST", "/characters/{character_id}/__e2e/cellar-animated-armor-combat"),
         ("POST", "/characters/{character_id}/__e2e/fallen"),
         ("POST", "/characters/{character_id}/__e2e/white-shards"),
         ("POST", "/characters/{character_id}/__e2e/green-crafted"),

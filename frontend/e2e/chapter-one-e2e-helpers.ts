@@ -411,6 +411,20 @@ export async function seedCellarGoblinCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Deterministic cellar animated armor fight for metal-armor Shocking Grasp E2E. */
+export async function seedCellarAnimatedArmorCombat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/cellar-animated-armor-combat`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E cellar animated armor combat seed failed').toBeTruthy();
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
 export async function seedBanditLedgerEvidence(
   request: APIRequestContext,
   token: string,
