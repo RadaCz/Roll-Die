@@ -7,8 +7,9 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Fantasy Combat + Character visual slice', () => {
-  test('combat hierarchy reads at 320/375/430', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  for (const width of [320, 375, 430] as const) {
+  test(`combat hierarchy reads at ${width}px preview`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
     await page.goto('/fantasy-chrome-preview.html?screen=combat');
 
     await expect(page.getByTestId('fantasy-chrome-preview')).toBeVisible();
@@ -19,9 +20,11 @@ test.describe('Fantasy Combat + Character visual slice', () => {
     await expect(page.getByRole('button', { name: /^Attack$|^Útok$/i })).toBeVisible();
     await expect(page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i })).toBeVisible();
   });
+  }
 
-  test('character sheet hierarchy reads at 320/375/430', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  for (const width of [320, 375, 430] as const) {
+  test(`character sheet hierarchy reads at ${width}px preview`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
     await page.goto('/fantasy-chrome-preview.html?screen=character');
 
     await expect(page.getByTestId('fantasy-chrome-preview')).toBeVisible();
@@ -31,6 +34,7 @@ test.describe('Fantasy Combat + Character visual slice', () => {
     await expect(page.getByTestId('character-hero-location')).toBeVisible();
     await expect(page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i })).toBeVisible();
   });
+  }
 });
 
 /** Layout SOT short phones — see docs/frontend-layout-stacking.md (320×568 baseline). */

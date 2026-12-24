@@ -21,7 +21,7 @@ import { apiTelegramToken } from './telegram.ts';
 
 const API = 'http://127.0.0.1:8001';
 
-test('inventory hub: equip, potion via shop, reload keeps state', async ({ page, request }, testInfo) => {
+test('inventory hub: unequip AC, shop potion heals via API, journal visible after UI refresh', async ({ page, request }, testInfo) => {
   test.setTimeout(300_000);
   const telegramId = 739_000_000 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);

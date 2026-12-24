@@ -87,7 +87,7 @@ _LIB_LAYERS = (
 
 _SHARED_ONLY_SPECS = (
     "telegram-webview-resume.spec.ts",
-    "playtest-4-action-retry.spec.ts",
+    "action-retry-clarify.spec.ts",
 )
 
 

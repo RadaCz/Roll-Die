@@ -29,8 +29,9 @@ async function shot(page: Page, name: string) {
 }
 
 test.describe('Fantasy Play visual slice', () => {
-  test('cellar Play hierarchy reads at 320/375/430', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  for (const width of WIDTHS) {
+  test(`cellar Play hierarchy reads at ${width}px preview`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
     await page.goto('/scene-context-preview.html?fixture=cellar-open-intent');
 
     await expect(page.getByTestId('fantasy-play-preview')).toBeVisible();
@@ -52,6 +53,7 @@ test.describe('Fantasy Play visual slice', () => {
 
     await shot(page, 'play-cellar-fantasy');
   });
+  }
 
   const scenicCases = [
     {

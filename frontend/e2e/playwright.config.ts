@@ -60,7 +60,7 @@ export default defineConfig({
             '**/chapter-one-quest.spec.ts',
             '**/chapter-one-complete-ui.spec.ts',
             '**/bell-warden-ui.spec.ts',
-            '**/fallen.spec.ts',
+            '**/defeat-recovery.spec.ts',
             // Opt-in Open Intent UI playpass (not in required FULL_SUITE_PHASES).
             '**/open-intent-cellar-ui-playpass.spec.ts',
           ],
@@ -94,7 +94,7 @@ export default defineConfig({
           // Minimal CI visual proofs: scene-first Play + chips (Continue resume → ac15/responsive).
           name: 'adventure-visuals',
           testMatch: [
-            '**/play-fantasy-visual-slice.spec.ts',
+            '**/fantasy-play-visuals.spec.ts',
             '**/fantasy-hub-feel.spec.ts',
           ],
           timeout: 240_000,

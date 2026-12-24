@@ -36,31 +36,31 @@ export const DEDICATED_SPECS = {
   chapterOne: 'e2e/chapter-one-quest.spec.ts',
   chapterOneComplete: 'e2e/chapter-one-complete-ui.spec.ts',
   bellWarden: 'e2e/bell-warden-ui.spec.ts',
-  defeatRecovery: 'e2e/fallen.spec.ts',
+  defeatRecovery: 'e2e/defeat-recovery.spec.ts',
   combatReactions: 'e2e/combat-reactions.spec.ts',
   ghoul: 'e2e/ghoul-paralysis-combat.spec.ts',
   savingThrow: 'e2e/saving-throw-combat.spec.ts',
   spellSave: 'e2e/spell-save-combat.spec.ts',
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
-  adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
-  playFantasyVisualSlice: 'e2e/play-fantasy-visual-slice.spec.ts',
-  fantasyCombatCharacterVisualSlice: 'e2e/fantasy-combat-character-visual-slice.spec.ts',
+  adventureChronicleScreenshots: 'e2e/adventure-chronicle-visuals.spec.ts',
+  playFantasyVisualSlice: 'e2e/fantasy-play-visuals.spec.ts',
+  fantasyCombatCharacterVisualSlice: 'e2e/narrow-combat-character-visuals.spec.ts',
   fantasyHubFeel: 'e2e/fantasy-hub-feel.spec.ts',
   /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
-  openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
+  openIntentCellarUi: 'e2e/cellar-open-intent-ui.spec.ts',
   /** Phase 3 Mara composer UI — regression suite (wizard → corridor → talk). */
-  openIntentMaraUi: 'e2e/open-intent-npc-mara-ui-playpass.spec.ts',
+  openIntentMaraUi: 'e2e/mara-corridor-open-intent-ui.spec.ts',
   /** P1-4 combat ↔ exploration continuity (explore → fight → scene + reload). */
   combatExplorationContinuity: 'e2e/combat-exploration-continuity.spec.ts',
   /** P1-2c bandit mercy → Market/Shrine Nib+Caldus continuity. */
   banditMercyNibContinuity: 'e2e/bandit-mercy-nib-continuity.spec.ts',
   /** Bandit Camp help/refuse playable aftermath (UI chips + Scene Context). */
-  banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui-playpass.spec.ts',
+  banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui.spec.ts',
   /** Shrine altar respect/take → Market pilgrim favor / coin wash. */
-  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui-playpass.spec.ts',
+  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui.spec.ts',
   /** Vault captive free/abandon → distinct Pit Scene Context + reload. */
-  vaultCaptivePitUi: 'e2e/vault-captive-pit-ui-playpass.spec.ts',
+  vaultCaptivePitUi: 'e2e/vault-captive-pit-ui.spec.ts',
   /** One session: Crypt → captive clarify/free → Bell Warden → Caldus echo. */
   chapterOneSpine: 'e2e/chapter-one-spine-ui.spec.ts',
   /** Sunken Corridor Open Intent free text (CS listen / EN stalker). */
@@ -108,7 +108,7 @@ export const DEDICATED_SPECS = {
   /** Phase 2 Wizard Vertical Finish: Fire Bolt cantrip floor → chapter complete. */
   wizardCantripFinish: 'e2e/wizard-cantrip-finish.spec.ts',
   /** Phase 3A Bandit Open Intent: free-text camp → evidence → Caldus → reload. */
-  phase3aBanditOpenIntent: 'e2e/phase3a-bandit-open-intent.spec.ts',
+  phase3aBanditOpenIntent: 'e2e/bandit-camp-open-intent.spec.ts',
   /** Alternate Ch1: altar take → help bandit → abandon captive → Caldus → reload. */
   chapterOneAlternatePath: 'e2e/chapter-one-alternate-path.spec.ts',
   /** Optional Echo-shard vault spend → first Warden attack advantage in beats/chips. */
@@ -116,25 +116,25 @@ export const DEDICATED_SPECS = {
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
   /** Main RC: one session UI Ch1 → GH → Echo bind → shrine continue (no story-seed). */
-  campaignContinuousSameHero: 'e2e/campaign-continuous-same-hero-ui.spec.ts',
+  campaignContinuousSameHero: 'e2e/chapter-one-same-hero-ui.spec.ts',
   /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
-  campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
+  campaignCh1Entry: 'e2e/chapter-one-rogue-entry-ui.spec.ts',
   /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1Silence: 'e2e/campaign-ch1-silence-ui.spec.ts',
+  campaignCh1Silence: 'e2e/chapter-one-rogue-silence-ui.spec.ts',
   /** Ch1 natural closure → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1Fight: 'e2e/campaign-ch1-fight-ui.spec.ts',
+  campaignCh1Fight: 'e2e/chapter-one-rogue-fight-ui.spec.ts',
   /** Ch1 natural closure (cleric) → GH spine → Echo bind → shrine charm chain. */
-  campaignCh1ClericBind: 'e2e/campaign-ch1-cleric-bind-ui.spec.ts',
+  campaignCh1ClericBind: 'e2e/chapter-one-cleric-bind-ui.spec.ts',
   /** Ch1 natural closure (cleric) → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1ClericSilence: 'e2e/campaign-ch1-cleric-silence-ui.spec.ts',
+  campaignCh1ClericSilence: 'e2e/chapter-one-cleric-silence-ui.spec.ts',
   /** Ch1 natural closure (cleric) → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1ClericFight: 'e2e/campaign-ch1-cleric-fight-ui.spec.ts',
+  campaignCh1ClericFight: 'e2e/chapter-one-cleric-fight-ui.spec.ts',
   /** Ch1 natural closure (wizard) → GH spine → Echo bind → shrine charm chain. */
-  campaignCh1WizardBind: 'e2e/campaign-ch1-wizard-bind-ui.spec.ts',
+  campaignCh1WizardBind: 'e2e/chapter-one-wizard-bind-ui.spec.ts',
   /** Ch1 natural closure (wizard) → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1WizardSilence: 'e2e/campaign-ch1-wizard-silence-ui.spec.ts',
+  campaignCh1WizardSilence: 'e2e/chapter-one-wizard-silence-ui.spec.ts',
   /** Ch1 natural closure (wizard) → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1WizardFight: 'e2e/campaign-ch1-wizard-fight-ui.spec.ts',
+  campaignCh1WizardFight: 'e2e/chapter-one-wizard-fight-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   echoCharmConsequence: 'e2e/echo-charm-consequence-ui.spec.ts',
@@ -185,11 +185,11 @@ export const DEDICATED_SPECS = {
   vaultSageResearchFreeTextUi: 'e2e/vault-sage-research-free-text-ui.spec.ts',
   riverHermitDiscoveryFreeTextUi: 'e2e/river-hermit-discovery-free-text-ui.spec.ts',
   /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
-  alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
+  alphaChapterUiStageCellar: 'e2e/chapter-one-stage-cellar-ui.spec.ts',
   /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
-  alphaChapterUiStageMarket: 'e2e/alpha-chapter-ui-stage-market.spec.ts',
+  alphaChapterUiStageMarket: 'e2e/chapter-one-stage-market-ui.spec.ts',
   /** Alpha 1.0 Stage C — Vault → Bell Warden → chapter complete + Caldus ending. */
-  alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
+  alphaChapterUiStageFinale: 'e2e/chapter-one-stage-finale-ui.spec.ts',
   /** Mocked Telegram + storage resume (reload / kill); not physical WebView. */
   telegramWebviewResume: 'e2e/telegram-webview-resume.spec.ts',
   /** Continue / Map / Quests nav anchor — one phase per regression shard + extended. */
@@ -241,17 +241,17 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.ghoul]: GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS,
   [DEDICATED_SPECS.savingThrow]: 120_000,
   [DEDICATED_SPECS.spellSave]: 120_000,
-  'e2e/playtest-5-screenshots.spec.ts': 720_000,
-  'e2e/playtest-5-mobile-ui.spec.ts': 300_000,
-  'e2e/playtest-6-screenshots.spec.ts': 720_000,
-  'e2e/playtest-6-mobile-spells.spec.ts': 360_000,
-  'e2e/playtest-7-screenshots.spec.ts': 720_000,
-  'e2e/combat-p0a-spell-range-screenshots.spec.ts': 720_000,
+  'e2e/wizard-creation-screenshots.spec.ts': 720_000,
+  'e2e/wizard-creation-mobile-layout.spec.ts': 300_000,
+  'e2e/character-spell-screenshots.spec.ts': 720_000,
+  'e2e/spell-picker-mobile-layout.spec.ts': 360_000,
+  'e2e/character-sheet-detail-screenshots.spec.ts': 720_000,
+  'e2e/combat-spell-range-screenshots.spec.ts': 720_000,
   'e2e/combat-units-metres-screenshots.spec.ts': 720_000,
   'e2e/combat-tiles-320-screenshots.spec.ts': 720_000,
   'e2e/combat-text-batch-2-screenshots.spec.ts': 720_000,
   'e2e/bandit-ledger-payoff.spec.ts': 300_000,
-  'e2e/adventure-chronicle-nib-discount.spec.ts': 300_000,
+  'e2e/nib-discount-chronicle.spec.ts': 300_000,
   'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
@@ -328,17 +328,17 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.telegramWebviewResume]: 240_000,
   [DEDICATED_SPECS.continueMapQuestsNav]: 120_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 600_000,
-  'e2e/ac15-screenshots.spec.ts': 180_000,
+  'e2e/narrow-first-session-ui.spec.ts': 180_000,
   'e2e/class-identity.spec.ts': 240_000,
   'e2e/cleric-channel-divinity.spec.ts': 300_000,
   'e2e/combat-action-economy.spec.ts': 240_000,
   'e2e/combat-sprint.spec.ts': 240_000,
-  'e2e/first-session-living.spec.ts': 240_000,
+  'e2e/first-session-npc-chain.spec.ts': 240_000,
   'e2e/level-progression.spec.ts': 600_000,
   'e2e/market-sell-ui.spec.ts': 300_000,
   'e2e/rogue-cunning-action.spec.ts': 300_000,
   'e2e/inventory-gameplay.spec.ts': 300_000,
-  'e2e/playtest-4-action-retry.spec.ts': 180_000,
+  'e2e/action-retry-clarify.spec.ts': 180_000,
   'e2e/combat-paralyzed-screenshots.spec.ts': 120_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
@@ -522,12 +522,12 @@ const REGRESSION_COUPLING_SMOKE_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
-  ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/action-retry-clarify.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
   ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-paralyzed-screenshots.spec.ts'],
-  dedicatedSpecPhase('e2e/adventure-chronicle-screenshots.spec.ts'),
-  dedicatedSpecPhase('e2e/fantasy-combat-character-visual-slice.spec.ts'),
+  dedicatedSpecPhase('e2e/adventure-chronicle-visuals.spec.ts'),
+  dedicatedSpecPhase('e2e/narrow-combat-character-visuals.spec.ts'),
 ];
 export const REGRESSION_COUPLING_SMOKE_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
@@ -548,7 +548,7 @@ export const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-play-ia-gaps.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
-  ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/narrow-first-session-ui.spec.ts'],
   ['--project=e2e-dedicated', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
 ];
 
@@ -558,20 +558,20 @@ export const RESPONSIVE_PHASES = [
  * (Continue resume screenshots live on ac15 in responsive.)
  */
 export const SCREENSHOT_ARCHIVE_SPECS = [
-  'ac18-before-snapshot.spec.ts',
-  'ac18-character-screenshots.spec.ts',
-  'ac18-pr-screenshots.spec.ts',
-  'combat-p0a-spell-range-screenshots.spec.ts',
-  'combat-pr3-screenshots.spec.ts',
+  'character-sheet-before-snapshot.spec.ts',
+  'character-sheet-screenshots.spec.ts',
+  'character-sheet-pr-screenshots.spec.ts',
+  'combat-spell-range-screenshots.spec.ts',
+  'combat-pr3-visuals.spec.ts',
   'combat-result-card-screenshots.spec.ts',
   'combat-sprint-screenshots.spec.ts',
   'combat-text-batch-2-screenshots.spec.ts',
-  'combat-v2-screenshots.spec.ts',
-  'loc-tvorba-screenshots.spec.ts',
-  'playtest-5-screenshots.spec.ts',
-  'playtest-6-screenshots.spec.ts',
-  'playtest-7-screenshots.spec.ts',
-  'text-batch-1-screenshots.spec.ts',
+  'combat-v2-visuals.spec.ts',
+  'location-creation-screenshots.spec.ts',
+  'wizard-creation-screenshots.spec.ts',
+  'character-spell-screenshots.spec.ts',
+  'character-sheet-detail-screenshots.spec.ts',
+  'ui-text-batch-screenshots.spec.ts',
 ];
 
 /** Job D — minimal visual proofs: scene-first Play + chips. */
@@ -582,18 +582,18 @@ export const VISUAL_PHASES = [
 
 /** Specs owned by other suites — excluded from extended smoke batch. */
 export const SMOKE_OWNED_ELSEWHERE = new Set([
-  'railway-live-smoke.spec.ts',
+  'deployed-app-health.spec.ts',
   'cellar-panel-puzzle.spec.ts',
   'inventory-gameplay.spec.ts',
-  'playtest-4-action-retry.spec.ts',
+  'action-retry-clarify.spec.ts',
   'combat-flee-failed-turn.spec.ts',
   'bandit-camp-skill.spec.ts',
   'play-layout.spec.ts',
   'mobile-text-first.spec.ts',
-  'ac15-screenshots.spec.ts',
+  'narrow-first-session-ui.spec.ts',
   'combat-paralyzed-screenshots.spec.ts',
-  'adventure-chronicle-screenshots.spec.ts',
-  'fantasy-combat-character-visual-slice.spec.ts',
+  'adventure-chronicle-visuals.spec.ts',
+  'narrow-combat-character-visuals.spec.ts',
   ...SCREENSHOT_ARCHIVE_SPECS,
 ]);
 
