@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { CharacterScreen } from '../screens/CharacterScreen';
@@ -108,10 +108,16 @@ describe('Story-only spell label (task 22)', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByText('Léčení ran').closest('li')?.textContent).not.toContain(STORY_LABEL);
-    expect(screen.getByText('Požehnání').closest('li')?.textContent).not.toContain(STORY_LABEL);
+    const modeledDescriptions = screen.getByTestId('character-spell-modeled-descriptions');
+    expect(within(modeledDescriptions).getByText('Léčení ran').closest('li')?.textContent).not.toContain(
+      STORY_LABEL,
+    );
+    expect(within(modeledDescriptions).getByText('Požehnání').closest('li')?.textContent).not.toContain(
+      STORY_LABEL,
+    );
     fireEvent.click(screen.getByText(/Jen katalog \(příběh\) \(1\)/));
-    expect(screen.getByText('Vedení').closest('li')?.textContent).toContain(STORY_LABEL);
+    const storyList = screen.getByTestId('character-spell-story-list');
+    expect(within(storyList).getByText('Vedení').closest('li')?.textContent).toContain(STORY_LABEL);
   });
 
   it('omits unmodeled spells from the combat abilities panel', () => {

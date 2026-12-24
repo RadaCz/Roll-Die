@@ -592,7 +592,7 @@ export function CharacterScreen({
                     {modeledSpellRows.length}
                     )
                   </summary>
-                  <ul className="char-v2-spell-list">
+                  <ul className="char-v2-spell-list" data-testid="character-spell-modeled-descriptions">
                     {modeledSpellRows.map(({ spell, known, prepared }) => {
                       const block = castBlockReasonKey(character, spell, false);
                       const statusLabel = spellWorksInPlayLabel(spell, character, t);
@@ -631,7 +631,7 @@ export function CharacterScreen({
             {storySpellRows.length > 0 ? (
               <details className="char-v2-spell-story-details">
                 <summary>{t('Story-only catalog')} ({storySpellRows.length})</summary>
-                <ul className="char-v2-spell-list">
+                <ul className="char-v2-spell-list" data-testid="character-spell-story-list">
                   {storySpellRows.map(({ spell, known, prepared }) => (
                     <li key={spell.name} className="char-v2-spell-row muted">
                       <div className="char-v2-spell-head">
