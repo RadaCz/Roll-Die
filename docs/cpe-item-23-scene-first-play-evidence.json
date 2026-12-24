@@ -31,7 +31,7 @@
   "machine_proofs": [
     "frontend/e2e/mobile-text-first.spec.ts",
     "frontend/e2e/play-layout.spec.ts",
-    "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+    "frontend/e2e/fantasy-play-visuals.spec.ts",
     "frontend/e2e/telegram-webview-resume.spec.ts",
     "frontend/e2e/fantasy-hub-feel.spec.ts"
   ],

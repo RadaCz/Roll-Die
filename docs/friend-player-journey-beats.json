@@ -56,7 +56,7 @@
           "note": "Strict mercy → green hand → Caldus ledger path"
         },
         {
-          "path": "frontend/e2e/phase3a-bandit-open-intent.spec.ts",
+          "path": "frontend/e2e/bandit-camp-open-intent.spec.ts",
           "note": "Open Intent bandit shrine evidence → Caldus brief → reload"
         }
       ],
@@ -68,7 +68,7 @@
       "friend_must_feel": "Help or refuse the wounded bandit changes later NPC recall, market heat, and persisted flags after reload.",
       "e2e_specs": [
         {
-          "path": "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+          "path": "frontend/e2e/bandit-moral-aftermath-ui.spec.ts",
           "note": "Help / potion / refuse + Nib heat playpass"
         }
       ],
@@ -83,7 +83,7 @@
       "friend_must_feel": "Free or abandon the vault captive changes Pit atmosphere and journal; choice survives reload.",
       "e2e_specs": [
         {
-          "path": "frontend/e2e/vault-captive-pit-ui-playpass.spec.ts",
+          "path": "frontend/e2e/vault-captive-pit-ui.spec.ts",
           "note": "Free vs abandon Pit consequence specs"
         },
         {
@@ -133,7 +133,7 @@
           "note": "Journal log visible on scene-first resume after reload"
         },
         {
-          "path": "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+          "path": "frontend/e2e/bandit-moral-aftermath-ui.spec.ts",
           "note": "Bandit moral flags after reload"
         }
       ],
@@ -153,7 +153,7 @@
           "note": "Scene-first + chips at 320–430"
         },
         {
-          "path": "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+          "path": "frontend/e2e/fantasy-play-visuals.spec.ts",
           "note": "Cellar scene-first visual keep"
         },
         {
