@@ -18,7 +18,7 @@ alwaysApply: true
 7. Scoped SOT docs (layout, gameplay contracts, journey JSON)  
 8. Historical / archive docs  
 
-**Queue order:** `docs/EXECUTION_SEQUENCE.md` only. **Green/fixed claims:** ci-as-truth (run # + `head_sha`). Other `.cursor/rules/*.mdc` files are **skill mirrors** — load on relevance; do not treat them as competing rulebooks.
+**Queue order (teď / pak):** [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) only. Historical MERGED ladder: [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) (redirect stub). **Green/fixed claims:** ci-as-truth (run # + `head_sha`). Other `.cursor/rules/*.mdc` files are **skill mirrors** — load on relevance; do not treat them as competing rulebooks.
 
 **Session start (before this hierarchy drives edits):** [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) + [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) — mandatory read; `alwaysApply` injects the rule every turn.
 

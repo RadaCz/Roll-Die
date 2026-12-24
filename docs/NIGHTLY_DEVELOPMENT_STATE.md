@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **`8d854fe1`** (`origin/agent/nightly-development`) |
+| **Branch tip** | **`be2eac4f`** (harness gate repair; push pending) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (poll before green claims)** | Tip **`8d854fe1`** — [run **51657935404**](https://github.com/RadaCz/DoupeDraka/actions/runs/51657935404) **pending**; prior **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066) success. |
+| **CI (poll before green claims)** | **`8d854fe1`** [51657935404](https://github.com/RadaCz/DoupeDraka/actions/runs/51657935404) **failure** (contract pytest allowlist); **`375172e3`** [51658021497](https://github.com/RadaCz/DoupeDraka/actions/runs/51658021497) **failure** (same); repair **`be2eac4f`** — poll after push; prior green **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066). |
 | **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |

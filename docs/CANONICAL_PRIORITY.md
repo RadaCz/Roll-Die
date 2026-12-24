@@ -2,7 +2,7 @@
 
 **Authority:** This file resolves **Rada build queue** + **EXECUTION_SEQUENCE** + **CI reality** for *what runs now*. Does not replace GDD or `AGENT_CONTRACT.md` gates.
 
-**Last reconciled:** 2025-12-24T21:15Z · **origin tip:** `24fe57d7` · **CI on tip:** [51657817548](https://github.com/RadaCz/DoupeDraka/actions/runs/51657817548) **queued** — poll; last verified green **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066).
+**Last reconciled:** 2025-12-24T21:10Z · **origin tip:** `be2eac4f` (post-push poll) · **CI on tip:** poll after push (`head_sha` match); last verified green **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066). Runs **51657935404** / **51658021497** failed contract gates (allowlist drift) — repaired in `be2eac4f`.
 
 ## Now running (one line)
 
