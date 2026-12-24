@@ -23,7 +23,7 @@ Work **continuously** on the **entire** Roll&Die (Doupě Draka) until a **GDD-co
 
 ## Promote `main` on tip CI success
 
-When **`agent/nightly-development` tip** has **CI gate success** with ci-as-truth evidence (**Actions run #** + **`head_sha`** match on the gate workflow):
+When **`agent/nightly-development` tip** has **full CI gate success** (all E2E matrix shards green — no fast-only nightly path) with ci-as-truth evidence (**Actions run #** + **`head_sha`** match on the gate workflow):
 
 1. **Merge or fast-forward promote** `agent/nightly-development` → `main` **without waiting for Rada** (merge commit or documented repo promote path).
 2. **Push** `main`; note Railway autodeploy for owner phone testing.

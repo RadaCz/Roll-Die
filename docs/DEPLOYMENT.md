@@ -94,13 +94,13 @@ setup. Agents never commit real tokens; use GitHub **Secrets** and **Variables**
 
 | Step | Automated when secrets/vars set | Requires Rada once |
 |------|----------------------------------|---------------------|
-| CI gate on push | Always (`ci.yml`) | — |
+| CI gate on push | Always (`ci.yml`) — **full** matrix on `main` **and** `agent/nightly-development` (no fast-only nightly) | — |
 | Fly deploy after green CI | `FLY_API_TOKEN` + `post-ci-deploy.yml` on **default branch** | `flyctl auth login`; `fly tokens create deploy -a doupedraka`; `gh secret set FLY_API_TOKEN` |
 | Fly `MINI_APP_URL` / `CORS_ORIGINS` | Set from live `*.fly.dev` hostname after deploy | First-time `fly_first_deploy.ps1` if app/volume missing |
 | Bot process on Fly | `flyctl scale count app=1 bot=1` in deploy job | — |
 | Telegram menu button | `BOT_TOKEN` secret → `scripts/ci/telegram_set_menu_button.sh` | BotFather domain allowlist for HTTPS host (Telegram policy) |
 | Railway Stars / env | `RAILWAY_TOKEN` + project/env/service IDs → `railway-env-sync.yml` | Railway token + IDs from dashboard; optional value secrets below |
-| Promote `agent/nightly-development` → `main` | `vars.NIGHTLY_PROMOTE_ENABLED=true` + green matrix | `NIGHTLY_PROMOTE_TOKEN` (PAT) if `main` is branch-protected |
+| Promote `agent/nightly-development` → `main` | `vars.NIGHTLY_PROMOTE_ENABLED=true` + **full** CI gate green (all E2E shards + backend jobs) | `NIGHTLY_PROMOTE_TOKEN` (PAT) if `main` is branch-protected |
 
 **One-time GitHub setup (PowerShell, no secret values echoed):**
 
@@ -133,9 +133,9 @@ gh variable set FLY_PUBLIC_BASE_URL --repo RadaCz/DoupeDraka -b "https://doupedr
 
 | File | Role |
 |------|------|
-| `.github/workflows/ci.yml` | Optional `promote-main` job (flag-gated) |
+| `.github/workflows/ci.yml` | Full gate on `main` + `agent/nightly-development`; optional `promote-main` after entire matrix green (flag-gated) |
 | `.github/workflows/fly-deploy.yml` | Fly deploy, URL secrets, bot scale, Telegram button |
-| `.github/workflows/post-ci-deploy.yml` | Runs after **CI gate** success; calls fly deploy + Railway sync |
+| `.github/workflows/post-ci-deploy.yml` | Runs after **full CI gate** workflow success; calls fly deploy + Railway sync |
 | `.github/workflows/railway-env-sync.yml` | Manual Railway variable upsert |
 
 `post-ci-deploy` uses `workflow_run` — GitHub only dispatches it after this file exists on the
@@ -247,18 +247,31 @@ Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 
 ## Continuous integration (GitHub Actions)
 
-On every push to `main`, **six parallel jobs** (see `.github/workflows/ci.yml`):
+**Triggers:** push to **`main`** and **`agent/nightly-development`** (plus pull requests). There is **no** `ci-fast.yml` and **no** fast-only nightly path — both branches run the same **full** `.github/workflows/ci.yml` gate on code pushes.
+
+**Job order (fail-fast):**
+
+1. `changes` → optional `docs-buffer-gate` (docs-only nightly pushes only)
+2. `contracts` — harness validate, contract pytest bundle
+3. In parallel after contracts: `backend`, `backend-postgres`, `backend-slow`, `frontend`
+4. `e2e-deps` after **`frontend` success** (Playwright/npm warm)
+5. `e2e` matrix (**14** shards: critical, journey spine/cleric/fighter/wizard/rogue/alt, regression\*, extended, responsive, visual, …)
+
+**Concurrency:** on `agent/nightly-development`, `cancel-in-progress: true` cancels stale runs; `main` keeps `cancel-in-progress: false`.
 
 | Job | Purpose |
 |-----|---------|
-| `backend` | `secret_scan.py` + pytest **fast** layer (`-m "not slow"`) |
-| `backend-slow` | pytest **slow** layer (`-m slow`) |
-| `backend-postgres` | `alembic upgrade head` + selected Postgres integration tests |
-| `docker-alembic` | Build production API image; `alembic upgrade head` + `alembic check` in container |
-| `frontend` | Vitest, TypeScript checks, production build |
-| `e2e` | `npm run test:e2e` — Playwright via `e2e/run-tests.mjs` (isolated SQLite API) |
+| `contracts` | Contract bundle + game-design gate pytest subset |
+| `backend` | `secret_scan.py` + pytest fast layer (`-m "not slow"`) |
+| `backend-slow` | pytest slow layer (`-m slow`) |
+| `backend-postgres` | Postgres, Alembic, Docker image checks |
+| `frontend` | Vitest, typecheck, production build |
+| `e2e-deps` | npm/Python/Playwright cache warm (after frontend) |
+| `e2e` | Playwright matrix via `e2e/run-tests.mjs` |
 
-These are **different checks**; all six must pass for a green CI run.
+**Promote / deploy:** `promote-main` (optional) and `post-ci-deploy` require **workflow success** on the full gate — all required jobs including every `e2e` shard on non–docs-only pushes.
+
+`docs_only` pushes skip the heavy matrix but still run `contracts` (STATE tip-only changes on nightly are rejected by `docs-buffer-gate`).
 
 **Secret scan limits:** `scripts/secret_scan.py` scans **tracked** text files and skips
 binary extensions plus `SKIP_DIRS` (including `frontend/e2e`) and `SKIP_FILES` (test
@@ -310,15 +323,7 @@ matching `CORS_ORIGINS`. Local dev may use plain `docker-compose.yml` with publi
 HTTPS terminates at an external reverse proxy (Caddy/nginx) in front of the frontend
 container; do not expose `vite` dev server on staging.
 
-## Continuous integration
-
-GitHub Actions on push to **`main`** runs:
-
-- backend: `python -m pytest -q`
-- docker-alembic: `docker build` API image, then `alembic upgrade head` and `alembic check` on Postgres 16 inside the runtime container (same path as `docker compose run --rm api alembic …`)
-- backend-postgres: `alembic upgrade head`, then `tests/test_concurrency.py` and `tests/test_alembic_v005.py`
-- frontend: Vitest and `npm run build`
-- e2e: `npm run test:e2e` (API on 8001, Vite on 5174); Chromium only
+## Continuous integration (caching)
 
 **Dependency caching (od `0112747`):**
 
