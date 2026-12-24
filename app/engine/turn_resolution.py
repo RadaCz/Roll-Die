@@ -227,8 +227,11 @@ def beat_movement(
     distance_ft: dict[str, int],
     character: CharacterState | None = None,
     monster: MonsterState | None = None,
+    provokes_opportunity_attack: bool | None = None,
 ) -> dict[str, Any]:
-    beat = {"kind": "movement", "actor": actor, "distance_ft": distance_ft}
+    beat: dict[str, Any] = {"kind": "movement", "actor": actor, "distance_ft": distance_ft}
+    if provokes_opportunity_attack is not None:
+        beat["provokes_opportunity_attack"] = provokes_opportunity_attack
     return attach_participant_hp(beat, character=character, monster=monster)
 
 

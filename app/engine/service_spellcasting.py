@@ -823,11 +823,12 @@ class SpellcastingPipeline:
                         "teleport_ft": distance_ft,
                         "combat_distance_ft": character.combat_distance_ft,
                         "escaped_combat": False,
+                        "provokes_opportunity_attack": False,
                     }
                 )
                 events.append(
                     f"{selected} blinks you {distance_ft} feet away "
-                    f"(now {character.combat_distance_ft} ft from the foe)."
+                    f"(now {character.combat_distance_ft} ft from the foe) — no opportunity attack."
                 )
             else:
                 effect_facts.update({"teleport_ft": distance_ft, "escaped_combat": False})
@@ -1023,6 +1024,35 @@ class SpellcastingPipeline:
             save_result = save_outcome.to_facts()
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
+            if (
+                selected == "Thunderwave"
+                and monster is not None
+                and character.in_combat
+                and not save_outcome.success
+            ):
+                from .combat_positioning import THUNDERWAVE_PUSH_FT, apply_forced_enemy_push_away
+                from .turn_resolution import beat_movement
+
+                before_ft, after_ft, push_lines = apply_forced_enemy_push_away(
+                    character, THUNDERWAVE_PUSH_FT
+                )
+                events.extend(push_lines)
+                effect_facts.update(
+                    {
+                        "forced_push_ft": THUNDERWAVE_PUSH_FT,
+                        "provokes_opportunity_attack": False,
+                        "combat_distance_ft": after_ft,
+                    }
+                )
+                self._engine._record_resolution_beat(
+                    beat_movement(
+                        actor="enemy",
+                        distance_ft={"from": before_ft, "to": after_ft},
+                        character=character,
+                        monster=monster,
+                        provokes_opportunity_attack=False,
+                    )
+                )
             merged_save_facts = {"save": save_result, "spell": selected}
             if selected == "Call Lightning" and not call_lightning_continuation:
                 from .concentration import EFFECT_CALL_LIGHTNING, start_concentration

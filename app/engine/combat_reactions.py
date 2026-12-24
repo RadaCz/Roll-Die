@@ -19,8 +19,9 @@ FLAG_DISENGAGED = "disengaged"
 FLAG_ENEMY_REACTION_USED = "enemy_reaction_used"
 FLAG_ENEMY_RAY_FROST_SLOWED = "enemy_ray_of_frost_slowed"
 FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS = "enemy_shocking_grasp_no_reactions"
-# Documented contract for future forced-movement / teleport hooks (Sprint 30).
+# Documented contract for forced-movement / teleport hooks (Sprint 30+).
 VOLUNTARY_MOVEMENT_OA = True
+FORCED_MOVEMENT_PROVOKES_OA = False
 
 
 def movement_left_melee_reach(before_ft: int, after_ft: int) -> bool:

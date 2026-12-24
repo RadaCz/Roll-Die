@@ -85,6 +85,34 @@ def test_thunderwave_deals_con_save_damage():
     assert monster.hp < 30
 
 
+def test_thunderwave_failed_save_pushes_without_opportunity_attack():
+    from app.engine.combat_action_economy import FLAG_REACTION_USED
+    from app.engine.combat_positioning import MELEE_REACH_FT, THUNDERWAVE_PUSH_FT
+    from app.engine.combat_reactions import FLAG_ENEMY_REACTION_USED
+
+    game = GameEngine(random.Random(1))
+    game.rng.randint = lambda _a, _b: 1
+    hero = create_hero("wizard", intelligence=16)
+    grant_wizard_spell(hero, "Thunderwave")
+    monster = MonsterState(hp=30, max_hp=30, armor_class=10, saving_throws={"constitution": 0})
+    hero.combat_distance_ft = MELEE_REACH_FT
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_flags = {}
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    result, _ = game.resolve_action(hero, "cast Thunderwave", monster)
+    assert result.state_changed
+    effect = result.spell_facts["effect"]
+    assert effect.get("forced_push_ft") == THUNDERWAVE_PUSH_FT
+    assert effect.get("provokes_opportunity_attack") is False
+    assert hero.combat_distance_ft == MELEE_REACH_FT + THUNDERWAVE_PUSH_FT
+    assert not hero.combat_flags.get(FLAG_REACTION_USED)
+    assert not hero.combat_flags.get(FLAG_ENEMY_REACTION_USED)
+    assert not any(line.casefold().startswith("opportunity attack") for line in result.events)
+
+
 def test_inflict_wounds_melee_touch_spell_attack():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)

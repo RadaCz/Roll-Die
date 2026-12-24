@@ -67,9 +67,10 @@ def test_player_opportunity_attack_can_end_combat():
 
 
 def test_voluntary_movement_contract_constant():
-    from app.engine.combat_reactions import VOLUNTARY_MOVEMENT_OA
+    from app.engine.combat_reactions import FORCED_MOVEMENT_PROVOKES_OA, VOLUNTARY_MOVEMENT_OA
 
     assert VOLUNTARY_MOVEMENT_OA is True
+    assert FORCED_MOVEMENT_PROVOKES_OA is False
 
 
 def test_idempotent_opportunity_attack_not_reapplied_on_replay_key(setup_db):

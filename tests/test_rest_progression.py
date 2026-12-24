@@ -228,8 +228,10 @@ def test_misty_step_teleports_in_combat_without_ending_fight():
     assert not result.combat_over
     assert result.spell_facts["effect"]["teleport_ft"] == 30
     assert hero.combat_distance_ft == 35
+    assert result.spell_facts["effect"].get("provokes_opportunity_attack") is False
     assert result.spell_facts["slot_consumed"]
     assert hero.spell_slots == {}
+    assert not any(line.casefold().startswith("opportunity attack") for line in result.events)
 
 
 def test_misty_step_outside_combat_spends_slot():
