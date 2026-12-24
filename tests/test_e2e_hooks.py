@@ -200,6 +200,20 @@ def test_e2e_pin_next_skill_success_flag(client, monkeypatch):
     _clear_settings_cache()
 
 
+def test_e2e_pin_next_monster_save_fail_flag(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    monkeypatch.setenv("E2E_RNG_SEED", "27")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    pin = client.post(f"/characters/{char_id}/__e2e/pin-next-monster-save-fail", headers=headers)
+    assert pin.status_code == 200
+    flags = pin.json().get("quest_flags") or pin.json().get("character", {}).get("quest_flags") or {}
+    assert flags.get("e2e_pin_next_monster_save_fail") is True
+    _clear_settings_cache()
+
+
 def test_e2e_echo_fight_hp_floor_only_heals(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)

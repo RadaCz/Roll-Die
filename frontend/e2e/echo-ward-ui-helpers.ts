@@ -94,6 +94,19 @@ export async function pinNextE2eSkillSuccess(
   expect(res.ok(), await res.text()).toBeTruthy();
 }
 
+/** Harness-only: next monster saving throw fails (natural 1 + modifier). */
+export async function pinNextE2eMonsterSaveFail(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const res = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/pin-next-monster-save-fail`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(res.ok(), await res.text()).toBeTruthy();
+}
+
 async function ensureEchoCryptAdventureScreen(page: Page) {
   await resolveAbilityChoiceIfPresent(page);
   await dismissTurnMomentIfPresent(page);

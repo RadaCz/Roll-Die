@@ -8,7 +8,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   clickCombatActionIdAwaitState,
   combatActionIdEnabled,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
   settleCombatEconomyForMainAction,
   syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
@@ -144,6 +146,16 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
     /Ray of Frost/i,
     { timeout: 15_000 },
   );
+
+  const castEvents = await fetchCharacterEvents(request, token, characterId!, 40);
+  const frostAttack = flattenResolutionBeats(castEvents).find(
+    beat => beat.kind === 'attack' && /ray of frost/i.test(String(beat.spell_name ?? '')),
+  );
+  expect(frostAttack?.outcome, 'Ray of Frost must resolve an attack beat').toBe('hit');
+  expect(frostAttack?.ray_frost_slow, 'Surviving hit should carry the slow rider').toBe(true);
+  await expect(
+    page.locator('.combat-result-chip', { hasText: /−10 ft speed|10 stop rychlosti/i }),
+  ).toBeVisible({ timeout: 15_000 });
 
   const cast = await fetchCharacterState(request, token, characterId!);
   expect(cast.known_spells ?? []).toContain('Ray of Frost');

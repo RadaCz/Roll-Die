@@ -82,6 +82,8 @@ export const E2E_TELEGRAM_ID = {
   fighterDuelingFinish: 781_060_001,
   /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
   wizardRayOfFrost: 780_850_001,
+  /** Harness bard (DB grant): Vicious Mockery save-fail → disadvantage chip. Name must stay Lyra Mock. */
+  bardViciousMockery: 781_041_001,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
   /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
