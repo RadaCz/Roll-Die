@@ -407,6 +407,11 @@ export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
+/**
+ * Five phases (same count as wizard): primary Ch1 finish + bind/silence/fight campaign
+ * UI specs + narrow echo-ward bind. Wall-clock was dominated by GH spine skill polls on
+ * cleric natural-closure seed 2 — not extra specs vs wizard (fighter/rogue shard fewer).
+ */
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericBind, '--retries=0'),
