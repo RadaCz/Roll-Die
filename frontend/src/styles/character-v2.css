@@ -445,6 +445,93 @@
   overflow: hidden;
 }
 
+.char-v2-spell-chip-group + .char-v2-spell-chip-group {
+  margin-top: 14px;
+}
+
+.char-v2-spell-chip-grid {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.char-v2-spell-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold) 35%, var(--border-subtle));
+  background: color-mix(in srgb, var(--surface-deep) 92%, var(--fantasy-stone-800));
+  font-size: 0.82rem;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.char-v2-spell-chip.muted {
+  opacity: 0.72;
+  border-color: var(--border-subtle);
+}
+
+.char-v2-spell-chip.prepared {
+  border-color: color-mix(in srgb, var(--accent-verb) 45%, var(--border-subtle));
+}
+
+.char-v2-spell-chip-level {
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--fantasy-gold) 28%, transparent);
+  color: var(--text);
+}
+
+.char-v2-spell-chip-name {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.char-v2-spell-chip-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.char-v2-spell-chip-badge {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text-soft);
+}
+
+.char-v2-spell-chip-badge.prepared {
+  background: color-mix(in srgb, var(--accent-verb) 22%, transparent);
+  color: color-mix(in srgb, var(--accent-verb) 85%, var(--text));
+}
+
+.char-v2-spell-chip-cost {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .char-v2-spell-tags {
   display: flex;
   flex-wrap: wrap;

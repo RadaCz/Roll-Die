@@ -672,6 +672,7 @@ const cs: Record<string, string> = {
   'Adventuring clothes. No armor bonus.': 'Cestovní oblečení. Bez bonusu zbroje.',
   'Spells & abilities': 'Kouzla a schopnosti',
   'Castable spells': 'Kouzla k seslání',
+  'Spell descriptions': 'Popisy kouzel',
   'Story-only catalog': 'Jen katalog (příběh)',
   'Chapter navigation': 'Navigace kapitolou',
   'Class features': 'Schopnosti povolání',
