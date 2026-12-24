@@ -159,7 +159,7 @@ _PRY_TOOL_FAMILIES: dict[str, tuple[str, ...]] = {
         "paklíč",
         "paklic",
     ),
-    "crowbar": ("crowbar", "páčidl", "pacidl"),
+    "crowbar": ("crowbar", "páčidl", "pacidl", "hevák", "hevak"),
 }
 
 

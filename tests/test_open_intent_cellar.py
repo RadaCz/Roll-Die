@@ -66,6 +66,7 @@ def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
         ("Zkusím ji vypáčit dýkou.", "pry"),
         ("I'll pry the stone panel with my dagger.", "pry"),
         ("Vypáčím desku páčidlem.", "pry"),
+        ("Vypáčím desku hevákem.", "pry"),
         ("I pry the stone panel with a crowbar.", "pry"),
         ("I'll look for a crowbar to brace the panel.", "find_support"),
         ("I have a crowbar in my pack.", None),
