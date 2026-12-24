@@ -145,6 +145,33 @@ describe('CombatActionDeck paralysis', () => {
   });
 });
 
+describe('CombatActionDeck main heading', () => {
+  it('labels the four main action tiles on player turn', () => {
+    const character: Character = {
+      ...combatHero,
+      combat_turn: 'player',
+      conditions: [],
+    };
+    render(
+      <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-main-heading')).toHaveTextContent('Main choices');
+  });
+});
+
+describe('CombatHeroStrip vitals (narrow)', () => {
+  it('exposes compact HP/AC tokens and grouped condition chips at 320px', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
+    window.dispatchEvent(new Event('resize'));
+    const { container } = render(<CombatHeroStrip character={combatHero} />);
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(2);
+    expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent('8/12');
+    expect(screen.getByTestId('combat-hero-ac')).toHaveTextContent('12');
+    expect(screen.getByTestId('combat-hero-conditions')).toBeInTheDocument();
+    expect(container.querySelector('.combat-hero-hp-track')).toBeTruthy();
+  });
+});
+
 describe('CombatHeroStrip conditions', () => {
   it('pulses HP when hero takes damage', () => {
     const { rerender } = render(<CombatHeroStrip character={combatHero} />);

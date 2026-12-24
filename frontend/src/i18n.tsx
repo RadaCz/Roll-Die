@@ -373,6 +373,8 @@ const cs: Record<string, string> = {
   'You are paralyzed this turn and cannot act.': 'Jsi paralyzovaný. Tento tah nemůžeš jednat.',
   'Action economy': 'Ekonomika akcí',
   'Main action': 'Hlavní akce',
+  'Main choices': 'Hlavní volby',
+  'Conditions': 'Stavy',
   'Action': 'Akce',
   'Bonus action': 'Bonusová akce',
   'Reaction': 'Reakce',

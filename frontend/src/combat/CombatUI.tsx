@@ -283,13 +283,15 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           </span>
         </div>
       </div>
-      <div className="combat-hero-primary-stats">
+      <div className="combat-hero-primary-stats" data-testid="combat-hero-vitals">
         <span
           className={[
             'combat-stat',
+            'combat-stat-token',
             'combat-stat-hp',
             hpPulse ? `combat-stat-hp-${hpPulse}` : '',
           ].filter(Boolean).join(' ')}
+          aria-label={`${t('HP')} ${character.hp}/${character.max_hp}`}
         >
           <small>{t('HP')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-hp">
@@ -299,9 +301,12 @@ export function CombatHeroStrip({ character }: { character: Character }) {
             <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
           </span>
         </span>
-        <span className="combat-stat combat-stat-ac">
-          <small>{t('Defense (AC)')}</small>
-          <strong><span aria-hidden="true">🛡</span> {character.armor_class}</strong>
+        <span
+          className="combat-stat combat-stat-token combat-stat-ac"
+          aria-label={`${t('Defense (AC)')} ${character.armor_class}`}
+        >
+          <small>{t('AC')}</small>
+          <strong className="tabular-nums" data-testid="combat-hero-ac">{character.armor_class}</strong>
         </span>
       </div>
       {(character.known_spells?.length ?? 0) > 0
@@ -314,14 +319,28 @@ export function CombatHeroStrip({ character }: { character: Character }) {
               <SpellSlots character={character} t={t} />
             </span>
           )}
-          {character.invisible && (
-            <span className="combat-condition-chip">{t('Invisible')}</span>
+          {(character.invisible || (character.conditions?.length ?? 0) > 0) && (
+            <div
+              className="combat-hero-conditions"
+              role="list"
+              aria-label={t('Conditions')}
+              data-testid="combat-hero-conditions"
+            >
+              <span className="combat-hero-conditions-label" aria-hidden="true">{t('Conditions')}</span>
+              {character.invisible && (
+                <span role="listitem" className="combat-condition-chip">{t('Invisible')}</span>
+              )}
+              {(character.conditions ?? []).map(cond => (
+                <span
+                  key={String(cond.condition_id)}
+                  role="listitem"
+                  className="combat-condition-chip"
+                >
+                  {t(String(cond.condition_id))}
+                </span>
+              ))}
+            </div>
           )}
-          {(character.conditions ?? []).map(cond => (
-            <span key={String(cond.condition_id)} className="combat-condition-chip">
-              {t(String(cond.condition_id))}
-            </span>
-          ))}
         </div>
       ) : null}
     </div>
@@ -823,6 +842,12 @@ export function CombatActionDeck({
         </div>
       ) : (
         <>
+          <p
+            className="combat-tactics-heading combat-deck-main-heading"
+            data-testid="combat-deck-main-heading"
+          >
+            {t('Main choices')}
+          </p>
           <div className="combat-action-grid combat-action-grid-main">
             {deck.main.map(item => (
               <CombatActionButton

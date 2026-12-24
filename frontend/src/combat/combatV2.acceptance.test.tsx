@@ -65,6 +65,7 @@ describe('AC16-2 action deck layout', () => {
     const onAction = vi.fn();
     render(<CombatActionDeck character={fighter} spells={spells} busy={false} onAction={onAction} />);
     const deck = screen.getByRole('group', { name: 'Combat actions' });
+    expect(within(deck).getByTestId('combat-deck-main-heading')).toHaveTextContent('Main choices');
     expect(within(deck).getByRole('button', { name: /^Attack/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Cast spell/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Use item/ })).toBeInTheDocument();
