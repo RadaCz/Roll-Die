@@ -234,7 +234,11 @@ def test_acid_splash_hits_adjacent_creature_within_five_feet():
     assert primary.hp == 34
     assert hero.combat_adjacent_enemy["hp"] == 34
     assert any("also splashes Goblin brute" in event for event in cast.events)
-    assert len(cast.resolution.get("beats") or []) >= 2
+    beats = cast.resolution.get("beats") or []
+    assert len(beats) >= 2
+    focus = cast.resolution.get("combat_beat_focus") or {}
+    primary_beat = beats[focus["last_hero_beat_index"]]
+    assert primary_beat.get("splash_secondary") is True
 
 
 def test_acid_splash_without_adjacent_foe_only_damages_the_primary_target():
