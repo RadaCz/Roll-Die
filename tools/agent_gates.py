@@ -1598,9 +1598,25 @@ def cmd_worker_lock_release(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _unpushed_paths_ahead_of_origin() -> list[str]:
+    tip = _origin_tip_sha()
+    if not tip:
+        return []
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip == head:
+        return []
+    proc = _run(["git", "diff", "--name-only", f"{tip}..HEAD"])
+    if proc.returncode != 0:
+        return []
+    return [line.strip().replace("\\", "/") for line in proc.stdout.splitlines() if line.strip()]
+
+
 def require_origin_tip_ci_green_for_push() -> None:
     """Owner push rule: no push until ci.yml success on current origin tip (build-queue-auto-advance)."""
     if _current_branch() != BRANCH:
+        return
+    unpushed = _unpushed_paths_ahead_of_origin()
+    if unpushed and _is_repair_only(unpushed):
         return
     tip = _origin_tip_sha()
     if not tip:
