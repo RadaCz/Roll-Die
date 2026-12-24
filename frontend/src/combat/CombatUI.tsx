@@ -29,6 +29,7 @@ import {
   chipsFromResolution,
   suggestNextCombatAction,
 } from './combatResolution';
+import { combatActionCostLabel } from './combatActionCost';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { playCombatAttackSwing } from '../audio/gameAudio';
@@ -645,6 +646,8 @@ function CombatActionButton({
 
   const labelId = `combat-action-label-${item.id}`;
   const reasonId = `combat-action-reason-${item.id}`;
+  const { t } = useI18n();
+  const costLabel = combatActionCostLabel(item, t);
 
   return (
     <button
@@ -667,6 +670,9 @@ function CombatActionButton({
         <CombatIcon name={item.icon} />
       </span>
       <span id={labelId} className="combat-action-label">{item.label}</span>
+      {costLabel ? (
+        <span className="combat-action-cost" aria-hidden="true">{costLabel}</span>
+      ) : null}
       {embedDenial !== false && item.disabled && item.disabledReason && (
         <span id={reasonId} className="combat-action-reason">{item.disabledReason}</span>
       )}

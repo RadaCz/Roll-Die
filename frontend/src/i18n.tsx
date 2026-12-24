@@ -1747,6 +1747,7 @@ const cs: Record<string, string> = {
   'Step back': 'Ucouvnout',
   Distance: 'Vzdálenost',
   'Movement left': 'Zbývá pohybu',
+  'Uses movement': 'Pohyb',
   'Melee range': 'Na blízko',
   'Out of melee': 'Mimo dosah na blízko',
   'Why?': 'Proč?',

@@ -58,6 +58,10 @@ describe('AC16-3 battlefield UI', () => {
     );
     expect(container.querySelector('.combat-battlefield-weapon-reach')).toBeTruthy();
     expect(container.querySelector('.combat-battlefield-foe-token')).toBeTruthy();
+    expect(screen.getByTestId('combat-battlefield-movement').textContent?.replace(/\s/g, ' ')).toContain(
+      'Movement left:',
+    );
+    expect(screen.getByTestId('combat-battlefield-movement').textContent).toMatch(/3\s*m/);
   });
 });
 

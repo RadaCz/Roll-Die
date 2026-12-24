@@ -6,6 +6,7 @@ import {
   formatBeyondTrackDistanceFt,
   formatWizardSpeedFt,
 } from '../character/wizardDisplay';
+import { isPlayerCombatTurn, isReactionWindow, playerParalyzed } from './combatActions';
 import { BATTLEFIELD_TRACK_MAX_FT, battlefieldLayout } from './combatBattlefield';
 import { readCombatTactics } from './combatRange';
 
@@ -19,9 +20,19 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
   const foeLabel = foe ? displayCreature(foe, locale) : t('Foe');
   const distanceLabel = formatWizardSpeedFt(layout.distanceFt, locale);
   const trackEndLabel = locale === 'cs' ? formatWizardSpeedFt(BATTLEFIELD_TRACK_MAX_FT, locale) : String(BATTLEFIELD_TRACK_MAX_FT);
+  const fmtDist = (ft: number) => (locale === 'cs' ? formatWizardSpeedFt(ft, locale) : `${ft} ${t('ft.')}`);
+  const showMovementLeft =
+    tactics?.movement_remaining_ft != null
+    && isPlayerCombatTurn(character)
+    && !playerParalyzed(character)
+    && !isReactionWindow(character);
+  const movementLabel = showMovementLeft ? fmtDist(tactics!.movement_remaining_ft!) : null;
   const battlefieldAria = locale === 'cs'
-    ? `Vzdálenost na bojišti: ${distanceLabel}`
-    : t('Battlefield distance {distance} ft').replace('{distance}', String(layout.distanceFt));
+    ? `Vzdálenost na bojišti: ${distanceLabel}${movementLabel ? `, zbývá pohybu ${movementLabel}` : ''}`
+    : [
+      t('Battlefield distance {distance} ft').replace('{distance}', String(layout.distanceFt)),
+      movementLabel ? t('Movement left') + `: ${movementLabel}` : '',
+    ].filter(Boolean).join('; ');
 
   return (
     <div
@@ -75,6 +86,11 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
         </span>
         <span className="combat-battlefield-distance">
           {t('Distance')}: <strong>{distanceLabel}</strong>
+          {movementLabel ? (
+            <span className="combat-battlefield-movement" data-testid="combat-battlefield-movement">
+              {t('Movement left')}: <strong>{movementLabel}</strong>
+            </span>
+          ) : null}
           <em className="combat-battlefield-range-tag">
             {inMelee ? t('Melee range') : t('Out of melee')}
           </em>

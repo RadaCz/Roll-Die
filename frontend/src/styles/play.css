@@ -3576,6 +3576,19 @@
   max-width: 100%;
 }
 
+.combat-battlefield-movement {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.62rem;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.combat-battlefield-movement strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .combat-chronicle-fold {
   margin-top: 6px;
   border-radius: 10px;
@@ -4469,6 +4482,17 @@
 .combat-action-grid-tactics .combat-action-label {
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+
+.combat-action-grid-tactics .combat-action-cost {
+  margin-top: 2px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 72%, var(--muted));
+  line-height: 1.15;
+  text-align: center;
 }
 
 .combat-tactics-heading {
