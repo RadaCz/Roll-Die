@@ -1,6 +1,6 @@
 /**
  * Harness wizard: Poison Spray save beat surfaces the Constitution range rider chip.
- * Fighter API + DB grant + cellar goblin fixture.
+ * Fighter API + DB grant + animated armor fixture (survives max save-fail spray).
  * Auth/state reads only. Playwright ≠ Telegram WebView.
  */
 import { execFileSync } from 'node:child_process';
@@ -15,7 +15,7 @@ import {
   flattenResolutionBeats,
   refreshCombatUiAfterFixtureMutation,
   resolvePendingReactionForE2E,
-  seedCellarGoblinCombat,
+  seedCellarAnimatedArmorCombat,
   settleCombatEconomyForMainAction,
   syncPlayScreen,
   waitForPlayerCombatTurn,
@@ -75,7 +75,7 @@ test('Wizard Poison Spray shows constitution save rider chip', async ({ page, re
   expect(create.ok(), await create.text()).toBeTruthy();
   const { id: characterId } = (await create.json()) as { id: string };
 
-  await seedCellarGoblinCombat(request, token, characterId);
+  await seedCellarAnimatedArmorCombat(request, token, characterId);
   patchE2EWizardPoisonSpray(characterId);
   await waitForPlayerCombatTurn(request, token, characterId);
   await resolvePendingReactionForE2E(request, token, characterId);
@@ -91,6 +91,7 @@ test('Wizard Poison Spray shows constitution save rider chip', async ({ page, re
   expect(state.character_class).toBe('wizard');
   expect(state.name).toBe(WIZARD_NAME);
   expect(state.known_spells ?? []).toContain('Poison Spray');
+  expect(/animated armor/i.test(state.combatant?.name ?? '')).toBe(true);
   expect(await combatActionIdEnabled(page, 'spell-Poison Spray')).toBe(true);
 
   await pinNextE2eMonsterSaveFail(request, token, characterId);
@@ -102,6 +103,9 @@ test('Wizard Poison Spray shows constitution save rider chip', async ({ page, re
     label: 'cast_poison_spray',
   });
   await syncPlayScreen(page);
+
+  const afterCast = await fetchCharacterState(request, token, characterId);
+  expect(afterCast.in_combat, 'Foe must survive so combat chips stay mounted').toBe(true);
 
   const events = await fetchCharacterEvents(request, token, characterId, 40);
   const saveBeat = flattenResolutionBeats(events).find(
