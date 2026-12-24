@@ -33,7 +33,12 @@
   overflow: hidden;
 }
 
+.app-shell.play-active .main-content {
+  grid-row: 2;
+}
+
 .app-shell.play-active .bottom-nav {
+  grid-row: 3;
   position: relative;
   z-index: 5;
   min-height: calc(48px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
@@ -7021,6 +7026,11 @@
   .combat-screen.combat-v2 .combat-end-turn {
     min-height: 44px;
     padding: 10px 12px;
+  }
+
+  .app-shell.play-active:has(.combat-screen) .combat-action-deck {
+    /* End turn is the deck foot — extra bottom pad would sit under bottom-nav. */
+    padding-bottom: 0;
   }
 
   .app-shell.play-active:has(.adventure-screen) .bottom-nav {

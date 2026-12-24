@@ -118,6 +118,7 @@ function PreviewApp() {
         data-testid="fantasy-chrome-preview"
         data-screen={screen}
       >
+        <header className="app-header" aria-hidden="true" />
         <main className="main-content">
           {screen === 'home' ? (
             <HomeScreen
