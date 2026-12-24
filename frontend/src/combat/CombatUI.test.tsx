@@ -164,7 +164,7 @@ describe('CombatActionDeck tab deck', () => {
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
   });
 
-  it('opens Class abilities tab by default when class powers are available', () => {
+  it('opens Class abilities tab by default when attack is out of reach but class powers are ready', () => {
     const cleric: Character = {
       ...combatHero,
       character_class: 'cleric',
@@ -174,10 +174,10 @@ describe('CombatActionDeck tab deck', () => {
       channel_divinity_available: true,
       combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
       combat_tactics: {
-        distance_ft: 10,
+        distance_ft: 60,
         movement_remaining_ft: 30,
         speed_ft: 30,
-        weapon_range: { can_attack: true, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
+        weapon_range: { can_attack: false, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
       },
     };
     render(

@@ -318,6 +318,10 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
     if about_panel and player_text_spell_manipulates_panel(text, spell_en="Mage Hand"):
         return "mage_hand"
 
+    # Tool alias in utterance (e.g. hevák) even when generic tool regex misses inflection.
+    if _PRY_VERB_RE.search(folded) and _mentioned_pry_tool_families(text):
+        return "pry"
+
     # General pry / lever without a named tool = strength attempt (historical panel_force).
     if _PRY_VERB_RE.search(folded) and not _FORCE_STRONG_RE.search(folded):
         return "force"

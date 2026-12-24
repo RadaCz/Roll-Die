@@ -80,7 +80,14 @@ function combatDeckTabEnabledCounts(
   return { weapons, spells, items, abilities };
 }
 
-function pickPreferredCombatDeckTab(enabled: Record<CombatDeckTab, number>): CombatDeckTab {
+function pickPreferredCombatDeckTab(
+  enabled: Record<CombatDeckTab, number>,
+  deck: CombatActionDeckModel,
+): CombatDeckTab {
+  const attackReady = deck.main.some(
+    item => item.kind === 'attack' && !item.disabled && Boolean(item.action),
+  );
+  if (attackReady) return 'weapons';
   for (const tab of COMBAT_DECK_TAB_PRIORITY) {
     if (enabled[tab] > 0) return tab;
   }
@@ -655,11 +662,11 @@ export function CombatActionDeck({
     const encounterChanged = encounterKey !== combatDeckEncounterRef.current;
     if (encounterChanged) {
       combatDeckEncounterRef.current = encounterKey;
-      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts));
+      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts, deck));
       return;
     }
     setDeckTab(prev => (
-      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts)
+      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts, deck)
     ));
   }, [
     character.combat_turn,
