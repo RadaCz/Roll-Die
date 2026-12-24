@@ -1384,17 +1384,33 @@ const OVERVIEW_RESUME_LOCATOR =
 
 /** Home/Tools → Campaign play after reload; prefers hub resume over bottom-nav role churn. */
 async function openCampaignPlayFromAppShell(page: Page): Promise<void> {
-  const resume = page.locator(OVERVIEW_RESUME_LOCATOR).first();
-  if (await resume.isVisible({ timeout: 8_000 }).catch(() => false)) {
-    await resume.click();
+  await dismissTurnMomentIfPresent(page);
+  if (await adventurePlaySurfaceVisible(page)) {
     return;
+  }
+  // Scope to Overview resume card — Map/Journal/Quests CTAs share data-action but stay off-screen.
+  const overviewResume = page
+    .locator('.home-resume-card, .home-fantasy-resume')
+    .locator(OVERVIEW_RESUME_LOCATOR)
+    .first();
+  if (await overviewResume.isVisible({ timeout: 8_000 }).catch(() => false)) {
+    try {
+      await overviewResume.click({ timeout: 15_000 });
+      return;
+    } catch {
+      // hub CTA never stabilized (overlay/layout) — fall through to campaign nav
+    }
   }
   const continueBtn = page.getByRole('button', {
     name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
   });
   if (await continueBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
-    await continueBtn.click();
-    return;
+    try {
+      await continueBtn.click({ timeout: 15_000 });
+      return;
+    } catch {
+      // fall through
+    }
   }
   await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
 }
