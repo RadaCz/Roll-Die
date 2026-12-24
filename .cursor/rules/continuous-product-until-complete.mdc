@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Continuous product until complete (standing — Rada)
 
-**Pairs with:** [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (queue execution, stability gate, when to ask). This rule adds **product horizon** and **main promotion**; it does **not** replace HALT gates, ci-as-truth, or clean-commit discipline.
+**Pairs with:** [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (queue execution, stability gate, when to ask), [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) (**full Rada inventory chain** on `agent/nightly-development`). This rule adds **product horizon** and **main promotion**; it does **not** replace HALT gates, ci-as-truth, or clean-commit discipline.
 
 **Overrides for execution:** [`.cursor/rules/owner-direction-first.mdc`](owner-direction-first.mdc) — no „co teď chceš?“ pings, no treating sub-slices as terminal stops, no waiting for owner to continue the fronta. Rada tests on phone **after** Railway deploy from `main`.
 

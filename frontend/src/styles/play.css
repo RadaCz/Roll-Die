@@ -3860,10 +3860,20 @@
 
 .combat-deck-footer {
   flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   margin-top: var(--rd-space-2, 8px);
   padding-top: var(--rd-space-2, 8px);
+  padding-bottom: 2px;
   border-top: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 35%, var(--border-subtle));
-  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--fantasy-stone-0, #07090c) 65%, transparent) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fantasy-stone-0, #07090c) 42%, transparent) 0%,
+    color-mix(in srgb, var(--fantasy-stone-0, #07090c) 94%, transparent) 38%,
+    var(--fantasy-stone-0, #07090c) 100%
+  );
+  box-shadow: 0 -8px 20px color-mix(in srgb, #000 32%, transparent);
 }
 
 .combat-deck-quick-hub {
@@ -3883,6 +3893,10 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--fantasy-brass-bright, #dcc68a) 55%, var(--muted));
+}
+
+.combat-action-deck .combat-decision-context .combat-economy-fold {
+  margin: 0;
 }
 
 .combat-deck-quick-scroll {

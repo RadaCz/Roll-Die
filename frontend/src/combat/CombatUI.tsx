@@ -1247,6 +1247,8 @@ export function CombatActionDeck({
                 ].filter(Boolean).join(' ')}
                 disabled={busy}
                 data-combat-action-id={deck.endTurn.id}
+                data-testid="combat-end-turn"
+                aria-label={deck.endTurn.label}
                 aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
                 onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
               >

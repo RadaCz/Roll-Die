@@ -1,12 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Character } from '../types';
+import type { Character, Spell } from '../types';
 import { CombatActionDeck, CombatHeroStrip } from './CombatUI';
 
 vi.mock('../i18n', () => ({
   useI18n: () => ({
-    t: (key: string) => (key === 'paralyzed' ? 'Paralyza' : key),
-    locale: 'en' as const,
+    t: (key: string) => {
+      if (key === 'paralyzed') return 'Paralyza';
+      if (key === 'End turn' && localStorage.getItem('app_locale') === 'cs') return 'Konec tahu';
+      return key;
+    },
+    locale: (localStorage.getItem('app_locale') === 'cs' ? 'cs' : 'en') as 'en' | 'cs',
   }),
 }));
 
@@ -269,5 +273,78 @@ describe('CombatHeroStrip conditions', () => {
     expect(screen.getByText('Paralyza')).toBeInTheDocument();
     rerender(<CombatHeroStrip character={cleared} />);
     expect(screen.queryByText('Paralyza')).not.toBeInTheDocument();
+  });
+});
+
+const fireBoltSpell: Spell = {
+  name: 'Fire Bolt',
+  level: 0,
+  school: 'Evocation',
+  casting_time: '1 action',
+  range: '120 feet',
+  text: 'Ranged spell attack.',
+  effect_modeled: true,
+};
+
+describe('CombatActionDeck hub density (#2)', () => {
+  const playerTurnWizard: Character = {
+    ...combatHero,
+    combat_turn: 'player',
+    conditions: [],
+    known_spells: ['Fire Bolt'],
+    prepared_spells: ['Fire Bolt'],
+    combat_tactics: {
+      distance_ft: 30,
+      movement_remaining_ft: 30,
+      speed_ft: 30,
+      weapon_range: { can_attack: true, weapon_key: 'staff', weapon_type: 'melee', normal_ft: 5 },
+    },
+  };
+
+  it('pins End turn in the deck footer with a dedicated test id', () => {
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    const footer = screen.getByTestId('combat-deck-footer');
+    const endTurn = screen.getByTestId('combat-end-turn');
+    expect(footer).toContainElement(endTurn);
+    expect(endTurn).toHaveAccessibleName(/^End turn$/i);
+  });
+
+  it('fires a quick-hub spell in one tap without opening the Spells tab first', () => {
+    const onAction = vi.fn();
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={onAction}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
+    const quickCast = within(screen.getByTestId('combat-deck-quick-hub')).getByRole('button', {
+      name: /Fire Bolt/i,
+    });
+    fireEvent.click(quickCast);
+    expect(onAction).toHaveBeenCalledWith('cast Fire Bolt at Cellar ghoul');
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('localizes the pinned End turn control in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('combat-end-turn')).toHaveAccessibleName(/^Konec tahu$/i);
   });
 });

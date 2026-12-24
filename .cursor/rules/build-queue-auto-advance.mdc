@@ -1,0 +1,42 @@
+---
+description: Standing — after any Rada build-queue item ships, continue the full numbered inventory chain in the same worker without idle gaps
+alwaysApply: true
+---
+
+# Rada build queue auto-advance (full chain — standing)
+
+**Pairs with:** [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (product horizon), [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (AUTONOMIE), [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc) (Variant A loop). **Does not replace** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) for repo process order; this rule governs **Rada's personal feature inventory** build queue on `agent/nightly-development`.
+
+**Inventory source:** coordinator chat and transcript **[Full Rada game feature inventory](8768b2d9)** — prioritized open queue (numbered **#1–#20**) plus full table (done / partial / not started). Refresh judgment from that inventory when the numbered list is exhausted.
+
+## Mandatory continuation (no idle gap)
+
+After **any** Rada build-queue item **ships** on `agent/nightly-development`:
+
+- Local verification for that item exits **0** (targeted tests / gates required for the slice).
+- Atomic commit(s) for the item are **pushed** to `origin/agent/nightly-development`.
+- HALT gates still apply (`stability-gate` before unrelated product edits on a red origin tip, `pre-commit`, `clean-commit`, `cost-push`, scoped reflection when required).
+
+**Immediately** in the **same worker continuation** (parent `Task` or `nightly-game-dev` inline — **not** a coordinator turn that only reports):
+
+1. Start the **next numbered open item** in the inventory prioritized list (**#1 → #2 → #3 → … → #20**; skip items already **done**).
+2. When the numbered open queue is **exhausted**, select the **next highest-priority unfinished** row from the **full inventory table** (partial / not started) — **do not stop idle**.
+3. Repeat until a **hard external blocker** (auth, prod secrets, explicit owner destructive veto) or **context limit** — then hand off with the **next item id + tip SHA** for a fresh worker using this same rule.
+
+## Forbidden stops
+
+- **No** chat-only status between queue items that ends the implementation worker while open inventory work remains and gates allow progress.
+- **No** waiting for owner ack between numbered items (owner tests on phone **after** `main` deploy per continuous-product rule).
+- **No** treating a single queue hop (#2→#3 only) as sufficient — the rule is **full chain**, not one successor.
+
+## Skip policy
+
+Skip only **owner-blocked** or **human-only** items (e.g. physical Telegram WebView acceptance, production secrets, deploy bypass). **Note** the skip in the seven-section handoff and take the **next agent-can-do** item without pausing the chain.
+
+## Worker obligations
+
+- One logical commit class per item when possible; batch-push related commits after combined local proof for the integrated stage.
+- Variant A (`Task` / IDE): continue coding the next item **without** waiting for prior-sha CI to **start** the next slice.
+- Variant B (CI automation wake): end only after an integrated batch push per `NIGHTLY_CLOUD_AGENT_SETUP.md` §4.2; the **next** wake continues the chain from inventory + tip STATE.
+
+Canonical mirror: owner standing in coordinator chat (Dec 2025); inventory transcript **8768b2d9**.
