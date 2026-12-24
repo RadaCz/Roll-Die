@@ -133,7 +133,6 @@ def resolve_modeled_spell_effect(
 
 
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
-    "Acid Splash": ("a second creature within 5 feet of the first",),
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
     ),

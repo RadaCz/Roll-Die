@@ -1091,6 +1091,63 @@ class SpellcastingPipeline:
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
             if (
+                selected == "Acid Splash"
+                and monster is not None
+                and character.in_combat
+            ):
+                from .combat_reactions import (
+                    get_combat_adjacent_enemy,
+                    sync_adjacent_enemy_to_character,
+                )
+                from .turn_resolution import beat_spell_save_damage
+
+                secondary = get_combat_adjacent_enemy(character)
+                if secondary is not None:
+                    sec_damage, sec_outcome, sec_lines, sec_extras = resolve_spell_save_damage(
+                        self._engine,
+                        character,
+                        secondary,
+                        selected,
+                        damage_dice=dice,
+                        save_ability=save_ability,
+                        save_on_success=save_on_success,
+                        damage_count=damage_count,
+                        damage_die=damage_die,
+                    )
+                    events.append(
+                        f"Acid Splash also splashes {secondary.name} — within 5 feet of {monster.name}."
+                    )
+                    events.extend(sec_lines)
+                    if sec_damage > 0:
+                        from .conditions import wake_monster_on_damage
+
+                        events.extend(wake_monster_on_damage(secondary, sec_damage))
+                    secondary.hp = max(0, secondary.hp - sec_damage)
+                    sync_adjacent_enemy_to_character(
+                        character, secondary if secondary.hp > 0 else None
+                    )
+                    sec_save = sec_outcome.to_facts()
+                    sec_save["dc"] = spell_save_dc(character)
+                    effect_facts["rider_applied"] = True
+                    effect_facts["secondary_splash"] = {
+                        "name": secondary.name,
+                        "damage": sec_damage,
+                        "save": sec_save,
+                        **sec_extras,
+                    }
+                    self._engine._record_resolution_beat(
+                        beat_spell_save_damage(
+                            spell_name=selected,
+                            save_facts=sec_save,
+                            damage=sec_damage,
+                            rolled_total=sec_extras.get("damage_rolled"),
+                            half_on_success=bool(sec_extras.get("half_damage_on_success")),
+                            splash_secondary=True,
+                            character=character,
+                            monster=secondary,
+                        )
+                    )
+            if (
                 selected == "Thunderwave"
                 and monster is not None
                 and character.in_combat

@@ -20,6 +20,8 @@ class CharacterState:
     visited_locations: list[str] = field(default_factory=list)
     quest_flags: dict[str, bool] = field(default_factory=dict)
     combatant: dict | None = None
+    # Optional second foe within 5 ft of combatant (pack fights, Acid Splash rider).
+    combat_adjacent_enemy: dict | None = None
     exploration_cooldown: int = 0
     spell_slots: dict[int, int] = field(default_factory=dict)
     max_spell_slots: dict[int, int] = field(default_factory=dict)

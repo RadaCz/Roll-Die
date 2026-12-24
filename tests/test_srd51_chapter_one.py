@@ -80,6 +80,7 @@ def test_wizard_combat_cantrips_use_srd_dice_and_track_remaining_riders():
     assert "Ray of Frost" not in SPELL_UNMAPPED_RIDERS
     assert "Shocking Grasp" not in SPELL_UNMAPPED_RIDERS
     assert "Chill Touch" not in SPELL_UNMAPPED_RIDERS
+    assert "Acid Splash" not in SPELL_UNMAPPED_RIDERS
 
 
 def test_unmodeled_cleric_and_wizard_level_one_spells_stay_off_the_resolver():

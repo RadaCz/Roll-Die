@@ -6,7 +6,20 @@ import random
 
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
+from dataclasses import asdict
+
 from tests.test_spells import begin_combat, create_hero, force_high_rolls, grant_wizard_spell
+
+
+def _fail_save_max_damage(game: GameEngine) -> None:
+    def randint(lower: int, upper: int) -> int:
+        return 1 if upper == 20 else upper
+
+    game.rng.randint = randint
+
+
+def _set_combat_adjacent(hero, adjacent: MonsterState) -> None:
+    hero.combat_adjacent_enemy = asdict(adjacent)
 
 
 def test_ray_of_frost_reduces_enemy_movement_for_the_current_round():
@@ -121,6 +134,70 @@ def test_shocking_grasp_suppresses_opportunity_attack_until_next_turn():
 
     mark_player_turn_start(hero)
     assert "enemy_shocking_grasp_no_reactions" not in hero.combat_flags
+
+
+def test_acid_splash_hits_adjacent_creature_within_five_feet():
+    game = GameEngine(random.Random(1))
+    _fail_save_max_damage(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Acid Splash")
+    begin_combat(hero)
+    hero.combat_distance_ft = 30
+    primary = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=10,
+        saving_throws={"dexterity": 0},
+    )
+    secondary = MonsterState(
+        name="Goblin brute",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=10,
+        saving_throws={"dexterity": 0},
+    )
+    _set_combat_adjacent(hero, secondary)
+
+    cast, _ = game.resolve_action(hero, "cast Acid Splash at goblin scout", primary)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert effect["rider_applied"] is True
+    splash = effect["secondary_splash"]
+    assert splash["name"] == "Goblin brute"
+    assert splash["damage"] == 6
+    assert primary.hp == 34
+    assert hero.combat_adjacent_enemy["hp"] == 34
+    assert any("also splashes Goblin brute" in event for event in cast.events)
+    assert len(cast.resolution.get("beats") or []) >= 2
+
+
+def test_acid_splash_without_adjacent_foe_only_damages_the_primary_target():
+    game = GameEngine(random.Random(1))
+    _fail_save_max_damage(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Acid Splash")
+    begin_combat(hero)
+    hero.combat_distance_ft = 30
+    primary = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=10,
+        saving_throws={"dexterity": 0},
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Acid Splash at goblin scout", primary)
+
+    assert cast.state_changed
+    effect = cast.spell_facts["effect"]
+    assert "secondary_splash" not in effect
+    assert effect["damage"] == 6
+    assert primary.hp == 34
 
 
 def test_chill_touch_blocks_enemy_healing_until_the_casters_next_turn():

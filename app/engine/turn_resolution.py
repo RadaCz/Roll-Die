@@ -479,6 +479,7 @@ def beat_spell_save_damage(
     damage: int,
     rolled_total: int | None = None,
     half_on_success: bool = False,
+    splash_secondary: bool = False,
     character: CharacterState,
     monster: MonsterState | None = None,
 ) -> dict[str, Any]:
@@ -493,6 +494,8 @@ def beat_spell_save_damage(
         "dc": save_facts.get("dc"),
         "success": save_facts.get("succeeded", save_facts.get("success")),
     }
+    if splash_secondary:
+        beat["splash_secondary"] = True
     if rolled_total is not None:
         beat["damage_rolled"] = rolled_total
     if half_on_success:

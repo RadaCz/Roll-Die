@@ -84,9 +84,34 @@ def opportunity_attack_preamble(*, attacker_is_player: bool, defender_name: str)
     return f"Opportunity attack — {defender_name} lashes out as you withdraw."
 
 
+def monster_from_combat_dict(data: dict | None) -> MonsterState | None:
+    if not data:
+        return None
+    from .models import MonsterState
+
+    fields = MonsterState.__dataclass_fields__
+    return MonsterState(**{key: data[key] for key in fields if key in data})
+
+
+def sync_adjacent_enemy_to_character(
+    character: CharacterState, monster: MonsterState | None
+) -> None:
+    if monster is None:
+        character.combat_adjacent_enemy = None
+    else:
+        from dataclasses import asdict
+
+        character.combat_adjacent_enemy = asdict(monster)
+
+
+def get_combat_adjacent_enemy(character: CharacterState) -> MonsterState | None:
+    return monster_from_combat_dict(character.combat_adjacent_enemy)
+
+
 def sync_monster_to_combatant(character: CharacterState, monster: MonsterState | None) -> None:
     if monster is None:
         character.combatant = None
+        character.combat_adjacent_enemy = None
     else:
         from dataclasses import asdict
 
