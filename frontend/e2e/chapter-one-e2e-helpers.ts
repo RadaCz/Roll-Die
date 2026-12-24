@@ -1629,7 +1629,10 @@ const ITEMS_HUB = /^Use item\b|^Předmět\b|^Items\b|^Předměty\b/i;
 const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
 const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 
-async function openCombatDeckTabIfNeeded(page: Page, tab: 'spells' | 'items' | 'abilities') {
+async function openCombatDeckTabIfNeeded(
+  page: Page,
+  tab: 'weapons' | 'spells' | 'items' | 'abilities',
+) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   const tabBtn = deck.getByTestId(`combat-deck-tab-${tab}`);
   if ((await tabBtn.count()) > 0) {
@@ -1647,7 +1650,10 @@ async function openCombatDeckTabIfNeeded(page: Page, tab: 'spells' | 'items' | '
 }
 
 /** Tab that reveals nested spell/item rows or class/movement actions. */
-function combatActionDeckTab(actionId: string): 'spells' | 'items' | 'abilities' | null {
+function combatActionDeckTab(
+  actionId: string,
+): 'weapons' | 'spells' | 'items' | 'abilities' | null {
+  if (actionId === 'attack' || actionId === 'flee') return 'weapons';
   if (actionId === 'potion' || actionId === 'muted_brass_dust') return 'items';
   if (actionId.startsWith('spell-')) return 'spells';
   if (
@@ -1836,6 +1842,10 @@ export async function clickCombatDeckButtonAwaitState(
   if (hub) {
     const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
     if (tab) await openCombatDeckTabIfNeeded(page, tab);
+  } else if (name === ATTACK_BTN) {
+    await openCombatDeckTabIfNeeded(page, 'weapons');
+  } else if (name === ADVANCE_BTN || name === DEFEND_BTN) {
+    await openCombatDeckTabIfNeeded(page, 'abilities');
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
