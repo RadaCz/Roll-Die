@@ -67,7 +67,7 @@ const EN_DOC_KEYS = [
   'You can move through the space of any creature larger than you.',
 ];
 
-const DEFERRED_HIDDEN = ['Trans', 'Trpasličí bojový výcvik', 'Hobití mrštnost', 'Odloženo', 'Odlozeno', 'Skills'];
+const DEFERRED_HIDDEN = ['Trans', 'Hobití mrštnost', 'Odloženo', 'Odlozeno', 'Skills'];
 
 function renderWizard() {
   return render(
