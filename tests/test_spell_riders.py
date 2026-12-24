@@ -250,6 +250,16 @@ def test_chill_touch_blocks_enemy_healing_until_the_casters_next_turn():
     assert gained == 3
 
 
+def test_guidance_rejects_a_non_self_target_in_solo_play():
+    game = GameEngine(random.Random(1))
+    hero = create_hero("cleric", wisdom=14)
+    result, _ = game.resolve_action(hero, "cast Guidance at goblin scout", None)
+
+    assert not result.state_changed
+    assert hero.concentration_spell == ""
+    assert any("solo adventure" in event.casefold() for event in result.events)
+
+
 def test_true_strike_grants_advantage_on_the_next_turns_first_attack_only():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)

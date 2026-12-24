@@ -135,7 +135,6 @@ def resolve_modeled_spell_effect(
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
     "Guidance": (
         "the d4 is rolled when cast, then spent on the next ability or skill check",
-        "self only",
     ),
     "Light": (
         "no darkness system; the next Perception check has advantage instead of a 20-foot light",
