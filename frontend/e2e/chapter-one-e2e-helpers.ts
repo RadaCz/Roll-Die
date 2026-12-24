@@ -1629,7 +1629,7 @@ const ITEMS_HUB = /^Use item\b|^Předmět\b|^Items\b|^Předměty\b/i;
 const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
 const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 
-async function openCombatDeckTabIfNeeded(
+export async function ensureCombatDeckTab(
   page: Page,
   tab: 'weapons' | 'spells' | 'items' | 'abilities',
 ) {
@@ -1650,7 +1650,7 @@ async function openCombatDeckTabIfNeeded(
 }
 
 /** Tab that reveals nested spell/item rows or class/movement actions. */
-function combatActionDeckTab(
+export function combatActionDeckTab(
   actionId: string,
 ): 'weapons' | 'spells' | 'items' | 'abilities' | null {
   if (actionId === 'attack' || actionId === 'flee') return 'weapons';
@@ -1722,7 +1722,7 @@ async function tryRevealNestedCombatAction(page: Page, actionId: string): Promis
   if (await combatActionIdVisibleEnabled(page, actionId)) return true;
   const deckTab = combatActionDeckTab(actionId);
   if (!deckTab) return false;
-  await openCombatDeckTabIfNeeded(page, deckTab);
+  await ensureCombatDeckTab(page, deckTab);
   return combatActionIdVisibleEnabled(page, actionId);
 }
 
@@ -1811,7 +1811,7 @@ async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
   await expect(deck).toBeVisible({ timeout: 45_000 });
   if (hub) {
     const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
-    if (tab) await openCombatDeckTabIfNeeded(page, tab);
+    if (tab) await ensureCombatDeckTab(page, tab);
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 15_000 });
@@ -1842,11 +1842,11 @@ export async function clickCombatDeckButtonAwaitState(
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   if (hub) {
     const tab = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'spells' : null;
-    if (tab) await openCombatDeckTabIfNeeded(page, tab);
+    if (tab) await ensureCombatDeckTab(page, tab);
   } else if (name === ATTACK_BTN) {
-    await openCombatDeckTabIfNeeded(page, 'weapons');
+    await ensureCombatDeckTab(page, 'weapons');
   } else if (name === ADVANCE_BTN || name === DEFEND_BTN) {
-    await openCombatDeckTabIfNeeded(page, 'abilities');
+    await ensureCombatDeckTab(page, 'abilities');
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });

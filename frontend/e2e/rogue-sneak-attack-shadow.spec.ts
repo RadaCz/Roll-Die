@@ -117,8 +117,8 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   const sneak = page.getByTestId('combat-sneak-attack-status');
   await expect(sneak).toHaveText('Sneak Attack');
 
-  const attack = page.locator('[data-combat-action-id="attack"]');
-  const endTurn = page.locator('[data-combat-action-id="end_turn"]');
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  const endTurn = deck.locator('[data-combat-action-id="end_turn"]');
   const distanceFt = () =>
     state.combat_tactics?.distance_ft
     ?? state.combat_distance_ft
@@ -167,7 +167,7 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
     if (!hasAdvantage) continue;
 
     // Never Advance at melee (0 ft) — owner diagnosis: wasted movement / wrong decision.
-    if (!(await attack.isEnabled().catch(() => false))) {
+    if (!(await combatActionIdEnabled(page, 'attack'))) {
       if (await endTurn.isEnabled().catch(() => false)) {
         const stream = playStreamResponse(page);
         await endTurn.click();
@@ -179,9 +179,11 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
     }
 
     const foeHpBefore = state.combatant?.hp ?? 16;
-    const stream = playStreamResponse(page);
-    await attack.click();
-    await stream;
+    await clickCombatActionIdAwaitState(page, 'attack', {
+      request,
+      token,
+      characterId: characterId!,
+    });
     await dismissTurnMomentIfPresent(page);
     state = await fetchCharacterState(request, token, characterId!);
     const journal = await journalText();
