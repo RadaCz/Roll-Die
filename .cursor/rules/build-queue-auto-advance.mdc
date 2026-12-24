@@ -25,6 +25,18 @@ After **any** Rada build-queue item **ships** on `agent/nightly-development`:
 2. When the numbered open queue is **exhausted**, select the **next highest-priority unfinished** row from the **full inventory table** (partial / not started) — **do not stop idle**.
 3. Repeat until a **hard external blocker** (auth, prod secrets, explicit owner destructive veto) or **context limit** — then hand off with the **next item id + tip SHA** for a fresh worker using this same rule.
 
+## No autonomous halt
+
+While **any** open agent item remains in [`CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) or [`RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md):
+
+- **Forbidden:** self-stop, voluntary turn end, report-only exit, or “waiting for ack” while gates still allow the next slice.
+- **Only valid stop:** caller explicitly writes **`stop`** (case-insensitive) in the invoking session.
+- **MiniApp RPG mission (standing):** gradually build a quality full-featured Telegram Mini App RPG as a full dev team on every item and session — understand the whole product, decide for player benefit, bring each part to a truly functional state; **not** wholesale rewrite or huge code generation ([`PERMANENT_OPERATING_MODE.md`](../docs/PERMANENT_OPERATING_MODE.md) § **Owner standing — product mission** · GDD CPE).
+- **Subordinate to this rule:** blast-radius splits, skill obligations, altitude map refresh, stability gate / `ci-fix-only` — **repair and continue**; do not idle for caller unless **ask-only** (destructive ops, secrets).
+- **Context limit:** emit handoff with **next item id + tip SHA**; successor worker **resumes the chain** — that is continuation, not queue halt.
+
+Canonical prose: [`RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) § **Standing worker contract (hard — permanent)**.
+
 ## Forbidden stops
 
 - **No** chat-only status between queue items that ends the implementation worker while open inventory work remains and gates allow progress.
