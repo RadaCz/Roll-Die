@@ -545,7 +545,7 @@ const cs: Record<string, string> = {
   'Face the Echo Ward': 'Čel Ozvěnové bariéře',
   'Ask Caldus about the Echo Ward': 'Zeptej se Calda na Ozvěnovou bariéru',
   'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
-  'Close the Green Hand war with Caldus': 'Uzavři s Caldem válku Zelené ruky',
+  'Close the Green Hand war with Caldus': 'Užavři s Caldem válku Zelené ruky',
   'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
   'Silence the false tolls': 'Utiš falešné mýtné',
   'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
