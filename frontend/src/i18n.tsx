@@ -2222,6 +2222,8 @@ const cs: Record<string, string> = {
   'Find out what happened to the shrine bell': 'Zjisti, co se stalo se chrámovým zvonem',
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
   'Locked — complete the shrine bell quest first.': 'Zamčeno — nejdřív dokonči úkol se zvonem u svatyně.',
+  'Locked — ask Caldus at the shrine about the Green Hand tolls, then the Moonbroken Landing opens beyond the Goblin Market.':
+    'Zamčeno — zeptej se Calda ve svatyni na mýtné Zelené ruky, pak se za tržištěm skřetů otevře Přístaviště zlomeného měsíce.',
   'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Krypta ozvěn.',
   'This path is not open yet.': 'Tato cesta zatím není otevřená.',
