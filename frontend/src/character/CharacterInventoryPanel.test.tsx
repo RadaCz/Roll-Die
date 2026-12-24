@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, type RenderResult } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, type RenderResult } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
@@ -189,8 +189,40 @@ describe('CharacterInventoryPanel', () => {
     };
     wrap(<CharacterInventoryPanel character={wielding} onInventoryAction={onAction} />);
     fireEvent.click(screen.getByRole('button', { name: /shortsword/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i }),
+    );
     expect(onAction).toHaveBeenCalledWith('unequip shortsword');
+  });
+
+  it('unequips from the inline row control without opening detail', () => {
+    const onAction = vi.fn();
+    const wielding = {
+      ...base,
+      inventory: ['shortsword'],
+      item_instances: [
+        { instance_id: '1', definition_id: 'shortsword', name: 'shortsword', equipped_slot: 'weapon' as const, equipped: true, attack_bonus: 0 },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={wielding} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getByTestId('inventory-unequip-shortsword'));
+    expect(onAction).toHaveBeenCalledWith('unequip shortsword');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('shows Czech slot badges on equipped rows', () => {
+    const wielding = {
+      ...base,
+      inventory: ['chain mail', 'shield'],
+      item_instances: [
+        { instance_id: '1', definition_id: 'chain_mail', name: 'chain mail', equipped_slot: 'armor' as const, equipped: true, attack_bonus: 0 },
+        { instance_id: '2', definition_id: 'shield', name: 'shield', equipped_slot: 'shield' as const, equipped: true, attack_bonus: 0 },
+      ],
+    };
+    wrapCs(<CharacterInventoryPanel character={wielding} onInventoryAction={vi.fn()} />);
+    expect(screen.getByText('Nasazená zbroj')).toBeInTheDocument();
+    expect(screen.getByText('Nasazený štít')).toBeInTheDocument();
   });
 
   it('offers equip for ranged weapons like longbow', () => {
@@ -323,8 +355,11 @@ describe('CharacterInventoryPanel', () => {
     wrap(<CharacterInventoryPanel character={hero} onInventoryAction={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
 
-    const sheathe = screen.getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i });
+    const sheathe = within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^Sheathe weapon$|^Zasunout zbraň$/i,
+    });
     expect(sheathe).toBeDisabled();
     expect(sheathe).toHaveAttribute('title', expect.stringMatching(/already used your action/i));
+    expect(screen.getByTestId('inventory-unequip-Longsword')).toBeDisabled();
   });
 });

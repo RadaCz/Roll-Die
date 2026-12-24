@@ -12,6 +12,9 @@ import {
   inventoryCounts,
   itemDetailDescription,
   inventoryPackItemNote,
+  inventoryEquippedSlotLabel,
+  inventoryUnequipAction,
+  inventoryUnequipButtonLabel,
   itemEquippedSlot,
   mutedBrassDustUseBlocked,
   potionUseBlocked,
@@ -147,23 +150,42 @@ export function CharacterInventoryPanel({
           {items.map(({ label, count }) => {
             const itemMeta = inventoryItemMeta(label);
             const slot = itemEquippedSlot(instances, label);
+            const unequipAction = slot ? inventoryUnequipAction(slot, label) : null;
+            const equipTurnBlock = slot ? equipBlocked(character) : null;
             return (
-              <button
-                type="button"
-                key={label}
-                className={`inventory-item-card${slot ? ' equipped' : ''}`}
-                onClick={() => setSelected(label)}
-                aria-label={
-                  count > 1
-                    ? `${displayInventoryLabel(label, locale)}, ${count}×`
-                    : displayInventoryLabel(label, locale)
-                }
-              >
-                <span className="inventory-item-icon" aria-hidden="true">{itemMeta.icon}</span>
-                <span className="inventory-item-label">{displayInventoryLabel(label, locale)}</span>
-                {count > 1 && <span className="char-v2-item-qty">×{count}</span>}
-                {slot && <span className="inventory-equipped-tag">{t('Equipped')}</span>}
-              </button>
+              <div key={label} className={`inventory-item-cell${slot ? ' equipped' : ''}`}>
+                <button
+                  type="button"
+                  className={`inventory-item-card${slot ? ' equipped' : ''}`}
+                  onClick={() => setSelected(label)}
+                  aria-label={
+                    count > 1
+                      ? `${displayInventoryLabel(label, locale)}, ${count}×`
+                      : displayInventoryLabel(label, locale)
+                  }
+                >
+                  <span className="inventory-item-icon" aria-hidden="true">{itemMeta.icon}</span>
+                  <span className="inventory-item-label">{displayInventoryLabel(label, locale)}</span>
+                  {count > 1 && <span className="char-v2-item-qty">×{count}</span>}
+                  {slot && (
+                    <span className="inventory-equipped-tag inventory-slot-tag">
+                      {inventoryEquippedSlotLabel(slot, t)}
+                    </span>
+                  )}
+                </button>
+                {slot && onInventoryAction && unequipAction ? (
+                  <button
+                    type="button"
+                    className="inventory-inline-unequip"
+                    data-testid={`inventory-unequip-${label}`}
+                    disabled={busy || Boolean(equipTurnBlock)}
+                    title={equipTurnBlock ?? undefined}
+                    onClick={() => fire(unequipAction)}
+                  >
+                    {inventoryUnequipButtonLabel(slot, t)}
+                  </button>
+                ) : null}
+              </div>
             );
           })}
         </div>
