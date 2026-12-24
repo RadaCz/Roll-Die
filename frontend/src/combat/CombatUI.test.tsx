@@ -228,11 +228,26 @@ describe('CombatHeroStrip vitals (narrow)', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
     window.dispatchEvent(new Event('resize'));
     const { container } = render(<CombatHeroStrip character={combatHero} />);
-    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(2);
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(3);
+    expect(screen.getByTestId('combat-hero-level')).toHaveTextContent('2');
     expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent('8/12');
     expect(screen.getByTestId('combat-hero-ac')).toHaveTextContent('12');
     expect(screen.getByTestId('combat-hero-conditions')).toBeInTheDocument();
     expect(container.querySelector('.combat-hero-hp-track')).toBeTruthy();
+  });
+});
+
+describe('CombatHeroStrip spell slots', () => {
+  it('shows compact slot summary in the vitals strip for casters', () => {
+    const caster: Character = {
+      ...combatHero,
+      conditions: [],
+      max_spell_slots: { 1: 2 },
+      spell_slots: { 1: 1 },
+    };
+    render(<CombatHeroStrip character={caster} />);
+    expect(screen.getByTestId('combat-hero-spell-slots')).toHaveTextContent('L1: 1/2');
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(4);
   });
 });
 

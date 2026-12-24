@@ -356,6 +356,7 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   const classLabel = t(classKey) !== classKey
     ? t(classKey)
     : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
+  const hasSpellSlots = Object.values(character.max_spell_slots ?? {}).some(count => count > 0);
 
   return (
     <div className="combat-hero-strip combat-fantasy-hero" role="group" aria-label={t('Your hero')}>
@@ -369,12 +370,17 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           >
             {character.name}
           </strong>
-          <span className="combat-hero-meta">
-            {classLabel} · {t('Level')} {character.level}
-          </span>
+          <span className="combat-hero-meta">{classLabel}</span>
         </div>
       </div>
       <div className="combat-hero-primary-stats" data-testid="combat-hero-vitals">
+        <span
+          className="combat-stat combat-stat-token combat-stat-lv"
+          aria-label={`${t('Level')} ${character.level}`}
+        >
+          <small>{t('Lv.')}</small>
+          <strong className="tabular-nums" data-testid="combat-hero-level">{character.level}</strong>
+        </span>
         <span
           className={[
             'combat-stat',
@@ -399,17 +405,22 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           <small>{t('AC')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-ac">{character.armor_class}</strong>
         </span>
+        {hasSpellSlots ? (
+          <span
+            className="combat-stat combat-stat-token combat-stat-slots"
+            aria-label={t('Spell slots')}
+            data-testid="combat-hero-spell-slots"
+          >
+            <small>{t('Slots')}</small>
+            <strong className="combat-stat-slots-value tabular-nums">
+              <SpellSlots character={character} t={t} />
+            </strong>
+          </span>
+        ) : null}
       </div>
-      {(character.known_spells?.length ?? 0) > 0
-        || character.invisible
+      {character.invisible
         || (character.conditions?.length ?? 0) > 0 ? (
         <div className="combat-hero-resources">
-          {(character.known_spells?.length ?? 0) > 0 && (
-            <span className="combat-stat combat-stat-slots">
-              <small>{t('Spell slots')}</small>
-              <SpellSlots character={character} t={t} />
-            </span>
-          )}
           {(character.invisible || (character.conditions?.length ?? 0) > 0) && (
             <div
               className="combat-hero-conditions"
@@ -801,13 +812,38 @@ export function CombatActionDeck({
     );
   };
 
-  const deckTabDefs: Array<{ id: CombatDeckTab; label: string; count: number; enabledCount: number }> = [
-    { id: 'weapons', label: t('Weapons'), count: tabCounts.weapons, enabledCount: enabledTabCounts.weapons },
-    { id: 'spells', label: t('Spells'), count: tabCounts.spells, enabledCount: enabledTabCounts.spells },
-    { id: 'items', label: t('Items'), count: tabCounts.items, enabledCount: enabledTabCounts.items },
+  const deckTabDefs: Array<{
+    id: CombatDeckTab;
+    label: string;
+    shortLabel: string;
+    count: number;
+    enabledCount: number;
+  }> = [
+    {
+      id: 'weapons',
+      label: t('Weapons'),
+      shortLabel: t('Weapons (short)'),
+      count: tabCounts.weapons,
+      enabledCount: enabledTabCounts.weapons,
+    },
+    {
+      id: 'spells',
+      label: t('Spells'),
+      shortLabel: t('Spells (short)'),
+      count: tabCounts.spells,
+      enabledCount: enabledTabCounts.spells,
+    },
+    {
+      id: 'items',
+      label: t('Items'),
+      shortLabel: t('Items (short)'),
+      count: tabCounts.items,
+      enabledCount: enabledTabCounts.items,
+    },
     {
       id: 'abilities',
       label: t('Abilities tab'),
+      shortLabel: t('Abilities tab (short)'),
       count: tabCounts.abilities,
       enabledCount: enabledTabCounts.abilities,
     },
@@ -1087,12 +1123,23 @@ export function CombatActionDeck({
                 ].filter(Boolean).join(' ')}
                 aria-selected={deckTab === tab.id}
                 aria-controls={`combat-deck-panel-${tab.id}`}
+                aria-label={
+                  countLabel != null && countLabel > 0
+                    ? `${tab.label} (${countLabel})`
+                    : tab.label
+                }
                 data-testid={`combat-deck-tab-${tab.id}`}
                 disabled={busy}
                 onClick={() => setDeckTab(tab.id)}
               >
-                <span className="combat-deck-tab-label">
+                <span className="combat-deck-tab-label combat-deck-tab-label-full">
                   {tab.label}
+                  {countLabel != null ? (
+                    <span className="combat-deck-tab-count" aria-hidden="true">{countLabel}</span>
+                  ) : null}
+                </span>
+                <span className="combat-deck-tab-label combat-deck-tab-label-short" aria-hidden="true">
+                  {tab.shortLabel}
                   {countLabel != null ? (
                     <span className="combat-deck-tab-count" aria-hidden="true">{countLabel}</span>
                   ) : null}

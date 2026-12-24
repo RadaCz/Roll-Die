@@ -599,6 +599,11 @@ const cs: Record<string, string> = {
   Sell: 'Prodat',
   'Class abilities': 'Třídní schopnosti',
   'Abilities tab': 'Schopnosti',
+  'Abilities tab (short)': 'Schop.',
+  'Weapons (short)': 'Zbraně',
+  'Spells (short)': 'Kouzla',
+  'Items (short)': 'Předm.',
+  Slots: 'Sloty',
   'Ready this turn': 'Připraveno tento tah',
   'Adventure gear — read the description above. No equip or use action on this item in chapter one.':
     'Dobrodružné vybavení — přečti popis výše. V první kapitole na tento předmět není akce vybavení ani použití.',

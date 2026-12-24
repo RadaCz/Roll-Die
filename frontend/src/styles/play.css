@@ -3798,6 +3798,32 @@
   line-height: 1.15;
 }
 
+.combat-stat-token.combat-stat-lv {
+  border-color: color-mix(in srgb, var(--fantasy-brass, #a88b4a) 42%, transparent);
+  background: color-mix(in srgb, var(--fantasy-brass, #a88b4a) 10%, var(--surface-deep));
+}
+
+.combat-stat-token.combat-stat-lv strong {
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+.combat-stat-token.combat-stat-slots {
+  min-width: 0;
+  max-width: 11.5rem;
+  flex: 1 1 6.5rem;
+}
+
+.combat-stat-slots-value {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .combat-stat-token .combat-hero-hp-track {
   width: 100%;
   margin-top: 3px;
@@ -3917,6 +3943,15 @@
 
 .combat-deck-tabs button.combat-deck-tab-muted:not(.active) {
   opacity: 0.55;
+}
+
+.combat-deck-tabs button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--fantasy-gold, var(--gold)) 75%, transparent);
+  outline-offset: 2px;
+}
+
+.combat-deck-tab-label-short {
+  display: none;
 }
 
 .combat-deck-tab-label {
@@ -4869,7 +4904,7 @@
 
   .combat-hero-primary-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr));
     justify-content: stretch;
     gap: 6px;
     width: 100%;
@@ -4878,6 +4913,19 @@
   .combat-stat-token {
     width: 100%;
     box-sizing: border-box;
+  }
+
+  .combat-stat-token.combat-stat-slots {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .combat-deck-tab-label-full {
+    display: none;
+  }
+
+  .combat-deck-tab-label-short {
+    display: inline;
   }
 
   .combat-decision-context .combat-economy-strip {
@@ -5197,6 +5245,20 @@
 .combat-fantasy-screen .combat-stat-token.combat-stat-ac {
   border-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
   background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, var(--fantasy-stone-1, #10141a));
+}
+
+.combat-fantasy-screen .combat-stat-token.combat-stat-lv {
+  border-color: color-mix(in srgb, var(--fantasy-brass, #a88b4a) 48%, transparent);
+  background: color-mix(in srgb, var(--fantasy-brass, #a88b4a) 12%, var(--fantasy-stone-1, #10141a));
+}
+
+.combat-fantasy-screen .combat-stat-token.combat-stat-slots {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 32%, transparent);
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+}
+
+.combat-fantasy-screen .combat-stat-slots-value {
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 92%, var(--text));
 }
 
 .combat-fantasy-screen .combat-stat-token strong {
