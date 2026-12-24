@@ -47,22 +47,22 @@
 | `cellar-panel-discovery.spec.ts` | cellar survey discovers panel then exposes panel actions | Mini App UI + persistence | **rename only** |
 | `cellar-panel-puzzle.spec.ts` | cellar panel: discover → force open → persist → travel to corridor | Mini App UI + persistence | **good** |
 | `chapter-one-alternate-path.spec.ts` | UI alternate: mercy green-hand social success through chapter_one_complete | Mini App UI + persistence; engine/API state | **good** |
-| `chapter-one-cleric-bind-ui.spec.ts` | Ch1 natural closure: cleric GH spine → Echo bind → shrine charm payoff | Mini App UI + persistence | **rename only** |
-| `chapter-one-cleric-fight-ui.spec.ts` | Ch1 natural closure: cleric GH spine → Echo fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
-| `chapter-one-cleric-silence-ui.spec.ts` | Ch1 natural closure: cleric GH spine → Echo silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-cleric-bind-ui.spec.ts` | Chapter One closure: cleric Green Hand spine → Echo Ward bind → shrine charm payoff | Mini App UI + persistence | **rename only** |
+| `chapter-one-cleric-fight-ui.spec.ts` | Chapter One closure: cleric Green Hand spine → Echo Ward fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-cleric-silence-ui.spec.ts` | Chapter One closure: cleric Green Hand spine → Echo Ward silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
 | `chapter-one-complete-ui.spec.ts` | UI journey: fresh character to chapter_one_complete | gameplay/UI per spec body | **good** |
 | `chapter-one-quest.spec.ts` | UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss) | Mini App UI + persistence | **good** |
-| `chapter-one-rogue-entry-ui.spec.ts` | Ch1 natural closure: UI GH spine → Echo accept → crypt bind (no post-coda seed) | Mini App UI + persistence | **rename only** |
-| `chapter-one-rogue-fight-ui.spec.ts` | Ch1 natural closure: UI GH spine → Echo fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
-| `chapter-one-rogue-silence-ui.spec.ts` | Ch1 natural closure: UI GH spine → Echo silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
-| `chapter-one-same-hero-ui.spec.ts` | continuous same hero: UI Ch1 → GH → Echo bind → continue | engine/API state | **rename only** |
+| `chapter-one-rogue-entry-ui.spec.ts` | Chapter One closure: UI Green Hand spine → Echo Ward accept → crypt bind (no post-coda seed) | Mini App UI + persistence | **rename only** |
+| `chapter-one-rogue-fight-ui.spec.ts` | Chapter One closure: UI Green Hand spine → Echo Ward fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-rogue-silence-ui.spec.ts` | Chapter One closure: UI Green Hand spine → Echo Ward silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-same-hero-ui.spec.ts` | continuous same hero: UI Chapter One → Green Hand → Echo Ward bind → continue | engine/API state | **rename only** |
 | `chapter-one-spine-ui.spec.ts` | Chapter One spine: crypt, captive, Bell Warden, Caldus echo | Mini App UI + persistence; engine/API state; opt-in screenshots | **good** |
 | `chapter-one-stage-cellar-ui.spec.ts` | Alpha stage A: cellar Play UI after free-text inspect (real state) | Mini App UI + persistence; opt-in screenshots | **rename only** |
 | `chapter-one-stage-finale-ui.spec.ts` | Alpha stage C: Vault descent → Bell Warden → chapter complete (real state) | Mini App UI + persistence; opt-in screenshots | **rename only** |
 | `chapter-one-stage-market-ui.spec.ts` | Alpha stage B: Market NPCs + altar moral → vault unlock (real state) | Mini App UI + persistence; opt-in screenshots | **rename only** |
-| `chapter-one-wizard-bind-ui.spec.ts` | Ch1 natural closure: wizard GH spine → Echo bind → shrine charm payoff | Mini App UI + persistence | **rename only** |
-| `chapter-one-wizard-fight-ui.spec.ts` | Ch1 natural closure: wizard GH spine → Echo fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
-| `chapter-one-wizard-silence-ui.spec.ts` | Ch1 natural closure: wizard GH spine → Echo silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-wizard-bind-ui.spec.ts` | Chapter One closure: wizard Green Hand spine → Echo Ward bind → shrine charm payoff | Mini App UI + persistence | **rename only** |
+| `chapter-one-wizard-fight-ui.spec.ts` | Chapter One closure: wizard Green Hand spine → Echo Ward fight → Caldus steel + brass dust economy | Mini App UI + persistence | **rename only** |
+| `chapter-one-wizard-silence-ui.spec.ts` | Chapter One closure: wizard Green Hand spine → Echo Ward silence → Caldus dark + brass dust economy | Mini App UI + persistence | **rename only** |
 | `character-creation-wizard.spec.ts` | manual step-by-step creation persists on character sheet after reload | Mini App UI + persistence | **good** |
 | `character-sheet-before-snapshot.spec.ts` | baseline character sheet 375px (db01a21) | Mini App UI + persistence; opt-in screenshots (local/opt-in tier — not CI matrix gate) | **rename only** |
 | `character-sheet-detail-screenshots.spec.ts` | (no test() title — describe/fixture only) | Mini App UI + persistence; opt-in screenshots (local/opt-in tier — not CI matrix gate) | **rename only** |
@@ -110,7 +110,7 @@
 | `echo-fight-consequence-ui.spec.ts` | Echo fight payoff: seed → steel stakes → Quest chronicle brass lead | Mini App UI + persistence | **good** |
 | `echo-shard-warden-advantage.spec.ts` | Echo shard vault spend shows Warden first-attack advantage in beats | Mini App UI + persistence | **good** |
 | `echo-silence-consequence-ui.spec.ts` | Echo silence payoff: seed → mute stakes → Quest chronicle brass lead | Mini App UI + persistence | **good** |
-| `echo-ward-campaign-ui.spec.ts` | Echo Ward offered: accept → crypt → bind aftermath (no GH marathon) | Mini App UI + persistence | **good** |
+| `echo-ward-campaign-ui.spec.ts` | Echo Ward offered: accept → crypt → bind aftermath (no Green Hand marathon) | Mini App UI + persistence | **good** |
 | `echo-ward-fight-ui.spec.ts` | Echo Ward: accept → crypt → fight shadow → muted brass dust in pack | Mini App UI + persistence | **good** |
 | `echo-ward-silence-ui.spec.ts` | Echo Ward: accept → crypt → silence → muted brass dust in pack | Mini App UI + persistence | **good** |
 | `fantasy-hub-feel.spec.ts` | (no test() title — describe/fixture only) | Mini App UI + persistence; opt-in screenshots | **good** |

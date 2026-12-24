@@ -6,7 +6,7 @@
 
 ## Now running (one line)
 
-**Rada Lane A #6a Ch1→GH spine (queue order); #5 parent slice closed after 5c.**
+**Rada Lane A #6a (green-hand-handoff): Chapter One → Green Hand spine (queue order); #5 parent slice closed after 5c.**
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## Active
 
-Rada **#6a** — Ch1→GH handoff + playable GH segment (large; see `RADA_BUILD_QUEUE.md`). Human WebView **#18** unchanged.
+Rada **#6a** (green-hand-handoff) — Chapter One → Green Hand tolls handoff + playable Green Hand segment (large; see `RADA_BUILD_QUEUE.md` + `RENAME_MAP_PLAYER_FACING.md`). Human WebView **#18** unchanged.
 
 ---
 
@@ -33,7 +33,7 @@ Rada **#6a** — Ch1→GH handoff + playable GH segment (large; see `RADA_BUILD_
 | **5a** | Combat narrow WebView safe-area | med | **done** | `67b9e843`, `51101c3a`, `e27709cf` |
 | **5b** | Hub/home scroll density | med | **done** | `62721cb8`, `9d720d28` |
 | **5c** | Responsive smoke + WebView checklist pointer | low–med | **done** | `1803edc4`; human WebView: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
-| 6a→6c | Ch1→GH→Echo spine | very large | partial | after #5 parent slice |
+| 6a→6c | Chapter One → Green Hand → Echo Ward spine | very large | partial | after #5 parent slice |
 | 7a→7b | Fantasy visual pass | large | partial | queue order |
 | 8+ | Stars, Ch2, … | per `RADA_BUILD_QUEUE.md` | partial / not started | queue order |
 

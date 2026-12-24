@@ -20,10 +20,10 @@
 | 5a | Combat HUD + composer safe-area / narrow width | **done** | `67b9e843`, `51101c3a` | **Med:** `CombatUI`, `docs/frontend-layout-stacking.md`, play fantasy CSS. Break: clipped HP/deck, composer under Telegram chrome. **Slice first:** combat-only; vitest + one responsive spec. |
 | 5b | Hub/home + quiet nav scroll density | **done** | `62721cb8`, `9d720d28` | **Med:** `HomeScreen`/hub shells, 4-tab nav (not matrix #13 five-tab). Break: scroll trap, CTA hidden. Vitest hub screens; avoid EXECUTION_SEQUENCE hub freeze scope creep. |
 | 5c | Responsive E2E smoke + WebView checklist pointer | **done** | `1803edc4` + playtest docs | **Low–med:** `frontend/e2e/**` responsive suite, harness validate. Break: matrix misconfig (`blast-radius-map` silent-config). Run `e2e (responsive)` locally before push; #18 remains human acceptance. |
-| 6 | Vertical Ch1 → GH → Echo | partial — **execute 6a→6b→6c** | — | **Parent (very large):** journey spine, directors, `app/engine/service.py`, persistence, **all `journey-spine` E2E shards**. Split mandatory; reflection on engine service + chapter-one helpers. |
-| 6a | Ch1→GH handoff + GH playable segment | partial | — | **Large:** journey JSON, scene directors, engine resolvers, save/load. Break: stuck scene, broken flags. Pytest journey/unit; **one** journey-spine shard green before widening. |
-| 6b | GH→Echo segment + continuity | not started | — | **Large:** same as 6a + Mara→River regression surface (frozen — regression only). Targeted pytest; dedicated spine shard. |
-| 6c | Spine E2E poll (matrix) + reload persistence | not started | — | **Large:** `chapter-one-*-helpers.ts`, `run-tests.mjs` if sharded. Break: silent `No tests found`. Harness validate + one matrix job proof per SHA. |
+| 6 | Vertical Chapter One → Green Hand → Echo Ward | partial — **execute 6a→6b→6c** | — | **Parent (very large):** journey spine, directors, `app/engine/service.py`, persistence, **all `chapter-one-spine` E2E shards**. Split mandatory; reflection on engine service + chapter-one helpers. |
+| 6a | green-hand-handoff: Chapter One → Green Hand playable segment | partial | — | **Large:** journey JSON, scene directors, engine resolvers, save/load. Break: stuck scene, broken flags. Pytest journey/unit; **one** chapter-one-spine shard green before widening. |
+| 6b | echo-ward-continuity: Green Hand → Echo Ward segment | not started | — | **Large:** same as 6a + Mara→River regression surface (frozen — regression only). Targeted pytest; dedicated spine shard. |
+| 6c | chapter-one-spine-e2e: matrix poll + reload persistence | not started | — | **Large:** `chapter-one-*-helpers.ts`, `run-tests.mjs` if sharded. Break: silent `No tests found`. Harness validate + one matrix job proof per SHA. |
 | 7 | Full-product fantasy visual pass | partial — **execute 7a→7b** | — | **Parent (large):** tokens/CSS across many screens; `design/FANTASY_PLAY_VISUAL_SYSTEM.md`. CI: `frontend` + **`e2e (visual)`**. Split by surface to limit churn. |
 | 7a | Play + Combat chrome (matrix HUD alignment) | partial | — | **Med–large:** Play/combat components, shared play UI. Break: contrast/regression on combat legibility. Vitest + visual shard subset. |
 | 7b | Character + Campaign/Journal fantasy surfaces | partial | — | **Med:** CharacterScreen, campaign/journal modals. Break: inventory/spell chips layout. Screen-level vitest; no engine. |
@@ -60,4 +60,4 @@
 
 ## Next open agent item
 
-**#6a** — Ch1→GH handoff (**next**). Parent **#5** closed after 5c. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md).
+**#6a** (green-hand-handoff) — Chapter One → Green Hand tolls (**next**). Parent **#5** closed after 5c. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) and [`RENAME_MAP_PLAYER_FACING.md`](RENAME_MAP_PLAYER_FACING.md).
