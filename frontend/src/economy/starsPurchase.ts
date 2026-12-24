@@ -17,3 +17,16 @@ export async function purchaseNarratorCreditsWithStars(
   });
   return openTelegramStarsInvoice(invoice.invoice_url);
 }
+
+/** Dev/staging checkout — server grants credits when DEV_CHECKOUT_ENABLED. */
+export async function purchaseNarratorCreditsDevCheckout(
+  request: RequestFn,
+  packageKey: string,
+): Promise<'paid'> {
+  await request<{ balance: number; balance_tenths: number }>('/economy/dev-checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ package: packageKey }),
+  });
+  return 'paid';
+}

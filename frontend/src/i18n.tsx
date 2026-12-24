@@ -1164,6 +1164,11 @@ const cs: Record<string, string> = {
   'About Adventure Mana': 'O dobrodružné mane',
   'Adventure Mana pays for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.': 'Dobrodružná mana: v closed betě hraješ na Lite, změněné tahy jsou zdarma.',
   'Top-ups are not available yet': 'Dobití zatím není dostupné',
+  'Dev checkout adds credits on this deployment only — not real Telegram Stars billing.':
+    'Dev checkout přidá kredity jen na tomto nasazení — nejde o reálnou platbu Telegram Stars.',
+  'Dev checkout applied — narrator credits added to your balance.':
+    'Dev checkout proběhl — kredity vypravěče jsou na účtu.',
+  Dev: 'Dev',
   'Buy narrator credits': 'Koupit narrator credits',
   'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
   'Narrator credits purchase': 'Nákup narrator credits',

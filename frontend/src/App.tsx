@@ -26,7 +26,7 @@ import type {
 } from './types';
 import { ApiError } from './apiErrors';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
-import { purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
+import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
@@ -1041,6 +1041,24 @@ function AppContent() {
     setEconomy(economyData);
   }, []);
 
+  const purchaseDevCheckoutPackage = async (packageKey: string) => {
+    setStarsPurchaseBusy(true);
+    setStarsPurchaseNotice(null);
+    try {
+      await purchaseNarratorCreditsDevCheckout(request, packageKey);
+      setStarsPurchaseNotice(t('Dev checkout applied — narrator credits added to your balance.'));
+      await refreshEconomy();
+    } catch (reason) {
+      setStarsPurchaseNotice(
+        reason instanceof Error
+          ? presentError(reason.message)
+          : t('Payment failed. Try again or contact /paysupport in the bot.'),
+      );
+    } finally {
+      setStarsPurchaseBusy(false);
+    }
+  };
+
   const purchaseStarsPackage = async (packageKey: string) => {
     setStarsPurchaseBusy(true);
     setStarsPurchaseNotice(null);
@@ -1540,6 +1558,7 @@ function AppContent() {
             telegramLinkNotice={telegramLinkNotice}
             onLinkTelegram={() => void linkTelegramFromSettings()}
             onPurchaseStarsPackage={economy?.stars_payments_enabled ? key => void purchaseStarsPackage(key) : undefined}
+            onDevCheckoutPackage={economy?.dev_checkout_enabled ? key => void purchaseDevCheckoutPackage(key) : undefined}
             purchaseBusy={starsPurchaseBusy}
             purchaseNotice={starsPurchaseNotice}
           />

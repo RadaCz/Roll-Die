@@ -442,6 +442,8 @@ export interface Economy {
   tiers: Array<{ key: string; label: string; cost: number; description: string }>;
   packages: Array<{ key: string; label: string; mana: number; price_rub: number; price_stars?: number }>;
   stars_payments_enabled?: boolean;
+  /** Grants narrator credits without Telegram Stars when DEV_CHECKOUT_ENABLED (local/staging). */
+  dev_checkout_enabled?: boolean;
 }
 
 export type AppScreen =

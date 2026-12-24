@@ -684,6 +684,7 @@ export function SettingsScreen({
   telegramLinkNotice,
   onLinkTelegram,
   onPurchaseStarsPackage,
+  onDevCheckoutPackage,
   purchaseBusy,
   purchaseNotice,
 }: {
@@ -706,13 +707,21 @@ export function SettingsScreen({
   telegramLinkNotice?: string | null;
   onLinkTelegram?: () => void;
   onPurchaseStarsPackage?: (packageKey: string) => void;
+  onDevCheckoutPackage?: (packageKey: string) => void;
   purchaseBusy?: boolean;
   purchaseNotice?: string | null;
 }) {
   const { t, locale, setLocale } = useI18n();
   const liteOnlyNarration = isLiteOnlyNarration(economy);
   const starsOn = Boolean(economy?.stars_payments_enabled);
+  const devCheckoutOn = Boolean(economy?.dev_checkout_enabled);
   const starsPackages = (economy?.packages ?? []).filter(pkg => typeof pkg.price_stars === 'number');
+  const purchasePackages = starsPackages.length ? starsPackages : (economy?.packages ?? []);
+  const onPurchasePackage = starsOn && onPurchaseStarsPackage
+    ? onPurchaseStarsPackage
+    : devCheckoutOn && onDevCheckoutPackage
+      ? onDevCheckoutPackage
+      : undefined;
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -845,31 +854,39 @@ export function SettingsScreen({
             <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
           </div>
         </article>
-      ) : starsOn && onPurchaseStarsPackage ? (
+      ) : onPurchasePackage ? (
         <>
           <section className="section-block" data-testid="settings-stars-purchase">
             <div className="section-heading">
               <div>
-                <p className="eyebrow"><span aria-hidden="true">⭐</span> {t('Narrator credits purchase')}</p>
+                <p className="eyebrow"><span aria-hidden="true">{starsOn ? '⭐' : '🧪'}</span> {t('Narrator credits purchase')}</p>
                 <h2>{t('Buy narrator credits')}</h2>
               </div>
             </div>
-            <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
+            {starsOn ? (
+              <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
+            ) : (
+              <p className="settings-tier-hint muted">{t('Dev checkout adds credits on this deployment only — not real Telegram Stars billing.')}</p>
+            )}
             <div className="tier-list">
-              {starsPackages.map(pkg => (
+              {purchasePackages.map(pkg => (
                 <button
                   type="button"
                   key={pkg.key}
                   className="tier-card"
                   disabled={busy || purchaseBusy}
-                  onClick={() => onPurchaseStarsPackage(pkg.key)}
+                  onClick={() => onPurchasePackage(pkg.key)}
                 >
                   <span className="tier-copy">
                     <strong>{t(pkg.label)}</strong>
                     <small>{pkg.mana.toFixed(1)} ⚡</small>
                   </span>
                   <span className="tier-cost">
-                    {pkg.price_stars} <small>⭐</small>
+                    {starsOn && typeof pkg.price_stars === 'number' ? (
+                      <>{pkg.price_stars} <small>⭐</small></>
+                    ) : (
+                      <small>{t('Dev')}</small>
+                    )}
                   </span>
                 </button>
               ))}
