@@ -119,7 +119,7 @@ describe('CombatActionDeck paralysis', () => {
       <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByTestId('combat-deck-tab-abilities'));
+    expect(screen.getByTestId('combat-deck-tab-abilities')).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByTestId('combat-tactics-explainer')).toHaveTextContent(
       'You can move after an attack; Sprint spends your main action.',
     );
@@ -160,7 +160,66 @@ describe('CombatActionDeck tab deck', () => {
     expect(screen.getByTestId('combat-deck-tabs')).toBeInTheDocument();
     expect(screen.getByTestId('combat-deck-tab-weapons')).toBeInTheDocument();
     expect(screen.getByTestId('combat-deck-tab-spells')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
+  });
+
+  it('opens Class abilities tab by default when class powers are available', () => {
+    const cleric: Character = {
+      ...combatHero,
+      character_class: 'cleric',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      channel_divinity_available: true,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 10,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
+      },
+    };
+    render(
+      <CombatActionDeck character={cleric} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-abilities')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Turn Undead/i })).toBeInTheDocument();
+  });
+
+  it('keeps the player tab across player turns when it still has enabled actions', () => {
+    const cleric: Character = {
+      ...combatHero,
+      character_class: 'cleric',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      channel_divinity_available: true,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 10,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, weapon_key: 'mace', weapon_type: 'melee', normal_ft: 5 },
+      },
+    };
+    const { rerender } = render(
+      <CombatActionDeck character={cleric} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
+    rerender(
+      <CombatActionDeck
+        character={{ ...cleric, combat_turn: 'enemy' }}
+        spells={[]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    rerender(
+      <CombatActionDeck character={{ ...cleric, combat_turn: 'player' }} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
   });
 });
 

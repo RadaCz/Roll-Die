@@ -40,6 +40,8 @@ import { combatTurnStatusLine } from './combatTurnStatus';
 
 type CombatDeckTab = 'weapons' | 'spells' | 'items' | 'abilities';
 
+const COMBAT_DECK_TAB_PRIORITY: CombatDeckTab[] = ['abilities', 'spells', 'weapons', 'items'];
+
 function combatDeckTabCounts(deck: CombatActionDeckModel) {
   const weapons = deck.main.filter(item => item.kind === 'attack' || item.kind === 'flee').length;
   return {
@@ -48,6 +50,41 @@ function combatDeckTabCounts(deck: CombatActionDeckModel) {
     items: deck.itemActions.length,
     abilities: deck.classPowerActions.length + deck.tactics.length,
   };
+}
+
+function spellDeckItemEnabled(
+  item: CombatActionItem,
+  economy: ReturnType<typeof readCombatEconomy>,
+  t: (key: string) => string,
+  character: Character,
+): boolean {
+  if (item.disabled || !item.action) return false;
+  if (item.kind !== 'spell') return true;
+  return !economyDenialReason(economy, spellEconomySlot(item.label), t, character);
+}
+
+function combatDeckTabEnabledCounts(
+  deck: CombatActionDeckModel,
+  economy: ReturnType<typeof readCombatEconomy>,
+  t: (key: string) => string,
+  character: Character,
+): Record<CombatDeckTab, number> {
+  const weapons = deck.main.filter(
+    item => (item.kind === 'attack' || item.kind === 'flee') && !item.disabled && item.action,
+  ).length;
+  const spells = deck.abilityActions.filter(item => spellDeckItemEnabled(item, economy, t, character)).length;
+  const items = deck.itemActions.filter(item => !item.disabled && item.action).length;
+  const abilities = [...deck.classPowerActions, ...deck.tactics].filter(
+    item => !item.disabled && item.action,
+  ).length;
+  return { weapons, spells, items, abilities };
+}
+
+function pickPreferredCombatDeckTab(enabled: Record<CombatDeckTab, number>): CombatDeckTab {
+  for (const tab of COMBAT_DECK_TAB_PRIORITY) {
+    if (enabled[tab] > 0) return tab;
+  }
+  return 'weapons';
 }
 
 function economyChipLabel(
@@ -585,14 +622,18 @@ export function CombatActionDeck({
   const [pendingId, setPendingId] = useState('');
   const submitLockRef = useRef(false);
   const [deckTab, setDeckTab] = useState<CombatDeckTab>('weapons');
+  const combatDeckEncounterRef = useRef('');
   const defaultTarget = character.combatant?.name ?? '';
   const [targetName, setTargetName] = useState(defaultTarget);
   useEffect(() => {
     if (character.combatant?.name) setTargetName(character.combatant.name);
   }, [character.combatant?.name]);
   const reactionActions = buildReactionCombatActions(character, t);
-  const deck = buildCombatActionDeck(character, spells, t, locale, targetName);
-  const economy = readCombatEconomy(character);
+  const economy = useMemo(() => readCombatEconomy(character), [character]);
+  const deck = useMemo(
+    () => buildCombatActionDeck(character, spells, t, locale, targetName),
+    [character, spells, t, locale, targetName],
+  );
 
   useEffect(() => {
     if (!busy) {
@@ -601,15 +642,33 @@ export function CombatActionDeck({
     }
   }, [busy]);
 
-  useEffect(() => {
-    if (!isPlayerCombatTurn(character)) setDeckTab('weapons');
-  }, [character.combat_turn]);
-
   const tabCounts = useMemo(() => combatDeckTabCounts(deck), [deck]);
+  const enabledTabCounts = useMemo(
+    () => combatDeckTabEnabledCounts(deck, economy, t, character),
+    [deck, economy, character],
+  );
+  const enabledTabKey = `${enabledTabCounts.abilities}|${enabledTabCounts.spells}|${enabledTabCounts.weapons}|${enabledTabCounts.items}`;
 
   useEffect(() => {
-    setDeckTab('weapons');
-  }, [character.combat_turn, character.combat_reaction_pending?.kind]);
+    if (!isPlayerCombatTurn(character) || reactionActions.length > 0) return;
+    const encounterKey = `${character.combatant?.name ?? ''}|${character.in_combat ? '1' : '0'}`;
+    const encounterChanged = encounterKey !== combatDeckEncounterRef.current;
+    if (encounterChanged) {
+      combatDeckEncounterRef.current = encounterKey;
+      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts));
+      return;
+    }
+    setDeckTab(prev => (
+      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts)
+    ));
+  }, [
+    character.combat_turn,
+    character.combat_reaction_pending?.kind,
+    character.combatant?.name,
+    character.in_combat,
+    enabledTabKey,
+    reactionActions.length,
+  ]);
 
   const fire = (action: string, actionId: string) => {
     if (busy || submitLockRef.current || !action.trim()) return;
@@ -700,11 +759,16 @@ export function CombatActionDeck({
     );
   };
 
-  const deckTabDefs: Array<{ id: CombatDeckTab; label: string; count: number }> = [
-    { id: 'weapons', label: t('Weapons'), count: tabCounts.weapons },
-    { id: 'spells', label: t('Spells'), count: tabCounts.spells },
-    { id: 'items', label: t('Items'), count: tabCounts.items },
-    { id: 'abilities', label: t('Class abilities'), count: tabCounts.abilities },
+  const deckTabDefs: Array<{ id: CombatDeckTab; label: string; count: number; enabledCount: number }> = [
+    { id: 'weapons', label: t('Weapons'), count: tabCounts.weapons, enabledCount: enabledTabCounts.weapons },
+    { id: 'spells', label: t('Spells'), count: tabCounts.spells, enabledCount: enabledTabCounts.spells },
+    { id: 'items', label: t('Items'), count: tabCounts.items, enabledCount: enabledTabCounts.items },
+    {
+      id: 'abilities',
+      label: t('Class abilities'),
+      count: tabCounts.abilities,
+      enabledCount: enabledTabCounts.abilities,
+    },
   ];
   const mainDenialLine = useMemo(() => {
     const unique = new Set<string>();
@@ -935,7 +999,10 @@ export function CombatActionDeck({
                 type="button"
                 role="tab"
                 id={`combat-deck-tab-${tab.id}`}
-                className={deckTab === tab.id ? 'active' : ''}
+                className={[
+                  deckTab === tab.id ? 'active' : '',
+                  tab.enabledCount === 0 && tab.count > 0 ? 'combat-deck-tab-muted' : '',
+                ].filter(Boolean).join(' ')}
                 aria-selected={deckTab === tab.id}
                 aria-controls={`combat-deck-panel-${tab.id}`}
                 data-testid={`combat-deck-tab-${tab.id}`}
@@ -943,8 +1010,10 @@ export function CombatActionDeck({
                 onClick={() => setDeckTab(tab.id)}
               >
                 <span className="combat-deck-tab-label">{tab.label}</span>
-                {tab.count > 0 ? (
-                  <span className="combat-deck-tab-count" aria-hidden="true">{tab.count}</span>
+                {tab.enabledCount > 0 ? (
+                  <span className="combat-deck-tab-count" aria-hidden="true">{tab.enabledCount}</span>
+                ) : tab.count > 0 ? (
+                  <span className="combat-deck-tab-count combat-deck-tab-count-muted" aria-hidden="true">0</span>
                 ) : null}
               </button>
             ))}
