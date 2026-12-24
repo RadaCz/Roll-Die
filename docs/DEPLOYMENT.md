@@ -74,6 +74,45 @@ GitHub Actions job `railway live smoke (optional)` runs the Node script when rep
 variable `RAILWAY_PUBLIC_BASE_URL` is set; optional `INVITE_EXPECTED_SHA` enables SHA
 compare. Unset URL → skip exit **0** (matrix E2E unchanged).
 
+## Friend beta deploy path (agent branch)
+
+**Player-facing tip:** ship from `agent/nightly-development` until the owner merges to
+`main`. After each green CI run on the invite branch, set `INVITE_EXPECTED_SHA` to that
+run’s `head_sha` (see STATE / Actions). `main` may lag; UI work does **not** require
+Railway login from agents — only the owner runs SHA smoke against prod.
+
+| Path | Status | Owner action |
+|------|--------|--------------|
+| **Railway** (historical prod Mini App + bot) | Documented above (`RAILWAY_PUBLIC_BASE_URL`, `verify_railway_invite_sha.py`) | Deploy API + frontend + bot; run SHA script after push |
+| **Fly.io** (`fly.toml`, `.github/workflows/fly-deploy.yml`) | Optional; workflow may fail until `FLY_API_TOKEN` and app exist | Configure secrets; not a gate for local UI commits |
+| **`main` merge** | Owner-only | Merge when WebView + Railway SHA acceptance pass (EXECUTION_SEQUENCE §19) |
+
+### Telegram Stars + bot (Railway)
+
+Real Stars checkout is **off** unless the API sees `TELEGRAM_STARS_ENABLED=true` (alias
+`telegram_stars_enabled`) **and** a valid bot token. Economy payload exposes
+`stars_payments_enabled`; Settings shows purchase rows only when that flag is true inside
+the Telegram Mini App.
+
+**Owner verification (no secrets in chat):**
+
+1. Deploy tip with bot + API on Railway; set `MINI_APP_URL` to the public HTTPS frontend.
+2. Enable Stars only when ready: `TELEGRAM_STARS_ENABLED=true` on the API service.
+3. Open **Více → Settings** in Telegram; confirm balance card + tier list render (fantasy
+   brass/gold chrome). If Stars are on, tap a package — purchase must open inside Telegram
+   (browser shows “Open this purchase inside the Telegram Mini App.”).
+4. `GET /health` → compare `git_sha` to invite tip.
+
+Lite beta (`LLM_PROVIDER=fallback` / lite-only narration) hides purchase UI by design.
+
+### Ch1 → Green Hand → Echo Ward (machine spine)
+
+Organic play does **not** use `/__e2e/` seeds. Machine hooks:
+`tests/test_e2e_hooks.py` (echo ward / green hand flags) and journey spine E2E on CI.
+Showstoppers for a Ch1-complete demo (P2 — fix only if blocking): unmodeled SRD spell
+catalog beyond scene vertical slices; physical WebView; levels **6–10** content breadth
+(deferred — MVP classes playable at low tier today).
+
 ## Database and containers
 
 ### SQLite (local default)
