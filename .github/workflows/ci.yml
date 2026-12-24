@@ -164,26 +164,43 @@ jobs:
       always() && needs.changes.result == 'success' &&
       needs.contracts.result == 'success' &&
       needs.changes.outputs.docs_only != 'true'
-    services:
-      postgres:
-        # Anonymous docker.io pulls 429 on GHA; ECR public mirror avoids Hub rate limits.
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_USER: doupe
-          POSTGRES_PASSWORD: doupe
-          POSTGRES_DB: doupedraka
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U doupe -d doupedraka"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       DATABASE_URL: postgresql+asyncpg://doupe:doupe@localhost:5432/doupedraka
       PYTEST_DATABASE_URL: postgresql+asyncpg://doupe:doupe@localhost:5432/doupedraka
     steps:
       - uses: actions/checkout@v4
+      - name: Start PostgreSQL (ECR mirror, retry image pull)
+        run: |
+          set -eu
+          IMG=public.ecr.aws/docker/library/postgres:16
+          for attempt in 1 2 3 4 5 6; do
+            if docker pull "$IMG"; then
+              break
+            fi
+            if [ "$attempt" -eq 6 ]; then
+              echo "::error::Postgres image pull failed after retries"
+              exit 1
+            fi
+            echo "::warning::Postgres image pull attempt ${attempt} failed; retrying..."
+            sleep $((attempt * 5))
+          done
+          docker rm -f ci-postgres 2>/dev/null || true
+          docker run -d --name ci-postgres \
+            -e POSTGRES_USER=doupe \
+            -e POSTGRES_PASSWORD=doupe \
+            -e POSTGRES_DB=doupedraka \
+            -p 5432:5432 \
+            "$IMG"
+          for i in $(seq 1 30); do
+            if docker exec ci-postgres pg_isready -U doupe -d doupedraka >/dev/null 2>&1; then
+              echo "PostgreSQL ready after ${i} check(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::PostgreSQL did not become ready"
+          docker logs ci-postgres 2>&1 | tail -n 50 || true
+          exit 1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
