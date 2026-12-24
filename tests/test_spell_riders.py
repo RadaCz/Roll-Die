@@ -54,6 +54,52 @@ def test_ray_of_frost_reduces_enemy_movement_for_the_current_round():
     assert attack_beats[0].get("ray_frost_slow") is True
 
 
+def test_shocking_grasp_hit_beat_carries_no_reactions_rider_flag():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Shocking Grasp")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    monster = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=5,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Shocking Grasp at goblin scout", monster)
+
+    beats = cast.resolution.get("beats") or []
+    attack_beats = [b for b in beats if b.get("kind") == "attack" and b.get("spell_name") == "Shocking Grasp"]
+    assert attack_beats
+    assert attack_beats[0].get("shocking_grasp_no_reactions") is True
+
+
+def test_chill_touch_hit_beat_carries_healing_block_rider_flag():
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=18)
+    grant_wizard_spell(hero, "Chill Touch")
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    monster = MonsterState(
+        name="Goblin scout",
+        template_key="goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=5,
+    )
+
+    cast, _ = game.resolve_action(hero, "cast Chill Touch at goblin", monster)
+
+    beats = cast.resolution.get("beats") or []
+    attack_beats = [b for b in beats if b.get("kind") == "attack" and b.get("spell_name") == "Chill Touch"]
+    assert attack_beats
+    assert attack_beats[0].get("chill_touch_healing_blocked") is True
+
+
 def test_shocking_grasp_has_advantage_against_metal_armor():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)

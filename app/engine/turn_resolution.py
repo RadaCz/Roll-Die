@@ -84,6 +84,8 @@ def beat_attack(
     disadvantage: bool = False,
     advantage_sources: list[str] | None = None,
     ray_frost_slow: bool = False,
+    chill_touch_healing_blocked: bool = False,
+    shocking_grasp_no_reactions: bool = False,
 ) -> dict[str, Any]:
     attack_roll: dict[str, Any] = {
         "natural": natural,
@@ -116,6 +118,10 @@ def beat_attack(
         beat["advantage_sources"] = list(advantage_sources)
     if ray_frost_slow:
         beat["ray_frost_slow"] = True
+    if chill_touch_healing_blocked:
+        beat["chill_touch_healing_blocked"] = True
+    if shocking_grasp_no_reactions:
+        beat["shocking_grasp_no_reactions"] = True
     if spell_name:
         beat["spell_name"] = spell_name
     elif weapon:

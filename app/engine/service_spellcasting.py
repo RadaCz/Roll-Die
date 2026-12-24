@@ -768,13 +768,15 @@ class SpellcastingPipeline:
                     total_damage += dealt
                     attack_facts["damage_roll"] = self._engine._roll_facts(rolled)
                 attacks.append(attack_facts)
-                frost_slow = (
-                    selected == "Ray of Frost"
-                    and hit
+                surviving_hit = (
+                    hit
                     and rolled is not None
                     and monster is not None
                     and monster.hp > rolled.total
                 )
+                frost_slow = selected == "Ray of Frost" and surviving_hit
+                chill_heal_block = selected == "Chill Touch" and surviving_hit
+                shocking_no_rx = selected == "Shocking Grasp" and surviving_hit
                 self._engine._record_resolution_beat(
                     beat_attack(
                         actor="hero",
@@ -794,6 +796,8 @@ class SpellcastingPipeline:
                         disadvantage=roll_disadvantage,
                         advantage_sources=advantage_sources or None,
                         ray_frost_slow=frost_slow,
+                        chill_touch_healing_blocked=chill_heal_block,
+                        shocking_grasp_no_reactions=shocking_no_rx,
                     )
                 )
                 if next_attack_adv_source:
