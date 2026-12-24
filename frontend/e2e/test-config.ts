@@ -90,6 +90,8 @@ export const E2E_TELEGRAM_ID = {
   wizardShockingGraspMetal: 781_042_002,
   /** Harness wizard (DB grant): Acid Splash adjacent goblin → splash chip. Name must stay Sera Acid. */
   wizardAcidSplash: 781_042_003,
+  /** Harness wizard (DB grant): Poison Spray save → Constitution rider chip. Name must stay Vera Poison. */
+  wizardPoisonSpray: 781_042_004,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
   /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
