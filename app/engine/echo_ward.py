@@ -722,12 +722,9 @@ def _complete_echo(character: CharacterState, level_up, *, path: str) -> list[st
     if flags.get(FLAG_COMPLETE):
         return []
     flags[FLAG_COMPLETE] = True
-    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.persisted_save_flags import echo_ward_flags_mirror
 
-    record_fact_for_quest_flag(character, FLAG_COMPLETE)
-    for path_flag in (FLAG_BOUND, FLAG_SILENCED, FLAG_FOUGHT):
-        if flags.get(path_flag):
-            record_fact_for_quest_flag(character, path_flag)
+    echo_ward_flags_mirror(character)
     events, _, _ = grant_idempotent_story_xp(
         character,
         ECHO_XP,

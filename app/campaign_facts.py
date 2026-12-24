@@ -333,6 +333,83 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "moonbroken_landing_surveyed",
+        CampaignFact(
+            fact_id="story:hero:moonbroken_landing_surveyed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="surveyed_moonbroken_landing",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing",),
+        ),
+    ),
+    (
+        "soft_ledger_cut_heat",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_cut_heat",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="drew_green_hand_heat_at_soft_ledger",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_north_yard_known",
+        CampaignFact(
+            fact_id="story:hero:north_brass_yard_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_north_brass_yard_fence",
+            object_value="north_brass_yard",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_named_fence",
+        CampaignFact(
+            fact_id="story:hero:green_hand_named_fence",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="earned_named_fence_introduction",
+            object_value="vex",
+            scene_locations=("The North Brass Yard", "The Moonbroken Landing"),
+        ),
+    ),
+    (
+        "green_hand_customer_rate",
+        CampaignFact(
+            fact_id="story:hero:green_hand_customer_rate",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_customer_rate_at_landing",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_safe_passage",
+        CampaignFact(
+            fact_id="story:hero:green_hand_safe_passage",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bandit_mercy_safe_passage",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Bandit Camp"),
+        ),
+    ),
+    (
+        "green_hand_partial_intel",
+        CampaignFact(
+            fact_id="story:hero:green_hand_partial_intel",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="partial_fence_intel_only",
+            object_value="north_brass_yard",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
         "green_hand_adventure_complete",
         CampaignFact(
             fact_id="story:hero:green_hand_adventure_complete",
@@ -2002,6 +2079,15 @@ def record_fact_for_quest_flag(character: CharacterState, flag_name: str) -> boo
             continue
         return record_campaign_fact(character, template)
     return False
+
+
+def persist_quest_flags_to_facts(character: CharacterState, *flag_names: str) -> int:
+    """Mirror quest flags into campaign_facts (idempotent). Returns new fact count."""
+    recorded = 0
+    for flag_name in flag_names:
+        if record_fact_for_quest_flag(character, flag_name):
+            recorded += 1
+    return recorded
 
 
 def _coerce_fact_row(raw: Any) -> dict[str, Any] | None:

@@ -266,6 +266,9 @@ def try_inspect_landing_toll_rope(
     first_look = not flags.get(FLAG_LANDING_SURVEYED)
     if first_look:
         flags[FLAG_LANDING_SURVEYED] = True
+        from app.engine.persisted_save_flags import mirror_active_save_flags
+
+        mirror_active_save_flags(character, (FLAG_LANDING_SURVEYED,))
     events = [_landing_rope_state_line(flags)]
     if first_look:
         events.append(
@@ -302,6 +305,9 @@ def try_survey_moonbroken_landing(
             costs_adventure_mana=False,
         )
     flags[FLAG_LANDING_SURVEYED] = True
+    from app.engine.persisted_save_flags import mirror_active_save_flags
+
+    mirror_active_save_flags(character, (FLAG_LANDING_SURVEYED,))
     events = [
         "Broken moon tokens glitter in the silt. A rope of cracked bells bars the pier — "
         "a false toll, ringing for the Green Hand, not the shrine.",
@@ -793,6 +799,9 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
         flags[FLAG_SOFT_LEDGER_HEAT] = True
         flags[FLAG_PARTIAL_INTEL] = True
         flags[FLAG_NORTH_YARD_KNOWN] = True
+        from app.engine.persisted_save_flags import green_hand_intel_flags_mirror
+
+        green_hand_intel_flags_mirror(character)
         return TurnResult(
             action,
             [
@@ -838,6 +847,9 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
         "Objective: travel to The North Brass Yard and end Vex's brass racket — "
         "negotiate, buy hush, investigate for Caldus, or fight."
     )
+    from app.engine.persisted_save_flags import green_hand_intel_flags_mirror
+
+    green_hand_intel_flags_mirror(character)
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
