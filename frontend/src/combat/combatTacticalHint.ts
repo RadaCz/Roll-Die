@@ -8,6 +8,7 @@ import {
   type SpellEngineKind,
 } from '../spells/spellbook';
 import type { Character, Spell } from '../types';
+import { buildReactionCombatActions, isReactionWindow } from './combatActions';
 import { readCombatEconomy } from './combatEconomy';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 
@@ -159,6 +160,62 @@ function meleeClosureSummary(
   return replaceAll(t('Still {gap} short of melee.'), {
     gap: fmtFt(gap - totalClose, locale),
   });
+}
+
+/**
+ * Coaching strip while the reaction deck is open (Shield, Uncanny Dodge, decline).
+ */
+export function buildReactionWindowHint(
+  character: Character,
+  t: (key: string) => string,
+): CombatTacticalHint | null {
+  if (!isReactionWindow(character)) return null;
+  const kind = character.combat_reaction_pending?.kind;
+  const actions = buildReactionCombatActions(character, t);
+  const hasShield = actions.some(row => row.id === 'cast_shield');
+  const hasUncanny = actions.some(row => row.id === 'uncanny_dodge');
+  const reactionSpent = Boolean(character.combat_flags?.reaction_used);
+
+  if (kind === 'uncanny_dodge_vs_attack') {
+    if (hasUncanny) {
+      return {
+        summary: t(
+          'Combat hint: reaction — halve this hit with Uncanny Dodge or decline.',
+        ),
+        detail: t('Combat hint: reaction uncanny detail — spends your one reaction this round.'),
+      };
+    }
+    if (reactionSpent) {
+      return {
+        summary: t('Combat hint: reaction already spent — this attack resolves at full damage.'),
+      };
+    }
+    return {
+      summary: t('Combat hint: reaction — take the hit or decline the reaction prompt.'),
+    };
+  }
+
+  if (kind === 'shield_vs_attack') {
+    if (hasShield) {
+      return {
+        summary: t('Combat hint: reaction — cast Shield for +5 AC or decline.'),
+        detail: t('Combat hint: reaction shield detail — spends a spell slot and your reaction.'),
+      };
+    }
+    if (reactionSpent) {
+      return {
+        summary: t('Combat hint: reaction already spent — attack resolves without Shield.'),
+      };
+    }
+    return {
+      summary: t('Combat hint: reaction — Shield unavailable; decline to let the attack through.'),
+      detail: t('Combat hint: reaction shield blocked detail — need Shield prepared and a level 1+ slot.'),
+    };
+  }
+
+  return {
+    summary: t('Combat hint: reaction — choose an option or decline before continuing.'),
+  };
 }
 
 /**

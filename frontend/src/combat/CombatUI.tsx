@@ -14,7 +14,7 @@ import {
   playerParalyzed,
 } from './combatActions';
 import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
-import { buildTacticalCombatHint } from './combatTacticalHint';
+import { buildReactionWindowHint, buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
   combatIntroProse,
@@ -628,6 +628,10 @@ export function CombatActionDeck({
     () => buildTacticalCombatHint(character, locale, t, spells),
     [character, locale, t, spells],
   );
+  const reactionHint = useMemo(
+    () => buildReactionWindowHint(character, t),
+    [character, t],
+  );
   const activeTarget = character.in_combat ? character.combatant : undefined;
   const activeTargetDistance = positioning?.distance_ft;
   const activeTargetDistanceLabel = activeTargetDistance == null
@@ -766,6 +770,22 @@ export function CombatActionDeck({
             <details className="combat-tactical-detail">
               <summary>{t('Why?')}</summary>
               <p>{tacticalHint.detail}</p>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+      {renderDeck && reactionHint ? (
+        <div
+          className="combat-tactical-hint-wrap combat-tactical-hint-deck combat-reaction-hint"
+          data-testid="combat-reaction-hint"
+        >
+          <p className="combat-tactical-hint" role="status">
+            {reactionHint.summary}
+          </p>
+          {reactionHint.detail && reactionHint.detail !== reactionHint.summary ? (
+            <details className="combat-tactical-detail">
+              <summary>{t('Why?')}</summary>
+              <p>{reactionHint.detail}</p>
             </details>
           ) : null}
         </div>

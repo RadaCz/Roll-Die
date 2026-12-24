@@ -1731,6 +1731,26 @@ const cs: Record<string, string> = {
     'Lestné Odpojení spotřebuje bonusovou akci.',
   'Combat hint: disengage uses your action.':
     'Odpojení spotřebuje hlavní akci.',
+  'Combat hint: reaction — cast Shield for +5 AC or decline.':
+    'Reakce — seslat Shield (+5 AC) nebo odmítnout.',
+  'Combat hint: reaction shield detail — spends a spell slot and your reaction.':
+    'Shield spotřebuje kouzlo (slot 1+) i tvou reakci v tomto kole.',
+  'Combat hint: reaction — Shield unavailable; decline to let the attack through.':
+    'Reakce — Shield nelze; odmítni a nech útok projít.',
+  'Combat hint: reaction shield blocked detail — need Shield prepared and a level 1+ slot.':
+    'Shield vyžaduje připravené kouzlo a volný slot úrovně 1+.',
+  'Combat hint: reaction already spent — attack resolves without Shield.':
+    'Reakce už je spotřebovaná — útok proběhne bez Shieldu.',
+  'Combat hint: reaction — halve this hit with Uncanny Dodge or decline.':
+    'Reakce — poloviční zásah přes Neuvěřitelný úhyb, nebo odmítni.',
+  'Combat hint: reaction uncanny detail — spends your one reaction this round.':
+    'Neuvěřitelný úhyb spotřebuje tvou jedinou reakci v tomto kole.',
+  'Combat hint: reaction already spent — this attack resolves at full damage.':
+    'Reakce už je spotřebovaná — útok dopadne v plné síle.',
+  'Combat hint: reaction — take the hit or decline the reaction prompt.':
+    'Reakce — přijmi zásah, nebo odmítni nabídku reakce.',
+  'Combat hint: reaction — choose an option or decline before continuing.':
+    'Reakce — zvol možnost nebo odmítni, než budeš pokračovat.',
   'Cast {spell} from here.': 'Můžeš použít {spell} i z této vzdálenosti.',
   'Sprint — the foe is still far.': 'Nepřítel je daleko. Sprintem se dostaneš na dosah.',
   'Sprint to reach melee.': 'Zbývá jen Sprint — tím se dostaneš na dosah.',
