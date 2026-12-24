@@ -574,8 +574,6 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
     `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
   );
-  await nav.getByRole('button', { name: /More|Více/i }).click();
-  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
   await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
   const historyJournal = page.getByRole('log', { name: JOURNAL });

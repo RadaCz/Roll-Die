@@ -225,8 +225,6 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       'Bell Warden fight must spend Second Wind under pressure on this playthrough',
     ).toMatch(/Second Wind restores \d+ HP/);
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /More|Více/i }).click();
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
     await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
     await expect(
