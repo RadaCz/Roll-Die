@@ -22,6 +22,11 @@ export const JOURNAL_CARD = /Journal.*Story and action history|Deník.*Příběh
 
 export const CHARACTER_DEFENSE_LABEL = /^(?:Defense \(AC\)|Obrana \(OČ\))$/i;
 
+/** Competitor inventory row slot badges (CharacterInventoryPanel). */
+export const INVENTORY_WEAPON_SLOT_BADGE = /Main hand|Hlavní ruka/i;
+export const INVENTORY_ARMOR_SLOT_BADGE = /Worn armor|Nasazená zbroj/i;
+export const INVENTORY_SHIELD_SLOT_BADGE = /Shield ready|Nasazený štít/i;
+
 export function characterDefenseValue(page: Page): Locator {
   return page
     .locator('.char-v2-vitals-primary')

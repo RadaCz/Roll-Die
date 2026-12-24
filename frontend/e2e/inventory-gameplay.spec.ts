@@ -36,8 +36,7 @@ test('inventory hub: equip, potion via shop, reload keeps state', async ({ page,
   const acVital = characterDefenseValue(page);
   await expect(acVital).toHaveText('18');
 
-  await page.getByRole('button', { name: /shield/i }).first().click();
-  await page.getByRole('button', { name: /^Unequip shield$/i }).click();
+  await page.getByTestId('inventory-unequip-shield').click();
   await waitForCharacterInventoryIdle(page);
   await expect(acVital).toHaveText('16', { timeout: 20_000 });
 
