@@ -20,6 +20,7 @@ export const TARGETED_COMBAT_SPELLS = new Set([
   'Poison Spray',
   'Ray of Frost',
   'Shocking Grasp',
+  'True Strike',
   'Fireball',
   'Lightning Bolt',
   'Call Lightning',

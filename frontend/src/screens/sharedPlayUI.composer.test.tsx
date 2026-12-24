@@ -179,6 +179,109 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.queryByRole('dialog', { name: /Pick a spell/i })).not.toBeInTheDocument();
   });
 
+  it('closes composer overlays when the scene location changes', () => {
+    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation', effect_modeled: true };
+    const wizardSpells = [...spells, cantrip];
+    const { rerender } = render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={{ ...hero, known_spells: ['Magic Missile', 'Fire Bolt'], prepared_spells: ['Magic Missile', 'Fire Bolt'], spell_slots: { '1': 2 } }}
+          spells={wizardSpells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
+    expect(screen.getByRole('dialog', { name: /Pick a spell/i })).toBeInTheDocument();
+
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={{
+            ...hero,
+            location: 'The Sunken Corridor',
+            known_spells: ['Magic Missile', 'Fire Bolt'],
+            prepared_spells: ['Magic Missile', 'Fire Bolt'],
+            spell_slots: { '1': 2 },
+          }}
+          spells={wizardSpells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByRole('dialog', { name: /Pick a spell/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /Play actions/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps explore dice in the chip row when the visual viewport is too short to pin', () => {
+    const heroWithSurvey: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_test',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Whispering Cellar',
+            priority: 10,
+          },
+        ],
+      },
+    };
+  const viewportListeners = new Map<string, Set<() => void>>();
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: {
+        height: 360,
+        addEventListener: (type: string, listener: () => void) => {
+          if (!viewportListeners.has(type)) viewportListeners.set(type, new Set());
+          viewportListeners.get(type)!.add(listener);
+        },
+        removeEventListener: (type: string, listener: () => void) => {
+          viewportListeners.get(type)?.delete(listener);
+        },
+      },
+    });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
+    renderComposer(heroWithSurvey, []);
+    expect(screen.getByRole('button', { name: /Survey the area/i })).toHaveAttribute(
+      'data-interaction-id',
+      'explore.survey',
+    );
+    expect(document.querySelector('.explore-dice-chip-row')).toBeNull();
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: {
+        height: 720,
+        addEventListener: (type: string, listener: () => void) => {
+          if (!viewportListeners.has(type)) viewportListeners.set(type, new Set());
+          viewportListeners.get(type)!.add(listener);
+        },
+        removeEventListener: (type: string, listener: () => void) => {
+          viewportListeners.get(type)?.delete(listener);
+        },
+      },
+    });
+    act(() => {
+      viewportListeners.get('resize')?.forEach(listener => listener());
+    });
+    expect(document.querySelector('.explore-dice-chip-row')).not.toBeNull();
+  });
+
   it('pins explore.survey and submits immediately without a delayed second action', () => {
     vi.useFakeTimers();
     const heroWithSurvey: Character = {
@@ -722,6 +825,7 @@ describe('ActionComposer mobile UX', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    Reflect.deleteProperty(window, 'visualViewport');
   });
 });
 

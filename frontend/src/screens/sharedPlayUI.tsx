@@ -987,15 +987,32 @@ function isAlwaysVisibleAuthoredChip(
 /** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
 const PIN_EXPLORE_DICE_MIN_HEIGHT = 400;
 
+function effectiveViewportHeight(): number {
+  if (typeof window === 'undefined') return 0;
+  const visual = window.visualViewport;
+  if (!visual) return window.innerHeight;
+  const keyboardGap = window.innerHeight - visual.height - (visual.offsetTop || 0);
+  // Software keyboard shrinks the visual viewport while layout height stays put.
+  if (keyboardGap > 48) return visual.height;
+  return window.innerHeight;
+}
+
 function usePinExploreDiceChipRow(): boolean {
   const [pinned, setPinned] = useState(
-    () => typeof window !== 'undefined' && window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT,
+    () => typeof window !== 'undefined' && effectiveViewportHeight() >= PIN_EXPLORE_DICE_MIN_HEIGHT,
   );
   useEffect(() => {
-    const sync = () => setPinned(window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT);
+    const sync = () => setPinned(effectiveViewportHeight() >= PIN_EXPLORE_DICE_MIN_HEIGHT);
     sync();
     window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
+    const visual = window.visualViewport;
+    visual?.addEventListener('resize', sync);
+    visual?.addEventListener('scroll', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      visual?.removeEventListener('resize', sync);
+      visual?.removeEventListener('scroll', sync);
+    };
   }, []);
   return pinned;
 }
@@ -1201,6 +1218,9 @@ export function ActionComposer(props: PlayScreenProps) {
 
   useEffect(() => {
     setSceneActionsOpen(false);
+    setSpellSheetOpen(false);
+    setActionMenuOpen(false);
+    setHelpOpen(false);
   }, [character.location, character.scene_package?.scene_id]);
 
   const handleChip = (chip: PlayActionChip) => {
