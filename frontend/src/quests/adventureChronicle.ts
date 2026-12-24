@@ -308,8 +308,11 @@ function echoMutedBrassLead(character: Character, flags: Record<string, boolean>
 function greenHandTollCleared(flags: Record<string, boolean>): boolean {
   return Boolean(
     flags.green_hand_toll_persuaded
+      || flags.green_hand_toll_intimidated
+      || flags.green_hand_toll_deceived
       || flags.green_hand_toll_paid
-      || flags.green_hand_toll_fought,
+      || flags.green_hand_toll_fought
+      || flags.green_hand_quest_complete,
   );
 }
 

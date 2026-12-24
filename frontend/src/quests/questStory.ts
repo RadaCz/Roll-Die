@@ -12,7 +12,11 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'chapter_one_complete', messageKey: 'You defeated the Bell Warden and ended the echo-threat for now.' },
   { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.' },
   { flag: 'green_hand_quest_accepted', messageKey: 'You took Caldus\'s charge to silence the false Green Hand tolls.' },
+  { flag: 'green_hand_toll_persuaded', messageKey: 'Rell folded at the Moonbroken Landing — the false toll went quiet without steel.' },
+  { flag: 'green_hand_toll_paid', messageKey: 'You paid Rell\'s Green Hand toll to buy a quiet passage at the Landing.' },
+  { flag: 'green_hand_toll_fought', messageKey: 'You cut Rell\'s toll rope in a fight at the Moonbroken Landing.' },
   { flag: 'green_hand_quest_complete', messageKey: 'The Moonbroken Landing no longer rings for the Green Hand.' },
+  { flag: 'green_hand_courier_met', messageKey: 'A Green Hand courier named the Soft Ledger Cut at the Goblin Market.' },
   { flag: 'green_hand_vex_exposed', messageKey: 'You copied Vex\'s north brass manifests — Caldus can break the yard racket when you report at the shrine.' },
   { flag: 'green_hand_adventure_complete', messageKey: 'Vex\'s north brass yard went quiet — the ledger scrap named the Broken Moon Wharf.' },
   { flag: 'broken_moon_sera_exposed', messageKey: 'You lifted broken-moon crate seals at the pier — Caldus needs them before camp heat spikes.' },
@@ -96,6 +100,18 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'Soft Ledger scrap names the Broken Moon Wharf — the pier is the next brass knot.';
   }
   if (flags.green_hand_quest_complete && !flags.green_hand_adventure_complete) {
+    if (flags.green_hand_toll_intimidated) {
+      return 'Fear opened the Moonbroken pier — show the courier mark at Soft Ledger before Green Hand fences forget the threat.';
+    }
+    if (flags.green_hand_toll_deceived) {
+      return 'A courier lie opened the pier — prove the mark at Soft Ledger before Vex tests whether the introduction was true.';
+    }
+    if (flags.green_hand_toll_paid) {
+      return 'Gold bought the quiet at Moonbroken Landing — the courier and north yard still move stolen shrine metal.';
+    }
+    if (flags.green_hand_toll_fought) {
+      return 'Steel cut the false toll rope — follow the courier and ledger before the yard hears how loud you were.';
+    }
     return 'The toll is quiet but the courier and north yard still move stolen shrine metal.';
   }
   if (flags.green_hand_quest_complete) {
@@ -160,6 +176,46 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
       return 'Only Caldus knows how to reach the Vault once the bell rings true again.';
     case 'chapter_one_complete':
       return 'The Bell Warden feeds on stolen sound — leave it undefeated and the depths stay hungry.';
+    case 'caldus_warden_victory_reported':
+      return 'Caldus needs the Warden’s fall in his own words before he names what still stirs at the Landing.';
+    case 'green_hand_quest_accepted':
+      if (flags.green_hand_quest_accepted) {
+        return 'The charge is accepted — Moonbroken Landing waits past the Goblin Market.';
+      }
+      return 'Ask Caldus what moves stolen shrine metal now that the cellar is quiet.';
+    case 'green_hand_quest_complete':
+      if (flags.green_hand_toll_persuade_failed) {
+        return 'The toll scarred — steel or gold may be the only language Rell hears now.';
+      }
+      return 'The rope is quiet, but brass still moves through courier, ledger, and north yard.';
+    case 'green_hand_courier_met':
+      return 'The courier’s tip opens the Soft Ledger Cut — the north route is on paper now.';
+    case 'green_hand_north_yard_known':
+      return 'Vex prices hush from how you silenced Rell — read the ledger before the North Brass Yard.';
+    case 'green_hand_adventure_complete':
+      return 'Yard quiet is not war’s end — ledger scrap still names the Broken Moon pier.';
+    case 'broken_moon_wharf_known':
+      return 'Soft Ledger scrap points to Sera’s last shrine-brass crate under a broken moon.';
+    case 'broken_moon_wharf_complete':
+      return 'The pier crate is settled — bandit camp heat is the next brass knot.';
+    case 'green_hand_camp_fallout_known':
+      return 'Camp runners want their cut of the Green Hand brass that used to cross their tents.';
+    case 'green_hand_camp_fallout_complete':
+      return 'The camp heat cooled — river silt still washes stolen shrine metal.';
+    case 'river_brass_scavenge_known':
+      return 'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.';
+    case 'river_brass_scavenge_complete':
+      return 'River silt is cleared — Caldus at the shrine closes the brass war with how you walked it.';
+    case 'green_hand_coda_ready':
+      return 'Return to Caldus — he settles lasting consequences from the brass road you chose.';
+    case 'green_hand_campaign_complete':
+      return 'The Green Hand war is closed — Caldus names a different threat beneath the crypt.';
+    case 'echo_ward_quest_accepted':
+      return 'The returned bell hums wrong — accept Caldus’s Echo Ward charge before the crypt claims you.';
+    case 'echo_ward_complete':
+      return 'The haunt is settled — pilgrims and shrine mercy still echo how you bound or silenced it.';
+    case 'chapter_two_pilgrim_epilogue':
+      return 'Walk the ferry pilgrim watch and close the river ledger with Caldus at the shrine.';
     default:
       return '';
   }

@@ -3,6 +3,7 @@ import type { JournalEvent } from '../types';
 import {
   questJournalSnippets,
   questLearnedFromFlags,
+  questObjectiveWhy,
   questStakesMessage,
 } from './questStory';
 
@@ -48,6 +49,52 @@ describe('questStory', () => {
         echo_ward_bound: true,
       }),
     ).toMatch(/warning charm/i);
+  });
+
+  it('names intimidation and deception stakes after the toll quest closes', () => {
+    expect(
+      questStakesMessage({
+        green_hand_quest_complete: true,
+        green_hand_toll_intimidated: true,
+      }),
+    ).toMatch(/Fear opened the Moonbroken pier/i);
+    expect(
+      questStakesMessage({
+        green_hand_quest_complete: true,
+        green_hand_toll_deceived: true,
+      }),
+    ).toMatch(/courier lie/i);
+  });
+
+  it('records Green Hand toll milestones for quest journal', () => {
+    const learned = questLearnedFromFlags({
+      green_hand_quest_accepted: true,
+      green_hand_toll_paid: true,
+      green_hand_quest_complete: true,
+    });
+    expect(learned.some(line => /Moonbroken Landing/i.test(line))).toBe(true);
+    expect(learned.some(line => /paid Rell/i.test(line))).toBe(true);
+  });
+
+  it('explains Green Hand quest objectives for Quest Chronicle', () => {
+    expect(
+      questObjectiveWhy(
+        { id: 'green_hand_quest_accepted', label: 'Take the Green Hand toll quest', hint: '' },
+        {},
+      ),
+    ).toMatch(/Caldus/i);
+    expect(
+      questObjectiveWhy(
+        { id: 'green_hand_quest_complete', label: 'Silence the false tolls', hint: '' },
+        { green_hand_toll_persuade_failed: true },
+      ),
+    ).toMatch(/steel or gold/i);
+    expect(
+      questObjectiveWhy(
+        { id: 'green_hand_north_yard_known', label: 'Read the Soft Ledger Cut', hint: '' },
+        {},
+      ),
+    ).toMatch(/Vex/i);
   });
 
   it('links recent quest journal beats', () => {
