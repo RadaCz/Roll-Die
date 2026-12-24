@@ -329,6 +329,30 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    if (beat.chill_touch_healing_blocked === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Ledový dotek' : 'Chill Touch');
+      chips.push({
+        id: `${kind}-chill-heal-block`,
+        label: locale === 'cs'
+          ? `${spell}: protivník nezíská HP do tvého příštího tahu`
+          : `${spell}: foe cannot regain HP until your next turn`,
+        tone: 'hit',
+      });
+    }
+    if (beat.shocking_grasp_no_reactions === true && beat.actor !== 'enemy') {
+      const spell = beat.spell_name
+        ? displaySpell(beat.spell_name, locale)
+        : (locale === 'cs' ? 'Šokující stisk' : 'Shocking Grasp');
+      chips.push({
+        id: `${kind}-shocking-no-reactions`,
+        label: locale === 'cs'
+          ? `${spell}: protivník nemůže reagovat do tvého příštího tahu`
+          : `${spell}: foe cannot take reactions until your next turn`,
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);

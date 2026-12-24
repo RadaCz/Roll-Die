@@ -123,6 +123,42 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('nevýhoda'))).toBe(true);
   });
 
+  it('surfaces Chill Touch healing block on a surviving hit', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Chill Touch',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      chill_touch_healing_blocked: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-chill-heal-block')).toBe(true);
+    expect(en.some(c => c.label.includes('cannot regain HP'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nezíská HP'))).toBe(true);
+  });
+
+  it('surfaces Shocking Grasp no-reactions rider on a surviving hit', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Shocking Grasp',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 18,
+      outcome: 'hit',
+      shocking_grasp_no_reactions: true,
+      damage: { total: 6 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-shocking-no-reactions')).toBe(true);
+    expect(en.some(c => c.label.includes('cannot take reactions'))).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs.some(c => c.label.includes('nemůže reagovat'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
