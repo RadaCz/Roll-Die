@@ -1,3 +1,15 @@
+/**
+ * Synthetic Telegram Mini App harness for Playwright (local API + Vite matrix).
+ *
+ * Why mock exists: Playwright drives Chromium — it cannot run inside the Telegram
+ * client's WebView (safe areas, BackButton, theme, real initData from the host).
+ * Production sign-in expects `window.Telegram.WebApp` plus HMAC-validated initData;
+ * the matrix therefore intercepts `telegram-web-app.js`, injects WebApp stubs, and
+ * signs initData with the E2E bot token for real `/auth/telegram` against the temp API.
+ *
+ * Playwright ≠ Telegram WebView — human invite gates stay on physical devices;
+ * live deploy checks use `tools/smoke_railway_live.mjs` / `railway-live-smoke.spec.ts`.
+ */
 import { createHmac } from 'node:crypto';
 import type { APIRequestContext, Page, Response } from '@playwright/test';
 import { expect } from '@playwright/test';
@@ -184,6 +196,7 @@ function telegramWebAppScript(initData: string, user: { id: number; first_name: 
     } };`;
 }
 
+/** Inject WebApp + signed initData — local matrix only; not a substitute for WebView QA. */
 export async function mockTelegramWebApp(
   page: Page,
   initData: string,

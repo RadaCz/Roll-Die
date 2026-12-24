@@ -582,6 +582,7 @@ export const VISUAL_PHASES = [
 
 /** Specs owned by other suites — excluded from extended smoke batch. */
 export const SMOKE_OWNED_ELSEWHERE = new Set([
+  'railway-live-smoke.spec.ts',
   'cellar-panel-puzzle.spec.ts',
   'inventory-gameplay.spec.ts',
   'playtest-4-action-retry.spec.ts',

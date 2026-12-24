@@ -498,3 +498,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
           compression-level: 1
+
+  railway-live-smoke:
+    name: railway live smoke (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [changes, contracts]
+    if: |
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Live Railway HTTP smoke
+        env:
+          RAILWAY_PUBLIC_BASE_URL: ${{ vars.RAILWAY_PUBLIC_BASE_URL }}
+          INVITE_EXPECTED_SHA: ${{ vars.INVITE_EXPECTED_SHA }}
+        run: node tools/smoke_railway_live.mjs

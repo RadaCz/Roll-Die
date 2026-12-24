@@ -10,6 +10,11 @@ npm run test:e2e
 `e2e/run-tests.mjs` starts an isolated FastAPI process (SQLite temp DB, port **8001**) and
 Vite (port **5174**), then runs Playwright. Synthetic signed Telegram `initData` — no real bot.
 
+**Playwright ≠ Telegram WebView.** `mockTelegramWebApp` in `telegram.ts` injects
+`window.Telegram.WebApp` plus HMAC-signed initData because Chromium is not the Telegram
+client. For the **live Railway** tier (no mock): `npm run test:e2e:railway-live` or
+`npx playwright test -c e2e/railway-live-smoke.config.ts` with `RAILWAY_PUBLIC_BASE_URL` set.
+
 ## Full suite phases (current runner)
 
 `npm run test:e2e` **without** a spec filter walks the phase list built in `run-tests.mjs`.

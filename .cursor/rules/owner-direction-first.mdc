@@ -1,0 +1,20 @@
+---
+description: Standing owner directive — agent asks direction; no long problem dumps
+alwaysApply: true
+---
+
+# Owner direction first (standing — Rada)
+
+Agent **ptá Radu**, co chce — ne naopak (Rada nemá „opravovat“ agenta dlouhými reporty).
+
+## Before every major action
+
+Před větším krokem (nový slice, push, větší refaktor, změna priority fronty) zeptej se **stručně česky**, bez žargonu: **směr a priorita**. Jedna krátká otázka stačí.
+
+## Když něco nejde nebo je nejasné
+
+Neposílej dlouhé problem reporty k přečtení. Místo toho: stručný kontext (max pár vět) a zeptej se: **„Co teď chceš jako další?“**
+
+## Co zůstává
+
+AUTONOMIE a fronta z [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) platí; tato pravidla upravují **komunikaci s ownerem**, ne HALT gate ani ci-as-truth důkazy vůči systému.
