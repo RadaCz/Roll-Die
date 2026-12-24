@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `ae38edd0` — ruleset **38** modeled spells + True Strike E2E/harness; CI **51512234770** green on exact SHA. Next landing: Ray of Frost / Vicious Mockery combat chips (local proof). |
+| **Branch tip** | `0d2766c9` — RoF slow + VM disadvantage E2E playpass (`3bb4e614` save-fail pin); prior product tip **`a65d7d58`** green [CI **51515111126**](https://github.com/RadaCz/Roll-Die/actions/runs/51515111126). Exact-SHA CI **pending** after push. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
 | **Last verified green** | Product code tip **`ae38edd0`** — [full CI **51512234770**](https://github.com/RadaCz/Roll-Die/actions/runs/51512234770), **`success`** (`head_sha` match). Chain: ruleset 38 (`2b00a75f`), Guidance (`9339eee2`), True Strike E2E (`c389ae11`), pin coverage (`ae38edd0`). |
@@ -21,9 +21,9 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Shipped:** combat resolution beats now carry `ray_frost_slow` on surviving Ray of Frost hits and `mockery_disadvantage` on failed Vicious Mockery saves; Play combat chips surface the SRD movement strip and next-attack disadvantage in EN/CS.
 
-**Verify (local):** `combatResolution.test.ts` **27 passed** (Node **24.24.0**); `test_ray_of_frost_reduces_enemy_movement_for_the_current_round` + `test_vicious_mockery_failed_save_applies_disadvantage` **exit 0**. Exact-SHA CI pending after push.
+**Verify (local):** `combatResolution.test.ts` **27 passed** (Node **24.24.0**); `test_ray_of_frost_reduces_enemy_movement_for_the_current_round` + `test_vicious_mockery_failed_save_applies_disadvantage` **exit 0**; E2E `wizard-ray-of-frost.spec.ts` + `bard-vicious-mockery.spec.ts` **exit 0** (scoped run, Node **24.24.0**). Exact-SHA CI pending after push.
 
-**Open:** physical Telegram WebView + Railway SHA; bulk unmodeled catalog; Chill/Shocking/Acid/True Strike riders remain closed lanes.
+**Open:** physical Telegram WebView + Railway SHA; bulk unmodeled catalog; Chill/Shocking/Acid/True Strike riders remain closed lanes; Poison Spray / Eldritch Blast have no rider chips (standard spell beats only).
 
 ### 2026-12-22 — deterministic combat contracts + combat item UI parity
 
