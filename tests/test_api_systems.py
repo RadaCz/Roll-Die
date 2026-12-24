@@ -506,6 +506,21 @@ def test_failed_charge_does_not_mutate_the_character(auth, monkeypatch):
     assert fetched["xp"] == 0
 
 
+def test_dev_checkout_closed_by_default(auth):
+    response = client.post("/economy/dev-checkout", json={"package": "starter"}, headers=auth)
+    assert response.status_code == 503
+
+
+def test_dev_checkout_grants_when_enabled(auth, monkeypatch):
+    from app.settings import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "dev_checkout_enabled", True, raising=False)
+    response = client.post("/economy/dev-checkout", json={"package": "starter"}, headers=auth)
+    assert response.status_code == 200
+    assert response.json()["balance"] == 150.0
+
+
 def test_topup_is_closed_without_an_admin_token(auth):
     """No configured admin token must mean no way to mint currency."""
     response = client.post("/economy/topup", json={"package": "starter"}, headers=auth)

@@ -853,13 +853,15 @@ async def get_economy(user: User = Depends(get_user_by_token)) -> dict:
                 await session.commit()
                 tier = "lite"
     stars_on = stars_payments_enabled(settings)
+    dev_checkout_on = bool(settings.dev_checkout_enabled)
     return {
         "balance": economy.to_units(user.energy_tenths),
         "balance_tenths": user.energy_tenths,
         "tier": tier,
         "tiers": _available_narration_tiers(),
-        "packages": economy.package_list(include_stars=stars_on),
+        "packages": economy.package_list(include_stars=stars_on or dev_checkout_on),
         "stars_payments_enabled": stars_on,
+        "dev_checkout_enabled": dev_checkout_on,
     }
 
 @app.post("/economy/tier")
@@ -959,6 +961,39 @@ async def admin_stars_refund(
     if result is None:
         raise HTTPException(404, "No paid Stars invoice for that charge id")
     return result
+
+
+@app.post("/economy/dev-checkout")
+@limiter.limit(get_settings().economy_tier_rate_limit, key_func=session_or_client_ip_key)
+async def dev_checkout_narrator_credits(
+    request: Request,
+    body: TopUpRequest,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Local / staging checkout — grants credits without Telegram Stars (DEV_CHECKOUT_ENABLED only)."""
+    if not get_settings().dev_checkout_enabled:
+        raise HTTPException(503, "Dev checkout is not enabled on this deployment.")
+    try:
+        package = economy.package_for(body.package)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    async with Session() as session:
+        record = await session.get(User, user.id)
+        if not record:
+            raise HTTPException(404, "User not found")
+        record.energy_tenths += package.mana_tenths
+        session.add(
+            EnergyTransaction(
+                user_id=record.id,
+                amount_tenths=package.mana_tenths,
+                reason="dev_checkout",
+                detail=package.key,
+                balance_after=record.energy_tenths,
+            )
+        )
+        await session.commit()
+    logger.info(f"Dev checkout for {user.username}: +{economy.to_units(package.mana_tenths)} ({package.key})")
+    return {"balance": economy.to_units(record.energy_tenths), "balance_tenths": record.energy_tenths}
 
 
 @app.post("/economy/topup")

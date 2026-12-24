@@ -74,6 +74,10 @@ class Settings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("TELEGRAM_STARS_ENABLED", "telegram_stars_enabled"),
     )
+    dev_checkout_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("DEV_CHECKOUT_ENABLED", "dev_checkout_enabled"),
+    )
     nvidia_api_key: str = Field(
         default="",
         validation_alias=AliasChoices(
