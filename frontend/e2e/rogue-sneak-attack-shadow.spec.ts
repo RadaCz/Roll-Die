@@ -234,11 +234,11 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   expect(woundedHp).toBeLessThan(16);
   await expect(page.getByText(new RegExp(`HP ${woundedHp}/16`))).toBeVisible();
 
-  const advance = page.locator('[data-combat-action-id="advance"]');
-  await expect(advance).toBeEnabled();
-  const streamAfterAttack = playStreamResponse(page);
-  await advance.click();
-  await streamAfterAttack;
+  await clickCombatActionIdAwaitState(page, 'advance', {
+    request,
+    token,
+    characterId: characterId!,
+  });
   await dismissTurnMomentIfPresent(page);
   const afterAdvance = await fetchCharacterState(request, token, characterId!);
   const movementAfter = afterAdvance.combat_tactics?.movement_remaining_ft
