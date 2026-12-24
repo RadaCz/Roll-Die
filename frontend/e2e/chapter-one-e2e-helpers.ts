@@ -903,7 +903,7 @@ const CRYPT_RELIC_XP = 10;
 const ECHO_SHARD_ITEM = 'Echo shard';
 /** Keep in sync with `app/engine/chapter_one_progression.py` and `ruleset_v1.MAX_MVP_LEVEL`. */
 const CRYPT_RELIC_XP_PER_LEVEL = 100;
-const CRYPT_RELIC_MAX_MVP_LEVEL = 5;
+const CRYPT_RELIC_MAX_MVP_LEVEL = 10;
 
 type XpProgressSnapshot = { level: number; xp: number };
 

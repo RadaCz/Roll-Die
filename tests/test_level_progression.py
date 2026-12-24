@@ -2,6 +2,7 @@
 import random
 
 from app.engine.class_features import ASI_BOOST, ABILITY_CAP, reconcile_level_gated_features
+from app.engine.ruleset_v1 import MAX_MVP_LEVEL
 from app.engine.service import GameEngine, XP_THRESHOLD
 
 
@@ -35,10 +36,8 @@ def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
 
 
 class TestLevelFourASI:
-    def test_max_level_is_now_5(self):
-        from app.engine.ruleset_v1 import MAX_MVP_LEVEL
-
-        assert MAX_MVP_LEVEL == 5
+    def test_max_mvp_level_cap(self):
+        assert MAX_MVP_LEVEL == 10
 
     def test_fighter_primary_stat_increases_at_level_4(self):
         game, hero = _hero("fighter")
@@ -205,11 +204,11 @@ class TestLevelFiveFeatures:
 
     def test_xp_cap_at_max_level(self):
         game, hero = _hero("fighter")
-        _level_up_to(game, hero, 5)
-        assert hero.level == 5
+        _level_up_to(game, hero, MAX_MVP_LEVEL)
+        assert hero.level == MAX_MVP_LEVEL
         hero.xp += XP_THRESHOLD * 10
         game._level_up(hero)
-        assert hero.level == 5
+        assert hero.level == MAX_MVP_LEVEL
 
 
 class TestRunSummaryAndHardcore:

@@ -15,6 +15,9 @@ import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } fro
  * Sprint 38 — UI proof for the bell quest through vault unlock only.
  * Vault grind and Bell Warden completion are engine/pytest and bell-warden-ui.spec.ts —
  * this file must not claim UI completion of API-driven steps.
+ *
+ * Honest journey reference: `first-session.spec.ts` (wizard → chips, no __e2e seeds).
+ * This spec uses the same natural Telegram mock + map/chip path only — no admin grant hooks.
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);

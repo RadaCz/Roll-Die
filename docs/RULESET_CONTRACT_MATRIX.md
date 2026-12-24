@@ -11,7 +11,7 @@ Machine checks: `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_autho
 | Fact | Engine source | Product contracts / docs | CI |
 |------|---------------|---------------------------|-----|
 | Edition label | `ruleset_v1.RULESET_EDITION` (`SRD 5.1`) | `design/RULESET_v1.md`, `GET /reference` | import in validator |
-| MVP level cap **5** | `ruleset_v1.MAX_MVP_LEVEL` | `GAMEPLAY_CONTRACTS_V1` row 35; `design/RULESET_v1.md` | doc grep + pytest |
+| MVP level cap **10** | `ruleset_v1.MAX_MVP_LEVEL` | `GAMEPLAY_CONTRACTS_V1` row 35; `design/RULESET_v1.md` | doc grep + pytest |
 | Playable races (4) | `ruleset_v1.MVP_RACES` | `design/GDD.md`, creation wizard | import set equality optional |
 | Playable classes (4) | `ruleset_v1.MVP_CLASSES` | `design/GDD.md`, creation wizard | import set equality optional |
 | Modeled spell count **38** | `len(MODELED_SPELL_EFFECTS)` in `spells.py` | `GAMEPLAY_CONTRACTS_V1` row 31, `SPELLCASTING_CONTRACT_V1.md` | count + doc **38** |
@@ -48,7 +48,7 @@ Machine checks: `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_autho
 | Concern | Tests |
 |---------|--------|
 | Spell count / cast integrity | `test_spells.py`, `test_sprint31_spellcasting_integrity.py` |
-| Level cap L1–L5 | `test_sprint35_*`, `test_mvp_class_mechanics.py` |
+| Level cap L1–L10 | `test_sprint35_*`, `test_mvp_class_mechanics.py` |
 | Ch1 SRD honesty | `test_chapter_one_srd_data.py` |
 | Ruleset doc drift | `test_ruleset_authority_contract.py` |
 

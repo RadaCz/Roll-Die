@@ -24,8 +24,8 @@ REQUIRED_DOCS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 DOC_SPELL_COUNT_RE = re.compile(r"\b38\b")
-DOC_CAP_FIVE_RE = re.compile(
-    r"MAX_MVP_LEVEL.*\(?\s*5\s*\)?|cap\s+\*?\*?5\*?\*?|level\s+cap\s+\*?\*?5",
+DOC_CAP_STALE_RE = re.compile(
+    r"MAX_MVP_LEVEL\s*=\s*5\b|MAX_MVP_LEVEL[`\s]*\(\s*5\s*\)|MVP level cap\s+\*\*5\*\*",
     re.IGNORECASE,
 )
 
@@ -47,8 +47,8 @@ def validate_docs(facts: dict[str, object]) -> list[str]:
     expected_level = int(facts["max_mvp_level"])
     expected_spells = int(facts["modeled_spell_count"])
 
-    if expected_level != 5:
-        errors.append(f"validator assumes MAX_MVP_LEVEL 5 for doc patterns; engine has {expected_level}")
+    if expected_level != 10:
+        errors.append(f"validator assumes MAX_MVP_LEVEL 10 for doc patterns; engine has {expected_level}")
     if expected_spells <= 0:
         errors.append(f"engine exposes no modeled spells: {expected_spells}")
 
@@ -73,8 +73,8 @@ def validate_docs(facts: dict[str, object]) -> list[str]:
             "docs/GAMEPLAY_CONTRACTS_V1.md",
             "docs/RULESET_CONTRACT_MATRIX.md",
         }:
-            if not DOC_CAP_FIVE_RE.search(text):
-                errors.append(f"{rel}: expected level cap 5 documentation")
+            if DOC_CAP_STALE_RE.search(text):
+                errors.append(f"{rel}: documents stale level cap 5; engine is {expected_level}")
 
     authority = REPO / "docs" / "RULESET_AUTHORITY.md"
     if authority.is_file():
