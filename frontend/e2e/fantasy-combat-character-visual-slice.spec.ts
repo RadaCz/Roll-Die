@@ -32,3 +32,47 @@ test.describe('Fantasy Combat + Character visual slice', () => {
     await expect(page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i })).toBeVisible();
   });
 });
+
+const COMBAT_NARROW_WIDTHS = [320, 375, 430] as const;
+
+for (const width of COMBAT_NARROW_WIDTHS) {
+  test(`combat deck and hero vitals clear nav + safe area @ ${width}px (Rada #5a)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/fantasy-chrome-preview.html?screen=combat');
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--app-safe-top', '44px');
+      document.documentElement.style.setProperty('--app-safe-bottom', '34px');
+    });
+    await expect(page.getByTestId('combat-action-deck')).toHaveClass(/combat-action-deck-webview-safe/);
+    await expect(page.getByTestId('combat-hero-hp')).toBeVisible();
+    const endTurn = page.getByTestId('combat-end-turn');
+    await endTurn.scrollIntoViewIfNeeded();
+    await expect(endTurn).toBeVisible();
+    const layout = await page.evaluate(() => {
+      const end = document.querySelector('[data-testid="combat-end-turn"]');
+      const deck = document.querySelector('[data-testid="combat-action-deck"]');
+      const main = document.querySelector('.main-content');
+      const shell = document.querySelector('.app-shell.play-active');
+      if (!end || !deck || !main || !shell) return null;
+      const endRect = end.getBoundingClientRect();
+      const mainRect = main.getBoundingClientRect();
+      const deckPadBottom = parseFloat(getComputedStyle(deck).paddingBottom) || 0;
+      const combatDeckSafe = getComputedStyle(shell).getPropertyValue('--combat-deck-safe-bottom').trim();
+      const hp = document.querySelector('[data-testid="combat-hero-hp"]');
+      const hpRect = hp?.getBoundingClientRect();
+      return {
+        endInsideMain: endRect.bottom <= mainRect.bottom + 3,
+        hpInsideMain: hpRect ? hpRect.bottom <= mainRect.bottom + 3 : false,
+        deckPadBottom,
+        combatDeckSafe,
+        endHeight: endRect.height,
+      };
+    });
+    expect(layout).toBeTruthy();
+    expect(layout!.endInsideMain).toBe(true);
+    expect(layout!.hpInsideMain).toBe(true);
+    expect(layout!.deckPadBottom).toBeLessThanOrEqual(16);
+    expect(layout!.combatDeckSafe).toBe('0px');
+    expect(layout!.endHeight).toBeGreaterThanOrEqual(44);
+  });
+}
