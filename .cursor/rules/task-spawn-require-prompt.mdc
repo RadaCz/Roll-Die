@@ -12,9 +12,15 @@ Applies to **parent coordinator** agents that delegate via **`CallDynamicTool`**
 
 See [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc) for **spawn vs inline** triggers (`nightly-game-dev` on continuous/AUTONOMIE/CI-orchestration, `explore` for wide search, no spawn on single-writer conflict).
 
+## Fixed template (fill before validate)
+
+Copy and fill: [`docs/agent-skills/spawn-worker-prompt-template.md`](../../docs/agent-skills/spawn-worker-prompt-template.md) (Cursor UI mirror: [`.cursor/prompts/nightly-worker.md`](../prompts/nightly-worker.md)). Chain overview: [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) §2.
+
 ## Mandatory pre-check (before `CallDynamicTool`)
 
-Parent coordinators **MUST** validate the JSON payload locally **before** invoking `CallDynamicTool` (platform spawn; not a repo script):
+Parent coordinators **MUST** run **`validate_spawn_prompt.py` first**, then **`validate_coordinator_task.py`**. Either exit **non-zero** → **HALT** — **do not** invoke Task.
+
+Validate the JSON payload locally **before** invoking `CallDynamicTool` (platform spawn; not a repo script):
 
 ```text
 python tools/validate_coordinator_task.py payload.json

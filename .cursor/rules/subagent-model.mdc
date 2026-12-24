@@ -20,9 +20,18 @@ On this repo, parent coordinators **MUST NOT**:
 
 **Allowed chain:** Worker A finishes → parent merges handoff → **then** Worker B with `## Prior worker handoff` in `prompt`. **AUTONOMIE** queue advance runs **inside** one worker session or **sequential** Tasks — not parallel Tasks.
 
-**Resume + handoff ([Phase 0 #5](../../docs/CANONICAL_PRIORITY.md)):** Prefer **`resume`** with the same agent id when continuing an interrupted worker **only** if handoff + AGENT_CONTEXT are current. Otherwise spawn fresh with **full** prompt (goal, tip SHA, SOT forbid, read AGENT_CONTEXT, HANDOFF obligation, prior handoff block). **Never** one-line generic Task prompts — parent must run `validate_spawn_prompt.py` before spawn.
+**Never** one-line generic Task prompts — parent **MUST** run `python tools/validate_spawn_prompt.py` before spawn; exit non-zero → **HALT** ([`task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc)).
 
-Canonical: [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) §17.
+### Resume vs fresh spawn (**Phase 0 #5**)
+
+| Situation | Required action |
+|-----------|------------------|
+| Same worker, interrupted mid-slice | Prefer Task **`resume`** + prior **agent id** + delta **only** if last seven-section HANDOFF + AGENT_CONTEXT are still current. |
+| New worker after handoff | **Fresh** Task; full prompt from [`spawn-worker-prompt-template.md`](../../docs/agent-skills/spawn-worker-prompt-template.md): goal, tip SHA, SOT forbid, AGENT_CONTEXT excerpt, HANDOFF return, `## Prior worker handoff`. |
+| First worker in chain | Full prompt; `## Prior worker handoff` → `none — first worker in chain`. |
+| **Forbidden** | Blank/`continue queue`/`fix CI` prompts; spawn without `validate_spawn_prompt.py` + `validate_coordinator_task.py` (both exit **0**). |
+
+Canonical: [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) §17 · [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) §5.
 
 ## Parent coordinator — every `Task` call
 

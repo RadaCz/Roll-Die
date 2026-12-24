@@ -41,4 +41,4 @@ No `repository_dispatch` consumer is wired in-repo today.
 
 `workflow_run` listeners fire only when this workflow exists on **default branch (`main`)**. Until promoted: run sync + dispatch scripts locally after CI milestones.
 
-Canonical: **Phase 0 #6** in [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md).
+Canonical: **Phase 0 #6** in [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md). Chain: [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) §6 · AGENT_CONTEXT **Automation** section.

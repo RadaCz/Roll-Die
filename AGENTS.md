@@ -46,6 +46,18 @@ Mandatory ordered steps after startup reads above (**handoff must cite which ste
 4. Scoped **blast-radius** + **pre-action reflection** when editing SHARED paths (`tools/agent_gates.py`).
 5. **`python tools/agent_gates.py stability-gate --working-tree`** when `origin/agent/nightly-development` tip CI is red (exit **0** before unrelated product/engine edits).
 
+6. **Skills on relevance** — load procedures from [`docs/agent-skills/README.md`](docs/agent-skills/README.md) when paths apply; numbered index in [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) §10; mirrors under [`.cursor/rules/`](.cursor/rules/).
+
+**Bootstrap pointers (same pass as steps 1–5):**
+
+| Step | Topic | Rule / doc |
+|------|--------|------------|
+| 2 | Altitude map | [`PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) · [`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc) |
+| 4 | Blast radius | [`.cursor/rules/blast-radius-map.mdc`](.cursor/rules/blast-radius-map.mdc) · [`docs/agent-skills/blast-radius-map.md`](docs/agent-skills/blast-radius-map.md) · `tools/agent_gates.py` SHARED list |
+| 4 | Pre-action reflection | [`.cursor/rules/pre-action-reflection.mdc`](.cursor/rules/pre-action-reflection.mdc) · [`docs/agent-skills/pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md) |
+
+**Operating mode (parent + workers):** [`docs/PERMANENT_OPERATING_MODE.md`](docs/PERMANENT_OPERATING_MODE.md) — spawn gate, SOT locks, CI dispatch, handoff chain (no-self-stop: reference only → RADA_BUILD_QUEUE standing contract).
+
 If `docs/AGENT_CONTEXT.md` is missing, create it in the same docs-rules batch — do not fork parallel queue memory.
 
 **Evidence / deploy / technical SOT (on demand, not queue order):** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) (CI/tip history), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md).

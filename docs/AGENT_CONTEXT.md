@@ -94,6 +94,8 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 ## Standing rules (operators)
 
+- **Permanent operating mode:** [`PERMANENT_OPERATING_MODE.md`](PERMANENT_OPERATING_MODE.md) — spawn template + validators, SOT locks, bootstrap pointers, CI dispatch sole spawn, handoff chain (ties rules without duplicating no-self-stop prose).
+- **No autonomous halt:** open CANONICAL or RADA inventory → workers do not self-stop; only caller **`stop`**; fix environment and continue — [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) § **Standing worker contract (hard — permanent)**.
 - **Read order:** this file → altitude map → CANONICAL (**Phase 0** first) → GDD before product/code.
 - **Worker bootstrap:** [`AGENTS.md`](../AGENTS.md) five ordered steps; handoff cites steps completed.
 - **SOT locks:** `tools/sot_editor_lock.py` — coordinator holds lock; no parallel SOT edits.

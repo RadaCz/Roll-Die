@@ -14,6 +14,8 @@ alwaysApply: true
 3. **[`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md)** — sole *teď / pak* execution order (**Phase N #k**); **Phase 0** process rows before **Phase 1 #1+** when the process gate is active.
 4. **[`design/GDD.md`](../../design/GDD.md)** — before product/engine edits (full read per contract).
 
+**Chain overview:** [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) (spawn gate, locks, bootstrap, handoff — no-self-stop by reference only).
+
 **Does not replace** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) gates, [`NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md) evidence depth, or [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md).
 
 ## Subagents and workers

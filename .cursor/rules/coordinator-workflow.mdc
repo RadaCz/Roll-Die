@@ -62,7 +62,19 @@ Acquire SOT locks before spawn when the worker may touch queue files ([`sot-sing
 
 ```text
 python tools/sot_editor_lock.py acquire --holder coordinator --path docs/AGENT_CONTEXT.md
+# repeat for each guarded path the worker may edit:
+# docs/CANONICAL_PRIORITY.md docs/NIGHTLY_DEVELOPMENT_STATE.md docs/RADA_BUILD_QUEUE.md
+python tools/sot_editor_lock.py status
 ```
+
+**After** the worker’s seven-section handoff is merged and [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) refreshed:
+
+```text
+python tools/sot_editor_lock.py release --holder coordinator --path docs/AGENT_CONTEXT.md
+# release every path acquired for this spawn
+```
+
+Set `SOT_LOCK_HOLDER=coordinator` when committing guarded files as lock holder. Overview: [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) §3.
 
 ## Resume vs fresh spawn (**Phase 0 #5**)
 
