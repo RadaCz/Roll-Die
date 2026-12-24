@@ -898,7 +898,7 @@ export function CombatActionDeck({
     const cont = deck.paralyzedTurn.continue;
     return (
       <div
-        className="combat-action-deck combat-action-deck-paralyzed"
+        className="combat-action-deck combat-action-deck-paralyzed combat-action-deck-webview-safe"
         role="group"
         aria-label={t('Combat actions')}
       >
@@ -945,7 +945,7 @@ export function CombatActionDeck({
     const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
     return (
       <div
-        className="combat-action-deck combat-action-deck-enemy-wait"
+        className="combat-action-deck combat-action-deck-enemy-wait combat-action-deck-webview-safe"
         role="group"
         aria-label={t('Combat actions')}
         data-busy={busy || undefined}
@@ -982,7 +982,7 @@ export function CombatActionDeck({
 
   return (
     <div
-      className="combat-action-deck"
+      className="combat-action-deck combat-action-deck-webview-safe"
       role="group"
       aria-label={t('Combat actions')}
       data-busy={busy || undefined}
