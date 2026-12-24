@@ -390,3 +390,57 @@ def test_chill_touch_gives_an_undead_enemy_disadvantage_on_its_next_attack():
     end_turn, _ = game.resolve_action(hero, "end turn", monster)
     assert end_turn.state_changed
     assert not monster_next_attack_disadvantage(monster)
+
+
+def test_eldritch_blast_attack_beats_carry_beam_index_at_level_five():
+    game = GameEngine(random.Random(2))
+    force_high_rolls(game)
+    hero = create_hero("wizard", intelligence=16)
+    hero.level = 5
+    hero.known_spells.append("Eldritch Blast")
+    begin_combat(hero)
+    hero.combat_distance_ft = 60
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=80,
+        max_hp=80,
+        armor_class=10,
+    )
+
+    result, _ = game.resolve_action(hero, "cast Eldritch Blast at goblin", monster)
+
+    assert result.state_changed
+    beats = list((result.resolution or {}).get("beats") or [])
+    attacks = [b for b in beats if b.get("kind") == "attack"]
+    blast_beats = [b for b in attacks if b.get("spell_name") == "Eldritch Blast"]
+    assert len(blast_beats) == 2
+    assert [b.get("beam_index") for b in blast_beats] == [1, 2]
+    assert blast_beats[0].get("beam_total") == 2
+
+
+def test_poison_spray_save_beat_marks_constitution_rider():
+    game = GameEngine(random.Random(1))
+    _fail_save_max_damage(game)
+    hero = create_hero("wizard", intelligence=16)
+    hero.known_spells.append("Poison Spray")
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=40,
+        max_hp=40,
+        armor_class=10,
+        saving_throws={"constitution": 0},
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 10
+
+    result, _ = game.resolve_action(hero, "cast Poison Spray at goblin", monster)
+
+    assert result.state_changed
+    beats = list((result.resolution or {}).get("beats") or [])
+    save_beats = [
+        b
+        for b in beats
+        if b.get("kind") == "spell_damage" and b.get("spell_name") == "Poison Spray"
+    ]
+    assert len(save_beats) == 1
+    assert save_beats[0].get("poison_spray") is True

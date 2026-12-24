@@ -86,6 +86,8 @@ def beat_attack(
     ray_frost_slow: bool = False,
     chill_touch_healing_blocked: bool = False,
     shocking_grasp_no_reactions: bool = False,
+    beam_index: int | None = None,
+    beam_total: int | None = None,
 ) -> dict[str, Any]:
     attack_roll: dict[str, Any] = {
         "natural": natural,
@@ -122,6 +124,9 @@ def beat_attack(
         beat["chill_touch_healing_blocked"] = True
     if shocking_grasp_no_reactions:
         beat["shocking_grasp_no_reactions"] = True
+    if beam_index is not None and beam_total is not None and beam_total > 1:
+        beat["beam_index"] = beam_index
+        beat["beam_total"] = beam_total
     if spell_name:
         beat["spell_name"] = spell_name
     elif weapon:
@@ -490,6 +495,7 @@ def beat_spell_save_damage(
     half_on_success: bool = False,
     splash_secondary: bool = False,
     mockery_disadvantage: bool = False,
+    poison_spray: bool = False,
     character: CharacterState,
     monster: MonsterState | None = None,
 ) -> dict[str, Any]:
@@ -508,6 +514,8 @@ def beat_spell_save_damage(
         beat["splash_secondary"] = True
     if mockery_disadvantage:
         beat["mockery_disadvantage"] = True
+    if poison_spray:
+        beat["poison_spray"] = True
     if rolled_total is not None:
         beat["damage_rolled"] = rolled_total
     if half_on_success:

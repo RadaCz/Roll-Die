@@ -704,7 +704,7 @@ class SpellcastingPipeline:
 
             attacks = []
             total_damage = 0
-            for _ in range(beams):
+            for beam_no in range(1, beams + 1):
                 attack_roll, natural, roll_note = attack_advantage_roll(
                     self._engine,
                     character,
@@ -777,6 +777,7 @@ class SpellcastingPipeline:
                 frost_slow = selected == "Ray of Frost" and surviving_hit
                 chill_heal_block = selected == "Chill Touch" and surviving_hit
                 shocking_no_rx = selected == "Shocking Grasp" and surviving_hit
+                multi_beam = beams > 1 and selected == "Eldritch Blast"
                 self._engine._record_resolution_beat(
                     beat_attack(
                         actor="hero",
@@ -798,6 +799,8 @@ class SpellcastingPipeline:
                         ray_frost_slow=frost_slow,
                         chill_touch_healing_blocked=chill_heal_block,
                         shocking_grasp_no_reactions=shocking_no_rx,
+                        beam_index=beam_no if multi_beam else None,
+                        beam_total=beams if multi_beam else None,
                     )
                 )
                 if next_attack_adv_source:
@@ -1338,6 +1341,7 @@ class SpellcastingPipeline:
                     rolled_total=effect_facts.get("damage_rolled"),
                     half_on_success=bool(effect_facts.get("half_damage_on_success")),
                     mockery_disadvantage=mockery_disadv,
+                    poison_spray=selected == "Poison Spray",
                     character=character,
                     monster=monster,
                 )
