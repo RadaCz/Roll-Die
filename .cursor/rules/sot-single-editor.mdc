@@ -1,0 +1,37 @@
+---
+description: Single-editor locks for queue SOT files — coordinator holds lock; workers HALT on parallel SOT edits
+alwaysApply: true
+---
+
+# SOT single editor (queue / session files)
+
+**Canonical:** [`tools/sot_editor_lock.py`](../../tools/sot_editor_lock.py) · **Phase 0 #2** in [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md).
+
+## Guarded paths
+
+- [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md)
+- [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md)
+- [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md) (tip/CI / queue header blocks)
+- [`docs/RADA_BUILD_QUEUE.md`](../../docs/RADA_BUILD_QUEUE.md) (inventory header blocks)
+
+## Policy
+
+1. **Coordinator** acquires locks before spawning an implementation worker that might touch SOT; **release** after merging handoff and refreshing SOT.
+2. **Workers** must not edit guarded paths unless coordinator transferred lock (`SOT_LOCK_HOLDER` in prompt + `acquire` for that holder id).
+3. **No parallel `Task`** — already binding per [`subagent-model.mdc`](subagent-model.mdc); this rule adds **file-level** enforcement.
+4. **Pre-commit:** `python tools/agent_gates.py pre-commit` runs `sot_editor_lock.py check-staged` when any guarded path is staged.
+
+## Commands
+
+```text
+python tools/sot_editor_lock.py acquire --holder coordinator --path docs/CANONICAL_PRIORITY.md
+python tools/sot_editor_lock.py release --holder coordinator --path docs/CANONICAL_PRIORITY.md
+python tools/sot_editor_lock.py status
+```
+
+Set `SOT_LOCK_HOLDER=coordinator` (or delegated id) in the shell when committing SOT as the lock holder.
+
+## Pairs with
+
+- [`main-agent-context.mdc`](main-agent-context.mdc) — AGENT_CONTEXT single writer
+- [`task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc) — forbid parallel SOT edits in Task prompt

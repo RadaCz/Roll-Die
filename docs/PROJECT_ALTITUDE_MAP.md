@@ -1,27 +1,21 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2025-12-24T21:35Z · **tip SHA:** local rename batch (no push until CI green)
+**Last updated:** 2025-12-24T21:30Z · **origin tip:** `d3899578` (pre-push) · **local:** `e98ed2c3` + Phase 0 docs (push this session)
 
-**Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Now running:** Rada **#6a** (green-hand-handoff).
+**Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Phase 0** landing docs-rules → **Phase 1 #2** engine spine (**combat beats** on stack).
 
-**CI (`ci.yml`):** contract gate **red** on `8d854fe1` / `375172e3` (allowlist vs tests); **repair** `be2eac4f` — poll next run; prior green `5e76d30d` / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066).
+**CI (`ci.yml`):** run **#1802** on `d3899578` **green** (owner override). New run after push — poll `head_sha`.
 
 ## Alive (ships / active)
 
-- **Branch:** `agent/nightly-development` only for agents; **`main`** = owner merge + Railway phone test.
-- **CI:** single **CI gate** (`ci.yml`); matrix slugs plain-language (`chapter-one-spine`, `regression-class-cellar`, `extended-smoke`, …).
-- **Rada Lane A:** #1–4 + **#5** sub-rows **done** (`5c` harness `1803edc4`); **#6a** Chapter One → Green Hand **active**.
-- **E2E rename:** landed through `bf747e24`; hub/combat narrow layout on tip.
+- **Branch:** `agent/nightly-development` only; **`main`** = owner merge + Railway.
+- **Phase 0:** spawn validators, SOT locks, AGENT_CONTEXT bootstrap — **committing this session**.
+- **Phase 1 #2:** combat resolver + `combat_beat_focus` (`e98ed2c3`); pytest **44 passed** local.
 
-## Dead (gone / human-only)
+## Dead / at risk
 
-- **Removed workflows:** `docs-daily-flush`, deploy/noise paths — only `ci.yml` remains.
-- **Old spec filenames:** `alpha-chapter-ui-stage-*`, `player-journey-hub`, `fantasy-combat-character-visual-slice` — replaced under `chapter-one-stage-*-ui`, `home-hub-navigation`, `narrow-combat-character-visuals`.
-- **Agent queue skips:** #9, #13, #17–#19 human/freeze.
+- **EXECUTION_SEQUENCE ladder:** redirect only — CANONICAL is queue SOT.
+- **Physical WebView Phase 4 #8** human; Playwright ≠ Telegram.
+- **Uncommitted engine edits** (`persisted_save_flags`) — **excluded** from Phase 0 commit.
 
-## At risk
-
-- **Local E2E runner:** `.venv-e2e` / stdlib corruption can block `run-tests.mjs` locally; CI remains truth on push.
-- **Physical WebView:** Rada **#18** human; #5c adds checklist pointers only (Playwright ≠ Telegram).
-
-**Read next:** CANONICAL_PRIORITY → GDD. Queue duplicates removed; detail in `docs/archive/historical/` only.
+**Read next:** AGENT_CONTEXT → CANONICAL_PRIORITY → GDD.

@@ -9,6 +9,20 @@ Repo default for **implementation** workers: **`composer-2.5`** (Composer ecosys
 
 **Coordinator checklist:** spawn triggers → [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc); Task shape → [`.cursor/rules/task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc); queue order → [`.cursor/rules/queue-auto-advance.mdc`](queue-auto-advance.mdc); continuous loop → [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc).
 
+## Sequential spawn (mandatory — no worker collision)
+
+On this repo, parent coordinators **MUST NOT**:
+
+- Invoke **more than one** `Task` at a time (no parallel subagents on the same workspace / `agent/nightly-development`).
+- Set **`run_in_background: true`** on implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, custom `.cursor/agents/*`) — treat background Task as a second writer.
+- Spawn a new worker before the prior Task **returns** or delivers the **seven-section handoff** ([`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md)).
+
+**Allowed chain:** Worker A finishes → parent merges handoff → **then** Worker B with `## Prior worker handoff` in `prompt`. **AUTONOMIE** queue advance runs **inside** one worker session or **sequential** Tasks — not parallel Tasks.
+
+**Resume + handoff ([Phase 0 #5](../../docs/CANONICAL_PRIORITY.md)):** Prefer **`resume`** with the same agent id when continuing an interrupted worker **only** if handoff + AGENT_CONTEXT are current. Otherwise spawn fresh with **full** prompt (goal, tip SHA, SOT forbid, read AGENT_CONTEXT, HANDOFF obligation, prior handoff block). **Never** one-line generic Task prompts — parent must run `validate_spawn_prompt.py` before spawn.
+
+Canonical: [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) §17.
+
 ## Parent coordinator — every `Task` call
 
 When the parent agent invokes the **Task** tool (subagents), **always** set `model` explicitly. Do not rely on platform defaults.

@@ -24,6 +24,30 @@ type payload.json | python tools/validate_coordinator_task.py -
 
 Exit **non-zero** → **do not** call Task; fix `description`, `prompt`, `subagent_type`, and `model` first. **Do not** retry the same invalid payload in a loop — read stderr field list, edit JSON, re-run validate until exit **0**, then invoke once.
 
+Validate **prompt prose** (after JSON shape passes):
+
+```text
+python tools/validate_spawn_prompt.py path/to/prompt-body.md
+# or extract arguments.prompt to a file from the JSON envelope first
+```
+
+Exit **non-zero** → **HALT** — do not spawn. Generic one-line prompts are **forbidden** ([**Phase 0 #1**](../../docs/CANONICAL_PRIORITY.md)).
+
+## Parent checklist (mandatory — in every implementation `prompt`)
+
+Before `CallDynamicTool` → `Task`, confirm the `prompt` string includes **all** of:
+
+| Section | Requirement |
+|---------|-------------|
+| **Goal** | Active slice — cite **`Phase N #k`** from [`CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) + acceptance in one short block. |
+| **Tip SHA** | `origin/agent/nightly-development` tip + **local HEAD** if different; CI run # / conclusion if claiming green. |
+| **SOT / single editor** | Explicit: no parallel edits to CANONICAL, AGENT_CONTEXT, STATE, RADA_BUILD_QUEUE headers; coordinator holds [`sot-single-editor.mdc`](sot-single-editor.mdc) locks. |
+| **Read AGENT_CONTEXT** | Instruct worker to read [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) first (tip, owner gates, in-progress). |
+| **Return HANDOFF** | Require seven-section block from [`HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) before worker exit. |
+| **Prior worker** | `## Prior worker handoff` — full prior block, or `none — first worker in chain` on first spawn. |
+
+**HALT** if `prompt` would be omitted, empty, undefined, or under ~120 chars without the rows above.
+
 ## Mandatory invocation shape
 
 `CallDynamicTool` passes **only** the `arguments` object through to `Task`. Task fields on the envelope (sibling to `arguments`) are **ignored** by the platform and produce **`prompt undefined`**.
@@ -53,10 +77,12 @@ Every spawn **MUST** pass a non-empty `arguments` object including:
 | `subagent_type` | Valid enum (`explore`, `nightly-game-dev`, `generalPurpose`, …) |
 | `model` | Explicit slug per [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) for implementation workers |
 
-Optional: `run_in_background` (default false for blocking verify); `resume` only when continuing the same agent.
+Optional: `run_in_background` — **must be `false`** for implementation workers on this repo (see sequential spawn in [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc)); `resume` only when continuing the **same** agent after explicit handoff — not a second parallel Task.
 
 ## Forbidden
 
+- **Never** invoke **two or more** Tasks concurrently on **`D:\DoupeDraka`** / `agent/nightly-development`.
+- **Never** `run_in_background: true` for `nightly-game-dev` / `generalPurpose` / `explore` while another worker owns the branch.
 - **Never** invoke Task with `{}`, omitted `prompt`, or `prompt: ""` — platform errors include **`prompt undefined`**.
 - **Never** assume the subagent sees the user message or parent tool history; put requirements **in `prompt`**.
 - **Worker exit:** Task workers must end with the seven-section handoff (assumptions, rejected paths, incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (state this in `prompt` for implementation workers).

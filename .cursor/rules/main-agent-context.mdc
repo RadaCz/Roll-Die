@@ -1,0 +1,39 @@
+---
+description: MANDATORY session start — read AGENT_CONTEXT.md before altitude map and queue; single-writer shared memory for workers without chat history
+alwaysApply: true
+---
+
+# Main agent context (file-based shared memory)
+
+## Mandatory read order (before any slice)
+
+**Before** code, docs, queue edits, commit, push, or `Task` spawn:
+
+1. **[`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md)** — living tip/CI, in-progress, bug-class watch, condensed queue snapshot, owner gates.
+2. **[`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md)** — ~1 min alive/dead/risk; refresh in-session if stale vs tip/CI/queue.
+3. **[`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md)** — sole *teď / pak* execution order (**Phase N #k**); **Phase 0** process rows before **Phase 1 #1+** when the process gate is active.
+4. **[`design/GDD.md`](../../design/GDD.md)** — before product/engine edits (full read per contract).
+
+**Does not replace** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) gates, [`NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md) evidence depth, or [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md).
+
+## Subagents and workers
+
+- Workers spawned via `Task` **do not** receive parent chat history.
+- **`docs/AGENT_CONTEXT.md` is the stand-in for main-session memory** — parent coordinator must refresh tip/CI, in-progress, and milestone notes after integrated stages and when merging seven-section handoffs.
+- Parent should paste **AGENT_CONTEXT “Last updated” line + origin tip + active Phase cite** into Task prompts when rules injection is thin.
+
+## Single writer (no parallel edits)
+
+- **One editor at a time** for `docs/AGENT_CONTEXT.md` — parent coordinates; no parallel workers editing this file.
+- **SOT locks:** [`sot-single-editor.mdc`](sot-single-editor.mdc) + `tools/sot_editor_lock.py` for CANONICAL, AGENT_CONTEXT, STATE, RADA_BUILD_QUEUE headers — coordinator holds lock while workers run.
+- Forbidden: two concurrent sessions/appends; parallel `Task` writers (already forbidden for the branch per §17).
+
+## Coordinator handoff
+
+- Parent/root sessions: emit the **seven-section** block per [`.cursor/rules/coordinator-handoff.mdc`](coordinator-handoff.mdc) and [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) before turn end when substantive work ran.
+- Chat handoff complements — does not replace — AGENT_CONTEXT updates for workers.
+
+## Pairs with
+
+- [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) — altitude detail and map refresh triggers (read **after** AGENT_CONTEXT per order above).
+- [`.cursor/rules/agent-contract-router.mdc`](agent-contract-router.mdc) — authority hierarchy pointer.

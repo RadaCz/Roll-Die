@@ -131,6 +131,7 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_postgres_billing_job_contract.py",
     "tests/test_dependency_audit.py",
     "tests/test_validate_coordinator_task.py",
+    "tests/test_validate_spawn_prompt.py",
     "tests/test_docs_invariants.py",
     "tests/test_docs_flush_buffer.py",
     "tests/test_srd_hook_graph.py",
@@ -154,6 +155,8 @@ def primary_commit_class(path: str) -> str:
         "tools/validate_coordinator_task.py",
         "tools/docs_buffer_policy.py",
         "tools/docs_flush.py",
+        "tools/sot_editor_lock.py",
+        "tools/validate_spawn_prompt.py",
         "coordinator-task-payload.json",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
@@ -171,6 +174,7 @@ def primary_commit_class(path: str) -> str:
     if (
         normalized.startswith("docs/")
         or normalized.startswith(".agent/docs-buffer/")
+        or normalized.startswith(".agent/locks/")
         or normalized == "AGENTS.md"
         or normalized == "AGENT_CONTRACT.md"
         or normalized.startswith(".cursor/agents/")
@@ -973,10 +977,78 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
     return 0
 
 
+SOT_SINGLE_EDITOR_PATHS = frozenset(
+    {
+        "docs/CANONICAL_PRIORITY.md",
+        "docs/AGENT_CONTEXT.md",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/RADA_BUILD_QUEUE.md",
+    }
+)
+
+PHASE_0_SOT_PAIR = frozenset({"docs/CANONICAL_PRIORITY.md", "docs/AGENT_CONTEXT.md"})
+
+
+def is_phase_0_process_reliability_commit(paths: list[str]) -> bool:
+    """Phase 0 #1-#5: CANONICAL + AGENT_CONTEXT with process harness (coordinator lock)."""
+    if not os.environ.get("SOT_LOCK_HOLDER"):
+        return False
+    sot_norm = {
+        _normalize_gate_path(p) for p in paths if _normalize_gate_path(p) in SOT_SINGLE_EDITOR_PATHS
+    }
+    if sot_norm != PHASE_0_SOT_PAIR:
+        return False
+    for path in paths:
+        if is_state_carry_along_path(path):
+            continue
+        normalized = _normalize_gate_path(path)
+        if normalized in PHASE_0_SOT_PAIR or normalized == ".agent/locks/README.md":
+            continue
+        if primary_commit_class(path) not in ("docs-rules", "harness-ci"):
+            return False
+    return True
+
+
+def reject_sot_multi_staging(paths: list[str]) -> None:
+    """Block mixing multiple queue SOT files with substantive paths in one commit."""
+    sot = [p for p in paths if _normalize_gate_path(p) in SOT_SINGLE_EDITOR_PATHS]
+    if len(sot) < 2:
+        return
+    if is_phase_0_process_reliability_commit(paths):
+        return
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return
+    if any(is_substantive_commit_path(p) for p in non_carry):
+        _die(
+            "clean-commit GATE: multiple SOT queue files staged with substantive paths — "
+            "land queue/docs-rules SOT edits separately (single-editor locks).\n"
+            f"  SOT staged: {sot}\n  Staged: {paths}"
+        )
+    if not all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        _die(
+            "clean-commit GATE: multiple SOT queue files staged without docs-rules-only commit.\n"
+            f"  SOT staged: {sot}\n  Staged: {paths}"
+        )
+
+
+def cmd_sot_lock_check_staged(_: argparse.Namespace) -> int:
+    script = REPO / "tools" / "sot_editor_lock.py"
+    argv = [sys.executable, str(script), "check-staged"]
+    holder = os.environ.get("SOT_LOCK_HOLDER", "")
+    if holder:
+        argv.extend(["--holder", holder])
+    return subprocess.call(argv)
+
+
 def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
         return 0
+    code = cmd_sot_lock_check_staged(ns)
+    if code != 0:
+        return code
+    reject_sot_multi_staging(paths)
     reject_docs_state_only_staging(paths)
     reject_docs_rules_only_staging(paths)
     by_class = staged_commit_classes(paths)

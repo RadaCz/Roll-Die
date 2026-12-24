@@ -8,13 +8,25 @@ alwaysApply: false
 
 Applies to **parent coordinator** agents (chat root) that may delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
 
+## Sequential single-worker spawning (HALT on collision)
+
+**Binding on `D:\DoupeDraka` / `agent/nightly-development`:**
+
+1. **At most one** active `Task` (any `subagent_type`) against this repo at any time.
+2. **`run_in_background` must be `false`** for `nightly-game-dev`, `generalPurpose`, `explore`, and custom implementation agents — no overlapping git/editors while a worker runs.
+3. **Next Task only after** the prior worker **completes** or emits the **seven-section handoff**; paste that block into the next `prompt` under `## Prior worker handoff`.
+4. **Never** parallelize queue items as concurrent Tasks (e.g. two `nightly-game-dev` on different slices). One worker runs the **full chain** per [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) or hands off explicitly, then spawn **one** successor.
+5. If STATE or live session shows **single-writer conflict** → **do not spawn**; report and halt orchestration until clear.
+
+Owner may override parallel review-only types (`bugbot`, `security-review`, `ci-investigator`) — not implementation overlap.
+
 ## When to spawn `nightly-game-dev`
 
 | Trigger | Action |
 |---------|--------|
 | Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
 | GitHub Actions **CI completed** on `agent/nightly-development` and the parent is orchestrating (not the CI webhook worker itself) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion; worker applies SUCCESS vs FAILURE gate in [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
-| Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **`nightly-game-dev`** (`composer-2.5`) instead of parallel `generalPurpose` for the same fronta item. |
+| Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **one** **`nightly-game-dev`** (`composer-2.5`) — not parallel `generalPurpose` / second Task on the same item. |
 | **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |
 
 ## When to work inline (no Task)
@@ -32,9 +44,24 @@ Real delegation is **`CallDynamicTool`** → namespace **`cursor`**, tool **`Tas
 
 ```text
 python tools/validate_coordinator_task.py coordinator-task-payload.json
+python tools/validate_spawn_prompt.py prompt-body.md
 ```
 
-Only invoke Task when the validator exits **0**. This prevents **`prompt undefined`** and empty `{}` arguments from reaching the platform. If validation fails, fix the JSON and re-run validate — **do not** retry `CallDynamicTool` with the same broken payload.
+Only invoke Task when **both** validators exit **0**. This prevents **`prompt undefined`**, empty `{}` arguments, and generic one-line spawns from reaching the platform. If validation fails, fix the JSON/prompt and re-run — **do not** retry `CallDynamicTool` with the same broken payload.
+
+Acquire SOT locks before spawn when the worker may touch queue files ([`sot-single-editor.mdc`](sot-single-editor.mdc)):
+
+```text
+python tools/sot_editor_lock.py acquire --holder coordinator --path docs/AGENT_CONTEXT.md
+```
+
+## Resume vs fresh spawn (**Phase 0 #5**)
+
+| Situation | Required action |
+|-----------|------------------|
+| Continuing the **same** worker session | Prefer Task `resume` with prior **agent id** + delta only if platform provides id; still paste **AGENT_CONTEXT** refresh (tip/CI/in-progress). |
+| Chaining after handoff | **Fresh** Task with full `prompt`; mandatory `## Prior worker handoff` (seven sections) + **AGENT_CONTEXT delta** since prior refresh. |
+| **Forbidden** | One-line prompts (“continue queue”, “fix CI”, “ship next slice”); empty `prompt`; spawn without `validate_coordinator_task.py` + `validate_spawn_prompt.py`. |
 
 ## Mandatory spawn shape
 
