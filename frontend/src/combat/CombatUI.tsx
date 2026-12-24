@@ -1033,6 +1033,7 @@ export function CombatActionDeck({
         </div>
       ) : (
         <>
+          <div className="combat-deck-body">
           {quickHub.length > 0 ? (
             <div
               className="combat-deck-quick-hub"
@@ -1093,7 +1094,7 @@ export function CombatActionDeck({
                 <span className="combat-deck-tab-label">
                   {tab.label}
                   {countLabel != null ? (
-                    <span className="combat-deck-tab-count" aria-hidden="true"> {countLabel}</span>
+                    <span className="combat-deck-tab-count" aria-hidden="true">{countLabel}</span>
                   ) : null}
                 </span>
               </button>
@@ -1188,20 +1189,23 @@ export function CombatActionDeck({
               ) : null}
             </div>
           ) : null}
+          </div>
           {deck.endTurn && (
-            <button
-              type="button"
-              className={[
-                'combat-end-turn',
-                pendingId === deck.endTurn.id && busy ? 'combat-end-turn-pending' : '',
-              ].filter(Boolean).join(' ')}
-              disabled={busy}
-              data-combat-action-id={deck.endTurn.id}
-              aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
-              onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
-            >
-              {deck.endTurn.label}
-            </button>
+            <div className="combat-deck-footer" data-testid="combat-deck-footer">
+              <button
+                type="button"
+                className={[
+                  'combat-end-turn',
+                  pendingId === deck.endTurn.id && busy ? 'combat-end-turn-pending' : '',
+                ].filter(Boolean).join(' ')}
+                disabled={busy}
+                data-combat-action-id={deck.endTurn.id}
+                aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
+                onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
+              >
+                {deck.endTurn.label}
+              </button>
+            </div>
           )}
         </>
       )}

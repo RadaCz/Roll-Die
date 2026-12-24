@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { LocaleProvider } from './i18n';
+import { HomeScreen } from './GameScreens';
 import { CombatScreen } from './screens/CombatScreen';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { characterStub } from './test/characterStub';
@@ -100,18 +101,37 @@ const sheetHero: Character = characterStub({
 
 function PreviewApp() {
   const params = new URLSearchParams(window.location.search);
-  const screen = params.get('screen') === 'character' ? 'character' : 'combat';
+  const screenParam = params.get('screen');
+  const screen = screenParam === 'character' ? 'character' : screenParam === 'home' ? 'home' : 'combat';
   localStorage.setItem('app_locale', 'cs');
+
+  const shellClass = screen === 'combat'
+    ? ' combat-active'
+    : screen === 'character'
+      ? ' character-active'
+      : '';
 
   return (
     <LocaleProvider>
       <div
-        className={`app-shell play-active${screen === 'combat' ? ' combat-active' : ' character-active'}`}
+        className={`app-shell play-active${shellClass}`}
         data-testid="fantasy-chrome-preview"
         data-screen={screen}
       >
         <main className="main-content">
-          {screen === 'combat' ? (
+          {screen === 'home' ? (
+            <HomeScreen
+              character={sheetHero}
+              characters={[sheetHero]}
+              presets={[]}
+              economy={{ balance: 0, balance_tenths: 0, tier: 'lite', tiers: [], packages: [] }}
+              events={[]}
+              questCatalog={undefined}
+              onContinue={() => undefined}
+              onCreate={() => undefined}
+              onPreset={() => undefined}
+            />
+          ) : screen === 'combat' ? (
             <CombatScreen
               character={combatHero}
               events={combatEvents}
@@ -138,16 +158,20 @@ function PreviewApp() {
           )}
         </main>
         <nav className="bottom-nav" aria-label="Main navigation">
-          <button type="button"><span aria-hidden="true">⌂</span><small>Přehled</small></button>
-          <button type="button"><span aria-hidden="true">⚔</span><small>Příběh</small></button>
+          <button type="button" className={screen === 'home' ? 'active' : undefined} data-testid="bottom-nav-home">
+            <span aria-hidden="true">⌂</span><small>Domů</small>
+          </button>
+          <button type="button" data-testid="bottom-nav-campaign"><span aria-hidden="true">⛨</span><small>Kampaň</small></button>
           <button
             type="button"
             className={screen === 'character' ? 'active' : undefined}
             aria-current={screen === 'character' ? 'page' : undefined}
+            data-testid="bottom-nav-character"
           >
             <span aria-hidden="true">♙</span><small>Postava</small>
           </button>
-          <button type="button"><span aria-hidden="true">•••</span><small>Více</small></button>
+          <button type="button" data-testid="bottom-nav-journal"><span aria-hidden="true">▤</span><small>Deník</small></button>
+          <button type="button" data-testid="bottom-nav-tools"><span aria-hidden="true">⚙</span><small>Nástroje</small></button>
         </nav>
       </div>
     </LocaleProvider>

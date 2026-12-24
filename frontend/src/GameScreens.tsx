@@ -173,6 +173,25 @@ export function HomeScreen({
             </div>
             <span className="level-chip home-fantasy-level">{t('LV.')} {character.level}</span>
           </div>
+          {spineProgress && spineProgress.total > 0 && (
+            <div
+              className="home-campaign-spine-progress home-campaign-spine-progress-prominent"
+              data-testid="overview-campaign-progress"
+              role="group"
+              aria-label={t('Campaign spine')}
+            >
+              <p className="eyebrow home-campaign-spine-eyebrow">
+                <span className="home-campaign-spine-title">{t('Campaign')}</span>
+                <span className="home-campaign-spine-phase">{t(spineProgress.phaseKey)}</span>
+                <span className="home-campaign-spine-fraction" aria-hidden="true">
+                  {spineProgress.done}/{spineProgress.total}
+                </span>
+              </p>
+              <div className="home-campaign-spine-track" aria-hidden="true">
+                <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
+              </div>
+            </div>
+          )}
           <HpBar character={character} />
           {character.hp <= 0 && (
             <p className="home-fallen-banner" role="status" data-testid="overview-fallen-banner">
@@ -201,25 +220,6 @@ export function HomeScreen({
             </div>
           )}
           <article className="home-resume-card home-fantasy-resume" aria-labelledby="home-resume-title">
-            {spineProgress && spineProgress.total > 0 && (
-              <div
-                className="home-campaign-spine-progress home-campaign-spine-progress-prominent"
-                data-testid="overview-campaign-progress"
-                role="group"
-                aria-label={t('Campaign spine')}
-              >
-                <p className="eyebrow">
-                  {t('Campaign')}
-                  {' · '}
-                  {t(spineProgress.phaseKey)}
-                  {' · '}
-                  {spineProgress.done}/{spineProgress.total}
-                </p>
-                <div className="home-campaign-spine-track" aria-hidden="true">
-                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
-                </div>
-              </div>
-            )}
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
             {fight ? (
@@ -562,7 +562,7 @@ export function JournalScreen({
   const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
-    <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
+    <section className="screen journal-screen journal-screen-v2 journal-fantasy-screen" data-testid="journal-fantasy-screen">
       <div className="page-title">
         <p className="eyebrow">{t('HISTORY')}</p>
         <h1>{t('Journal')}</h1>
@@ -735,7 +735,7 @@ export function SettingsScreen({
           ? t('Signed in with a browser account')
           : null;
   return (
-    <section className="screen settings-screen">
+    <section className="screen settings-screen settings-fantasy-screen" data-testid="settings-fantasy-screen">
       <div className="page-title"><p className="eyebrow">{t('YOUR PREFERENCES')}</p><h1>{t('Settings')}</h1><p>{t('Manage how each adventure turn is narrated.')}</p></div>
       {accountStatusLabel && (
         <section className="section-block account-status-block" aria-labelledby="account-status-heading">

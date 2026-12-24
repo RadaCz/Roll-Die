@@ -75,6 +75,20 @@
   color: var(--fantasy-gold-bright, var(--gold));
 }
 
+.app-shell .bottom-nav button[data-testid='bottom-nav-campaign'] {
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.app-shell .bottom-nav button[data-testid='bottom-nav-campaign'].active {
+  color: var(--fantasy-gold-bright, var(--gold));
+}
+
+.app-shell .bottom-nav button[data-testid='bottom-nav-campaign'].active span[aria-hidden] {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 35%, transparent));
+}
+
 .game-screen.text-first {
   width: 100%;
   max-width: 720px;
@@ -2142,8 +2156,8 @@
   }
 
   .home-fantasy-screen .home-campaign-spine-progress-prominent .home-campaign-spine-track {
-    height: 3px;
-    margin-top: 3px;
+    height: 6px;
+    margin-top: var(--rd-space-2, 8px);
   }
 
   .action-composer-immersive {
@@ -3781,19 +3795,39 @@
   margin: 0 0 4px;
 }
 
+.combat-deck-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--rd-space-2, 8px);
+}
+
+.combat-deck-footer {
+  flex: 0 0 auto;
+  margin-top: var(--rd-space-2, 8px);
+  padding-top: var(--rd-space-2, 8px);
+  border-top: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 35%, var(--border-subtle));
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--fantasy-stone-0, #07090c) 65%, transparent) 100%);
+}
+
 .combat-deck-quick-hub {
-  margin: 0 0 10px;
+  margin: 0 0 var(--rd-space-2, 8px);
   min-width: 0;
   max-width: 100%;
+  padding: var(--rd-space-2, 8px);
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 22%, transparent);
+  background: color-mix(in srgb, var(--fantasy-card-surface, var(--fantasy-stone-2)) 75%, transparent);
 }
 
 .combat-deck-quick-eyebrow {
-  margin: 0 0 6px;
-  font-size: 0.62rem;
+  margin: 0 0 var(--rd-space-2, 8px);
+  font-size: var(--rd-type-caption, 0.62rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--fantasy-brass-bright, #dcc68a) 55%, var(--muted));
 }
 
 .combat-deck-quick-scroll {
@@ -3848,18 +3882,40 @@
   color: var(--fantasy-gold-bright, var(--gold));
   background: transparent;
   box-shadow: none;
-  border-bottom-color: var(--fantasy-gold, var(--gold));
+  border-bottom: 3px solid var(--fantasy-gold, var(--gold));
+  padding-bottom: 7px;
 }
 
 .combat-deck-tabs button.combat-deck-tab-muted:not(.active) {
   opacity: 0.55;
 }
 
+.combat-deck-tab-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
 .combat-deck-tab-count {
-  font-size: inherit;
-  font-weight: 700;
-  opacity: 0.9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 750;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  color: var(--fantasy-gold-bright, var(--gold));
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 18%, var(--fantasy-stone-1, #10141a));
+  border: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 40%, transparent);
+}
+
+.combat-deck-tabs button.active .combat-deck-tab-count {
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, var(--fantasy-stone-0, #07090c));
+  border-color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 45%, transparent);
 }
 
 .combat-deck-tab-count-muted {
@@ -3892,15 +3948,69 @@
 }
 
 .home-campaign-spine-progress-prominent {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--fantasy-gold, var(--gold)) 28%, transparent);
-  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 90%, transparent);
+  margin: var(--rd-space-2, 8px) 0 var(--rd-space-3, 12px);
+  padding: var(--rd-space-3, 12px) var(--rd-space-3, 12px) 10px;
+  border-radius: 12px;
+  border: 1px solid var(--fantasy-card-border, color-mix(in srgb, var(--fantasy-gold, var(--gold)) 28%, transparent));
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--fantasy-card-surface, var(--fantasy-stone-2)) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 12%, transparent),
+    0 6px 18px color-mix(in srgb, #000 22%, transparent);
+}
+
+.home-campaign-spine-progress-prominent .home-campaign-spine-eyebrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 2px var(--rd-space-2, 8px);
+  align-items: baseline;
+  margin: 0 0 var(--rd-space-1, 4px);
+  font-size: var(--rd-type-caption, 0.62rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-campaign-spine-progress-prominent .home-campaign-spine-title {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--fantasy-gold-bright, var(--gold));
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.home-campaign-spine-progress-prominent .home-campaign-spine-phase {
+  grid-column: 1;
+  grid-row: 2;
+  color: color-mix(in srgb, var(--text) 88%, var(--muted));
+  font-weight: 600;
+  font-size: var(--rd-type-label, 0.68rem);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.25;
+}
+
+.home-campaign-spine-progress-prominent .home-campaign-spine-fraction {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 45%, transparent);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, var(--fantasy-stone-1, #10141a));
+  color: var(--fantasy-gold-bright, var(--gold));
+  font-size: var(--rd-type-label, 0.68rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 .home-campaign-spine-progress-prominent .home-campaign-spine-track {
-  height: 8px;
+  height: 10px;
 }
 
 .home-campaign-spine-track {
@@ -4084,11 +4194,17 @@
   position: sticky;
   bottom: 0;
   z-index: 8;
-  background: var(--tg-bg, #0d120e);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 55%, transparent) 0%,
+      var(--fantasy-stone-0, var(--tg-bg, #0d120e)) 18%
+    );
   margin-top: auto;
-  padding-top: 8px;
-  padding-bottom: calc(8px + var(--app-safe-bottom, var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px))));
-  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--rd-space-2, 8px);
+  padding-bottom: calc(var(--rd-space-2, 8px) + var(--app-safe-bottom, var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px))));
+  border-top: 1px solid color-mix(in srgb, var(--fantasy-brass, #a88b4a) 28%, var(--border-subtle));
+  box-shadow: 0 -10px 28px color-mix(in srgb, #000 38%, transparent);
 }
 
 .combat-decision-context {
@@ -4261,17 +4377,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--rd-space-1, 4px);
   min-height: 44px;
   min-width: 44px;
-  padding: 8px 4px;
+  padding: var(--rd-space-2, 8px) var(--rd-space-1, 4px);
   border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-deep);
+  border: 1px solid var(--fantasy-card-border, var(--border-subtle));
+  background: var(--fantasy-card-surface, var(--surface-deep));
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: var(--rd-type-body, 0.875rem);
   font-weight: 650;
   text-align: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
 }
 
 .combat-action-reason {
@@ -4416,17 +4533,31 @@
   padding: 8px 12px;
 }
 
+.combat-deck-footer .combat-end-turn {
+  margin-top: 0;
+}
+
 .combat-end-turn {
   width: 100%;
-  margin-top: 8px;
-  min-height: 44px;
-  padding: 10px 12px;
+  margin-top: var(--rd-space-2, 8px);
+  min-height: 48px;
+  padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--surface) 90%, #000);
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--fantasy-brass-bright, #dcc68a) 42%, var(--fantasy-gold, #c9a45c));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 88%, #fff) 0%,
+    color-mix(in srgb, var(--fantasy-gold, #c9a45c) 92%, var(--fantasy-brass, #a88b4a)) 55%,
+    color-mix(in srgb, var(--fantasy-brass, #a88b4a) 95%, #6a5428) 100%
+  );
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  font-size: var(--rd-type-body, 0.875rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 40%, #000),
+    0 6px 16px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 22%, transparent);
 }
 
 .combat-end-turn:disabled {
@@ -4625,9 +4756,14 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  .combat-deck-footer,
   .combat-end-turn {
     flex-shrink: 0;
-    margin-top: 6px;
+  }
+
+  .combat-deck-footer {
+    position: relative;
+    z-index: 2;
   }
 
   .combat-action-grid-sub,
@@ -5044,11 +5180,29 @@
   border-top: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
 }
 
+.combat-fantasy-screen .combat-deck-footer {
+  border-top-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 38%, transparent);
+}
+
+.combat-fantasy-screen .combat-end-turn {
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 35%, transparent);
+}
+
 .combat-fantasy-screen .combat-action-card {
   border-radius: 10px;
   border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
   background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
   color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-deck-tabs {
+  border-bottom-color: color-mix(in srgb, var(--fantasy-brass, #a88b4a) 30%, var(--border-subtle));
+}
+
+.combat-fantasy-screen .combat-deck-tabs button.active {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  border-bottom-color: var(--fantasy-gold-bright, #e8d5a3);
 }
 
 .combat-fantasy-screen .combat-decision-context {
@@ -5382,21 +5536,23 @@
   }
 
   .home-fantasy-screen .home-campaign-spine-progress-prominent {
-    padding: 6px 10px;
+    padding: var(--rd-space-2, 8px) var(--rd-space-3, 12px);
   }
 
-  .home-fantasy-screen .home-campaign-spine-progress-prominent .eyebrow {
+  .home-fantasy-screen .home-campaign-spine-progress-prominent .home-campaign-spine-eyebrow {
     margin: 0;
-    font-size: 0.62rem;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
+  }
+
+  .home-fantasy-screen .home-campaign-spine-progress-prominent .home-campaign-spine-phase {
+    font-size: var(--rd-type-caption, 0.62rem);
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .home-fantasy-screen .home-campaign-spine-progress-prominent .home-campaign-spine-track {
-    height: 4px;
-    margin-top: 4px;
+    height: 8px;
+    margin-top: var(--rd-space-2, 8px);
   }
 
   .home-fantasy-screen .screen-footnote {
@@ -6868,4 +7024,90 @@
   .adventure-screen.play-chapter-one-layout .suggested-actions-more-toggle {
     display: none !important;
   }
+}
+
+/* --- Fantasy hub shells (journal, settings, tools) — same stone/gold language as map/campaign --- */
+.journal-fantasy-screen,
+.settings-fantasy-screen,
+.tools-fantasy-screen {
+  background:
+    radial-gradient(ellipse at 40% -8%, color-mix(in srgb, var(--fantasy-gold, #c9a45c) 9%, transparent) 0%, transparent 46%),
+    linear-gradient(180deg, var(--fantasy-stone-1, #10141a) 0%, var(--fantasy-stone-0, #07090c) 100%);
+}
+
+.journal-fantasy-screen .page-title h1,
+.settings-fantasy-screen .page-title h1,
+.tools-fantasy-screen .page-title h1 {
+  font: 700 var(--rd-type-display, 1.2rem)/1.2 var(--fantasy-display, Literata, Georgia, serif);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.journal-fantasy-screen .page-title .eyebrow,
+.settings-fantasy-screen .page-title .eyebrow,
+.tools-fantasy-screen .page-title .eyebrow,
+.settings-fantasy-screen .section-heading .eyebrow {
+  font-size: var(--rd-type-label, 0.68rem);
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--fantasy-brass-bright, #dcc68a) 72%, var(--muted));
+}
+
+.settings-fantasy-screen .balance-card {
+  border: 1px solid var(--fantasy-card-border, color-mix(in srgb, var(--fantasy-gold) 32%, transparent));
+  border-radius: 14px;
+  background: var(--fantasy-card-surface, color-mix(in srgb, var(--fantasy-stone-2) 90%, var(--fantasy-metal)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, transparent);
+}
+
+.settings-fantasy-screen .balance-card strong {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-family: var(--fantasy-display, Literata, Georgia, serif);
+}
+
+.settings-fantasy-screen .tier-card {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--fantasy-card-border, color-mix(in srgb, var(--fantasy-gold) 28%, transparent));
+  background: var(--fantasy-card-surface, color-mix(in srgb, var(--fantasy-stone-2) 88%, transparent));
+  color: var(--text);
+}
+
+.settings-fantasy-screen .tier-card.selected {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 65%, var(--accent-verb));
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, var(--fantasy-stone-2, #1a212b));
+}
+
+.settings-fantasy-screen .tier-card .tier-cost strong,
+.settings-fantasy-screen .tier-card .tier-cost {
+  color: var(--fantasy-brass-bright, #dcc68a);
+}
+
+.settings-fantasy-screen [data-testid='settings-stars-purchase'] .tier-card:active:not(:disabled) {
+  border-color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.tools-fantasy-screen .tools-v2-tabs button {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--muted);
+  font-size: var(--rd-type-body, 0.875rem);
+}
+
+.tools-fantasy-screen .tools-v2-tabs button.active {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, var(--fantasy-stone-2, #1a212b));
+}
+
+.journal-fantasy-screen .journal-resume-card,
+.journal-fantasy-screen .quest-main-card,
+.journal-fantasy-screen .quest-next-card {
+  border-color: var(--fantasy-card-border, color-mix(in srgb, var(--fantasy-gold) 32%, transparent));
+  background: var(--fantasy-card-surface, color-mix(in srgb, var(--fantasy-stone-2) 90%, var(--fantasy-metal)));
+}
+
+.journal-fantasy-screen .journal-resume-card h2,
+.journal-fantasy-screen .quest-main-card h2 {
+  color: var(--fantasy-gold-bright, #e8d5a3);
 }
