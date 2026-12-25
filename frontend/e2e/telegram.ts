@@ -578,13 +578,13 @@ export async function waitForAdventureComposerIdle(page: Page) {
     }
     return '';
   }, { timeout: 90_000 }).toMatch(/combat|composer/);
-  if (readySurface === 'combat') {
+  if ((readySurface as string) === 'combat') {
     await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
     return;
   }
   await expect(input).toBeEnabled({ timeout: 90_000 });
-  const send = page.getByRole('button', { name: SEND_ACTION_BTN });
-  await expect(send).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
+  const sendBtn = page.getByRole('button', { name: SEND_ACTION_BTN });
+  await expect(sendBtn).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
 }
 
 export async function waitForGameScreenIdle(page: Page) {
