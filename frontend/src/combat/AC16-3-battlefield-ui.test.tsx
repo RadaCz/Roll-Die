@@ -57,6 +57,8 @@ describe('AC16-3 battlefield UI', () => {
       formatWizardSpeedFt(65, 'cs'),
     );
     expect(container.querySelector('.combat-battlefield-weapon-reach')).toBeTruthy();
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-distance-ft', '65');
+    expect(screen.getByTestId('combat-battlefield-move-band')).toBeTruthy();
     expect(container.querySelector('.combat-battlefield-foe-token')).toBeTruthy();
     expect(screen.getByTestId('combat-battlefield-movement').textContent?.replace(/\s/g, ' ')).toContain(
       'Movement left:',

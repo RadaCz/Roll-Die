@@ -34,11 +34,13 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
       movementLabel ? t('Movement left') + `: ${movementLabel}` : '',
     ].filter(Boolean).join('; ');
 
+  const showMoveBand = layout.movementBandEndPercent > layout.movementBandStartPercent;
   return (
     <div
       className={`combat-battlefield${inMelee ? ' combat-battlefield-in-melee' : ' combat-battlefield-out-of-melee'}`}
       role="img"
       aria-label={battlefieldAria}
+      data-testid="combat-battlefield-track"
       data-distance-ft={layout.distanceFt}
       data-in-melee={inMelee ? 'true' : 'false'}
     >
@@ -55,9 +57,12 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
           style={{ left: `${layout.weaponReachPercent}%` }}
           aria-hidden="true"
         />
-        {layout.movementBandEndPercent > layout.movementBandStartPercent && (
+        {showMoveBand && (
           <span
             className="combat-battlefield-move-band"
+            data-testid="combat-battlefield-move-band"
+            data-band-start-pct={Math.round(layout.movementBandStartPercent)}
+            data-band-end-pct={Math.round(layout.movementBandEndPercent)}
             style={{
               left: `${layout.movementBandStartPercent}%`,
               width: `${layout.movementBandEndPercent - layout.movementBandStartPercent}%`,
