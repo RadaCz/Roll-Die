@@ -40,6 +40,8 @@ export const DEDICATED_SPECS = {
   combatReactions: 'e2e/combat-reactions.spec.ts',
   /** Phase 1 #3 — combined-turn CombatMoment chips + foe counter survive reload. */
   combatCombinedTurnChips: 'e2e/combat-combined-turn-chips.spec.ts',
+  /** Phase 1 #3 — lethal goblin scout: chips + journal on retain, composer after victory dismiss. */
+  combatLethalVictoryPlayerPath: 'e2e/combat-lethal-victory-player-path.spec.ts',
   combatClarityClassPlaypass: 'e2e/combat-clarity-class-playpass.spec.ts',
   /** Phase 1 #4 — cs metres on battlefield track + tactics strip after Advance + reload. */
   combatUnitsMetres: 'e2e/combat-units-metres.spec.ts',
@@ -248,6 +250,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.defeatRecovery]: 90_000,
   [DEDICATED_SPECS.combatReactions]: 120_000,
   [DEDICATED_SPECS.combatCombinedTurnChips]: 180_000,
+  [DEDICATED_SPECS.combatLethalVictoryPlayerPath]: 180_000,
   [DEDICATED_SPECS.combatClarityClassPlaypass]: 300_000,
   [DEDICATED_SPECS.combatUnitsMetres]: 180_000,
   [DEDICATED_SPECS.combatTiles320]: 180_000,
@@ -470,6 +473,7 @@ export const CONTINUE_MAP_QUESTS_NAV_PHASE = dedicatedSpecPhase(
 const REGRESSION_COMBAT_BODY = [
   ...expandCombatSavesPhases([['--project=combat-saves']]),
   dedicatedSpecPhase(DEDICATED_SPECS.combatCombinedTurnChips, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatLethalVictoryPlayerPath, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.combatClarityClassPlaypass, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.combatUnitsMetres, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.combatTiles320, '--retries=0'),

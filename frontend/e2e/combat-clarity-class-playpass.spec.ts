@@ -6,6 +6,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
   clickCombatActionIdAwaitState,
+  clickCombatDeckButtonAwaitState,
   closeCombatTurnIfStalled,
   combatActionIdEnabled,
   combatActionRequiresMainAction,
@@ -20,7 +21,6 @@ import {
   journalHasResolutionBeat,
   leaveCombatIfNeeded,
   PRESERVE_LIFE_BEAT_MATCH,
-  postGameAction,
   resolvePendingReactionForE2E,
   refreshAdventureUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
@@ -62,20 +62,34 @@ type ClassPlaypassCase = {
   proveTacticalRail?: boolean;
 };
 
-/** Player turn with a main action available (API — avoids UI end-turn stalls after spent turns). */
+/** Player turn with a main action available — end spent turns via combat deck, not API. */
 async function waitForMainActionPlayerTurn(
+  page: Page,
   request: APIRequestContext,
   token: string,
   characterId: string,
 ): Promise<CharacterSnapshot> {
+  const endTurnLabel = /^End turn\b|^Konec tahu\b/i;
   for (let guard = 0; guard < 32; guard += 1) {
     await resolvePendingReactionForE2E(request, token, characterId);
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) return state;
     if (state.combat_turn === 'player' && !state.combat_flags?.action_used) return state;
     if (state.combat_turn === 'player') {
-      await postGameAction(request, token, characterId, 'end turn');
-      await closeCombatTurnIfStalled(request, token, characterId);
+      await syncPlayScreen(page);
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await clickCombatActionIdAwaitState(page, 'end_turn', {
+          request,
+          token,
+          characterId,
+          state,
+          label: 'end_turn_spent',
+        });
+      } else {
+        await clickCombatDeckButtonAwaitState(page, request, token, characterId, endTurnLabel, 'end_turn');
+      }
+      await waitForPlayerCombatTurn(request, token, characterId);
+      await syncPlayScreen(page);
       continue;
     }
     await closeCombatTurnIfStalled(request, token, characterId);
@@ -104,8 +118,27 @@ async function waitFreshPlayerTurn(
       return state;
     }
     if (state.combat_turn === 'player') {
-      await postGameAction(request, token, characterId, 'end turn');
-      await closeCombatTurnIfStalled(request, token, characterId);
+      await syncPlayScreen(page);
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await clickCombatActionIdAwaitState(page, 'end_turn', {
+          request,
+          token,
+          characterId,
+          state,
+          label: 'end_turn_spent',
+        });
+      } else {
+        await clickCombatDeckButtonAwaitState(
+          page,
+          request,
+          token,
+          characterId,
+          /^End turn\b|^Konec tahu\b/i,
+          'end_turn',
+        );
+      }
+      await waitForPlayerCombatTurn(request, token, characterId);
+      await syncPlayScreen(page);
       continue;
     }
     await closeCombatTurnIfStalled(request, token, characterId);
@@ -295,7 +328,7 @@ async function runClassCombatClarityPlaypass(
   if (!state.in_combat) {
     await restartCellarCombatInUi(page, request, bearerToken, characterId);
     if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
-      await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+      await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
     } else {
       await waitFreshPlayerTurn(page, request, bearerToken, characterId);
     }
@@ -308,7 +341,7 @@ async function runClassCombatClarityPlaypass(
   if (!state.in_combat) {
     await restartCellarCombatInUi(page, request, bearerToken, characterId);
     if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
-      await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+      await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
     } else {
       await waitFreshPlayerTurn(page, request, bearerToken, characterId);
     }
@@ -418,10 +451,10 @@ async function runClassCombatClarityPlaypass(
   if (!state.in_combat) {
     await restartCellarCombatInUi(page, request, bearerToken, characterId);
   }
-  state = await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+  state = await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
   if (!state.in_combat) {
     await restartCellarCombatInUi(page, request, bearerToken, characterId);
-    state = await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+    state = await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
   }
   state = await settleCombatEconomyForMainAction(page, request, bearerToken, characterId);
   await syncPlayScreen(page);
