@@ -130,6 +130,24 @@ def spell_mage_armor_cast_denial(character, spell_name: str) -> str | None:
     return None
 
 
+def spell_spare_dying_cast_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time standing Spare the Dying gate on combat_tactics.spells."""
+    if spell_name != "Spare the Dying":
+        return None
+    modeled = resolve_modeled_spell_effect(spell_name, character.level)
+    if modeled is None:
+        return None
+    kind = modeled[0]
+    if kind != "spare_dying":
+        return None
+    if int(character.hp) > 0 and character.death_state != "fallen":
+        return (
+            "Spare the Dying only steadies a creature at 0 hit points. "
+            "You are still standing, so nothing changes."
+        )
+    return None
+
+
 def spell_aid_cast_denial(character, spell_name: str) -> str | None:
     """Mirror resolve-time repeat Aid gate (service_spellcasting) on combat_tactics.spells."""
     modeled = resolve_modeled_spell_effect(spell_name, character.level)
@@ -220,6 +238,7 @@ def combat_spell_tactics(character) -> list[dict]:
         slot_denial = spell_slot_cast_denial(character, spell_name)
         pairing_denial = spell_turn_pairing_denial(character, spell_name)
         heal_denial = spell_heal_cast_denial(character, spell_name)
+        spare_denial = spell_spare_dying_cast_denial(character, spell_name)
         aid_denial = spell_aid_cast_denial(character, spell_name)
         mage_armor_denial = spell_mage_armor_cast_denial(character, spell_name)
         can_cast = (
@@ -227,11 +246,14 @@ def combat_spell_tactics(character) -> list[dict]:
             and slot_denial is None
             and pairing_denial is None
             and heal_denial is None
+            and spare_denial is None
             and aid_denial is None
             and mage_armor_denial is None
         )
         if heal_denial:
             denial = heal_denial
+        elif spare_denial:
+            denial = spare_denial
         elif mage_armor_denial:
             denial = mage_armor_denial
         elif aid_denial:

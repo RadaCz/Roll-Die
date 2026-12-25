@@ -210,6 +210,24 @@ def test_combat_tactics_spell_turn_pairing_denial_in_payload(game: GameEngine):
     assert by_name["Sacred Flame"]["can_cast"] is True
 
 
+def test_combat_tactics_spell_spare_dying_standing_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — Spare the Dying while standing must mirror resolve on combat_tactics.spells."""
+    hero, monster = _cleric_in_combat(5)
+    if "Spare the Dying" not in hero.prepared_spells:
+        hero.prepared_spells.append("Spare the Dying")
+    deny, _ = game.resolve_action(hero, "cast Spare the Dying", monster)
+    assert not deny.state_changed
+    assert "still standing" in deny.events[0].casefold()
+
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    spare = by_name["Spare the Dying"]
+    assert spare["can_cast"] is False
+    assert spare["denial"]
+    assert "still standing" in spare["denial"].casefold()
+    assert by_name["Sacred Flame"]["can_cast"] is True
+
+
 def test_combat_tactics_spell_mage_armor_already_active_denial_in_payload(game: GameEngine):
     """Phase 1 #2 — repeat Mage Armor while buff applies must mirror resolve on combat_tactics.spells."""
     hero, monster = _wizard_in_combat(60)
