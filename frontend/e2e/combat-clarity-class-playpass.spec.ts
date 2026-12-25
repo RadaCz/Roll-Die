@@ -220,6 +220,14 @@ async function runClassCombatClarityPlaypass(
   expect(chipText, 'CombatMoment hero chip must describe signature action').toMatch(spec.chipPattern);
   expect(chipText).not.toMatch(/vs OČ/i);
 
+  const heroChipRegionText = (await heroChips.textContent()) ?? '';
+  if (/\d+\s*\/\s*\d+/.test(heroChipRegionText)) {
+    await expect(
+      page.getByTestId('combat-outcome-enemy-hp'),
+      'engine foe HP on chips must not duplicate live combatant vitals',
+    ).toHaveCount(0);
+  }
+
   const events = await fetchCharacterEvents(request, bearerToken, characterId, 40);
   expect(
     journalHasResolutionBeat(events, spec.beatMatch),
