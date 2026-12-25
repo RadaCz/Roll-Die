@@ -168,6 +168,22 @@ def consume_ammunition(character: CharacterState, weapon: WeaponDefinition) -> t
     return False, ""
 
 
+def weapon_is_loading(weapon: WeaponDefinition) -> bool:
+    return "loading" in {str(prop).casefold() for prop in weapon.properties}
+
+
+def player_attack_strokes(character: CharacterState, weapon: WeaponDefinition) -> int:
+    """Attack rolls resolved from one Attack action (loading weapons forbid Extra Attack)."""
+    if (
+        character.character_class == "fighter"
+        and int(getattr(character, "level", 1) or 1) >= 5
+        and getattr(character, "extra_attack_available", False)
+        and not weapon_is_loading(weapon)
+    ):
+        return 2
+    return 1
+
+
 def weapon_range_display(weapon: WeaponDefinition) -> dict:
     normal, long_max, mode = effective_attack_ranges(weapon)
     return {
@@ -272,6 +288,7 @@ def combat_range_facts(character: CharacterState, weapon: WeaponDefinition | Non
         "distance_ft": distance,
         "can_attack": allowed,
         "disadvantage_reason": disadvantage_reason,
+        "attack_strokes": player_attack_strokes(character, w),
         **display,
     }
     if not allowed and denial:

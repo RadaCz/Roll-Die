@@ -428,6 +428,8 @@ class PlayerCombatSurface:
         from .combat_range import (
             has_ammunition,
             player_attack_range_context,
+            player_attack_strokes,
+            weapon_is_loading,
         )
         from .equipment import equipped_weapon, heavy_weapon_disadvantage, weapon_shield_conflict
 
@@ -470,15 +472,12 @@ class PlayerCombatSurface:
         attack_events, attack_facts = self.attack(character, monster, thrown=thrown)
         events.extend(attack_events)
         attack_class_facts = attack_facts
-        loading_weapon = "loading" in {str(prop).casefold() for prop in weapon.properties}
+        attack_strokes = player_attack_strokes(character, weapon)
         if (
             monster is not None
             and monster.hp > 0
             and character.in_combat
-            and character.character_class == "fighter"
-            and character.level >= 5
-            and getattr(character, "extra_attack_available", False)
-            and not loading_weapon
+            and attack_strokes >= 2
         ):
             extra_events, extra_class_facts = self.attack(character, monster, thrown=thrown)
             events.extend(extra_events)
@@ -494,10 +493,11 @@ class PlayerCombatSurface:
                     level_up_facts=level_up_facts,
                 ), None
         elif (
-            loading_weapon
+            weapon_is_loading(weapon)
             and monster is not None
             and monster.hp > 0
             and character.in_combat
+            and attack_strokes == 1
             and character.character_class == "fighter"
             and character.level >= 5
             and getattr(character, "extra_attack_available", False)

@@ -260,6 +260,43 @@ def test_combat_tactics_thrown_weapon_in_range_in_payload():
     assert any("thrown" in line.casefold() for line in result.events)
 
 
+def test_combat_tactics_loading_weapon_single_attack_stroke_in_payload():
+    """Phase 1 #2 — loading property must cap attack_strokes on weapon_range preview."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(12))
+    hero, _ = _combatant(game)
+    hero.level = 5
+    hero.extra_attack_available = True
+    hero.inventory = ["light crossbow", "20 bolts"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr["attack_strokes"] == 1
+    assert "loading" in {p.casefold() for p in wr.get("properties", [])}
+
+
+def test_combat_tactics_melee_fighter_extra_attack_strokes_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(13))
+    hero, _ = _combatant(game)
+    hero.level = 5
+    hero.extra_attack_available = True
+    hero.inventory = ["longsword"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longsword")
+    hero.combat_distance_ft = 5
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["attack_strokes"] == 2
+
+
 def test_melee_only_weapon_still_denied_beyond_reach_in_payload():
     from app.api import character_api_payload
     from app.engine.equipment import set_equipped_weapon
