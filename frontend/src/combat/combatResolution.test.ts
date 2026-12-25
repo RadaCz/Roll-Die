@@ -196,6 +196,20 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
   });
 
+  it('surfaces foe HP chip when lethal Inflict Wounds spell attack pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Inflict Wounds',
+      outcome: 'hit',
+      damage: { total: 18 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
   it('surfaces foe HP chip when lethal Poison Spray pins 0 HP on the beat', () => {
     const beat: TurnResolutionBeat = {
       kind: 'spell_damage',
