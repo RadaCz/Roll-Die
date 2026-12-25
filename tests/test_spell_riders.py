@@ -450,6 +450,43 @@ def test_poison_spray_save_beat_marks_constitution_rider():
     assert save_beats[0].get("poison_spray") is True
 
 
+def test_inflict_wounds_lethal_spell_attack_beat_retains_enemy_hp_snapshot():
+    """Melee touch spell attack — lethal hit must pin foe 0/N on the beat for CombatMoment chips."""
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("cleric", wisdom=16)
+    hero.prepared_spells = list(hero.prepared_spells) + ["Inflict Wounds"]
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=7,
+        max_hp=7,
+        armor_class=10,
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+
+    result, defeated = game.resolve_action(hero, "cast Inflict Wounds at goblin", monster)
+
+    assert result.state_changed
+    assert defeated is None
+    assert hero.in_combat is False
+    beats = list((result.resolution or {}).get("beats") or [])
+    touch = [
+        b
+        for b in beats
+        if b.get("kind") == "attack" and b.get("spell_name") == "Inflict Wounds"
+    ]
+    assert len(touch) == 1
+    assert touch[0].get("enemy") == {
+        "hp_current": 0,
+        "hp_max": 7,
+        "name": "Goblin scout",
+    }
+
+
 def test_poison_spray_lethal_save_beat_retains_enemy_hp_snapshot():
     """Cellar goblins (7 HP) — lethal save-fail must pin foe HP on the beat for CombatMoment chips."""
     game = GameEngine(random.Random(1))

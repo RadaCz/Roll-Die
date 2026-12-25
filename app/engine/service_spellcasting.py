@@ -767,12 +767,17 @@ class SpellcastingPipeline:
                             effect_facts.update(type_extras)
                     total_damage += dealt
                     attack_facts["damage_roll"] = self._engine._roll_facts(rolled)
+                    if dealt > 0:
+                        from .conditions import wake_monster_on_damage
+
+                        events.extend(wake_monster_on_damage(monster, dealt))
+                    monster.hp = max(0, monster.hp - max(0, dealt))
                 attacks.append(attack_facts)
                 surviving_hit = (
                     hit
                     and rolled is not None
                     and monster is not None
-                    and monster.hp > rolled.total
+                    and monster.hp > 0
                 )
                 frost_slow = selected == "Ray of Frost" and surviving_hit
                 chill_heal_block = selected == "Chill Touch" and surviving_hit
@@ -824,7 +829,7 @@ class SpellcastingPipeline:
                     apply_guiding_bolt_advantage(monster, "guiding_bolt", character.combat_round)
                 )
                 effect_facts["advantage_next_attack"] = True
-            if monster and monster.hp > damage and damage > 0:
+            if monster and monster.hp > 0 and damage > 0:
                 from .combat_reactions import (
                     FLAG_ENEMY_RAY_FROST_SLOWED,
                     FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS,
@@ -1279,12 +1284,14 @@ class SpellcastingPipeline:
         if spell_outcome is not None:
             self._engine._commit_spell_effect(character, monster, selected, spell_outcome)
     
+        spell_attack_hp_already_applied = kind in {"spell_attack", "multi_attack"}
         if monster and damage_kind:
-            if damage > 0:
+            if damage > 0 and not spell_attack_hp_already_applied:
                 from .conditions import wake_monster_on_damage
-    
+
                 events.extend(wake_monster_on_damage(monster, damage))
-            monster.hp = max(0, monster.hp - max(0, damage))
+            if not spell_attack_hp_already_applied:
+                monster.hp = max(0, monster.hp - max(0, damage))
             if monster:
                 from .bell_warden_boss import maybe_bell_warden_phase_transition
                 from .combat_reactions import sync_monster_to_combatant
