@@ -115,8 +115,8 @@ for (const spec of CASES) {
     });
     await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
-    const continueVictory = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-    if (await continueVictory.isVisible().catch(() => false)) {
+    const postAttack = await fetchCharacterState(request, token, characterId!);
+    if (!postAttack.in_combat) {
       throw new Error(
         'Foe died in one hit — CombatMoment chips never mounted. Use a tougher cellar foe for combined-turn proof.',
       );
