@@ -25,12 +25,17 @@ export function spellRangeRow(
   return readCombatSpellTactics(character).find(row => row.name.trim().toLowerCase() === key);
 }
 
+const SPELL_SLOT_DENIAL = /^You have no level (\d+) spell slots available\./;
+
 export function formatSpellRangeDenial(
   row: CombatSpellTacticRow,
   locale: Locale,
   t: (value: string) => string,
   distanceFt?: number | null,
 ): string {
+  if (row.denial && SPELL_SLOT_DENIAL.test(row.denial)) {
+    return locale === 'en' ? row.denial : t('You have no spell slots available for this spell level.');
+  }
   if (locale === 'en' && row.denial) {
     return row.denial;
   }

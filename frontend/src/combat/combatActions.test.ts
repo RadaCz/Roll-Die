@@ -390,6 +390,40 @@ describe('combatActions', () => {
     expect(fireBolt?.description).toMatch(/disadvantage|nevýhod/i);
   });
 
+  it('disables leveled spells when combat_tactics denies inadequate slot level', () => {
+    const wizard = {
+      ...fighter,
+      known_spells: ['Fire Bolt', 'Scorching Ray'],
+      prepared_spells: ['Fire Bolt', 'Scorching Ray'],
+      spell_slots: { '1': 1, '2': 0 },
+      max_spell_slots: { '1': 2, '2': 1 },
+      combat_tactics: {
+        distance_ft: 60,
+        spells: [
+          { name: 'Fire Bolt', range_ft: 120, can_cast: true },
+          {
+            name: 'Scorching Ray',
+            range_ft: 120,
+            can_cast: false,
+            denial: 'You have no level 2 spell slots available.',
+          },
+        ],
+      },
+    };
+    const deck = buildCombatActionDeck(
+      wizard,
+      [
+        { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+        { name: 'Scorching Ray', level: 2, school: 'evocation', text: '', effect_modeled: true },
+      ],
+      t,
+    );
+    expect(deck.abilityActions.find(a => a.id === 'spell-Fire Bolt')?.disabled).toBe(false);
+    const ray = deck.abilityActions.find(a => a.id === 'spell-Scorching Ray');
+    expect(ray?.disabled).toBe(true);
+    expect(ray?.disabledReason).toMatch(/level 2 spell slots|úroveň kouzla/i);
+  });
+
   it('disables out-of-range modeled spells from combat_tactics.spells', () => {
     const wizard = {
       ...fighter,

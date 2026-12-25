@@ -49,6 +49,18 @@ describe('combatSpellRange', () => {
     expect(text).not.toMatch(/Nepřítel/);
   });
 
+  it('formats slot-level denial via spellbook copy in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Scorching Ray',
+      range_ft: 120,
+      can_cast: false,
+      denial: 'You have no level 2 spell slots available.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 60)).toBe(
+      'You have no spell slots available for this spell level.',
+    );
+  });
+
   it('formats Burning Hands cone denial in Czech without generic reach copy', () => {
     const row: CombatSpellTacticRow = {
       name: 'Burning Hands',
