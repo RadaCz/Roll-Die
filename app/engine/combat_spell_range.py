@@ -113,6 +113,19 @@ def spell_heal_cast_denial(character, spell_name: str) -> str | None:
     return None
 
 
+def spell_aid_cast_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time repeat Aid gate (service_spellcasting) on combat_tactics.spells."""
+    modeled = resolve_modeled_spell_effect(spell_name, character.level)
+    if modeled is None:
+        return None
+    kind = modeled[0]
+    if kind != "aid_hp":
+        return None
+    if character.quest_flags.get("aid_hp_bonus"):
+        return "Aid is already bolstering you. No spell slot was spent."
+    return None
+
+
 def spell_slot_cast_denial(character, spell_name: str) -> str | None:
     """Mirror resolve-time slot gate (service_spellcasting) for combat_tactics.spells."""
     from .spells import spell_level
@@ -190,14 +203,18 @@ def combat_spell_tactics(character) -> list[dict]:
         slot_denial = spell_slot_cast_denial(character, spell_name)
         pairing_denial = spell_turn_pairing_denial(character, spell_name)
         heal_denial = spell_heal_cast_denial(character, spell_name)
+        aid_denial = spell_aid_cast_denial(character, spell_name)
         can_cast = (
             ctx.allowed
             and slot_denial is None
             and pairing_denial is None
             and heal_denial is None
+            and aid_denial is None
         )
         if heal_denial:
             denial = heal_denial
+        elif aid_denial:
+            denial = aid_denial
         elif slot_denial:
             denial = slot_denial
         elif not ctx.allowed:

@@ -164,6 +164,30 @@ def test_combat_tactics_spell_full_health_heal_denial_in_payload(game: GameEngin
     assert by_name["Sacred Flame"]["can_cast"] is True
 
 
+def test_combat_tactics_spell_aid_already_active_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — repeat Aid must mirror resolve on combat_tactics.spells."""
+    hero, monster = _cleric_in_combat(5)
+    hero.spell_slots[2] = 2
+    hero.max_spell_slots[2] = 2
+    if "Aid" not in hero.prepared_spells:
+        hero.prepared_spells.append("Aid")
+    game.resolve_action(hero, "cast Aid", monster)
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    again, _ = game.resolve_action(hero, "cast Aid", monster)
+    assert not again.state_changed
+    assert "bolstering" in again.events[0].casefold()
+
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    aid = by_name["Aid"]
+    assert aid["can_cast"] is False
+    assert aid["denial"]
+    assert "bolstering" in aid["denial"].casefold()
+    assert by_name["Sacred Flame"]["can_cast"] is True
+
+
 def test_combat_tactics_spell_turn_pairing_denial_in_payload(game: GameEngine):
     """Phase 1 #2 — bonus-action spell pairing must mirror resolve on combat_tactics.spells."""
     hero, monster = _cleric_in_combat(5)
