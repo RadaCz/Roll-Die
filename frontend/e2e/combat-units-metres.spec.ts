@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  clickCombatActionIdAwaitState,
   ensureCombatDeckTab,
   fetchCharacterState,
   startCellarCombat,
@@ -88,6 +89,75 @@ test('cs combat rail shows OA hint when engine reports retreat risk in melee', a
   expect(state.combat_tactics?.foe_opportunity_attack_risk).toBe(true);
   await expect(battlefieldTrack).toHaveAttribute('data-oa-risk', 'true');
   await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+});
+
+test('combat rail shows disengage-safe badge when engine sets disengaged', async ({ page, request }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 430, height: 560 });
+  const telegramId = E2E_TELEGRAM_ID.classIdentity + 42_000 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  const token = await apiTelegramToken(request, initData);
+  const created = await request.post(`${API}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Disengage rail',
+      race: 'human',
+      character_class: 'fighter',
+      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
+    },
+  });
+  const fighter = await created.json() as { id: string };
+  await startCellarCombat(request, token, fighter.id, 'goblin scout');
+  patchE2ECombatDistance(fighter.id, 5, 25);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+
+  const combat = page.locator('.combat-screen.combat-v2');
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  const battlefieldTrack = combat.getByTestId('combat-battlefield-track');
+  await expect(battlefieldTrack).toHaveAttribute('data-oa-risk', 'true');
+  await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+
+  await clickCombatActionIdAwaitState(page, 'disengage', {
+    request,
+    token,
+    characterId: fighter.id,
+    label: 'disengage_rail',
+  });
+  await waitForGameScreenIdle(page);
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, fighter.id);
+    return snap.combat_flags?.disengaged === true
+      && snap.combat_tactics?.foe_opportunity_attack_risk === false;
+  }).toBe(true);
+
+  await expect.poll(() => battlefieldTrack.getAttribute('data-oa-risk')).toBe('false');
+  await expect(combat.getByTestId('combat-battlefield-oa-hint')).toHaveCount(0);
+  await expect(combat.getByTestId('combat-battlefield-oa-safe')).toBeVisible();
+
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  await ensureCombatDeckTab(page, 'abilities');
+  const stepBack = deck.locator('[data-combat-action-id="step_back"]');
+  await expect(stepBack).toBeEnabled();
+  const stepTitle = (await stepBack.getAttribute('title')) ?? '';
+  expect(stepTitle.toLowerCase()).not.toContain('opportunity attack');
+  const tacticIds = await deck.locator('[data-combat-action-id]').evaluateAll(nodes =>
+    nodes.map(n => n.getAttribute('data-combat-action-id')).filter(Boolean),
+  );
+  const movementOrder = tacticIds.filter(id =>
+  ['advance', 'disengage', 'step_back', 'sprint', 'defend'].includes(id ?? ''),
+  );
+  const disengageIdx = movementOrder.indexOf('disengage');
+  const stepBackIdx = movementOrder.indexOf('step_back');
+  expect(disengageIdx).toBeGreaterThan(-1);
+  expect(stepBackIdx).toBeGreaterThan(-1);
+  expect(disengageIdx).toBeGreaterThan(stepBackIdx);
 });
 
 test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ page, request }, testInfo) => {
