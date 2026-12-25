@@ -226,3 +226,50 @@ def test_combat_tactics_weapon_shield_conflict_denial_in_payload():
     wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
     assert wr["can_attack"] is False
     assert "shield" in wr.get("denial", "").casefold()
+
+
+def test_combat_tactics_thrown_weapon_in_range_in_payload():
+    """Phase 1 #2 — thrown range must surface when melee cannot reach."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+    from app.engine.models import MonsterState
+
+    game = GameEngine(random.Random(10))
+    hero, _ = _combatant(game)
+    hero.inventory = ["handaxe"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "handaxe")
+    hero.combat_distance_ft = 15
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr.get("attack_mode") == "thrown"
+    assert wr.get("normal_ft") == 20
+
+    monster = MonsterState(
+        name="Goblin",
+        hp=10,
+        max_hp=10,
+        armor_class=12,
+        attack_bonus=3,
+        damage="1d6+1",
+        template_key="goblin",
+    )
+    result, _ = game.resolve_action(hero, "attack Goblin", monster)
+    assert result.state_changed
+    assert any("thrown" in line.casefold() for line in result.events)
+
+
+def test_melee_only_weapon_still_denied_beyond_reach_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(11))
+    hero, _ = _combatant(game)
+    hero.inventory = ["longsword"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longsword")
+    hero.combat_distance_ft = 15
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False

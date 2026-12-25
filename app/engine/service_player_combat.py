@@ -425,7 +425,10 @@ class PlayerCombatSurface:
         blocked_turn = self._engine._begin_player_combat_action(character, action)[1]
         if blocked_turn:
             return self._engine._finish_paralyzed_player_turn(character, action, monster)
-        from .combat_range import attack_is_thrown, evaluate_player_attack_range, has_ammunition
+        from .combat_range import (
+            has_ammunition,
+            player_attack_range_context,
+        )
         from .equipment import equipped_weapon, heavy_weapon_disadvantage, weapon_shield_conflict
 
         weapon = equipped_weapon(character)
@@ -437,14 +440,21 @@ class PlayerCombatSurface:
                 ),
                 monster,
             )
-        thrown = attack_is_thrown(action, weapon)
-        range_ctx = evaluate_player_attack_range(character, weapon, thrown=thrown)
+        range_ctx, thrown = player_attack_range_context(character, weapon, action=action)
         if not range_ctx.allowed:
             return (
                 combat_action_denied(action, range_ctx.denial),
                 monster,
             )
         if weapon.weapon_type == "ranged" and not has_ammunition(character, weapon):
+            return (
+                combat_action_denied(
+                    action,
+                    f"You have no ammunition for {weapon.name}.",
+                ),
+                monster,
+            )
+        if thrown and weapon.ammunition and not has_ammunition(character, weapon):
             return (
                 combat_action_denied(
                     action,
