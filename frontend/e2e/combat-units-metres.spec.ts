@@ -215,6 +215,11 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   await ensureCombatDeckTab(page, 'abilities');
   const advance = deck.locator('[data-combat-action-id="advance"]');
   await expect(advance).toBeEnabled();
+  await expect(advance.getByTestId('combat-tactic-range-badge')).toBeVisible();
+  await ensureCombatDeckTab(page, 'weapons');
+  const attack = deck.locator('[data-combat-action-id="attack"]');
+  await expect(attack.getByTestId('combat-tactic-range-badge')).toBeVisible();
+  await ensureCombatDeckTab(page, 'abilities');
   const stream = playStreamResponse(page);
   await advance.click();
   await stream;
