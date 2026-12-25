@@ -557,6 +557,8 @@ def test_scorching_ray_lethal_multi_attack_beat_retains_enemy_hp_snapshot():
         if b.get("kind") == "attack" and b.get("spell_name") == "Scorching Ray"
     ]
     assert len(rays) == 3
+    assert [b.get("beam_index") for b in rays] == [1, 2, 3]
+    assert all(b.get("beam_total") == 3 for b in rays)
     lethal = [b for b in rays if (b.get("enemy") or {}).get("hp_current") == 0]
     assert lethal, "expected at least one ray beat with foe at 0 HP"
     assert lethal[0].get("enemy") == {

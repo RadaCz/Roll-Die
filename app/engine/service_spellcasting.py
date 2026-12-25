@@ -782,7 +782,7 @@ class SpellcastingPipeline:
                 frost_slow = selected == "Ray of Frost" and surviving_hit
                 chill_heal_block = selected == "Chill Touch" and surviving_hit
                 shocking_no_rx = selected == "Shocking Grasp" and surviving_hit
-                multi_beam = beams > 1 and selected == "Eldritch Blast"
+                multi_beam = beams > 1
                 self._engine._record_resolution_beat(
                     beat_attack(
                         actor="hero",
