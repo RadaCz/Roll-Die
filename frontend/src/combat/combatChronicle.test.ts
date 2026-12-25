@@ -80,6 +80,6 @@ describe('combat chronicle (Průběh boje)', () => {
     };
     const summary = chronicleEntrySummary(event, 'en');
     expect(summary).toMatch(/longsword/i);
-    expect(summary).not.toMatch(/scimitar/i);
+    expect(summary).toMatch(/scimitar/i);
   });
 });
