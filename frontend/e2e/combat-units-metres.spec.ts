@@ -142,6 +142,8 @@ test('combat rail shows disengage-safe badge when engine sets disengaged', async
   await expect(combat.getByTestId('combat-battlefield-oa-safe')).toBeVisible();
 
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  const disengageCard = deck.locator('[data-combat-action-id="disengage"]');
+  await expect(disengageCard).toHaveAttribute('data-disengage-active', 'true');
   await ensureCombatDeckTab(page, 'abilities');
   const stepBack = deck.locator('[data-combat-action-id="step_back"]');
   await expect(stepBack).toBeEnabled();
