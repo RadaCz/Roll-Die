@@ -53,6 +53,10 @@ _COMBAT_CHIP_BEAT_KINDS = frozenset(
         "dash_action",
         "cunning_dash",
         "hide",
+        "action_surge",
+        "preserve_life",
+        "turn_undead",
+        "arcane_recovery",
         "saving_throw",
         "damage",
         "reaction",
@@ -533,6 +537,79 @@ def beat_combat_hide(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_action_surge(
+    *,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Fighter Action Surge — restores main action budget this turn."""
+    beat: dict[str, Any] = {
+        "kind": "action_surge",
+        "actor": "hero",
+        "extra_action": True,
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_preserve_life(
+    *,
+    healing: int,
+    pool_hp: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "preserve_life",
+        "actor": "hero",
+        "healing": int(healing),
+        "pool_hp": int(pool_hp),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_turn_undead(
+    *,
+    dc: int,
+    roll_total: int,
+    save_succeeded: bool,
+    target: str,
+    turned: bool = False,
+    destroyed: bool = False,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "turn_undead",
+        "actor": "hero",
+        "ability": "wisdom",
+        "dc": int(dc),
+        "roll_total": int(roll_total),
+        "save_succeeded": bool(save_succeeded),
+        "target": target,
+    }
+    if turned:
+        beat["turned"] = True
+    if destroyed:
+        beat["destroyed"] = True
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_arcane_recovery(
+    *,
+    slots_restored: dict[int, int],
+    slot_levels_total: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "arcane_recovery",
+        "actor": "hero",
+        "slots_restored": dict(slots_restored),
+        "slot_levels_total": int(slot_levels_total),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_flee(
     *,
     success: bool,
@@ -802,6 +879,47 @@ def finalize_turn_resolution(
                     stealth_total=int(stealth_total),
                     success=bool(hide_facts.get("success")),
                     cunning_action=bool(hide_facts.get("cunning_action")),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    if result.class_facts.get("kind") == "action_surge":
+        beats.append(
+            beat_action_surge(character=character, monster=monster),
+        )
+    cf_kind = result.class_facts.get("kind")
+    if cf_kind == "preserve_life" and result.class_facts.get("healing") is not None:
+        beats.append(
+            beat_preserve_life(
+                healing=int(result.class_facts["healing"]),
+                pool_hp=int(result.class_facts.get("pool_hp") or 0),
+                character=character,
+                monster=monster,
+            )
+        )
+    elif cf_kind == "turn_undead":
+        facts = result.class_facts
+        if facts.get("dc") is not None and facts.get("roll_total") is not None:
+            beats.append(
+                beat_turn_undead(
+                    dc=int(facts["dc"]),
+                    roll_total=int(facts["roll_total"]),
+                    save_succeeded=bool(facts.get("save_succeeded")),
+                    target=str(facts.get("target") or ""),
+                    turned=bool(facts.get("turned")),
+                    destroyed=bool(facts.get("destroyed")),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    elif cf_kind == "arcane_recovery":
+        restored = result.class_facts.get("slots_restored")
+        total = result.class_facts.get("slot_levels_total")
+        if isinstance(restored, dict) and restored and total is not None:
+            beats.append(
+                beat_arcane_recovery(
+                    slots_restored={int(k): int(v) for k, v in restored.items()},
+                    slot_levels_total=int(total),
                     character=character,
                     monster=monster,
                 )

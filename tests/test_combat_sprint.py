@@ -106,6 +106,77 @@ def test_sprint_emits_dash_action_resolution_beat():
     assert dash.get("actor") == "hero"
 
 
+def test_action_surge_emits_resolution_beat():
+    game = GameEngine(random.Random(7))
+    hero, monster = _combat_hero(game, "fighter", level=3)
+    hero.action_surge_available = True
+    game.resolve_action(hero, "attack", monster)
+    hero.combat_flags["action_used"] = True
+    result, _ = game.resolve_action(hero, "action surge", monster)
+    beats = (result.resolution or {}).get("beats") or []
+    surge = next((b for b in beats if b.get("kind") == "action_surge"), None)
+    assert surge is not None
+    assert surge.get("actor") == "hero"
+    assert surge.get("extra_action") is True
+
+
+def test_preserve_life_emits_resolution_beat():
+    game = GameEngine(random.Random(88))
+    hero = game.create_character(1, "Cleric-PL", "human", "cleric")
+    hero.level = 2
+    hero.divine_domain = "life"
+    hero.channel_divinity_available = True
+    hero.hp = 5
+    hero.max_hp = 20
+    hero.in_combat = True
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=20,
+        max_hp=20,
+        armor_class=13,
+        attack_bonus=4,
+        damage="1d6+2",
+        template_key="goblin",
+    )
+    result, _ = game.resolve_action(hero, "preserve life", monster)
+    beats = (result.resolution or {}).get("beats") or []
+    heal = next((b for b in beats if b.get("kind") == "preserve_life"), None)
+    assert heal is not None
+    assert heal.get("healing") == 5
+    assert heal.get("actor") == "hero"
+    assert heal.get("hero", {}).get("hp_current") == 10
+
+
+def test_turn_undead_emits_resolution_beat():
+    game = GameEngine(random.Random(89))
+    hero = game.create_character(1, "Cleric-TU", "human", "cleric")
+    hero.level = 2
+    hero.divine_domain = "life"
+    hero.channel_divinity_available = True
+    hero.in_combat = True
+    mark_player_turn_start(hero)
+    skel = MonsterState(
+        name="Skeleton",
+        hp=12,
+        max_hp=12,
+        armor_class=13,
+        attack_bonus=3,
+        damage="1d6+1",
+        saving_throws={"wisdom": -1},
+        template_key="skeleton",
+    )
+    game.rng.randint = lambda _a, _b: 20
+    result, _ = game.resolve_action(hero, "turn undead", skel)
+    beats = (result.resolution or {}).get("beats") or []
+    turn = next((b for b in beats if b.get("kind") == "turn_undead"), None)
+    assert turn is not None
+    assert turn.get("dc") is not None
+    assert turn.get("roll_total") is not None
+    assert turn.get("save_succeeded") is True
+    assert turn.get("target") == "Skeleton"
+    assert turn.get("actor") == "hero"
+
+
 def test_hide_emits_combat_hide_resolution_beat():
     game = GameEngine(random.Random(42))
     hero, monster = _combat_hero(game, "rogue", level=2)
