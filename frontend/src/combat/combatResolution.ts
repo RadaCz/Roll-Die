@@ -803,6 +803,30 @@ export function chipsFromResolution(
         }
       });
     }
+    const pinnedBeam = pinned?.beam_index;
+    const pinnedTotal = pinned?.beam_total;
+    if (
+      typeof pinnedBeam === 'number'
+      && typeof pinnedTotal === 'number'
+      && pinnedTotal > 1
+      && pinned?.spell_name
+    ) {
+      allBeats.forEach((beat, index) => {
+        if (index === pinnedIndex || beat.actor !== 'hero' || beat.spell_name !== pinned.spell_name) {
+          return;
+        }
+        const beamNo = beat.beam_index;
+        if (typeof beamNo !== 'number' || beamNo >= pinnedBeam) {
+          return;
+        }
+        beatToChips(beat, locale).forEach(chip => {
+          const chipId = `${index}-${chip.id}`;
+          if (!chips.some(existing => existing.id === chipId)) {
+            chips.push({ ...chip, id: chipId });
+          }
+        });
+      });
+    }
   }
   return chips;
 }

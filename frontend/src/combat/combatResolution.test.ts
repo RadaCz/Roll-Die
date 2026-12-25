@@ -232,12 +232,59 @@ describe('AC16-4 resolution chips', () => {
       actor: 'hero',
       spell_name: 'Scorching Ray',
       outcome: 'critical_hit',
+      beam_index: 3,
+      beam_total: 3,
       damage: { total: 12 },
       enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
     };
     const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
     expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
     expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
+  it('keeps earlier Scorching Ray beam chips when combat_beat_focus pins the last ray', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 1,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 14, hp_max: 20 },
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 2,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 8, hp_max: 20 },
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 3,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 2, hp_max: 20 },
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 2 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.includes('beam 1/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('beam 2/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('beam 3/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('14/20'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('2/20'))).toBe(true);
   });
 
   it('surfaces foe HP chip on lethal Eldritch Blast beam beats', () => {
