@@ -305,7 +305,7 @@ async function runClassCombatClarityPlaypass(
     await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
   }
   if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
-    await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+    await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
   } else {
     await waitFreshPlayerTurn(page, request, bearerToken, characterId);
   }
