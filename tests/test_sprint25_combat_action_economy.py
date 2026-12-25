@@ -123,6 +123,26 @@ def test_second_wind_bonus_then_attack_same_turn():
     assert any("Attack" in line for line in result_atk.events)
 
 
+def test_second_wind_mid_turn_economy_snapshot_survives_encode_roundtrip():
+    """Phase 1 #4 — API combat_tactics.economy must match flags after save/load."""
+    game = GameEngine(random.Random(9))
+    game.rng.randint = lambda low, high: high
+    fighter = create_hero("fighter", constitution=14)
+    fighter.hp = 8
+    fighter.second_wind_available = True
+    monster = _player_combat(fighter)
+    result_sw, _ = game.resolve_action(fighter, "second wind", monster)
+    assert result_sw.state_changed
+    assert fighter.combat_turn == "player"
+    snap_before = economy_snapshot(fighter)
+    assert snap_before["bonus_available"] is False
+    assert snap_before["action_available"] is True
+    payload = encode_character_state(asdict(fighter))
+    restored = CharacterState(**decode_character_state(payload))
+    snap_after = economy_snapshot(restored)
+    assert snap_after == snap_before
+
+
 def test_arcane_recovery_blocked_in_combat():
     wizard = create_hero("wizard", intelligence=16)
     wizard.arcane_recovery_available = True
