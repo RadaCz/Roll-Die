@@ -43,6 +43,7 @@ test.describe.configure({ mode: 'serial' });
 
 test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ page, request }, testInfo) => {
   test.setTimeout(180_000);
+  await page.setViewportSize({ width: 430, height: 560 });
   const telegramId = E2E_TELEGRAM_ID.classIdentity + 40_000 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
   await mockTelegramWebApp(page, initData);
@@ -75,6 +76,11 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
 
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
+  const battlefieldTrack = combat.getByTestId('combat-battlefield-track');
+  await expect(battlefieldTrack).toBeVisible();
+  await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', '60');
+  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', 'false');
+  await expect(combat.getByTestId('combat-battlefield-move-band')).toBeVisible();
   const targetContext = combat.getByTestId('combat-action-target-context');
   await expect(targetContext).toContainText(csMetres('18'));
   await expect(combat.locator('.combat-battlefield-caption')).toContainText(csMetres('18'));
@@ -96,6 +102,10 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   expect(distFt).toBeGreaterThan(5);
   expect(moveRemainingFt).toBeGreaterThan(0);
   expect(moveRemainingFt).toBeLessThan(30);
+  await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', String(distFt));
+  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', distFt <= 5 ? 'true' : 'false');
+  const moveBand = combat.getByTestId('combat-battlefield-move-band');
+  await expect(moveBand).toBeVisible();
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
   const battlefieldCaption = combat.locator('.combat-battlefield-caption');
   const distanceLabel = battlefieldCaption.locator('.combat-battlefield-distance strong').first();
@@ -126,5 +136,6 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   await expect(distanceLabel).toHaveText(distanceText);
   await expect(movementStrong).toHaveText(movementText);
   await expect(combat.getByTestId('combat-battlefield-movement').locator('strong')).toHaveText(movementText);
+  await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', String(distAfterReload));
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });
