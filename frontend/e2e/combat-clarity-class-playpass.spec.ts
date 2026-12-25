@@ -7,7 +7,10 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import {
   clickCombatActionIdAwaitState,
   closeCombatTurnIfStalled,
+  combatActionIdEnabled,
+  combatActionRequiresMainAction,
   COMBAT_HIDE_BEAT_MATCH,
+  dismissTurnMomentIfPresent,
   ensureCombatDeckTab,
   ensureHpBelowHalfMax,
   ensureLevelAtLeast,
@@ -18,11 +21,14 @@ import {
   leaveCombatIfNeeded,
   PRESERVE_LIFE_BEAT_MATCH,
   postGameAction,
+  refreshCombatUiAfterFixtureMutation,
   resolvePendingReactionForE2E,
   SECOND_WIND_HEALING_BEAT_MATCH,
+  settleCombatEconomyForMainAction,
   startCellarCombat,
   startCellarCombatViaComposer,
   syncPlayScreen,
+  waitForCombatDeckReady,
   waitForPlayerCombatTurn,
   type CharacterSnapshot,
   type ResolutionBeat,
@@ -34,6 +40,7 @@ import {
   mockTelegramWebApp,
   reloadAndSyncTelegramToken,
   signedTelegramInitData,
+  waitForAdventureComposerReady,
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -50,6 +57,8 @@ type ClassPlaypassCase = {
   chipPattern: RegExp;
   beatMatch: (beat: ResolutionBeat) => boolean;
   deckTab?: 'weapons' | 'spells' | 'items' | 'abilities';
+  /** Default attack — use advance when a level-2 cleric would one-shot the cellar scout after signature. */
+  followUpMainActionId?: string;
 };
 
 /** Player turn with a main action available (API — avoids UI end-turn stalls after spent turns). */
@@ -104,6 +113,18 @@ async function waitFreshPlayerTurn(
   return fetchCharacterState(request, token, characterId);
 }
 
+async function restartCellarCombatInUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await startCellarCombat(request, token, characterId, 'goblin scout');
+  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
+  await syncPlayScreen(page);
+  await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+}
+
 async function runClassCombatClarityPlaypass(
   page: Page,
   request: APIRequestContext,
@@ -112,23 +133,82 @@ async function runClassCombatClarityPlaypass(
   token: string,
   spec: ClassPlaypassCase,
 ) {
+  let bearerToken = token;
   if (spec.prepare) {
-    await spec.prepare(request, token, characterId);
+    await spec.prepare(request, bearerToken, characterId);
+    await page.reload();
+    await reloadAndSyncTelegramToken(page, initData);
+    bearerToken = await apiTelegramToken(request, initData);
+    await dismissTurnMomentIfPresent(page);
+    await clickOverviewResume(page);
+    await startCellarCombat(request, bearerToken, characterId, 'goblin scout');
+    await refreshCombatUiAfterFixtureMutation(page, request, bearerToken, characterId);
+    await syncPlayScreen(page);
+    await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+  } else if (
+    combatActionRequiresMainAction(spec.signatureActionId)
+    || spec.signatureActionId.startsWith('spell-')
+  ) {
+    // Composer entry types "attack …" to surface combat — that spends the main action before signatures like Fire Bolt.
+    await restartCellarCombatInUi(page, request, bearerToken, characterId);
+  } else {
+    await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
   }
-  await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
-  await waitFreshPlayerTurn(page, request, token, characterId);
+  if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
+    await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+  } else {
+    await waitFreshPlayerTurn(page, request, bearerToken, characterId);
+  }
 
   await syncPlayScreen(page);
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
 
   if (spec.deckTab) {
     await ensureCombatDeckTab(page, spec.deckTab);
   }
 
-  let state = await fetchCharacterState(request, token, characterId);
+  let state = await fetchCharacterState(request, bearerToken, characterId);
+  if (!state.in_combat) {
+    await restartCellarCombatInUi(page, request, bearerToken, characterId);
+    if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
+      await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+    } else {
+      await waitFreshPlayerTurn(page, request, bearerToken, characterId);
+    }
+    await dismissTurnMomentIfPresent(page);
+    if (spec.deckTab) {
+      await ensureCombatDeckTab(page, spec.deckTab);
+    }
+    state = await fetchCharacterState(request, bearerToken, characterId);
+  }
+  if (!state.in_combat) {
+    await restartCellarCombatInUi(page, request, bearerToken, characterId);
+    if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
+      await waitForMainActionPlayerTurn(request, bearerToken, characterId);
+    } else {
+      await waitFreshPlayerTurn(page, request, bearerToken, characterId);
+    }
+    if (spec.deckTab) {
+      await ensureCombatDeckTab(page, spec.deckTab);
+    }
+    state = await fetchCharacterState(request, bearerToken, characterId);
+  }
+  if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
+    state = await settleCombatEconomyForMainAction(page, request, bearerToken, characterId);
+    if (spec.deckTab) {
+      await ensureCombatDeckTab(page, spec.deckTab);
+    }
+    await expect.poll(
+      async () => combatActionIdEnabled(page, spec.signatureActionId),
+      { timeout: 30_000, message: `${spec.signatureActionId} must be legal on the combat deck` },
+    ).toBe(true);
+  }
+  state = await fetchCharacterState(request, bearerToken, characterId);
   await clickCombatActionIdAwaitState(page, spec.signatureActionId, {
     request,
-    token,
+    token: bearerToken,
     characterId,
     state,
     label: spec.signatureActionId,
@@ -136,13 +216,17 @@ async function runClassCombatClarityPlaypass(
   await syncPlayScreen(page);
 
   const heroChips = page.getByTestId('combat-hero-outcome-chips');
-  const heroChip = heroChips.locator('.combat-result-chip').first();
-  await expect(heroChip).toBeVisible({ timeout: 20_000 });
-  const chipText = (await heroChip.textContent())?.trim() ?? '';
+  await expect(heroChips).toBeVisible({ timeout: 20_000 });
+  const signatureChip = heroChips.locator('.combat-result-chip').filter({ hasText: spec.chipPattern }).first();
+  await expect(
+    signatureChip,
+    'CombatMoment hero chip must describe signature action',
+  ).toBeVisible({ timeout: 20_000 });
+  const chipText = (await signatureChip.textContent())?.trim() ?? '';
   expect(chipText, 'CombatMoment hero chip must describe signature action').toMatch(spec.chipPattern);
   expect(chipText).not.toMatch(/vs OČ/i);
 
-  const events = await fetchCharacterEvents(request, token, characterId, 40);
+  const events = await fetchCharacterEvents(request, bearerToken, characterId, 40);
   expect(
     journalHasResolutionBeat(events, spec.beatMatch),
     'journal/chronicle must persist matching resolution beat',
@@ -163,45 +247,58 @@ async function runClassCombatClarityPlaypass(
 
   await page.reload();
   await reloadAndSyncTelegramToken(page, initData);
+  bearerToken = await apiTelegramToken(request, initData);
   await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
-  await expect(heroChips.locator('.combat-result-chip').first()).toContainText(chipText.slice(0, 14));
+  await expect(
+    heroChips.locator('.combat-result-chip').filter({ hasText: spec.chipPattern }).first(),
+  ).toContainText(chipText.slice(0, 14));
 
-  const reloadedEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  const reloadedEvents = await fetchCharacterEvents(request, bearerToken, characterId, 40);
   expect(journalHasResolutionBeat(reloadedEvents, spec.beatMatch)).toBe(true);
 
-  state = await fetchCharacterState(request, token, characterId);
+  state = await fetchCharacterState(request, bearerToken, characterId);
   if (!state.in_combat) {
-    await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
-    await syncPlayScreen(page);
-    await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+    await restartCellarCombatInUi(page, request, bearerToken, characterId);
   }
-  state = await waitForMainActionPlayerTurn(request, token, characterId);
+  state = await waitForMainActionPlayerTurn(request, bearerToken, characterId);
   if (!state.in_combat) {
-    await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
-    await syncPlayScreen(page);
-    await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
-    state = await waitForMainActionPlayerTurn(request, token, characterId);
+    await restartCellarCombatInUi(page, request, bearerToken, characterId);
+    state = await waitForMainActionPlayerTurn(request, bearerToken, characterId);
   }
+  state = await settleCombatEconomyForMainAction(page, request, bearerToken, characterId);
   await syncPlayScreen(page);
-  await ensureCombatDeckTab(page, 'weapons');
-  const attackBtn = page.getByRole('group', { name: /combat actions|bojové akce/i })
-    .locator('[data-combat-action-id^="attack"]').first();
-  if (!(await attackBtn.isEnabled().catch(() => false)) && await page.locator('[data-combat-action-id="advance"]').isEnabled().catch(() => false)) {
-    await clickCombatActionIdAwaitState(page, 'advance', { request, token, characterId, state, label: 'advance' });
-    state = await fetchCharacterState(request, token, characterId);
-    await syncPlayScreen(page);
+  const followUpId = spec.followUpMainActionId ?? 'attack';
+  if (followUpId === 'attack') {
+    await ensureCombatDeckTab(page, 'weapons');
+    const attackBtn = page.getByRole('group', { name: /combat actions|bojové akce/i })
+      .locator('[data-combat-action-id^="attack"]').first();
+    if (!(await attackBtn.isEnabled().catch(() => false)) && await page.locator('[data-combat-action-id="advance"]').isEnabled().catch(() => false)) {
+      await clickCombatActionIdAwaitState(page, 'advance', { request, token: bearerToken, characterId, state, label: 'advance' });
+      state = await fetchCharacterState(request, bearerToken, characterId);
+      await syncPlayScreen(page);
+    }
+    await expect(attackBtn).toBeEnabled({ timeout: 12_000 });
+    await clickCombatActionIdAwaitState(page, await attackBtn.getAttribute('data-combat-action-id') ?? 'attack', {
+      request,
+      token: bearerToken,
+      characterId,
+      state,
+      label: 'attack',
+    });
+  } else {
+    const followUpBtn = page.locator(`[data-combat-action-id="${followUpId}"]`);
+    await expect(followUpBtn).toBeEnabled({ timeout: 12_000 });
+    await clickCombatActionIdAwaitState(page, followUpId, {
+      request,
+      token: bearerToken,
+      characterId,
+      state,
+      label: followUpId,
+    });
   }
-  await expect(attackBtn).toBeEnabled({ timeout: 12_000 });
-  await clickCombatActionIdAwaitState(page, await attackBtn.getAttribute('data-combat-action-id') ?? 'attack', {
-    request,
-    token,
-    characterId,
-    state,
-    label: 'attack',
-  });
-  const afterAttack = await fetchCharacterState(request, token, characterId);
+  const afterAttack = await fetchCharacterState(request, bearerToken, characterId);
   expect(afterAttack.in_combat, 'fight must continue after signature + attack').toBe(true);
 }
 
@@ -234,6 +331,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     },
     prepare: async (request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
+      await leaveCombatForPrep(request, token, id);
     },
     signatureActionId: 'hide',
     chipPattern: /Hide|Skrýt|Stealth|Lstivá akce/i,
@@ -262,6 +360,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     chipPattern: /Preserve Life|Zachovat život|\+.*HP|\+.*ŽP/i,
     beatMatch: PRESERVE_LIFE_BEAT_MATCH,
     deckTab: 'abilities',
+    followUpMainActionId: 'advance',
   },
   {
     name: 'wizard',
@@ -278,6 +377,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     chipPattern: /Fire Bolt|Ohnivý paprsek|damage|poškození|zásah|hit/i,
     beatMatch: FIRE_BOLT_BEAT_MATCH,
     deckTab: 'spells',
+    followUpMainActionId: 'advance',
   },
 ];
 
@@ -325,9 +425,15 @@ for (const spec of PLAYPASS_CASES) {
     const telegramId = E2E_TELEGRAM_ID.classIdentity + spec.telegramOffset + testInfo.workerIndex;
     const initData = signedTelegramInitData(telegramId);
     await mockTelegramWebApp(page, initData);
+    await page.goto('/');
     const token = await apiTelegramToken(request, initData);
 
     await completeCharacterWizard(page, wizardOptionsFromCreateBody(spec.createBody));
+    await waitForAdventureComposerReady(page);
+    await expect.poll(
+      () => page.evaluate(() => localStorage.getItem('active_character_id')),
+      { message: 'UI wizard must persist active_character_id on app origin' },
+    ).not.toBeNull();
     const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     expect(characterId).toBeTruthy();
 
