@@ -89,6 +89,10 @@ test('cs combat rail shows OA hint when engine reports retreat risk in melee', a
   expect(state.combat_tactics?.foe_opportunity_attack_risk).toBe(true);
   await expect(battlefieldTrack).toHaveAttribute('data-oa-risk', 'true');
   await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+  await ensureCombatDeckTab(page, 'abilities');
+  const deckOa = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  const stepBackOa = deckOa.locator('[data-combat-action-id="step_back"]');
+  await expect(stepBackOa.getByTestId('combat-tactic-oa-badge')).toBeVisible();
 });
 
 test('combat rail shows disengage-safe badge when engine sets disengaged', async ({ page, request }, testInfo) => {
@@ -144,6 +148,7 @@ test('combat rail shows disengage-safe badge when engine sets disengaged', async
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   const disengageCard = deck.locator('[data-combat-action-id="disengage"]');
   await expect(disengageCard).toHaveAttribute('data-disengage-active', 'true');
+  await expect(disengageCard.getByTestId('combat-tactic-disengage-badge')).toBeVisible();
   await ensureCombatDeckTab(page, 'abilities');
   const stepBack = deck.locator('[data-combat-action-id="step_back"]');
   await expect(stepBack).toBeEnabled();
