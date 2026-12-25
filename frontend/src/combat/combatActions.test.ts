@@ -502,6 +502,29 @@ describe('combatActions', () => {
     expect(deck.tactics.some(a => a.id === 'sprint')).toBe(false);
   });
 
+  it('shows Attack ×2 only when weapon_range attack_strokes is 2', () => {
+    const dual: Character = {
+      ...fighter,
+      level: 5,
+      extra_attack_available: true,
+      combat_tactics: {
+        weapon_range: { can_attack: true, normal_ft: 5, attack_strokes: 2 },
+      },
+    };
+    const attackDual = buildCombatActionDeck(dual, spells, t).main.find(a => a.id === 'attack');
+    expect(attackDual?.label).toBe('Attack ×2');
+
+    const loading: Character = {
+      ...dual,
+      combat_tactics: {
+        weapon_range: { can_attack: true, normal_ft: 80, attack_strokes: 1 },
+      },
+    };
+    const attackSingle = buildCombatActionDeck(loading, spells, t).main.find(a => a.id === 'attack');
+    expect(attackSingle?.label).toBe('Attack');
+    expect(attackSingle?.description).not.toMatch(/Extra Attack/);
+  });
+
   it('surfaces Second Wind on class power strip without opening spell panel', () => {
     const wind = {
       ...fighter,

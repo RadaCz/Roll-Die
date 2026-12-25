@@ -11,6 +11,7 @@ export interface CombatTactics {
     normal_ft?: number;
     long_ft?: number | null;
     can_attack?: boolean;
+    attack_strokes?: number;
     disadvantage_reason?: string | null;
     denial?: string;
   };

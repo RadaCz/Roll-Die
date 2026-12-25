@@ -339,11 +339,17 @@ export function buildCombatActionDeck(
       ? formatWeaponRangeDenialShort(positioning.weapon_range, locale, positioning.distance_ft)
       : positioning?.weapon_range?.denial;
 
-  const extraAttackFighter = (
-    character.character_class === 'fighter'
-    && (character.level ?? 1) >= 5
-    && character.extra_attack_available !== false
-  );
+  const attackStrokes =
+    typeof positioning?.weapon_range?.attack_strokes === 'number'
+      ? positioning.weapon_range.attack_strokes
+      : (
+          character.character_class === 'fighter'
+          && (character.level ?? 1) >= 5
+          && character.extra_attack_available !== false
+            ? 2
+            : 1
+        );
+  const extraAttackFighter = attackStrokes >= 2;
   const attack = wrap(
     character,
     playerTurn,
