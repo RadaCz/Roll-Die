@@ -103,7 +103,15 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   expect(moveRemainingFt).toBeGreaterThan(0);
   expect(moveRemainingFt).toBeLessThan(30);
   await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', String(distFt));
-  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', distFt <= 5 ? 'true' : 'false');
+  const inMeleeAfterAdvance = distFt <= 5;
+  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', inMeleeAfterAdvance ? 'true' : 'false');
+  if (inMeleeAfterAdvance && moveRemainingFt > 0) {
+    const oaRiskAttr = await battlefieldTrack.getAttribute('data-oa-risk');
+    expect(oaRiskAttr === 'true' || oaRiskAttr === 'false').toBe(true);
+    if (oaRiskAttr === 'true') {
+      await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+    }
+  }
   const moveBand = combat.getByTestId('combat-battlefield-move-band');
   await expect(moveBand).toBeVisible();
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
