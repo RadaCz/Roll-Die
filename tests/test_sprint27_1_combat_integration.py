@@ -87,6 +87,43 @@ def test_ensure_encounter_distance_idempotent(game: GameEngine):
     assert hero.combat_distance_ft == 60 and not second
 
 
+def test_combat_tactics_foe_opportunity_attack_risk_matches_engine(game: GameEngine):
+    """Phase 1 #2 — API exposes step-back OA risk; Shocking Grasp rider clears it."""
+    from app.api import character_api_payload
+    from app.engine.combat_reactions import FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS
+
+    hero = game.create_character(3, "Wiz", "human", "wizard")
+    hero.intelligence = 18
+    hero.known_spells = hero.prepared_spells = ["Shocking Grasp", "Fire Bolt", "Mage Hand", "Light"]
+    hero.spell_slots = {1: 2}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 5
+    hero.combat_movement_remaining_ft = 30
+    hero.combat_flags = {}
+    hero.combatant = {"name": "Goblin", "hp": 40, "max_hp": 40, "armor_class": 5}
+    monster = MonsterState(
+        name="Goblin",
+        hp=40,
+        max_hp=40,
+        armor_class=5,
+        attack_bonus=2,
+        damage="1d6",
+        template_key="goblin",
+    )
+    game.rng.randint = lambda a, b: 18 if b == 20 else 4
+
+    at_risk = character_api_payload(hero)["combat_tactics"]
+    assert at_risk["foe_opportunity_attack_risk"] is True
+
+    cast, _ = game.resolve_action(hero, "cast Shocking Grasp at goblin", monster)
+    assert cast.state_changed
+    assert hero.combat_flags.get(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS)
+
+    after_grasp = character_api_payload(hero)["combat_tactics"]
+    assert after_grasp["foe_opportunity_attack_risk"] is False
+
+
 def test_kobold_enemy_ranged_at_distance(game: GameEngine):
     hero = game.create_character(1, "Target", "human", "fighter")
     hero.in_combat = True

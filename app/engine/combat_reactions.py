@@ -60,6 +60,27 @@ def enemy_reaction_spent(character: CharacterState) -> bool:
     return bool(character.combat_flags.get(FLAG_ENEMY_REACTION_USED))
 
 
+def player_voluntary_retreat_opportunity_risk(character: CharacterState) -> bool:
+    """Whether step-back from the current tile could provoke the active foe's OA.
+
+    Mirrors ``maybe_opportunity_after_player_move`` preconditions for UI tactics.
+    """
+    from .combat_positioning import movement_remaining
+
+    if not character.in_combat or character.combat_turn != "player":
+        return False
+    distance = max(0, int(getattr(character, "combat_distance_ft", 0) or 0))
+    if distance > MELEE_REACH_FT or movement_remaining(character) <= 0:
+        return False
+    if is_disengaged(character):
+        return False
+    if enemy_reaction_spent(character):
+        return False
+    if character.combat_flags.get(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS):
+        return False
+    return True
+
+
 def spend_enemy_reaction(character: CharacterState) -> tuple[bool, str]:
     from .chapter_one_prep import prisoner_freed_blocks_enemy_reaction
 

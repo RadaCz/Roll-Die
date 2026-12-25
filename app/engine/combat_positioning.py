@@ -205,8 +205,11 @@ def enemy_can_ranged_attack(character: CharacterState, profile: MonsterCombatPro
 
 
 def positioning_facts(character: CharacterState) -> dict:
+    from .combat_reactions import player_voluntary_retreat_opportunity_risk
+
     return {
         "distance_ft": max(0, int(character.combat_distance_ft or 0)),
         "movement_remaining_ft": movement_remaining(character),
         "speed_ft": int(character.speed or 30),
+        "foe_opportunity_attack_risk": player_voluntary_retreat_opportunity_risk(character),
     }
