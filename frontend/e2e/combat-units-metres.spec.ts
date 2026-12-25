@@ -25,7 +25,7 @@ import {
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
-function patchE2ECombatDistance(characterId: string, distanceFt: number) {
+function patchE2ECombatDistance(characterId: string, distanceFt: number, movementFt?: number) {
   const dbDir = process.env.E2E_DATABASE_DIRECTORY;
   const e2ePython = process.env.E2E_PYTHON;
   if (!dbDir || !e2ePython) {
@@ -33,13 +33,62 @@ function patchE2ECombatDistance(characterId: string, distanceFt: number) {
   }
   const dbPath = path.join(dbDir, 'e2e.db');
   const grantScript = path.join(REPO_ROOT, 'frontend/e2e/support/grant-character-spells.py');
-  execFileSync(e2ePython, [grantScript, dbPath, characterId, '--distance-ft', String(distanceFt)], {
+  const args = [grantScript, dbPath, characterId, '--distance-ft', String(distanceFt)];
+  if (movementFt != null) {
+    args.push('--movement-ft', String(movementFt));
+  }
+  execFileSync(e2ePython, args, {
     cwd: REPO_ROOT,
     stdio: 'pipe',
   });
 }
 
 test.describe.configure({ mode: 'serial' });
+
+test('cs combat rail shows OA hint when engine reports retreat risk in melee', async ({ page, request }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 430, height: 560 });
+  const telegramId = E2E_TELEGRAM_ID.classIdentity + 41_000 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
+  await mockTelegramWebApp(page, initData);
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('app_locale', 'cs');
+    } catch {
+      /* ignore */
+    }
+  });
+  const token = await apiTelegramToken(request, initData);
+  const created = await request.post(`${API}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Melee OA rail',
+      race: 'human',
+      character_class: 'fighter',
+      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
+    },
+  });
+  const fighter = await created.json() as { id: string };
+  await startCellarCombat(request, token, fighter.id, 'goblin scout');
+  patchE2ECombatDistance(fighter.id, 5, 25);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+
+  const combat = page.locator('.combat-screen.combat-v2');
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  const battlefieldTrack = combat.getByTestId('combat-battlefield-track');
+  await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', '5');
+  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', 'true');
+
+  const state = await fetchCharacterState(request, token, fighter.id);
+  expect(state.combat_tactics?.foe_opportunity_attack_risk).toBe(true);
+  await expect(battlefieldTrack).toHaveAttribute('data-oa-risk', 'true');
+  await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+});
 
 test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ page, request }, testInfo) => {
   test.setTimeout(180_000);
@@ -106,8 +155,13 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const inMeleeAfterAdvance = distFt <= 5;
   await expect(battlefieldTrack).toHaveAttribute('data-in-melee', inMeleeAfterAdvance ? 'true' : 'false');
   if (inMeleeAfterAdvance && moveRemainingFt > 0) {
+    const engineOaRisk = state.combat_tactics?.foe_opportunity_attack_risk;
     const oaRiskAttr = await battlefieldTrack.getAttribute('data-oa-risk');
-    expect(oaRiskAttr === 'true' || oaRiskAttr === 'false').toBe(true);
+    if (engineOaRisk === true || engineOaRisk === false) {
+      expect(oaRiskAttr).toBe(engineOaRisk ? 'true' : 'false');
+    } else {
+      expect(oaRiskAttr === 'true' || oaRiskAttr === 'false').toBe(true);
+    }
     if (oaRiskAttr === 'true') {
       await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
     }
