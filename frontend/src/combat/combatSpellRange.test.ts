@@ -22,6 +22,12 @@ const t = (s: string) => {
   if (s === 'Mage Armor is already protecting you. No spell slot was spent.') {
     return 'Mage Armor tě už chrání. Žádný slot se nečerpal.';
   }
+  if (
+    s ===
+    'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.'
+  ) {
+    return 'Ušetření umírajícího pomáhí jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.';
+  }
   return s;
 };
 
@@ -109,6 +115,19 @@ describe('combatSpellRange', () => {
     };
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
       'Mage Armor tě už chrání. Žádný slot se nečerpal.',
+    );
+  });
+
+  it('formats Spare the Dying standing denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Spare the Dying',
+      range_ft: null,
+      can_cast: false,
+      denial:
+        'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
+      'Ušetření umírajícího pomáhí jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
     );
   });
 

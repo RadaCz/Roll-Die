@@ -35,6 +35,8 @@ const SPELL_MAGE_ARMOR_WORN_ARMOR_DENIAL =
   /^Mage Armor has no effect while you wear armor\. No spell slot was spent\./;
 const SPELL_MAGE_ARMOR_ALREADY_ACTIVE_DENIAL =
   /^Mage Armor is already protecting you\. No spell slot was spent\./;
+const SPELL_SPARE_DYING_STANDING_DENIAL =
+  /^Spare the Dying only steadies a creature at 0 hit points\. You are still standing, so nothing changes\./;
 
 export function formatSpellRangeDenial(
   row: CombatSpellTacticRow,
@@ -67,6 +69,13 @@ export function formatSpellRangeDenial(
     return locale === 'en'
       ? row.denial
       : t('Mage Armor is already protecting you. No spell slot was spent.');
+  }
+  if (row.denial && SPELL_SPARE_DYING_STANDING_DENIAL.test(row.denial)) {
+    return locale === 'en'
+      ? row.denial
+      : t(
+          'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.',
+        );
   }
   if (locale === 'en' && row.denial) {
     return row.denial;
