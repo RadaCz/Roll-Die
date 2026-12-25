@@ -94,10 +94,14 @@ test('Sprint 25 — bonus then action economy & reload', async ({ page, request 
   const economyFold = combat.locator('details.combat-economy-fold');
   await economyFold.locator('summary').click();
   const economyStrip = page.getByTestId('combat-action-economy');
-  await expect(economyStrip).toContainText(/Bonus action — spent|Bonusová akce — použit/i);
-  await expect(economyStrip).toContainText(/Main action(?! — spent)|Hlavní akce(?! — použit)/i);
-  const economyText = (await economyStrip.innerText()).trim();
-  expect(economyText.length).toBeGreaterThan(0);
+  const economyItems = economyStrip.locator('li');
+  await expect(economyItems).toHaveCount(3);
+  const mainLabel = (await economyItems.nth(0).innerText()).trim();
+  const bonusLabel = (await economyItems.nth(1).innerText()).trim();
+  const reactionLabel = (await economyItems.nth(2).innerText()).trim();
+  expect(mainLabel).toMatch(/Main action$|Hlavní akce$/i);
+  expect(bonusLabel).toMatch(/Bonus action — spent|Bonusová akce — použit/i);
+  expect(reactionLabel).toMatch(/Reaction$|Reakce$/i);
 
   await page.reload();
   await reloadAndSyncTelegramToken(page, initData);
@@ -105,7 +109,9 @@ test('Sprint 25 — bonus then action economy & reload', async ({ page, request 
   await waitForGameScreenIdle(page);
   await expect(combat).toBeVisible({ timeout: 30_000 });
   await economyFold.locator('summary').click();
-  await expect(economyStrip).toHaveText(economyText);
+  await expect(economyItems.nth(0)).toHaveText(mainLabel);
+  await expect(economyItems.nth(1)).toHaveText(bonusLabel);
+  await expect(economyItems.nth(2)).toHaveText(reactionLabel);
 
   const reloaded = await fetchCharacterState(request, token, fighter.id);
   expect(reloaded.in_combat).toBe(true);
