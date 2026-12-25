@@ -476,59 +476,6 @@ export async function seedSpentReactionEnemyTurn(
   expect(response.ok(), 'E2E spent reaction enemy turn failed').toBeTruthy();
 }
 
-/**
- * Spend the hero reaction through streamed `/actions` (Shield cast), then advance to enemy turn.
- * Wizard with Shield prepared required — no `__e2e/spent-reaction-enemy-turn`.
- */
-export async function awaitOrganicSpentReactionEnemyTurnViaActions(
-  request: APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  const opened = await awaitOrganicShieldReactionViaActions(request, token, characterId);
-  expect(isCombatReactionPending(opened)).toBe(true);
-  expect((opened.combat_reaction_pending as { kind?: string } | undefined)?.kind).toBe('shield_vs_attack');
-  await postGameAction(request, token, characterId, 'cast Shield');
-  await expect.poll(async () => {
-    const probe = await fetchCharacterState(request, token, characterId);
-    const economy = probe.combat_tactics?.economy as { reaction_used?: boolean } | undefined;
-    return (
-      probe.combat_flags?.reaction_used === true
-      || economy?.reaction_used === true
-    ) && probe.combat_tactics?.economy?.reaction_available === false;
-  }, { timeout: 20_000 }).toBe(true);
-  let state = await fetchCharacterState(request, token, characterId);
-  expect(isCombatReactionPending(state)).toBe(false);
-
-  for (let guard = 0; guard < 20; guard += 1) {
-    state = await fetchCharacterState(request, token, characterId);
-    if (!state.in_combat) {
-      throw new Error('Combat ended before enemy turn after spending Shield reaction');
-    }
-    if (state.combat_turn === 'enemy') {
-      expect(state.combat_flags?.reaction_used).toBe(true);
-      expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
-      return state;
-    }
-    if (state.combat_turn === 'player') {
-      await postGameAction(request, token, characterId, 'end turn');
-      await closeCombatTurnIfStalled(request, token, characterId);
-      continue;
-    }
-    if (state.combat_turn === 'reaction' || isCombatReactionPending(state)) {
-      await postGameAction(request, token, characterId, 'decline reaction');
-      continue;
-    }
-    await closeCombatTurnIfStalled(request, token, characterId);
-  }
-
-  await expect.poll(async () => {
-    const probe = await fetchCharacterState(request, token, characterId);
-    return probe.in_combat && probe.combat_turn === 'enemy' && probe.combat_flags?.reaction_used === true;
-  }, { timeout: 30_000 }).toBe(true);
-  return fetchCharacterState(request, token, characterId);
-}
-
 /** Deterministic cellar animated armor fight for metal-armor Shocking Grasp E2E. */
 export async function seedCellarAnimatedArmorCombat(
   request: APIRequestContext,
