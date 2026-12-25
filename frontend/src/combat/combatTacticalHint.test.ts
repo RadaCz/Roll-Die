@@ -177,6 +177,20 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.summary).toMatch(/Disengage/i);
   });
 
+  it('skips OA retreat coaching when engine clears foe_opportunity_attack_risk', () => {
+    const afterGrasp: Character = {
+      ...base,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        foe_opportunity_attack_risk: false,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    expect(buildTacticalCombatHint(afterGrasp, 'en', identityT, [])).toBeNull();
+  });
+
   it('suppresses melee retreat hint during a pending reaction window', () => {
     const reaction: Character = {
       ...base,

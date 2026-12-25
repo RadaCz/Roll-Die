@@ -79,6 +79,8 @@ export interface Character {
     distance_ft?: number;
     movement_remaining_ft?: number;
     speed_ft?: number;
+    /** Engine mirror of step-back OA risk (Disengage, spent foe reaction, Shocking Grasp, …). */
+    foe_opportunity_attack_risk?: boolean;
     weapon_range?: Record<string, unknown>;
     spells?: Array<{
       name: string;

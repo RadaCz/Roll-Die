@@ -292,13 +292,17 @@ export function buildTacticalCombatHint(
     const moveLeft = Math.max(0, tactics.movement_remaining_ft ?? 0);
     const disengaged = Boolean(character.combat_flags?.disengaged);
     const enemyReacted = Boolean(character.combat_flags?.enemy_reaction_used);
+    const graspLocksReactions = Boolean(character.combat_flags?.enemy_shocking_grasp_no_reactions);
+    const retreatOaRisk = tactics.foe_opportunity_attack_risk ?? (
+      moveLeft > 0 && !disengaged && !enemyReacted && !graspLocksReactions
+    );
     if (disengaged) {
       return {
         summary: t('Combat hint: disengage active — retreat without provoking opportunity attacks.'),
         detail: t('Combat hint: disengage detail — step back uses movement only.'),
       };
     }
-    if (moveLeft > 0 && !enemyReacted) {
+    if (retreatOaRisk) {
       const isRogueCunning = character.character_class === 'rogue' && (character.level ?? 1) >= 2;
       return {
         summary: t(

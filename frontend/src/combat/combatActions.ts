@@ -416,14 +416,17 @@ export function buildCombatActionDeck(
 
   const reachFt = positioning?.weapon_range?.normal_ft ?? 5;
   const distanceFt = positioning?.distance_ft;
-  const oaRisk = Boolean(
-    positioning
-    && distanceFt != null
-    && distanceFt <= reachFt
-    && moveStep > 0
-    && !character.combat_flags?.disengaged
-    && !character.combat_flags?.enemy_reaction_used,
-  );
+  const oaRisk =
+    positioning?.foe_opportunity_attack_risk
+    ?? Boolean(
+      positioning
+        && distanceFt != null
+        && distanceFt <= reachFt
+        && moveStep > 0
+        && !character.combat_flags?.disengaged
+        && !character.combat_flags?.enemy_reaction_used
+        && !character.combat_flags?.enemy_shocking_grasp_no_reactions,
+    );
 
   const tacticActions: CombatActionItem[] = [];
   if (character.in_combat && playerTurn) {

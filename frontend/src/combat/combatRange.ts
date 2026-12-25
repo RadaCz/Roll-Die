@@ -4,6 +4,7 @@ export interface CombatTactics {
   distance_ft?: number;
   movement_remaining_ft?: number;
   speed_ft?: number;
+  foe_opportunity_attack_risk?: boolean;
   weapon_range?: {
     weapon_key?: string;
     weapon_type?: string;
