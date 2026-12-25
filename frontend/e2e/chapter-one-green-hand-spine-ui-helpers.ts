@@ -274,26 +274,42 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
 
+  const crateSealsExposed = async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.broken_moon_sera_exposed);
+  };
   if (natural) {
-    await clickSuggestedChip(page, /Investigate crate|Investigate|Vyšetři|crate seals/i);
+    await clickChallenge(
+      /Investigate crate|Investigate|Vyšetři|crate seals/i,
+      crateSealsExposed,
+    );
+    state = await fetchCharacterState(request, token, characterId);
+    if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
+      await submitNaturalAction('investigate the crate seals');
+      try {
+        await expect.poll(crateSealsExposed, { timeout: FIRST_NATURAL_SKILL_POLL_MS }).toBe(true);
+      } catch {
+        // Natural retries exhausted — coin path closes the pier without a shrine report leg.
+      }
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
+      await submitNaturalAction('pay Sera crate hush gold');
+    }
   } else {
     await clickSkillChipHarness(
       /Investigate crate|Investigate|Vyšetři|crate seals/i,
-      async () => {
-        const s = await fetchCharacterState(request, token, characterId);
-        return Boolean(s.quest_flags?.broken_moon_sera_exposed);
-      },
+      crateSealsExposed,
       120_000,
     );
   }
-  state = await fetchCharacterState(request, token, characterId);
-  if (natural && !state.quest_flags?.broken_moon_sera_exposed) {
-    await submitNaturalAction('pay Sera crate hush gold');
-  }
 
-  await travelToGoblinMarket(page);
-  await travelToShrineViaComposer(page);
-  await clickSuggestedChip(page, /Show Caldus the broken-moon crate|crate seals|Caldus.*crate/i);
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
+    await travelToGoblinMarket(page);
+    await travelToShrineViaComposer(page);
+    await clickSuggestedChip(page, /Show Caldus the broken-moon crate|crate seals|Caldus.*crate/i);
+  }
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(
