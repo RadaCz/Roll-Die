@@ -805,6 +805,38 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(beat, 'cs')[0]?.label).not.toMatch(/Požehnání/i);
   });
 
+  it('surfaces hero HP chip on standalone saving_throw beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'saving_throw',
+      source_id: 'bell_warden_bell_chorus',
+      ability: 'wisdom',
+      dc: 13,
+      success: false,
+      roll: { natural: 6, modifier: 1, total: 7 },
+      hero: { hp_current: 4, hp_max: 22 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'save')).toBe(true);
+    expect(en.some(c => c.id === 'hero-hp' && c.label === 'Hero: 4/22 HP')).toBe(true);
+  });
+
+  it('surfaces hero HP chip when spell save damage pins post-roll vitals', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 8,
+      dc: 13,
+      hero: { hp_current: 0, hp_max: 18 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-save')).toBe(true);
+    expect(en.some(c => c.id === 'hero-hp' && c.label === 'Hero: 0/18 HP')).toBe(true);
+  });
+
   it('surfaces forced movement without opportunity attack on movement beats', () => {
     const beat: TurnResolutionBeat = {
       kind: 'movement',

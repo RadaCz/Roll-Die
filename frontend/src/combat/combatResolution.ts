@@ -532,6 +532,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: ok ? 'hit' : 'miss',
       });
     }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -665,12 +666,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         });
       }
     }
-    const enemy = beat.enemy;
-    if (enemy?.name && enemy.hp_current != null) {
-      const foe = displayCreature(enemy.name, locale);
-      const chip = hpChip('enemy-hp', foe, enemy.hp_current, enemy.hp_max, locale);
-      if (chip) chips.push(chip);
-    }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
