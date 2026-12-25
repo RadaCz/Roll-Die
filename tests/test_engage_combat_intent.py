@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from app.engine.intent import ATTACK, ENGAGE, parse_action_intent
+from app.engine.intent import ATTACK, ENGAGE, UNKNOWN, parse_action_intent
 from app.engine.models import RollResult
 from app.engine.service import GameEngine
 
@@ -13,6 +13,14 @@ def test_intent_recognizes_engage_before_attack():
     assert parse_action_intent("confront the goblin scout").kind == ENGAGE
     assert parse_action_intent("fight the goblin scout").kind == ENGAGE
     assert parse_action_intent("attack the goblin scout").kind == ATTACK
+
+
+def test_social_confront_nib_is_not_engage():
+    """Market chips use confront Nib with … — must not open combat engage routing."""
+    assert (
+        parse_action_intent("confront Nib with the broken-moon brass token").kind == UNKNOWN
+    )
+    assert parse_action_intent("confront Nib with the bandit ledger").kind == UNKNOWN
 
 
 def test_engage_opens_combat_without_spending_main_action():

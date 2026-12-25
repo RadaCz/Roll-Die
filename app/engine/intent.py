@@ -69,8 +69,12 @@ CAST_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
+# Combat entry uses "confront the <foe>" — not social chips like "confront Nib with the …".
 ENGAGE_PATTERN = re.compile(
-    r"\b(confront|face|engage|challenge|fight|bojuj|vyzvi|postav\s+se)\b",
+    r"\b(?:"
+    r"(?:confront|face|engage|challenge|fight)\s+the\b"
+    r"|(?:bojuj|vyzvi|postav\s+se)\b"
+    r")",
     re.IGNORECASE,
 )
 REST_PATTERN = re.compile(
