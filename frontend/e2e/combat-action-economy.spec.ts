@@ -7,7 +7,7 @@ import {
   refreshCombatUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
   awaitOrganicShieldReactionViaActions,
-  seedSpentReactionEnemyTurn,
+  awaitOrganicSpentReactionEnemyTurnViaActions,
   startCellarCombat,
   syncPlayScreen,
   waitForJournalResolutionBeat,
@@ -194,23 +194,10 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   await mockTelegramWebApp(page, initData);
   const token = await apiTelegramToken(request, initData);
 
-  const fighter = await request.post(`${API}/characters`, {
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    data: {
-      name: 'Spent Reaction Fighter',
-      race: 'human',
-      character_class: 'fighter',
-      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
-    },
-  }).then(async (r) => {
-    expect(r.ok()).toBeTruthy();
-    return r.json() as Promise<{ id: string }>;
-  });
+  const wizard = await createShieldWizard(request, token, 'Spent Reaction Wizard');
 
-  await startCellarCombat(request, token, fighter.id, 'goblin scout');
-  await seedSpentReactionEnemyTurn(request, token, fighter.id);
-
-  const state = await fetchCharacterState(request, token, fighter.id);
+  await startCellarCombat(request, token, wizard.id, 'goblin scout');
+  const state = await awaitOrganicSpentReactionEnemyTurnViaActions(request, token, wizard.id);
   expect(state.in_combat).toBe(true);
   expect(state.combat_turn).toBe('enemy');
   expect(state.combat_flags?.reaction_used).toBe(true);
@@ -229,7 +216,7 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   await waitForGameScreenIdle(page);
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
 
-  const reloaded = await fetchCharacterState(request, token, fighter.id);
+  const reloaded = await fetchCharacterState(request, token, wizard.id);
   expect(reloaded.in_combat).toBe(true);
   expect(reloaded.combat_turn).toBe('enemy');
   expect(reloaded.combat_flags?.reaction_used).toBe(true);
