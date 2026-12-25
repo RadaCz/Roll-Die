@@ -123,6 +123,10 @@ def spell_mage_armor_cast_denial(character, spell_name: str) -> str | None:
         return (
             "Mage Armor has no effect while you wear armor. No spell slot was spent."
         )
+    from .concentration import mage_armor_applies
+
+    if mage_armor_applies(character):
+        return "Mage Armor is already protecting you. No spell slot was spent."
     return None
 
 

@@ -210,6 +210,25 @@ def test_combat_tactics_spell_turn_pairing_denial_in_payload(game: GameEngine):
     assert by_name["Sacred Flame"]["can_cast"] is True
 
 
+def test_combat_tactics_spell_mage_armor_already_active_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — repeat Mage Armor while buff applies must mirror resolve on combat_tactics.spells."""
+    hero, monster = _wizard_in_combat(60)
+    grant_wizard_spell(hero, "Mage Armor")
+    hero.spell_slots = {1: 2}
+    game.resolve_action(hero, "cast Mage Armor", monster)
+    assert hero.mage_armor_active
+    slots_before = dict(hero.spell_slots)
+    deny, _ = game.resolve_action(hero, "cast Mage Armor", monster)
+    assert hero.spell_slots == slots_before
+    assert deny.spell_facts and deny.spell_facts.get("slot_consumed") is False
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    armor = by_name["Mage Armor"]
+    assert armor["can_cast"] is False
+    assert "already protecting" in (armor["denial"] or "").casefold()
+    assert by_name["Fire Bolt"]["can_cast"] is True
+
+
 def test_combat_tactics_spell_mage_armor_worn_armor_denial_in_payload(game: GameEngine):
     """Phase 1 #2 — Mage Armor while wearing armor must mirror resolve on combat_tactics.spells."""
     hero, monster = _wizard_in_combat(5)
