@@ -97,6 +97,12 @@ function formatHeroTacticStakesBeat(beat: TurnResolutionBeat, locale: Locale): s
   const kind = String(beat.kind || '');
   if (kind === 'movement') return formatMovementStakesBeat(beat, locale);
   if (kind === 'disengage') return locale === 'cs' ? 'Odpoutání' : 'Disengage';
+  if (kind === 'defend') return locale === 'cs' ? 'Obranný postoj' : 'Defensive stance';
+  if (kind === 'flee') {
+    if (beat.success === true) return locale === 'cs' ? 'Útěk — povedlo se' : 'Fled — success';
+    if (beat.success === false) return locale === 'cs' ? 'Útěk — neúspěch' : 'Fled — failed';
+    return locale === 'cs' ? 'Útěk' : 'Flee';
+  }
   return null;
 }
 
@@ -113,7 +119,7 @@ function stakesLineFromBeat(beat: TurnResolutionBeat, locale: Locale): string | 
   if (kind === 'attack') {
     return formatAttackBeat(beat, locale);
   }
-  if (kind === 'movement' || kind === 'disengage') {
+  if (kind === 'movement' || kind === 'disengage' || kind === 'defend' || kind === 'flee') {
     return formatHeroTacticStakesBeat(beat, locale);
   }
   if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {

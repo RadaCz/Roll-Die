@@ -164,6 +164,28 @@ describe('formatResolutionStakes', () => {
     expect(formatResolutionFoeStakes(resolution, 'en')).toBe('Foe: Attack 9 vs AC 16 — miss');
   });
 
+  it('pins defend stakes and does not mislabel the foe swing as hero stakes', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        { kind: 'defend', actor: 'hero' },
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          attack_roll: { natural: 8, modifier: 4, total: 12 },
+          target_ac: 18,
+          outcome: 'miss',
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+    };
+    expect(formatResolutionStakes(resolution, 'en')).toBe('Defensive stance');
+    expect(formatResolutionFoeStakes(resolution, 'en')).toBe('Foe: Attack 12 vs AC 18 — miss');
+    expect(mergeTurnDeltaWithCombatStakes('HP 12/12', resolution, 'en')).toBe(
+      'Defensive stance · Foe: Attack 12 vs AC 18 — miss · HP 12/12',
+    );
+  });
+
   it('pins movement stakes and does not mislabel the foe swing as hero stakes', () => {
     const resolution: TurnResolution = {
       status: 'resolved',
