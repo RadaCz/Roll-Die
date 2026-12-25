@@ -921,6 +921,8 @@ const cs: Record<string, string> = {
   'Wait for your turn in combat before changing weapons.':
     'Na výměnu zbraně počkej na svůj tah v souboji.',
   'You are already at full health.': 'Už máš plné zdraví.',
+  'Aid is already bolstering you. No spell slot was spent.':
+    'Aid už tě posiluje. Žádný slot se nečerpal.',
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',

@@ -29,6 +29,8 @@ const SPELL_SLOT_DENIAL = /^You have no level (\d+) spell slots available\./;
 const SPELL_PAIRING_BONUS_THEN_LEVELED =
   /^After a bonus-action spell, you may only cast a cantrip with your action this turn\./;
 const SPELL_FULL_HEALTH_DENIAL = /^You are already at full health\./;
+const SPELL_AID_ALREADY_ACTIVE_DENIAL =
+  /^Aid is already bolstering you\. No spell slot was spent\./;
 
 export function formatSpellRangeDenial(
   row: CombatSpellTacticRow,
@@ -46,6 +48,11 @@ export function formatSpellRangeDenial(
   }
   if (row.denial && SPELL_FULL_HEALTH_DENIAL.test(row.denial)) {
     return locale === 'en' ? row.denial : t('You are already at full health.');
+  }
+  if (row.denial && SPELL_AID_ALREADY_ACTIVE_DENIAL.test(row.denial)) {
+    return locale === 'en'
+      ? row.denial
+      : t('Aid is already bolstering you. No spell slot was spent.');
   }
   if (locale === 'en' && row.denial) {
     return row.denial;

@@ -13,6 +13,9 @@ const t = (s: string) => {
     return 'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.';
   }
   if (s === 'You are already at full health.') return 'Už máš plné zdraví.';
+  if (s === 'Aid is already bolstering you. No spell slot was spent.') {
+    return 'Aid už tě posiluje. Žádný slot se nečerpal.';
+  }
   return s;
 };
 
@@ -77,6 +80,18 @@ describe('combatSpellRange', () => {
       denial: 'You are already at full health.',
     };
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe('Už máš plné zdraví.');
+  });
+
+  it('formats repeat Aid denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Aid',
+      range_ft: null,
+      can_cast: false,
+      denial: 'Aid is already bolstering you. No spell slot was spent.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
+      'Aid už tě posiluje. Žádný slot se nečerpal.',
+    );
   });
 
   it('formats slot-level denial via spellbook copy in Czech', () => {
