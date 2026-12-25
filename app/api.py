@@ -2177,6 +2177,131 @@ async def e2e_cellar_goblin_combat(
         return character_api_payload(character)
 
 
+@app.post("/characters/{character_id}/__e2e/open-shield-reaction-window")
+async def e2e_open_shield_reaction_window(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: open Shield reaction via engine hit resolution (not SQLite payload grants)."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    import random
+
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.combat_reactions import monster_from_combat_dict
+    from app.engine.equipment import refresh_armor_class
+    from app.engine.reactive_spells import has_pending_reaction
+    from app.engine.service import GameEngine
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if not character.in_combat or not character.combatant:
+            raise HTTPException(409, "Character must be in combat before opening a Shield reaction window")
+        monster = monster_from_combat_dict(character.combatant)
+        if monster is None:
+            raise HTTPException(409, "Combatant missing for Shield reaction setup")
+        if character.character_class not in ("wizard", "sorcerer", "warlock"):
+            raise HTTPException(400, "Shield reaction E2E hook requires a spellcaster with Shield prepared")
+        known = {n.casefold() for n in (character.known_spells or []) + (character.prepared_spells or [])}
+        if "shield" not in known:
+            raise HTTPException(400, "Shield must be known or prepared")
+        slots = character.spell_slots or {}
+        if not any(int(v) > 0 for v in slots.values()):
+            character.spell_slots = {1: 2}
+
+        game = GameEngine(random.Random(7))
+        refresh_armor_class(character)
+        character.armor_class = min(int(character.armor_class or 12), 12)
+        character.combat_distance_ft = max(int(character.combat_distance_ft or 0), MELEE_REACH_FT)
+        flags = dict(character.combat_flags or {})
+        flags["action_used"] = True
+        flags["bonus_action_used"] = False
+        flags["reaction_used"] = False
+        character.combat_flags = flags
+
+        key = (monster.template_key or "goblin").strip() or "goblin"
+        game._resolve_enemy_hit_on_player(
+            character,
+            monster,
+            key,
+            label="attack",
+            melee=True,
+            natural=17,
+            attack_total=20,
+            attack_advantage=False,
+            attack_disadvantage=False,
+        )
+        if not has_pending_reaction(character):
+            raise HTTPException(500, "Engine did not open a Shield reaction window")
+        character.combatant = asdict(monster)
+
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            ),
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/spent-reaction-enemy-turn")
+async def e2e_spent_reaction_enemy_turn(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: spend reaction via engine economy, then enemy turn (reload persistence slice)."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.combat_action_economy import spend_reaction
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if not character.in_combat:
+            raise HTTPException(409, "Character must be in combat")
+        ok, reason = spend_reaction(character)
+        if not ok:
+            raise HTTPException(409, reason or "Could not spend reaction")
+        character.combat_turn = "enemy"
+        character.combat_reaction_pending = {}
+        flags = dict(character.combat_flags or {})
+        flags["action_used"] = True
+        character.combat_flags = flags
+
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            ),
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/__e2e/cellar-animated-armor-combat")
 async def e2e_cellar_animated_armor_combat(
     character_id: str,
