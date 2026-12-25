@@ -49,6 +49,12 @@ export function waterwayBrassInventSchemePending(character: Character): boolean 
   );
 }
 
+/** Pier crate seals copied — Caldus must close the wharf ledger before camp fallout heat. */
+export function brokenMoonCrateReportPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(flags.broken_moon_sera_exposed && !flags.broken_moon_wharf_complete);
+}
+
 /** Silt-heart settled — Caldus must close the river ledger before fence-line / hush beats. */
 export function waterwaySiltHeartReportPending(character: Character): boolean {
   const flags = character.quest_flags ?? {};
@@ -691,7 +697,10 @@ export function playActionChips(
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
       const authoredContinuationChip = isAuthoredContinuationPlayChip({ key: suggestion.interaction_id });
       const waterwayPinned =
-        (waterwaySiltHeartReportPending(character)
+        (brokenMoonCrateReportPending(character)
+          && (suggestion.interaction_id === 'shrine.report_crate_seals'
+            || suggestion.interaction_id === 'wharf.report_caldus'))
+        || (waterwaySiltHeartReportPending(character)
           && suggestion.interaction_id === 'shrine.report_silt_heart_stilled')
         || (waterwayPilgrimWatchPending(character)
           && suggestion.interaction_id === 'corridor.pilgrim_watch_patrol')
@@ -1041,6 +1050,17 @@ export function scorePlayChip(
   const key = chip.key.toLowerCase();
   const action = (chip.action ?? '').toLowerCase();
   const flags = character.quest_flags ?? {};
+
+  if (brokenMoonCrateReportPending(character)) {
+    if (key === 'shrine.report_crate_seals') return 979;
+    if (key === 'wharf.report_caldus') return 978;
+    if (
+      key.startsWith('travel.to_')
+      || (key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(action))
+    ) {
+      if (character.location !== SHRINE_OF_THE_FORGOTTEN) return 976;
+    }
+  }
 
   if (waterwaySiltHeartReportPending(character)) {
     if (key === 'shrine.report_silt_heart_stilled') return 979;
