@@ -120,11 +120,20 @@ function buildCombatQuickHub(
 function pickPreferredCombatDeckTab(
   enabled: Record<CombatDeckTab, number>,
   deck: CombatActionDeckModel,
+  character: Character,
 ): CombatDeckTab {
   const attackReady = deck.main.some(
     item => item.kind === 'attack' && !item.disabled && Boolean(item.action),
   );
   if (attackReady) return 'weapons';
+  const tactics = readCombatTactics(character);
+  const rangeBlocked = tactics?.weapon_range?.can_attack === false;
+  const rangedSpellReady = deck.abilityActions.some(
+    item => item.kind === 'spell' && !item.disabled && Boolean(item.action),
+  );
+  if (rangeBlocked && rangedSpellReady && enabled.spells > 0) {
+    return 'spells';
+  }
   for (const tab of COMBAT_DECK_TAB_PRIORITY) {
     if (enabled[tab] > 0) return tab;
   }
@@ -776,11 +785,11 @@ export function CombatActionDeck({
     const encounterChanged = encounterKey !== combatDeckEncounterRef.current;
     if (encounterChanged) {
       combatDeckEncounterRef.current = encounterKey;
-      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts, deck));
+      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts, deck, character));
       return;
     }
     setDeckTab(prev => (
-      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts, deck)
+      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts, deck, character)
     ));
   }, [
     character.combat_turn,

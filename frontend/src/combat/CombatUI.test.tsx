@@ -168,6 +168,34 @@ describe('CombatActionDeck tab deck', () => {
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
   });
 
+  it('opens Spells tab by default when out of melee and a ranged spell can be cast', () => {
+    const wizard: Character = {
+      ...combatHero,
+      character_class: 'wizard',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combatant: { name: 'Goblin scout', hp: 8, max_hp: 8, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, weapon_key: 'quarterstaff', weapon_type: 'melee', normal_ft: 5 },
+        spells: [{ name: 'Fire Bolt', range_ft: 120, can_cast: true }],
+      },
+    };
+    const spells: Spell[] = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    render(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-spells')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Fire Bolt/i })).toBeInTheDocument();
+  });
+
   it('opens Class abilities tab by default when attack is out of reach but class powers are ready', () => {
     const cleric: Character = {
       ...combatHero,
