@@ -50,6 +50,19 @@ function spellModeledInCombat(spellName: string, spells: Spell[]): boolean {
 }
 
 /** Engine-backed spell row: in-range + modeled + slot/cantrip (when catalog provided). */
+function firstSpellMeleeDisadvantageRow(
+  tactics: NonNullable<ReturnType<typeof readCombatTactics>>,
+): { name: string; disadvantage_reason?: string | null } | null {
+  const rows = tactics.spells;
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    if (row.can_cast === true && row.disadvantage_reason) {
+      return row;
+    }
+  }
+  return null;
+}
+
 function firstViableRangedSpell(
   character: Character,
   tactics: NonNullable<ReturnType<typeof readCombatTactics>>,
@@ -283,6 +296,24 @@ export function buildTacticalCombatHint(
         economy,
       ),
     };
+  }
+
+  const spellMeleeDisadv = firstSpellMeleeDisadvantageRow(tactics);
+  if (spellMeleeDisadv && distanceFt <= MELEE_REACH_FT) {
+    const reason =
+      rangeDisadvantageLabel(spellMeleeDisadv.disadvantage_reason, t)
+      ?? spellMeleeDisadv.disadvantage_reason
+      ?? '';
+    const spellLabel = displaySpell(spellMeleeDisadv.name, locale);
+    const summary = replaceAll(t('Cast {spell} with disadvantage — {reason}.'), {
+      spell: spellLabel,
+      reason,
+    });
+    const detail = replaceAll(t('Combat hint: {spell} in melee — {reason}.'), {
+      spell: spellLabel,
+      reason,
+    });
+    return { summary, detail };
   }
 
   if (wr?.can_attack === true && wr.disadvantage_reason) {

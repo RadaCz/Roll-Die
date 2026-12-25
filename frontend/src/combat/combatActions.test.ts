@@ -364,6 +364,32 @@ describe('combatActions', () => {
     expect(deck.abilityActions.find(a => a.id === 'spell-Bless')?.disabled).toBe(true);
   });
 
+  it('surfaces engine spell melee disadvantage on cast tile description', () => {
+    const wizard = {
+      ...fighter,
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combat_distance_ft: 5,
+      combat_tactics: {
+        distance_ft: 5,
+        spells: [
+          {
+            name: 'Fire Bolt',
+            range_ft: 120,
+            can_cast: true,
+            disadvantage_reason: 'ranged in melee',
+          },
+        ],
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'quarterstaff' },
+      },
+    };
+    const fireBolt = buildCombatActionDeck(wizard, spells, t).abilityActions.find(
+      a => a.id === 'spell-Fire Bolt',
+    );
+    expect(fireBolt?.disabled).toBe(false);
+    expect(fireBolt?.description).toMatch(/disadvantage|nevýhod/i);
+  });
+
   it('disables out-of-range modeled spells from combat_tactics.spells', () => {
     const wizard = {
       ...fighter,

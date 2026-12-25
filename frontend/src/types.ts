@@ -89,6 +89,7 @@ export interface Character {
       range_ft: number | null;
       can_cast: boolean;
       denial?: string | null;
+      disadvantage_reason?: string | null;
     }>;
     economy?: {
       round?: number;

@@ -177,6 +177,33 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.summary).toMatch(/Disengage/i);
   });
 
+  it('coaches spell ranged disadvantage when engine pins disadvantage_reason on spell row', () => {
+    const wizardMelee: Character = {
+      ...base,
+      character_class: 'wizard',
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'quarterstaff' },
+        spells: [
+          {
+            name: 'Fire Bolt',
+            range_ft: 120,
+            can_cast: true,
+            disadvantage_reason: 'ranged in melee',
+          },
+        ],
+      },
+    };
+    const catalog = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    const hint = buildTacticalCombatHint(wizardMelee, 'en', identityT, catalog);
+    expect(hint?.summary).toMatch(/Fire Bolt/i);
+    expect(hint?.summary).toMatch(/disadvantage/i);
+  });
+
   it('skips OA retreat coaching when engine clears foe_opportunity_attack_risk', () => {
     const afterGrasp: Character = {
       ...base,

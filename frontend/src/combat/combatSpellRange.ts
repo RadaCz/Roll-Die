@@ -8,6 +8,8 @@ export interface CombatSpellTacticRow {
   range_ft: number | null;
   can_cast: boolean;
   denial?: string | null;
+  /** Engine mirror of spell_ranged_disadvantage (Fire Bolt, Scorching Ray, Eldritch Blast in melee). */
+  disadvantage_reason?: string | null;
 }
 
 export function readCombatSpellTactics(character: Character): CombatSpellTacticRow[] {

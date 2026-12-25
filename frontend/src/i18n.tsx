@@ -1817,6 +1817,9 @@ const cs: Record<string, string> = {
   'No movement or Action left this turn.': 'Pohyb i akce jsou pryč — tento tah už skoro končí.',
   'Still {gap} short of melee.': 'Ještě chybí {gap} — pohyb a sprint nestačí.',
   'Attack possible with disadvantage — {reason}.': 'Útok jde, ale s nevýhodou: {reason}.',
+  'Cast {spell} with disadvantage — {reason}.': 'Kouzlo {spell} půjde, ale s nevýhodou: {reason}.',
+  'Combat hint: {spell} in melee — {reason}.':
+    'Taktická rada: {spell} zblízka — {reason}.',
   Range: 'Dosah',
   'Move closer to the enemy (uses movement, not your Action).':
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',

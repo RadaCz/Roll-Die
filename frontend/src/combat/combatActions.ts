@@ -11,7 +11,11 @@ import {
   spellEconomySlot,
   type EconomySlot,
 } from './combatEconomy';
-import { playerRetreatOpportunityAttackRisk, readCombatTactics } from './combatRange';
+import {
+  playerRetreatOpportunityAttackRisk,
+  rangeDisadvantageLabel,
+  readCombatTactics,
+} from './combatRange';
 import { formatSpellRangeDenial, spellRangeRow } from './combatSpellRange';
 import { formatWeaponRangeDenialShort } from './combatWeaponRange';
 
@@ -553,6 +557,11 @@ export function buildCombatActionDeck(
       } else if (noSlot) {
         denyReason = t('No spell slots remaining.');
       }
+      const spellDisadv = rangeDisadvantageLabel(rangeRow?.disadvantage_reason, t);
+      const spellDescription =
+        spellDisadv && rangeRow?.can_cast
+          ? `${t('Channel a prepared spell.')} ${spellDisadv}`
+          : t('Channel a prepared spell.');
       return wrap(
         character,
         playerTurn,
@@ -562,7 +571,7 @@ export function buildCombatActionDeck(
           id: `spell-${spell.name}`,
           kind: 'spell',
           label: displaySpellName(spell.name, locale, t),
-          description: t('Channel a prepared spell.'),
+          description: spellDescription,
           icon: 'spell',
           action: castSpellAction(spell.name, enemy),
           economySlot: spellEconomySlot(spell.name),
