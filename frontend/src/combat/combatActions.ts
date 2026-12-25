@@ -472,6 +472,7 @@ export function buildCombatActionDeck(
       paralyzed,
       paralysisReason,
     );
+    const disengagedActive = Boolean(character.combat_flags?.disengaged);
     const disengage = wrap(
       character,
       playerTurn,
@@ -484,14 +485,16 @@ export function buildCombatActionDeck(
           character.character_class === 'rogue' && (character.level ?? 1) >= 2
             ? t('Disengage (Cunning)')
             : t('Disengage'),
-        description:
-          character.character_class === 'rogue' && (character.level ?? 1) >= 2
+        description: disengagedActive
+          ? t('Combat hint: disengage active — retreat without provoking opportunity attacks.')
+          : character.character_class === 'rogue' && (character.level ?? 1) >= 2
             ? t('Bonus action: move without provoking opportunity attacks this turn.')
             : t('Action: move without provoking opportunity attacks this turn.'),
         icon: 'disengage',
         action: 'disengage',
         economySlot:
           character.character_class === 'rogue' && (character.level ?? 1) >= 2 ? 'bonus' : 'action',
+        domData: disengagedActive ? { 'data-disengage-active': 'true' } : undefined,
       },
       paralyzed,
       paralysisReason,

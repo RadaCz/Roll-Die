@@ -132,6 +132,23 @@ describe('combatActions', () => {
     expect(stepBack?.domData?.['data-oa-risk']).toBe('false');
   });
 
+  it('marks disengage tactic active when engine sets disengaged flag', () => {
+    const disengaged: Character = {
+      ...fighter,
+      combat_flags: { disengaged: true },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        foe_opportunity_attack_risk: false,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const disengage = buildCombatActionDeck(disengaged, spells, t).tactics.find(a => a.id === 'disengage');
+    expect(disengage?.domData?.['data-disengage-active']).toBe('true');
+    expect(disengage?.description).toMatch(/disengage active/i);
+  });
+
   it('puts flee on the main combat row', () => {
     const deck = buildCombatActionDeck(fighter, spells, t);
     expect(deck.main.map(a => a.id)).toEqual(['attack', 'abilities', 'items', 'flee']);
