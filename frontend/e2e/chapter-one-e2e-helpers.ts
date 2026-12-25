@@ -431,6 +431,39 @@ export async function seedOpenShieldReactionWindow(
   expect(response.ok(), 'E2E open Shield reaction window failed').toBeTruthy();
 }
 
+/**
+ * Open a Shield reaction window through streamed `/actions` only (no __e2e hooks).
+ * Cycles Fire Bolt + end turn until the goblin lands a qualifying hit or times out.
+ */
+export async function awaitOrganicShieldReactionViaActions(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 14,
+) {
+  for (let round = 0; round < maxRounds; round += 1) {
+    const state = await fetchCharacterState(request, token, characterId);
+    if (isCombatReactionPending(state) || state.combat_turn === 'reaction') {
+      return state;
+    }
+    if (!state.in_combat) {
+      throw new Error('Combat ended before an organic Shield reaction window opened');
+    }
+    if (state.combat_turn === 'player') {
+      if (!state.combat_flags?.action_used) {
+        await postGameAction(request, token, characterId, 'cast Fire Bolt');
+      } else {
+        await postGameAction(request, token, characterId, 'end turn');
+      }
+    }
+  }
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return isCombatReactionPending(probe) || probe.combat_turn === 'reaction';
+  }, { timeout: 15_000 }).toBe(true);
+  return fetchCharacterState(request, token, characterId);
+}
+
 /** Engine-backed spent reaction on enemy turn for reload playpass. */
 export async function seedSpentReactionEnemyTurn(
   request: APIRequestContext,

@@ -6,7 +6,7 @@ import {
   postGameAction,
   refreshCombatUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
-  seedOpenShieldReactionWindow,
+  awaitOrganicShieldReactionViaActions,
   seedSpentReactionEnemyTurn,
   startCellarCombat,
   syncPlayScreen,
@@ -155,8 +155,7 @@ test('Phase 1 #4 — pending Shield reaction survives reload', async ({ page, re
   const wizard = await createShieldWizard(request, token, 'Reaction Reload Wizard');
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  await seedOpenShieldReactionWindow(request, token, wizard.id);
-  const state = await fetchCharacterState(request, token, wizard.id);
+  const state = await awaitOrganicShieldReactionViaActions(request, token, wizard.id);
   const pendingKind = (state.combat_reaction_pending as { kind?: string } | undefined)?.kind;
   expect(pendingKind).toBeTruthy();
   expect(state.combat_turn === 'reaction' || isCombatReactionPending(state)).toBe(true);
