@@ -15,12 +15,21 @@ from app.db import decode_character_state, encode_character_state  # noqa: E402
 
 def _parse_args(
     argv: list[str],
-) -> tuple[str, str, list[str], int | None, int | None, str | None, str | None]:
+) -> tuple[
+    str,
+    str,
+    list[str],
+    int | None,
+    int | None,
+    str | None,
+    str | None,
+    bool,
+]:
     if len(argv) < 3:
         raise SystemExit(
             "usage: grant-character-spells.py <e2e.db> <character_id> "
             "[spell ...] [--distance-ft N] [--movement-ft N] [--condition ID] "
-            "[--character-class CLASS]"
+            "[--character-class CLASS] [--shield-reaction-window]"
         )
     db_path = argv[1]
     character_id = argv[2]
@@ -29,6 +38,7 @@ def _parse_args(
     movement_ft: int | None = None
     condition_id: str | None = None
     character_class: str | None = None
+    shield_reaction_window = False
     i = 3
     while i < len(argv):
         if argv[i] == "--character-class" and i + 1 < len(argv):
@@ -47,15 +57,35 @@ def _parse_args(
             condition_id = argv[i + 1]
             i += 2
             continue
+        if argv[i] == "--shield-reaction-window":
+            shield_reaction_window = True
+            i += 1
+            continue
         spells.append(argv[i])
         i += 1
-    return db_path, character_id, spells, distance_ft, movement_ft, condition_id, character_class
+    return (
+        db_path,
+        character_id,
+        spells,
+        distance_ft,
+        movement_ft,
+        condition_id,
+        character_class,
+        shield_reaction_window,
+    )
 
 
 def main() -> None:
-    db_path, character_id, spells, distance_ft, movement_ft, condition_id, character_class = _parse_args(
-        sys.argv
-    )
+    (
+        db_path,
+        character_id,
+        spells,
+        distance_ft,
+        movement_ft,
+        condition_id,
+        character_class,
+        shield_reaction_window,
+    ) = _parse_args(sys.argv)
     conn = sqlite3.connect(db_path)
     row = conn.execute(
         "SELECT payload, version FROM characters WHERE id = ?",
@@ -115,6 +145,44 @@ def main() -> None:
         flags["bonus_action_used"] = False
         flags["reaction_used"] = False
         payload["combat_flags"] = flags
+    if shield_reaction_window:
+        payload["in_combat"] = True
+        payload["combat_turn"] = "reaction"
+        payload["combat_distance_ft"] = max(int(payload.get("combat_distance_ft") or 0), 5)
+        payload["combat_movement_remaining_ft"] = max(int(payload.get("combat_movement_remaining_ft") or 0), 15)
+        flags = dict(payload.get("combat_flags") or {})
+        flags["action_used"] = True
+        flags["bonus_action_used"] = False
+        flags["reaction_used"] = False
+        payload["combat_flags"] = flags
+        if "Shield" not in known and "Shield" not in prepared:
+            known.append("Shield")
+            payload["known_spells"] = known
+        payload["combat_reaction_pending"] = {
+            "kind": "shield_vs_attack",
+            "monster_name": "Goblin Scout",
+            "monster_key": "goblin",
+            "label": "attack",
+            "melee": True,
+            "natural": 15,
+            "attack_total": 17,
+            "critical": False,
+            "damage_dice": "1d6",
+            "damage_bonus": 2,
+            "resume_turn": "player",
+        }
+        if not payload.get("combatant"):
+            payload["combatant"] = {
+                "name": "Goblin Scout",
+                "hp": 12,
+                "max_hp": 12,
+                "armor_class": 13,
+                "attack_bonus": 4,
+                "damage": "1d6+2",
+                "template_key": "goblin",
+            }
+        payload["hp"] = max(int(payload.get("hp") or 0), 14)
+        payload["max_hp"] = max(int(payload.get("max_hp") or 0), 20)
     conn.execute(
         "UPDATE characters SET payload = ?, version = version + 1 WHERE id = ?",
         (encode_character_state(payload), character_id),

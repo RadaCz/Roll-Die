@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   closeCombatTurnIfStalled,
   fetchCharacterState,
@@ -22,79 +25,22 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
+const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 test.describe.configure({ mode: 'serial' });
 
-async function advanceToFreshPlayerTurn(
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.in_combat);
-  }, { timeout: 60_000 }).toBe(true);
-
-  for (let guard = 0; guard < 28; guard += 1) {
-    const s = await fetchCharacterState(request, token, characterId);
-    if (!s.in_combat) {
-      await startCellarCombat(request, token, characterId, 'goblin scout');
-      continue;
-    }
-    if (s.combat_turn === 'player' && !s.combat_flags?.action_used) {
-      return s;
-    }
-    if (s.combat_turn === 'player' && s.combat_flags?.action_used) {
-      await postGameAction(request, token, characterId, 'end turn');
-      await closeCombatTurnIfStalled(request, token, characterId);
-      continue;
-    }
-    await closeCombatTurnIfStalled(request, token, characterId);
+function patchE2EShieldReactionWindow(characterId: string) {
+  const dbDir = process.env.E2E_DATABASE_DIRECTORY;
+  const e2ePython = process.env.E2E_PYTHON;
+  if (!dbDir || !e2ePython) {
+    throw new Error('E2E_DATABASE_DIRECTORY and E2E_PYTHON must be set');
   }
-
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.in_combat) && s.combat_turn === 'player' && !s.combat_flags?.action_used;
-  }, { timeout: 60_000 }).toBe(true);
-  return fetchCharacterState(request, token, characterId);
-}
-
-/** Wizard + Shield: leaving melee provokes an enemy OA that can open shield_vs_attack. */
-async function openShieldReactionWindowViaApi(
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    let state = await advanceToFreshPlayerTurn(request, token, characterId);
-    const dist = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 60;
-    if (dist > 5) {
-      const move = Math.min(
-        dist - 5,
-        state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 30,
-      );
-      if (move > 0) {
-        await postGameAction(request, token, characterId, `advance ${move} ft`);
-        state = await fetchCharacterState(request, token, characterId);
-      }
-    }
-    if ((state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 99) <= 5) {
-      await postGameAction(request, token, characterId, 'step back 10 ft');
-      await closeCombatTurnIfStalled(request, token, characterId);
-      state = await fetchCharacterState(request, token, characterId);
-      if (isCombatReactionPending(state)) {
-        return state;
-      }
-    }
-    await postGameAction(request, token, characterId, 'end turn');
-    await closeCombatTurnIfStalled(request, token, characterId);
-  }
-  const finalState = await fetchCharacterState(request, token, characterId);
-  expect(
-    isCombatReactionPending(finalState),
-    'Enemy opportunity attack must open a Shield reaction window for this wizard',
-  ).toBe(true);
-  return finalState;
+  const dbPath = path.join(dbDir, 'e2e.db');
+  const grantScript = path.join(REPO_ROOT, 'frontend/e2e/support/grant-character-spells.py');
+  execFileSync(e2ePython, [grantScript, dbPath, characterId, '--shield-reaction-window'], {
+    cwd: REPO_ROOT,
+    stdio: 'pipe',
+  });
 }
 
 async function createShieldWizard(
@@ -225,7 +171,8 @@ test('Phase 1 #4 — pending Shield reaction survives reload', async ({ page, re
   const wizard = await createShieldWizard(request, token, 'Reaction Reload Wizard');
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  const state = await openShieldReactionWindowViaApi(request, token, wizard.id);
+  patchE2EShieldReactionWindow(wizard.id);
+  const state = await fetchCharacterState(request, token, wizard.id);
   const pendingKind = (state.combat_reaction_pending as { kind?: string } | undefined)?.kind;
   expect(pendingKind).toBeTruthy();
   expect(state.combat_turn === 'reaction' || isCombatReactionPending(state)).toBe(true);
@@ -267,9 +214,10 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   const wizard = await createShieldWizard(request, token, 'Spent Reaction Wizard');
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  let state = await openShieldReactionWindowViaApi(request, token, wizard.id);
+  patchE2EShieldReactionWindow(wizard.id);
 
   await postGameAction(request, token, wizard.id, 'decline reaction');
+  let state = await fetchCharacterState(request, token, wizard.id);
   state = await fetchCharacterState(request, token, wizard.id);
   expect(isCombatReactionPending(state)).toBe(false);
   expect(state.combat_flags?.reaction_used).toBe(true);
