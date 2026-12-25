@@ -608,6 +608,28 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'hide') {
+    const total = typeof beat.stealth_total === 'number' ? beat.stealth_total : null;
+    const dc = typeof beat.dc === 'number' ? beat.dc : 12;
+    const ok = beat.success === true;
+    const actionLabel = beat.cunning_action === true
+      ? (locale === 'cs' ? 'Lstná akce: Skrýt' : 'Cunning Action: Hide')
+      : (locale === 'cs' ? 'Skrýt' : 'Hide');
+    if (total != null) {
+      const verdict = ok
+        ? (locale === 'cs' ? 'úspěch — výhoda na další útok' : 'success — advantage on next attack')
+        : (locale === 'cs' ? 'neúspěch — odhalen' : 'failure — exposed');
+      chips.push({
+        id: 'hide-stealth',
+        label: locale === 'cs'
+          ? `${actionLabel}: Stealth ${total} vs ST ${dc} — ${verdict}`
+          : `${actionLabel}: Stealth ${total} vs DC ${dc} — ${verdict}`,
+        tone: ok ? 'hit' : 'miss',
+      });
+    }
+    return chips;
+  }
+
   if (kind === 'defend') {
     chips.push({
       id: 'defend',

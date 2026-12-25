@@ -916,6 +916,30 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
   });
 
+  it('renders combat hide stealth check beats', () => {
+    const success = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      dc: 12,
+      success: true,
+      cunning_action: true,
+    }, 'en');
+    expect(success[0]?.label).toContain('Cunning Action: Hide');
+    expect(success[0]?.label).toContain('Stealth 14 vs DC 12');
+
+    const fail = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 9,
+      dc: 12,
+      success: false,
+      cunning_action: false,
+    }, 'cs');
+    expect(fail[0]?.label).toContain('Skrýt');
+    expect(fail[0]?.label).toContain('odhalen');
+  });
+
   it('renders dash_action and cunning_dash movement-grant beats', () => {
     const sprint: TurnResolutionBeat = {
       kind: 'dash_action',
