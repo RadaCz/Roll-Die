@@ -82,6 +82,22 @@ function formatAttackBeat(beat: TurnResolutionBeat, locale: Locale): string | nu
   return `${head} ${total}${bonusNote}${vs}${hit ? ` — ${hit}` : ''}`;
 }
 
+function stakesLineFromBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const kind = String(beat.kind || '');
+  if (kind === 'check' || kind === 'saving_throw') {
+    return formatCheckBeat(beat, locale);
+  }
+  if (kind === 'attack') {
+    return formatAttackBeat(beat, locale);
+  }
+  if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
+    const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
+    if (dmg == null) return null;
+    return locale === 'cs' ? `Zásah ${dmg} zranění` : `Damage ${dmg}`;
+  }
+  return null;
+}
+
 /**
  * Compact dice/stakes line for Play TurnDelta — table tension without prose-only resolution.
  */
@@ -92,6 +108,12 @@ export function formatResolutionStakes(
   const beats = resolution?.beats;
   if (!beats?.length) return null;
 
+  const heroIndex = resolution?.combat_beat_focus?.last_hero_beat_index;
+  if (heroIndex != null && beats[heroIndex]) {
+    const pinned = stakesLineFromBeat(beats[heroIndex], locale);
+    if (pinned) return pinned;
+  }
+
   for (const beat of beats) {
     const kind = String(beat.kind || '');
     if (kind === 'check' || kind === 'saving_throw') {
@@ -99,6 +121,7 @@ export function formatResolutionStakes(
       if (line) return line;
     }
   }
+  let firstHeroAttack: string | null = null;
   let firstAttack: string | null = null;
   let enchanted: string | null = null;
   for (const beat of beats) {
@@ -106,17 +129,16 @@ export function formatResolutionStakes(
     const line = formatAttackBeat(beat, locale);
     if (!line) continue;
     if (!firstAttack) firstAttack = line;
+    if (beat.actor !== 'enemy' && !firstHeroAttack) firstHeroAttack = line;
     const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
     if (item > 0 && beat.actor !== 'enemy') enchanted = line;
   }
   if (enchanted) return enchanted;
+  if (firstHeroAttack) return firstHeroAttack;
   if (firstAttack) return firstAttack;
   for (const beat of beats) {
-    if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
-      const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
-      if (dmg == null) continue;
-      return locale === 'cs' ? `Zásah ${dmg} zranění` : `Damage ${dmg}`;
-    }
+    const line = stakesLineFromBeat(beat, locale);
+    if (line) return line;
   }
   return null;
 }

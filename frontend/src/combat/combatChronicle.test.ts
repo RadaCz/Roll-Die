@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEvent } from '../types';
-import { combatJournalBeats, isCombatJournalEvent, priorCombatBeats } from './combatChronicle';
+import {
+  chronicleEntrySummary,
+  combatJournalBeats,
+  isCombatJournalEvent,
+  priorCombatBeats,
+} from './combatChronicle';
 
 const mk = (id: number, action: string, result = ''): JournalEvent => ({
   id,
@@ -42,5 +47,39 @@ describe('combat chronicle (Průběh boje)', () => {
       },
     };
     expect(isCombatJournalEvent(event)).toBe(true);
+  });
+
+  it('summarizes prior combined turns from the hero beat focus', () => {
+    const event: JournalEvent = {
+      id: 5,
+      action: 'attack goblin',
+      result: '',
+      created_at: '2026-01-01T12:00:00Z',
+      resolution: {
+        beats: [
+          {
+            kind: 'attack',
+            actor: 'hero',
+            weapon: 'longsword',
+            attack_roll: { natural: 18, modifier: 5, total: 23 },
+            target_ac: 13,
+            outcome: 'hit',
+            damage: { total: 7 },
+          },
+          {
+            kind: 'attack',
+            actor: 'enemy',
+            weapon: 'scimitar',
+            attack_roll: { natural: 5, modifier: 4, total: 9 },
+            target_ac: 16,
+            outcome: 'miss',
+          },
+        ],
+        combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+      },
+    };
+    const summary = chronicleEntrySummary(event, 'en');
+    expect(summary).toMatch(/longsword/i);
+    expect(summary).not.toMatch(/scimitar/i);
   });
 });

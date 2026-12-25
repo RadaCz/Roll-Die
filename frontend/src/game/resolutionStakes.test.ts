@@ -103,6 +103,31 @@ describe('formatResolutionStakes', () => {
     );
   });
 
+  it('pins hero stakes when combat_beat_focus matches a combined turn', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          attack_roll: { natural: 6, modifier: 3, total: 9 },
+          target_ac: 16,
+          outcome: 'miss',
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'longsword',
+          attack_roll: { natural: 14, modifier: 5, total: 19 },
+          target_ac: 13,
+          outcome: 'hit',
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 1, last_enemy_beat_index: 0 },
+    };
+    expect(formatResolutionStakes(resolution, 'en')).toBe('Attack 19 vs AC 13 — hit');
+  });
+
   it('merges stakes ahead of HP delta', () => {
     expect(mergeTurnDeltaWithStakes('HP -2 (10/12)', 'Stealth 9 vs DC 13 — failure')).toBe(
       'Stealth 9 vs DC 13 — failure · HP -2 (10/12)',
