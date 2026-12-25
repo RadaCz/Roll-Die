@@ -19,6 +19,7 @@ const baseItem: CombatActionItem = {
   description: 'test',
   icon: 'retreat',
   action: 'step back 5 ft',
+  disabled: false,
   domData: { 'data-oa-risk': 'true' },
 };
 
@@ -51,6 +52,7 @@ describe('AC16-4 tactics grid OA / disengage badges', () => {
       description: 'active',
       icon: 'disengage',
       action: 'disengage',
+      disabled: false,
       domData: { 'data-disengage-active': 'true' },
     };
     render(
