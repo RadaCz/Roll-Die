@@ -443,7 +443,7 @@ export async function awaitOrganicShieldReactionViaActions(
 ) {
   for (let round = 0; round < maxRounds; round += 1) {
     const state = await fetchCharacterState(request, token, characterId);
-    if (isCombatReactionPending(state) || state.combat_turn === 'reaction') {
+    if (isCombatReactionPending(state)) {
       return state;
     }
     if (!state.in_combat) {
@@ -457,10 +457,9 @@ export async function awaitOrganicShieldReactionViaActions(
       }
     }
   }
-  await expect.poll(async () => {
-    const probe = await fetchCharacterState(request, token, characterId);
-    return isCombatReactionPending(probe) || probe.combat_turn === 'reaction';
-  }, { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => isCombatReactionPending(await fetchCharacterState(request, token, characterId)), {
+    timeout: 15_000,
+  }).toBe(true);
   return fetchCharacterState(request, token, characterId);
 }
 
@@ -486,11 +485,19 @@ export async function awaitOrganicSpentReactionEnemyTurnViaActions(
   token: string,
   characterId: string,
 ) {
-  await awaitOrganicShieldReactionViaActions(request, token, characterId);
+  const opened = await awaitOrganicShieldReactionViaActions(request, token, characterId);
+  expect(isCombatReactionPending(opened)).toBe(true);
+  expect((opened.combat_reaction_pending as { kind?: string } | undefined)?.kind).toBe('shield_vs_attack');
   await postGameAction(request, token, characterId, 'cast Shield');
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    const economy = probe.combat_tactics?.economy as { reaction_used?: boolean } | undefined;
+    return (
+      probe.combat_flags?.reaction_used === true
+      || economy?.reaction_used === true
+    ) && probe.combat_tactics?.economy?.reaction_available === false;
+  }, { timeout: 20_000 }).toBe(true);
   let state = await fetchCharacterState(request, token, characterId);
-  expect(state.combat_flags?.reaction_used).toBe(true);
-  expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
   expect(isCombatReactionPending(state)).toBe(false);
 
   for (let guard = 0; guard < 20; guard += 1) {
