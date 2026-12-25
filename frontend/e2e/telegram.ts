@@ -560,10 +560,31 @@ export async function waitForAdventureComposerReady(page: Page) {
 
 /** After a streamed turn: composer accepts input again and send is not narrating. */
 export async function waitForAdventureComposerIdle(page: Page) {
+  const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  const combatScreen = page.locator('section.combat-screen').first();
+  let readySurface: 'combat' | 'composer' | '' = '';
+  await expect.poll(async () => {
+    if (await combatScreen.isVisible().catch(() => false)) {
+      readySurface = 'combat';
+      return readySurface;
+    }
+    const send = page.getByRole('button', { name: SEND_ACTION_BTN });
+    if (await send.isVisible().catch(() => false)) {
+      const sendBusy = await send.getAttribute('aria-busy').catch(() => null);
+      if (sendBusy !== 'true' && (await input.isVisible().catch(() => false))) {
+        readySurface = 'composer';
+        return readySurface;
+      }
+    }
+    return '';
+  }, { timeout: 90_000 }).toMatch(/combat|composer/);
+  if (readySurface === 'combat') {
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
+    return;
+  }
+  await expect(input).toBeEnabled({ timeout: 90_000 });
   const send = page.getByRole('button', { name: SEND_ACTION_BTN });
-  await expect(send).toBeVisible({ timeout: 90_000 });
   await expect(send).not.toHaveAttribute('aria-busy', 'true', { timeout: 90_000 });
-  await expect(page.getByRole('textbox', { name: ACTION_TEXTBOX })).toBeEnabled({ timeout: 90_000 });
 }
 
 export async function waitForGameScreenIdle(page: Page) {
