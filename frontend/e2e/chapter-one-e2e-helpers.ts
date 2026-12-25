@@ -336,9 +336,11 @@ export async function reviveIfFallen(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options?: { mvpDefeatLongRest?: boolean },
 ) {
+  const mvpDefeatLongRest = options?.mvpDefeatLongRest !== false;
   let state = await fetchCharacterState(request, token, characterId);
-  if (isMvpCombatDefeatRecovery(state)) {
+  if (mvpDefeatLongRest && isMvpCombatDefeatRecovery(state)) {
     await postGameAction(request, token, characterId, 'long rest');
     return;
   }
@@ -579,7 +581,7 @@ export async function startCellarCombatViaComposer(
   foePhrase = 'goblin scout',
 ) {
   await resolvePendingReactionForE2E(request, token, characterId);
-  await reviveIfFallen(request, token, characterId);
+  await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
   let state = await fetchCharacterState(request, token, characterId);
 
   if (state.in_combat) {

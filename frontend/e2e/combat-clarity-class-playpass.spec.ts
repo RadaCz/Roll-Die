@@ -22,9 +22,9 @@ import {
   PRESERVE_LIFE_BEAT_MATCH,
   postGameAction,
   resolvePendingReactionForE2E,
+  refreshAdventureUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
   settleCombatEconomyForMainAction,
-  startCellarCombat,
   startCellarCombatViaComposer,
   syncPlayScreen,
   waitForCombatDeckReady,
@@ -123,6 +123,16 @@ async function restartCellarCombatInUi(
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
 }
 
+/** Engine → GET /characters → React combat vitals (Preserve Life gates on damaged HP). */
+async function expectCombatHeroHpMatchesApi(page: Page, state: CharacterSnapshot) {
+  const hp = state.hp ?? 0;
+  const maxHp = state.max_hp ?? 0;
+  await expect(
+    page.getByTestId('combat-hero-hp'),
+    'Combat hero HP must match authoritative character payload',
+  ).toHaveText(new RegExp(`^${hp}\\s*/\\s*${maxHp}$`));
+}
+
 async function runClassCombatClarityPlaypass(
   page: Page,
   request: APIRequestContext,
@@ -134,11 +144,19 @@ async function runClassCombatClarityPlaypass(
   let bearerToken = token;
   if (spec.prepare) {
     await spec.prepare(page, request, bearerToken, characterId);
-    await page.reload();
-    await reloadAndSyncTelegramToken(page, initData);
-    bearerToken = await apiTelegramToken(request, initData);
+    const tokenRef = { current: bearerToken };
+    await refreshAdventureUiAfterFixtureMutation(page, request, bearerToken, characterId, {
+      initData,
+      tokenRef,
+    });
+    bearerToken = tokenRef.current;
     await dismissTurnMomentIfPresent(page);
-    await clickOverviewResume(page);
+    const afterPrep = await fetchCharacterState(request, bearerToken, characterId);
+    await expect(
+      afterPrep.in_combat,
+      'Wound prep must finish out of combat before player-path re-engage',
+    ).toBeFalsy();
+    expect((afterPrep.hp ?? 0)).toBeLessThan(afterPrep.max_hp ?? 1);
     await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
     await syncPlayScreen(page);
     await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
@@ -186,7 +204,22 @@ async function runClassCombatClarityPlaypass(
     }
     state = await fetchCharacterState(request, bearerToken, characterId);
   }
-  if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
+  if (spec.signatureActionId === 'preserve_life') {
+    state = await fetchCharacterState(request, bearerToken, characterId);
+    expect((state.hp ?? 0)).toBeLessThan(state.max_hp ?? 1);
+    if (spec.deckTab) {
+      await ensureCombatDeckTab(page, spec.deckTab);
+    }
+    await expect.poll(
+      async () => {
+        const api = await fetchCharacterState(request, bearerToken, characterId);
+        if ((api.hp ?? 0) >= (api.max_hp ?? 1)) return false;
+        await expectCombatHeroHpMatchesApi(page, api);
+        return combatActionIdEnabled(page, spec.signatureActionId);
+      },
+      { timeout: 30_000, message: `${spec.signatureActionId} must be legal on the combat deck` },
+    ).toBe(true);
+  } else if (combatActionRequiresMainAction(spec.signatureActionId) || spec.signatureActionId.startsWith('spell-')) {
     state = await settleCombatEconomyForMainAction(page, request, bearerToken, characterId);
     if (spec.deckTab) {
       await ensureCombatDeckTab(page, spec.deckTab);
@@ -352,12 +385,15 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
       level_one_spells: ['Cure Wounds', 'Healing Word', 'Shield of Faith', 'Bless'],
       abilities: { strength: 14, dexterity: 10, constitution: 13, intelligence: 8, wisdom: 16, charisma: 12 },
     },
-    prepare: async (_page, request, token, id) => {
+    prepare: async (page, request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
-      // Harness economy: API cellar engage for wound prep only — player-path engage stays composer after reload.
-      await startCellarCombat(request, token, id, 'goblin scout');
+      await startCellarCombatViaComposer(page, request, token, id, 'goblin scout');
+      await syncPlayScreen(page);
       await ensureHpBelowHalfMax(request, token, id, 40);
       await leaveCombatForPrep(request, token, id);
+      const wounded = await fetchCharacterState(request, token, id);
+      const halfCap = Math.max(1, Math.floor((wounded.max_hp ?? 20) / 2));
+      expect((wounded.hp ?? wounded.max_hp ?? 20)).toBeLessThan(halfCap);
     },
     signatureActionId: 'preserve_life',
     chipPattern: /Preserve Life|Zachovat život|\+.*HP|\+.*ŽP/i,
