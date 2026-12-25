@@ -95,6 +95,17 @@ def test_universal_sprint_action_adds_speed(klass: str):
     assert hero.combat_movement_remaining_ft == before + hero.speed
 
 
+def test_sprint_emits_dash_action_resolution_beat():
+    game = GameEngine(random.Random(91))
+    hero, monster = _combat_hero(game, "fighter", level=1)
+    result, _ = game.resolve_action(hero, "sprint", monster)
+    beats = (result.resolution or {}).get("beats") or []
+    dash = next((b for b in beats if b.get("kind") == "dash_action"), None)
+    assert dash is not None
+    assert dash.get("movement_granted_ft") == hero.speed
+    assert dash.get("actor") == "hero"
+
+
 def test_rogue_sprint_uses_action_not_bonus():
     game = GameEngine(random.Random(13))
     hero, monster = _combat_hero(game, "rogue", level=2)

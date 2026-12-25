@@ -50,6 +50,8 @@ _COMBAT_CHIP_BEAT_KINDS = frozenset(
         "flee",
         "disengage",
         "movement",
+        "dash_action",
+        "cunning_dash",
         "saving_throw",
         "damage",
         "reaction",
@@ -491,6 +493,22 @@ def beat_disengage(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_movement_granted(
+    *,
+    variant: str,
+    movement_granted_ft: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Combat Dash / Cunning Action Dash — movement budget, not distance_ft change."""
+    beat: dict[str, Any] = {
+        "kind": variant,
+        "actor": "hero",
+        "movement_granted_ft": int(movement_granted_ft),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_flee(
     *,
     success: bool,
@@ -735,6 +753,18 @@ def finalize_turn_resolution(
                     declined=bool(uncanny.get("declined")),
                     damage_rolled=uncanny.get("damage_rolled"),
                     damage_applied=uncanny.get("damage_applied"),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    dash_kind = result.class_facts.get("kind")
+    if dash_kind in ("dash_action", "cunning_dash"):
+        granted = result.class_facts.get("movement_granted_ft")
+        if granted is not None:
+            beats.append(
+                beat_movement_granted(
+                    variant=str(dash_kind),
+                    movement_granted_ft=int(granted),
                     character=character,
                     monster=monster,
                 )
