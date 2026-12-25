@@ -90,13 +90,23 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
 
   const state = await fetchCharacterState(request, token, fighter.id);
   const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
+  const moveRemainingFt =
+    state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
   expect(distFt).toBeLessThan(50);
   expect(distFt).toBeGreaterThan(5);
+  expect(moveRemainingFt).toBeGreaterThan(0);
+  expect(moveRemainingFt).toBeLessThan(30);
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
   const battlefieldCaption = combat.locator('.combat-battlefield-caption');
   const distanceLabel = battlefieldCaption.locator('.combat-battlefield-distance strong').first();
   const distanceText = (await distanceLabel.textContent())?.trim() ?? '';
   expect(distanceText.length).toBeGreaterThan(0);
+  const tacticsStrip = combat.locator('.combat-tactics-strip');
+  const movementLine = tacticsStrip.locator('.combat-tactics-line').filter({ hasText: /Zbývá pohybu/i });
+  await expect(movementLine).toBeVisible();
+  const movementStrong = movementLine.locator('strong');
+  const movementText = (await movementStrong.textContent())?.trim() ?? '';
+  expect(movementText.length).toBeGreaterThan(0);
 
   await page.reload();
   await reloadAndSyncTelegramToken(page, initData);
@@ -105,7 +115,11 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const reloaded = await fetchCharacterState(request, token, fighter.id);
   const distAfterReload = reloaded.combat_tactics?.distance_ft ?? reloaded.combat_distance_ft ?? 0;
+  const moveAfterReload =
+    reloaded.combat_tactics?.movement_remaining_ft ?? reloaded.combat_movement_remaining_ft ?? 0;
   expect(distAfterReload).toBe(distFt);
+  expect(moveAfterReload).toBe(moveRemainingFt);
   await expect(distanceLabel).toHaveText(distanceText);
+  await expect(movementStrong).toHaveText(movementText);
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });

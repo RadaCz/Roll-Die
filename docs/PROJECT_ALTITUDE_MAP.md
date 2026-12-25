@@ -1,16 +1,16 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-25T00:32:40Z · **origin tip:** `aa536198` · **CI:** run **#1818** on `aa536198` **success**
+**Last updated:** 2026-12-25T01:45:00Z · **origin tip:** `c53af5a2` · **CI:** run **#1819** on `c53af5a2` **success**
 
 **Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 1 mechanical spine **#2–#4** active.
 
-**CI (`ci.yml`):** **#1818** `aa536198` **success** — combined-turn chip reload E2E.
+**CI (`ci.yml`):** **#1819** `c53af5a2` **success** — battlefield distance reload E2E.
 
 ## Alive (ships / active)
 
 - **Branch:** `agent/nightly-development` only; **`main`** = owner merge + Railway.
 - **Phase 1 #3:** CombatMoment + `combat_beat_focus` reload playpass (`aa536198`).
-- **Phase 1 #4:** tactical rail — battlefield distance UI + reload harness (in flight).
+- **Phase 1 #4:** tactical rail — distance reload shipped; movement-remaining reload harness next.
 
 ## Dead / at risk
 

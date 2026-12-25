@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-25T00:32:40Z |
-| **origin tip (`agent/nightly-development`)** | **`aa536198`** — see latest commit on branch |
-| **local HEAD** | **`aa536198`** |
-| **CI (`ci.yml`)** | Run **#1818** — `head_sha` **`aa536198`** — **success** (ci-as-truth: verify run # + SHA match). |
+| **Last updated (UTC)** | 2026-12-25T01:45:00Z |
+| **origin tip (`agent/nightly-development`)** | **`c53af5a2`** — see latest commit on branch |
+| **local HEAD** | **`c53af5a2`** (+ harness WIP movement reload assert) |
+| **CI (`ci.yml`)** | Run **#1819** — `head_sha` **`c53af5a2`** — **success** (ci-as-truth: run 51694717222). |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -55,7 +55,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 | **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `b272a010` `combat_tactics.economy` |
 | **Phase 1 #3** | Combat beats → CombatMoment | **partial** | `aa536198` combined-turn reload E2E |
 | **Phase 1 #4** | Tactical rail playpass | **active** | battlefield distance reload harness |
-| cross | CI on tip | **#1818** `aa536198` **success** | — |
+| cross | CI on tip | **#1819** `c53af5a2` **success** | — |
 | cross | Stability gate on red tip | standing | `stability-gate --working-tree` if origin CI red |
 | **Phase 2 #5** | Green Hand content | queued | Behind Phase 1 spine |
 
@@ -73,7 +73,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 **In progress:**
 
-- Phase 1 **#4** — battlefield `combat_tactics.distance_ft` reload playpass E2E.
+- Phase 1 **#4** — `movement_remaining_ft` reload playpass E2E (after distance reload **#1819** green).
 
 ---
 
