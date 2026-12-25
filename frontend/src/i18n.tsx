@@ -923,6 +923,8 @@ const cs: Record<string, string> = {
   'You are already at full health.': 'Už máš plné zdraví.',
   'Aid is already bolstering you. No spell slot was spent.':
     'Aid už tě posiluje. Žádný slot se nečerpal.',
+  'Mage Armor has no effect while you wear armor. No spell slot was spent.':
+    'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.',
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',

@@ -16,6 +16,9 @@ const t = (s: string) => {
   if (s === 'Aid is already bolstering you. No spell slot was spent.') {
     return 'Aid už tě posiluje. Žádný slot se nečerpal.';
   }
+  if (s === 'Mage Armor has no effect while you wear armor. No spell slot was spent.') {
+    return 'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.';
+  }
   return s;
 };
 
@@ -80,6 +83,18 @@ describe('combatSpellRange', () => {
       denial: 'You are already at full health.',
     };
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe('Už máš plné zdraví.');
+  });
+
+  it('formats Mage Armor worn-armor denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Mage Armor',
+      range_ft: null,
+      can_cast: false,
+      denial: 'Mage Armor has no effect while you wear armor. No spell slot was spent.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
+      'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.',
+    );
   });
 
   it('formats repeat Aid denial in Czech', () => {
