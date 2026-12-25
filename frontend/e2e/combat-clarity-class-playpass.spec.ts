@@ -220,14 +220,6 @@ async function runClassCombatClarityPlaypass(
   expect(chipText, 'CombatMoment hero chip must describe signature action').toMatch(spec.chipPattern);
   expect(chipText).not.toMatch(/vs OČ/i);
 
-  const heroChipRegionText = (await heroChips.textContent()) ?? '';
-  if (/\d+\s*\/\s*\d+/.test(heroChipRegionText)) {
-    await expect(
-      page.getByTestId('combat-outcome-enemy-hp'),
-      'engine foe HP on chips must not duplicate live combatant vitals',
-    ).toHaveCount(0);
-  }
-
   const events = await fetchCharacterEvents(request, bearerToken, characterId, 40);
   expect(
     journalHasResolutionBeat(events, spec.beatMatch),
@@ -239,9 +231,20 @@ async function runClassCombatClarityPlaypass(
     return Array.isArray(beats) && beats.length > 0;
   });
   const resolution = lastWithResolution?.resolution as {
-    combat_beat_focus?: { last_enemy_beat_index?: number };
-    beats?: { actor?: string }[];
+    combat_beat_focus?: { last_enemy_beat_index?: number; last_hero_beat_index?: number };
+    beats?: { actor?: string; enemy?: { hp_current?: number; hp_max?: number; name?: string } }[];
   } | undefined;
+
+  const heroBeatIndex = resolution?.combat_beat_focus?.last_hero_beat_index;
+  const heroBeat = heroBeatIndex != null ? resolution?.beats?.[heroBeatIndex] : undefined;
+  const foeHpOnBeat = heroBeat?.enemy;
+  if (foeHpOnBeat?.hp_current != null && foeHpOnBeat.hp_max != null) {
+    await expect(heroChips).toContainText(`${foeHpOnBeat.hp_current}/${foeHpOnBeat.hp_max}`);
+    await expect(
+      page.getByTestId('combat-outcome-enemy-hp'),
+      'engine foe HP on chips must not duplicate live combatant vitals',
+    ).toHaveCount(0);
+  }
   const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
   if (enemyIndex != null && resolution?.beats?.[enemyIndex]?.actor === 'enemy') {
     await expect(page.getByTestId('combat-foe-counter')).toBeVisible({ timeout: 12_000 });
