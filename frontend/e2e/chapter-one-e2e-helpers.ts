@@ -242,6 +242,12 @@ export type CharacterSnapshot = {
     distance_ft?: number;
     movement_remaining_ft?: number;
     speed_ft?: number;
+    economy?: {
+      player_turn?: boolean;
+      action_available?: boolean;
+      bonus_available?: boolean;
+      reaction_available?: boolean;
+    };
     weapon_range?: { allowed?: boolean; weapon_type?: string };
     spells?: Array<{
       name: string;
