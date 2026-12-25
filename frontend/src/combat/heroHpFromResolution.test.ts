@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { coalesceHeroHpFromResolution, heroHpFromResolution } from './heroHpFromResolution';
+import {
+  clampSpuriousFullHeal,
+  coalesceHeroHpFromResolution,
+  heroHpFromResolution,
+} from './heroHpFromResolution';
 
 describe('heroHpFromResolution', () => {
   it('reads the latest beat hero hp_current', () => {
@@ -18,5 +22,20 @@ describe('heroHpFromResolution', () => {
       { beats: [{ kind: 'attack_roll', hero: { hp_current: 6, hp_max: 19 } }] },
     );
     expect(merged.hp).toBe(6);
+  });
+
+  it('allows partial heals above the wound pin without clamping', () => {
+    const character = { id: 'c1', hp: 12, max_hp: 19, in_combat: true } as import('../types').Character;
+    expect(clampSpuriousFullHeal(character, 6).hp).toBe(12);
+  });
+
+  it('blocks stale refresh payloads that jump to full HP while wounded', () => {
+    const character = { id: 'c1', hp: 19, max_hp: 19, in_combat: true } as import('../types').Character;
+    expect(clampSpuriousFullHeal(character, 6).hp).toBe(6);
+  });
+
+  it('releases clamp after pin catches up to full HP', () => {
+    const character = { id: 'c1', hp: 19, max_hp: 19, in_combat: true } as import('../types').Character;
+    expect(clampSpuriousFullHeal(character, 19).hp).toBe(19);
   });
 });
