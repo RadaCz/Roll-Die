@@ -39,6 +39,8 @@ export interface CombatActionItem {
   panelTarget?: 'abilities' | 'items';
   /** Optional DOM attrs on the card button (e.g. tactical rail parity). */
   domData?: Record<string, string>;
+  /** Visible card chip (rail parity) — not `data-*` attrs. */
+  statusChip?: { label: string; tone: 'oa' | 'safe' | 'warn' };
 }
 
 export interface CombatActionDeckModel {
@@ -353,6 +355,9 @@ export function buildCombatActionDeck(
       icon: 'attack',
       action: `attack ${enemy}`,
       economySlot: 'action',
+      statusChip: rangeBlocked
+        ? { label: t('Out of melee'), tone: 'warn' }
+        : undefined,
     },
     rangeBlocked || paralyzed,
     paralysisReason ?? rangeReason ?? t('Out of weapon reach.'),
@@ -432,6 +437,10 @@ export function buildCombatActionDeck(
         description: t('Move closer to the enemy (uses movement, not your Action).'),
         icon: 'advance',
         action: moveStep > 0 ? `advance ${moveStep} ft` : undefined,
+        statusChip:
+          rangeBlocked && moveStep > 0
+            ? { label: t('Out of melee'), tone: 'warn' }
+            : undefined,
       },
       moveStep <= 0 || paralyzed,
       paralysisReason ?? t('No movement remaining this turn.'),

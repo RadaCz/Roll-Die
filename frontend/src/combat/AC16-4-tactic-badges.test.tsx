@@ -67,10 +67,33 @@ describe('AC16-4 tactics grid OA / disengage badges', () => {
     expect(screen.getByTestId('combat-tactic-disengage-badge')).toHaveTextContent('Disengage');
   });
 
-  it('hides tactic badges on main weapon row (no showEconomyCost)', () => {
+  it('hides OA tactic badges on main weapon row (no showEconomyCost)', () => {
     render(
       <CombatActionButton item={baseItem} busy={false} pendingId="" onPress={() => {}} />,
     );
     expect(screen.queryByTestId('combat-tactic-oa-badge')).toBeNull();
+  });
+
+  it('shows out-of-melee chip from statusChip without showEconomyCost', () => {
+    const attackItem: CombatActionItem = {
+      id: 'attack',
+      kind: 'attack',
+      label: 'Attack',
+      description: 'strike',
+      icon: 'attack',
+      action: 'attack goblin',
+      disabled: true,
+      statusChip: { label: 'Out of melee', tone: 'warn' },
+    };
+    render(
+      <CombatActionButton item={attackItem} busy={false} pendingId="" primary onPress={() => {}} />,
+    );
+    expect(screen.getByTestId('combat-tactic-range-badge')).toHaveTextContent('Out of melee');
+  });
+
+  it('styles range warn chips in play.css', () => {
+    const css = readFileSync(resolve(__dirname, '../styles/play.css'), 'utf8');
+    expect(css).toContain('.combat-action-tactic-flag-warn');
+    expect(css).toContain('.combat-action-out-of-range');
   });
 });

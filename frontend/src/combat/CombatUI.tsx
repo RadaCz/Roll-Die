@@ -654,11 +654,21 @@ export function CombatActionButton({
   const tacticOaRisk = showEconomyCost && item.domData?.['data-oa-risk'] === 'true';
   const tacticDisengageActive =
     showEconomyCost && item.domData?.['data-disengage-active'] === 'true';
+  const statusChip = item.statusChip;
+  const statusChipClass =
+    statusChip?.tone === 'safe'
+      ? 'combat-action-tactic-flag-safe'
+      : statusChip?.tone === 'warn'
+        ? 'combat-action-tactic-flag-warn'
+        : 'combat-action-tactic-flag-oa';
 
   return (
     <button
       type="button"
-      className={cardClass}
+      className={[
+        cardClass,
+        statusChip?.tone === 'warn' ? 'combat-action-out-of-range' : '',
+      ].filter(Boolean).join(' ')}
       disabled={busy || item.disabled || (item.kind !== 'panel' && !item.action)}
       title={item.disabled && item.disabledReason ? item.description : (item.description ?? item.disabledReason)}
       aria-labelledby={labelId}
@@ -691,6 +701,14 @@ export function CombatActionButton({
           data-testid="combat-tactic-disengage-badge"
         >
           {t('Disengage')}
+        </span>
+      ) : null}
+      {statusChip ? (
+        <span
+          className={`combat-action-tactic-flag ${statusChipClass}`}
+          data-testid="combat-tactic-range-badge"
+        >
+          {statusChip.label}
         </span>
       ) : null}
       {costLabel ? (

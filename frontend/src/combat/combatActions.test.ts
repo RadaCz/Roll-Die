@@ -95,6 +95,25 @@ describe('combatActions', () => {
     expect(ids.slice(0, 5)).toEqual(['advance', 'step_back', 'sprint', 'disengage', 'defend']);
   });
 
+  it('surfaces Out of melee chips on attack and advance when weapon cannot reach', () => {
+    const outOfReach: Character = {
+      ...fighter,
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const deck = buildCombatActionDeck(outOfReach, spells, s => s);
+    const attack = deck.main.find(a => a.id === 'attack');
+    const advance = deck.tactics.find(a => a.id === 'advance');
+    expect(attack?.disabled).toBe(true);
+    expect(attack?.statusChip).toEqual({ label: 'Out of melee', tone: 'warn' });
+    expect(advance?.statusChip).toEqual({ label: 'Out of melee', tone: 'warn' });
+    expect(advance?.disabled).toBe(false);
+  });
+
   it('prioritizes disengage before step back when opportunity attack risk in melee', () => {
     const melee: Character = {
       ...fighter,

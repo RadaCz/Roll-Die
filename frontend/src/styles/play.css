@@ -4595,6 +4595,18 @@
   border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
 }
 
+.combat-action-tactic-flag-warn {
+  color: color-mix(in srgb, var(--gold) 88%, #fff);
+  background: color-mix(in srgb, var(--gold) 14%, #000);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.combat-action-card.combat-action-out-of-range {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
 .combat-action-reason {
   display: block;
   font-size: 0.75rem;
