@@ -6,6 +6,7 @@ import {
 } from '../game/playerOnboarding';
 import {
   ActionOutcomePanel,
+  PlayJournal,
   PlayErrorPanel,
   PlaySceneChrome,
   TurnDeltaStrip,
@@ -137,6 +138,11 @@ export function CombatScreen(props: PlayScreenProps) {
         />
         <CombatChronicleFold events={events} />
       </div>
+      {!character.in_combat ? (
+        <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
+          <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+        </div>
+      ) : null}
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />
       <ActionOutcomePanel

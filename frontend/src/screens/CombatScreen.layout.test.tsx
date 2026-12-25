@@ -234,4 +234,39 @@ describe('CombatScreen layout P0', () => {
     );
     expect(screen.getByText('The Bell Chorus')).toBeInTheDocument();
   });
+
+  it('mounts adventure journal when combat ended but combat surface retained for chips', () => {
+    const postVictory: Character = {
+      ...character,
+      in_combat: false,
+      combatant: undefined,
+    };
+    const victoryEvents: JournalEvent[] = [
+      {
+        id: 9,
+        action: 'attack',
+        result: 'Bell Warden is defeated. You gain 120 XP.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    render(
+      <CombatScreen
+        character={postVictory}
+        events={victoryEvents}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('group', { name: 'Combat actions' })).toBeNull();
+    expect(screen.getByRole('log', { name: 'Adventure journal' })).toBeInTheDocument();
+    expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
+  });
 });
