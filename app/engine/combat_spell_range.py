@@ -100,6 +100,19 @@ def spell_turn_pairing_denial(character, spell_name: str) -> str | None:
     return None
 
 
+def spell_heal_cast_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time full-HP heal gate (service_spellcasting) on combat_tactics.spells."""
+    modeled = resolve_modeled_spell_effect(spell_name, character.level)
+    if modeled is None:
+        return None
+    kind = modeled[0]
+    if kind != "heal":
+        return None
+    if int(character.hp) >= int(character.max_hp):
+        return "You are already at full health."
+    return None
+
+
 def spell_slot_cast_denial(character, spell_name: str) -> str | None:
     """Mirror resolve-time slot gate (service_spellcasting) for combat_tactics.spells."""
     from .spells import spell_level
@@ -176,8 +189,16 @@ def combat_spell_tactics(character) -> list[dict]:
         range_ft = ctx.range_ft if spell_targets_enemy_in_combat(spell_name) else None
         slot_denial = spell_slot_cast_denial(character, spell_name)
         pairing_denial = spell_turn_pairing_denial(character, spell_name)
-        can_cast = ctx.allowed and slot_denial is None and pairing_denial is None
-        if slot_denial:
+        heal_denial = spell_heal_cast_denial(character, spell_name)
+        can_cast = (
+            ctx.allowed
+            and slot_denial is None
+            and pairing_denial is None
+            and heal_denial is None
+        )
+        if heal_denial:
+            denial = heal_denial
+        elif slot_denial:
             denial = slot_denial
         elif not ctx.allowed:
             denial = ctx.denial or None
