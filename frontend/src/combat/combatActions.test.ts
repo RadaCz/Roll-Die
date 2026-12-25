@@ -390,6 +390,49 @@ describe('combatActions', () => {
     expect(fireBolt?.description).toMatch(/disadvantage|nevýhod/i);
   });
 
+  it('disables heal spells at full health per combat_tactics', () => {
+    const cleric = {
+      ...fighter,
+      class_name: 'cleric',
+      hp: 24,
+      max_hp: 24,
+      known_spells: ['Healing Word', 'Cure Wounds', 'Sacred Flame'],
+      prepared_spells: ['Healing Word', 'Cure Wounds', 'Sacred Flame'],
+      combat_tactics: {
+        distance_ft: 5,
+        spells: [
+          { name: 'Sacred Flame', range_ft: 60, can_cast: true },
+          {
+            name: 'Cure Wounds',
+            range_ft: null,
+            can_cast: false,
+            denial: 'You are already at full health.',
+          },
+          {
+            name: 'Healing Word',
+            range_ft: null,
+            can_cast: false,
+            denial: 'You are already at full health.',
+          },
+        ],
+      },
+    };
+    const deck = buildCombatActionDeck(
+      cleric,
+      [
+        { name: 'Sacred Flame', level: 0, school: 'evocation', text: '', effect_modeled: true },
+        { name: 'Cure Wounds', level: 1, school: 'evocation', text: '', effect_modeled: true },
+        { name: 'Healing Word', level: 1, school: 'evocation', text: '', effect_modeled: true },
+      ],
+      t,
+      'cs',
+    );
+    expect(deck.abilityActions.find(a => a.id === 'spell-Sacred Flame')?.disabled).toBe(false);
+    const cure = deck.abilityActions.find(a => a.id === 'spell-Cure Wounds');
+    expect(cure?.disabled).toBe(true);
+    expect(cure?.disabledReason).toMatch(/full health/i);
+  });
+
   it('disables leveled action spells after bonus-action spell per combat_tactics', () => {
     const cleric = {
       ...fighter,

@@ -12,6 +12,7 @@ const t = (s: string) => {
   ) {
     return 'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.';
   }
+  if (s === 'You are already at full health.') return 'Už máš plné zdraví.';
   return s;
 };
 
@@ -66,6 +67,16 @@ describe('combatSpellRange', () => {
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
       'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.',
     );
+  });
+
+  it('formats full-health heal denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Cure Wounds',
+      range_ft: null,
+      can_cast: false,
+      denial: 'You are already at full health.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe('Už máš plné zdraví.');
   });
 
   it('formats slot-level denial via spellbook copy in Czech', () => {

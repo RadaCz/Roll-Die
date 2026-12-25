@@ -28,6 +28,7 @@ export function spellRangeRow(
 const SPELL_SLOT_DENIAL = /^You have no level (\d+) spell slots available\./;
 const SPELL_PAIRING_BONUS_THEN_LEVELED =
   /^After a bonus-action spell, you may only cast a cantrip with your action this turn\./;
+const SPELL_FULL_HEALTH_DENIAL = /^You are already at full health\./;
 
 export function formatSpellRangeDenial(
   row: CombatSpellTacticRow,
@@ -42,6 +43,9 @@ export function formatSpellRangeDenial(
     return locale === 'en'
       ? row.denial
       : t('After a bonus-action spell, you may only cast a cantrip with your action this turn.');
+  }
+  if (row.denial && SPELL_FULL_HEALTH_DENIAL.test(row.denial)) {
+    return locale === 'en' ? row.denial : t('You are already at full health.');
   }
   if (locale === 'en' && row.denial) {
     return row.denial;
