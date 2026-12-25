@@ -27,7 +27,26 @@ from app.engine.persisted_save_flags import (
     GREEN_HAND_INTEL_SAVE_FLAGS,
     GREEN_HAND_SAVE_FLAGS,
 )
+from app.engine.reactive_spells import has_pending_reaction
 from app.engine.service import GameEngine
+
+
+def test_combat_reaction_pending_survives_encode_decode():
+    game = GameEngine()
+    hero = game.create_character(1, "W", "human", "wizard")
+    hero.combat_turn = "reaction"
+    hero.in_combat = True
+    hero.combat_reaction_pending = {
+        "kind": "shield_vs_attack",
+        "natural": 15,
+        "attack_total": 18,
+        "monster_key": "goblin",
+    }
+    payload = encode_character_state(asdict(hero))
+    reloaded = load_character_state(decode_character_state(payload))
+    assert has_pending_reaction(reloaded)
+    assert reloaded.combat_reaction_pending["attack_total"] == 18
+    assert reloaded.combat_turn == "reaction"
 
 
 def test_green_hand_intel_catalog_matches_engine_constants():
