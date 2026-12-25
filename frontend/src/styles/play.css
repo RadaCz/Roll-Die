@@ -3465,6 +3465,10 @@
   color: color-mix(in srgb, var(--gold) 75%, var(--text));
 }
 
+.combat-battlefield-range-tag-warn {
+  color: color-mix(in srgb, var(--warn, #e8a84a) 88%, var(--text));
+}
+
 .combat-deck-denial-wrap {
   margin-top: 6px;
 }

@@ -7,7 +7,7 @@ import {
   formatWizardSpeedFt,
 } from '../character/wizardDisplay';
 import { isPlayerCombatTurn, isReactionWindow, playerParalyzed } from './combatActions';
-import { BATTLEFIELD_TRACK_MAX_FT, battlefieldLayout } from './combatBattlefield';
+import { BATTLEFIELD_TRACK_MAX_FT, battlefieldLayout, battlefieldRangeCaption } from './combatBattlefield';
 import { playerRetreatOpportunityAttackRisk, readCombatTactics } from './combatRange';
 
 export function CombatBattlefieldTrack({ character }: { character: Character }) {
@@ -44,6 +44,10 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
     inMelee
     && showMovementLeft
     && Boolean(character.combat_flags?.disengaged);
+  const rangeCaption = battlefieldRangeCaption(tactics, inMelee, t);
+  const rangeCaptionWarn =
+    Boolean(tactics?.weapon_range?.can_attack)
+    && Boolean(tactics?.weapon_range?.disadvantage_reason);
   return (
     <div
       className={`combat-battlefield${inMelee ? ' combat-battlefield-in-melee' : ' combat-battlefield-out-of-melee'}`}
@@ -126,8 +130,15 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
               {t('Movement left')}: <strong>{movementLabel}</strong>
             </span>
           ) : null}
-          <em className="combat-battlefield-range-tag">
-            {inMelee ? t('Melee range') : t('Out of melee')}
+          <em
+            className={
+              rangeCaptionWarn
+                ? 'combat-battlefield-range-tag combat-battlefield-range-tag-warn'
+                : 'combat-battlefield-range-tag'
+            }
+            data-testid="combat-battlefield-range-tag"
+          >
+            {rangeCaption}
           </em>
         </span>
         <span className="combat-battlefield-caption-foe" title={foeLabel}>

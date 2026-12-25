@@ -101,6 +101,29 @@ describe('AC16-3 battlefield UI', () => {
     expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
   });
 
+  it('shows long-range disadvantage on rail caption when attack is legal', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...fighter,
+          combat_tactics: {
+            distance_ft: 90,
+            movement_remaining_ft: 30,
+            weapon_range: {
+              can_attack: true,
+              normal_ft: 80,
+              long_ft: 320,
+              disadvantage_reason: 'long range',
+            },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('combat-battlefield-range-tag').textContent).toBe(
+      'Long range — disadvantage on attack',
+    );
+  });
+
   it('shows disengage-safe badge instead of OA hint when disengaged in melee', () => {
     render(
       <CombatBattlefieldTrack

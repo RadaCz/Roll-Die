@@ -1,4 +1,4 @@
-import type { CombatTactics } from './combatRange';
+import { rangeDisadvantageLabel, type CombatTactics } from './combatRange';
 
 export const BATTLEFIELD_TRACK_MAX_FT = 60;
 
@@ -23,6 +23,23 @@ function clampPercent(value: number): number {
 function percentForDistance(ft: number): number {
   const clamped = Math.max(0, Math.min(ft, BATTLEFIELD_TRACK_MAX_FT));
   return (clamped / BATTLEFIELD_TRACK_MAX_FT) * 100;
+}
+
+/** Caption under the 1D rail — reach / denial / engine range disadvantage (not tactic chips). */
+export function battlefieldRangeCaption(
+  tactics: CombatTactics | null | undefined,
+  inMelee: boolean,
+  t: (key: string) => string,
+): string {
+  const wr = tactics?.weapon_range;
+  const dis = rangeDisadvantageLabel(wr?.disadvantage_reason, t);
+  if (wr?.can_attack === false) {
+    return t('Out of melee');
+  }
+  if (dis && wr?.can_attack === true) {
+    return dis;
+  }
+  return inMelee ? t('Melee range') : t('Out of melee');
 }
 
 export function battlefieldLayout(tactics: CombatTactics | null | undefined): BattlefieldLayout {
