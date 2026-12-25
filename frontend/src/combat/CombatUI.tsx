@@ -624,6 +624,7 @@ function CombatActionButton({
   expanded,
   embedDenial,
   externalDenialId,
+  showEconomyCost,
   onPress,
 }: {
   item: CombatActionItem;
@@ -634,6 +635,8 @@ function CombatActionButton({
   /** When false, denial copy is shown in the deck strip below the main row (equal tile heights). */
   embedDenial?: boolean;
   externalDenialId?: string;
+  /** Economy cost chip — tactics grid only (COMBAT_SPEC C2). */
+  showEconomyCost?: boolean;
   onPress: () => void;
 }) {
   const cardClass = [
@@ -647,7 +650,7 @@ function CombatActionButton({
   const labelId = `combat-action-label-${item.id}`;
   const reasonId = `combat-action-reason-${item.id}`;
   const { t } = useI18n();
-  const costLabel = combatActionCostLabel(item, t);
+  const costLabel = showEconomyCost ? combatActionCostLabel(item, t) : undefined;
 
   return (
     <button
@@ -1231,6 +1234,7 @@ export function CombatActionDeck({
                           item={item}
                           busy={busy}
                           pendingId={pendingId}
+                          showEconomyCost
                           onPress={() => item.action && fire(item.action, item.id)}
                         />
                       ))}
