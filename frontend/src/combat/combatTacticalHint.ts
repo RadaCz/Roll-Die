@@ -10,7 +10,11 @@ import {
 import type { Character, Spell } from '../types';
 import { buildReactionCombatActions, isReactionWindow } from './combatActions';
 import { readCombatEconomy } from './combatEconomy';
-import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
+import {
+  playerRetreatOpportunityAttackRisk,
+  rangeDisadvantageLabel,
+  readCombatTactics,
+} from './combatRange';
 
 const MELEE_REACH_FT = 5;
 const RANGED_HINT_KINDS: Set<SpellEngineKind> = new Set(['attack', 'save']);
@@ -289,13 +293,8 @@ export function buildTacticalCombatHint(
   }
 
   if (wr?.can_attack === true && distanceFt <= reachFt) {
-    const moveLeft = Math.max(0, tactics.movement_remaining_ft ?? 0);
     const disengaged = Boolean(character.combat_flags?.disengaged);
-    const enemyReacted = Boolean(character.combat_flags?.enemy_reaction_used);
-    const graspLocksReactions = Boolean(character.combat_flags?.enemy_shocking_grasp_no_reactions);
-    const retreatOaRisk = tactics.foe_opportunity_attack_risk ?? (
-      moveLeft > 0 && !disengaged && !enemyReacted && !graspLocksReactions
-    );
+    const retreatOaRisk = playerRetreatOpportunityAttackRisk(character, tactics);
     if (disengaged) {
       return {
         summary: t('Combat hint: disengage active — retreat without provoking opportunity attacks.'),

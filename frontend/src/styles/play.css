@@ -3424,6 +3424,33 @@
   pointer-events: none;
 }
 
+.combat-battlefield-oa-hint,
+.combat-battlefield-oa-safe {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  max-width: 72px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font: 600 0.55rem/1.15 var(--font-ui, system-ui);
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-battlefield-oa-hint {
+  color: color-mix(in srgb, #ffb4a0 92%, #fff);
+  background: color-mix(in srgb, #a02820 55%, #000);
+  border: 1px solid color-mix(in srgb, #ffb4a0 45%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, #000 35%, transparent);
+}
+
+.combat-battlefield-oa-safe {
+  color: color-mix(in srgb, var(--gold) 90%, #fff);
+  background: color-mix(in srgb, var(--gold) 22%, #000);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
 .combat-battlefield-distance {
   display: inline-flex;
   flex-direction: column;

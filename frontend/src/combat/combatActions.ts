@@ -11,7 +11,7 @@ import {
   spellEconomySlot,
   type EconomySlot,
 } from './combatEconomy';
-import { readCombatTactics } from './combatRange';
+import { playerRetreatOpportunityAttackRisk, readCombatTactics } from './combatRange';
 import { formatSpellRangeDenial, spellRangeRow } from './combatSpellRange';
 import { formatWeaponRangeDenialShort } from './combatWeaponRange';
 
@@ -414,19 +414,7 @@ export function buildCombatActionDeck(
     paralysisReason,
   );
 
-  const reachFt = positioning?.weapon_range?.normal_ft ?? 5;
-  const distanceFt = positioning?.distance_ft;
-  const oaRisk =
-    positioning?.foe_opportunity_attack_risk
-    ?? Boolean(
-      positioning
-        && distanceFt != null
-        && distanceFt <= reachFt
-        && moveStep > 0
-        && !character.combat_flags?.disengaged
-        && !character.combat_flags?.enemy_reaction_used
-        && !character.combat_flags?.enemy_shocking_grasp_no_reactions,
-    );
+  const oaRisk = playerRetreatOpportunityAttackRisk(character, positioning, moveStep);
 
   const tacticActions: CombatActionItem[] = [];
   if (character.in_combat && playerTurn) {

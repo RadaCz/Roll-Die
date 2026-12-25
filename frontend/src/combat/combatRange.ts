@@ -26,6 +26,28 @@ export function readCombatTactics(character: Character): CombatTactics | null {
   return character.combat_tactics ?? null;
 }
 
+/** Mirrors engine ``foe_opportunity_attack_risk`` + step-back heuristics (CombatUI tactics deck). */
+export function playerRetreatOpportunityAttackRisk(
+  character: Character,
+  tactics: CombatTactics | null | undefined,
+  movementRemainingFt?: number,
+): boolean {
+  if (!tactics) return false;
+  const explicit = tactics.foe_opportunity_attack_risk;
+  if (explicit != null) return explicit;
+  const reachFt = tactics.weapon_range?.normal_ft ?? 5;
+  const distanceFt = tactics.distance_ft;
+  const moveLeft = movementRemainingFt ?? tactics.movement_remaining_ft ?? 0;
+  return Boolean(
+    distanceFt != null
+      && distanceFt <= reachFt
+      && moveLeft > 0
+      && !character.combat_flags?.disengaged
+      && !character.combat_flags?.enemy_reaction_used
+      && !character.combat_flags?.enemy_shocking_grasp_no_reactions,
+  );
+}
+
 export function rangeDisadvantageLabel(reason: string | null | undefined, t: (s: string) => string): string | null {
   if (!reason) return null;
   if (reason === 'long range') return t('Long range — disadvantage on attack');

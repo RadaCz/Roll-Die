@@ -47,6 +47,16 @@ const fighter: Character = {
   verbose: false,
 };
 
+const meleeFighter: Character = {
+  ...fighter,
+  combat_tactics: {
+    distance_ft: 5,
+    movement_remaining_ft: 25,
+    weapon_range: { normal_ft: 5, can_attack: true },
+    foe_opportunity_attack_risk: true,
+  },
+};
+
 describe('AC16-3 battlefield UI', () => {
   it('renders track with 18+ m label and weapon reach band', () => {
     const { container } = render(<CombatBattlefieldTrack character={fighter} />);
@@ -64,6 +74,44 @@ describe('AC16-3 battlefield UI', () => {
       'Movement left:',
     );
     expect(screen.getByTestId('combat-battlefield-movement').textContent).toMatch(/3\s*m/);
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'false');
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+  });
+
+  it('shows OA rail hint in melee when engine reports retreat risk', () => {
+    render(<CombatBattlefieldTrack character={meleeFighter} />);
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-in-melee', 'true');
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'true');
+    expect(screen.getByTestId('combat-battlefield-oa-hint').textContent).toBe('Opportunity attack');
+  });
+
+  it('hides OA rail hint when engine clears foe_opportunity_attack_risk', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'false');
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+  });
+
+  it('shows disengage-safe badge instead of OA hint when disengaged in melee', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_flags: { disengaged: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-oa-safe').textContent).toBe('Disengage');
   });
 });
 

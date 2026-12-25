@@ -8,7 +8,7 @@ import {
 } from '../character/wizardDisplay';
 import { isPlayerCombatTurn, isReactionWindow, playerParalyzed } from './combatActions';
 import { BATTLEFIELD_TRACK_MAX_FT, battlefieldLayout } from './combatBattlefield';
-import { readCombatTactics } from './combatRange';
+import { playerRetreatOpportunityAttackRisk, readCombatTactics } from './combatRange';
 
 export function CombatBattlefieldTrack({ character }: { character: Character }) {
   const { t, locale } = useI18n();
@@ -35,6 +35,15 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
     ].filter(Boolean).join('; ');
 
   const showMoveBand = layout.movementBandEndPercent > layout.movementBandStartPercent;
+  const showOaRailHint =
+    inMelee
+    && showMovementLeft
+    && !character.combat_flags?.disengaged
+    && playerRetreatOpportunityAttackRisk(character, tactics);
+  const disengagedSafe =
+    inMelee
+    && showMovementLeft
+    && Boolean(character.combat_flags?.disengaged);
   return (
     <div
       className={`combat-battlefield${inMelee ? ' combat-battlefield-in-melee' : ' combat-battlefield-out-of-melee'}`}
@@ -43,6 +52,7 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
       data-testid="combat-battlefield-track"
       data-distance-ft={layout.distanceFt}
       data-in-melee={inMelee ? 'true' : 'false'}
+      data-oa-risk={showOaRailHint ? 'true' : 'false'}
     >
       <div className="combat-battlefield-rail" aria-hidden="true">
         <span className="combat-battlefield-tick combat-battlefield-tick-start">0</span>
@@ -57,6 +67,26 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
           style={{ left: `${layout.weaponReachPercent}%` }}
           aria-hidden="true"
         />
+        {showOaRailHint ? (
+          <span
+            className="combat-battlefield-oa-hint"
+            data-testid="combat-battlefield-oa-hint"
+            style={{ left: `${layout.weaponReachPercent}%` }}
+            title={t('Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.')}
+          >
+            {t('Opportunity attack')}
+          </span>
+        ) : null}
+        {disengagedSafe ? (
+          <span
+            className="combat-battlefield-oa-safe"
+            data-testid="combat-battlefield-oa-safe"
+            style={{ left: `${layout.weaponReachPercent}%` }}
+            title={t('Combat hint: disengage active — retreat without provoking opportunity attacks.')}
+          >
+            {t('Disengage')}
+          </span>
+        ) : null}
         {showMoveBand && (
           <span
             className="combat-battlefield-move-band"
