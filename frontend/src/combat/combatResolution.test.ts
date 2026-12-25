@@ -1009,7 +1009,7 @@ describe('AC16-4 resolution chips', () => {
       { kind: 'action_surge', actor: 'hero', extra_action: true },
       { kind: 'disengage', actor: 'hero' },
       { kind: 'defend', actor: 'hero' },
-      { kind: 'flee', actor: 'hero', success: true, roll: { total: 14 }, dc: 10 },
+      { kind: 'flee', actor: 'hero', success: true, roll: { total: 14, modifier: 0 }, dc: 10 },
       { kind: 'reaction', actor: 'hero', name: 'opportunity_attack' },
       { kind: 'spell_damage', actor: 'hero', subtype: 'auto_hit', spell_name: 'Fire Bolt', damage: 3 },
       { kind: 'spell_effect', actor: 'hero', spell_name: 'Detect Magic', sense_magic: true },
