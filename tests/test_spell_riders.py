@@ -448,3 +448,40 @@ def test_poison_spray_save_beat_marks_constitution_rider():
     ]
     assert len(save_beats) == 1
     assert save_beats[0].get("poison_spray") is True
+
+
+def test_poison_spray_lethal_save_beat_retains_enemy_hp_snapshot():
+    """Cellar goblins (7 HP) — lethal save-fail must pin foe HP on the beat for CombatMoment chips."""
+    game = GameEngine(random.Random(1))
+    _fail_save_max_damage(game)
+    hero = create_hero("wizard", intelligence=16)
+    hero.known_spells.append("Poison Spray")
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=7,
+        max_hp=7,
+        armor_class=10,
+        saving_throws={"constitution": 0},
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 10
+
+    result, defeated = game.resolve_action(hero, "cast Poison Spray at goblin", monster)
+
+    assert result.state_changed
+    assert defeated is None
+    assert hero.in_combat is False
+    beats = list((result.resolution or {}).get("beats") or [])
+    spray = [
+        b
+        for b in beats
+        if b.get("kind") == "spell_damage" and b.get("spell_name") == "Poison Spray"
+    ]
+    assert len(spray) == 1
+    assert spray[0].get("enemy") == {
+        "hp_current": 0,
+        "hp_max": 7,
+        "name": "Goblin scout",
+    }
+    focus = (result.resolution or {}).get("combat_beat_focus") or {}
+    assert focus.get("last_hero_beat_index") == 0

@@ -1307,7 +1307,9 @@ class SpellcastingPipeline:
     
         level_up_facts: dict = {}
         combat_over = bool(effect_facts.get("escaped_combat"))
+        lethal_monster_for_beat: MonsterState | None = None
         if monster and monster.hp == 0:
+            lethal_monster_for_beat = monster
             level_up_facts = self._engine._on_monster_killed_in_combat(character, monster, events)
             combat_over = True
             monster = None
@@ -1319,7 +1321,9 @@ class SpellcastingPipeline:
             monster = None if not character.in_combat else monster
     
         from .turn_resolution import beat_spell_auto_hit, beat_spell_save_damage
-    
+
+        monster_for_beat = monster or lethal_monster_for_beat
+
         if kind == "auto_damage" and effect_facts.get("damage") is not None:
             self._engine._record_resolution_beat(
                 beat_spell_auto_hit(
@@ -1327,7 +1331,7 @@ class SpellcastingPipeline:
                     damage=int(effect_facts["damage"]),
                     darts=list(effect_facts.get("darts") or []),
                     character=character,
-                    monster=monster,
+                    monster=monster_for_beat,
                 )
             )
         elif save_result is not None and kind not in {"heal", "spell_attack", "multi_attack"}:
@@ -1344,7 +1348,7 @@ class SpellcastingPipeline:
                     mockery_disadvantage=mockery_disadv,
                     poison_spray=selected == "Poison Spray",
                     character=character,
-                    monster=monster,
+                    monster=monster_for_beat,
                 )
             )
     
