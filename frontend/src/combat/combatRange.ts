@@ -19,6 +19,7 @@ export interface CombatTactics {
     range_ft: number | null;
     can_cast: boolean;
     denial?: string | null;
+    disadvantage_reason?: string | null;
   }>;
 }
 
