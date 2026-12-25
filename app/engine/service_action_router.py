@@ -8,6 +8,7 @@ from .intent import (
     AMBIGUOUS,
     ABILITY_SCORE_IMPROVEMENT,
     ATTACK,
+    ENGAGE,
     CAST,
     CLASS_FEATURE,
     COMBAT_MOVE,
@@ -609,6 +610,9 @@ class ActionRouter:
                     character.spellcasting_ability,
                 ) = original_spell_state
             return result, monster
+
+        if intent.kind == ENGAGE:
+            return self._engine._resolve_engage_turn(character, action, monster)
 
         if intent.kind == ATTACK:
             from .silt_heart_echo import try_silt_heart_echo

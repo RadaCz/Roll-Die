@@ -350,6 +350,55 @@ class PlayerCombatSurface:
         return invis_end + events, class_facts
 
 
+    def resolve_engage_turn(
+        self,
+        character: CharacterState,
+        action: str,
+        monster: MonsterState | None,
+    ) -> tuple[TurnResult, MonsterState | None]:
+        """Enter combat with initiative only — no attack roll or main-action spend."""
+        character.invisible = False
+        if character.in_combat:
+            return (
+                TurnResult(action, ["You are already in combat."], False, action_rejected=True),
+                monster,
+            )
+        if monster is not None:
+            return (
+                TurnResult(action, ["Finish your current fight before engaging another foe."], False),
+                monster,
+            )
+        phrase = self._engine._engage_target_phrase(action)
+        target_key = monster_key_from_phrase(phrase) if phrase else None
+        if target_key is None:
+            return (
+                TurnResult(
+                    action,
+                    ["No enemy is in front of you. Explore the area or wait for a threat to appear."],
+                    False,
+                ),
+                None,
+            )
+        if not monster_allowed_for_character(character, target_key):
+            from .encounters import attack_block_message
+
+            return (
+                TurnResult(action, [attack_block_message(character, target_key)], False),
+                None,
+            )
+        if target_key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY:
+            from .encounters import resolve_bandit_captain_encounter_key
+
+            target_key = resolve_bandit_captain_encounter_key(character)
+        monster = build_monster(character.difficulty, target_key)
+        from .combat_reactions import sync_monster_to_combatant
+
+        sync_monster_to_combatant(character, monster)
+        events = list(self.open_combat_encounter(character, monster))
+        if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
+            events.append(f"You square off against {monster.name} — choose your action.")
+        return TurnResult(action, events, True), monster
+
     def resolve_attack_turn(
         self,
         character: CharacterState,

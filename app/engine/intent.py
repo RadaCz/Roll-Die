@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 ATTACK = "attack"
+ENGAGE = "engage"
 CAST = "cast_spell"
 REST = "rest"
 EXPLORE = "explore"
@@ -68,6 +69,10 @@ CAST_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
+ENGAGE_PATTERN = re.compile(
+    r"\b(confront|face|engage|challenge|fight|bojuj|vyzvi|postav\s+se)\b",
+    re.IGNORECASE,
+)
 REST_PATTERN = re.compile(
     r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
@@ -188,11 +193,13 @@ _KIND_ORDER = (
     TRAVEL,
     EXPLORE,
     TALK,
+    ENGAGE,
     ATTACK,
 )
 
 _PATTERNS: dict[str, re.Pattern[str]] = {
     CAST: CAST_PATTERN,
+    ENGAGE: ENGAGE_PATTERN,
     ATTACK: ATTACK_PATTERN,
     FLEE: FLEE_PATTERN,
     REST: REST_PATTERN,
@@ -208,6 +215,7 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
+    ENGAGE: ("confront", "face", "engage", "challenge", "fight", "bojuj", "vyzvi", "postav se"),
     ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
     CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
     FLEE: ("flee", "retreat", "utek", "útěk"),
@@ -546,12 +554,18 @@ def parse_action_intent(action: str) -> ActionIntent:
     if raw_kinds - kinds and not kinds:
         return ActionIntent(REJECTED, text, confidence=0.85, needs_clarification=True)
 
+    if ENGAGE in kinds and ATTACK in kinds:
+        return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
+    if ENGAGE in kinds and CAST in kinds:
+        return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
     if ATTACK in kinds and TALK in kinds:
         return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
     if CAST in kinds and TALK in kinds:
         return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
 
     conflict_pairs = (
+        {ENGAGE, CAST},
+        {ENGAGE, FLEE},
         {ATTACK, CAST},
         {ATTACK, FLEE},
         {CAST, FLEE},
@@ -573,7 +587,7 @@ def parse_action_intent(action: str) -> ActionIntent:
 
     for kind in _KIND_ORDER:
         if kind in kinds:
-            confidence = 0.9 if kind in (CAST, ATTACK, TRAVEL, QUEST) else 0.8
+            confidence = 0.9 if kind in (CAST, ATTACK, ENGAGE, TRAVEL, QUEST) else 0.8
             step = quest_step if kind == QUEST else ""
             feature = ""
             move_delta = 0

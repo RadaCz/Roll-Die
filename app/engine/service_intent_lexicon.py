@@ -9,6 +9,20 @@ ATTACK_TARGET_PATTERN = re.compile(
     r"\b(?:attack|strike|hit|útok|zaútoč\w*)\b\s*(?:the\s+)?(.+)$",
     re.IGNORECASE,
 )
+ENGAGE_VERBS = (
+    "confront",
+    "face",
+    "engage",
+    "challenge",
+    "fight",
+    "bojuj",
+    "vyzvi",
+    "postav se",
+)
+ENGAGE_TARGET_PATTERN = re.compile(
+    r"\b(?:confront|face|engage|challenge|fight|bojuj|vyzvi|postav\s+se)\b\s*(?:the\s+)?(.+)$",
+    re.IGNORECASE,
+)
 CAST_VERBS = ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl")
 REST_VERBS = ("rest", "sleep", "odpočiň", "odpočívat")
 SHORT_REST_VERBS = (
@@ -69,6 +83,17 @@ ACTION_ABILITIES = (
 
 def attack_target_phrase(action: str) -> str | None:
     match = ATTACK_TARGET_PATTERN.search(action.strip())
+    if not match:
+        return None
+    phrase = match.group(1).strip().rstrip(".!?")
+    if not phrase:
+        return None
+    return phrase
+
+
+def engage_target_phrase(action: str) -> str | None:
+    """Target foe for combat entry without spending the main action on an attack roll."""
+    match = ENGAGE_TARGET_PATTERN.search(action.strip())
     if not match:
         return None
     phrase = match.group(1).strip().rstrip(".!?")
