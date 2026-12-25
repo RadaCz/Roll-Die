@@ -226,6 +226,37 @@ describe('AC16-4 resolution chips', () => {
     expect(en.some(c => c.label.includes('0/7'))).toBe(true);
   });
 
+  it('surfaces foe HP chip when lethal Scorching Ray multi-attack pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Scorching Ray',
+      outcome: 'critical_hit',
+      damage: { total: 12 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
+  it('surfaces foe HP chip on lethal Eldritch Blast beam beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Eldritch Blast',
+      outcome: 'hit',
+      beam_index: 1,
+      beam_total: 2,
+      damage: { total: 7 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
