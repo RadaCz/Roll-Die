@@ -77,6 +77,11 @@ ENGAGE_PATTERN = re.compile(
     r")",
     re.IGNORECASE,
 )
+# Social Market NPCs must not steal confront/bojuj/postav se routing from Nib resolvers.
+_SOCIAL_NPC_ENGAGE_BLOCK = re.compile(
+    r"\b(?:nib\w*|mara\w*|caldus\w*)\b",
+    re.IGNORECASE,
+)
 REST_PATTERN = re.compile(
     r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
@@ -472,6 +477,8 @@ def _matched_kinds(text: str) -> set[str]:
     for kind, pattern in _PATTERNS.items():
         if pattern.search(text):
             found.add(kind)
+    if ENGAGE in found and _SOCIAL_NPC_ENGAGE_BLOCK.search(text):
+        found.discard(ENGAGE)
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
     if TRAVEL_EXPLORE_PATTERN.search(text):

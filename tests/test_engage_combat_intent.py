@@ -23,6 +23,15 @@ def test_social_confront_nib_is_not_engage():
     assert parse_action_intent("confront Nib with the bandit ledger").kind == UNKNOWN
 
 
+def test_czech_social_confront_nib_is_not_engage():
+    """Czech bojuj/postav se phrasing at Nib must not steal the social resolver."""
+    assert parse_action_intent("bojuj Nibem").kind != ENGAGE
+    assert parse_action_intent("postav se Nibovi s mosaznym zetonem").kind != ENGAGE
+    assert parse_action_intent("vyzvi Niba s ucetni knihou banditu").kind != ENGAGE
+    assert parse_action_intent("bojuj se skretem").kind == ENGAGE
+    assert parse_action_intent("postav se goblinovi").kind == ENGAGE
+
+
 def test_engage_opens_combat_without_spending_main_action():
     game = GameEngine(random.Random(7))
     hero = game.create_character(1, "Caster", "human", "wizard")
