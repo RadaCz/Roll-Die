@@ -335,6 +335,7 @@ describe('AC16-4 result card layers', () => {
               target_ac: 13,
               outcome: 'hit',
               damage: { total: 9 },
+              enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
             },
             {
               kind: 'attack',
@@ -349,9 +350,18 @@ describe('AC16-4 result card layers', () => {
         },
       },
     ];
-    render(<CombatMoment character={fighter} events={events} busy={false} />);
+    const combinedFoe = { name: 'Goblin scout', hp: 0, max_hp: 7, armor_class: 13 };
+    render(
+      <CombatMoment
+        character={{ ...fighter, combatant: combinedFoe }}
+        events={events}
+        busy={false}
+      />,
+    );
     expect(screen.getByTestId('combat-hero-outcome-chips')).toHaveTextContent(/dlouhý meč|longsword/i);
     expect(screen.getByTestId('combat-hero-outcome-chips')).not.toHaveTextContent(/scimitar|šavle/i);
+    expect(screen.getByTestId('combat-hero-outcome-chips')).toHaveTextContent(/0\/7/);
+    expect(screen.queryByTestId('combat-outcome-enemy-hp')).not.toBeInTheDocument();
     const foeCounter = screen.getByTestId('combat-foe-counter');
     expect(foeCounter).toHaveTextContent(/scimitar|šavle/i);
     expect(foeCounter).not.toHaveTextContent(/dlouhý meč|longsword/i);

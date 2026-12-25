@@ -657,6 +657,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         ? `Sprint — +${sprintDistance} pohybu v tomto kole`
         : `Sprint — +${sprintDistance} movement this turn`);
     chips.push({ id: kind, label, tone: 'neutral' });
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -688,6 +689,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         tone: ok ? 'hit' : 'miss',
       });
     }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -697,6 +699,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
       label: locale === 'cs' ? 'Obranný postoj' : 'Defensive stance',
       tone: 'neutral',
     });
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -711,6 +714,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         : `${prefix}Disengage — no opportunity attacks`,
       tone: 'neutral',
     });
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -722,6 +726,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         : 'Action Surge — extra action this turn',
       tone: 'neutral',
     });
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -801,6 +806,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         tone: 'heal',
       });
     }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 
@@ -823,6 +829,7 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
         tone: 'neutral',
       });
     }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 

@@ -33,6 +33,11 @@ import { combatActionCostLabel } from './combatActionCost';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { playCombatAttackSwing } from '../audio/gameAudio';
+
+/** Engine-owned post-effect HP on pinned beats — avoid duplicating live combatant vitals. */
+function resolutionChipsIncludeFoeHp(chipList: { id: string }[]): boolean {
+  return chipList.some(chip => chip.id.endsWith('-enemy-hp') || chip.id === 'enemy-hp');
+}
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { combatDecisionRangeStatus } from './combatDecisionRangeStatus';
@@ -534,7 +539,9 @@ export function CombatMoment({
     () => suggestNextCombatAction(character, locale, t, spells),
     [character, locale, t, spells],
   );
+  const foe = character.combatant;
   const hasStructured = chips.length > 0;
+  const showLiveFoeVitals = Boolean(foe) && (!hasStructured || !resolutionChipsIncludeFoeHp(chips));
   const legacyFacts = useMemo(
     () => splitJournalResult(facts, locale)
       .filter(block => block.kind === 'mechanic' || block.kind === 'state')
@@ -553,7 +560,6 @@ export function CombatMoment({
       .find(row => /catches the bell-light\.$|on this survey,/i.test(row));
     return line ? presentEngineEventLine(line, locale) : '';
   }, [beat?.result, locale]);
-  const foe = character.combatant;
 
   return (
     <section
@@ -600,7 +606,7 @@ export function CombatMoment({
             data-testid="combat-latest-outcome"
           >
             <h2 className="combat-result-heading">{t('Turn outcome')}</h2>
-            {foe && (
+            {showLiveFoeVitals && foe && (
               <p className="combat-outcome-vitals" data-testid="combat-outcome-enemy-hp">
                 <strong>{displayCreature(foe.name, locale)}</strong>
                 {' · '}

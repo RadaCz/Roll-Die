@@ -952,6 +952,20 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/vs DC|vs ST/i);
   });
 
+  it('appends engine post-effect HP on hide beats', () => {
+    const chips = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      dc: 12,
+      success: true,
+      enemy: { name: 'Goblin scout', hp_current: 4, hp_max: 7 },
+      hero: { hp_current: 18, hp_max: 22 },
+    }, 'en');
+    expect(chips.some(c => c.id === 'enemy-hp' && c.label.includes('4/7'))).toBe(true);
+    expect(chips.some(c => c.id === 'hero-hp' && c.label.includes('18/22'))).toBe(true);
+  });
+
   it('maps Detect Magic scene chips from engine scene field', () => {
     const bells = beatToChips({
       kind: 'spell_utility',
