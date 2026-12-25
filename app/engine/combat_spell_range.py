@@ -113,6 +113,19 @@ def spell_heal_cast_denial(character, spell_name: str) -> str | None:
     return None
 
 
+def spell_mage_armor_cast_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time Mage Armor + worn armor gate on combat_tactics.spells."""
+    if spell_name != "Mage Armor":
+        return None
+    from .equipment import equipped_armor_instance
+
+    if equipped_armor_instance(character):
+        return (
+            "Mage Armor has no effect while you wear armor. No spell slot was spent."
+        )
+    return None
+
+
 def spell_aid_cast_denial(character, spell_name: str) -> str | None:
     """Mirror resolve-time repeat Aid gate (service_spellcasting) on combat_tactics.spells."""
     modeled = resolve_modeled_spell_effect(spell_name, character.level)
@@ -204,15 +217,19 @@ def combat_spell_tactics(character) -> list[dict]:
         pairing_denial = spell_turn_pairing_denial(character, spell_name)
         heal_denial = spell_heal_cast_denial(character, spell_name)
         aid_denial = spell_aid_cast_denial(character, spell_name)
+        mage_armor_denial = spell_mage_armor_cast_denial(character, spell_name)
         can_cast = (
             ctx.allowed
             and slot_denial is None
             and pairing_denial is None
             and heal_denial is None
             and aid_denial is None
+            and mage_armor_denial is None
         )
         if heal_denial:
             denial = heal_denial
+        elif mage_armor_denial:
+            denial = mage_armor_denial
         elif aid_denial:
             denial = aid_denial
         elif slot_denial:

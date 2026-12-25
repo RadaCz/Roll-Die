@@ -492,6 +492,28 @@ class SpellcastingPipeline:
                     "target_hp_after": None, "save_result": None,
                 },
             ), monster
+
+        if kind == "mage_armor":
+            from .equipment import equipped_armor_instance
+
+            if equipped_armor_instance(character):
+                return TurnResult(
+                    action,
+                    [
+                        "Mage Armor has no effect while you wear armor. "
+                        "No spell slot was spent."
+                    ],
+                    False,
+                    spell_facts={
+                        "spell_name": selected,
+                        "spell_level": level,
+                        "slot_level": None,
+                        "slot_consumed": False,
+                        "effect": {"type": "mage_armor", "applied": False},
+                        "target_hp_after": None,
+                        "save_result": None,
+                    },
+                ), monster
     
         if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
             self._engine._commit_spell_effect(

@@ -210,6 +210,28 @@ def test_combat_tactics_spell_turn_pairing_denial_in_payload(game: GameEngine):
     assert by_name["Sacred Flame"]["can_cast"] is True
 
 
+def test_combat_tactics_spell_mage_armor_worn_armor_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — Mage Armor while wearing armor must mirror resolve on combat_tactics.spells."""
+    hero, monster = _wizard_in_combat(5)
+    hero.item_instances = [{"name": "chain mail", "equipped_slot": "armor"}]
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Mage Armor")
+    slots = dict(hero.spell_slots)
+    deny, _ = game.resolve_action(hero, "cast Mage Armor", monster)
+    assert not deny.state_changed
+    assert hero.spell_slots == slots
+    assert "wear armor" in deny.events[0].casefold()
+
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    armor = by_name["Mage Armor"]
+    assert armor["can_cast"] is False
+    assert armor["denial"]
+    assert "wear armor" in armor["denial"].casefold()
+    assert by_name["Fire Bolt"]["can_cast"] is True
+
+
 def test_combat_tactics_spell_slot_denial_in_payload(game: GameEngine):
     """Phase 1 #2 — leveled spell without adequate slot must mirror resolve on combat_tactics.spells."""
     hero, monster = _wizard_in_combat(60)
