@@ -107,6 +107,10 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const movementStrong = movementLine.locator('strong');
   const movementText = (await movementStrong.textContent())?.trim() ?? '';
   expect(movementText.length).toBeGreaterThan(0);
+  const battlefieldMovement = combat.getByTestId('combat-battlefield-movement');
+  await expect(battlefieldMovement).toBeVisible();
+  const battlefieldMovementStrong = battlefieldMovement.locator('strong');
+  await expect(battlefieldMovementStrong).toHaveText(movementText);
 
   await page.reload();
   await reloadAndSyncTelegramToken(page, initData);
@@ -121,5 +125,6 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   expect(moveAfterReload).toBe(moveRemainingFt);
   await expect(distanceLabel).toHaveText(distanceText);
   await expect(movementStrong).toHaveText(movementText);
+  await expect(combat.getByTestId('combat-battlefield-movement').locator('strong')).toHaveText(movementText);
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });
