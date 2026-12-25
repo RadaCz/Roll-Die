@@ -29,7 +29,7 @@ function toneWord(success: boolean | undefined, outcome: string | undefined, loc
   return '';
 }
 
-function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+export function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
   const roll = beat.roll ?? beat.attack_roll;
   const total = roll?.total;
   const dc = beat.dc ?? beat.target_ac;

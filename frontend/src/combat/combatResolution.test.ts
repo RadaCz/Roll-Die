@@ -884,4 +884,21 @@ describe('AC16-4 resolution chips', () => {
     const cs = beatToChips(beat, 'cs');
     expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
   });
+
+  it('renders skill check beats for CombatMoment (matches TurnDelta stakes)', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'check',
+      actor: 'hero',
+      skill: 'Athletics',
+      roll: { natural: 12, modifier: 2, total: 14 },
+      dc: 12,
+      success: true,
+    };
+    expect(beatToChips(beat, 'en')[0]).toMatchObject({
+      id: 'check',
+      label: 'Athletics 14 vs DC 12 — success',
+      tone: 'hit',
+    });
+    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Athletics 14 proti ST 12 — úspěch');
+  });
 });

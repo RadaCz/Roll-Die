@@ -7,6 +7,7 @@ import {
   displayWeaponLabel,
 } from '../i18n/gameDisplay';
 import type { Character, Spell, TurnResolution, TurnResolutionBeat } from '../types';
+import { formatCheckBeat } from '../game/resolutionStakes';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 
 export type ResolutionChipTone = 'hit' | 'miss' | 'crit' | 'heal' | 'warn' | 'neutral';
@@ -536,6 +537,20 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? `Záchranný hod ${ability}: ${savingThrowDetail(beat, locale) || total} vs OČ ${dc} — ${verdict}`
           : `${ability} save: ${savingThrowDetail(beat, locale) || total} vs DC ${dc} — ${verdict}`,
         tone: ok ? 'hit' : 'miss',
+      });
+    }
+    chips.push(...participantHpChips(beat, locale));
+    return chips;
+  }
+
+  if (kind === 'check') {
+    const line = formatCheckBeat(beat, locale);
+    if (line) {
+      const ok = beat.success;
+      chips.push({
+        id: 'check',
+        label: line,
+        tone: ok === true ? 'hit' : ok === false ? 'miss' : 'neutral',
       });
     }
     chips.push(...participantHpChips(beat, locale));

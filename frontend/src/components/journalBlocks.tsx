@@ -252,6 +252,10 @@ export function blocksFromResolution(
           const save = beatToChips(beat, locale).find(chip => chip.id === 'save');
           if (save) parts.push(save.label);
         }
+        if (kind === 'check') {
+          const check = beatToChips(beat, locale).find(chip => chip.id === 'check');
+          if (check) parts.push(check.label);
+        }
         if (beat.outcome) parts.push(String(beat.outcome));
         const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
         if (kind === 'spell_damage' && beat.subtype === 'saving_throw') {
