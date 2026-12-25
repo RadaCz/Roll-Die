@@ -1,21 +1,21 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2025-12-24T22:20Z · **origin tip:** `b272a010` · **landed:** Phase 1 **#3** chips + **#2** economy API
+**Last updated:** 2026-12-25T00:32:40Z · **origin tip:** `aa536198` · **CI:** run **#1818** on `aa536198` **success**
 
 **Queue:** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 1 mechanical spine **#2–#4** active.
 
-**CI (`ci.yml`):** **#1805** `7a31a335` **success**; **#1806–#1807** on newer tips — poll ci-as-truth.
+**CI (`ci.yml`):** **#1818** `aa536198` **success** — combined-turn chip reload E2E.
 
 ## Alive (ships / active)
 
 - **Branch:** `agent/nightly-development` only; **`main`** = owner merge + Railway.
-- **Phase 0:** **#6** CI sync workflow + sole-worker `ci_dispatch` bridge — **this commit**.
-- **Phase 1 #2:** combat resolver + `combat_beat_focus` (`e98ed2c3`); pytest **44 passed** local.
+- **Phase 1 #3:** CombatMoment + `combat_beat_focus` reload playpass (`aa536198`).
+- **Phase 1 #4:** tactical rail — battlefield distance UI + reload harness (in flight).
 
 ## Dead / at risk
 
 - **EXECUTION_SEQUENCE ladder:** redirect only — CANONICAL is queue SOT.
 - **Physical WebView Phase 4 #8** human; Playwright ≠ Telegram.
-- **Uncommitted engine edits** (`persisted_save_flags`) — **excluded** from Phase 0 commit.
+- **Phase 2 #5** Green Hand — behind Phase 1 **#1–#4** spine.
 
 **Read next:** AGENT_CONTEXT → CANONICAL_PRIORITY → GDD.

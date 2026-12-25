@@ -13,6 +13,7 @@ import {
   HOME_HEADING,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
@@ -91,5 +92,20 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
   expect(distFt).toBeLessThan(50);
   expect(distFt).toBeGreaterThan(5);
+  await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
+  const battlefieldCaption = combat.locator('.combat-battlefield-caption');
+  const distanceLabel = battlefieldCaption.locator('.combat-battlefield-distance strong').first();
+  const distanceText = (await distanceLabel.textContent())?.trim() ?? '';
+  expect(distanceText.length).toBeGreaterThan(0);
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  const reloaded = await fetchCharacterState(request, token, fighter.id);
+  const distAfterReload = reloaded.combat_tactics?.distance_ft ?? reloaded.combat_distance_ft ?? 0;
+  expect(distAfterReload).toBe(distFt);
+  await expect(distanceLabel).toHaveText(distanceText);
   await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });
