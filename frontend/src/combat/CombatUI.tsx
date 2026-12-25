@@ -33,11 +33,6 @@ import { combatActionCostLabel } from './combatActionCost';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { playCombatAttackSwing } from '../audio/gameAudio';
-
-/** Engine-owned post-effect HP on pinned beats — avoid duplicating live combatant vitals. */
-function resolutionChipsIncludeFoeHp(chipList: { id: string }[]): boolean {
-  return chipList.some(chip => chip.id.endsWith('-enemy-hp') || chip.id === 'enemy-hp');
-}
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { combatDecisionRangeStatus } from './combatDecisionRangeStatus';
@@ -45,6 +40,11 @@ import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionDeckModel, CombatActionItem } from './combatActions';
 import { sneakAttackCombatStatus } from './combatSneakAttack';
 import { combatTurnStatusLine } from './combatTurnStatus';
+
+/** Engine-owned post-effect HP on pinned beats — avoid duplicating live combatant vitals. */
+function resolutionChipsIncludeFoeHp(chipList: { id: string }[]): boolean {
+  return chipList.some(chip => chip.id.endsWith('-enemy-hp') || chip.id === 'enemy-hp');
+}
 
 type CombatDeckTab = 'weapons' | 'spells' | 'items' | 'abilities';
 
