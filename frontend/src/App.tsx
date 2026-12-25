@@ -67,7 +67,11 @@ import {
   type LevelUpNotice,
 } from './components/TurnMoments';
 import type { CombatVictoryRewards } from './combat/combatOutcome';
-import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
+import {
+  shouldOfferCombatVictory,
+  extractCombatVictory,
+  shouldRetainCombatSurface,
+} from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
@@ -298,6 +302,7 @@ function AppContent() {
   const [abilityChoiceSaving, setAbilityChoiceSaving] = useState(false);
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
+  const [retainCombatSurface, setRetainCombatSurface] = useState(false);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
   const [starsPurchaseBusy, setStarsPurchaseBusy] = useState(false);
   const [starsPurchaseNotice, setStarsPurchaseNotice] = useState<string | null>(null);
@@ -743,6 +748,7 @@ function AppContent() {
       : retryHeld?.interaction_id;
     // React state can lag one frame — ref gate prevents silent no-op stream misses on combat deck taps.
     if (!character || busyRef.current) return;
+    setRetainCombatSurface(false);
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
     const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true;
     if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
@@ -880,6 +886,15 @@ function AppContent() {
             result.events,
           )) {
             pendingVictory = extractCombatVictory(result.events);
+          }
+          if (shouldRetainCombatSurface(
+            snapshot.in_combat,
+            streamedCharacter.in_combat,
+            result.resolution,
+          )) {
+            setRetainCombatSurface(true);
+          } else if (streamedCharacter.in_combat) {
+            setRetainCombatSurface(false);
           }
           const levelNotice = noticeFromLevelUp(snapshot, streamedCharacter, result.level_up_facts);
           if (levelNotice) {
@@ -1503,6 +1518,7 @@ function AppContent() {
             onOpenJournal={() => navigate('journal')}
             onOpenFeedback={() => navigate('feedback')}
             onDismissActionFeedback={() => setActionFeedback(null)}
+            retainCombatSurface={retainCombatSurface}
             onRetryError={
               lastRetryableTurn
                 ? () => { if (!busy) void takeAction(lastRetryableTurn.action, lastRetryableTurn); }
@@ -1659,7 +1675,10 @@ function AppContent() {
         <CombatVictoryOverlay
           rewards={combatVictory}
           character={character}
-          onDismiss={() => setCombatVictory(null)}
+          onDismiss={() => {
+            setCombatVictory(null);
+            setRetainCombatSurface(false);
+          }}
         />
       )}
       {showHardcoreDefeat && character && (

@@ -172,15 +172,17 @@ export function CombatScreen(props: PlayScreenProps) {
           </button>
         </div>
       )}
-      <CombatActionDeck
-        character={character}
-        narrationEconomy={props.economy}
-        spells={props.spells}
-        busy={busy}
-        turnPhase={turnPhase}
-        onAction={props.onAction}
-        events={events}
-      />
+      {character.in_combat ? (
+        <CombatActionDeck
+          character={character}
+          narrationEconomy={props.economy}
+          spells={props.spells}
+          busy={busy}
+          turnPhase={turnPhase}
+          onAction={props.onAction}
+          events={events}
+        />
+      ) : null}
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import type { TurnResolution } from '../types';
+
 export interface CombatVictoryRewards {
   xp?: number;
   gold?: number;
@@ -36,4 +38,21 @@ export function shouldOfferCombatVictory(
   events: string[],
 ): boolean {
   return wasInCombat && !nowInCombat && hp > 0 && extractCombatVictory(events) != null;
+}
+
+/** Keep CombatScreen mounted through lethal hits so CombatMoment chips can render. */
+export function shouldRetainCombatSurface(
+  wasInCombat: boolean,
+  nowInCombat: boolean,
+  resolution?: TurnResolution | null,
+): boolean {
+  if (!wasInCombat || nowInCombat) return false;
+  if (!resolution) return false;
+  if (resolution.combat_beat_focus?.last_hero_beat_index != null) return true;
+  const beats = resolution.beats;
+  if (!Array.isArray(beats) || beats.length === 0) return false;
+  return beats.some(
+    (beat) => typeof beat === 'object' && beat != null && 'kind' in beat
+      && (beat.kind === 'attack' || beat.kind === 'spell' || beat.kind === 'skill_check'),
+  );
 }

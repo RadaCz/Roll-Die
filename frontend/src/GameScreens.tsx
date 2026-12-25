@@ -354,6 +354,7 @@ export function GameScreen(props: {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onDismissActionFeedback?: () => void;
+  retainCombatSurface?: boolean;
 }) {
   return <GameScreenRouter {...props} turnPhase={props.turnPhase ?? 'idle'} />;
 }

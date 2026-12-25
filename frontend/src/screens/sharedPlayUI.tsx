@@ -83,6 +83,8 @@ export interface PlayScreenProps {
   onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
   onDismissActionFeedback?: () => void;
+  /** After lethal hits, keep CombatScreen until victory dismiss so CombatMoment chips mount. */
+  retainCombatSurface?: boolean;
 }
 
 export function TurnDeltaStrip({ message }: { message: string | null | undefined }) {
