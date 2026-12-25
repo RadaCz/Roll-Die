@@ -52,6 +52,7 @@ _COMBAT_CHIP_BEAT_KINDS = frozenset(
         "movement",
         "dash_action",
         "cunning_dash",
+        "hide",
         "saving_throw",
         "damage",
         "reaction",
@@ -509,6 +510,29 @@ def beat_movement_granted(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+HIDE_IN_COMBAT_STEALTH_DC = 12
+
+
+def beat_combat_hide(
+    *,
+    stealth_total: int,
+    success: bool,
+    cunning_action: bool = False,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Rogue Hide bonus action — Stealth vs fixed DC (Ch1 house rule)."""
+    beat: dict[str, Any] = {
+        "kind": "hide",
+        "actor": "hero",
+        "stealth_total": int(stealth_total),
+        "dc": HIDE_IN_COMBAT_STEALTH_DC,
+        "success": bool(success),
+        "cunning_action": bool(cunning_action),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_flee(
     *,
     success: bool,
@@ -765,6 +789,19 @@ def finalize_turn_resolution(
                 beat_movement_granted(
                     variant=str(dash_kind),
                     movement_granted_ft=int(granted),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    if result.class_facts.get("kind") == "hide":
+        hide_facts = result.class_facts
+        stealth_total = hide_facts.get("stealth_total")
+        if stealth_total is not None:
+            beats.append(
+                beat_combat_hide(
+                    stealth_total=int(stealth_total),
+                    success=bool(hide_facts.get("success")),
+                    cunning_action=bool(hide_facts.get("cunning_action")),
                     character=character,
                     monster=monster,
                 )

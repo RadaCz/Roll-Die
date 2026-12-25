@@ -106,6 +106,20 @@ def test_sprint_emits_dash_action_resolution_beat():
     assert dash.get("actor") == "hero"
 
 
+def test_hide_emits_combat_hide_resolution_beat():
+    game = GameEngine(random.Random(42))
+    hero, monster = _combat_hero(game, "rogue", level=2)
+    result, _ = game.resolve_action(hero, "hide", monster)
+    beats = (result.resolution or {}).get("beats") or []
+    hide = next((b for b in beats if b.get("kind") == "hide"), None)
+    assert hide is not None
+    assert hide.get("actor") == "hero"
+    assert hide.get("stealth_total") == result.class_facts.get("stealth_total")
+    assert hide.get("success") == result.class_facts.get("success")
+    assert hide.get("cunning_action") is True
+    assert hide.get("dc") == 12
+
+
 def test_rogue_sprint_uses_action_not_bonus():
     game = GameEngine(random.Random(13))
     hero, monster = _combat_hero(game, "rogue", level=2)
