@@ -21,6 +21,46 @@ function armorClassAbbrev(locale: Locale): string {
   return locale === 'cs' ? 'OČ' : 'AC';
 }
 
+/** Chapter One Detect Magic scene outcomes — mirror `detect_magic_chapter_one.py` `scene` field only. */
+function detectMagicSceneChipLabel(spell: string, scene: string, locale: Locale): string | null {
+  switch (scene) {
+    case 'vault_bells':
+      return locale === 'cs'
+        ? `${spell}: mapuješ rytmus zvonů — první Sbor zvonů bude snazší`
+        : `${spell}: maps the bell rhythm — your first Bell Chorus save will be easier`;
+    case 'vault_redundant':
+      return locale === 'cs'
+        ? `${spell}: rytmus zvonů už znáš — nic nového`
+        : `${spell}: bell chorus already mapped — nothing new`;
+    case 'echo_ward':
+      return locale === 'cs'
+        ? `${spell}: Ozvěnová stráž odhalena`
+        : `${spell}: Echo Ward revealed`;
+    case 'echo_ward_gone':
+      return locale === 'cs'
+        ? `${spell}: Ozvěnová stráž už neodpovídá`
+        : `${spell}: Echo Ward no longer answers`;
+    case 'crypt_blocked':
+      return locale === 'cs'
+        ? `${spell}: nejdřív prozkoumej sarkofág`
+        : `${spell}: inspect the sarcophagus first`;
+    case 'crypt_relic':
+      return locale === 'cs'
+        ? `${spell}: relikvie získána bez probuzení stínu`
+        : `${spell}: relic claimed without waking the shadow`;
+    case 'no_slot':
+      return locale === 'cs'
+        ? `${spell}: žádný volný slot`
+        : `${spell}: no spell slot available`;
+    case 'crypt_no_engine':
+      return locale === 'cs'
+        ? `${spell}: tady nejde vyřídit výplatu relikvie`
+        : `${spell}: cannot settle relic payout here`;
+    default:
+      return null;
+  }
+}
+
 export interface ResolutionChip {
   id: string;
   label: string;
@@ -622,21 +662,29 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
 
   if (kind === 'hide') {
     const total = typeof beat.stealth_total === 'number' ? beat.stealth_total : null;
-    const dc = typeof beat.dc === 'number' ? beat.dc : 12;
+    const dc = typeof beat.dc === 'number' ? beat.dc : null;
     const ok = beat.success === true;
     const actionLabel = beat.cunning_action === true
       ? (locale === 'cs' ? 'Lstivá akce: Skrýt' : 'Cunning Action: Hide')
       : (locale === 'cs' ? 'Skrýt' : 'Hide');
+    const verdict = ok
+      ? (locale === 'cs' ? 'úspěch — výhoda na další útok' : 'success — advantage on next attack')
+      : (locale === 'cs' ? 'neúspěch — odhalen' : 'failure — exposed');
     if (total != null && dc != null) {
       const dcLabel = difficultyClassAbbrev(locale);
-      const verdict = ok
-        ? (locale === 'cs' ? 'úspěch — výhoda na další útok' : 'success — advantage on next attack')
-        : (locale === 'cs' ? 'neúspěch — odhalen' : 'failure — exposed');
       chips.push({
         id: 'hide-stealth',
         label: locale === 'cs'
           ? `${actionLabel}: Stealth ${total} vs ${dcLabel} ${dc} — ${verdict}`
           : `${actionLabel}: Stealth ${total} vs ${dcLabel} ${dc} — ${verdict}`,
+        tone: ok ? 'hit' : 'miss',
+      });
+    } else if (total != null) {
+      chips.push({
+        id: 'hide-stealth',
+        label: locale === 'cs'
+          ? `${actionLabel}: Stealth ${total} — ${verdict}`
+          : `${actionLabel}: Stealth ${total} — ${verdict}`,
         tone: ok ? 'hit' : 'miss',
       });
     }
@@ -872,14 +920,18 @@ export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): Resol
       return chips;
     }
     if (effect === 'detect_magic') {
-      chips.push({
-        id: 'spell-detect-magic-scene',
-        label: locale === 'cs'
-          ? `${spell}: rytmus zvonů už znáš — nic nového`
-          : `${spell}: bell chorus already mapped — nothing new`,
-        tone: 'neutral',
-      });
-      return chips;
+      const scene = typeof beat.scene === 'string' ? beat.scene.trim() : '';
+      const sceneLabel = detectMagicSceneChipLabel(spell, scene, locale);
+      if (sceneLabel) {
+        chips.push({
+          id: 'spell-detect-magic-scene',
+          label: sceneLabel,
+          tone: scene === 'vault_redundant' || scene === 'crypt_blocked' || scene === 'no_slot'
+            ? 'neutral'
+            : 'hit',
+        });
+        return chips;
+      }
     }
     if (effect === 'social_advantage') {
       const targetRaw = typeof beat.target === 'string' ? beat.target.trim() : '';

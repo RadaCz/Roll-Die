@@ -940,6 +940,36 @@ describe('AC16-4 resolution chips', () => {
     expect(fail[0]?.label).toContain('odhalen');
   });
 
+  it('does not invent Hide DC when beat omits dc', () => {
+    const chips = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      success: true,
+      cunning_action: true,
+    }, 'en');
+    expect(chips[0]?.label).toContain('Stealth 14');
+    expect(chips[0]?.label).not.toMatch(/vs DC|vs ST/i);
+  });
+
+  it('maps Detect Magic scene chips from engine scene field', () => {
+    const bells = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Detect Magic',
+      utility_effect: 'detect_magic',
+      scene: 'vault_bells',
+    }, 'en');
+    expect(bells[0]?.label).toMatch(/maps the bell rhythm/i);
+
+    const redundant = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Detect Magic',
+      utility_effect: 'detect_magic',
+      scene: 'vault_redundant',
+    }, 'cs');
+    expect(redundant[0]?.label).toMatch(/rytmus zvonů už znáš/i);
+  });
+
   it('renders dash_action and cunning_dash movement-grant beats', () => {
     const sprint: TurnResolutionBeat = {
       kind: 'dash_action',
