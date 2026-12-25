@@ -124,6 +124,39 @@ def test_combat_tactics_foe_opportunity_attack_risk_matches_engine(game: GameEng
     assert after_grasp["foe_opportunity_attack_risk"] is False
 
 
+def test_combat_tactics_foe_opportunity_attack_risk_false_when_disengaged(game: GameEngine):
+    """Phase 1 #4 — disengage flag clears retreat OA risk on API combat_tactics."""
+    from app.api import character_api_payload
+    from app.engine.combat_reactions import FLAG_DISENGAGED
+
+    hero = game.create_character(1, "F", "human", "fighter")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 5
+    hero.combat_movement_remaining_ft = 30
+    hero.combat_flags = {}
+    hero.combatant = {"name": "Goblin", "hp": 12, "max_hp": 12, "armor_class": 12}
+    monster = MonsterState(
+        name="Goblin",
+        hp=12,
+        max_hp=12,
+        armor_class=12,
+        attack_bonus=4,
+        damage="1d6+2",
+        template_key="goblin",
+    )
+
+    before = character_api_payload(hero)["combat_tactics"]
+    assert before["foe_opportunity_attack_risk"] is True
+
+    d, _ = game.resolve_action(hero, "disengage", monster)
+    assert d.state_changed
+    assert hero.combat_flags.get(FLAG_DISENGAGED)
+
+    after = character_api_payload(hero)["combat_tactics"]
+    assert after["foe_opportunity_attack_risk"] is False
+
+
 def test_combat_tactics_foe_opportunity_attack_risk_false_when_prisoner_freed_blocks_reaction(
     game: GameEngine,
 ):
