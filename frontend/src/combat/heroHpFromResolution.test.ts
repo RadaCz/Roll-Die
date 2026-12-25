@@ -14,7 +14,7 @@ describe('heroHpFromResolution', () => {
 
   it('coalesces streamed character hp onto beat value when they differ', () => {
     const merged = coalesceHeroHpFromResolution(
-      { id: 'c1', hp: 19, max_hp: 19, in_combat: true } as const,
+      { id: 'c1', hp: 19, max_hp: 19, in_combat: true } as import('../types').Character,
       { beats: [{ kind: 'attack_roll', hero: { hp_current: 6, hp_max: 19 } }] },
     );
     expect(merged.hp).toBe(6);
