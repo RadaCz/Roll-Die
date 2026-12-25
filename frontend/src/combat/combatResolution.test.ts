@@ -916,6 +916,22 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
   });
 
+  it('renders dash_action and cunning_dash movement-grant beats', () => {
+    const sprint: TurnResolutionBeat = {
+      kind: 'dash_action',
+      actor: 'hero',
+      movement_granted_ft: 30,
+    };
+    expect(beatToChips(sprint, 'en')[0]?.label).toBe('Sprint — +30 ft. movement this turn');
+    expect(beatToChips(sprint, 'cs')[0]?.label).toContain('Sprint');
+    const cunning: TurnResolutionBeat = {
+      kind: 'cunning_dash',
+      actor: 'hero',
+      movement_granted_ft: 30,
+    };
+    expect(beatToChips(cunning, 'en')[0]?.label).toContain('Cunning Action: Dash');
+  });
+
   it('renders skill check beats for CombatMoment (matches TurnDelta stakes)', () => {
     const beat: TurnResolutionBeat = {
       kind: 'check',

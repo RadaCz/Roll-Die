@@ -594,6 +594,20 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'dash_action' || kind === 'cunning_dash') {
+    const ft = typeof beat.movement_granted_ft === 'number' ? beat.movement_granted_ft : 0;
+    const sprintDistance = formatWizardSpeedFt(ft, locale);
+    const label = kind === 'cunning_dash'
+      ? (locale === 'cs'
+        ? `Lstná akce: Sprint — +${sprintDistance} pohybu v tomto kole`
+        : `Cunning Action: Dash — +${sprintDistance} movement this turn`)
+      : (locale === 'cs'
+        ? `Sprint — +${sprintDistance} pohybu v tomto kole`
+        : `Sprint — +${sprintDistance} movement this turn`);
+    chips.push({ id: kind, label, tone: 'neutral' });
+    return chips;
+  }
+
   if (kind === 'defend') {
     chips.push({
       id: 'defend',
