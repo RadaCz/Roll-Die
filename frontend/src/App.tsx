@@ -30,6 +30,11 @@ import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
+  clampSpuriousFullHeal,
+  coalesceHeroHpFromResolution,
+  heroHpFromResolution,
+} from './combat/heroHpFromResolution';
+import {
   type AuthFailureKind,
   type BootstrapOutcome,
   type BootstrapPhase,
@@ -275,6 +280,8 @@ function AppContent() {
   const characterRef = useRef<Character | null>(null);
   const characterWriteSequenceRef = useRef(0);
   const characterRefreshSequenceRef = useRef(0);
+  /** Beat-pinned hero HP — blocks stale GET refresh from erasing wounded vitals mid-combat. */
+  const lastCombatHeroHpRef = useRef<{ characterId: string; hp: number } | null>(null);
   const narrationLanguageSyncRef = useRef<{ key: string; promise: Promise<boolean> } | null>(null);
   const navStackRef = useRef<AppScreen[]>([]);
   const bootstrapInFlightRef = useRef(false);
@@ -583,16 +590,26 @@ function AppContent() {
   };
 
   const updateCharacter = (updated: Character) => {
+    const pinned = lastCombatHeroHpRef.current;
+    let next = updated;
+    if (pinned?.characterId === updated.id) {
+      next = clampSpuriousFullHeal(updated, pinned.hp);
+      if (typeof next.hp === 'number' && next.hp < pinned.hp) {
+        lastCombatHeroHpRef.current = { characterId: updated.id, hp: next.hp };
+      } else if (typeof next.hp === 'number' && next.hp > pinned.hp) {
+        lastCombatHeroHpRef.current = { characterId: updated.id, hp: next.hp };
+      }
+    }
     characterWriteSequenceRef.current += 1;
-    characterRef.current = updated;
-    setCharacter(updated);
-    setCharacters(previous => previous.map(item => item.id === updated.id ? updated : item));
+    characterRef.current = next;
+    setCharacter(next);
+    setCharacters(previous => previous.map(item => item.id === next.id ? next : item));
   };
 
   const refreshCharacter = useCallback(async (characterId: string) => {
     const writeSequence = characterWriteSequenceRef.current;
     const refreshSequence = ++characterRefreshSequenceRef.current;
-    const fresh = await request<Character>(`/characters/${characterId}`);
+    let fresh = await request<Character>(`/characters/${characterId}`);
     // A GET may have started before a streamed action committed, then arrive
     // afterward and erase an engine-owned pending choice. Keep the latest
     // accepted character update authoritative in the client as well.
@@ -601,6 +618,17 @@ function AppContent() {
       || refreshSequence !== characterRefreshSequenceRef.current
       || localStorage.getItem(ACTIVE_CHARACTER_KEY) !== characterId
     ) return;
+    const pinnedHeroHp = lastCombatHeroHpRef.current;
+    if (pinnedHeroHp?.characterId === characterId) {
+      fresh = clampSpuriousFullHeal(fresh, pinnedHeroHp.hp);
+    }
+    if (!fresh.in_combat) {
+      if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
+        lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
+      } else {
+        lastCombatHeroHpRef.current = null;
+      }
+    }
     characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
@@ -816,13 +844,30 @@ function AppContent() {
                   : null,
             });
           }
-          const delta = formatTurnDelta(snapshot, result.character, locale, v => t(v), result.events);
+          let streamedCharacter = coalesceHeroHpFromResolution(
+            result.character,
+            result.resolution,
+          );
+          const beatHeroHp = heroHpFromResolution(result.resolution);
+          const pinnedBeforeTurn = lastCombatHeroHpRef.current;
+          if (
+            beatHeroHp == null
+            && pinnedBeforeTurn?.characterId === streamedCharacter.id
+          ) {
+            streamedCharacter = clampSpuriousFullHeal(streamedCharacter, pinnedBeforeTurn.hp);
+          }
+          if (beatHeroHp != null && streamedCharacter.in_combat) {
+            lastCombatHeroHpRef.current = { characterId: streamedCharacter.id, hp: beatHeroHp };
+          } else if (!streamedCharacter.in_combat) {
+            lastCombatHeroHpRef.current = null;
+          }
+          const delta = formatTurnDelta(snapshot, streamedCharacter, locale, v => t(v), result.events);
           const combined = mergeTurnDeltaWithCombatStakes(delta, result.resolution, locale);
           if (combined && !rejectedOutcome) setTurnDelta(combined);
           if (
-            result.character.hp === 0
-            && result.character.death_state === 'fallen'
-            && result.character.hardcore_mode === true
+            streamedCharacter.hp === 0
+            && streamedCharacter.death_state === 'fallen'
+            && streamedCharacter.hardcore_mode === true
           ) {
             pendingHardcoreDefeat = true;
           } else if (isCombatDefeatRespawn(result.events)) {
@@ -830,13 +875,13 @@ function AppContent() {
           }
           if (shouldOfferCombatVictory(
             snapshot.in_combat,
-            result.character.in_combat,
-            result.character.hp,
+            streamedCharacter.in_combat,
+            streamedCharacter.hp,
             result.events,
           )) {
             pendingVictory = extractCombatVictory(result.events);
           }
-          const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
+          const levelNotice = noticeFromLevelUp(snapshot, streamedCharacter, result.level_up_facts);
           if (levelNotice) {
             pendingLevelUp = levelNotice;
             if (resolvesPendingAbilityChoice && levelNotice.abilityScoreImprovements?.length) {
@@ -845,7 +890,7 @@ function AppContent() {
           }
           const mergedCharacter = mergeBellWardenChorusFromTurn(
             snapshot,
-            result.character,
+            streamedCharacter,
             result.events,
             result.class_facts,
           );
