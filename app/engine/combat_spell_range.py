@@ -90,6 +90,16 @@ def format_spell_range_denial_en(spell_name: str, range_ft: int, distance_ft: in
     )
 
 
+def spell_turn_pairing_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time bonus/leveled spell pairing (spell_cast_rules) on combat_tactics.spells."""
+    from .spell_cast_rules import validate_spell_turn_pairing
+
+    ok, reason = validate_spell_turn_pairing(character, spell_name)
+    if not ok:
+        return reason
+    return None
+
+
 def spell_slot_cast_denial(character, spell_name: str) -> str | None:
     """Mirror resolve-time slot gate (service_spellcasting) for combat_tactics.spells."""
     from .spells import spell_level
@@ -165,11 +175,14 @@ def combat_spell_tactics(character) -> list[dict]:
         ctx = evaluate_spell_enemy_range(character, spell_name)
         range_ft = ctx.range_ft if spell_targets_enemy_in_combat(spell_name) else None
         slot_denial = spell_slot_cast_denial(character, spell_name)
-        can_cast = ctx.allowed and slot_denial is None
+        pairing_denial = spell_turn_pairing_denial(character, spell_name)
+        can_cast = ctx.allowed and slot_denial is None and pairing_denial is None
         if slot_denial:
             denial = slot_denial
         elif not ctx.allowed:
             denial = ctx.denial or None
+        elif pairing_denial:
+            denial = pairing_denial
         else:
             denial = None
         row = {

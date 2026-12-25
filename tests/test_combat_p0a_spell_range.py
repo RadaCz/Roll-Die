@@ -141,6 +141,28 @@ def test_combat_tactics_spell_melee_disadvantage_in_payload():
     assert "disadvantage_reason" not in by_name["Burning Hands"]
 
 
+def test_combat_tactics_spell_turn_pairing_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — bonus-action spell pairing must mirror resolve on combat_tactics.spells."""
+    hero, monster = _cleric_in_combat(5)
+    hero.hp = 5
+    hero.max_hp = 20
+    if "Healing Word" not in hero.prepared_spells:
+        hero.prepared_spells.append("Healing Word")
+    game.resolve_action(hero, "cast Healing Word", monster)
+    deny, _ = game.resolve_action(hero, "cast Cure Wounds", monster)
+    assert not deny.state_changed
+    assert deny.action_rejected
+    assert "bonus-action spell" in deny.events[0].casefold()
+
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    cure = by_name["Cure Wounds"]
+    assert cure["can_cast"] is False
+    assert cure["denial"]
+    assert "bonus-action spell" in cure["denial"].casefold()
+    assert by_name["Sacred Flame"]["can_cast"] is True
+
+
 def test_combat_tactics_spell_slot_denial_in_payload(game: GameEngine):
     """Phase 1 #2 — leveled spell without adequate slot must mirror resolve on combat_tactics.spells."""
     hero, monster = _wizard_in_combat(60)
