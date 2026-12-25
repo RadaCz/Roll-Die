@@ -4392,6 +4392,14 @@
   line-height: 1.2;
 }
 
+.combat-decision-range-status {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--combat-warn, #e8b060);
+  overflow-wrap: anywhere;
+}
+
 .combat-decision-context .combat-tactics-strip {
   display: flex;
   flex-wrap: wrap;

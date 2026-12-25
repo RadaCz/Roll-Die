@@ -196,6 +196,42 @@ describe('CombatActionDeck tab deck', () => {
     expect(screen.getByRole('button', { name: /Fire Bolt/i })).toBeInTheDocument();
   });
 
+  it('surfaces engine spell range denial in decision context when every spell is out of range', () => {
+    const wizard: Character = {
+      ...combatHero,
+      character_class: 'wizard',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combatant: { name: 'Goblin scout', hp: 8, max_hp: 8, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 121,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, weapon_key: 'quarterstaff', weapon_type: 'melee', normal_ft: 5 },
+        spells: [
+          {
+            name: 'Fire Bolt',
+            range_ft: 120,
+            can_cast: false,
+            denial: 'Fire Bolt has a range of 120 ft. The enemy is 121 ft away.',
+          },
+        ],
+      },
+    };
+    const spells: Spell[] = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    render(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+    const status = screen.getByTestId('combat-decision-range-status');
+    expect(status).toBeInTheDocument();
+    expect(status.textContent).toMatch(/Fire Bolt|121|120/);
+  });
+
   it('opens Class abilities tab by default when attack is out of reach but class powers are ready', () => {
     const cleric: Character = {
       ...combatHero,

@@ -35,6 +35,7 @@ import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { playCombatAttackSwing } from '../audio/gameAudio';
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
+import { combatDecisionRangeStatus } from './combatDecisionRangeStatus';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionDeckModel, CombatActionItem } from './combatActions';
 import { sneakAttackCombatStatus } from './combatSneakAttack';
@@ -968,6 +969,11 @@ export function CombatActionDeck({
     && positioning?.weapon_range?.can_attack === false
     && isPlayerCombatTurn(character);
 
+  const decisionRangeStatus = useMemo(
+    () => combatDecisionRangeStatus(character, deckTab, deck, locale, t),
+    [character, deckTab, deck, locale, t],
+  );
+
   const renderDeck = reactionActions.length > 0;
   const enemyActing = character.in_combat && !renderDeck && !isPlayerCombatTurn(character);
 
@@ -1083,6 +1089,15 @@ export function CombatActionDeck({
               )}
             </p>
           )}
+          {decisionRangeStatus ? (
+            <p
+              className="combat-decision-range-status"
+              role="status"
+              data-testid="combat-decision-range-status"
+            >
+              {decisionRangeStatus}
+            </p>
+          ) : null}
           <CombatTacticsStrip character={character} />
           <details className="combat-economy-fold">
             <summary>{t('Action economy')}</summary>
