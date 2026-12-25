@@ -418,6 +418,32 @@ export async function seedCellarGoblinCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Engine-backed Shield reaction window (Phase 1 #4 — avoids SQLite grant scripts). */
+export async function seedOpenShieldReactionWindow(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/open-shield-reaction-window`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E open Shield reaction window failed').toBeTruthy();
+}
+
+/** Engine-backed spent reaction on enemy turn for reload playpass. */
+export async function seedSpentReactionEnemyTurn(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/spent-reaction-enemy-turn`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E spent reaction enemy turn failed').toBeTruthy();
+}
+
 /** Deterministic cellar animated armor fight for metal-armor Shocking Grasp E2E. */
 export async function seedCellarAnimatedArmorCombat(
   request: APIRequestContext,

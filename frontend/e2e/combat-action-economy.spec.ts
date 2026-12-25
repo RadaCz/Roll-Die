@@ -1,7 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   closeCombatTurnIfStalled,
   fetchCharacterState,
@@ -9,6 +6,8 @@ import {
   postGameAction,
   refreshCombatUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
+  seedOpenShieldReactionWindow,
+  seedSpentReactionEnemyTurn,
   startCellarCombat,
   syncPlayScreen,
   waitForJournalResolutionBeat,
@@ -25,23 +24,8 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
-const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 test.describe.configure({ mode: 'serial' });
-
-function patchE2EGrantFlag(characterId: string, flag: '--shield-reaction-window' | '--spent-reaction-enemy-turn') {
-  const dbDir = process.env.E2E_DATABASE_DIRECTORY;
-  const e2ePython = process.env.E2E_PYTHON;
-  if (!dbDir || !e2ePython) {
-    throw new Error('E2E_DATABASE_DIRECTORY and E2E_PYTHON must be set');
-  }
-  const dbPath = path.join(dbDir, 'e2e.db');
-  const grantScript = path.join(REPO_ROOT, 'frontend/e2e/support/grant-character-spells.py');
-  execFileSync(e2ePython, [grantScript, dbPath, characterId, flag], {
-    cwd: REPO_ROOT,
-    stdio: 'pipe',
-  });
-}
 
 async function createShieldWizard(
   request: import('@playwright/test').APIRequestContext,
@@ -171,7 +155,7 @@ test('Phase 1 #4 — pending Shield reaction survives reload', async ({ page, re
   const wizard = await createShieldWizard(request, token, 'Reaction Reload Wizard');
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  patchE2EGrantFlag(wizard.id, '--shield-reaction-window');
+  await seedOpenShieldReactionWindow(request, token, wizard.id);
   const state = await fetchCharacterState(request, token, wizard.id);
   const pendingKind = (state.combat_reaction_pending as { kind?: string } | undefined)?.kind;
   expect(pendingKind).toBeTruthy();
@@ -225,9 +209,9 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   });
 
   await startCellarCombat(request, token, fighter.id, 'goblin scout');
-  patchE2EGrantFlag(fighter.id, '--spent-reaction-enemy-turn');
+  await seedSpentReactionEnemyTurn(request, token, fighter.id);
 
-  let state = await fetchCharacterState(request, token, fighter.id);
+  const state = await fetchCharacterState(request, token, fighter.id);
   expect(state.in_combat).toBe(true);
   expect(state.combat_turn).toBe('enemy');
   expect(state.combat_flags?.reaction_used).toBe(true);
