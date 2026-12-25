@@ -216,9 +216,8 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
   patchE2EShieldReactionWindow(wizard.id);
 
-  await postGameAction(request, token, wizard.id, 'decline reaction');
+  await postGameAction(request, token, wizard.id, 'cast Shield');
   let state = await fetchCharacterState(request, token, wizard.id);
-  state = await fetchCharacterState(request, token, wizard.id);
   expect(isCombatReactionPending(state)).toBe(false);
   expect(state.combat_flags?.reaction_used).toBe(true);
   expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
