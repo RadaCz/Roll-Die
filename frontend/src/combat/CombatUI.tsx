@@ -667,6 +667,7 @@ function CombatActionButton({
       aria-busy={pendingId === item.id && busy ? true : undefined}
       aria-expanded={item.kind === 'panel' ? Boolean(expanded) : undefined}
       data-combat-action-id={item.id}
+      {...(item.domData ?? {})}
       onClick={onPress}
     >
       <span className="combat-action-icon" aria-hidden="true">

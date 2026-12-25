@@ -109,6 +109,7 @@ describe('combatActions', () => {
     expect(ids.slice(0, 5)).toEqual(['advance', 'disengage', 'step_back', 'sprint', 'defend']);
     const stepBack = buildCombatActionDeck(melee, spells, t).tactics.find(a => a.id === 'step_back');
     expect(stepBack?.description).toMatch(/opportunity attack/i);
+    expect(stepBack?.domData?.['data-oa-risk']).toBe('true');
   });
 
   it('trusts engine foe_opportunity_attack_risk=false over melee reach heuristics', () => {
@@ -128,6 +129,7 @@ describe('combatActions', () => {
       a => a.id === 'step_back',
     );
     expect(stepBack?.description).not.toMatch(/opportunity attack/i);
+    expect(stepBack?.domData?.['data-oa-risk']).toBe('false');
   });
 
   it('puts flee on the main combat row', () => {

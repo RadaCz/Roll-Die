@@ -37,6 +37,8 @@ export interface CombatActionItem {
   disabledReason?: string;
   economySlot?: EconomySlot;
   panelTarget?: 'abilities' | 'items';
+  /** Optional DOM attrs on the card button (e.g. tactical rail parity). */
+  domData?: Record<string, string>;
 }
 
 export interface CombatActionDeckModel {
@@ -448,6 +450,7 @@ export function buildCombatActionDeck(
           : t('Increase distance (uses movement, not your Action).'),
         icon: 'retreat',
         action: moveStep > 0 ? `step back ${moveStep} ft` : undefined,
+        domData: { 'data-oa-risk': oaRisk ? 'true' : 'false' },
       },
       moveStep <= 0 || paralyzed,
       paralysisReason ?? t('No movement remaining this turn.'),
