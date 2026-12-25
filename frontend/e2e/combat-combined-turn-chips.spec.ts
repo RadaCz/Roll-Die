@@ -1,9 +1,14 @@
 import { expect, test } from '@playwright/test';
 import {
+  clickCombatActionIdAwaitState,
+  ensureCombatDeckTab,
   fetchCharacterEvents,
+  fetchCharacterState,
   flattenResolutionBeats,
+  settleCombatEconomyForMainAction,
   startCellarCombatViaComposer,
   syncPlayScreen,
+  waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -75,23 +80,48 @@ for (const spec of CASES) {
     const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     expect(characterId).toBeTruthy();
 
-    await startCellarCombatViaComposer(page, request, token, characterId!, 'goblin scout');
+    // Goblin scout can die in one fighter hit and exit combat before CombatMoment chips mount.
+    await startCellarCombatViaComposer(page, request, token, characterId!, 'skeleton');
     await syncPlayScreen(page);
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
+    await waitForPlayerCombatTurn(request, token, characterId!);
+    let state = await fetchCharacterState(request, token, characterId!);
+    state = await settleCombatEconomyForMainAction(page, request, token, characterId!);
+    await ensureCombatDeckTab(page, 'weapons');
     const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
     const attackBtn = deck.locator('[data-combat-action-id^="attack"]').first();
+    if (!(await attackBtn.isEnabled().catch(() => false))
+      && await page.locator('[data-combat-action-id="advance"]').isEnabled().catch(() => false)) {
+      await clickCombatActionIdAwaitState(page, 'advance', {
+        request,
+        token,
+        characterId: characterId!,
+        state,
+        label: 'advance',
+      });
+      state = await fetchCharacterState(request, token, characterId!);
+      await syncPlayScreen(page);
+    }
     await expect(attackBtn).toBeEnabled({ timeout: 15_000 });
-    const streamDone = page.waitForResponse(
-      response => response.url().includes('/actions/stream')
-        && response.request().method() === 'POST'
-        && response.status() === 200,
-      { timeout: 60_000 },
-    );
-    await attackBtn.click();
-    await streamDone;
+    const attackId = (await attackBtn.getAttribute('data-combat-action-id')) ?? 'attack';
+    await clickCombatActionIdAwaitState(page, attackId, {
+      request,
+      token,
+      characterId: characterId!,
+      state,
+      label: attackId,
+    });
+    await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
+    const continueVictory = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueVictory.isVisible().catch(() => false)) {
+      throw new Error(
+        'Foe died in one hit — CombatMoment chips never mounted. Use a tougher cellar foe for combined-turn proof.',
+      );
+    }
+    await expect(combat).toBeVisible({ timeout: 15_000 });
 
     const events = await fetchCharacterEvents(request, token, characterId!, 30);
     const latestAttack = [...events].reverse().find(event => {
@@ -106,8 +136,9 @@ for (const spec of CASES) {
     expect(resolution?.combat_beat_focus?.last_hero_beat_index, 'engine must pin hero beat').not.toBeUndefined();
 
     const heroChips = page.getByTestId('combat-hero-outcome-chips');
+    await expect(heroChips).toBeVisible({ timeout: 30_000 });
     const heroChip = heroChips.locator('.combat-result-chip').first();
-    await expect(heroChip).toBeVisible({ timeout: 20_000 });
+    await expect(heroChip).toBeVisible({ timeout: 30_000 });
     const heroChipText = (await heroChip.textContent())?.trim() ?? '';
     expect(heroChipText.length).toBeGreaterThan(0);
     expect(heroChipText).toMatch(/roll|hod|vs|AC|OČ|hit|zásah|miss|minutí/i);
