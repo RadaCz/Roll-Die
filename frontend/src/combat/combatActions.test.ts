@@ -111,6 +111,25 @@ describe('combatActions', () => {
     expect(stepBack?.description).toMatch(/opportunity attack/i);
   });
 
+  it('trusts engine foe_opportunity_attack_risk=false over melee reach heuristics', () => {
+    const safeRetreat: Character = {
+      ...fighter,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        foe_opportunity_attack_risk: false,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    const ids = buildCombatActionDeck(safeRetreat, spells, t).tactics.map(a => a.id);
+    expect(ids.slice(0, 5)).toEqual(['advance', 'step_back', 'sprint', 'disengage', 'defend']);
+    const stepBack = buildCombatActionDeck(safeRetreat, spells, t).tactics.find(
+      a => a.id === 'step_back',
+    );
+    expect(stepBack?.description).not.toMatch(/opportunity attack/i);
+  });
+
   it('puts flee on the main combat row', () => {
     const deck = buildCombatActionDeck(fighter, spells, t);
     expect(deck.main.map(a => a.id)).toEqual(['attack', 'abilities', 'items', 'flee']);
