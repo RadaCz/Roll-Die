@@ -58,6 +58,8 @@ type ClassPlaypassCase = {
   deckTab?: 'weapons' | 'spells' | 'items' | 'abilities';
   /** Default attack — use advance when a level-2 cleric would one-shot the cellar scout after signature. */
   followUpMainActionId?: string;
+  /** Phase 1 #4 — battlefield rail + tactic badges must match engine tactics payload. */
+  proveTacticalRail?: boolean;
 };
 
 /** Player turn with a main action available (API — avoids UI end-turn stalls after spent turns). */
@@ -133,6 +135,39 @@ async function expectCombatHeroHpMatchesApi(page: Page, state: CharacterSnapshot
   ).toHaveText(new RegExp(`^${hp}\\s*/\\s*${maxHp}$`));
 }
 
+/** Engine `combat_tactics` → battlefield track + step-back OA badge (no SQLite distance patch). */
+async function expectTacticalRailMatchesEngine(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const combat = page.locator('.combat-screen.combat-v2');
+  const battlefieldTrack = combat.getByTestId('combat-battlefield-track');
+  await expect(battlefieldTrack).toBeVisible();
+  const state = await fetchCharacterState(request, token, characterId);
+  const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
+  const inMelee = distFt <= 5;
+  await expect(battlefieldTrack).toHaveAttribute('data-distance-ft', String(distFt));
+  await expect(battlefieldTrack).toHaveAttribute('data-in-melee', inMelee ? 'true' : 'false');
+
+  const engineOaRisk = state.combat_tactics?.foe_opportunity_attack_risk;
+  const oaRiskAttr = await battlefieldTrack.getAttribute('data-oa-risk');
+  if (engineOaRisk === true || engineOaRisk === false) {
+    expect(oaRiskAttr).toBe(engineOaRisk ? 'true' : 'false');
+  }
+  if (engineOaRisk === true) {
+    await expect(combat.getByTestId('combat-battlefield-oa-hint')).toBeVisible();
+    await ensureCombatDeckTab(page, 'abilities');
+    const deckOa = page.getByRole('group', { name: /combat actions|bojové akce/i });
+    const stepBackOa = deckOa.locator('[data-combat-action-id="step_back"]');
+    await expect(stepBackOa.getByTestId('combat-tactic-oa-badge')).toBeVisible();
+    await expect(stepBackOa).toHaveAttribute('data-oa-risk', 'true');
+  } else if (engineOaRisk === false && inMelee) {
+    await expect(combat.getByTestId('combat-battlefield-oa-hint')).toHaveCount(0);
+  }
+}
+
 async function runClassCombatClarityPlaypass(
   page: Page,
   request: APIRequestContext,
@@ -173,6 +208,10 @@ async function runClassCombatClarityPlaypass(
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
   await dismissTurnMomentIfPresent(page);
   await syncPlayScreen(page);
+
+  if (spec.proveTacticalRail) {
+    await expectTacticalRailMatchesEngine(page, request, bearerToken, characterId);
+  }
 
   if (spec.deckTab) {
     await ensureCombatDeckTab(page, spec.deckTab);
@@ -238,6 +277,14 @@ async function runClassCombatClarityPlaypass(
     label: spec.signatureActionId,
   });
   await syncPlayScreen(page);
+
+  state = await fetchCharacterState(request, bearerToken, characterId);
+  if (spec.signatureActionId === 'second_wind' || spec.signatureActionId === 'preserve_life') {
+    await expectCombatHeroHpMatchesApi(page, state);
+  }
+  if (spec.proveTacticalRail) {
+    await expectTacticalRailMatchesEngine(page, request, bearerToken, characterId);
+  }
 
   const heroChips = page.getByTestId('combat-hero-outcome-chips');
   await expect(heroChips).toBeVisible({ timeout: 20_000 });
@@ -351,6 +398,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     chipPattern: /Second Wind|Druhý dech|\+.*HP|\+.*ŽP/i,
     beatMatch: SECOND_WIND_HEALING_BEAT_MATCH,
     deckTab: 'abilities',
+    proveTacticalRail: true,
   },
   {
     name: 'rogue',
