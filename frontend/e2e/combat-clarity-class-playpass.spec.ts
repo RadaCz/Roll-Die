@@ -175,30 +175,41 @@ async function proveDisengageSafeWhenOaRisk(
   token: string,
   characterId: string,
 ) {
-  let state = await fetchCharacterState(request, token, characterId);
-  const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
   const meleeReach = 5;
-  if (
-    distFt > meleeReach
-    && state.combat_turn === 'player'
-    && !state.combat_flags?.action_used
-    && (state.combat_tactics?.movement_remaining_ft ?? 0) > 0
-  ) {
-    await ensureCombatDeckTab(page, 'abilities');
-    await clickCombatActionIdAwaitState(page, 'advance', {
-      request,
-      token,
-      characterId,
-      state,
-      label: 'advance_for_melee',
-    });
-    await syncPlayScreen(page);
-    state = await fetchCharacterState(request, token, characterId);
-  }
+  await expect.poll(async () => {
+    let state = await fetchCharacterState(request, token, characterId);
+    const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
+    const movement = state.combat_tactics?.movement_remaining_ft ?? 0;
+    if (state.combat_tactics?.foe_opportunity_attack_risk === true) {
+      return true;
+    }
+    if (
+      distFt > meleeReach
+      && state.combat_turn === 'player'
+      && !state.combat_flags?.action_used
+      && movement > 0
+    ) {
+      await ensureCombatDeckTab(page, 'abilities');
+      await clickCombatActionIdAwaitState(page, 'advance', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'advance_for_melee',
+      });
+      await syncPlayScreen(page);
+      state = await fetchCharacterState(request, token, characterId);
+      return state.combat_tactics?.foe_opportunity_attack_risk === true;
+    }
+    return false;
+  }, {
+    timeout: 30_000,
+    message:
+      'Composer cellar engage must reach melee with movement so engine foe_opportunity_attack_risk is true before disengage proof (no silent skip)',
+  }).toBe(true);
 
-  if (state.combat_tactics?.foe_opportunity_attack_risk !== true) {
-    return;
-  }
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.combat_tactics?.foe_opportunity_attack_risk, 'OA risk must be true before disengage').toBe(true);
 
   await ensureCombatDeckTab(page, 'abilities');
   await clickCombatActionIdAwaitState(page, 'disengage', {
