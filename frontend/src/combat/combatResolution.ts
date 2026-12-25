@@ -60,6 +60,28 @@ function hpChip(
   return { id, label, tone: hp / max <= 0.25 ? 'warn' : 'neutral' };
 }
 
+function participantHpChips(beat: TurnResolutionBeat, locale: Locale): ResolutionChip[] {
+  const chips: ResolutionChip[] = [];
+  const enemy = beat.enemy;
+  if (enemy?.name) {
+    const foe = displayCreature(enemy.name, locale);
+    const chip = hpChip('enemy-hp', foe, enemy.hp_current, enemy.hp_max, locale);
+    if (chip) chips.push(chip);
+  }
+  const hero = beat.hero;
+  if (hero) {
+    const chip = hpChip(
+      'hero-hp',
+      locale === 'cs' ? 'Hrdina' : 'Hero',
+      hero.hp_current,
+      hero.hp_max,
+      locale,
+    );
+    if (chip) chips.push(chip);
+  }
+  return chips;
+}
+
 function formatDamageCs(amount: number): string {
   return `poškození ${amount}`;
 }
@@ -450,6 +472,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         label: locale === 'cs' ? `${spell}: už tě posiluje` : `${spell}: already bolstering you`,
         tone: 'neutral',
       });
+      chips.push(...participantHpChips(beat, locale));
       return chips;
     }
     const maxBonus = typeof beat.max_hp_bonus === 'number' ? beat.max_hp_bonus : null;
@@ -459,6 +482,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         label: locale === 'cs' ? `${spell}: +${maxBonus} max. HP` : `${spell}: +${maxBonus} max HP`,
         tone: 'heal',
       });
+      chips.push(...participantHpChips(beat, locale));
       return chips;
     }
     const amount = typeof beat.healing === 'number' ? beat.healing : null;
@@ -476,6 +500,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
             : `Second Wind: +${amount} HP${detail}${resourceState}`,
           tone: 'heal',
         });
+        chips.push(...participantHpChips(beat, locale));
         return chips;
       }
       chips.push({
@@ -486,6 +511,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'heal',
       });
     }
+    chips.push(...participantHpChips(beat, locale));
     return chips;
   }
 

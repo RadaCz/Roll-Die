@@ -430,8 +430,13 @@ describe('AC16-4 resolution chips', () => {
       healing: 7,
     }, 'en');
     expect(cure[0]?.label).toBe('Cure Wounds: +7 HP');
-    const potion = beatToChips({ kind: 'healing', healing: 4 }, 'en');
+    const potion = beatToChips({
+      kind: 'healing',
+      healing: 4,
+      hero: { hp_current: 9, hp_max: 12 },
+    }, 'en');
     expect(potion[0]?.label).toBe('Healing +4');
+    expect(potion.some(chip => chip.label === 'Hero: 9/12 HP')).toBe(true);
   });
 
   it('shows the source, rolled formula, and applied amount for shared bonus-damage beats', () => {
