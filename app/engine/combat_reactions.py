@@ -78,6 +78,10 @@ def player_voluntary_retreat_opportunity_risk(character: CharacterState) -> bool
         return False
     if character.combat_flags.get(FLAG_ENEMY_SHOCKING_GRASP_NO_REACTIONS):
         return False
+    from .chapter_one_prep import prisoner_freed_blocks_enemy_reaction
+
+    if prisoner_freed_blocks_enemy_reaction(character):
+        return False
     return True
 
 

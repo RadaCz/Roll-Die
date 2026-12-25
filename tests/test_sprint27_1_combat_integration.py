@@ -124,6 +124,24 @@ def test_combat_tactics_foe_opportunity_attack_risk_matches_engine(game: GameEng
     assert after_grasp["foe_opportunity_attack_risk"] is False
 
 
+def test_combat_tactics_foe_opportunity_attack_risk_false_when_prisoner_freed_blocks_reaction(
+    game: GameEngine,
+):
+    """Bell Warden round 1 — freed prisoner blocks enemy reaction; UI must not coach OA."""
+    from app.api import character_api_payload
+
+    hero = game.create_character(3, "F", "human", "fighter")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_round = 1
+    hero.combat_distance_ft = 5
+    hero.combat_movement_remaining_ft = 30
+    hero.quest_flags["mc_freed_prisoner"] = True
+    hero.combatant = {"name": "Bell Warden", "template_key": "bell_warden", "hp": 40, "max_hp": 40}
+    tactics = character_api_payload(hero)["combat_tactics"]
+    assert tactics["foe_opportunity_attack_risk"] is False
+
+
 def test_kobold_enemy_ranged_at_distance(game: GameEngine):
     hero = game.create_character(1, "Target", "human", "fighter")
     hero.in_combat = True
