@@ -146,13 +146,13 @@ test('Phase 1 #4 — pending Shield reaction window survives reload', async ({ p
   const wizard = await response.json() as { id: string };
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  await refreshCombatUiAfterFixtureMutation(page, request, token, wizard.id);
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
   await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
+  await refreshCombatUiAfterFixtureMutation(page, request, token, wizard.id);
 
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
