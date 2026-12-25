@@ -40,6 +40,44 @@ def test_combat_move_via_resolve_action(game: GameEngine):
     assert not hero.combat_flags.get("action_used")
 
 
+def test_combat_tactics_positioning_survives_encode_and_api_payload(game: GameEngine):
+    """Phase 1 #4 — distance/movement in combat_tactics must match after save/load."""
+    from dataclasses import asdict
+
+    from app.api import character_api_payload
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    hero = game.create_character(2, "Persist", "human", "fighter")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 40
+    hero.combat_movement_remaining_ft = 30
+    hero.combatant = {"name": "Kobold", "hp": 5, "max_hp": 5, "armor_class": 12}
+    monster = MonsterState(
+        name="Kobold",
+        hp=5,
+        max_hp=5,
+        armor_class=12,
+        attack_bonus=3,
+        damage="1d4+1",
+        template_key="kobold",
+    )
+    moved, _ = game.resolve_action(hero, "advance 15 ft", monster)
+    assert moved.state_changed
+
+    tactics_before = character_api_payload(hero)["combat_tactics"]
+    assert tactics_before["distance_ft"] == 25
+    assert tactics_before["movement_remaining_ft"] == 15
+    assert tactics_before["economy"]["action_available"] is True
+
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    tactics_after = character_api_payload(restored)["combat_tactics"]
+    assert tactics_after["distance_ft"] == tactics_before["distance_ft"]
+    assert tactics_after["movement_remaining_ft"] == tactics_before["movement_remaining_ft"]
+    assert tactics_after["economy"] == tactics_before["economy"]
+
+
 def test_ensure_encounter_distance_idempotent(game: GameEngine):
     hero = game.create_character(1, "T", "human", "fighter")
     hero.in_combat = True
