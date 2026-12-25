@@ -141,6 +141,25 @@ def test_combat_tactics_spell_melee_disadvantage_in_payload():
     assert "disadvantage_reason" not in by_name["Burning Hands"]
 
 
+def test_combat_tactics_spell_slot_denial_in_payload(game: GameEngine):
+    """Phase 1 #2 — leveled spell without adequate slot must mirror resolve on combat_tactics.spells."""
+    hero, monster = _wizard_in_combat(60)
+    hero.spell_slots = {1: 1, 2: 0}
+    hero.max_spell_slots = {1: 2, 2: 1}
+    deny, _ = game.resolve_action(hero, "cast Scorching Ray", monster)
+    assert not deny.state_changed
+    assert deny.action_rejected
+    assert "no level 2 spell slots" in deny.events[0].casefold()
+
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    ray = by_name["Scorching Ray"]
+    assert ray["can_cast"] is False
+    assert ray["denial"]
+    assert "no level 2 spell slots" in ray["denial"].casefold()
+    assert by_name["Fire Bolt"]["can_cast"] is True
+
+
 def test_combat_tactics_spells_payload():
     hero, _ = _wizard_in_combat(121)
     payload = character_api_payload(hero)

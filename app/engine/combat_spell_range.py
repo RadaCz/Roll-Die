@@ -90,6 +90,35 @@ def format_spell_range_denial_en(spell_name: str, range_ft: int, distance_ft: in
     )
 
 
+def spell_slot_cast_denial(character, spell_name: str) -> str | None:
+    """Mirror resolve-time slot gate (service_spellcasting) for combat_tactics.spells."""
+    from .spells import spell_level
+
+    level = spell_level(spell_name)
+    if level is None or level <= 0:
+        return None
+    call_lightning_continuation = bool(
+        character.in_combat
+        and spell_name == "Call Lightning"
+        and getattr(character, "concentration_spell", None) == "Call Lightning"
+        and getattr(character, "concentration_effect", None) == "call_lightning"
+    )
+    if call_lightning_continuation:
+        return None
+    available_slots = {int(slot): count for slot, count in (character.spell_slots or {}).items()}
+    slot_level = next(
+        (
+            slot
+            for slot in sorted(available_slots)
+            if slot >= level and available_slots[slot] > 0
+        ),
+        None,
+    )
+    if slot_level is None:
+        return f"You have no level {level} spell slots available."
+    return None
+
+
 def evaluate_spell_enemy_range(character, spell_name: str) -> SpellRangeContext:
     distance = _distance_ft(character)
     if not spell_targets_enemy_in_combat(spell_name):
@@ -135,13 +164,21 @@ def combat_spell_tactics(character) -> list[dict]:
     for spell_name in sorted(names, key=str.casefold):
         ctx = evaluate_spell_enemy_range(character, spell_name)
         range_ft = ctx.range_ft if spell_targets_enemy_in_combat(spell_name) else None
+        slot_denial = spell_slot_cast_denial(character, spell_name)
+        can_cast = ctx.allowed and slot_denial is None
+        if slot_denial:
+            denial = slot_denial
+        elif not ctx.allowed:
+            denial = ctx.denial or None
+        else:
+            denial = None
         row = {
             "name": spell_name,
             "range_ft": range_ft,
-            "can_cast": ctx.allowed,
-            "denial": ctx.denial or None,
+            "can_cast": can_cast,
+            "denial": denial,
         }
-        if ctx.allowed and spell_ranged_disadvantage(character, foe, spell_name):
+        if can_cast and spell_ranged_disadvantage(character, foe, spell_name):
             row["disadvantage_reason"] = "ranged in melee"
         rows.append(row)
     return rows
