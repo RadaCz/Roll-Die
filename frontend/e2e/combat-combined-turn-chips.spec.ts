@@ -2,21 +2,20 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterEvents,
   flattenResolutionBeats,
-  startCellarCombat,
+  startCellarCombatViaComposer,
   syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
-  HOME_HEADING,
+  completeCharacterWizard,
   mockTelegramWebApp,
   reloadAndSyncTelegramToken,
   signedTelegramInitData,
+  waitForAdventureComposerReady,
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
-
-const API = 'http://127.0.0.1:8001';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
@@ -26,26 +25,25 @@ test('combined turn shows hero and foe outcome chips at 430×560', async ({ page
   const telegramId = E2E_TELEGRAM_ID.classIdentity + 1900 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
   await mockTelegramWebApp(page, initData);
+  await page.goto('/');
   const token = await apiTelegramToken(request, initData);
 
-  const response = await request.post(`${API}/characters`, {
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    data: {
-      name: 'Combined chips',
-      race: 'human',
-      character_class: 'fighter',
-      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
-    },
+  await completeCharacterWizard(page, {
+    name: 'Combined chips',
+    race: 'Human',
+    characterClass: 'Fighter',
+    background: 'Folk Hero',
   });
-  expect(response.ok()).toBeTruthy();
-  const fighter = await response.json() as { id: string };
+  await waitForAdventureComposerReady(page);
+  await expect.poll(
+    () => page.evaluate(() => localStorage.getItem('active_character_id')),
+    { message: 'UI wizard must persist active_character_id on app origin' },
+  ).not.toBeNull();
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
 
-  await startCellarCombat(request, token, fighter.id, 'goblin scout');
-
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await clickOverviewResume(page);
-  await waitForGameScreenIdle(page);
+  await startCellarCombatViaComposer(page, request, token, characterId!, 'goblin scout');
+  await syncPlayScreen(page);
 
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
@@ -62,7 +60,7 @@ test('combined turn shows hero and foe outcome chips at 430×560', async ({ page
   await streamDone;
   await syncPlayScreen(page);
 
-  const events = await fetchCharacterEvents(request, token, fighter.id, 30);
+  const events = await fetchCharacterEvents(request, token, characterId!, 30);
   const latestAttack = [...events].reverse().find(event => {
     if (!/^attack/i.test(event.action)) return false;
     const beats = (event.resolution as { beats?: unknown[] } | undefined)?.beats;

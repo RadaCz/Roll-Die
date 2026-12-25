@@ -21,7 +21,6 @@ import {
   leaveCombatIfNeeded,
   PRESERVE_LIFE_BEAT_MATCH,
   postGameAction,
-  refreshCombatUiAfterFixtureMutation,
   resolvePendingReactionForE2E,
   SECOND_WIND_HEALING_BEAT_MATCH,
   settleCombatEconomyForMainAction,
@@ -119,8 +118,7 @@ async function restartCellarCombatInUi(
   token: string,
   characterId: string,
 ) {
-  await startCellarCombat(request, token, characterId, 'goblin scout');
-  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
+  await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
   await syncPlayScreen(page);
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
 }
@@ -141,8 +139,7 @@ async function runClassCombatClarityPlaypass(
     bearerToken = await apiTelegramToken(request, initData);
     await dismissTurnMomentIfPresent(page);
     await clickOverviewResume(page);
-    await startCellarCombat(request, bearerToken, characterId, 'goblin scout');
-    await refreshCombatUiAfterFixtureMutation(page, request, bearerToken, characterId);
+    await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
     await syncPlayScreen(page);
     await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
   } else {
