@@ -33,6 +33,8 @@ const SPELL_AID_ALREADY_ACTIVE_DENIAL =
   /^Aid is already bolstering you\. No spell slot was spent\./;
 const SPELL_MAGE_ARMOR_WORN_ARMOR_DENIAL =
   /^Mage Armor has no effect while you wear armor\. No spell slot was spent\./;
+const SPELL_MAGE_ARMOR_ALREADY_ACTIVE_DENIAL =
+  /^Mage Armor is already protecting you\. No spell slot was spent\./;
 
 export function formatSpellRangeDenial(
   row: CombatSpellTacticRow,
@@ -60,6 +62,11 @@ export function formatSpellRangeDenial(
     return locale === 'en'
       ? row.denial
       : t('Mage Armor has no effect while you wear armor. No spell slot was spent.');
+  }
+  if (row.denial && SPELL_MAGE_ARMOR_ALREADY_ACTIVE_DENIAL.test(row.denial)) {
+    return locale === 'en'
+      ? row.denial
+      : t('Mage Armor is already protecting you. No spell slot was spent.');
   }
   if (locale === 'en' && row.denial) {
     return row.denial;

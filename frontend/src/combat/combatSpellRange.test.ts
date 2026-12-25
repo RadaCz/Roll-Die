@@ -19,6 +19,9 @@ const t = (s: string) => {
   if (s === 'Mage Armor has no effect while you wear armor. No spell slot was spent.') {
     return 'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.';
   }
+  if (s === 'Mage Armor is already protecting you. No spell slot was spent.') {
+    return 'Mage Armor tě už chrání. Žádný slot se nečerpal.';
+  }
   return s;
 };
 
@@ -94,6 +97,18 @@ describe('combatSpellRange', () => {
     };
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
       'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.',
+    );
+  });
+
+  it('formats repeat Mage Armor denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Mage Armor',
+      range_ft: null,
+      can_cast: false,
+      denial: 'Mage Armor is already protecting you. No spell slot was spent.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
+      'Mage Armor tě už chrání. Žádný slot se nečerpal.',
     );
   });
 

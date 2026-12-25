@@ -925,6 +925,8 @@ const cs: Record<string, string> = {
     'Aid už tě posiluje. Žádný slot se nečerpal.',
   'Mage Armor has no effect while you wear armor. No spell slot was spent.':
     'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.',
+  'Mage Armor is already protecting you. No spell slot was spent.':
+    'Mage Armor tě už chrání. Žádný slot se nečerpal.',
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',
