@@ -79,6 +79,17 @@ test('combined turn shows hero and foe outcome chips at 430×560', async ({ page
   await expect(heroChip).toBeVisible({ timeout: 20_000 });
   const heroChipText = (await heroChip.textContent())?.trim() ?? '';
   expect(heroChipText.length).toBeGreaterThan(0);
+  expect(heroChipText).toMatch(/roll|hod|vs|AC|OČ|hit|zásah|miss|minutí/i);
+
+  const heroBeatIndex = resolution?.combat_beat_focus?.last_hero_beat_index;
+  const heroBeat = heroBeatIndex != null ? resolution?.beats?.[heroBeatIndex] : undefined;
+  const foeHpOnBeat = heroBeat && typeof heroBeat === 'object'
+    ? (heroBeat as { enemy?: { hp_current?: number; hp_max?: number; name?: string } }).enemy
+    : undefined;
+  if (foeHpOnBeat?.hp_current != null && foeHpOnBeat.hp_max != null) {
+    await expect(heroChips).toContainText(`${foeHpOnBeat.hp_current}/${foeHpOnBeat.hp_max}`);
+    await expect(page.getByTestId('combat-outcome-enemy-hp')).toHaveCount(0);
+  }
 
   const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
   let foeChipText = '';
