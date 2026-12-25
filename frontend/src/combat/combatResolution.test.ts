@@ -196,6 +196,22 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
   });
 
+  it('surfaces foe HP chip when lethal Poison Spray pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 12,
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
