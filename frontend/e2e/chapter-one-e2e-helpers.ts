@@ -595,15 +595,15 @@ export async function startCellarCombatViaComposer(
     await waitForGameScreenIdle(page);
   }
 
-  const attackPhrase = /skeleton/i.test(foePhrase)
-    ? 'attack the skeleton'
-    : `attack the ${foePhrase}`;
+  const engagePhrase = /skeleton/i.test(foePhrase)
+    ? 'confront the skeleton'
+    : `confront the ${foePhrase}`;
   for (let round = 0; round < 8; round += 1) {
     state = await fetchCharacterState(request, token, characterId);
     if (state.in_combat) break;
     const stream = playStreamResponse(page);
     await waitForAdventureComposerReady(page);
-    await page.getByRole('textbox').fill(attackPhrase);
+    await page.getByRole('textbox').fill(engagePhrase);
     await page.getByRole('textbox').press('Enter');
     await stream;
     await waitForGameScreenIdle(page);

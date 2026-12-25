@@ -145,12 +145,6 @@ async function runClassCombatClarityPlaypass(
     await refreshCombatUiAfterFixtureMutation(page, request, bearerToken, characterId);
     await syncPlayScreen(page);
     await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
-  } else if (
-    combatActionRequiresMainAction(spec.signatureActionId)
-    || spec.signatureActionId.startsWith('spell-')
-  ) {
-    // Composer entry types "attack …" to surface combat — that spends the main action before signatures like Fire Bolt.
-    await restartCellarCombatInUi(page, request, bearerToken, characterId);
   } else {
     await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
   }
