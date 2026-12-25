@@ -1,9 +1,9 @@
 /**
- * Default cleric casts Spare the Dying in a cellar fight while still standing.
- * The turn outcome names that nothing changes. Stabilizing at 0 HP is the engine beat.
+ * Default cleric in a cellar fight while standing: spell deck disables Spare the Dying
+ * with the same denial as resolve; typed cast still names that nothing changes.
  * Auth and character reads only. Playwright ≠ Telegram WebView.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
@@ -14,7 +14,6 @@ import {
   apiTelegramToken,
   completeWizardCleric,
   mockTelegramWebApp,
-  playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -22,12 +21,6 @@ import {
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const CLERIC_NAME = 'Nia';
-
-async function clickStream(page: Page, target: ReturnType<Page['locator']>) {
-  const stream = playStreamResponse(page);
-  await target.click();
-  await stream;
-}
 
 test('Spare the Dying names that it does nothing while you are standing', async ({ page, request }) => {
   test.setTimeout(180_000);
@@ -61,9 +54,15 @@ test('Spare the Dying names that it does nothing while you are standing', async 
   if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
-  const spell = page.getByRole('button', { name: /^Spare the Dying\b|^Ušetření umírajícího\b/i });
-  await expect(spell).toBeEnabled({ timeout: 15_000 });
-  await clickStream(page, spell);
+  const spell = page.locator('[data-combat-action-id="spell-Spare the Dying"]');
+  await expect(spell).toBeDisabled({ timeout: 15_000 });
+  const reason = spell.locator('.combat-action-reason');
+  await expect(reason).toBeVisible();
+  await expect(reason).toHaveText(
+    /still standing|Ty stojíš|0 hit points|0 HP/i,
+  );
+
+  await submitAdventureAction(page, 'cast Spare the Dying');
   await syncPlayScreen(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment/i })).toContainText(
     /Spare the Dying: no effect while you are standing|Ušetření umírajícího: dokud stojíš, nic se nemění/i,
