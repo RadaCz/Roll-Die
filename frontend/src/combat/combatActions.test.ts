@@ -390,6 +390,42 @@ describe('combatActions', () => {
     expect(fireBolt?.description).toMatch(/disadvantage|nevýhod/i);
   });
 
+  it('disables leveled action spells after bonus-action spell per combat_tactics', () => {
+    const cleric = {
+      ...fighter,
+      class_name: 'cleric',
+      known_spells: ['Healing Word', 'Cure Wounds', 'Sacred Flame'],
+      prepared_spells: ['Healing Word', 'Cure Wounds', 'Sacred Flame'],
+      spell_slots: { '1': 2 },
+      combat_tactics: {
+        distance_ft: 5,
+        spells: [
+          { name: 'Sacred Flame', range_ft: 60, can_cast: true },
+          {
+            name: 'Cure Wounds',
+            range_ft: null,
+            can_cast: false,
+            denial:
+              'After a bonus-action spell, you may only cast a cantrip with your action this turn.',
+          },
+        ],
+      },
+    };
+    const deck = buildCombatActionDeck(
+      cleric,
+      [
+        { name: 'Sacred Flame', level: 0, school: 'evocation', text: '', effect_modeled: true },
+        { name: 'Cure Wounds', level: 1, school: 'evocation', text: '', effect_modeled: true },
+      ],
+      t,
+      'cs',
+    );
+    expect(deck.abilityActions.find(a => a.id === 'spell-Sacred Flame')?.disabled).toBe(false);
+    const cure = deck.abilityActions.find(a => a.id === 'spell-Cure Wounds');
+    expect(cure?.disabled).toBe(true);
+    expect(cure?.disabledReason).toMatch(/trik|cantrip/i);
+  });
+
   it('disables leveled spells when combat_tactics denies inadequate slot level', () => {
     const wizard = {
       ...fighter,

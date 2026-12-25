@@ -876,6 +876,8 @@ const cs: Record<string, string> = {
   'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.':
     'Kouzlo je jen v katalogu SRD. Engine zatím nebere slot ani neaplikuje efekt.',
   'You have no spell slots available for this spell level.': 'Nemáš volný slot pro tuto úroveň kouzla.',
+  'After a bonus-action spell, you may only cast a cantrip with your action this turn.':
+    'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.',
   'This spell needs an enemy target in combat.': 'V boji toto kouzlo potřebuje cíl — nepřítele.',
   'Name one NPC who is present here before casting Charm Person.': 'Před sesláním Očarování osoby pojmenuj přítomné NPC.',
   'How spells work here': 'Jak tu fungují kouzla',

@@ -6,6 +6,12 @@ import type { Character } from '../types';
 const t = (s: string) => {
   if (s === 'Sacred Flame') return 'Posvátný plamen';
   if (s === 'Burning Hands') return 'Hořící ruce';
+  if (
+    s ===
+    'After a bonus-action spell, you may only cast a cantrip with your action this turn.'
+  ) {
+    return 'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.';
+  }
   return s;
 };
 
@@ -47,6 +53,19 @@ describe('combatSpellRange', () => {
     const text = formatSpellRangeDenial(row, 'cs', t, undefined);
     expect(text).toBe(`Posvátný plamen má dosah ${formatWizardSpeedFt(60, 'cs')}.`);
     expect(text).not.toMatch(/Nepřítel/);
+  });
+
+  it('formats bonus-then-leveled pairing denial in Czech', () => {
+    const row: CombatSpellTacticRow = {
+      name: 'Cure Wounds',
+      range_ft: null,
+      can_cast: false,
+      denial:
+        'After a bonus-action spell, you may only cast a cantrip with your action this turn.',
+    };
+    expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
+      'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.',
+    );
   });
 
   it('formats slot-level denial via spellbook copy in Czech', () => {
