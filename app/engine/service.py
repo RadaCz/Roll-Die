@@ -7,7 +7,6 @@ from .service_intent_lexicon import (
     ACTION_ABILITIES,
     ENCOUNTER_TRIGGER,
     attack_target_phrase,
-    engage_target_phrase,
 )
 from .service_player_text import NARRATION_LANGUAGES  # re-export for apply_settings callers
 
@@ -184,10 +183,6 @@ class GameEngine:
     @staticmethod
     def _attack_target_phrase(action: str) -> str | None:
         return attack_target_phrase(action)
-
-    @staticmethod
-    def _engage_target_phrase(action: str) -> str | None:
-        return engage_target_phrase(action)
 
     @staticmethod
     def _chapter_one_boss_rewards(character: CharacterState, monster_key: str) -> list[str]:
@@ -552,9 +547,6 @@ class GameEngine:
 
     def _resolve_attack_turn(self, character, action, monster):
         return self._player_combat.resolve_attack_turn(character, action, monster)
-
-    def _resolve_engage_turn(self, character, action, monster):
-        return self._player_combat.resolve_engage_turn(character, action, monster)
 
     def resolve_action(self, character: CharacterState, action: str, monster: MonsterState | None) -> tuple[TurnResult, MonsterState | None]:
         self._begin_turn_resolution()

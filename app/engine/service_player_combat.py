@@ -24,6 +24,7 @@ from .equipment import (
     item_damage_bonus,
 )
 from .models import CharacterState, MonsterState, TurnResult, combat_action_denied
+from .service_intent_lexicon import engage_target_phrase
 
 if TYPE_CHECKING:
     from .service import GameEngine
@@ -368,7 +369,7 @@ class PlayerCombatSurface:
                 TurnResult(action, ["Finish your current fight before engaging another foe."], False),
                 monster,
             )
-        phrase = self._engine._engage_target_phrase(action)
+        phrase = engage_target_phrase(action)
         target_key = monster_key_from_phrase(phrase) if phrase else None
         if target_key is None:
             return (

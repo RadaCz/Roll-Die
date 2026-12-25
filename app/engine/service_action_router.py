@@ -612,7 +612,7 @@ class ActionRouter:
             return result, monster
 
         if intent.kind == ENGAGE:
-            return self._engine._resolve_engage_turn(character, action, monster)
+            return self._engine._player_combat.resolve_engage_turn(character, action, monster)
 
         if intent.kind == ATTACK:
             from .silt_heart_echo import try_silt_heart_echo
