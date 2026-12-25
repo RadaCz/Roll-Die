@@ -204,6 +204,27 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.summary).toMatch(/disadvantage/i);
   });
 
+  it('coaches heavy-weapon disadvantage when engine pins it on weapon_range', () => {
+    const halflingArcher: Character = {
+      ...base,
+      race: 'halfling',
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 25,
+        weapon_range: {
+          can_attack: true,
+          normal_ft: 150,
+          weapon_key: 'longbow',
+          disadvantage_reason: 'heavy weapon',
+        },
+      },
+    };
+    const hint = buildTacticalCombatHint(halflingArcher, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/disadvantage/i);
+    expect(hint?.summary).toMatch(/heavy|Small/i);
+  });
+
   it('skips OA retreat coaching when engine clears foe_opportunity_attack_risk', () => {
     const afterGrasp: Character = {
       ...base,

@@ -42,6 +42,7 @@ describe('combatRange', () => {
   it('labels disadvantage reasons', () => {
     expect(rangeDisadvantageLabel('long range', tEn)).toContain('Long range');
     expect(rangeDisadvantageLabel('ranged in melee', tEn)).toContain('5 ft');
+    expect(rangeDisadvantageLabel('heavy weapon', tEn)).toContain('Small');
   });
 
   it('uses Designer #43 Czech copy with short dash for long range', () => {

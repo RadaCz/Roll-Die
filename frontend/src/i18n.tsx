@@ -1333,6 +1333,7 @@ const cs: Record<string, string> = {
   'The Bell Chorus': 'Sbor zvonů',
   'disadvantage_next_attack': 'Nevyhoda na další útok',
   'Foe within 5 ft — ranged attack at disadvantage': 'Nevýhoda: nepřítel je těsně u tebe.',
+  'Heavy weapon — disadvantage for Small creatures': 'Těžká zbraň – nevýhoda pro malé postavy.',
   'Long range — disadvantage on attack': 'Dlouhý dostřel – útok s nevýhodou.',
   'Spell slots power casting for spellcaster classes. They are separate from Adventure Mana, which pays only for story turns.': 'Kouzelné sloty pohánějí sesílání u sesílačích povolání. Jsou oddělené od dobrodružné many, které platí pouze za herní tahy.',
   'None': 'Žádné',

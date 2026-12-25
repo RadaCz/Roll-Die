@@ -53,5 +53,6 @@ export function rangeDisadvantageLabel(reason: string | null | undefined, t: (s:
   if (!reason) return null;
   if (reason === 'long range') return t('Long range — disadvantage on attack');
   if (reason === 'ranged in melee') return t('Foe within 5 ft — ranged attack at disadvantage');
+  if (reason === 'heavy weapon') return t('Heavy weapon — disadvantage for Small creatures');
   return reason;
 }
