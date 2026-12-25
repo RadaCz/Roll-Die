@@ -49,6 +49,41 @@ def test_combat_reaction_pending_survives_encode_decode():
     assert reloaded.combat_turn == "reaction"
 
 
+def test_persisted_save_flags_covered_by_legacy_fact_backfill_map():
+    """RENAME_MAP policy: flag keys stay stable; backfill is runtime via _LEGACY_FLAG_FACTS.
+
+    No Alembic data migration is required — character quest_flags live in JSON payloads
+  and ``hydrate_campaign_facts_on_load`` → ``reconcile_legacy_campaign_facts`` mirrors
+    them into ``campaign_facts`` on each load.
+    """
+    from app.campaign_facts import _LEGACY_FLAG_FACTS
+
+    legacy_keys = {name for name, _ in _LEGACY_FLAG_FACTS}
+    missing_gh = GREEN_HAND_SAVE_FLAGS - legacy_keys
+    missing_ew = ECHO_WARD_SAVE_FLAGS - legacy_keys
+    assert not missing_gh, f"add GH flags to _LEGACY_FLAG_FACTS: {sorted(missing_gh)}"
+    assert not missing_ew, f"add EW flags to _LEGACY_FLAG_FACTS: {sorted(missing_ew)}"
+
+
+def test_hydrate_backfills_persisted_catalog_flags_from_quest_flags_only():
+    """Reload safety: facts-only restore must rehydrate every persisted spine flag."""
+    from app.campaign_facts import _LEGACY_FLAG_FACTS
+
+    game = GameEngine(random.Random(3))
+    hero = game.create_character(9, "Keeper", "human", "fighter")
+    for flag_name in GREEN_HAND_SAVE_FLAGS | ECHO_WARD_SAVE_FLAGS:
+        hero.quest_flags[flag_name] = True
+    hero.campaign_facts = []
+    hydrate_campaign_facts_on_load(hero)
+    legacy_keys = {name for name, _ in _LEGACY_FLAG_FACTS}
+    for flag_name in GREEN_HAND_SAVE_FLAGS | ECHO_WARD_SAVE_FLAGS:
+        assert hero.quest_flags.get(flag_name), flag_name
+        assert flag_name in legacy_keys
+    fact_ids = {row.get("fact_id") for row in (hero.campaign_facts or [])}
+    assert any(fid and "green_hand" in str(fid) for fid in fact_ids)
+    assert any(fid and "echo_ward" in str(fid) for fid in fact_ids)
+
+
 def test_green_hand_intel_catalog_matches_engine_constants():
     assert FLAG_LANDING_SURVEYED in GREEN_HAND_INTEL_SAVE_FLAGS
     assert FLAG_SOFT_LEDGER_READ in GREEN_HAND_INTEL_SAVE_FLAGS
