@@ -78,7 +78,8 @@ async function waitFreshPlayerTurn(
     }
     await closeCombatTurnIfStalled(request, token, characterId);
   }
-  return waitForPlayerCombatTurn(request, token, characterId);
+  await waitForPlayerCombatTurn(request, token, characterId);
+  return fetchCharacterState(request, token, characterId);
 }
 
 async function mountCombatUi(
@@ -139,7 +140,10 @@ async function runClassCombatClarityPlaypass(
     'journal/chronicle must persist matching resolution beat',
   ).toBe(true);
 
-  const lastWithResolution = [...events].reverse().find(e => e.resolution?.beats?.length);
+  const lastWithResolution = [...events].reverse().find((e) => {
+    const beats = (e.resolution as { beats?: unknown[] } | undefined)?.beats;
+    return Array.isArray(beats) && beats.length > 0;
+  });
   const resolution = lastWithResolution?.resolution as {
     combat_beat_focus?: { last_enemy_beat_index?: number };
     beats?: { actor?: string }[];
