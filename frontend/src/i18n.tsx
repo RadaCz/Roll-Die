@@ -1772,6 +1772,8 @@ const cs: Record<string, string> = {
     'Útok je možný, ale s nevýhodou — {reason}.',
   'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.':
     'Odstoupení může vyvolat útok příležitosti — nejdřív Odpojení pro bezpečný ústup.',
+  'Combat status: Defend active — visible attackers have disadvantage until your next turn.':
+    'Obrana aktivní — viditelní útočníci mají nevýhodu do začátku tvého dalšího tahu.',
   'Combat hint: disengage active — retreat without provoking opportunity attacks.':
     'Odpojení aktivní — pohyb nevyvolá útoky příležitosti.',
   'Combat hint: disengage detail — step back uses movement only.':

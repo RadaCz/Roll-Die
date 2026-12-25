@@ -68,6 +68,8 @@ export interface Character {
   death_state?: string;
   scene_package?: ScenePackage | null;
   combat_flags?: Record<string, boolean>;
+  /** Dodge (Defend action) until the player's next turn begins — engine CharacterState.dodging. */
+  dodging?: boolean;
   race_features?: {
     race: string;
     darkvision_ft: number | null;

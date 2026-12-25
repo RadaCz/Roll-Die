@@ -151,6 +151,47 @@ describe('CombatActionDeck paralysis', () => {
   });
 });
 
+describe('CombatActionDeck dodge status', () => {
+  it('shows engine dodging flag in decision-context tactics strip', () => {
+    const character: Character = {
+      ...combatHero,
+      combat_turn: 'player',
+      conditions: [],
+      dodging: true,
+      combat_flags: { action_used: true },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 25,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    render(
+      <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    const status = screen.getByTestId('combat-dodge-active-status');
+    expect(status).toHaveTextContent(/Defend active/i);
+    expect(screen.getByTestId('combat-decision-context')).toContainElement(status);
+  });
+
+  it('hides dodge status during enemy turn even if dodging flag stale', () => {
+    render(
+      <CombatActionDeck
+        character={{
+          ...combatHero,
+          combat_turn: 'enemy',
+          conditions: [],
+          dodging: true,
+        }}
+        spells={[]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('combat-dodge-active-status')).not.toBeInTheDocument();
+  });
+});
+
 describe('CombatActionDeck tab deck', () => {
   it('shows Weapons / Spells / Items / Class abilities tabs on player turn', () => {
     const character: Character = {

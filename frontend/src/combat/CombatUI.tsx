@@ -195,8 +195,23 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
     && isPlayerCombatTurn(character)
     && !playerParalyzed(character)
     && !isReactionWindow(character);
+  const showDodgeActive =
+    Boolean(character.dodging)
+    && isPlayerCombatTurn(character)
+    && !playerParalyzed(character)
+    && !isReactionWindow(character);
   return (
     <div className="combat-tactics-strip" role="status" aria-label={t('Movement and defense')}>
+      {showDodgeActive && (
+        <p
+          className="combat-tactics-line combat-tactics-dodge-active"
+          data-testid="combat-dodge-active-status"
+        >
+          {t(
+            'Combat status: Defend active — visible attackers have disadvantage until your next turn.',
+          )}
+        </p>
+      )}
       {showMovementLeft && (
         <p className="combat-tactics-line">
           {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
