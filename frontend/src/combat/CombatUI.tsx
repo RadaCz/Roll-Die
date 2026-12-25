@@ -104,6 +104,10 @@ function buildCombatQuickHub(
     out.push({ item, tab });
   };
 
+  for (const item of deck.classPowerActions) {
+    push(item, 'abilities');
+    if (out.some(entry => entry.tab === 'abilities')) break;
+  }
   for (const item of deck.main) {
     if (item.kind === 'attack' || item.kind === 'flee') push(item, 'weapons');
   }
@@ -123,9 +127,25 @@ function pickPreferredCombatDeckTab(
   deck: CombatActionDeckModel,
   character: Character,
 ): CombatDeckTab {
+  const classChar = character.character_class;
+  if (classChar === 'wizard' && enabled.spells > 0) {
+    return 'spells';
+  }
+  const classPowerReady = deck.classPowerActions.some(
+    item => !item.disabled && Boolean(item.action),
+  );
   const attackReady = deck.main.some(
     item => item.kind === 'attack' && !item.disabled && Boolean(item.action),
   );
+  if (
+    classPowerReady
+    && enabled.abilities > 0
+    && classChar !== 'wizard'
+    && classChar !== 'fighter'
+    && (!attackReady || classChar === 'cleric' || classChar === 'rogue')
+  ) {
+    return 'abilities';
+  }
   if (attackReady) return 'weapons';
   const tactics = readCombatTactics(character);
   const rangeBlocked = tactics?.weapon_range?.can_attack === false;
