@@ -928,7 +928,7 @@ const cs: Record<string, string> = {
   'Mage Armor is already protecting you. No spell slot was spent.':
     'Mage Armor tě už chrání. Žádný slot se nečerpal.',
   'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.':
-    'Ušetření umírajícího pomáhí jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
+    'Ušetření umírajícího pomáhá jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',

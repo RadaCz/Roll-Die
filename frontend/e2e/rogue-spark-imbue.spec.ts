@@ -571,7 +571,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   // The play screen intentionally shows only its newest beat. Verify older mechanics
   // through the full saved Journal screen instead of hidden feed DOM.
   const chorusRollLine = new RegExp(
-    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs (?:DC|ST) 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
   );
   await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
@@ -670,7 +670,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(Number(persistedChorusRoll!.total)).toBe(chorusTotal);
   expect(Number(persistedChorusRoll!.modifier)).toBe(Number(chorusRoll!.modifier));
   await expect(journal).toContainText(new RegExp(
-    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11)`,
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs (?:DC|ST) 11)`,
     'i',
   ));
   expect(finished.hp).toBe(beforeHp);

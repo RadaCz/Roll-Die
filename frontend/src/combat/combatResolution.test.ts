@@ -830,7 +830,7 @@ describe('AC16-4 resolution chips', () => {
       'wisdom save: 16 (other 8; advantage) +2 wisdom +2 proficiency +2 Bless = 22 vs DC 20 — success',
     );
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('16 (druhý 8; výhoda)');
-    expect(beatToChips(beat, 'cs')[0]?.label).toContain('+2 Požehnání = 22 vs OČ 20 — úspěch');
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('+2 Požehnání = 22 vs ST 20 — úspěch');
   });
 
   it('shows disadvantage without inventing a Bless bonus', () => {
@@ -954,6 +954,71 @@ describe('AC16-4 resolution chips', () => {
       movement_granted_ft: 30,
     };
     expect(beatToChips(cunning, 'en')[0]?.label).toContain('Cunning Action: Dash');
+    expect(beatToChips(cunning, 'cs')[0]?.label).toContain('Lstivá akce: Sprint');
+  });
+
+  it('renders action_surge beat for CombatMoment', () => {
+    const chips = beatToChips({ kind: 'action_surge', actor: 'hero', extra_action: true }, 'cs');
+    expect(chips[0]?.label).toBe('Příval akce — další akce v tomto kole');
+  });
+
+  it('renders preserve_life and turn_undead class beats', () => {
+    const heal = beatToChips({
+      kind: 'preserve_life',
+      actor: 'hero',
+      healing: 5,
+      pool_hp: 10,
+      hero: { hp_current: 10, hp_max: 20 },
+    }, 'cs');
+    expect(heal[0]?.label).toContain('Zachovat život: +5 ŽP');
+    expect(heal.some(c => c.id === 'hero-hp')).toBe(true);
+
+    const turn = beatToChips({
+      kind: 'turn_undead',
+      actor: 'hero',
+      dc: 13,
+      roll_total: 8,
+      save_succeeded: false,
+      turned: true,
+      target: 'Skeleton',
+      enemy: { name: 'Skeleton', hp_current: 12, hp_max: 12 },
+    }, 'cs');
+    expect(turn[0]?.label).toContain('vs ST 13');
+    expect(turn[0]?.label).toContain('obrácen');
+  });
+
+  it('renders Detect Magic sense_magic without perception fallback', () => {
+    const chips = beatToChips({
+      kind: 'spell_effect',
+      spell_name: 'Detect Magic',
+      utility_effect: 'sense_magic',
+      range_ft: 30,
+    }, 'cs');
+    expect(chips[0]?.label).toContain('magické aury');
+    expect(chips[0]?.label).not.toMatch(/vnímání/i);
+  });
+
+  it('never returns empty chips for pinned combat beat kinds', () => {
+    const fixtures: TurnResolutionBeat[] = [
+      { kind: 'attack', actor: 'hero', attack_roll: { total: 15, modifier: 5 }, target_ac: 14, outcome: 'hit', damage: { total: 4, applied: 4 } },
+      { kind: 'saving_throw', actor: 'hero', ability: 'dexterity', dc: 12, success: false, roll: { total: 9, modifier: 2 } },
+      { kind: 'check', actor: 'hero', skill: 'Stealth', dc: 12, success: true, roll: { total: 14, modifier: 4 } },
+      { kind: 'healing', actor: 'hero', healing: 5, source: 'second_wind', hero: { hp_current: 10, hp_max: 20 } },
+      { kind: 'dash_action', actor: 'hero', movement_granted_ft: 30 },
+      { kind: 'hide', actor: 'hero', stealth_total: 12, dc: 12, success: true },
+      { kind: 'action_surge', actor: 'hero', extra_action: true },
+      { kind: 'disengage', actor: 'hero' },
+      { kind: 'defend', actor: 'hero' },
+      { kind: 'flee', actor: 'hero', success: true, roll: { total: 14 }, dc: 10 },
+      { kind: 'reaction', actor: 'hero', name: 'opportunity_attack' },
+      { kind: 'spell_damage', actor: 'hero', subtype: 'auto_hit', spell_name: 'Fire Bolt', damage: 3 },
+      { kind: 'spell_effect', actor: 'hero', spell_name: 'Detect Magic', sense_magic: true },
+    ];
+    for (const beat of fixtures) {
+      for (const locale of ['en', 'cs'] as const) {
+        expect(beatToChips(beat, locale).length, `${beat.kind} ${locale}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('renders skill check beats for CombatMoment (matches TurnDelta stakes)', () => {

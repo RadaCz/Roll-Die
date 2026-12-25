@@ -26,7 +26,7 @@ const t = (s: string) => {
     s ===
     'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.'
   ) {
-    return 'Ušetření umírajícího pomáhí jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.';
+    return 'Ušetření umírajícího pomáhá jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.';
   }
   return s;
 };
@@ -127,7 +127,7 @@ describe('combatSpellRange', () => {
         'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.',
     };
     expect(formatSpellRangeDenial(row, 'cs', t, 5)).toBe(
-      'Ušetření umírajícího pomáhí jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
+      'Ušetření umírajícího pomáhá jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
     );
   });
 

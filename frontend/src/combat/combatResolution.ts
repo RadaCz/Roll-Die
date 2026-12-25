@@ -12,6 +12,15 @@ import { buildTacticalCombatHint } from './combatTacticalHint';
 
 export type ResolutionChipTone = 'hit' | 'miss' | 'crit' | 'heal' | 'warn' | 'neutral';
 
+/** Czech ST = difficulty class; OČ is armor class only. */
+function difficultyClassAbbrev(locale: Locale): string {
+  return locale === 'cs' ? 'ST' : 'DC';
+}
+
+function armorClassAbbrev(locale: Locale): string {
+  return locale === 'cs' ? 'OČ' : 'AC';
+}
+
 export interface ResolutionChip {
   id: string;
   label: string;
@@ -212,6 +221,9 @@ function shieldCastChip(beat: TurnResolutionBeat, locale: Locale): ResolutionChi
 /** Shared spell_effect beats reuse the chip text of the older per-spell kinds. */
 function presentSpellEffect(beat: TurnResolutionBeat): TurnResolutionBeat {
   if (beat.kind !== 'spell_effect') return beat;
+  if (beat.utility_effect === 'sense_magic' || beat.sense_magic === true) {
+    return { ...beat, kind: 'spell_utility', utility_effect: 'sense_magic' };
+  }
   if (beat.utility_effect) return { ...beat, kind: 'spell_utility' };
   if (beat.concentration_effect) return { ...beat, kind: 'spell_concentration' };
   if (typeof beat.applied === 'boolean') return { ...beat, kind: 'spell_mage_armor' };
@@ -225,10 +237,8 @@ function presentSpellEffect(beat: TurnResolutionBeat): TurnResolutionBeat {
   return beat;
 }
 
-export function beatToChips(beat: TurnResolutionBeat, locale: Locale): ResolutionChip[] {
-  if (beat.kind === 'spell_effect') {
-    return beatToChips(presentSpellEffect(beat), locale);
-  }
+export function beatToChips(incoming: TurnResolutionBeat, locale: Locale): ResolutionChip[] {
+  const beat = incoming.kind === 'spell_effect' ? presentSpellEffect(incoming) : incoming;
   const chips: ResolutionChip[] = [];
   const kind = beat.kind;
 
@@ -285,9 +295,10 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
               ? ` (druhý ${attackRoll.second_d20})`
               : ` (other ${attackRoll.second_d20})`))
         : '';
+      const acLabel = armorClassAbbrev(locale);
       const rollLabel = locale === 'cs'
-        ? `${src}: hod ${roll}${modeNote}${bonusNote} vs OČ ${ac} — ${out}`
-        : `${src}: roll ${roll}${modeNote}${bonusNote} vs AC ${ac} — ${out}`;
+        ? `${src}: hod ${roll}${modeNote}${bonusNote} vs ${acLabel} ${ac} — ${out}`
+        : `${src}: roll ${roll}${modeNote}${bonusNote} vs ${acLabel} ${ac} — ${out}`;
       chips.push({ id: `${kind}-roll`, label: rollLabel, tone: outcomeTone(beat.outcome) });
     }
     const dmgObj = typeof beat.damage === 'object' && beat.damage !== null
@@ -534,11 +545,12 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       const verdict = ok
         ? (locale === 'cs' ? 'úspěch' : 'success')
         : (locale === 'cs' ? 'neúspěch' : 'failure');
+      const dcLabel = difficultyClassAbbrev(locale);
       chips.push({
         id: 'save',
         label: locale === 'cs'
-          ? `Záchranný hod ${ability}: ${savingThrowDetail(beat, locale) || total} vs OČ ${dc} — ${verdict}`
-          : `${ability} save: ${savingThrowDetail(beat, locale) || total} vs DC ${dc} — ${verdict}`,
+          ? `Záchranný hod ${ability}: ${savingThrowDetail(beat, locale) || total} vs ${dcLabel} ${dc} — ${verdict}`
+          : `${ability} save: ${savingThrowDetail(beat, locale) || total} vs ${dcLabel} ${dc} — ${verdict}`,
         tone: ok ? 'hit' : 'miss',
       });
     }
@@ -599,7 +611,7 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     const sprintDistance = formatWizardSpeedFt(ft, locale);
     const label = kind === 'cunning_dash'
       ? (locale === 'cs'
-        ? `Lstná akce: Sprint — +${sprintDistance} pohybu v tomto kole`
+        ? `Lstivá akce: Sprint — +${sprintDistance} pohybu v tomto kole`
         : `Cunning Action: Dash — +${sprintDistance} movement this turn`)
       : (locale === 'cs'
         ? `Sprint — +${sprintDistance} pohybu v tomto kole`
@@ -613,17 +625,18 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     const dc = typeof beat.dc === 'number' ? beat.dc : 12;
     const ok = beat.success === true;
     const actionLabel = beat.cunning_action === true
-      ? (locale === 'cs' ? 'Lstná akce: Skrýt' : 'Cunning Action: Hide')
+      ? (locale === 'cs' ? 'Lstivá akce: Skrýt' : 'Cunning Action: Hide')
       : (locale === 'cs' ? 'Skrýt' : 'Hide');
-    if (total != null) {
+    if (total != null && dc != null) {
+      const dcLabel = difficultyClassAbbrev(locale);
       const verdict = ok
         ? (locale === 'cs' ? 'úspěch — výhoda na další útok' : 'success — advantage on next attack')
         : (locale === 'cs' ? 'neúspěch — odhalen' : 'failure — exposed');
       chips.push({
         id: 'hide-stealth',
         label: locale === 'cs'
-          ? `${actionLabel}: Stealth ${total} vs ST ${dc} — ${verdict}`
-          : `${actionLabel}: Stealth ${total} vs DC ${dc} — ${verdict}`,
+          ? `${actionLabel}: Stealth ${total} vs ${dcLabel} ${dc} — ${verdict}`
+          : `${actionLabel}: Stealth ${total} vs ${dcLabel} ${dc} — ${verdict}`,
         tone: ok ? 'hit' : 'miss',
       });
     }
@@ -640,11 +653,106 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
   }
 
   if (kind === 'disengage') {
+    const prefix = beat.bonus_action === true
+      ? (locale === 'cs' ? 'Lstivá akce: ' : 'Cunning Action: ')
+      : '';
     chips.push({
       id: 'disengage',
-      label: locale === 'cs' ? 'Odpoutání — bez útoků příležitosti' : 'Disengage — no opportunity attacks',
+      label: locale === 'cs'
+        ? `${prefix}Odpoutání — bez útoků příležitosti`
+        : `${prefix}Disengage — no opportunity attacks`,
       tone: 'neutral',
     });
+    return chips;
+  }
+
+  if (kind === 'action_surge') {
+    chips.push({
+      id: 'action-surge',
+      label: locale === 'cs'
+        ? 'Příval akce — další akce v tomto kole'
+        : 'Action Surge — extra action this turn',
+      tone: 'neutral',
+    });
+    return chips;
+  }
+
+  if (kind === 'preserve_life') {
+    const amount = typeof beat.healing === 'number' ? beat.healing : null;
+    const pool = typeof beat.pool_hp === 'number' ? beat.pool_hp : null;
+    if (amount != null) {
+      const poolNote = pool != null && pool > 0
+        ? (locale === 'cs' ? ` (zásoba ${pool} ŽP)` : ` (${pool} HP pool)`)
+        : '';
+      chips.push({
+        id: 'preserve-life',
+        label: locale === 'cs'
+          ? `Zachovat život: +${amount} ŽP${poolNote}`
+          : `Preserve Life: +${amount} HP${poolNote}`,
+        tone: 'heal',
+      });
+    }
+    chips.push(...participantHpChips(beat, locale));
+    return chips;
+  }
+
+  if (kind === 'turn_undead') {
+    const dc = typeof beat.dc === 'number' ? beat.dc : null;
+    const total = typeof beat.roll_total === 'number' ? beat.roll_total : null;
+    const targetRaw = typeof beat.target === 'string' ? beat.target.trim() : '';
+    const foe = targetRaw ? displayCreature(targetRaw, locale) : (locale === 'cs' ? 'nepřítel' : 'the foe');
+    const ability = displayAbilityAbbrev('wisdom', locale);
+    const dcLabel = difficultyClassAbbrev(locale);
+    if (dc != null && total != null) {
+      const resisted = beat.save_succeeded === true;
+      const destroyed = beat.destroyed === true;
+      const turned = beat.turned === true;
+      let label: string;
+      if (resisted) {
+        label = locale === 'cs'
+          ? `Vyhnání nemrtvých: ${foe} — záchrana ${ability} ${total} vs ${dcLabel} ${dc} — odolává`
+          : `Turn Undead: ${foe} — ${ability} save ${total} vs ${dcLabel} ${dc} — resists`;
+      } else if (destroyed) {
+        label = locale === 'cs'
+          ? `Vyhnání nemrtvých: ${foe} — záchrana ${ability} ${total} vs ${dcLabel} ${dc} — zničen`
+          : `Turn Undead: ${foe} — ${ability} save ${total} vs ${dcLabel} ${dc} — destroyed`;
+      } else if (turned) {
+        label = locale === 'cs'
+          ? `Vyhnání nemrtvých: ${foe} — záchrana ${ability} ${total} vs ${dcLabel} ${dc} — obrácen`
+          : `Turn Undead: ${foe} — ${ability} save ${total} vs ${dcLabel} ${dc} — turned`;
+      } else {
+        label = locale === 'cs'
+          ? `Vyhnání nemrtvých: ${foe} — záchrana ${ability} ${total} vs ${dcLabel} ${dc} — neúspěch`
+          : `Turn Undead: ${foe} — ${ability} save ${total} vs ${dcLabel} ${dc} — failed save`;
+      }
+      chips.push({
+        id: 'turn-undead',
+        label,
+        tone: resisted ? 'miss' : 'hit',
+      });
+    }
+    chips.push(...participantHpChips(beat, locale));
+    return chips;
+  }
+
+  if (kind === 'arcane_recovery') {
+    const total = typeof beat.slot_levels_total === 'number' ? beat.slot_levels_total : null;
+    const restored = beat.slots_restored;
+    if (total != null) {
+      let detail = '';
+      if (restored && typeof restored === 'object') {
+        detail = Object.entries(restored as Record<string, number>)
+          .map(([lvl, count]) => (locale === 'cs' ? `${count}×${lvl}` : `${count}×L${lvl}`))
+          .join(locale === 'cs' ? ', ' : ', ');
+      }
+      chips.push({
+        id: 'arcane-recovery',
+        label: locale === 'cs'
+          ? `Obnova magie — ${total} úrovní slotů${detail ? ` (${detail})` : ''}`
+          : `Arcane Recovery — ${total} spell slot levels${detail ? ` (${detail})` : ''}`,
+        tone: 'heal',
+      });
+    }
     return chips;
   }
 
@@ -658,11 +766,12 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       tone: ok ? 'hit' : 'miss',
     });
     if (beat.roll?.total != null && beat.dc != null) {
+      const dcLabel = difficultyClassAbbrev(locale);
       chips.push({
         id: 'flee-roll',
         label: locale === 'cs'
-          ? `Hod ${beat.roll.total} vs OČ ${beat.dc}`
-          : `Roll ${beat.roll.total} vs DC ${beat.dc}`,
+          ? `Hod ${beat.roll.total} vs ${dcLabel} ${beat.dc}`
+          : `Roll ${beat.roll.total} vs ${dcLabel} ${beat.dc}`,
         tone: 'neutral',
       });
     }
@@ -685,11 +794,12 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     } else if (beat.subtype === 'saving_throw') {
       const ok = beat.success;
       const saveDetail = savingThrowDetail(beat, locale);
+      const dcLabel = difficultyClassAbbrev(locale);
       chips.push({
         id: 'spell-save',
         label: locale === 'cs'
-          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs OČ ${beat.dc})` : ''}`
-          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs DC ${beat.dc})` : ''}`,
+          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs ${dcLabel} ${beat.dc})` : ''}`
+          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs ${dcLabel} ${beat.dc})` : ''}`,
         tone: ok ? 'neutral' : 'hit',
       });
       if (beat.splash_secondary === true) {
@@ -742,6 +852,32 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? `${spell}: efekt zatím není implementován`
           : `${spell}: effect not yet modeled`,
         tone: 'miss',
+      });
+      return chips;
+    }
+    if (effect === 'sense_magic') {
+      const range = typeof beat.range_ft === 'number' ? beat.range_ft : null;
+      const rangeNote = range != null
+        ? (locale === 'cs'
+          ? ` (dosah ${formatWizardSpeedFt(range, locale)})`
+          : ` (${formatWizardSpeedFt(range, locale)} range)`)
+        : '';
+      chips.push({
+        id: 'spell-sense-magic',
+        label: locale === 'cs'
+          ? `${spell}: cítíš magické aury${rangeNote}`
+          : `${spell}: sense magical auras${rangeNote}`,
+        tone: 'hit',
+      });
+      return chips;
+    }
+    if (effect === 'detect_magic') {
+      chips.push({
+        id: 'spell-detect-magic-scene',
+        label: locale === 'cs'
+          ? `${spell}: rytmus zvonů už znáš — nic nového`
+          : `${spell}: bell chorus already mapped — nothing new`,
+        tone: 'neutral',
       });
       return chips;
     }
@@ -842,6 +978,17 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       tone: asleep ? 'hit' : 'neutral',
     });
     return chips;
+  }
+
+  if (kind === 'spell_effect') {
+    const spell = beat.spell_name
+      ? displaySpell(beat.spell_name, locale)
+      : (locale === 'cs' ? 'Kouzlo' : 'Spell');
+    chips.push({
+      id: 'spell-effect-fallback',
+      label: locale === 'cs' ? `${spell}: sesláno` : `${spell}: cast`,
+      tone: 'neutral',
+    });
   }
 
   return chips;
