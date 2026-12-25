@@ -570,6 +570,59 @@ export async function startCellarCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Same engine path as `startCellarCombat`, but typed intent through the live Play composer. */
+export async function startCellarCombatViaComposer(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  foePhrase = 'goblin scout',
+) {
+  await resolvePendingReactionForE2E(request, token, characterId);
+  await reviveIfFallen(request, token, characterId);
+  let state = await fetchCharacterState(request, token, characterId);
+
+  if (state.in_combat) {
+    await leaveCombatIfNeeded(request, token, characterId, 60);
+  }
+
+  if (!/Cellar|sklep/i.test(state.location ?? '')) {
+    const travel = playStreamResponse(page);
+    await waitForAdventureComposerReady(page);
+    await page.getByRole('textbox').fill('travel to The Whispering Cellar');
+    await page.getByRole('textbox').press('Enter');
+    await travel;
+    await waitForGameScreenIdle(page);
+  }
+
+  const attackPhrase = /skeleton/i.test(foePhrase)
+    ? 'attack the skeleton'
+    : `attack the ${foePhrase}`;
+  for (let round = 0; round < 8; round += 1) {
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) break;
+    const stream = playStreamResponse(page);
+    await waitForAdventureComposerReady(page);
+    await page.getByRole('textbox').fill(attackPhrase);
+    await page.getByRole('textbox').press('Enter');
+    await stream;
+    await waitForGameScreenIdle(page);
+  }
+
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return Boolean(probe.in_combat);
+  }, { timeout: 45_000 }).toBe(true);
+
+  if (/skeleton/i.test(foePhrase)) {
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.combatant?.name ?? '').toMatch(/skeleton/i);
+  }
+
+  await resolvePendingReactionForE2E(request, token, characterId);
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
 export async function fetchCharacterState(
   request: APIRequestContext,
   token: string,

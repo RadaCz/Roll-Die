@@ -21,6 +21,7 @@ import {
   resolvePendingReactionForE2E,
   SECOND_WIND_HEALING_BEAT_MATCH,
   startCellarCombat,
+  startCellarCombatViaComposer,
   syncPlayScreen,
   waitForPlayerCombatTurn,
   type CharacterSnapshot,
@@ -29,15 +30,13 @@ import {
 import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
-  HOME_HEADING,
+  completeCharacterWizard,
   mockTelegramWebApp,
   reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
-
-const API = 'http://127.0.0.1:8001';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);
@@ -76,6 +75,7 @@ async function waitForMainActionPlayerTurn(
 }
 
 async function waitFreshPlayerTurn(
+  page: Page,
   request: APIRequestContext,
   token: string,
   characterId: string,
@@ -84,7 +84,7 @@ async function waitFreshPlayerTurn(
     await resolvePendingReactionForE2E(request, token, characterId);
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) {
-      await startCellarCombat(request, token, characterId, 'goblin scout');
+      await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
       continue;
     }
     if (state.combat_turn === 'player' && !state.combat_flags?.bonus_action_used && !state.combat_flags?.action_used) {
@@ -104,21 +104,6 @@ async function waitFreshPlayerTurn(
   return fetchCharacterState(request, token, characterId);
 }
 
-async function mountCombatUi(
-  page: Page,
-  initData: string,
-  characterId: string,
-): Promise<void> {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId);
-  await clickOverviewResume(page);
-  await waitForGameScreenIdle(page);
-  await syncPlayScreen(page);
-  const combat = page.locator('.combat-screen.combat-v2');
-  await expect(combat).toBeVisible({ timeout: 30_000 });
-}
-
 async function runClassCombatClarityPlaypass(
   page: Page,
   request: APIRequestContext,
@@ -130,10 +115,11 @@ async function runClassCombatClarityPlaypass(
   if (spec.prepare) {
     await spec.prepare(request, token, characterId);
   }
-  await startCellarCombat(request, token, characterId, 'goblin scout');
-  await waitFreshPlayerTurn(request, token, characterId);
+  await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
+  await waitFreshPlayerTurn(page, request, token, characterId);
 
-  await mountCombatUi(page, initData, characterId);
+  await syncPlayScreen(page);
+  await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
 
   if (spec.deckTab) {
     await ensureCombatDeckTab(page, spec.deckTab);
@@ -187,13 +173,15 @@ async function runClassCombatClarityPlaypass(
 
   state = await fetchCharacterState(request, token, characterId);
   if (!state.in_combat) {
-    await startCellarCombat(request, token, characterId, 'goblin scout');
-    await mountCombatUi(page, initData, characterId);
+    await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
+    await syncPlayScreen(page);
+    await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
   }
   state = await waitForMainActionPlayerTurn(request, token, characterId);
   if (!state.in_combat) {
-    await startCellarCombat(request, token, characterId, 'goblin scout');
-    await mountCombatUi(page, initData, characterId);
+    await startCellarCombatViaComposer(page, request, token, characterId, 'goblin scout');
+    await syncPlayScreen(page);
+    await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
     state = await waitForMainActionPlayerTurn(request, token, characterId);
   }
   await syncPlayScreen(page);
@@ -301,6 +289,37 @@ async function leaveCombatForPrep(
   await leaveCombatIfNeeded(request, token, characterId, 40);
 }
 
+function wizardOptionsFromCreateBody(body: Record<string, unknown>): {
+  name: string;
+  race: string;
+  characterClass: string;
+  background: string;
+} {
+  const raceKey = String(body.race ?? 'human').toLowerCase();
+  const classKey = String(body.character_class ?? 'fighter').toLowerCase();
+  const race = ({ human: 'Human', halfling: 'Halfling', dwarf: 'Dwarf' } as const)[raceKey] ?? 'Human';
+  const characterClass = ({
+    fighter: 'Fighter',
+    rogue: 'Rogue',
+    cleric: 'Cleric',
+    wizard: 'Wizard',
+  } as const)[classKey] ?? 'Fighter';
+  const bg = String(body.background ?? '').toLowerCase();
+  const background = bg === 'criminal'
+    ? 'Criminal'
+    : bg === 'acolyte' || classKey === 'cleric'
+      ? 'Acolyte'
+      : classKey === 'wizard'
+        ? 'Sage'
+        : 'Folk Hero';
+  return {
+    name: String(body.name ?? 'Clarity Hero'),
+    race,
+    characterClass,
+    background,
+  };
+}
+
 for (const spec of PLAYPASS_CASES) {
   test(`Combat clarity UI playpass — ${spec.name}`, async ({ page, request }, testInfo) => {
     const telegramId = E2E_TELEGRAM_ID.classIdentity + spec.telegramOffset + testInfo.workerIndex;
@@ -308,13 +327,10 @@ for (const spec of PLAYPASS_CASES) {
     await mockTelegramWebApp(page, initData);
     const token = await apiTelegramToken(request, initData);
 
-    const response = await request.post(`${API}/characters`, {
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      data: spec.createBody,
-    });
-    expect(response.ok()).toBeTruthy();
-    const { id: characterId } = await response.json() as { id: string };
+    await completeCharacterWizard(page, wizardOptionsFromCreateBody(spec.createBody));
+    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    expect(characterId).toBeTruthy();
 
-    await runClassCombatClarityPlaypass(page, request, initData, characterId, token, spec);
+    await runClassCombatClarityPlaypass(page, request, initData, characterId!, token, spec);
   });
 }
