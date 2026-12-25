@@ -58,12 +58,23 @@ _COMBAT_CHIP_BEAT_KINDS = frozenset(
 )
 
 
+def _pins_combat_beat_focus(beat: dict[str, Any]) -> bool:
+    """Whether this beat should update ``combat_beat_focus`` hero/enemy indices."""
+    if beat.get("kind") not in _COMBAT_CHIP_BEAT_KINDS:
+        return False
+    # OA preamble is recorded after the swing (hero) or before it (enemy step-back);
+    # CombatMoment must pin the attack/swing beat, not the label-only reaction row.
+    if beat.get("kind") == "reaction" and beat.get("name") == "opportunity_attack":
+        return False
+    return True
+
+
 def combat_beat_focus(beats: list[dict[str, Any]]) -> dict[str, int]:
     """Pin hero/enemy beat indices for CombatMoment chip selection on combined turns."""
     last_hero: int | None = None
     last_enemy: int | None = None
     for index, beat in enumerate(beats):
-        if beat.get("kind") not in _COMBAT_CHIP_BEAT_KINDS:
+        if not _pins_combat_beat_focus(beat):
             continue
         actor = beat.get("actor")
         if actor == "hero":

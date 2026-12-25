@@ -385,6 +385,27 @@ def test_idempotent_action_returns_identical_resolution(setup_db):
     assert first.json()["events"] == second.json()["events"]
 
 
+def test_combat_beat_focus_skips_opportunity_attack_preamble_beat():
+    """Player OA records attack then reaction preamble — pin the swing, not the label row."""
+    from app.engine.turn_resolution import combat_beat_focus
+
+    beats = [
+        {"kind": "attack", "actor": "hero", "opportunity_attack": True},
+        {"kind": "reaction", "actor": "hero", "name": "opportunity_attack"},
+    ]
+    focus = combat_beat_focus(beats)
+    assert focus["last_hero_beat_index"] == 0
+    assert beats[focus["last_hero_beat_index"]]["kind"] == "attack"
+
+    enemy_beats = [
+        {"kind": "movement", "actor": "hero"},
+        {"kind": "reaction", "actor": "enemy", "name": "opportunity_attack"},
+        {"kind": "attack", "actor": "enemy"},
+    ]
+    enemy_focus = combat_beat_focus(enemy_beats)
+    assert enemy_focus["last_enemy_beat_index"] == 2
+
+
 def test_combat_beat_focus_pins_hero_and_enemy_indices_on_combined_turn():
     """Player swing + enemy counter in one journal event must expose chip indices."""
     game = GameEngine(random.Random(2))
