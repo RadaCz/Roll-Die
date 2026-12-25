@@ -46,7 +46,7 @@ import { continueToAdventure } from './navigation/adventureResume';
 import { MVP_RULESET_DISPLAY_FALLBACK } from './game/mvpRulesetDisplay';
 import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
-import { formatResolutionStakes, mergeTurnDeltaWithStakes } from './game/resolutionStakes';
+import { mergeTurnDeltaWithCombatStakes } from './game/resolutionStakes';
 import { clarifyOptionsFromMessage, mentionsCellarPanel } from './game/clarifyOptions';
 import {
   formatJournalStreamResult,
@@ -817,8 +817,7 @@ function AppContent() {
             });
           }
           const delta = formatTurnDelta(snapshot, result.character, locale, v => t(v), result.events);
-          const stakes = formatResolutionStakes(result.resolution, locale);
-          const combined = mergeTurnDeltaWithStakes(delta, stakes);
+          const combined = mergeTurnDeltaWithCombatStakes(delta, result.resolution, locale);
           if (combined && !rejectedOutcome) setTurnDelta(combined);
           if (
             result.character.hp === 0

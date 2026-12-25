@@ -143,6 +143,35 @@ export function formatResolutionStakes(
   return null;
 }
 
+/** Pinned foe swing on combined combat turns — pairs with CombatMoment foe counter. */
+export function formatResolutionFoeStakes(
+  resolution: TurnResolution | null | undefined,
+  locale: Locale = 'en',
+): string | null {
+  const beats = resolution?.beats;
+  const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
+  if (!beats?.length || enemyIndex == null) return null;
+  const beat = beats[enemyIndex];
+  if (!beat || beat.actor !== 'enemy') return null;
+  const line = stakesLineFromBeat(beat, locale);
+  if (!line) return null;
+  return locale === 'cs' ? `Protivník: ${line}` : `Foe: ${line}`;
+}
+
+/** Hero + foe stakes lines, then HP/gold delta — Play/combat TurnDelta strip. */
+export function mergeTurnDeltaWithCombatStakes(
+  delta: string | null,
+  resolution: TurnResolution | null | undefined,
+  locale: Locale = 'en',
+): string | null {
+  const hero = formatResolutionStakes(resolution, locale);
+  const foe = formatResolutionFoeStakes(resolution, locale);
+  let stakes: string | null = hero;
+  if (hero && foe) stakes = `${hero} · ${foe}`;
+  else if (!hero && foe) stakes = foe;
+  return mergeTurnDeltaWithStakes(delta, stakes);
+}
+
 function kindIsDamage(beat: TurnResolutionBeat): boolean {
   const kind = String(beat.kind || '');
   return kind === 'damage' || kind === 'spell_damage';
