@@ -242,6 +242,7 @@ export type CharacterSnapshot = {
     distance_ft?: number;
     movement_remaining_ft?: number;
     speed_ft?: number;
+    foe_opportunity_attack_risk?: boolean;
     economy?: {
       player_turn?: boolean;
       action_available?: boolean;
