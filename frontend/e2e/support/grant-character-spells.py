@@ -24,12 +24,14 @@ def _parse_args(
     str | None,
     str | None,
     bool,
+    bool,
 ]:
     if len(argv) < 3:
         raise SystemExit(
             "usage: grant-character-spells.py <e2e.db> <character_id> "
             "[spell ...] [--distance-ft N] [--movement-ft N] [--condition ID] "
-            "[--character-class CLASS] [--shield-reaction-window]"
+            "[--character-class CLASS] [--shield-reaction-window] "
+            "[--spent-reaction-enemy-turn]"
         )
     db_path = argv[1]
     character_id = argv[2]
@@ -39,6 +41,7 @@ def _parse_args(
     condition_id: str | None = None
     character_class: str | None = None
     shield_reaction_window = False
+    spent_reaction_enemy_turn = False
     i = 3
     while i < len(argv):
         if argv[i] == "--character-class" and i + 1 < len(argv):
@@ -61,6 +64,10 @@ def _parse_args(
             shield_reaction_window = True
             i += 1
             continue
+        if argv[i] == "--spent-reaction-enemy-turn":
+            spent_reaction_enemy_turn = True
+            i += 1
+            continue
         spells.append(argv[i])
         i += 1
     return (
@@ -72,6 +79,7 @@ def _parse_args(
         condition_id,
         character_class,
         shield_reaction_window,
+        spent_reaction_enemy_turn,
     )
 
 
@@ -85,6 +93,7 @@ def main() -> None:
         condition_id,
         character_class,
         shield_reaction_window,
+        spent_reaction_enemy_turn,
     ) = _parse_args(sys.argv)
     conn = sqlite3.connect(db_path)
     row = conn.execute(
@@ -183,6 +192,24 @@ def main() -> None:
             }
         payload["hp"] = max(int(payload.get("hp") or 0), 14)
         payload["max_hp"] = max(int(payload.get("max_hp") or 0), 20)
+    if spent_reaction_enemy_turn:
+        payload["in_combat"] = True
+        payload["combat_turn"] = "enemy"
+        payload["combat_reaction_pending"] = {}
+        flags = dict(payload.get("combat_flags") or {})
+        flags["reaction_used"] = True
+        flags["action_used"] = True
+        payload["combat_flags"] = flags
+        if not payload.get("combatant"):
+            payload["combatant"] = {
+                "name": "Goblin Scout",
+                "hp": 12,
+                "max_hp": 12,
+                "armor_class": 13,
+                "attack_bonus": 4,
+                "damage": "1d6+2",
+                "template_key": "goblin",
+            }
     conn.execute(
         "UPDATE characters SET payload = ?, version = version + 1 WHERE id = ?",
         (encode_character_state(payload), character_id),

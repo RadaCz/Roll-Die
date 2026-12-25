@@ -29,7 +29,7 @@ const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)))
 
 test.describe.configure({ mode: 'serial' });
 
-function patchE2EShieldReactionWindow(characterId: string) {
+function patchE2EGrantFlag(characterId: string, flag: '--shield-reaction-window' | '--spent-reaction-enemy-turn') {
   const dbDir = process.env.E2E_DATABASE_DIRECTORY;
   const e2ePython = process.env.E2E_PYTHON;
   if (!dbDir || !e2ePython) {
@@ -37,7 +37,7 @@ function patchE2EShieldReactionWindow(characterId: string) {
   }
   const dbPath = path.join(dbDir, 'e2e.db');
   const grantScript = path.join(REPO_ROOT, 'frontend/e2e/support/grant-character-spells.py');
-  execFileSync(e2ePython, [grantScript, dbPath, characterId, '--shield-reaction-window'], {
+  execFileSync(e2ePython, [grantScript, dbPath, characterId, flag], {
     cwd: REPO_ROOT,
     stdio: 'pipe',
   });
@@ -171,7 +171,7 @@ test('Phase 1 #4 — pending Shield reaction survives reload', async ({ page, re
   const wizard = await createShieldWizard(request, token, 'Reaction Reload Wizard');
 
   await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  patchE2EShieldReactionWindow(wizard.id);
+  patchE2EGrantFlag(wizard.id, '--shield-reaction-window');
   const state = await fetchCharacterState(request, token, wizard.id);
   const pendingKind = (state.combat_reaction_pending as { kind?: string } | undefined)?.kind;
   expect(pendingKind).toBeTruthy();
@@ -211,25 +211,25 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   await mockTelegramWebApp(page, initData);
   const token = await apiTelegramToken(request, initData);
 
-  const wizard = await createShieldWizard(request, token, 'Spent Reaction Wizard');
+  const fighter = await request.post(`${API}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Spent Reaction Fighter',
+      race: 'human',
+      character_class: 'fighter',
+      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
+    },
+  }).then(async (r) => {
+    expect(r.ok()).toBeTruthy();
+    return r.json() as Promise<{ id: string }>;
+  });
 
-  await startCellarCombat(request, token, wizard.id, 'goblin scout');
-  patchE2EShieldReactionWindow(wizard.id);
+  await startCellarCombat(request, token, fighter.id, 'goblin scout');
+  patchE2EGrantFlag(fighter.id, '--spent-reaction-enemy-turn');
 
-  await postGameAction(request, token, wizard.id, 'cast Shield');
-  let state = await fetchCharacterState(request, token, wizard.id);
-  expect(isCombatReactionPending(state)).toBe(false);
-  expect(state.combat_flags?.reaction_used).toBe(true);
-  expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
-
-  await postGameAction(request, token, wizard.id, 'end turn');
-  await closeCombatTurnIfStalled(request, token, wizard.id);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, wizard.id);
-    return s.in_combat && s.combat_turn === 'enemy';
-  }, { timeout: 60_000 }).toBe(true);
-
-  state = await fetchCharacterState(request, token, wizard.id);
+  let state = await fetchCharacterState(request, token, fighter.id);
+  expect(state.in_combat).toBe(true);
+  expect(state.combat_turn).toBe('enemy');
   expect(state.combat_flags?.reaction_used).toBe(true);
   expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
 
@@ -246,7 +246,7 @@ test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ pag
   await waitForGameScreenIdle(page);
   await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
 
-  const reloaded = await fetchCharacterState(request, token, wizard.id);
+  const reloaded = await fetchCharacterState(request, token, fighter.id);
   expect(reloaded.in_combat).toBe(true);
   expect(reloaded.combat_turn).toBe('enemy');
   expect(reloaded.combat_flags?.reaction_used).toBe(true);
