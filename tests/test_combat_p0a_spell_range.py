@@ -127,6 +127,20 @@ def test_healing_spell_always_ok_at_any_distance(game: GameEngine):
     assert hero.spell_slots != slots
 
 
+def test_combat_tactics_spell_melee_disadvantage_in_payload():
+    hero, monster = _wizard_in_combat(5)
+    from app.engine.combat_reactions import sync_monster_to_combatant
+
+    sync_monster_to_combatant(hero, monster)
+    payload = character_api_payload(hero)
+    by_name = {row["name"]: row for row in payload["combat_tactics"]["spells"]}
+    fire = by_name["Fire Bolt"]
+    assert fire["can_cast"] is True
+    assert fire.get("disadvantage_reason") == "ranged in melee"
+    assert "disadvantage_reason" not in by_name["Magic Missile"]
+    assert "disadvantage_reason" not in by_name["Burning Hands"]
+
+
 def test_combat_tactics_spells_payload():
     hero, _ = _wizard_in_combat(121)
     payload = character_api_payload(hero)

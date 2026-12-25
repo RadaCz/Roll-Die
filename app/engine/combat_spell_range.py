@@ -115,6 +115,11 @@ def combat_spell_tactics(character) -> list[dict]:
     if not character.in_combat:
         return []
 
+    from .combat_range import spell_ranged_disadvantage
+    from .combat_reactions import monster_from_combat_dict
+
+    foe = monster_from_combat_dict(character.combatant)
+
     seen: set[str] = set()
     names: list[str] = []
     for raw in list(character.prepared_spells) + list(character.known_spells):
@@ -130,12 +135,13 @@ def combat_spell_tactics(character) -> list[dict]:
     for spell_name in sorted(names, key=str.casefold):
         ctx = evaluate_spell_enemy_range(character, spell_name)
         range_ft = ctx.range_ft if spell_targets_enemy_in_combat(spell_name) else None
-        rows.append(
-            {
-                "name": spell_name,
-                "range_ft": range_ft,
-                "can_cast": ctx.allowed,
-                "denial": ctx.denial or None,
-            }
-        )
+        row = {
+            "name": spell_name,
+            "range_ft": range_ft,
+            "can_cast": ctx.allowed,
+            "denial": ctx.denial or None,
+        }
+        if ctx.allowed and spell_ranged_disadvantage(character, foe, spell_name):
+            row["disadvantage_reason"] = "ranged in melee"
+        rows.append(row)
     return rows
