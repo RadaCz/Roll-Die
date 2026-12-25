@@ -1,4 +1,5 @@
 import type { TurnResolution } from '../types';
+import { isCombatDefeatRespawn } from '../game/turnMoments';
 
 export interface CombatVictoryRewards {
   xp?: number;
@@ -40,13 +41,18 @@ export function shouldOfferCombatVictory(
   return wasInCombat && !nowInCombat && hp > 0 && extractCombatVictory(events) != null;
 }
 
-/** Keep CombatScreen mounted through lethal hits so CombatMoment chips can render. */
+/** Keep CombatScreen mounted through lethal victory hits so CombatMoment chips can render. */
 export function shouldRetainCombatSurface(
   wasInCombat: boolean,
   nowInCombat: boolean,
+  hp: number,
+  events: string[],
   resolution?: TurnResolution | null,
 ): boolean {
   if (!wasInCombat || nowInCombat) return false;
+  if (hp <= 0) return false;
+  if (isCombatDefeatRespawn(events)) return false;
+  if (extractCombatVictory(events) == null) return false;
   if (!resolution) return false;
   if (resolution.combat_beat_focus?.last_hero_beat_index != null) return true;
   const beats = resolution.beats;

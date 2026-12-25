@@ -890,6 +890,8 @@ function AppContent() {
           if (shouldRetainCombatSurface(
             snapshot.in_combat,
             streamedCharacter.in_combat,
+            streamedCharacter.hp,
+            result.events,
             result.resolution,
           )) {
             setRetainCombatSurface(true);

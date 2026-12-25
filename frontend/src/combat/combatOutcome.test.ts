@@ -22,14 +22,33 @@ describe('combat victory screen facts', () => {
     expect(shouldOfferCombatVictory(true, false, 0, events)).toBe(false);
   });
 
-  it('retains combat surface when a lethal hit exits combat with structured beats', () => {
+  it('retains combat surface when a lethal victory hit exits combat with structured beats', () => {
+    const events = ['Goblin scout is defeated. You gain 50 XP.'];
     const resolution = {
       beats: [{ kind: 'attack' as const, outcome: 'hit' }],
       combat_beat_focus: { last_hero_beat_index: 0 },
     };
-    expect(shouldRetainCombatSurface(true, false, resolution)).toBe(true);
-    expect(shouldRetainCombatSurface(true, true, resolution)).toBe(false);
-    expect(shouldRetainCombatSurface(false, false, resolution)).toBe(false);
-    expect(shouldRetainCombatSurface(true, false, null)).toBe(false);
+    expect(shouldRetainCombatSurface(true, false, 10, events, resolution)).toBe(true);
+    expect(shouldRetainCombatSurface(true, true, 10, events, resolution)).toBe(false);
+    expect(shouldRetainCombatSurface(false, false, 10, events, resolution)).toBe(false);
+    expect(shouldRetainCombatSurface(true, false, 10, events, null)).toBe(false);
+    expect(shouldRetainCombatSurface(true, false, 0, events, resolution)).toBe(false);
+  });
+
+  it('does not retain when combat ends without a victory extract (defeat / flee recovery)', () => {
+    const resolution = {
+      beats: [{ kind: 'attack' as const, outcome: 'miss' }],
+      combat_beat_focus: { last_hero_beat_index: 0 },
+    };
+    expect(shouldRetainCombatSurface(true, false, 5, ['You miss.'], resolution)).toBe(false);
+    expect(
+      shouldRetainCombatSurface(
+        true,
+        false,
+        1,
+        ['Defeated in combat. You black out.'],
+        resolution,
+      ),
+    ).toBe(false);
   });
 });
