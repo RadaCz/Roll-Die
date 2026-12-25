@@ -1,0 +1,278 @@
+/**
+ * Phase 1 combat player-clarity P1 proof — one UI playpass per MVP class.
+ * New hero, cellar combat entry, signature ability from visible deck, CombatMoment chips,
+ * foe counter when engine emits enemy beat, reload parity, journal resolution beat, continue fight.
+ */
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import {
+  clickCombatActionIdAwaitState,
+  closeCombatTurnIfStalled,
+  COMBAT_HIDE_BEAT_MATCH,
+  ensureCombatDeckTab,
+  ensureHpBelowHalfMax,
+  ensureLevelAtLeast,
+  fetchCharacterEvents,
+  fetchCharacterState,
+  FIRE_BOLT_COMBAT_BEAT_MATCH,
+  journalHasResolutionBeat,
+  leaveCombatIfNeeded,
+  PRESERVE_LIFE_BEAT_MATCH,
+  postGameAction,
+  resolvePendingReactionForE2E,
+  SECOND_WIND_HEALING_BEAT_MATCH,
+  startCellarCombat,
+  syncPlayScreen,
+  waitForPlayerCombatTurn,
+  type CharacterSnapshot,
+  type ResolutionBeat,
+} from './chapter-one-e2e-helpers.ts';
+import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
+import {
+  apiTelegramToken,
+  HOME_HEADING,
+  mockTelegramWebApp,
+  reloadAndSyncTelegramToken,
+  signedTelegramInitData,
+  waitForGameScreenIdle,
+} from './telegram.ts';
+import { E2E_TELEGRAM_ID } from './test-config.ts';
+
+const API = 'http://127.0.0.1:8001';
+
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(300_000);
+
+type ClassPlaypassCase = {
+  name: string;
+  telegramOffset: number;
+  createBody: Record<string, unknown>;
+  prepare?: (request: APIRequestContext, token: string, id: string) => Promise<void>;
+  signatureActionId: string;
+  chipPattern: RegExp;
+  beatMatch: (beat: ResolutionBeat) => boolean;
+  deckTab?: 'weapons' | 'spells' | 'items' | 'abilities';
+};
+
+async function waitFreshPlayerTurn(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  for (let guard = 0; guard < 28; guard += 1) {
+    await resolvePendingReactionForE2E(request, token, characterId);
+    const state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) {
+      await startCellarCombat(request, token, characterId, 'goblin scout');
+      continue;
+    }
+    if (state.combat_turn === 'player' && !state.combat_flags?.bonus_action_used && !state.combat_flags?.action_used) {
+      return state;
+    }
+    if (state.combat_turn === 'player' && state.combat_flags?.action_used && !state.combat_flags?.bonus_action_used) {
+      return state;
+    }
+    if (state.combat_turn === 'player') {
+      await postGameAction(request, token, characterId, 'end turn');
+      await closeCombatTurnIfStalled(request, token, characterId);
+      continue;
+    }
+    await closeCombatTurnIfStalled(request, token, characterId);
+  }
+  return waitForPlayerCombatTurn(request, token, characterId);
+}
+
+async function mountCombatUi(
+  page: Page,
+  initData: string,
+  characterId: string,
+): Promise<void> {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+  const combat = page.locator('.combat-screen.combat-v2');
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+}
+
+async function runClassCombatClarityPlaypass(
+  page: Page,
+  request: APIRequestContext,
+  initData: string,
+  characterId: string,
+  token: string,
+  spec: ClassPlaypassCase,
+) {
+  if (spec.prepare) {
+    await spec.prepare(request, token, characterId);
+  }
+  await startCellarCombat(request, token, characterId, 'goblin scout');
+  await waitFreshPlayerTurn(request, token, characterId);
+
+  await mountCombatUi(page, initData, characterId);
+
+  if (spec.deckTab) {
+    await ensureCombatDeckTab(page, spec.deckTab);
+  }
+
+  let state = await fetchCharacterState(request, token, characterId);
+  await clickCombatActionIdAwaitState(page, spec.signatureActionId, {
+    request,
+    token,
+    characterId,
+    state,
+    label: spec.signatureActionId,
+  });
+  await syncPlayScreen(page);
+
+  const heroChips = page.getByTestId('combat-hero-outcome-chips');
+  const heroChip = heroChips.locator('.combat-result-chip').first();
+  await expect(heroChip).toBeVisible({ timeout: 20_000 });
+  const chipText = (await heroChip.textContent())?.trim() ?? '';
+  expect(chipText, 'CombatMoment hero chip must describe signature action').toMatch(spec.chipPattern);
+  expect(chipText).not.toMatch(/vs OČ/i);
+
+  const events = await fetchCharacterEvents(request, token, characterId, 40);
+  expect(
+    journalHasResolutionBeat(events, spec.beatMatch),
+    'journal/chronicle must persist matching resolution beat',
+  ).toBe(true);
+
+  const lastWithResolution = [...events].reverse().find(e => e.resolution?.beats?.length);
+  const resolution = lastWithResolution?.resolution as {
+    combat_beat_focus?: { last_enemy_beat_index?: number };
+    beats?: { actor?: string }[];
+  } | undefined;
+  const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
+  if (enemyIndex != null && resolution?.beats?.[enemyIndex]?.actor === 'enemy') {
+    await expect(page.getByTestId('combat-foe-counter')).toBeVisible({ timeout: 12_000 });
+  }
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+  await expect(heroChips.locator('.combat-result-chip').first()).toContainText(chipText.slice(0, 14));
+
+  const reloadedEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  expect(journalHasResolutionBeat(reloadedEvents, spec.beatMatch)).toBe(true);
+
+  state = await waitFreshPlayerTurn(request, token, characterId);
+  await ensureCombatDeckTab(page, 'weapons');
+  const attackBtn = page.getByRole('group', { name: /combat actions|bojové akce/i })
+    .locator('[data-combat-action-id^="attack"]').first();
+  await expect(attackBtn).toBeEnabled({ timeout: 12_000 });
+  await clickCombatActionIdAwaitState(page, await attackBtn.getAttribute('data-combat-action-id') ?? 'attack', {
+    request,
+    token,
+    characterId,
+    state,
+    label: 'attack',
+  });
+  const afterAttack = await fetchCharacterState(request, token, characterId);
+  expect(afterAttack.in_combat, 'fight must continue after signature + attack').toBe(true);
+}
+
+const PLAYPASS_CASES: ClassPlaypassCase[] = [
+  {
+    name: 'fighter',
+    telegramOffset: 2100,
+    createBody: {
+      name: 'Clarity Fighter',
+      race: 'human',
+      character_class: 'fighter',
+      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
+    },
+    signatureActionId: 'second_wind',
+    chipPattern: /Second Wind|Druhý dech|\+.*HP|\+.*ŽP/i,
+    beatMatch: SECOND_WIND_HEALING_BEAT_MATCH,
+    deckTab: 'abilities',
+  },
+  {
+    name: 'rogue',
+    telegramOffset: 2200,
+    createBody: {
+      name: 'Clarity Rogue',
+      race: 'halfling',
+      character_class: 'rogue',
+      background: 'criminal',
+      class_skills: ['Acrobatics', 'Perception', 'Sleight of Hand', 'Investigation'],
+      expertise_skills: ['Stealth', 'Acrobatics'],
+      abilities: { strength: 8, dexterity: 16, constitution: 14, intelligence: 12, wisdom: 10, charisma: 13 },
+    },
+    prepare: async (request, token, id) => {
+      await ensureLevelAtLeast(request, token, id, 2, 48);
+    },
+    signatureActionId: 'hide',
+    chipPattern: /Hide|Skrýt|Stealth|Lstivá akce/i,
+    beatMatch: COMBAT_HIDE_BEAT_MATCH,
+    deckTab: 'abilities',
+  },
+  {
+    name: 'cleric',
+    telegramOffset: 2300,
+    createBody: {
+      name: 'Clarity Cleric',
+      race: 'dwarf',
+      character_class: 'cleric',
+      divine_domain: 'life',
+      cantrips: ['Guidance', 'Sacred Flame', 'Spare the Dying'],
+      level_one_spells: ['Cure Wounds', 'Healing Word', 'Shield of Faith', 'Bless'],
+      abilities: { strength: 14, dexterity: 10, constitution: 13, intelligence: 8, wisdom: 16, charisma: 12 },
+    },
+    prepare: async (request, token, id) => {
+      await ensureLevelAtLeast(request, token, id, 2, 48);
+      await startCellarCombat(request, token, id, 'goblin scout');
+      await ensureHpBelowHalfMax(request, token, id, 40);
+      await leaveCombatForPrep(request, token, id);
+    },
+    signatureActionId: 'preserve_life',
+    chipPattern: /Preserve Life|Zachovat život|\+.*HP|\+.*ŽP/i,
+    beatMatch: PRESERVE_LIFE_BEAT_MATCH,
+    deckTab: 'abilities',
+  },
+  {
+    name: 'wizard',
+    telegramOffset: 2400,
+    createBody: {
+      name: 'Clarity Wizard',
+      race: 'human',
+      character_class: 'wizard',
+      cantrips: ['Fire Bolt', 'Mage Hand', 'Light'],
+      level_one_spells: ['Magic Missile', 'Mage Armor', 'Shield', 'Burning Hands'],
+      abilities: { strength: 8, dexterity: 10, constitution: 12, intelligence: 15, wisdom: 10, charisma: 8 },
+    },
+    signatureActionId: 'spell-Fire Bolt',
+    chipPattern: /Fire Bolt|Ohnivý paprsek|damage|poškození|zásah|hit/i,
+    beatMatch: FIRE_BOLT_COMBAT_BEAT_MATCH,
+    deckTab: 'spells',
+  },
+];
+
+async function leaveCombatForPrep(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+}
+
+for (const spec of PLAYPASS_CASES) {
+  test(`Combat clarity UI playpass — ${spec.name}`, async ({ page, request }, testInfo) => {
+    const telegramId = E2E_TELEGRAM_ID.classIdentity + spec.telegramOffset + testInfo.workerIndex;
+    const initData = signedTelegramInitData(telegramId);
+    await mockTelegramWebApp(page, initData);
+    const token = await apiTelegramToken(request, initData);
+
+    const response = await request.post(`${API}/characters`, {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: spec.createBody,
+    });
+    expect(response.ok()).toBeTruthy();
+    const { id: characterId } = await response.json() as { id: string };
+
+    await runClassCombatClarityPlaypass(page, request, initData, characterId, token, spec);
+  });
+}

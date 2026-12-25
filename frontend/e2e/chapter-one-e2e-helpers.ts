@@ -658,6 +658,19 @@ export const SECOND_WIND_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean =>
   || beat.kind === 'second_wind'
 );
 
+export const COMBAT_HIDE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'hide' && beat.actor === 'hero'
+);
+
+export const PRESERVE_LIFE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'preserve_life'
+);
+
+export const FIRE_BOLT_COMBAT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'spell_damage'
+  && String(beat.spell_name ?? '').toLowerCase() === 'fire bolt'
+);
+
 /** Hero disengage — no opportunity attack when movement is legal. */
 export const HERO_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
   beat.kind === 'disengage' && beat.actor === 'hero'

@@ -182,7 +182,7 @@ const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
 
 /** Adventure journal + persisted events — Bell Warden phase II / Wis save beat (EN + CS chips). */
 export const BELL_CHORUS_JOURNAL_PATTERN =
-  /Bell Chorus|Sbor zvonů|Combat shift —.*Bell Chorus|deafening chorus|Wisdom save|wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS|Záchranný hod MDR|(?:^|\s)MDR\b.*vs OČ/i;
+  /Bell Chorus|Sbor zvonů|Combat shift —.*Bell Chorus|deafening chorus|Wisdom save|wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS|Záchranný hod MDR|(?:^|\s)MDR\b.*vs (?:ST|DC)\b/i;
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
