@@ -86,10 +86,16 @@ function formatDamageCs(amount: number): string {
   return `poškození ${amount}`;
 }
 
-/** Doubled damage is vulnerability. The chip shows the roll and the result the engine applied. */
+/** Doubled damage is vulnerability; half on save shows rolled → applied when the engine tags it. */
 function spellDamageDetail(beat: TurnResolutionBeat, damage: number, locale: Locale): string {
   const rolled = typeof beat.damage_rolled === 'number' ? beat.damage_rolled : undefined;
-  const vulnerable = rolled != null && rolled > 0 && damage > rolled && !beat.half_damage_on_success;
+  const halfOnSave = beat.half_damage_on_success === true;
+  if (halfOnSave && rolled != null && rolled > 0 && damage > 0 && damage < rolled) {
+    return locale === 'cs'
+      ? `polovina poškození (${rolled} → ${damage})`
+      : `half damage (${rolled} → ${damage})`;
+  }
+  const vulnerable = rolled != null && rolled > 0 && damage > rolled && !halfOnSave;
   if (!vulnerable) {
     return locale === 'cs' ? formatDamageCs(damage) : `${damage} damage`;
   }

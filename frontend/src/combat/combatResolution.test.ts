@@ -196,6 +196,27 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
   });
 
+  it('surfaces half damage roll on successful Dexterity save spells', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Burning Hands',
+      success: true,
+      damage: 7,
+      damage_rolled: 14,
+      half_damage_on_success: true,
+      dc: 13,
+      ability: 'dexterity',
+    };
+    const en = beatToChips(beat, 'en');
+    const saveChip = en.find(c => c.id === 'spell-save');
+    expect(saveChip?.label).toContain('half damage (14 → 7)');
+    const cs = beatToChips(beat, 'cs');
+    const csSave = cs.find(c => c.id === 'spell-save');
+    expect(csSave?.label).toContain('polovina poškození (14 → 7)');
+  });
+
   it('surfaces foe HP chip when lethal Inflict Wounds spell attack pins 0 HP on the beat', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
