@@ -173,3 +173,56 @@ def test_light_weapons_have_pinned_physical_damage_types():
     assert WEAPONS["shortsword"].damage_type == "piercing"
     assert WEAPONS["rapier"].damage_type == "piercing"
     assert WEAPONS["dagger"].damage_type == "piercing"
+
+
+def test_combat_tactics_weapon_heavy_disadvantage_in_payload():
+    """Phase 1 #2 — heavy-weapon disadvantage on attacks must surface on combat_tactics.weapon_range."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Small", "halfling", "fighter")
+    hero.inventory = ["longbow", "20 arrows"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longbow")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 60
+    hero.combatant = {"name": "Goblin", "hp": 10, "max_hp": 10, "armor_class": 12}
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr.get("disadvantage_reason") == "heavy weapon"
+
+
+def test_combat_tactics_weapon_no_ammunition_denial_in_payload():
+    """Phase 1 #2 — ranged attack ammo check must mirror resolve denials on combat_tactics."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(8))
+    hero, _ = _combatant(game)
+    hero.inventory = ["light crossbow"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False
+    assert "no ammunition" in wr.get("denial", "").casefold()
+
+
+def test_combat_tactics_weapon_shield_conflict_denial_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(9))
+    hero, _ = _combatant(game)
+    hero.inventory = ["light crossbow", "shield", "20 bolts"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False
+    assert "shield" in wr.get("denial", "").casefold()

@@ -203,17 +203,38 @@ def spell_ranged_disadvantage(
 
 
 def combat_range_facts(character: CharacterState, weapon: WeaponDefinition | None = None) -> dict:
-    from .equipment import equipped_weapon
+    from .equipment import (
+        equipped_weapon,
+        heavy_weapon_disadvantage,
+        weapon_shield_conflict,
+    )
 
     w = weapon or equipped_weapon(character)
     distance = _distance_ft(character)
     ctx = evaluate_player_attack_range(character, w)
+    allowed = ctx.allowed
+    denial = ctx.denial if not allowed else ""
+    disadvantage_reason = ctx.reason or None
+
+    if allowed and weapon_shield_conflict(character, w):
+        allowed = False
+        denial = (
+            f"You cannot attack with the two-handed {w.name} while using a shield. "
+            "Stow the shield first."
+        )
+    elif allowed and w.weapon_type == "ranged" and not has_ammunition(character, w):
+        allowed = False
+        denial = f"You have no ammunition for {w.name}."
+
+    if allowed and not disadvantage_reason and heavy_weapon_disadvantage(character, w):
+        disadvantage_reason = "heavy weapon"
+
     payload = {
         "distance_ft": distance,
-        "can_attack": ctx.allowed,
-        "disadvantage_reason": ctx.reason or None,
+        "can_attack": allowed,
+        "disadvantage_reason": disadvantage_reason,
         **weapon_range_display(w),
     }
-    if not ctx.allowed:
-        payload["denial"] = ctx.denial
+    if not allowed and denial:
+        payload["denial"] = denial
     return payload
