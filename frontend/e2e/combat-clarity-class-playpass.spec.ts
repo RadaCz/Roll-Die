@@ -168,6 +168,68 @@ async function expectTacticalRailMatchesEngine(
   }
 }
 
+/** Player-path disengage → engine clears OA risk; rail + tactic badges match (no SQLite distance patch). */
+async function proveDisengageSafeWhenOaRisk(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
+  const meleeReach = 5;
+  if (
+    distFt > meleeReach
+    && state.combat_turn === 'player'
+    && !state.combat_flags?.action_used
+    && (state.combat_tactics?.movement_remaining_ft ?? 0) > 0
+  ) {
+    await ensureCombatDeckTab(page, 'abilities');
+    await clickCombatActionIdAwaitState(page, 'advance', {
+      request,
+      token,
+      characterId,
+      state,
+      label: 'advance_for_melee',
+    });
+    await syncPlayScreen(page);
+    state = await fetchCharacterState(request, token, characterId);
+  }
+
+  if (state.combat_tactics?.foe_opportunity_attack_risk !== true) {
+    return;
+  }
+
+  await ensureCombatDeckTab(page, 'abilities');
+  await clickCombatActionIdAwaitState(page, 'disengage', {
+    request,
+    token,
+    characterId,
+    state,
+    label: 'disengage_composer_path',
+  });
+  await syncPlayScreen(page);
+
+  const combat = page.locator('.combat-screen.combat-v2');
+  const battlefieldTrack = combat.getByTestId('combat-battlefield-track');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return snap.combat_flags?.disengaged === true
+      && snap.combat_tactics?.foe_opportunity_attack_risk === false;
+  }).toBe(true);
+
+  await expect.poll(() => battlefieldTrack.getAttribute('data-oa-risk')).toBe('false');
+  await expect(combat.getByTestId('combat-battlefield-oa-hint')).toHaveCount(0);
+  await expect(combat.getByTestId('combat-battlefield-oa-safe')).toBeVisible();
+
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  const disengageCard = deck.locator('[data-combat-action-id="disengage"]');
+  await expect(disengageCard).toHaveAttribute('data-disengage-active', 'true');
+  await expect(disengageCard.getByTestId('combat-tactic-disengage-badge')).toBeVisible();
+  await expectTacticalRailMatchesEngine(page, request, token, characterId);
+}
+
 async function runClassCombatClarityPlaypass(
   page: Page,
   request: APIRequestContext,
@@ -211,6 +273,7 @@ async function runClassCombatClarityPlaypass(
 
   if (spec.proveTacticalRail) {
     await expectTacticalRailMatchesEngine(page, request, bearerToken, characterId);
+    await proveDisengageSafeWhenOaRisk(page, request, bearerToken, characterId);
   }
 
   if (spec.deckTab) {
