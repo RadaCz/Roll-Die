@@ -51,7 +51,7 @@ type ClassPlaypassCase = {
   name: string;
   telegramOffset: number;
   createBody: Record<string, unknown>;
-  prepare?: (request: APIRequestContext, token: string, id: string) => Promise<void>;
+  prepare?: (page: Page, request: APIRequestContext, token: string, id: string) => Promise<void>;
   signatureActionId: string;
   chipPattern: RegExp;
   beatMatch: (beat: ResolutionBeat) => boolean;
@@ -133,7 +133,7 @@ async function runClassCombatClarityPlaypass(
 ) {
   let bearerToken = token;
   if (spec.prepare) {
-    await spec.prepare(request, bearerToken, characterId);
+    await spec.prepare(page, request, bearerToken, characterId);
     await page.reload();
     await reloadAndSyncTelegramToken(page, initData);
     bearerToken = await apiTelegramToken(request, initData);
@@ -331,7 +331,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
       expertise_skills: ['Stealth', 'Acrobatics'],
       abilities: { strength: 8, dexterity: 16, constitution: 14, intelligence: 12, wisdom: 10, charisma: 13 },
     },
-    prepare: async (request, token, id) => {
+    prepare: async (_page, request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
       await leaveCombatForPrep(request, token, id);
     },
@@ -352,8 +352,9 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
       level_one_spells: ['Cure Wounds', 'Healing Word', 'Shield of Faith', 'Bless'],
       abilities: { strength: 14, dexterity: 10, constitution: 13, intelligence: 8, wisdom: 16, charisma: 12 },
     },
-    prepare: async (request, token, id) => {
+    prepare: async (_page, request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
+      // Harness economy: API cellar engage for wound prep only — player-path engage stays composer after reload.
       await startCellarCombat(request, token, id, 'goblin scout');
       await ensureHpBelowHalfMax(request, token, id, 40);
       await leaveCombatForPrep(request, token, id);
