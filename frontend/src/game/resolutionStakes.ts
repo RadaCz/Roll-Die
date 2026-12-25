@@ -1,3 +1,4 @@
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import type { Locale } from '../i18n';
 import { presentEngineEventLine } from '../i18n/gameDisplay';
 import type { TurnResolution, TurnResolutionBeat } from '../types';
@@ -82,6 +83,28 @@ function formatAttackBeat(beat: TurnResolutionBeat, locale: Locale): string | nu
   return `${head} ${total}${bonusNote}${vs}${hit ? ` — ${hit}` : ''}`;
 }
 
+function formatMovementStakesBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const distance = beat.distance_ft;
+  if (!distance) return null;
+  const { from, to } = distance;
+  if (locale === 'cs') {
+    return `Vzdálenost ${formatWizardSpeedFt(from, locale)} → ${formatWizardSpeedFt(to, locale)}`;
+  }
+  return `Distance ${from} → ${to} ft`;
+}
+
+function formatHeroTacticStakesBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const kind = String(beat.kind || '');
+  if (kind === 'movement') return formatMovementStakesBeat(beat, locale);
+  if (kind === 'disengage') return locale === 'cs' ? 'Odpoutání' : 'Disengage';
+  return null;
+}
+
+function isPinnedHeroTacticBeat(beat: TurnResolutionBeat): boolean {
+  if (beat.actor === 'enemy') return false;
+  return ['movement', 'disengage', 'defend', 'flee'].includes(String(beat.kind || ''));
+}
+
 function stakesLineFromBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
   const kind = String(beat.kind || '');
   if (kind === 'check' || kind === 'saving_throw') {
@@ -89,6 +112,9 @@ function stakesLineFromBeat(beat: TurnResolutionBeat, locale: Locale): string | 
   }
   if (kind === 'attack') {
     return formatAttackBeat(beat, locale);
+  }
+  if (kind === 'movement' || kind === 'disengage') {
+    return formatHeroTacticStakesBeat(beat, locale);
   }
   if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
     const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
@@ -110,8 +136,12 @@ export function formatResolutionStakes(
 
   const heroIndex = resolution?.combat_beat_focus?.last_hero_beat_index;
   if (heroIndex != null && beats[heroIndex]) {
-    const pinned = stakesLineFromBeat(beats[heroIndex], locale);
+    const heroBeat = beats[heroIndex];
+    const pinned = stakesLineFromBeat(heroBeat, locale);
     if (pinned) return pinned;
+    if (isPinnedHeroTacticBeat(heroBeat)) {
+      return formatHeroTacticStakesBeat(heroBeat, locale);
+    }
   }
 
   for (const beat of beats) {

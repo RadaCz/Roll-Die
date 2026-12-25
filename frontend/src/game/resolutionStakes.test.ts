@@ -164,6 +164,32 @@ describe('formatResolutionStakes', () => {
     expect(formatResolutionFoeStakes(resolution, 'en')).toBe('Foe: Attack 9 vs AC 16 — miss');
   });
 
+  it('pins movement stakes and does not mislabel the foe swing as hero stakes', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'movement',
+          actor: 'hero',
+          distance_ft: { from: 5, to: 15 },
+        },
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          attack_roll: { natural: 6, modifier: 3, total: 9 },
+          target_ac: 16,
+          outcome: 'miss',
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+    };
+    expect(formatResolutionStakes(resolution, 'en')).toBe('Distance 5 → 15 ft');
+    expect(formatResolutionFoeStakes(resolution, 'en')).toBe('Foe: Attack 9 vs AC 16 — miss');
+    expect(mergeTurnDeltaWithCombatStakes('HP -1 (11/12)', resolution, 'en')).toBe(
+      'Distance 5 → 15 ft · Foe: Attack 9 vs AC 16 — miss · HP -1 (11/12)',
+    );
+  });
+
   it('mergeTurnDeltaWithCombatStakes includes hero and foe before HP delta', () => {
     const resolution: TurnResolution = {
       status: 'resolved',
