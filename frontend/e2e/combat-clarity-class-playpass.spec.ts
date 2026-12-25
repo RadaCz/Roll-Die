@@ -13,7 +13,7 @@ import {
   ensureLevelAtLeast,
   fetchCharacterEvents,
   fetchCharacterState,
-  FIRE_BOLT_COMBAT_BEAT_MATCH,
+  FIRE_BOLT_BEAT_MATCH,
   journalHasResolutionBeat,
   leaveCombatIfNeeded,
   PRESERVE_LIFE_BEAT_MATCH,
@@ -52,6 +52,28 @@ type ClassPlaypassCase = {
   beatMatch: (beat: ResolutionBeat) => boolean;
   deckTab?: 'weapons' | 'spells' | 'items' | 'abilities';
 };
+
+/** Player turn with a main action available (API — avoids UI end-turn stalls after spent turns). */
+async function waitForMainActionPlayerTurn(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  for (let guard = 0; guard < 32; guard += 1) {
+    await resolvePendingReactionForE2E(request, token, characterId);
+    const state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) return state;
+    if (state.combat_turn === 'player' && !state.combat_flags?.action_used) return state;
+    if (state.combat_turn === 'player') {
+      await postGameAction(request, token, characterId, 'end turn');
+      await closeCombatTurnIfStalled(request, token, characterId);
+      continue;
+    }
+    await closeCombatTurnIfStalled(request, token, characterId);
+  }
+  await waitForPlayerCombatTurn(request, token, characterId);
+  return fetchCharacterState(request, token, characterId);
+}
 
 async function waitFreshPlayerTurn(
   request: APIRequestContext,
@@ -163,10 +185,26 @@ async function runClassCombatClarityPlaypass(
   const reloadedEvents = await fetchCharacterEvents(request, token, characterId, 40);
   expect(journalHasResolutionBeat(reloadedEvents, spec.beatMatch)).toBe(true);
 
-  state = await waitFreshPlayerTurn(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.in_combat) {
+    await startCellarCombat(request, token, characterId, 'goblin scout');
+    await mountCombatUi(page, initData, characterId);
+  }
+  state = await waitForMainActionPlayerTurn(request, token, characterId);
+  if (!state.in_combat) {
+    await startCellarCombat(request, token, characterId, 'goblin scout');
+    await mountCombatUi(page, initData, characterId);
+    state = await waitForMainActionPlayerTurn(request, token, characterId);
+  }
+  await syncPlayScreen(page);
   await ensureCombatDeckTab(page, 'weapons');
   const attackBtn = page.getByRole('group', { name: /combat actions|bojové akce/i })
     .locator('[data-combat-action-id^="attack"]').first();
+  if (!(await attackBtn.isEnabled().catch(() => false)) && await page.locator('[data-combat-action-id="advance"]').isEnabled().catch(() => false)) {
+    await clickCombatActionIdAwaitState(page, 'advance', { request, token, characterId, state, label: 'advance' });
+    state = await fetchCharacterState(request, token, characterId);
+    await syncPlayScreen(page);
+  }
   await expect(attackBtn).toBeEnabled({ timeout: 12_000 });
   await clickCombatActionIdAwaitState(page, await attackBtn.getAttribute('data-combat-action-id') ?? 'attack', {
     request,
@@ -250,7 +288,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     },
     signatureActionId: 'spell-Fire Bolt',
     chipPattern: /Fire Bolt|Ohnivý paprsek|damage|poškození|zásah|hit/i,
-    beatMatch: FIRE_BOLT_COMBAT_BEAT_MATCH,
+    beatMatch: FIRE_BOLT_BEAT_MATCH,
     deckTab: 'spells',
   },
 ];
