@@ -9,6 +9,7 @@ import {
   apiTelegramToken,
   HOME_HEADING,
   mockTelegramWebApp,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
@@ -74,18 +75,34 @@ test('combined turn shows hero and foe outcome chips at 430×560', async ({ page
   expect(resolution?.combat_beat_focus?.last_hero_beat_index, 'engine must pin hero beat').not.toBeUndefined();
 
   const heroChips = page.getByTestId('combat-hero-outcome-chips');
-  await expect(heroChips.locator('.combat-result-chip').first()).toBeVisible({ timeout: 20_000 });
+  const heroChip = heroChips.locator('.combat-result-chip').first();
+  await expect(heroChip).toBeVisible({ timeout: 20_000 });
+  const heroChipText = (await heroChip.textContent())?.trim() ?? '';
+  expect(heroChipText.length).toBeGreaterThan(0);
 
   const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
+  let foeChipText = '';
   if (enemyIndex != null) {
     const enemyBeat = resolution?.beats?.[enemyIndex];
     expect(enemyBeat?.actor).toBe('enemy');
-    await expect(page.getByTestId('combat-foe-counter')).toBeVisible({ timeout: 10_000 });
+    const foeCounter = page.getByTestId('combat-foe-counter');
+    await expect(foeCounter).toBeVisible({ timeout: 10_000 });
     const foeBeat = flattenResolutionBeats(events).find(
       beat => beat.kind === 'attack' && beat.actor === 'enemy',
     );
     if (foeBeat?.weapon) {
-      await expect(page.getByTestId('combat-foe-counter')).toContainText(new RegExp(String(foeBeat.weapon), 'i'));
+      await expect(foeCounter).toContainText(new RegExp(String(foeBeat.weapon), 'i'));
     }
+    foeChipText = (await foeCounter.locator('.combat-result-chip').first().textContent())?.trim() ?? '';
+  }
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  await expect(heroChips.locator('.combat-result-chip').first()).toContainText(heroChipText.slice(0, 12));
+  if (foeChipText.length > 0) {
+    await expect(page.getByTestId('combat-foe-counter')).toContainText(foeChipText.slice(0, 12));
   }
 });
