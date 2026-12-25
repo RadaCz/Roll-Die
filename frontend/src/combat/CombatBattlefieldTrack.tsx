@@ -44,6 +44,19 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
     inMelee
     && showMovementLeft
     && Boolean(character.combat_flags?.disengaged);
+  const foeShockingGraspNoRx =
+    inMelee
+    && showMovementLeft
+    && !disengagedSafe
+    && !showOaRailHint
+    && Boolean(character.combat_flags?.enemy_shocking_grasp_no_reactions);
+  const foeReactionSpent =
+    inMelee
+    && showMovementLeft
+    && !disengagedSafe
+    && !showOaRailHint
+    && !foeShockingGraspNoRx
+    && Boolean(character.combat_flags?.enemy_reaction_used);
   const rangeCaption = battlefieldRangeCaption(tactics, inMelee, t);
   const rangeCaptionWarn =
     Boolean(tactics?.weapon_range?.can_attack)
@@ -89,6 +102,30 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
             title={t('Combat hint: disengage active — retreat without provoking opportunity attacks.')}
           >
             {t('Disengage')}
+          </span>
+        ) : null}
+        {foeShockingGraspNoRx ? (
+          <span
+            className="combat-battlefield-oa-safe combat-battlefield-foe-no-oa"
+            data-testid="combat-battlefield-foe-no-reactions"
+            style={{ left: `${layout.weaponReachPercent}%` }}
+            title={t(
+              'Combat hint: foe cannot take reactions until your next turn — step back is safe.',
+            )}
+          >
+            {t('No reactions')}
+          </span>
+        ) : null}
+        {foeReactionSpent ? (
+          <span
+            className="combat-battlefield-oa-safe combat-battlefield-foe-no-oa"
+            data-testid="combat-battlefield-foe-reaction-spent"
+            style={{ left: `${layout.weaponReachPercent}%` }}
+            title={t(
+              'Combat hint: foe already used its reaction this round — retreat without an opportunity attack.',
+            )}
+          >
+            {t('Foe reaction spent')}
           </span>
         ) : null}
         {showMoveBand && (

@@ -401,6 +401,12 @@ const cs: Record<string, string> = {
   'Bonus action: move without provoking opportunity attacks this turn.':
     'Bonusová akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
   'Opportunity attack': 'Útok příležitosti',
+  'Foe reaction spent': 'Protivník už reagoval',
+  'No reactions': 'Bez reakce',
+  'Combat hint: foe already used its reaction this round — retreat without an opportunity attack.':
+    'Protivník už v tomto kole použil reakci — můžeš ustoupit bez útoku příležitosti.',
+  'Combat hint: foe cannot take reactions until your next turn — step back is safe.':
+    'Protivník do začátku tvého příštího tahu nemůže reagovat — ustoupení je bezpečné.',
   'Leaving melee reach may provoke an opportunity attack.':
     'Odstoupení z dosahu na blízko může vyvolat útok příležitosti.',
   'Healing Word uses your bonus action in combat.': 'Healing Word v boji spotřebuje bonusovou akci.',

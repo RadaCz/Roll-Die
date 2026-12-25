@@ -136,6 +136,45 @@ describe('AC16-3 battlefield UI', () => {
     expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
     expect(screen.getByTestId('combat-battlefield-oa-safe').textContent).toBe('Disengage');
   });
+
+  it('shows foe reaction spent badge when engine cleared OA risk', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+          combat_flags: { enemy_reaction_used: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-foe-reaction-spent').textContent).toBe(
+      'Foe reaction spent',
+    );
+  });
+
+  it('shows no-reactions badge after Shocking Grasp rider', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+          combat_flags: { enemy_shocking_grasp_no_reactions: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-foe-no-reactions').textContent).toBe(
+      'No reactions',
+    );
+    expect(screen.queryByTestId('combat-battlefield-foe-reaction-spent')).toBeNull();
+  });
 });
 
 describe('AC16-3 combat chronicle fold', () => {
