@@ -583,6 +583,28 @@ describe('AC16-4 resolution chips', () => {
     expect(heroChips.filter(c => c.label.includes('Acid Splash: save')).length).toBe(1);
   });
 
+  it('shows hero OA swing chips when focus pins the attack beat (not preamble)', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'longsword',
+          opportunity_attack: true,
+          attack_roll: { natural: 15, modifier: 5, total: 20 },
+          target_ac: 13,
+          outcome: 'hit',
+          damage: { total: 7 },
+        },
+        { kind: 'reaction', actor: 'hero', name: 'opportunity_attack' },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(true);
+    expect(heroChips.some(c => c.label === 'Opportunity attack')).toBe(false);
+  });
+
   it('pins hero chips when combat_beat_focus is set on a combined turn', () => {
     const resolution: TurnResolution = {
       beats: [
