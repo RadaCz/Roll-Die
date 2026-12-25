@@ -4557,6 +4557,44 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
 }
 
+/* Phase 1 #4 — tactics grid visual parity with battlefield OA / disengage badges */
+.combat-action-grid-tactics .combat-action-card[data-oa-risk='true'] {
+  border-color: color-mix(in srgb, #ffb4a0 55%, var(--fantasy-card-border, var(--border-subtle)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffb4a0 18%, transparent),
+    0 0 0 1px color-mix(in srgb, #a02820 28%, transparent);
+}
+
+.combat-action-grid-tactics .combat-action-card[data-disengage-active='true'] {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--fantasy-card-border, var(--border-subtle)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.combat-action-tactic-flag {
+  display: block;
+  max-width: 100%;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.55rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.combat-action-tactic-flag-oa {
+  color: color-mix(in srgb, #ffb4a0 92%, #fff);
+  background: color-mix(in srgb, #a02820 55%, #000);
+  border: 1px solid color-mix(in srgb, #ffb4a0 45%, transparent);
+}
+
+.combat-action-tactic-flag-safe {
+  color: color-mix(in srgb, var(--gold) 90%, #fff);
+  background: color-mix(in srgb, var(--gold) 22%, #000);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
 .combat-action-reason {
   display: block;
   font-size: 0.75rem;

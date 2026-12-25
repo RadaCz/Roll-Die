@@ -616,7 +616,7 @@ export function CombatMoment({
   );
 }
 
-function CombatActionButton({
+export function CombatActionButton({
   item,
   busy,
   pendingId,
@@ -651,6 +651,9 @@ function CombatActionButton({
   const reasonId = `combat-action-reason-${item.id}`;
   const { t } = useI18n();
   const costLabel = showEconomyCost ? combatActionCostLabel(item, t) : undefined;
+  const tacticOaRisk = showEconomyCost && item.domData?.['data-oa-risk'] === 'true';
+  const tacticDisengageActive =
+    showEconomyCost && item.domData?.['data-disengage-active'] === 'true';
 
   return (
     <button
@@ -674,6 +677,22 @@ function CombatActionButton({
         <CombatIcon name={item.icon} />
       </span>
       <span id={labelId} className="combat-action-label">{item.label}</span>
+      {tacticOaRisk ? (
+        <span
+          className="combat-action-tactic-flag combat-action-tactic-flag-oa"
+          data-testid="combat-tactic-oa-badge"
+        >
+          {t('Opportunity attack')}
+        </span>
+      ) : null}
+      {tacticDisengageActive ? (
+        <span
+          className="combat-action-tactic-flag combat-action-tactic-flag-safe"
+          data-testid="combat-tactic-disengage-badge"
+        >
+          {t('Disengage')}
+        </span>
+      ) : null}
       {costLabel ? (
         <span className="combat-action-cost" aria-hidden="true">{costLabel}</span>
       ) : null}
