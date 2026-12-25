@@ -4,7 +4,7 @@
  * Auth and character reads only. Playwright ≠ Telegram WebView.
  */
 import { expect, test } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { fetchCharacterState, postGameAction, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
   dismissTurnMomentIfPresent,
@@ -54,6 +54,7 @@ test('Spare the Dying names that it does nothing while you are standing', async 
   if ((await hub.getAttribute('aria-selected')) !== 'true') {
     await hub.click();
   }
+  state = await fetchCharacterState(request, token, characterId!);
   const spell = page.locator('[data-combat-action-id="spell-Spare the Dying"]');
   await expect(spell).toBeDisabled({ timeout: 15_000 });
   const reason = spell.locator('.combat-action-reason');
@@ -62,15 +63,23 @@ test('Spare the Dying names that it does nothing while you are standing', async 
     /still standing|Ty stojíš|0 hit points|0 HP/i,
   );
 
-  await submitAdventureAction(page, 'cast Spare the Dying');
+  const spareRow = (state.combat_tactics?.spells ?? []).find(
+    row => row.name === 'Spare the Dying',
+  );
+  expect(spareRow?.can_cast).toBe(false);
+  expect(spareRow?.denial ?? '').toMatch(/still standing|stojíš|0 hit points/i);
+
+  await postGameAction(request, token, characterId!, 'cast Spare the Dying');
+  const cast = await fetchCharacterState(request, token, characterId!);
+  expect(cast.hp).toBe(hpBefore);
+
+  await page.reload();
+  await clickOverviewResume(page);
   await syncPlayScreen(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment/i })).toContainText(
     /Spare the Dying: no effect while you are standing|Ušetření umírajícího: dokud stojíš, nic se nemění/i,
     { timeout: 15_000 },
   );
-
-  const cast = await fetchCharacterState(request, token, characterId!);
-  expect(cast.hp).toBe(hpBefore);
 
   await page.reload();
   await clickOverviewResume(page);
