@@ -776,6 +776,15 @@ describe('AC16-4 resolution chips', () => {
         beat: { kind: 'spell_effect', spell_name: 'Detect Magic', utility_effect: 'not_modeled' },
         label: 'Detect Magic: effect not yet modeled',
       },
+      {
+        beat: {
+          kind: 'spell_effect',
+          spell_name: 'Charm Person',
+          target: 'Mara',
+          social_advantage: true,
+        },
+        label: 'Charm Person: advantage on your next Persuasion, Deception, or Intimidation check with Mara',
+      },
     ];
     for (const row of cases) {
       expect(beatToChips(row.beat, 'en')[0]?.label).toBe(row.label);

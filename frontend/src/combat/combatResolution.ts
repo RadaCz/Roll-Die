@@ -219,6 +219,9 @@ function presentSpellEffect(beat: TurnResolutionBeat): TurnResolutionBeat {
   if (beat.healing != null || beat.max_hp_bonus != null || beat.already_active) {
     return { ...beat, kind: 'healing' };
   }
+  if (beat.social_advantage === true) {
+    return { ...beat, kind: 'spell_utility', utility_effect: 'social_advantage' };
+  }
   return beat;
 }
 
@@ -703,6 +706,20 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? `${spell}: efekt zatím není implementován`
           : `${spell}: effect not yet modeled`,
         tone: 'miss',
+      });
+      return chips;
+    }
+    if (effect === 'social_advantage') {
+      const targetRaw = typeof beat.target === 'string' ? beat.target.trim() : '';
+      const target = targetRaw
+        ? displayCreature(targetRaw, locale)
+        : (locale === 'cs' ? 'cílem' : 'them');
+      chips.push({
+        id: 'spell-social-advantage',
+        label: locale === 'cs'
+          ? `${spell}: výhoda k dalšímu přesvědčování, klamání nebo zastrašování (${target})`
+          : `${spell}: advantage on your next Persuasion, Deception, or Intimidation check with ${target}`,
+        tone: 'hit',
       });
       return chips;
     }
