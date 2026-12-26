@@ -720,6 +720,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Získáváš 45 XP za úder na přívozního šiřitele fám.',
   'The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.':
     'Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.',
+  'The brass road is closed — Lite and Normal both resolve free text through the engine.':
+    'Mosazná cesta je uzavřená — Lite i Normal řeší volný text přes engine.',
   'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.':
     'Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.',
   'Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.':
@@ -1778,6 +1780,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Získáváš 45 XP za úder na přívozního šiřitele fám.",
   "The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.":
     "Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.",
+  "The brass road is closed — Lite and Normal both resolve free text through the engine.":
+    "Mosazná cesta je uzavřená — Lite i Normal řeší volný text přes engine.",
   "You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.":
     "Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.",
   "Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.":

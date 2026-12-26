@@ -729,20 +729,36 @@ const cs: Record<string, string> = {
     'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text v režimu Normal pořád vyřeší stejný hod dovednosti třídy.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, or search the river for leftover brass buyers in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo hledej na řece zbylé kupce mosazi volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or search the river for leftover brass buyers in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo hledej na řece zbylé kupce mosazi volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — search the river for leftover brass buyers in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi volným textem. Lite i Normal řeší volný text přes engine.',
   "The brass smuggler arc is done — case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
   'Leftover fear is named and the river showed no buyers. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
     'Zbylý strach je pojmenovaný a řeka neukázala žádné kupce. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
   'At the Shrine of the Forgotten, ask Caldus about the snapped ferry lantern. Then buy a lantern from Nib, or repair the hook with scrap at the river.':
@@ -753,8 +769,12 @@ const cs: Record<string, string> = {
     'Kup přívozní lucernu od Niba na Gobliním trhu, nebo oprav zlomený hák šrotem u Podzemní řeky. Odmítnutí nechá poutníky bát se prázdných řetězů.',
   'The ferry lantern holds. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
     'Přívozní lucerna drží. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'The ferry lantern holds. Travel chips stay honest; Lite and Normal both resolve free text through the engine.':
+    'Přívozní lucerna drží. Cestovní čipy zůstávají poctivé; Lite i Normal řeší volný text přes engine.',
   'Empty ferry chains still worry pilgrims after you left the lantern unlit. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
     'Prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'Empty ferry chains still worry pilgrims after you left the lantern unlit. Travel chips stay honest; Lite and Normal both resolve free text through the engine.':
+    'Prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou. Cestovní čipy zůstávají poctivé; Lite i Normal řeší volný text přes engine.',
   'Ferry breach closed': 'Přívozní průlom uzavřen',
   'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
     'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',
