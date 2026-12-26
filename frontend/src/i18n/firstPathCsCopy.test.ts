@@ -154,4 +154,18 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(nib).toMatch(/plného amuletů/);
     expect(nib).toMatch(/ukradených zvonů/);
   });
+
+  it('localizes the post-Echo pilgrim objective and fought-haunt stakes', () => {
+    const t = csT();
+    const hint = t(
+      'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.',
+    );
+    expect(hint).toMatch(/bahenní srdce/);
+    expect(hint).not.toMatch(/After the Echo Ward|silt-heart|pilgrim watch/i);
+    const stakes = t(
+      'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.',
+    );
+    expect(stakes).toMatch(/mosazný prach/);
+    expect(stakes).not.toMatch(/Steel ended|Stealth advantage/i);
+  });
 });

@@ -583,6 +583,10 @@ const cs: Record<string, string> = {
   'Clear the river brass silt': 'Vyčisti říční mosazný nános',
   'End the Green Hand campaign': 'Ukonči tažení Zelené ruky',
   'Walk the pilgrim river epilogue': 'Projdi pouťní říční epilog',
+  'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.':
+    'Po Ozvěnové stráži Caldus pojmenuje, co se ještě hýbe pod přívozem — pořád bahenní srdce. Projdi pouťní hlídku a uzavři s ním říční knihu ve svatyni.',
+  'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
+    'Ocel ukončila kryptové strašidlo — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
   'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
     'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calda na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
