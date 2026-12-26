@@ -158,10 +158,24 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                             "Caldus closed the rumor tax — Nib's fence still wants one honest "
                             "scheme against the brass chalk smugglers."
                         )
-                    if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                    from .waterway_silt_breach import FLAG_POST_BRASS_BUYERS_READ
+
+                    fear_named = bool(flags.get(FLAG_PILGRIM_FEAR_NAMED))
+                    buyers_read = bool(flags.get(FLAG_POST_BRASS_BUYERS_READ))
+                    if fear_named and buyers_read:
+                        return (
+                            "Caldus keeps the brass road closed — leftover pilgrim fear is named "
+                            "and the river showed no buyers. Empty ferry chains still worry pilgrims."
+                        )
+                    if fear_named:
                         return (
                             "Caldus keeps the brass road closed — Mara already named leftover "
                             "pilgrim fear, and the river still wants a buyer search."
+                        )
+                    if buyers_read:
+                        return (
+                            "Caldus keeps the brass road closed — the river already showed no "
+                            "buyers, and Mara in the corridor can still name leftover pilgrim fear."
                         )
                     return (
                         "Caldus keeps the brass road closed — Mara in the corridor can still "
@@ -621,6 +635,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "the warning memory is gone."
                 )
             if flags.get("echo_ward_fought"):
+                if flags.get("waterway_brass_invent_scheme_done"):
+                    return (
+                        "Scraped brass dust still glints where the haunt fell — the brass road is "
+                        "closed, and leftover pilgrim fear lives on the far bank, not in this crypt."
+                    )
                 return (
                     "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
                     "not binding rope or hush-rite."
@@ -685,9 +704,17 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "rumor tax hid."
                 )
             if flags.get(FLAG_BREACH_COMPLETE):
-                from .waterway_silt_breach import FLAG_INVENT_SCHEME_DONE
+                from .waterway_silt_breach import (
+                    FLAG_INVENT_SCHEME_DONE,
+                    FLAG_POST_BRASS_BUYERS_READ,
+                )
 
                 if flags.get(FLAG_INVENT_SCHEME_DONE):
+                    if flags.get(FLAG_POST_BRASS_BUYERS_READ):
+                        return (
+                            "The ferry stones stay quiet — leftover brass buyers already quit, and "
+                            "the snapped lantern hook still marks where runners left."
+                        )
                     return (
                         "The ferry stones stay quiet — leftover brass buyers already quit, and a "
                         "search still names the closed road."

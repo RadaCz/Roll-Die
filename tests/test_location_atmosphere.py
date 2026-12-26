@@ -300,6 +300,27 @@ def test_atmosphere_after_ferry_watch_names_the_remaining_hawker_and_closed_road
     assert "closed road" in river_line.casefold()
     assert "already quit" in river_line.casefold()
 
+    leftover_flags = dict(
+        closed_flags,
+        waterway_pilgrim_fear_named=True,
+        waterway_post_brass_buyers_read=True,
+        waterway_post_brass_fence_cased=True,
+    )
+    _, shrine = _hero("The Shrine of the Forgotten", **leftover_flags)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "showed no buyers" in shrine_line.casefold()
+    assert "still wants a buyer search" not in shrine_line.casefold()
+
+    _, river = _hero("The Underground River", **leftover_flags)
+    river_line = location_arrival_atmosphere(river)
+    assert "snapped lantern hook" in river_line.casefold()
+    assert "search still names" not in river_line.casefold()
+
+    _, crypt = _hero("The Forgotten Crypt", **leftover_flags)
+    crypt_line = location_arrival_atmosphere(crypt)
+    assert "brass road is closed" in crypt_line.casefold()
+    assert "not binding rope" not in crypt_line.casefold()
+
 
 def test_atmosphere_after_gossip_seal_names_the_ferry_breach():
     flags = dict(

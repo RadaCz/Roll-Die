@@ -42,6 +42,7 @@ FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
 FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
 FLAG_PILGRIM_FEAR_NAMED = "waterway_pilgrim_fear_named"
 FLAG_POST_BRASS_FENCE_CASED = "waterway_post_brass_fence_cased"
+FLAG_POST_BRASS_BUYERS_READ = "waterway_post_brass_buyers_read"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 FLAG_BREACH_WARDED = "waterway_silt_breach_warded"
 
@@ -795,6 +796,15 @@ def try_post_brass_creative_intent(
             "Caldus burned the gossip chalk.",
             "The brass road stays closed; you still own travel chips and every honest scheme in free text.",
         ]
+        if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
+            flags[FLAG_POST_BRASS_BUYERS_READ] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_POST_BRASS_BUYERS_READ)
+            events.append(
+                "You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern "
+                "hook still marks where runners left."
+            )
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location in {MARKET, SHRINE} and _is_post_brass_creative_market(folded):
@@ -903,6 +913,35 @@ def try_post_brass_creative_intent(
         )
 
     return None
+
+
+def post_brass_leftover_objective(flags: dict) -> dict[str, str]:
+    """Keep the closed-road overlay honest to leftover reads that already landed."""
+    remaining: list[str] = []
+    if not flags.get(FLAG_PILGRIM_FEAR_NAMED):
+        remaining.append("ask Mara what pilgrims still fear")
+    if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
+        remaining.append("search the river for leftover brass buyers")
+    if not flags.get(FLAG_POST_BRASS_FENCE_CASED):
+        remaining.append("case Nib's fence for leftover runner gossip")
+    if remaining:
+        if len(remaining) == 1:
+            joined = remaining[0]
+        else:
+            joined = ", ".join(remaining[:-1]) + ", or " + remaining[-1]
+        hint = (
+            f"The brass smuggler arc is done — {joined} in free text. "
+            "Normal resolves skill checks; Lite uses prepared chips only."
+        )
+    else:
+        hint = (
+            "Leftover fear is named and the river showed no buyers. Travel chips stay honest; "
+            "Normal free text still resolves skill checks; Lite stays on prepared chips."
+        )
+    return {
+        "objective_label": "The brass road is closed",
+        "objective_hint": hint,
+    }
 
 
 def breach_payoff_gp(flags: dict) -> int:

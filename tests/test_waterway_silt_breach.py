@@ -14,6 +14,7 @@ from app.engine.waterway_silt_breach import (
     FLAG_GOSSIP_SEALED,
     FLAG_INVENT_SCHEME_DONE,
     FLAG_PILGRIM_FEAR_NAMED,
+    FLAG_POST_BRASS_BUYERS_READ,
     FLAG_POST_BRASS_FENCE_CASED,
     FLAG_RUMORMONGER_STUNG,
     try_post_brass_creative_intent,
@@ -681,6 +682,31 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "The brass road is closed"
     assert "Mara" in overlay["objective_hint"]
+    assert hero.quest_flags.get(FLAG_POST_BRASS_BUYERS_READ)
+    assert "search the river" not in overlay["objective_hint"].casefold()
+    assert "nib's fence" not in overlay["objective_hint"].casefold()
+
+
+def test_post_brass_leftover_overlay_drops_finished_reads():
+    _game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "The brass road is closed"
+    hint = overlay["objective_hint"].casefold()
+    assert "leftover fear is named" in hint
+    assert "ask mara" not in hint
+    assert "search the river" not in hint
+    assert "nib's fence" not in hint
 
 
 def test_shrine_hides_stale_warden_report_while_breach_report_pending():
