@@ -62,6 +62,20 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   const growthOverlay = page.locator('.turn-moment-overlay').first();
   const levelUpDialog = page.locator('.turn-moment-overlay[aria-labelledby="level-up-title"]');
   const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
+  const applyExpertise = growthOverlay.getByRole('button', { name: /Apply expertise|Použít odbornost/i });
+
+  if (await applyExpertise.isVisible().catch(() => false)) {
+    await waitForGameScreenIdle(page);
+    const skillButtons = abilityChoice.locator('.ability-choice-option:not(:disabled)');
+    await expect(skillButtons.first()).toBeVisible({ timeout: 15_000 });
+    await skillButtons.nth(0).click();
+    await skillButtons.nth(1).click();
+    await applyExpertise.scrollIntoViewIfNeeded();
+    await expect(applyExpertise).toBeEnabled();
+    await applyExpertise.click();
+    await expect(applyExpertise).toHaveCount(0, { timeout: 60_000 });
+    return true;
+  }
 
   // Level-ups without ASI (e.g. L5 features) show Continue on the overlay, not ability picks.
   if (await levelUpDialog.isVisible().catch(() => false) && !(await abilityScoresGroup.isVisible().catch(() => false))) {
@@ -119,6 +133,7 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
     'The required ability choice must be selected before applying level-up growth',
   ).toHaveAttribute('aria-pressed', 'true');
   const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
+  await applyGrowth.scrollIntoViewIfNeeded();
   await expect(applyGrowth).toBeEnabled();
   await applyGrowth.click();
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
@@ -151,6 +166,10 @@ export async function dismissCombatBasicsCoachIfPresent(page: Page) {
 
 /** Combat stream clicks require deck + scene idle — composer waits do not cover the fight surface. */
 export async function waitForCombatDeckReady(page: Page) {
+  const defeatHeading = page.getByRole('heading', { name: /You have been defeated|Byl jsi poren|Byl jsi poražen/i });
+  if (await defeatHeading.isVisible().catch(() => false)) {
+    return;
+  }
   await resolveAbilityChoiceIfPresent(page);
   await dismissCombatBasicsCoachIfPresent(page);
   const combatScreen = page.locator('section.combat-screen').first();
@@ -441,7 +460,8 @@ export async function waitForPlayerCombatTurn(
     await resolvePendingReactionForE2E(request, token, characterId);
     const state = await fetchCharacterState(request, token, characterId);
     if (reactionPending(state)) return false;
-    return Boolean(state.in_combat) && state.combat_turn === 'player';
+    if (!state.in_combat) return true;
+    return state.combat_turn === 'player';
   }, { timeout: timeoutMs }).toBe(true);
 }
 
