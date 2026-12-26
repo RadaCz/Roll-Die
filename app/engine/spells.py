@@ -315,7 +315,8 @@ def spell_slot_progression(character_class: str, level: int) -> dict[int, int]:
 
 def _ability_modifier(character: CharacterState, ability_code: str) -> int:
     ability = {"int": "intelligence", "wis": "wisdom", "cha": "charisma"}[ability_code]
-    return (character.abilities[ability] - 10) // 2
+    score = int((character.abilities or {}).get(ability, 10) or 10)
+    return (score - 10) // 2
 
 
 def wizard_prepared_limit(character: CharacterState) -> int:
