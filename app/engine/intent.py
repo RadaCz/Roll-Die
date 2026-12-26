@@ -118,8 +118,8 @@ TRAVEL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
-    r"\b(talk|speak|ask|show|explain|tell|present|mluv|mluvit|zeptej|zeptám|zeptam|zeptat|"
-    r"ptám|ptam|ptát|ptat|promluv|předlož|predloz)\b",
+    r"\b(talk|speak|ask|show|explain|tell|present|mluv\w*|zeptej|zeptám|zeptam|zeptat|"
+    r"ptám|ptam|ptát|ptat|promluv\w*|předlož|predloz)\b",
     re.IGNORECASE,
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
@@ -186,20 +186,20 @@ QUEST_RETURN_PATTERN = re.compile(
 )
 _QUEST_ADDRESS_VERB = (
     r"(?:talk|speak|ask|accept|help|mluv\w*|zeptej|zeptám|zeptam|zeptat|"
-    r"ptám|ptam|ptát|ptat|promluv)"
+    r"ptám|ptam|ptát|ptat|promluv\w*)"
 )
 _CALDUS_NAME = r"caldus(?:e|em|a|ovi)?"
 _NIB_NAME = r"nib(?:a|em|ovi|e)?"
 QUEST_CALDUS_PATTERN = re.compile(
     rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_CALDUS_NAME}\b"
     rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?"
-    rf"(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon|zvon|market\s+brass\s+rumor|brass\s+rumor|"
+    rf"(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon\w*|zvon\w*|market\s+brass\s+rumor|brass\s+rumor|"
     rf"sanction(?:\s+the\s+market)?|mosazn\w*\s+klep)\b",
     re.IGNORECASE,
 )
 QUEST_NIB_PATTERN = re.compile(
     rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_NIB_NAME}\b"
-    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon|bell|zvon)\b",
+    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon\w*|bell|zvon\w*)\b",
     re.IGNORECASE,
 )
 QUEST_CALDUS_VAULT_PATTERN = re.compile(
@@ -318,6 +318,8 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "present",
         "mluv",
         "mluvit",
+        "mluvím",
+        "mluvim",
         "zeptej",
         "zeptám",
         "zeptam",
@@ -327,6 +329,9 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "ptát",
         "ptat",
         "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
     ),
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
@@ -344,14 +349,37 @@ _QUEST_NEGATION: dict[str, tuple[str, ...]] = {
         "ask",
         "mluv",
         "mluvit",
+        "mluvím",
+        "mluvim",
         "zeptej",
         "zeptám",
         "ptám",
         "ptat",
+        "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
         "accept",
         "caldus",
     ),
-    "ask_nib": ("ask", "talk", "speak", "mluv", "zeptej", "zeptám", "ptám", "ptat", "nib"),
+    "ask_nib": (
+        "ask",
+        "talk",
+        "speak",
+        "mluv",
+        "mluvit",
+        "mluvím",
+        "mluvim",
+        "zeptej",
+        "zeptám",
+        "ptám",
+        "ptat",
+        "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
+        "nib",
+    ),
 }
 
 

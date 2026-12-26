@@ -64,8 +64,8 @@ def npc_id_from_action(action: str) -> str | None:
         return bound_target.group(1)
     if not re.search(
         r"\b(talk|speak|ask|greet|show|explain|tell|present|remember|recall|"
-        r"pamatu|vzpom|mluv|mluvit|zeptej|zeptám|zeptam|zeptat|ptám|ptam|ptát|ptat|"
-        r"promluv|předlož|predloz)\b",
+        r"pamatu|vzpom|mluv\w*|zeptej|zeptám|zeptam|zeptat|ptám|ptam|ptát|ptat|"
+        r"promluv\w*|předlož|predloz)\b",
         folded,
     ):
         return None

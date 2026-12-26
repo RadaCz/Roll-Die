@@ -81,6 +81,10 @@ def test_intent_defaults_unknown_to_check():
     caldus = parse_action_intent("zeptám se Calduse na ukradený zvon")
     assert caldus.kind == QUEST
     assert caldus.quest_step == "accept_caldus"
+    assert parse_action_intent("promluvím s Caldusem").kind == TALK
+    topical_cs = parse_action_intent("promluvím s Caldusem o ukradeném zvonu")
+    assert topical_cs.kind == QUEST
+    assert topical_cs.quest_step == "accept_caldus"
 
 
 def test_czech_caldus_ask_reaches_the_same_shrine_quest_as_english():
@@ -98,6 +102,18 @@ def test_czech_caldus_ask_reaches_the_same_shrine_quest_as_english():
     assert "No one here answers" not in " ".join(cs.events)
     assert en.events
     assert cs.events
+    generic = game.create_character(53, "CaldusTalkCs", "human", "cleric")
+    generic.location = "The Shrine of the Forgotten"
+    talk, _ = game.resolve_action(generic, "promluvím s Caldusem", None)
+    assert "does not understand" not in " ".join(talk.events).casefold()
+    assert not generic.quest_flags.get("bell_quest_accepted")
+    topical_hero = game.create_character(54, "CaldusTopicalCs", "human", "cleric")
+    topical_hero.location = "The Shrine of the Forgotten"
+    topical, _ = game.resolve_action(
+        topical_hero, "promluvím s Caldusem o ukradeném zvonu", None
+    )
+    assert topical_hero.quest_flags.get("bell_quest_accepted")
+    assert topical.events
 
 
 def test_unequip_routes_to_equip_intent():

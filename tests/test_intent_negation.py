@@ -40,6 +40,8 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci se ptát Mary",
         "don't ask Mara",
         "don't talk to Caldus",
+        "nechci promluvit s Caldusem",
+        "nechci promluvit s Caldusem o ukradeném zvonu",
         "I don't hide",
         "nechci se schovat",
         "I don't dodge",
@@ -208,6 +210,25 @@ def test_combat_hide_refusal_does_not_spend_bonus_action():
     hide, _ = game.resolve_action(hero, "Schovat se", foe)
     assert hide.state_changed
     assert any("Hide" in line or "cover" in line for line in hide.events)
+
+
+def test_czech_promluvit_refusal_does_not_accept_bell_quest():
+    game = GameEngine()
+    hero = game.create_character(7, "RefuseTalk", "human", "cleric")
+    hero.location = "The Shrine of the Forgotten"
+    before = _snapshot(hero)
+    for action in (
+        "nechci promluvit s Caldusem",
+        "nechci promluvit s Caldusem o ukradeném zvonu",
+    ):
+        result, _ = game.resolve_action(hero, action, None)
+        assert result.state_changed is False
+        assert result.action_rejected is True
+        assert _snapshot(hero) == before
+        assert not hero.quest_flags.get("bell_quest_accepted")
+    accept, _ = game.resolve_action(hero, "promluvím s Caldusem o ukradeném zvonu", None)
+    assert accept.state_changed
+    assert hero.quest_flags.get("bell_quest_accepted")
 
 
 def test_valid_quest_chain_still_works():
