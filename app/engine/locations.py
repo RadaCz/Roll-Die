@@ -239,6 +239,19 @@ def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, 
     return tuple(route for route in location.connections if travel_allowed(route, quest_flags))
 
 
+_VAULT_OF_ECHOES = "The Vault of Echoes"
+_BELL_WARDEN_PIT = "The Bell Warden's Pit"
+_FORGOTTEN_CRYPT = "The Forgotten Crypt"
+
+
+def _ordered_visible_connections(current: str, goal: str, quest_flags: dict) -> tuple[str, ...]:
+    """Keep crypt exits honest: equal corridor routes should not bounce through the Vault."""
+    routes = visible_connections(current, quest_flags)
+    if current != _FORGOTTEN_CRYPT or goal in {_VAULT_OF_ECHOES, _BELL_WARDEN_PIT}:
+        return routes
+    return tuple(sorted(routes, key=lambda route: route == _VAULT_OF_ECHOES))
+
+
 def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
     """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
     if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
@@ -249,7 +262,7 @@ def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
     parent: dict[str, str | None] = {start: None}
     while queue:
         current = queue.popleft()
-        for nxt in visible_connections(current, quest_flags):
+        for nxt in _ordered_visible_connections(current, goal, quest_flags):
             if nxt in parent:
                 continue
             parent[nxt] = current

@@ -4,6 +4,7 @@ import pytest
 
 from app.engine.locations import (
     LOCATIONS,
+    first_hop_toward,
     is_travel_action,
     travel_allowed,
     travel_destination,
@@ -77,6 +78,19 @@ def test_moonbroken_landing_requires_green_hand_quest_accepted():
     flags.pop("green_hand_quest_accepted")
     flags["moonbroken_landing_surveyed"] = True
     assert travel_allowed("The Moonbroken Landing", flags)
+
+
+def test_crypt_to_corridor_hops_the_river_unless_the_goal_is_the_vault():
+    flags = {"vault_unlocked": True, "chapter_one_complete": True}
+    assert first_hop_toward("The Forgotten Crypt", "The Sunken Corridor", flags) == (
+        "The Underground River"
+    )
+    assert first_hop_toward("The Forgotten Crypt", "The Vault of Echoes", flags) == (
+        "The Vault of Echoes"
+    )
+    assert first_hop_toward("The Shrine of the Forgotten", "The Forgotten Crypt", flags) == (
+        "The Vault of Echoes"
+    )
 
 
 def test_travel_already_here_from_engine(monkeypatch):

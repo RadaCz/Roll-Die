@@ -66,6 +66,8 @@ def test_silenced_echo_without_named_silt_points_at_mara():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
     assert overlay["objective_location"] == "The Sunken Corridor"
+    assert "Sunken Corridor" in overlay["objective_hint"]
+    assert "Underground River" not in overlay["objective_hint"]
 
 
 def test_fought_echo_without_named_silt_points_at_mara():
@@ -79,6 +81,8 @@ def test_fought_echo_without_named_silt_points_at_mara():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
     assert overlay["objective_location"] == "The Sunken Corridor"
+    assert "Sunken Corridor" in overlay["objective_hint"]
+    assert "Underground River" not in overlay["objective_hint"]
     ctx = build_quest_context(hero)
     assert ctx.get("objective_label") == "Ask Mara about the deeper pulse"
 

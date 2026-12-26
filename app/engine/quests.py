@@ -793,7 +793,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         return {
             "objective_label": "Ask Mara about the deeper pulse",
             "objective_hint": (
-                "In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — "
+                "In the Sunken Corridor, ask Mara about the deeper pulse — "
                 "she names the silt-heart where Green Hand brass still washes."
             ),
             "objective_location": "The Sunken Corridor",
@@ -858,7 +858,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         return {
             "objective_label": "Ask Mara about the deeper pulse",
             "objective_hint": (
-                "In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — "
+                "In the Sunken Corridor, ask Mara about the deeper pulse — "
                 "she names the silt-heart where Green Hand brass still washes."
             ),
             "objective_location": "The Sunken Corridor",
