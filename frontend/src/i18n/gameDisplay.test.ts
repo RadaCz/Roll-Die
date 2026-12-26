@@ -695,5 +695,13 @@ describe('cellar approach failure Czech presentation', () => {
       'Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.';
     expect(presentEngineEventLine(report, 'cs')).toMatch(/kameny přívozu/i);
     expect(presentEngineEventLine(report, 'cs')).not.toMatch(/gossip chalk/i);
+    const ferryWatch =
+      'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.';
+    expect(presentEngineEventLine(ferryWatch, 'cs')).toMatch(/poutníci/i);
+    expect(presentEngineEventLine(ferryWatch, 'cs')).not.toMatch(/guard is visible/i);
+    const open =
+      'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.';
+    expect(presentEngineEventLine(open, 'cs')).toMatch(/Kampaň zůstává otevřená/);
+    expect(presentEngineEventLine(open, 'cs')).not.toMatch(/Chapter One|road ended/i);
   });
 });

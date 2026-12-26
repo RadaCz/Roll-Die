@@ -612,6 +612,20 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.',
   "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
     'Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.',
+  'You hold the ferry stones until a pilgrim bell passes without clutching the rail.':
+    'Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.',
+  'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.':
+    'Opřeš se o zahřátý kámen, kde už ocel zvonila — poutníci věří přechodu, protože tvá hlídka je vidět, ne schovaná.',
+  'Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger.':
+    'Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám.',
+  'You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon.':
+    'Zamumláš poutnické požehnání nad mokrou křídou — povinnost zpevní řetěz víc než další kázání.',
+  'You chalk three runes under the ferry lip — proof for yourself that the nest\'s echo stayed asleep.':
+    'Nakreslíš tři runy pod okraj přívozu — důkaz pro sebe, že ozvěna hnízda zůstala spát.',
+  'You pace the stones once — the crossing holds because someone living still cares to watch it.':
+    'Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.',
+  'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.':
+    'Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1480,6 +1494,20 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.",
   "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
     "Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.",
+  "You hold the ferry stones until a pilgrim bell passes without clutching the rail.":
+    "Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.",
+  "You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.":
+    "Opřeš se o zahřátý kámen, kde už ocel zvonila — poutníci věří přechodu, protože tvá hlídka je vidět, ne schovaná.",
+  "Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger.":
+    "Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám.",
+  "You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon.":
+    "Zamumláš poutnické požehnání nad mokrou křídou — povinnost zpevní řetěz víc než další kázání.",
+  "You chalk three runes under the ferry lip — proof for yourself that the nest's echo stayed asleep.":
+    "Nakreslíš tři runy pod okraj přívozu — důkaz pro sebe, že ozvěna hnízda zůstala spát.",
+  "You pace the stones once — the crossing holds because someone living still cares to watch it.":
+    "Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.",
+  "The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.":
+    "Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

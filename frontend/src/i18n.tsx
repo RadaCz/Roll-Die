@@ -721,6 +721,14 @@ const cs: Record<string, string> = {
   'Quiet ferry watch': 'Hlídka u tichého přívozu',
   'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.':
     'Stůj jednu poctivou hlídku u Podzemní řeky — tvá třída čte kameny jinak. Volný text v režimu Normal nechá vypravěče vplést to, co vymyslíš.',
+  'At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus sealed gossip — class skills apply; rogues at fifth rank read the grease scrape.':
+    'Na Gobliním trhu postav se šiřiteli, který pořád prodává přívozní klepy o drápech, když Caldus klepy zapečetil — platí dovednosti třídy; zloději od páté úrovně čtou mastnou škrábanici.',
+  'At the Goblin Market, sting the hawker selling fake claw fright — your ferry-watch grease read counts as real L5 expertise on Stealth or Deception.':
+    'Na Gobliním trhu udeř na šiřitele falešného strachu z drápů — tvé čtení mastnoty z přívozní hlídky platí jako skutečná odbornost 5. úrovně na Nenápadnost nebo Klamání.',
+  "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib's fence or map a hush angle. Normal free text still resolves the same class skill check.":
+    'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text v režimu Normal pořád vyřeší stejný hod dovednosti třídy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
   'Ferry breach closed': 'Přívozní průlom uzavřen',
   'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
     'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',

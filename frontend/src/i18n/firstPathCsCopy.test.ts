@@ -226,5 +226,11 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     );
     expect(watch).toMatch(/Podzemní řece/);
     expect(watch).not.toMatch(/Underground River|claw grease/i);
+    expect(t('Sting the ferry rumormonger')).toMatch(/šiřitele fám/);
+    const sting = t(
+      'At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus sealed gossip — class skills apply; rogues at fifth rank read the grease scrape.',
+    );
+    expect(sting).toMatch(/Gobliním trhu/);
+    expect(sting).not.toMatch(/Goblin Market|claw rumors/i);
   });
 });
