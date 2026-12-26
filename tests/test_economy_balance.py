@@ -134,6 +134,19 @@ def test_short_rest_once_until_long_rest(game):
     assert first.state_changed
     second, _ = game.resolve_action(hero, "short rest", None)
     assert not second.state_changed
+
+
+def test_czech_short_rest_uses_hit_die_instead_of_long_rest(game):
+    hero = _hero(game)
+    hero.hp = 5
+    result, _ = game.resolve_action(hero, "dám si krátký odpočinek", None)
+    joined = " ".join(result.events)
+    assert result.state_changed
+    assert "short rest" in joined.casefold()
+    assert "long rest" not in joined.casefold()
+    refuse, _ = game.resolve_action(hero, "nechci krátký odpočinek", None)
+    assert refuse.action_rejected
+    assert not refuse.state_changed
     long, _ = game.resolve_action(hero, "rest", None)
     assert long.state_changed
     hero.hp = max(1, hero.max_hp - 3)

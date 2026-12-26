@@ -33,6 +33,8 @@ SHORT_REST_VERBS = (
     "brief rest",
     "kratky odpocinek",
     "kratky oddech",
+    "krátký odpočinek",
+    "krátký oddech",
 )
 HIT_DIE_VERBS = (
     "spend another hit die",

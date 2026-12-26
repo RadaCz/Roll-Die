@@ -6,6 +6,8 @@ from app.engine.intent import (
     EQUIP,
     EXPLORE,
     QUEST,
+    REJECTED,
+    REST,
     SHOP,
     TALK,
     UNKNOWN,
@@ -47,6 +49,14 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("present the Echo warning charm").kind == USE_ITEM
     assert parse_action_intent("present the Echo warning charm to Caldus").kind == USE_ITEM
     assert parse_action_intent("prohledám zdi").kind == EXPLORE
+    assert parse_action_intent("take a short rest").kind == REST
+    assert parse_action_intent("kratky odpocinek").kind == REST
+    assert parse_action_intent("krátký odpočinek").kind == REST
+    assert parse_action_intent("odpočinu si").kind == REST
+    assert parse_action_intent("dám si krátký odpočinek").kind == REST
+    assert parse_action_intent("nechci odpočívat").kind == REJECTED
+    assert parse_action_intent("nechci krátký odpočinek").kind == REJECTED
+    assert parse_action_intent("I will not take a short rest").kind == REJECTED
     assert parse_action_intent("zeptám se Mary na hlubší tep").kind == TALK
     assert parse_action_intent("když jsou dveře zamčené, prohledám zdi").kind == EXPLORE
     assert parse_action_intent("buy a healing potion").kind == SHOP

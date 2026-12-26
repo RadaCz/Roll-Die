@@ -88,7 +88,11 @@ _SOCIAL_NPC_ENGAGE_BLOCK = re.compile(
     re.IGNORECASE,
 )
 REST_PATTERN = re.compile(
-    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
+    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|"
+    r"odpočin\w*|odpocin\w*|odpočí\w*|odpocí\w*|odpočinek|odpocinek|"
+    r"krátk[ýy]\s+odpočinek|kratky\s+odpocinek|"
+    r"krátk[ýy]\s+oddech|kratky\s+oddech|"
+    r"hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
@@ -246,11 +250,19 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "odpočí",
         "odpocin",
         "odpočin",
+        "odpočinek",
+        "odpocinek",
+        "odpočívat",
+        "odpocivat",
+        "odpočinu",
+        "odpocinu",
         "breather",
         "brief rest",
         "short rest",
         "kratky odpocinek",
+        "krátký odpočinek",
         "kratky oddech",
+        "krátký oddech",
     ),
     DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
