@@ -1677,7 +1677,6 @@ function AppContent() {
         <CombatVictoryOverlay
           rewards={combatVictory}
           character={character}
-          onPresented={() => setRetainCombatSurface(false)}
           onDismiss={() => {
             setCombatVictory(null);
             setRetainCombatSurface(false);
