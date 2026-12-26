@@ -113,6 +113,17 @@ def test_silt_heart_settled_steel_river_arrival_beat_cs():
     assert display_arrival_beat(beat, "en") == beat
 
 
+def test_market_fence_line_arrival_beat_cs():
+    beat = (
+        "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — "
+        "shrine brass stopped moving through the silt, and his fence still sells the leftover talk."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "mokré mosazné" in cs
+    assert "wet brass rumors" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
 def test_corridor_mara_arrival_beat_cs_diacritics():
     beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
     cs = display_arrival_beat(beat, "cs")
