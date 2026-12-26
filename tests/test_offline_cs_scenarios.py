@@ -210,3 +210,23 @@ def test_czech_mara_warned_does_not_reissue_first_warning():
     # First-warning pool line must not reappear once she has already warned the hero.
     assert "něco jde po vodě. nevím co" not in text.lower()
     assert "mara" in text.lower() or "řekne" in text.lower()
+
+
+def test_czech_promluvit_s_marou_uses_mara_voice():
+    context = _cs(
+        action="promluvit s Marou",
+        location="The Sunken Corridor",
+        events=(),
+        scene_kind="talk",
+        scene_dossier={
+            "npcs_present": [
+                {
+                    "id": "mara",
+                    "name": "Mara",
+                    "relationship_to_hero": "Wary; watching the water.",
+                }
+            ],
+        },
+    )
+    text = narrate_offline(context)
+    assert "mara" in text.lower() or "řekne" in text.lower()

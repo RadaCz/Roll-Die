@@ -283,6 +283,20 @@ def location_prose_v2_cs(
     return None
 
 
+def _npc_named_in_action(action: str, npc_id: str, name: str) -> bool:
+    folded = action.casefold()
+    if npc_id and npc_id.casefold() in folded:
+        return True
+    if name and name in folded:
+        return True
+    # Czech inflection: Mara → Marou / Mary / Máře. Match the stem, not only the citation form.
+    if name.endswith("a") and len(name) >= 3:
+        stem = name[:-1]
+        if re.search(rf"\b{re.escape(stem)}\w*", folded):
+            return True
+    return False
+
+
 def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
     if (context.scene_kind or "") != "talk":
         return None
@@ -292,14 +306,14 @@ def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
     present = list(dossier.get("npcs_present") or [])
     targets: list[dict] = []
     for npc in present:
-        npc_id = npc.get("id") or ""
+        npc_id = str(npc.get("id") or "")
         name = (npc.get("name") or "").casefold()
-        if name and (name in action or npc_id in action):
+        if _npc_named_in_action(action, npc_id, name):
             targets.append(npc)
     if not targets and len(present) == 1:
         # Only unnamed generic talk belongs to the sole present NPC. Authored
         # scene verbs (courier, ledger, toll) keep the engine outcome as the lead.
-        if re.search(r"\b(talk|speak|ask|promluv|zept)\b", action) and not re.search(
+        if re.search(r"(talk|speak|ask|promluv\w*|zept\w*)", action) and not re.search(
             r"\b(courier|green\s*hand|ledger|vex|rell|sera|kurýr|kuryr|pašer)\b",
             action,
         ):
