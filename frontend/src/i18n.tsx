@@ -653,6 +653,39 @@ const cs: Record<string, string> = {
   'The silt-heart doubled when your first listen slipped — listen again, or strike before the remnant climbs.':
     'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — znovu poslouchej, nebo udeř, než zbytek vyleze.',
   'Tell Caldus the silt-heart stilled': 'Řekni Caldusovi, že bahenní srdce utichlo',
+  'Tell Caldus the silt-heart stilled via Sunken Corridor':
+    'Řekni Caldusovi, že bahenní srdce utichlo — přes Potopenou chodbu',
+  'Return to the Shrine of the Forgotten — Caldus closes the river ledger and names how your Echo rite still echoes in the mud.':
+    'Vrať se do Svatyně zapomenutých — Caldus uzavře říční účetní knihu a pojmenuje, jak tvůj obřad ozvěny pořád doznívá v bahně.',
+  'Walk the pilgrim watch': 'Projdi poutnickou hlídku',
+  'Pilgrim watch': 'Poutnická hlídka',
+  'In the Sunken Corridor, walk Caldus\'s pilgrim watch — Survival reads wet chalk and runner gossip before the fence rumor hardens at the Goblin Market.':
+    'V Potopené chodbě projdi Caldusovu poutnickou hlídku — Přežití čte mokrou křídu a klepy běžců, než se tržní fáma u Gobliního trhu zatvrdí.',
+  "Caldus closed the river ledger — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
+    'Caldus uzavřel říční účetní knihu — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma na trhu zatvrdí.',
+  'Hear the market fence line': 'Vyslechni tržní plotovou linii',
+  'The Green Hand river is closed — at the Goblin Market, talk to Nib about what pilgrims and runners whisper now that shrine brass stopped moving through the silt.':
+    'Řeka Zelené ruky je uzavřená — na Gobliním trhu promluv s Nibem o tom, co šeptají poutníci a běžci teď, když chrámová mosaz přestala putovat bahnem.',
+  'River ledger closed': 'Říční účetní kniha uzavřena',
+  "Shrine brass stopped moving through the silt — hear what Nib's fence whispers now that smugglers lost the river.":
+    'Chrámová mosaz přestala putovat bahnem — vyslechni, co šeptá Nibův plot teď, když pašeráci přišli o řeku.',
+  'Recover Nib\'s wet brass chalk': 'Získej Nibovu mokrou mosaznou křídu',
+  'Fence-board rumor': 'Fáma z prkna plotu',
+  "Nib named the loose board behind his stall — search it for wet brass chalk before pilgrim gossip hardens into fence tax.":
+    'Nib jmenoval uvolněné prkno za stánkem — prohledej ho kvůli mokré mosazné křídě, než se poutnické klepy zatvrdí v plotovou daň.',
+  'Wet brass chalk': 'Mokrá mosazná křída',
+  'You hold proof that Nib still sold post-war rumors — bring the wet brass chalk scrap to Caldus at the shrine before runners copy it.':
+    'Máš důkaz, že Nib po válce pořád prodával fámy — dones útržek mokré mosazné křídy Caldusovi do svatyně, než ho běžci opíšou.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board. Rust on the chalk still smells of the steel that ended your Echo Ward.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní. Rez na křídě pořád voní ocelí, která ukončila tvou Ozvěnovou stráž.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board. Crypt silence should let you lift the chalk without market steel.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní. Kryptové ticho by ti mělo umožnit zvednout křídu bez tržní oceli.',
+  'Return to the Shrine of the Forgotten with the wet brass chalk scrap — Caldus must burn the rumor line before pilgrims pay fence tax again.':
+    'Vrať se do Svatyně zapomenutých s útržkem mokré mosazné křídy — Caldus musí spálit řádek fámy, než poutníci znovu zaplatí plotovou daň.',
+  'You are already at the playable level cap.':
+    'Už jsi na hratelném stropu úrovně.',
   'Listen to the silt-heart pulse': 'Poslouchej tep bahenního srdce',
   'Strike the silt-heart surge': 'Udeř do přívalu bahenního srdce',
   'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.':

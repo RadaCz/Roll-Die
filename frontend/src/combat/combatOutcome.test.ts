@@ -17,6 +17,16 @@ describe('combat victory screen facts', () => {
     expect(extractCombatVictory(['You miss.'])).toBeNull();
   });
 
+  it('still opens the victory card when a max-level kill omits the XP claim', () => {
+    const rewards = extractCombatVictory([
+      'Kobold skirmisher is defeated.',
+      'You are already at the playable level cap.',
+    ]);
+    expect(rewards?.foeName).toBe('Kobold skirmisher');
+    expect(rewards?.xp).toBeUndefined();
+    expect(rewards?.storyLines).toContain('You are already at the playable level cap.');
+  });
+
   it('surfaces Bell Warden chapter coda and defeat echo on the victory card', () => {
     const rewards = extractCombatVictory([
       'Bell Warden is defeated. You gain 200 XP.',

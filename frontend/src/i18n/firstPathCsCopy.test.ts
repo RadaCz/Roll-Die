@@ -187,4 +187,18 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(slipped).toMatch(/Tep se zdvojnásobil/);
     expect(slipped).not.toMatch(/bound memory|first listen slipped/i);
   });
+
+  it('localizes Caldus ledger and pilgrim-watch overlay hints after the silt-heart stills', () => {
+    const t = csT();
+    const report = t(
+      'Return to the Shrine of the Forgotten — Caldus closes the river ledger and names how your Echo rite still echoes in the mud.',
+    );
+    expect(report).toMatch(/Caldus/);
+    expect(report).not.toMatch(/river ledger|Echo rite/i);
+    const watch = t(
+      "In the Sunken Corridor, walk Caldus's pilgrim watch — Survival reads wet chalk and runner gossip before the fence rumor hardens at the Goblin Market.",
+    );
+    expect(watch).toMatch(/poutnickou hlídku/);
+    expect(watch).not.toMatch(/pilgrim watch|wet chalk/i);
+  });
 });

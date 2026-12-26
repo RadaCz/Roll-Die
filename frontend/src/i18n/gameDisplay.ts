@@ -442,6 +442,62 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Ocel ukončí sběrače zasaženého ozvěnou — bahenní srdce jednou zpění a pak ztichne.',
   'Washed shrine brass yields 10 gp from the settling silt.':
     'Smytá chrámová mosaz vydá 10 zl z usazujícího se bahna.',
+  'Caldus listens to how the Underground River finally matched your crypt rite.':
+    'Caldus vyslechne, jak Podzemní řeka konečně sladila tvůj kryptový obřad.',
+  'Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.':
+    'Ocel ukončila zbytek zasažený ozvěnou — uzavře knihu, aniž by se ptal, čí čepel zahřála pěnu, a varuje, že tržní klepy ještě chvíli budou chutnat mokrou mosazí.',
+  'Bound warning memory matched the ferry stones — he marks the pilgrim bell hum in the shrine ledger and refuses another scavenger brawl.':
+    'Svázaná varovná vzpomínka sladila kameny přívozu — zapíše poutnický zvon do svatynní knihy a odmítne další rvačku se sběrači.',
+  "Crypt hush bought the crossing — he closes the river ledger knowing Nib's cut went cold when the silt-heart slept under your muted steps.":
+    'Kryptové ticho koupilo přechod — uzavře říční knihu s vědomím, že Nibův výřez vychladl, když bahenní srdce usnulo pod tvými ztlumenými kroky.',
+  'The named silt-heart went still after your Echo Ward — he scratches the last Green Hand brass trail from the river pages.':
+    'Pojmenované bahenní srdce utichlo po tvé Ozvěnové stráži — vyškrtne z říčních stránek poslední mosaznou stopu Zelené ruky.',
+  'Caldus pays 10 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 10 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  'Caldus pays 15 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 15 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  'Caldus pays 14 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 14 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  "Smugglers are not the only pilgrims' worry now — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens. Mara will read wet chalk if you ask about the pier.":
+    'Pašeráci už nejsou jedinou starostí poutníků — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma zatvrdí. Mara přečte mokrou křídu, pokud se zeptáš na molo.',
+  'You gain 60 XP for closing the river ledger with Caldus.':
+    'Získáváš 60 XP za uzavření říční účetní knihy s Caldusem.',
+  'You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war\'s end.':
+    'Sleduješ čerstvou mokrou křídu tam, kde poutníci křižují povodeň — útržek poctivé mosazi a klepy běžců (8 zl) dokazují, že chodba pod koncem války pořád dýchá.',
+  "Nib's fence will want this rumor at the Goblin Market when you are ready for coin, not steel.":
+    'Nibův plot bude chtít tuto fámu na Gobliním trhu, až budeš připraven na mince, ne na ocel.',
+  "Mara's lantern catches your eye — ask her about the pilgrim pier while the chalk is still wet.":
+    'Mařina lucerna ti zachytí pohled — zeptej se jí na poutní molo, dokud je křída ještě mokrá.',
+  'The flood hides who\'s still using the corridor — you mark the risk, but the chalk stays unread. Try the market fence line or ask Mara before the watch hardens.':
+    'Povodeň skrývá, kdo chodbu pořád užívá — označíš riziko, ale křída zůstane nepřečtená. Zkus tržní plotovou linii, nebo se zeptej Mary, než se hlídka zatvrdí.',
+  "You gain 45 XP for walking Caldus's pilgrim watch.":
+    'Získáváš 45 XP za projití Caldusovy poutnické hlídky.',
+  'You are already at the playable level cap.':
+    'Už jsi na hratelném stropu úrovně.',
+  'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
+    'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
+  "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
+    'Caldus uzavřel říční účetní knihu — jmenoval tichou poutnickou hlídku v Potopené chodbě, než se Nibova plotová fáma na trhu zatvrdí.',
+  'Caldus closed the Green Hand river — Nib\'s market fence still carries wet brass gossip from the silt, and the shrine will burn that line when you bring proof.':
+    'Caldus uzavřel řeku Zelené ruky — Nibův tržní plot pořád nese mokré mosazné klepy z bahna a svatyně ten řádek spálí, až přineseš důkaz.',
+  'Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here before market gossip hardens at the Goblin Market.':
+    'Mokrá křída pořád pruhuje kameny povodně. Caldus tu jmenoval poutnickou hlídku, než se tržní klepy na Gobliním trhu zatvrdí.',
+  "The corridor still breathes under the closed river war — Nib's fence at the Goblin Market wants the runner gossip the chalk still remembers.":
+    'Chodba pod uzavřenou říční válkou pořád dýchá — Nibův plot na Gobliním trhu chce klepy běžců, které si křída pořád pamatuje.',
+  'Black water still whispers past the stone. The silt-heart is still — Caldus at the shrine still needs the river word before the ledger can close.':
+    'Černá voda pořád šeptá kolem kamene. Bahenní srdce utichlo — Caldus ve svatyni pořád potřebuje říční slovo, než se kniha může uzavřít.',
+  'Black water still whispers past the stone. Mara named the silt-heart under the ferry stones — the Underground River still wants an answer.':
+    'Černá voda pořád šeptá kolem kamene. Mara pojmenovala bahenní srdce pod kameny přívozu — Podzemní řeka pořád chce odpověď.',
+  "The silt-heart lies still under the chain anchor — your crypt hush crossed Nib's Soft Ledger cut, and even the black water stopped counting pilgrims aloud.":
+    'Bahenní srdce leží tiše pod kotvou řetězu — tvé kryptové ticho přešlo Nibův výřez měkké účetní knihy a i černá voda přestala nahlas počítat poutníky.',
+  "The ferry stones carry a faint bell hum — bound warning memory sealed the silt-heart, and Caldus's pilgrims already whisper about the current that listens back.":
+    'Kameny přívozu nesou slabý zvonový bzukot — svázaná varovná vzpomínka uzavřela bahenní srdce a Caldusovi poutníci už šeptají o proudu, který naslouchá zpět.',
+  'Brass foam stains the slick stones where steel ended the echo-touched remnant — the silt-heart is still, and Green Hand gossip drifts back toward Nib\'s stall.':
+    'Mosazná pěna barví kluzké kameny tam, kde ocel ukončila zbytek zasažený ozvěnou — bahenní srdce utichlo a klepy Zelené ruky se vrací k Nibovu stánku.',
+  'Black water slaps the stones without waking another haunt — the silt-heart matched the silence you bought in the crypt.':
+    'Černá voda plácá o kameny, aniž by probudila další přízrak — bahenní srdce sladilo ticho, které jsi koupil v kryptě.',
+  'The named silt-heart no longer turns below the crossing — only the open crypt route and shrine roads still pull travelers onward.':
+    'Pojmenované bahenní srdce se pod přechodem už netočí — dál táhnou poutníky jen otevřená kryptová cesta a svatynní silnice.',
   'You gain 40 XP for answering the silt-heart echo (steel).':
     'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (ocelí).',
   'You gain 40 XP for answering the silt-heart echo (study).':
@@ -603,6 +659,14 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^(.+?) is defeated\. You gain (\d+) XP\.?$/i,
     (name, amount) => `${displayCreature(name.trim(), 'cs')} je poražen. Získáváš ${amount} XP.`,
+  ],
+  [
+    /^(.+?) is defeated\.?$/i,
+    (name) => `${displayCreature(name.trim(), 'cs')} je poražen.`,
+  ],
+  [
+    /^You are already at the playable level cap\.?$/i,
+    'Už jsi na hratelném stropu úrovně.',
   ],
   [
     /^You gain (\d+) XP(?: for (.+?))?\.?$/i,
@@ -1113,6 +1177,38 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (vzpomínkou).",
   "You gain 40 XP for answering the silt-heart echo (quiet).":
     "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (tichem).",
+  "Caldus listens to how the Underground River finally matched your crypt rite.":
+    "Caldus vyslechne, jak Podzemní řeka konečně sladila tvůj kryptový obřad.",
+  "Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.":
+    "Ocel ukončila zbytek zasažený ozvěnou — uzavře knihu, aniž by se ptal, čí čepel zahřála pěnu, a varuje, že tržní klepy ještě chvíli budou chutnat mokrou mosazí.",
+  "Bound warning memory matched the ferry stones — he marks the pilgrim bell hum in the shrine ledger and refuses another scavenger brawl.":
+    "Svázaná varovná vzpomínka sladila kameny přívozu — zapíše poutnický zvon do svatynní knihy a odmítne další rvačku se sběrači.",
+  "Crypt hush bought the crossing — he closes the river ledger knowing Nib's cut went cold when the silt-heart slept under your muted steps.":
+    "Kryptové ticho koupilo přechod — uzavře říční knihu s vědomím, že Nibův výřez vychladl, když bahenní srdce usnulo pod tvými ztlumenými kroky.",
+  "The named silt-heart went still after your Echo Ward — he scratches the last Green Hand brass trail from the river pages.":
+    "Pojmenované bahenní srdce utichlo po tvé Ozvěnové stráži — vyškrtne z říčních stránek poslední mosaznou stopu Zelené ruky.",
+  "Caldus pays 10 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 10 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Caldus pays 15 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 15 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Caldus pays 14 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 14 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Smugglers are not the only pilgrims' worry now — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens. Mara will read wet chalk if you ask about the pier.":
+    "Pašeráci už nejsou jedinou starostí poutníků — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma zatvrdí. Mara přečte mokrou křídu, pokud se zeptáš na molo.",
+  "You gain 60 XP for closing the river ledger with Caldus.":
+    "Získáváš 60 XP za uzavření říční účetní knihy s Caldusem.",
+  "You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war's end.":
+    "Sleduješ čerstvou mokrou křídu tam, kde poutníci křižují povodeň — útržek poctivé mosazi a klepy běžců (8 zl) dokazují, že chodba pod koncem války pořád dýchá.",
+  "Nib's fence will want this rumor at the Goblin Market when you are ready for coin, not steel.":
+    "Nibův plot bude chtít tuto fámu na Gobliním trhu, až budeš připraven na mince, ne na ocel.",
+  "Mara's lantern catches your eye — ask her about the pilgrim pier while the chalk is still wet.":
+    "Mařina lucerna ti zachytí pohled — zeptej se jí na poutní molo, dokud je křída ještě mokrá.",
+  "The flood hides who's still using the corridor — you mark the risk, but the chalk stays unread. Try the market fence line or ask Mara before the watch hardens.":
+    "Povodeň skrývá, kdo chodbu pořád užívá — označíš riziko, ale křída zůstane nepřečtená. Zkus tržní plotovou linii, nebo se zeptej Mary, než se hlídka zatvrdí.",
+  "You gain 45 XP for walking Caldus's pilgrim watch.":
+    "Získáváš 45 XP za projití Caldusovy poutnické hlídky.",
+  "You are already at the playable level cap.":
+    "Už jsi na hratelném stropu úrovně.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

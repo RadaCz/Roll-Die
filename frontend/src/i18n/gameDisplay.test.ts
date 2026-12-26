@@ -647,4 +647,23 @@ describe('cellar approach failure Czech presentation', () => {
     expect(presentEngineEventLine(studyFail, 'cs')).toMatch(/Test Pátrání/);
     expect(presentEngineEventLine(studyFail, 'cs')).not.toMatch(/Investigation check/i);
   });
+
+  it('localizes Caldus river-ledger close, pilgrim watch, and max-level combat aftermath for CS', () => {
+    const close =
+      'Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.';
+    expect(presentEngineEventLine(close, 'cs')).toMatch(/říční|knihu|mosaz/i);
+    expect(presentEngineEventLine(close, 'cs')).not.toMatch(/Steel ended|wet brass/i);
+    const watch =
+      'You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war\'s end.';
+    expect(presentEngineEventLine(watch, 'cs')).toMatch(/mokrou křídu/);
+    expect(presentEngineEventLine(watch, 'cs')).not.toMatch(/wet chalk|runner gossip/i);
+    expect(presentEngineEventLine('Kobold skirmisher is defeated.', 'cs')).toMatch(/poražen/);
+    expect(presentEngineEventLine('You are already at the playable level cap.', 'cs')).toMatch(
+      /hratelném stropu/,
+    );
+    const steelRiver =
+      'Brass foam stains the slick stones where steel ended the echo-touched remnant — the silt-heart is still, and Green Hand gossip drifts back toward Nib\'s stall.';
+    expect(presentEngineEventLine(steelRiver, 'cs')).toMatch(/bahenní srdce/i);
+    expect(presentEngineEventLine(steelRiver, 'cs')).not.toMatch(/silt-heart|Green Hand gossip/i);
+  });
 });
