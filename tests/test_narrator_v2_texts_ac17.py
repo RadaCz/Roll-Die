@@ -37,11 +37,11 @@ def _ctx(**kwargs) -> NarrationContext:
 # --- a) hint_cs (Designer DOPLNĚK: všech 7 kroků z quests.py) ---
 
 _QUEST_HINT_CS_EXPECTED: dict[str, str] = {
-    "bell_quest_accepted": "Ve Svatyni zapomenutých si promluv s Caldem o zvonu.",
+    "bell_quest_accepted": "Ve Svatyni zapomenutých si promluv s Caldusem o zvonu.",
     "bell_acquired": "Vydej se na Gobliní trh a zeptej se Niba na chrámový zvon.",
-    "bell_quest_complete": "Vrať se do svatyně a odevzdej zvon Caldovi.",
+    "bell_quest_complete": "Vrať se do svatyně a odevzdej zvon Caldusovi.",
     "vault_hint_given": (
-        "Vrať se do Svatyně zapomenutých a znovu promluv s Caldem. "
+        "Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem. "
         "Teď, když má zvon zpátky, ti prozradí cestu do Komnaty ozvěn."
     ),
     "vault_first_descent": (
@@ -52,7 +52,7 @@ _QUEST_HINT_CS_EXPECTED: dict[str, str] = {
         "Až budeš mít alespoň 3. úroveň, vstup do Jámy strážce zvonu a postav se Strážci."
     ),
     "caldus_warden_victory_reported": (
-        "Vrať se do Svatyně zapomenutých a oznam Caldovi pád Strážce zvonu — tam čeká závěr kapitoly."
+        "Vrať se do Svatyně zapomenutých a oznam Caldusovi pád Strážce zvonu — tam čeká závěr kapitoly."
     ),
     "crypt_echo_relic": "Prohledej Zapomenutou kryptu. Za puklým sarkofágem je ukrytá relikvie.",
 }
@@ -81,7 +81,7 @@ def test_ac17_texts_quest_next_layer_uses_cs_catalog():
             }
         }
     )
-    assert quest_next_hint(ctx) == "Ve Svatyni zapomenutých si promluv s Caldem o zvonu."
+    assert quest_next_hint(ctx) == "Ve Svatyni zapomenutých si promluv s Caldusem o zvonu."
     layers = compose_narration_layers(ctx, "Příběh.")
     assert "At the Shrine" not in layers["next"]
 
