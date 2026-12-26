@@ -630,37 +630,17 @@ def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
     return additions
 
 
-def reconcile_auto_prepared_spells(character: CharacterState) -> None:
-    """Drop catalog-only auto-prepares and refill remaining SRD prepare room with playable spells."""
-    character_class = character.character_class
-    grant_srd_cantrips(character)
-    if character_class in SPELLBOOK_CASTERS:
-        if character.known_spells:
-            _prepare_wizard_from_spellbook(character)
-        return
-    if character_class not in PREPARED_CASTERS:
-        return
-    cantrips = [
-        name for name in (character.prepared_spells or []) if (spell_level(name) or 0) == 0
-    ]
-    kept = [
-        name
-        for name in (character.prepared_spells or [])
-        if (spell_level(name) or 0) > 0 and spell_is_auto_playable(name)
-    ]
-    character.prepared_spells = list(dict.fromkeys([*cantrips, *kept]))
+def _prepared_spell_limit(character: CharacterState) -> int:
     ability_mod = _ability_modifier(character, character.spellcasting_ability or "wis")
-    if character_class in {"cleric", "druid"}:
-        prepared_limit = max(1, character.level + ability_mod)
-    else:
-        prepared_limit = max(1, character.level // 2 + ability_mod)
-    if not character.max_spell_slots:
+    if character.character_class in {"cleric", "druid"}:
+        return max(1, character.level + ability_mod)
+    return max(1, character.level // 2 + ability_mod)
+
+
+def _fill_prepared_room(character: CharacterState, room: int) -> None:
+    if room <= 0 or not character.max_spell_slots:
         return
-    prepared_count = prepared_budget_count(character)
-    room = max(0, prepared_limit - prepared_count)
-    if room <= 0:
-        return
-    prepared = set(character.prepared_spells)
+    prepared = set(character.prepared_spells or [])
     additions: list[str] = []
     max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
     candidates = [
@@ -683,3 +663,45 @@ def reconcile_auto_prepared_spells(character: CharacterState) -> None:
     if room:
         additions.extend(candidates[:room])
     character.prepared_spells.extend(additions)
+
+
+def fill_default_cleric_prepare_budget(character: CharacterState) -> None:
+    """Fill the SRD prepare budget only for the stock creation list."""
+    if character.character_class != "cleric" or not character.max_spell_slots:
+        return
+    room = max(0, _prepared_spell_limit(character) - prepared_budget_count(character))
+    _fill_prepared_room(character, room)
+
+
+def reconcile_auto_prepared_spells(character: CharacterState) -> None:
+    """Drop catalog-only auto-prepares and replace only those vacated slots."""
+    character_class = character.character_class
+    grant_srd_cantrips(character)
+    if character_class in SPELLBOOK_CASTERS:
+        if character.known_spells:
+            _prepare_wizard_from_spellbook(character)
+        return
+    if character_class not in PREPARED_CASTERS:
+        return
+    original_leveled = [
+        name for name in (character.prepared_spells or []) if (spell_level(name) or 0) > 0
+    ]
+    cantrips = [
+        name for name in (character.prepared_spells or []) if (spell_level(name) or 0) == 0
+    ]
+    kept = [
+        name
+        for name in original_leveled
+        if spell_is_auto_playable(name)
+    ]
+    dropped = len(original_leveled) - len(kept)
+    character.prepared_spells = list(dict.fromkeys([*cantrips, *kept]))
+    if not character.max_spell_slots:
+        return
+    prepared_count = prepared_budget_count(character)
+    if prepared_count == 0:
+        _fill_prepared_room(character, _prepared_spell_limit(character))
+        return
+    if dropped:
+        room = min(dropped, max(0, _prepared_spell_limit(character) - prepared_count))
+        _fill_prepared_room(character, room)

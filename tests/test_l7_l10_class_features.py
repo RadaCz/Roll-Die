@@ -414,6 +414,27 @@ def test_cleric_and_wizard_gain_modeled_cantrips_at_four_and_ten():
     assert len(loaded_cantrips) == 5
 
 
+def test_cleric_creation_keeps_inflict_wounds_without_restoring_healing_word():
+    from app.engine.character_creation import default_spell_picks
+
+    game = GameEngine(random.Random(46))
+    cantrips, level_one = default_spell_picks("cleric")
+    swapped = [spell if spell != "Healing Word" else "Inflict Wounds" for spell in level_one]
+    hero = game.create_character(
+        1,
+        "Nessa",
+        "human",
+        "cleric",
+        cantrips=cantrips,
+        level_one_spells=swapped,
+    )
+    assert "Inflict Wounds" in hero.prepared_spells
+    assert "Healing Word" not in hero.prepared_spells
+    loaded = load_character_state(asdict(hero))
+    assert "Inflict Wounds" in loaded.prepared_spells
+    assert "Healing Word" not in loaded.prepared_spells
+
+
 def test_life_domain_spells_do_not_consume_cleric_prepare_budget():
     from app.engine.spells import prepared_budget_count, spell_level
 
