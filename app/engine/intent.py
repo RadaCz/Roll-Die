@@ -93,7 +93,7 @@ REST_PATTERN = re.compile(
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
 EXPLORE_PATTERN = re.compile(
-    r"\b(look around|explore|search|investigate|prozkoumej|prohledej|rozhléd)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoumej|prohledej|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
 TRAVEL_EXPLORE_PATTERN = re.compile(
@@ -131,8 +131,8 @@ SHOP_PATTERN = re.compile(
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
-    r"(?:healing\s+)?(?:potion|item|lektvar)|"
+    r"\b(?:use|drink|pouzij|použij|vypij)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
+    r"(?:(?:healing|léčiv\w*|leciv\w*)\s+)?(?:potion|item|lektvar)|"
     r"echo\s+warning\s+charm|warning\s+charm|"
     r"muted\s+brass\s+dust|brass\s+dust"
     r")\b",
@@ -350,7 +350,7 @@ _ANAPHORIC_POSITIVE = re.compile(
 
 
 _REFUSAL_CUE = (
-    r"(?:no|not|never|don't|dont|refuse|refuses|refused|refusing|"
+    r"(?:no|not|never|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
     r"nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu|odm[ií]t\w*)"
 )
 
@@ -413,6 +413,13 @@ def keyword_family_refused(folded: str, family: str) -> bool:
 
 def _clause_has_refusal_cue(clause: str) -> bool:
     return bool(re.search(rf"\b{_REFUSAL_CUE}\b", clause))
+
+
+def utterance_has_refusal_cue(text: str) -> bool:
+    folded = re.sub(r"\s+", " ", (text or "").casefold()).strip()
+    if not folded:
+        return False
+    return any(_clause_has_refusal_cue(clause) for clause in _split_intent_clauses(folded))
 
 
 def classify_keyword_handler_intents(

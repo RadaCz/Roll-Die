@@ -88,8 +88,8 @@ _FIGHT_RE = re.compile(
 )
 
 _NEGATE_RE = re.compile(
-    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:attack|fight|pay|persuade|survey|toll|rell)",
+    r"(?:nechci|nebudu|don't|dont|do not|never|not|refuse|refuses|won't|wont|odm[ií]t\w*).{0,40}"
+    r"(?:attack|fight|pay|zaplat|persuade|survey|toll|mýt|myt|rell)",
     re.I,
 )
 

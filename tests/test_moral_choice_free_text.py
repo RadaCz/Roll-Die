@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
 from app.director.interpret import interpret_player_text
 from app.engine.service import GameEngine
 from app.settings import Settings
@@ -94,3 +96,43 @@ def test_take_a_short_rest_does_not_pocket_the_altar_gold():
     result = _interpret(hero, "take a short rest")
     assert result.kind != "narrative"
     assert result.proposal is None or result.proposal.interaction_id != "shrine.altar_take"
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("I refuse to take the altar gold", "en"),
+        ("don't take the altar gold", "en"),
+        ("odmítám vzít zlato z oltáře", "cs"),
+        ("nechci vzít zlato z oltáře", "cs"),
+    ],
+)
+def test_refusing_altar_gold_respects_the_offering(phrase, language):
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+
+    game, hero = _hero("The Shrine of the Forgotten", bell_quest_accepted=True)
+    gold_before = hero.gold
+    result = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=Settings(),
+            language=language,
+        )
+    )
+    action = result.action_text if result.kind == "normalized" else phrase
+    if result.kind in ("clarification", "unsupported"):
+        assert hero.gold == gold_before
+        assert not hero.quest_flags.get("mc_took_altar_gold")
+        return
+    turn, _ = game.resolve_action(hero, action if result.kind != "narrative" else phrase, None)
+    assert turn.state_changed
+    assert hero.gold == gold_before
+    assert hero.quest_flags.get("mc_took_altar_gold") is not True
+    assert hero.quest_flags.get("mc_respected_altar") is True
+    reloaded = load_character_state(asdict(hero))
+    assert reloaded.quest_flags.get("mc_respected_altar") is True
+    assert reloaded.gold == gold_before

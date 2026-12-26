@@ -43,6 +43,23 @@ def test_conditional_pay_is_not_consent():
     assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
 
 
+def test_czech_refuse_pay_is_not_consent():
+    folded = fold_social_text("odmítám zaplatit mýto")
+    assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
+    game = GameEngine()
+    hero = game.create_character(0, "T", "human", "fighter")
+    hero.location = "The Moonbroken Landing"
+    hero.quest_flags = {
+        "green_hand_quest_accepted": True,
+        "moonbroken_landing_surveyed": True,
+    }
+    hero.gold = 40
+    result = try_inquire_or_pay_green_hand_toll(hero, "odmítám zaplatit mýto")
+    assert result is None or not result.state_changed
+    assert hero.gold == 40
+    assert not hero.quest_flags.get("green_hand_toll_paid")
+
+
 def test_shared_price_inquiry_wharf_phrases():
     for phrase in (
         "how much does Sera want for crate hush",

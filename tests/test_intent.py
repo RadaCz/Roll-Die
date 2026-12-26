@@ -7,6 +7,7 @@ from app.engine.intent import (
     EXPLORE,
     TALK,
     UNKNOWN,
+    USE_ITEM,
     parse_action_intent,
 )
 
@@ -39,6 +40,8 @@ def test_conflicting_attack_and_talk_is_ambiguous():
 def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("mumble something cryptic").kind == UNKNOWN
     assert parse_action_intent("look around").kind == EXPLORE
+    assert parse_action_intent("rozhlédnu se").kind == EXPLORE
+    assert parse_action_intent("vypiju léčivý lektvar").kind == USE_ITEM
 
 
 def test_unequip_routes_to_equip_intent():

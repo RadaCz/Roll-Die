@@ -27,7 +27,8 @@ _CONDITIONAL_INTENT_RE = re.compile(
 )
 
 _REFUSE_PAY_RE = re.compile(
-    r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b",
+    r"\b(do\s+not|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
+    r"nechci|nezapla|odm[ií]t\w*)\b",
     re.I,
 )
 

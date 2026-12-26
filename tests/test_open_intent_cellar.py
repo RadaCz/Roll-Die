@@ -88,6 +88,8 @@ def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
         ("Zkusím zjistit, co se ozývá za kamenem.", "listen"),
         ("Přiložím ucho blíž.", "listen"),
         ("Nastražím uši a poslouchám.", "listen"),
+        ("what is that dripping sound?", "listen"),
+        ("co je to za kapání?", "listen"),
         ("Zapřu se do kamene ramenem.", "force"),
         ("Zkusím desku odsunout silou.", "force"),
         ("Opřu se o ni a zatlačím.", "force"),

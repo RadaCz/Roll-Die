@@ -49,7 +49,7 @@ _DIRECT_ADDRESS_QUESTION_RE = re.compile(
 )
 
 _NEGATE_RE = re.compile(
-    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
+    r"(?:nechci|nebudu|don't|dont|do not|never|not|refuse|refuses|odm[ií]t\w*).{0,40}"
     r"(?:talk|speak|ask|mluv|zept|warn|varuj)",
     re.I,
 )

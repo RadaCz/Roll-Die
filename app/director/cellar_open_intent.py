@@ -52,9 +52,10 @@ _LISTEN_RE = re.compile(
     r"(?:poslouch|naslouch|zaposlouch|nastraž|nastraz|"
     r"přilož|priloz|ucho|uši|\busi\b|"
     r"listen|ear (?:to|against)|hear (?:through|behind)|"
+    r"dripping|kapán|kapan|"
     r"ozýv|ozyv|"
     r"zjistit.{0,48}(?:ozýv|ozyv|sound|slyš|slys)|"
-    r"(?:what|co).{0,32}(?:ozývá|ozyva|sounds?)|"
+    r"(?:what|co).{0,32}(?:ozývá|ozyva|sounds?|dripping|kapán|kapan)|"
     r"zadrž.{0,24}dech.{0,32}poslouch|zadrz.{0,24}dech.{0,32}poslouch)",
     re.I,
 )

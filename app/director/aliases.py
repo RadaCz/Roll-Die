@@ -481,6 +481,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"\bleave the offering\b", re.I),
             re.compile(r"\brespect the altar\b", re.I),
+            re.compile(
+                r"(?:refuse|don't|dont|do not|nechci|odm[ií]t\w*).{0,40}"
+                r"(?:take|pocket|grab|steal|vezm|vem|seber|vz[ií]t).{0,40}"
+                r"(?:gold|zlato|coins|minc|altar|olt[aá][rř]|offering)",
+                re.I,
+            ),
             # EN leave/respect plus CS first-person (nechám/respektuji/nesáhnu).
             re.compile(
                 r"(?:leave|respect|undisturbed|"
@@ -1616,8 +1622,20 @@ def match_interaction_ids(
     allowed = set(allowed_ids)
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
     hits: list[tuple[str, float]] = []
+    from app.engine.intent import utterance_has_refusal_cue
+
+    refusing = utterance_has_refusal_cue(text)
+    skip_on_refusal = {
+        "shrine.altar_take",
+        "bandit.help_wounded",
+        "bandit.fallout_pay",
+        "landing.pay_toll",
+        "wharf.buy_hush",
+    }
     for interaction_id, patterns in _ALIAS_ROWS:
         if interaction_id not in allowed:
+            continue
+        if refusing and interaction_id in skip_on_refusal:
             continue
         for pattern in patterns:
             if pattern.search(text) or pattern.search(folded):
