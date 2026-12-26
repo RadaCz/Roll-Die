@@ -135,6 +135,14 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                         "The ferry nest is quiet, but Caldus still needs the shrine word of how "
                         "you quelled the silt breach."
                     )
+                if flags.get(FLAG_BREACH_REPORTED):
+                    from .waterway_silt_breach import FLAG_FERRY_STANDING
+
+                    if not flags.get(FLAG_FERRY_STANDING):
+                        return (
+                            "Caldus closed the claw rumor in the ferry ledger — he asked you to "
+                            "stand one honest watch at the quiet crossing."
+                        )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -256,6 +264,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "line before pilgrims pay Nib's fence tax again."
                 )
             if flags.get("waterway_market_gossip_sealed"):
+                if flags.get("waterway_silt_breach_complete"):
+                    return (
+                        "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, "
+                        "but the claw rumor lost its heat."
+                    )
                 return (
                     "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk "
                     "no longer sells, but ferry pilgrims still fear claws in the silt."
@@ -446,6 +459,17 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here "
                     "before market gossip hardens at the Goblin Market."
                 )
+            if flags.get("waterway_silt_breach_complete"):
+                if not flags.get("waterway_silt_breach_reported_caldus"):
+                    return (
+                        "The corridor still breathes toward a quiet ferry — Caldus at the shrine "
+                        "still needs the word of how the nest slept."
+                    )
+                if not flags.get("waterway_ferry_quiet_standing_acknowledged"):
+                    return (
+                        "The corridor still leads to a quiet ferry — Caldus asked you to stand "
+                        "one honest watch at the crossing."
+                    )
             if flags.get("waterway_market_gossip_sealed"):
                 return (
                     "The corridor still breathes toward the Underground River — kobold claws scratch "
