@@ -191,6 +191,7 @@ export async function dismissTurnMomentIfPresent(page: Page) {
       name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
     });
     if (await continueBtn.isVisible().catch(() => false)) {
+      await continueBtn.scrollIntoViewIfNeeded();
       await continueBtn.click();
     } else {
       await page.keyboard.press('Escape');

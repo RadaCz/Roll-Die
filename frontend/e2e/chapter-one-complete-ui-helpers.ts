@@ -286,10 +286,14 @@ async function assertBellChorusInAdventureJournal(
   );
 
   await expect.poll(async () => {
+    let events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    let uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceSatisfied(uiText, events)) return true;
+
     await syncPlayScreen(page);
     await dismissTurnMomentIfPresent(page);
-    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
-    const uiText = await readAdventureJournalSurfaceText(journal);
+    events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    uiText = await readAdventureJournalSurfaceText(journal);
     if (bellChorusEvidenceSatisfied(uiText, events)) return true;
 
     if (!reloadedForJournal) {
