@@ -358,7 +358,9 @@ class PlayerCombatSurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         """Enter combat with initiative only — no attack roll or main-action spend."""
-        character.invisible = False
+        from .death_ward import drop_invisibility_unless_greater
+
+        drop_invisibility_unless_greater(character)
         if character.in_combat:
             return (
                 TurnResult(action, ["You are already in combat."], False, action_rejected=True),
@@ -406,7 +408,9 @@ class PlayerCombatSurface:
         action: str,
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
-        character.invisible = False
+        from .death_ward import drop_invisibility_unless_greater
+
+        drop_invisibility_unless_greater(character)
         fresh_combat = monster is None and not character.in_combat
         events: list[str] = []
         if fresh_combat:

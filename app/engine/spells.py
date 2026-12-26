@@ -89,7 +89,8 @@ LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
 
 # Honest modeled subset for L7–L10 slots. Other 4th/5th names stay catalog-only.
 LEVEL_FOUR_SPELL_LISTS: dict[str, tuple[str, ...]] = {
-    "wizard": ("Blight",),
+    "cleric": ("Death Ward",),
+    "wizard": ("Blight", "Greater Invisibility"),
 }
 
 LEVEL_FIVE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
@@ -266,6 +267,8 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Blight": {"concentration": False, "casting_time": "action"},
     "Cone of Cold": {"concentration": False, "casting_time": "action"},
     "Mass Cure Wounds": {"concentration": False, "casting_time": "action"},
+    "Death Ward": {"concentration": False, "casting_time": "action"},
+    "Greater Invisibility": {"concentration": True, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}

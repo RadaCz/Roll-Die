@@ -22,6 +22,8 @@ SPELLS_SKIP_ENEMY_RANGE = frozenset(
         "Aid",
         "Mass Healing Word",
         "Mass Cure Wounds",
+        "Death Ward",
+        "Greater Invisibility",
     }
 )
 

@@ -192,7 +192,9 @@ def apply_pending_attack_damage(
     damage = engine.roll(dice, bonus, critical)
     # 5e: Uncanny Dodge halves, round down.
     dealt = damage.total // 2 if halve_damage else damage.total
-    character.hp = max(0, character.hp - dealt)
+    from .death_ward import apply_incoming_player_damage
+
+    ward_notes = apply_incoming_player_damage(character, dealt)
     engine._record_resolution_beat(
         beat_damage_to_player(
             monster_name=name,
@@ -217,6 +219,7 @@ def apply_pending_attack_damage(
         events.append(
             f"{name}'s {label} hits you for {dealt}. Your HP: {character.hp}/{character.max_hp}."
         )
+    events.extend(ward_notes)
     events.extend(concentration_save_after_damage(engine, character, dealt))
     events.extend(end_concentration_if_incapacitated(character))
     if melee and str(pending.get("monster_key") or getattr(monster, "template_key", "") or "") == "shadow":

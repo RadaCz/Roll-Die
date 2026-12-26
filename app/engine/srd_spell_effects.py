@@ -62,12 +62,14 @@ _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "misty-step": ("teleport", "30", None, None),
     "faerie-fire": ("faerie_fire", "", "dexterity", "none"),
     "charm-person": ("charm_person", "", "wisdom", "none"),
+    "death-ward": ("death_ward", "", None, None),
 }
 
 _CONCENTRATION_BUFF_INDEX: dict[str, str] = {
     "bless": "bless",
     "shield-of-faith": "shield_of_faith",
     "invisibility": "invisible",
+    "greater-invisibility": "greater_invisible",
 }
 
 # Pin gap: warlock L3 — not in pinned ``srd51_spells.json`` (reference-only class).
@@ -118,6 +120,8 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Blight",
     "Cone of Cold",
     "Mass Cure Wounds",
+    "Death Ward",
+    "Greater Invisibility",
 )
 
 

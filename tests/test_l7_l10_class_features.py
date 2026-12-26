@@ -46,6 +46,8 @@ def test_public_summary_lists_l7_l10_core_features_and_honest_gaps():
     assert "Divine Intervention" in notes
     assert "Higher slots also upcast" in notes
     assert "Blight" in notes
+    assert "Death Ward" in notes
+    assert "Greater Invisibility" in notes
     assert "Mass Cure Wounds" in notes
     assert "auto-prepare" in notes
     assert "Martial Archetype" in notes
@@ -444,3 +446,44 @@ def test_sacred_flame_combat_scales_to_two_dice_at_level_five():
     assert effect.get("damage") == 2
     assert after is not None
     assert after.hp == 28
+
+
+def test_cleric_level_seven_prepares_and_casts_death_ward():
+    game, cleric = _hero("cleric", seed=44)
+    _level_up_to(game, cleric, 7)
+    assert cleric.max_spell_slots.get(4) == 1
+    assert "Death Ward" in cleric.prepared_spells
+    result, _ = game.resolve_action(cleric, "cast Death Ward", None)
+    assert result.state_changed
+    assert cleric.death_ward_active is True
+    assert result.spell_facts["slot_level"] == 4
+    from app.engine.death_ward import apply_incoming_player_damage
+
+    cleric.hp = 4
+    notes = apply_incoming_player_damage(cleric, 9)
+    assert cleric.hp == 1
+    assert cleric.death_ward_active is False
+    assert any("Death Ward" in note for note in notes)
+    loaded = load_character_state(asdict(cleric))
+    assert loaded.death_ward_active is False
+
+
+def test_wizard_level_seven_learns_greater_invisibility_and_keeps_it_after_attack():
+    game, wizard = _hero("wizard", seed=45)
+    _level_up_to(game, wizard, 7)
+    assert "Greater Invisibility" in wizard.known_spells
+    wizard.prepared_spells = list(dict.fromkeys([*wizard.prepared_spells, "Greater Invisibility"]))
+    wizard.in_combat = True
+    wizard.combat_turn = "player"
+    wizard.combat_flags = {}
+    monster = MonsterState(name="Goblin scout", hp=40, max_hp=40, armor_class=10)
+    cast, monster = game.resolve_action(wizard, "cast Greater Invisibility", monster)
+    assert cast.state_changed
+    assert wizard.invisible is True
+    assert wizard.concentration_effect == "greater_invisible"
+    wizard.combat_turn = "player"
+    wizard.combat_flags = {}
+    attack, monster = game.resolve_action(wizard, "attack", monster)
+    assert not attack.action_rejected
+    assert wizard.invisible is True
+    assert wizard.concentration_effect == "greater_invisible"

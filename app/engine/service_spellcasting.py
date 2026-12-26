@@ -1100,8 +1100,26 @@ class SpellcastingPipeline:
                     "You become invisible while you concentrate. Attacking or broken concentration ends the effect."
                 )
                 spell_outcome = {"concentration_effect": "invisible"}
+            elif dice == "greater_invisible":
+                character.invisible = True
+                events.extend(
+                    start_concentration(character, spell_name=selected, effect="greater_invisible")
+                )
+                effect_facts.update({"condition": "invisible", "concentration": selected})
+                events.append(
+                    "You become invisible while you concentrate. Attacks do not end Greater Invisibility."
+                )
+                spell_outcome = {"concentration_effect": "greater_invisible"}
             else:
                 events.append(f"{selected} concentration effect is not configured.")
+        elif kind == "death_ward":
+            character.death_ward_active = True
+            events.append(
+                "Death Ward settles over you for 8 hours. "
+                "The first time you would drop to 0 hit points, you drop to 1 instead, and the ward ends."
+            )
+            effect_facts.update({"death_ward": True})
+            spell_outcome = {"utility_effect": "death_ward"}
         elif kind == "mage_armor":
             from .concentration import apply_mage_armor
     

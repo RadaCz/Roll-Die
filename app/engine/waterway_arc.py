@@ -404,7 +404,9 @@ def try_river_acrobatics_cross(
         f"Acrobatics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
     ]
     damage = engine.roll(RIVER_ACROBATICS_FAIL_DAMAGE).total
-    character.hp = max(0, character.hp - damage)
+    from .death_ward import apply_incoming_player_damage
+
+    events.extend(apply_incoming_player_damage(character, damage))
     events.append(
         f"You slip into the current and slam against the stones. You take {damage} damage. "
         f"Your HP: {character.hp}/{character.max_hp}."

@@ -101,6 +101,8 @@ class CharacterState:
     indomitable_available: bool = False
     divine_intervention_available: bool = False
     divine_intervention_lock_long_rests: int = 0
+    # Death Ward lasts 8 hours or until it prevents a drop to 0 HP. Defaulted for legacy saves.
+    death_ward_active: bool = False
 
 @dataclass
 class MonsterState:

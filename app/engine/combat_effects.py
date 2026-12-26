@@ -183,7 +183,9 @@ def resolve_save_effect(
             damage = reduced
             if resist_note:
                 events.append(resist_note.strip())
-            character.hp = max(0, character.hp - damage)
+            from .death_ward import apply_incoming_player_damage
+
+            events.extend(apply_incoming_player_damage(character, damage))
             events.append(f"{tail} You take {damage} damage. Your HP: {character.hp}/{character.max_hp}.")
         else:
             events.append(f"{tail} You take no damage.")
@@ -314,7 +316,9 @@ def apply_shadow_strength_drain(engine: "GameEngine", character: CharacterState)
     events = [f"Strength Drain: your Strength drops by {loss} (now {new_score})."]
     if new_score <= int(spec["dies_at_strength"]):
         events.append("Your Strength is gone — the shadow's touch kills you.")
-        character.hp = 0
+        from .death_ward import apply_instant_death
+
+        events.extend(apply_instant_death(character))
     return events
 
 

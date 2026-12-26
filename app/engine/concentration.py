@@ -82,9 +82,9 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
         from .equipment import refresh_armor_class
 
         refresh_armor_class(character)
-    elif spell == "Invisibility" or effect == "invisible":
+    elif spell in {"Invisibility", "Greater Invisibility"} or effect in {"invisible", "greater_invisible"}:
         character.invisible = False
-        msg = "Invisibility ends."
+        msg = "Greater Invisibility ends." if effect == "greater_invisible" or spell == "Greater Invisibility" else "Invisibility ends."
     elif effect == EFFECT_FAERIE_FIRE:
         msg = "Faerie Fire ends — the outlined target loses its glow."
     elif effect == EFFECT_CALL_LIGHTNING:
@@ -235,5 +235,8 @@ def on_long_rest_spell_state(character: CharacterState) -> list[str]:
     events: list[str] = []
     events.extend(clear_concentration(character, reason="long rest"))
     events.extend(clear_mage_armor(character, reason="long rest"))
+    from .death_ward import clear_death_ward
+
+    events.extend(clear_death_ward(character, reason="long rest"))
     events.extend(clear_resting_cantrip_benefits(character))
     return [e for e in events if e]

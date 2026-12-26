@@ -53,13 +53,13 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 ## 5. Kouzla
 
-Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**41** jmen; zdroj `app/engine/srd_spell_effects.py`):
+Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**43** jmen; zdroj `app/engine/srd_spell_effects.py`):
 
 - Triky: Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Guidance, Light, Mage Hand, Poison Spray, Ray of Frost, Sacred Flame, Shocking Grasp, Spare the Dying, Vicious Mockery
 - 1. úroveň: Bless, Burning Hands, Cure Wounds, Guiding Bolt, Healing Word, Inflict Wounds, Mage Armor, Magic Missile, Shield (reakce), Shield of Faith, Sleep, Thunderwave
 - 2. úroveň: Aid, Invisibility, Misty Step (bonus), Prayer of Healing, Scorching Ray
 - 3. úroveň (modeled těla; L5 sloty u full casterů): Call Lightning, Fireball, Hunger of Hadar, Lightning Bolt, Mass Healing Word
-- 4. úroveň: Blight
+- 4. úroveň: Blight, Death Ward, Greater Invisibility
 - 5. úroveň: Cone of Cold, Mass Cure Wounds
 
 Část jmen (např. Guidance, Light, Sleep) slouží i jako startovní / sheet výběry — UI musí respektovat `effect_modeled` z API; ne-modelované efekty nesmí utratit slot.
@@ -79,7 +79,7 @@ Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **
 ## 7. Neslibovat hráči (co engine ještě nemá nebo UI neprodává)
 
 - Úrovně **> 10** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
-- L6–L10: subclass (Martial Archetype, Roguish Archetype, Arcane Tradition) zůstává jen popisná. Rogue má Evasion od L7. Cleric Destroy Undead na L8 ničí i CR 1 (ghoul). Fighter má Indomitable od L9 (house rule: neúspěšný hod se automaticky opakuje a platí druhý výsledek). Cleric má Divine Intervention na L10 (house rule: d100 ≤ úroveň obnoví plné HP a zažene aktuálního nemrtvého; úspěch zamkne schopnost na sedm dlouhých odpočinků, protože engine nemá kalendář ani lidského DM). Full caster sloty do L10 existují. Nativní modelovaná kouzla: Blight (4.), Cone of Cold a Mass Cure Wounds (5.); ostatní jména 4.–5. úrovně zůstávají katalog. Vyšší sloty umí modelované efekty upcastovat. Cleric má 2 použití Channel Divinity od L6. Rogue na L6 volí další 2 Expertise dovednosti.
+- L6–L10: subclass (Martial Archetype, Roguish Archetype, Arcane Tradition) zůstává jen popisná. Rogue má Evasion od L7. Cleric Destroy Undead na L8 ničí i CR 1 (ghoul). Fighter má Indomitable od L9 (house rule: neúspěšný hod se automaticky opakuje a platí druhý výsledek). Cleric má Divine Intervention na L10 (house rule: d100 ≤ úroveň obnoví plné HP a zažene aktuálního nemrtvého; úspěch zamkne schopnost na sedm dlouhých odpočinků, protože engine nemá kalendář ani lidského DM). Full caster sloty do L10 existují. Nativní modelovaná kouzla: Blight, Death Ward a Greater Invisibility (4.), Cone of Cold a Mass Cure Wounds (5.); ostatní jména 4.–5. úrovně zůstávají katalog. Vyšší sloty umí modelované efekty upcastovat. Cleric má 2 použití Channel Divinity od L6. Rogue na L6 volí další 2 Expertise dovednosti.
 - Další Cleric domény mimo Life
 - Plná iniciativa s více protivníky současně, death saves, většina SRD stavů mimo MVP sadu
 - Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**
