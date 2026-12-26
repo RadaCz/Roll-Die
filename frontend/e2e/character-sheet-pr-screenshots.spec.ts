@@ -10,7 +10,7 @@ import {
 } from './telegram.ts';
 import { installMvpRulesetReferenceMock } from './ac18-reference-mock.ts';
 
-const LEVEL_CAP_NOTE = 'V 1. kapitole je nejvyšší 3. úroveň.';
+const LEVEL_CAP_NOTE = 'Nejvyšší hratelná úroveň je 3.';
 
 const API = 'http://127.0.0.1:8001';
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/pr-screenshots/18-1');

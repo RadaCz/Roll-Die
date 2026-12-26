@@ -8,9 +8,9 @@ import {
 import { installMvpRulesetReferenceMock } from './ac18-reference-mock.ts';
 
 const API = 'http://127.0.0.1:8001';
-const LEVEL_CAP_NOTE = 'V 1. kapitole je nejvyšší 3. úroveň.';
+const LEVEL_CAP_NOTE = 'Nejvyšší hratelná úroveň je 3.';
 
-test('AC18-1 level cap shows Czech chapter lock sentence', async ({ page, request }) => {
+test('AC18-1 level cap shows Czech playable lock sentence', async ({ page, request }) => {
   const telegramId = 768_300_001;
   const initData = signedTelegramInitData(telegramId);
   const token = await apiTelegramToken(request, initData);
