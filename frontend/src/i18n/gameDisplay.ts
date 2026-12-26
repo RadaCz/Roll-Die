@@ -634,6 +634,26 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Získáváš 45 XP za úder na přívozního šiřitele fám.',
   'The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.':
     'Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.',
+  'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.':
+    'Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.',
+  'Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.':
+    'Tvé čtení mastnoty zmapuje skrýš běžců pod třetím hřebíkem plotu — Nib ti podá 12 zl za ticho a jmenuje lucernovou stezku, kterou po setmění užívají.',
+  'The wet chalk trail frays behind Nib\'s boards — your ferry read still matters; try another angle.':
+    'Mokrá křídová stopa se za Nibovými prkny třepí — tvé čtení přívozu pořád platí; zkus jiný úhel.',
+  'You gain 20 XP for casing the brass chalk trail.':
+    'Získáváš 20 XP za prověření stopy mosazné křídy.',
+  'Invent your next move still holds — travel chips stay honest, or keep describing schemes in free text.':
+    'Vymysli další tah pořád platí — cestovní čipy zůstávají poctivé, nebo dál popisuj plány volným textem.',
+  'Nib\'s board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.':
+    'Nibova tabule teď nese jen poutnický strach — žádná mosaz se nehýbe, jen duchové mokré křídy a poctivá přívozní hlídka.',
+  'You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River and scout or listen; that read eases by one step while runners remember you cased the fence.':
+    'Připneš lucernový hák a stopu kopyt, které Nib pořád účtuje — stůj u Podzemní řeky a prozkoumej nebo naslouchej; to čtení se uvolní o krok, dokud si běžci pamatují, že jsi plot prověřil.',
+  'The brass road stays closed; you still own travel chips and every honest scheme in free text.':
+    'Mosazná cesta zůstává uzavřená; pořád máš cestovní čipy a každý poctivý plán ve volném textu.',
+  'No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after Caldus burned the gossip chalk.':
+    'Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.',
+  'Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.':
+    'Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1524,6 +1544,26 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Získáváš 45 XP za úder na přívozního šiřitele fám.",
   "The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.":
     "Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.",
+  "You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.":
+    "Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.",
+  "Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.":
+    "Tvé čtení mastnoty zmapuje skrýš běžců pod třetím hřebíkem plotu — Nib ti podá 12 zl za ticho a jmenuje lucernovou stezku, kterou po setmění užívají.",
+  "The wet chalk trail frays behind Nib's boards — your ferry read still matters; try another angle.":
+    "Mokrá křídová stopa se za Nibovými prkny třepí — tvé čtení přívozu pořád platí; zkus jiný úhel.",
+  "You gain 20 XP for casing the brass chalk trail.":
+    "Získáváš 20 XP za prověření stopy mosazné křídy.",
+  "Invent your next move still holds — travel chips stay honest, or keep describing schemes in free text.":
+    "Vymysli další tah pořád platí — cestovní čipy zůstávají poctivé, nebo dál popisuj plány volným textem.",
+  "Nib's board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.":
+    "Nibova tabule teď nese jen poutnický strach — žádná mosaz se nehýbe, jen duchové mokré křídy a poctivá přívozní hlídka.",
+  "You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River and scout or listen; that read eases by one step while runners remember you cased the fence.":
+    "Připneš lucernový hák a stopu kopyt, které Nib pořád účtuje — stůj u Podzemní řeky a prozkoumej nebo naslouchej; to čtení se uvolní o krok, dokud si běžci pamatují, že jsi plot prověřil.",
+  "The brass road stays closed; you still own travel chips and every honest scheme in free text.":
+    "Mosazná cesta zůstává uzavřená; pořád máš cestovní čipy a každý poctivý plán ve volném textu.",
+  "No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after Caldus burned the gossip chalk.":
+    "Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.",
+  "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.":
+    "Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

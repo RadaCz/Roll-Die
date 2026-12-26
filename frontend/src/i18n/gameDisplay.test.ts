@@ -707,5 +707,9 @@ describe('cellar approach failure Czech presentation', () => {
       'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.';
     expect(presentEngineEventLine(sting, 'cs')).toMatch(/18 zl/);
     expect(presentEngineEventLine(sting, 'cs')).not.toMatch(/chalk tray|claw talk/i);
+    const invent =
+      'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.';
+    expect(presentEngineEventLine(invent, 'cs')).toMatch(/12 zl/);
+    expect(presentEngineEventLine(invent, 'cs')).not.toMatch(/brass chalk smear|lantern path/i);
   });
 });
