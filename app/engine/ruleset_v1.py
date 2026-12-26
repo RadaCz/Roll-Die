@@ -64,8 +64,9 @@ def public_summary() -> dict:
             "Full casters gain SRD slot tables through level 10, but modeled combat "
             "spells currently stop at 3rd-level effects. "
             "Cleric Channel Divinity: 1 use at L2, 2 uses at L6, restored on a short rest. "
+            "Rogue Expertise: two proficient skills at creation, two more at level 6. "
             "Unsupported in this MVP: Fighter Indomitable / Martial Archetype, "
-            "Rogue Expertise 6 / Evasion, Cleric 4th–5th spells / Divine Intervention, "
+            "Rogue Evasion, Cleric 4th–5th spells / Divine Intervention, "
             "Wizard Arcane Tradition."
         ),
     }

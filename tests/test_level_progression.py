@@ -33,6 +33,19 @@ def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
             result, _ = game.resolve_action(hero, f"Improve {ability} by {ASI_BOOST}", None)
             assert result.state_changed
             assert not hero.pending_ability_score_improvement
+        if hero.pending_expertise_choice:
+            from app.engine.class_features import remaining_expertise_candidates
+
+            extra = remaining_expertise_candidates(hero)[:2]
+            assert len(extra) == 2
+            result, _ = game.resolve_action(
+                hero,
+                f"Gain expertise in {extra[0]} and {extra[1]}",
+                None,
+            )
+            assert result.state_changed
+            assert not hero.pending_expertise_choice
+            assert len(hero.expertise_skills) == 4
 
 
 class TestLevelFourASI:
@@ -90,6 +103,52 @@ class TestLevelFourASI:
         game._level_up(hero)
         assert hero.level == 6
         assert hero.pending_ability_score_improvement is False
+
+    def test_rogue_level_six_grants_second_expertise_choice(self):
+        from app.engine.class_features import remaining_expertise_candidates, skill_proficiency_multiplier
+
+        game, hero = _hero("rogue")
+        _level_up_to(game, hero, 5)
+        assert len(hero.expertise_skills) == 2
+        hero.xp += XP_THRESHOLD
+        events, facts = game._level_up(hero)
+        assert hero.level == 6
+        assert hero.pending_expertise_choice is True
+        assert hero.pending_ability_score_improvement is False
+        assert any("Expertise" in e for e in events)
+        extra = remaining_expertise_candidates(hero)
+        assert len(extra) >= 2
+        chosen = extra[:2]
+        denied, _ = game.resolve_action(hero, "look around", None)
+        assert denied.action_rejected
+        hero.narration_language = "cs"
+        result, _ = game.resolve_action(
+            hero,
+            f"Získej odbornost ve {chosen[0]} a {chosen[1]}",
+            None,
+        )
+        assert result.state_changed
+        assert hero.pending_expertise_choice is False
+        assert set(chosen).issubset(set(hero.expertise_skills))
+        assert len(hero.expertise_skills) == 4
+        assert skill_proficiency_multiplier(hero, chosen[0]) == 6
+        assert facts.get("pending_expertise_choice") is True
+        assert any("Odbornost" in event for event in result.events)
+
+    def test_legacy_rogue_past_six_is_offered_missed_expertise(self):
+        from app.engine.equipment import load_character_state
+        from dataclasses import asdict
+
+        game, hero = _hero("rogue")
+        hero.level = 8
+        hero.pending_expertise_choice = False
+        hero.quest_flags.pop("expertise_offered_6", None)
+        loaded = load_character_state(asdict(hero))
+        assert loaded.pending_expertise_choice is True
+        assert loaded.quest_flags.get("expertise_offered_6") is True
+        loaded.pending_expertise_choice = False
+        again = load_character_state(asdict(loaded))
+        assert again.pending_expertise_choice is False
 
     def test_rogue_level_ten_grants_asi(self):
         game, hero = _hero("rogue")

@@ -17,7 +17,7 @@
 | Úrovně | 1–10 (MVP cap) | `MAX_MVP_LEVEL = 10`; Bell Warden access min L3 separately |
 | Fighting Style | Defense, Dueling | `class_features.py` |
 | Cleric doména | jen Life | `class_features.py` |
-| Rogue Expertise | 2 dovednosti z profesí | `class_features.py` |
+| Rogue Expertise | 2 dovednosti z profesí při tvorbě, další 2 na úrovni 6 | `class_features.py` |
 | Vlastnosti | standard array | `docs/RULESET_v1.md` (Sprint 20) |
 
 Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: false`). Subclass (Martial Archetype, Roguish Archetype, Arcane Tradition) a lineage na L3 jsou **jen popisné**, bez mechaniky.
@@ -73,7 +73,7 @@ Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **
 ## 7. Neslibovat hráči (co engine ještě nemá nebo UI neprodává)
 
 - Úrovně **> 10** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
-- L6–L10: Fighter Indomitable / archetyp, Rogue Expertise 6 a Evasion, Cleric 4.–5. kouzla, Wizard tradice. Full caster sloty do L10 existují; modelované bojové efekty končí na 3. úrovni kouzel. Cleric má 2 použití Channel Divinity od L6.
+- L6–L10: Fighter Indomitable / archetyp, Rogue Evasion, Cleric 4.–5. kouzla, Wizard tradice. Full caster sloty do L10 existují; modelované bojové efekty končí na 3. úrovni kouzel. Cleric má 2 použití Channel Divinity od L6. Rogue na L6 volí další 2 Expertise dovednosti.
 - Další Cleric domény mimo Life
 - Plná iniciativa s více protivníky současně, death saves, většina SRD stavů mimo MVP sadu
 - Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**

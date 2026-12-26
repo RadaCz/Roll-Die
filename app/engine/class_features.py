@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 
 FIGHTING_STYLES = frozenset({"defense", "dueling"})
 ROGUE_EXPERTISE_PICKS = 2
+ROGUE_EXPERTISE_LEVEL_SIX_PICKS = 2
 MVP_CLERIC_DOMAINS = frozenset({"life"})
 LIFE_DOMAIN_SPELLS = ("Bless", "Cure Wounds")
 DOMAIN_LABEL = "life"
@@ -73,6 +74,30 @@ def _asi_offered_flag(level: int) -> str:
 def offer_ability_score_improvement(character: CharacterState, level: int) -> None:
     character.pending_ability_score_improvement = True
     character.quest_flags[_asi_offered_flag(level)] = True
+
+
+def remaining_expertise_candidates(character: CharacterState) -> list[str]:
+    chosen = {skill for skill in character.expertise_skills if skill}
+    return [
+        skill
+        for skill in character.skill_proficiencies
+        if skill and skill not in chosen
+    ]
+
+
+def offer_rogue_expertise_choice(character: CharacterState) -> None:
+    if character.character_class != "rogue" or character.level < 6:
+        return
+    if len(character.expertise_skills) >= ROGUE_EXPERTISE_PICKS + ROGUE_EXPERTISE_LEVEL_SIX_PICKS:
+        character.pending_expertise_choice = False
+        character.quest_flags["expertise_offered_6"] = True
+        return
+    if not remaining_expertise_candidates(character):
+        character.pending_expertise_choice = False
+        character.quest_flags["expertise_offered_6"] = True
+        return
+    character.pending_expertise_choice = True
+    character.quest_flags["expertise_offered_6"] = True
 
 
 def ensure_class_identity_defaults(character: CharacterState) -> None:
@@ -354,6 +379,9 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
     elif grants_asi_at_level(klass, level):
         offer_ability_score_improvement(character, level)
         mechanical.append("Ability Score Improvement (choose +2 or +1/+1)")
+    elif level == 6 and klass == "rogue":
+        offer_rogue_expertise_choice(character)
+        mechanical.append("Expertise (choose two more skills)")
     elif level == 5:
         if klass == "fighter":
             character.extra_attack_available = True
@@ -397,6 +425,18 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
         if not getattr(character, "destroy_undead_available", False):
             character.destroy_undead_available = True
     _backfill_missed_ability_score_improvements(character)
+    _backfill_missed_rogue_expertise(character)
+
+
+def _backfill_missed_rogue_expertise(character: CharacterState) -> None:
+    """Offer the second Expertise pair that older rogue 6+ saves never received."""
+    if character.pending_ability_score_improvement or character.pending_expertise_choice:
+        return
+    if character.character_class != "rogue" or character.level < 6:
+        return
+    if character.quest_flags.get("expertise_offered_6"):
+        return
+    offer_rogue_expertise_choice(character)
 
 
 def _backfill_missed_ability_score_improvements(character: CharacterState) -> None:

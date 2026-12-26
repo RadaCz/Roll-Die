@@ -33,7 +33,7 @@ class ProgressionSurface:
             return [], {}
         if character.hp <= 0:
             return [], {}
-        if character.pending_ability_score_improvement:
+        if character.pending_ability_score_improvement or character.pending_expertise_choice:
             return [], {}
         ensure_spellcasting(character)
         character.xp -= XP_THRESHOLD
@@ -58,6 +58,7 @@ class ProgressionSurface:
             "class_features_gained": class_features_gained,
             "class_features_deferred": class_features_deferred,
             "pending_ability_score_improvement": character.pending_ability_score_improvement,
+            "pending_expertise_choice": character.pending_expertise_choice,
         }
         events = [
             f"LEVEL UP! You are now level {character.level}. Your maximum and current HP increase by {hp_gained}."
@@ -73,6 +74,10 @@ class ProgressionSurface:
         if character.pending_ability_score_improvement:
             events.append(
                 "Choose how to use your two ability points: +2 to one ability or +1 to each of two different abilities (maximum 20)."
+            )
+        if character.pending_expertise_choice:
+            events.append(
+                "Choose two more proficient skills for Expertise. Those skills double your proficiency bonus."
             )
         if new_spells:
             events.append(f"New spells learned or prepared: {', '.join(new_spells)}.")
@@ -191,6 +196,85 @@ class ProgressionSurface:
             "constitution_hp_gain": constitution_hp_gain,
             "armor_class_before": armor_class_before,
             "armor_class_after": armor_class_after,
+        }
+        deferred_events, deferred_facts = self.grant_xp(character, 0)
+        events.extend(deferred_events)
+        facts = {**deferred_facts, **facts}
+        return TurnResult(
+            action,
+            events,
+            True,
+            level_up_facts=facts,
+            costs_adventure_mana=False,
+        )
+
+    def choose_expertise_skills(
+        self,
+        character: CharacterState,
+        action: str,
+        skills: tuple[str, ...],
+    ) -> TurnResult:
+        from .class_features import (
+            ROGUE_EXPERTISE_LEVEL_SIX_PICKS,
+            remaining_expertise_candidates,
+            skill_proficiency_multiplier,
+        )
+
+        def rejected(message: str) -> TurnResult:
+            return TurnResult(
+                action,
+                [message],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            )
+
+        if not character.pending_expertise_choice:
+            return rejected("There is no Expertise choice waiting to be assigned.")
+        if character.character_class != "rogue":
+            return rejected("Only a rogue chooses additional Expertise.")
+
+        selected = tuple(skill.strip() for skill in (skills or ()) if skill and skill.strip())
+        if len(selected) != ROGUE_EXPERTISE_LEVEL_SIX_PICKS or len(set(selected)) != len(selected):
+            return rejected("Choose two different proficient skills that do not already have Expertise.")
+
+        candidates = remaining_expertise_candidates(character)
+        resolved: list[str] = []
+        for raw in selected:
+            match = next((skill for skill in candidates if skill.casefold() == raw.casefold()), None)
+            if match is None:
+                return rejected(
+                    "Expertise must use skills you are already proficient in and that are not already Expertise: "
+                    + ", ".join(candidates)
+                    + "."
+                )
+            resolved.append(match)
+
+        before = {
+            skill: skill_proficiency_multiplier(character, skill)
+            for skill in resolved
+        }
+        character.expertise_skills = list(character.expertise_skills) + resolved
+        character.pending_expertise_choice = False
+        after = {
+            skill: skill_proficiency_multiplier(character, skill)
+            for skill in resolved
+        }
+
+        language = (character.narration_language or "en").lower().split("-")[0]
+        if language == "cs":
+            events = [
+                f"Odbornost: {resolved[0]} a {resolved[1]}. Bonus odbornosti se u těchto dovedností zdvojnásobí."
+            ]
+        else:
+            events = [
+                f"Expertise: {resolved[0]} and {resolved[1]}. Those skills now double your proficiency bonus."
+            ]
+        facts = {
+            "expertise_skills": list(character.expertise_skills),
+            "expertise_added": resolved,
+            "expertise_bonus_before": before,
+            "expertise_bonus_after": after,
         }
         deferred_events, deferred_facts = self.grant_xp(character, 0)
         events.extend(deferred_events)

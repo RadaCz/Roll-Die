@@ -94,6 +94,8 @@ class CharacterState:
     # L4's two ability points must be assigned by the player before another turn.
     # Defaulted at the end so old JSON saves and positional construction remain safe.
     pending_ability_score_improvement: bool = False
+    # Rogue 6: two additional Expertise skills must be chosen before another turn.
+    pending_expertise_choice: bool = False
 
 @dataclass
 class MonsterState:

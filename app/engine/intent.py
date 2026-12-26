@@ -29,6 +29,7 @@ COMBAT_MOVE = "combat_move"
 DISENGAGE = "disengage"
 DECLINE_REACTION = "decline_reaction"
 ABILITY_SCORE_IMPROVEMENT = "ability_score_improvement"
+EXPERTISE_CHOICE = "expertise_choice"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
@@ -270,6 +271,7 @@ class ActionIntent:
     class_feature: str = ""
     move_delta_ft: int = 0
     ability_changes: tuple[tuple[str, int], ...] = ()
+    expertise_skills: tuple[str, ...] = ()
 
 
 _ABILITY_NAME_ALIASES = {
@@ -290,6 +292,26 @@ _ABILITY_SCORE_IMPROVEMENT_PATTERN = re.compile(
     r"^(?:improve|increase|raise|boost|zvys\w*|zleps\w*)\s+"
     r"([a-z]+)(?:\s+(?:and|a)\s+([a-z]+))?\s+(?:by|o)\s+([12])$"
 )
+
+
+_EXPERTISE_CHOICE_PATTERN = re.compile(
+    r"^(?:gain expertise in|ziskej odbornost v|ziskej odbornost ve)\s+"
+    r"(.+?)\s+(?:and|a)\s+(.+)$"
+)
+
+
+def _parse_expertise_choice(text: str) -> tuple[str, ...] | None:
+    """Parse the bounded English/Czech action strings emitted by the rogue 6 choice UI."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    folded = "".join(char for char in normalized if not unicodedata.combining(char))
+    folded = re.sub(r"\s+", " ", folded.strip())
+    match = _EXPERTISE_CHOICE_PATTERN.fullmatch(folded)
+    if not match:
+        return None
+    skills = tuple(part.strip() for part in match.groups() if part and part.strip())
+    if len(skills) != 2 or skills[0] == skills[1]:
+        return None
+    return skills
 
 
 def _parse_ability_score_improvements(text: str) -> tuple[tuple[str, int], ...] | None:
@@ -539,6 +561,15 @@ def parse_action_intent(action: str) -> ActionIntent:
             text,
             confidence=1.0,
             ability_changes=ability_changes,
+        )
+
+    expertise_skills = _parse_expertise_choice(text)
+    if expertise_skills is not None:
+        return ActionIntent(
+            EXPERTISE_CHOICE,
+            text,
+            confidence=1.0,
+            expertise_skills=expertise_skills,
         )
 
     raw_kinds = _matched_kinds(text)

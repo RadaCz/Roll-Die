@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from .intent import (
     AMBIGUOUS,
     ABILITY_SCORE_IMPROVEMENT,
+    EXPERTISE_CHOICE,
     ATTACK,
     ENGAGE,
     CAST,
@@ -88,6 +89,17 @@ class ActionRouter:
                 action_rejected=True,
                 costs_adventure_mana=False,
             ), monster
+        if (
+            character.pending_expertise_choice
+            and intent.kind != EXPERTISE_CHOICE
+        ):
+            return TurnResult(
+                action,
+                ["Choose two more Expertise skills before taking another turn."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         from .reactive_spells import pending_blocks_unrelated_action
 
         uncanny_reaction = intent.kind == CLASS_FEATURE and intent.class_feature == "uncanny_dodge"
@@ -104,6 +116,13 @@ class ActionRouter:
                 character,
                 action,
                 intent.ability_changes,
+            ), monster
+
+        if intent.kind == EXPERTISE_CHOICE:
+            return self._engine._progression.choose_expertise_skills(
+                character,
+                action,
+                intent.expertise_skills,
             ), monster
 
         if intent.kind == AMBIGUOUS:

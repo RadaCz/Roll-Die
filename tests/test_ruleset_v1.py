@@ -22,6 +22,8 @@ def test_public_summary_matches_playable_level_ten_rules():
     assert "Levels above 5 are locked" not in notes
     assert "Fighter also at 6" in notes
     assert "Rogue also at 10" in notes
+    assert "two more at level 6" in notes
+    assert "Rogue Expertise 6" not in notes
     assert "feats are unsupported" in notes
 
 

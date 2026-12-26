@@ -333,6 +333,15 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": character.location or _SHRINE,
             }
+        if character.pending_expertise_choice:
+            return {
+                "objective_label": "Choose two more Expertise skills",
+                "objective_hint": (
+                    "Your rogue training deepened — on Play, pick two proficient skills "
+                    "that do not already double your proficiency bonus."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
         from .waterway_silt_coda import silt_market_hush_pending, waterway_fence_line_pending
 
         if silt_market_hush_pending(flags):

@@ -47,6 +47,7 @@ def apply_xp_with_level_ups(
         character.level < MAX_MVP_LEVEL
         and character.xp >= XP_PER_LEVEL
         and not character.pending_ability_score_improvement
+        and not character.pending_expertise_choice
     ):
         level_events, level_facts = level_up(character)
         if not level_events and not level_facts:
