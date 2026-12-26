@@ -69,6 +69,7 @@ class CharacterState:
     second_wind_available: bool = False
     action_surge_available: bool = False
     channel_divinity_available: bool = False
+    channel_divinity_uses_spent: int = 0
     arcane_recovery_available: bool = False
     arcane_recovery_ready: bool = False
     # L5 class features — defaulted False for backward compat with legacy saves.

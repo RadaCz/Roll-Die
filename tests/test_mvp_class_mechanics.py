@@ -52,6 +52,31 @@ def test_channel_divinity_gated_to_level_two():
     assert any("level 2+" in line for line in lines)
 
 
+def test_cleric_level_six_has_two_channel_divinity_uses():
+    game, cleric = _cleric(level=6)
+    cleric.in_combat = True
+    cleric.hp = max(1, cleric.max_hp // 2 - 1)
+    shadow = MonsterState(
+        name="Echo shadow",
+        hp=16,
+        max_hp=16,
+        saving_throws={"wisdom": 0},
+        template_key="shadow",
+    )
+    game.rng.randint = lambda _a, _b: 1
+    first, _, facts = use_turn_undead(game, cleric, shadow)
+    assert first and facts.get("kind") == "turn_undead"
+    assert cleric.channel_divinity_available is True
+    from app.engine.class_features import use_preserve_life
+
+    second, _, life_facts = use_preserve_life(game, cleric)
+    assert second and life_facts.get("kind") == "preserve_life"
+    assert cleric.channel_divinity_available is False
+    blocked, lines, _ = use_turn_undead(game, cleric, shadow)
+    assert not blocked
+    assert any("spent" in line.lower() for line in lines)
+
+
 def test_turn_undead_affects_crypt_shadow_at_level_two():
     game, cleric = _cleric(level=2)
     cleric.in_combat = True

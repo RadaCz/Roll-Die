@@ -383,8 +383,10 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
     if character.character_class == "cleric" and character.level >= 2:
         if not character.quest_flags.get("s36_channel_divinity_sync"):
             if not character.channel_divinity_available and not character.in_combat:
-                character.channel_divinity_available = True
+                restore_channel_divinity(character)
             character.quest_flags["s36_channel_divinity_sync"] = True
+    if character.character_class == "cleric":
+        _sync_channel_divinity_available(character)
     if character.character_class == "fighter" and character.level >= 5:
         if not getattr(character, "extra_attack_available", False):
             character.extra_attack_available = True
@@ -630,6 +632,33 @@ def use_cunning_disengage(character: CharacterState) -> tuple[bool, list[str], d
     )
 
 
+def channel_divinity_max_uses(character: CharacterState) -> int:
+    """SRD 5.1 Channel Divinity uses: 1 at L2, 2 at L6. Cap 10 never reaches 3."""
+    if character.character_class != "cleric" or character.level < 2:
+        return 0
+    return 2 if character.level >= 6 else 1
+
+
+def _sync_channel_divinity_available(character: CharacterState) -> None:
+    maximum = channel_divinity_max_uses(character)
+    spent = max(0, int(getattr(character, "channel_divinity_uses_spent", 0) or 0))
+    if not character.channel_divinity_available and spent == 0 and maximum:
+        spent = 1
+        character.channel_divinity_uses_spent = spent
+    character.channel_divinity_available = maximum > 0 and spent < maximum
+
+
+def spend_channel_divinity(character: CharacterState) -> None:
+    _sync_channel_divinity_available(character)
+    character.channel_divinity_uses_spent = int(character.channel_divinity_uses_spent or 0) + 1
+    _sync_channel_divinity_available(character)
+
+
+def restore_channel_divinity(character: CharacterState) -> None:
+    character.channel_divinity_uses_spent = 0
+    character.channel_divinity_available = channel_divinity_max_uses(character) > 0
+
+
 def _channel_divinity_dc(character: CharacterState) -> int:
     from .equipment import proficiency_bonus
 
@@ -662,6 +691,7 @@ def preserve_life_validation_error(character: CharacterState) -> str | None:
         return "Preserve Life requires a level 2+ Life cleric with Channel Divinity."
     if character.divine_domain != DOMAIN_LABEL:
         return "Preserve Life is a Life Domain Channel Divinity option."
+    _sync_channel_divinity_available(character)
     if not character.channel_divinity_available:
         return "Channel Divinity is spent until you finish a short or long rest."
     if character.hp >= character.max_hp:
@@ -687,7 +717,7 @@ def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bo
     heal = min(pool, room)
     character.hp = before + heal
     gained = character.hp - before
-    character.channel_divinity_available = False
+    spend_channel_divinity(character)
     facts = {
         "kind": "preserve_life",
         "healing": gained,
@@ -720,7 +750,7 @@ def use_turn_undead(
     wis_mod = int(monster.saving_throws.get("wisdom", 0))
     roll = engine.roll("1d20", wis_mod)
     save_succeeded = roll.total >= dc
-    character.channel_divinity_available = False
+    spend_channel_divinity(character)
     facts = {
         "kind": "turn_undead",
         "dc": dc,
@@ -765,6 +795,7 @@ def turn_undead_validation_error(
         return "Turn Undead requires a level 2+ cleric with Channel Divinity."
     if not character.in_combat or monster is None:
         return "Turn Undead requires undead foes in combat."
+    _sync_channel_divinity_available(character)
     if not character.channel_divinity_available:
         return "Channel Divinity is spent until you finish a short or long rest."
     from .encounters import monster_template_key

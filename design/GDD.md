@@ -322,7 +322,7 @@ Chapter One should let the player choose how to deal with people and threats, ra
 
 ### 5. Progression
 
-**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 5` in `ruleset_v1.py`).
+**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 10` in `ruleset_v1.py`). ASI is offered at SRD ranks within that cap: every class at 4 and 8, Fighter also at 6, Rogue also at 10.
 
 **You are meant to reach level 3 for the Warden** through idempotent story awards — bell, vault route reveal, bandit evidence, first descent — not by farming repeated vault surveys. Survey grinding is a helper smell, not the player fantasy.
 

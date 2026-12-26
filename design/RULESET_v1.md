@@ -1,12 +1,12 @@
 # Ruleset v1 — SRD 5.1, kapitola 1 (closed beta)
 
-> **Level-cap update:** engine contract is now `MAX_MVP_LEVEL = 5` (`app/engine/ruleset_v1.py`). The 2026-11-20 “ends at level 3” product decision below is **historical**. Bell Warden pit access remains a **separate** minimum character **level 3** gate — not the MVP cap. See [`docs/RULESET_v1.md`](../docs/RULESET_v1.md) and [`docs/REPO_STATUS_CURRENT.md`](../docs/REPO_STATUS_CURRENT.md).
+> **Level-cap update:** engine contract is now `MAX_MVP_LEVEL = 10` (`app/engine/ruleset_v1.py`). The 2026-11-20 “ends at level 3” product decision below is **historical**. Bell Warden pit access remains a **separate** minimum character **level 3** gate — not the MVP cap. See [`docs/RULESET_v1.md`](../docs/RULESET_v1.md) and [`docs/REPO_STATUS_CURRENT.md`](../docs/REPO_STATUS_CURRENT.md).
 
 **Historické rozhodnutí (DoupěDraka Designer, 20. 11. 2026):** tehdy Ruleset v1 končil na **úrovni 3** (důvody ASI / Extra Attack / Uncanny Dodge / Destroy Undead / L3 slots — část z toho je dnes v enginu částečně modelovaná; Uncanny Dodge UI/engine mismatch stále platí).
 
 **Ověřeno proti (historický SHA):** `main` @ `b46f85e` (CI run #98 zelený) — ne aktuální HEAD.
 **Autorita:** o pravidlech a výsledcích rozhoduje engine. AI vypravěč smí jen vyprávět výsledky enginu, nesmí si domýšlet hody, zásahy, poškození ani efekty.
-**Kód:** `app/engine/ruleset_v1.py` (`MAX_MVP_LEVEL = 5`, `MVP_RACES`, `MVP_CLASSES`, `validate_mvp_creation`, `public_summary`); `/reference` vrací `mvp_playable` / `ruleset.max_level`.
+**Kód:** `app/engine/ruleset_v1.py` (`MAX_MVP_LEVEL = 10`, `MVP_RACES`, `MVP_CLASSES`, `validate_mvp_creation`, `public_summary`); `/reference` vrací `mvp_playable` / `ruleset.max_level`.
 
 ## 1. Hratelné volby postavy
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | Rasy | Human, Elf, Dwarf, Halfling | `MVP_RACES` |
 | Povolání | Fighter, Rogue, Cleric, Wizard | `MVP_CLASSES` |
-| Úrovně | 1–5 (MVP cap) | `MAX_MVP_LEVEL = 5`; Bell Warden access min L3 separately |
+| Úrovně | 1–10 (MVP cap) | `MAX_MVP_LEVEL = 10`; Bell Warden access min L3 separately |
 | Fighting Style | Defense, Dueling | `class_features.py` |
 | Cleric doména | jen Life | `class_features.py` |
 | Rogue Expertise | 2 dovednosti z profesí | `class_features.py` |
@@ -24,10 +24,11 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 ## 2. Postup úrovní
 
-- Prahy XP dle `XP_THRESHOLD`; XP se může přenést přes více úrovní (testy historicky do L3; cap dnes L5).
+- Prahy XP dle `XP_THRESHOLD`; XP se může přenést přes více úrovní (cap dnes L10).
 - HP při level-upu: průměr kostky životů zaokrouhlený nahoru + CON, minimálně 1 (`level_progression.py`).
-- Proficiency bonus dle úrovně (MVP do L5).
-- Na `MAX_MVP_LEVEL` (5) se XP zastaví pod dalším prahem; sheet podle `docs/RULESET_v1.md` XP na stropu skrývá.
+- Proficiency bonus dle úrovně (+2 na L1–4, +3 na L5–8, +4 na L9–10).
+- Na `MAX_MVP_LEVEL` (10) se XP zastaví pod dalším prahem; sheet podle `docs/RULESET_v1.md` XP na stropu skrývá.
+- ASI: všechny třídy na 4 a 8; Fighter také na 6; Rogue také na 10. Featy nejsou podporované.
 
 ## 3. Schopnosti povolání (modelované)
 
@@ -71,13 +72,14 @@ Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **
 
 ## 7. Neslibovat hráči (co engine ještě nemá nebo UI neprodává)
 
-- Úrovně **> 5** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
+- Úrovně **> 10** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
+- L6–L10: Fighter Indomitable / archetyp, Rogue Expertise 6 a Evasion, Cleric 4.–5. kouzla, Wizard tradice. Full caster sloty do L10 existují; modelované bojové efekty končí na 3. úrovni kouzel. Cleric má 2 použití Channel Divinity od L6.
 - Další Cleric domény mimo Life
 - Plná iniciativa s více protivníky současně, death saves, většina SRD stavů mimo MVP sadu
 - Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**
 - Multiplayer
 
-**L4–L5 jsou v enginu částečně modelované** (hráčem zvolená ASI, Extra Attack, Uncanny Dodge, Destroy Undead, L3 sloty) — viz `ruleset_v1.public_summary()` a `apply_level_up_class_features`. Volba ASI používá stejný engine action resolver, ukládá se do payloadu postavy a musí být dokončena před dalším tahem. Nepředpokládej plné UI copy nebo stejné pokrytí jako pro L1–3 boss cestu (Bell Warden gate zůstává min L3).
+**L4–L10 jsou v enginu částečně modelované** (hráčem zvolená ASI včetně Fighter L6 a Rogue L10, Extra Attack, Uncanny Dodge, Destroy Undead, sloty podle SRD tabulky) — viz `ruleset_v1.public_summary()` a `apply_level_up_class_features`. Volba ASI používá stejný engine action resolver, ukládá se do payloadu postavy a musí být dokončena před dalším tahem. Existující Fighter L6+ / Rogue L10 uložení dostanou chybějící ASI při načtení. Nepředstírej plné subclass pokrytí. Bell Warden gate zůstává min L3.
 
 ## 8. Zjištěné mezery k rozhodnutí (návrh, neověřeno v UI)
 
