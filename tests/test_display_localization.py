@@ -7,6 +7,7 @@ from app.display_localization import (
     catalog_for_tests,
     display_arrival_beat,
     display_creature,
+    display_item,
     display_location,
     display_spell,
     display_ui_chip_label,
@@ -33,6 +34,13 @@ def test_display_location_and_creature_cs():
 def test_spell_presentation_cs():
     assert display_spell("Cure Wounds", "cs") == "Léčení ran"
     assert display_spell("Fire Bolt", "en") == "Fire Bolt"
+
+
+def test_chapter_relic_item_labels_cs():
+    assert display_item("Muted brass dust", "cs") == "ztlumený mosazný prach"
+    assert display_item("spark residue", "cs") == "jiskrový zbytek"
+    assert display_item("Shrine goods ledger", "cs") == "účetní kniha svatynního zboží"
+    assert display_item("Muted brass dust", "en") == "Muted brass dust"
 
 
 def test_first_session_cellar_survey_hint_cs_ui_catalog():

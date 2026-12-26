@@ -260,7 +260,12 @@
     "holy symbol": "svatý symbol",
     "prayer book": "modlitební kniha",
     "vestments": "liturgická roucha",
-    "pouch with 15 gp": "měšec s 15 zl"
+    "pouch with 15 gp": "měšec s 15 zl",
+    "muted brass dust": "ztlumený mosazný prach",
+    "spark residue": "jiskrový zbytek",
+    "shrine goods ledger": "účetní kniha svatynního zboží",
+    "green shard": "zelený střep",
+    "echo warning charm": "varovný talisman ozvěny"
   },
   "spells": {
     "Burning Hands": "Hořící dlaně",
