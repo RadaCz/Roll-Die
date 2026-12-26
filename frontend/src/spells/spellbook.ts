@@ -220,12 +220,12 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
 
 /** Representative combat dice for Play picker rows (SRD combat index samples). */
 const SPELL_PICKER_DAMAGE: Partial<Record<string, string>> = {
-  'Acid Splash': '2d6',
+  'Acid Splash': '1d6',
   'Burning Hands': '3d6',
   'Chill Touch': '1d8',
   'Cure Wounds': '1d8+',
   'Eldritch Blast': '1d10',
-  'Fire Bolt': '2d10',
+  'Fire Bolt': '1d10',
   'Fireball': '8d6',
   Blight: '8d8',
   'Cone of Cold': '8d8',
@@ -244,10 +244,36 @@ const SPELL_PICKER_DAMAGE: Partial<Record<string, string>> = {
   'Vicious Mockery': '1d4',
 };
 
+const SCALING_CANTRIP_DICE: Partial<Record<string, { count: number; sides: number }>> = {
+  'Acid Splash': { count: 1, sides: 6 },
+  'Chill Touch': { count: 1, sides: 8 },
+  'Fire Bolt': { count: 1, sides: 10 },
+  'Poison Spray': { count: 1, sides: 12 },
+  'Ray of Frost': { count: 1, sides: 8 },
+  'Sacred Flame': { count: 1, sides: 8 },
+  'Shocking Grasp': { count: 1, sides: 8 },
+  'Vicious Mockery': { count: 1, sides: 4 },
+};
+
+function scaledCantripDice(spellName: string, level: number): string | null {
+  const base = SCALING_CANTRIP_DICE[spellName];
+  if (!base) {
+    return null;
+  }
+  const extra = (level >= 5 ? 1 : 0) + (level >= 11 ? 1 : 0) + (level >= 17 ? 1 : 0);
+  return `${base.count + extra}d${base.sides}`;
+}
+
 export function spellPickerDamageBadge(spell: Spell, character?: Character): string | null {
   const kind = spellEngineKind(spell, character);
   if (kind === 'utility' || kind === 'unsupported') {
     return null;
+  }
+  if (spell.level === 0 && character) {
+    const scaled = scaledCantripDice(spell.name, character.level);
+    if (scaled) {
+      return scaled;
+    }
   }
   return SPELL_PICKER_DAMAGE[spell.name] ?? null;
 }

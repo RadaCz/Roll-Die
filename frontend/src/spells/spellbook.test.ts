@@ -282,7 +282,13 @@ describe('spellbook', () => {
   });
 
   it('returns combat dice badges for modeled attack and save spells', () => {
-    expect(spellPickerDamageBadge(spells[0])).toBe('2d10');
+    expect(spellPickerDamageBadge(spells[0])).toBe('1d10');
+    expect(spellPickerDamageBadge(spells[0], wizard)).toBe('1d10');
+    expect(spellPickerDamageBadge(spells[0], { ...wizard, level: 5 })).toBe('2d10');
+    expect(spellPickerDamageBadge(
+      { name: 'Sacred Flame', level: 0, school: 'evocation', range: '60 feet', text: '', effect_modeled: true },
+      { ...wizard, character_class: 'cleric', level: 5 },
+    )).toBe('2d8');
     expect(spellPickerDamageBadge(spells[2])).toBe('3d4+3');
     expect(spellPickerDamageBadge(spells[1])).toBeNull();
   });

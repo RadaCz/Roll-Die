@@ -165,7 +165,7 @@ describe('ActionComposer mobile UX', () => {
     const fireBolt = within(sheet).getByRole('button', { name: /Fire Bolt/i });
     expect(fireBolt.querySelector('.composer-spell-picker-level')).toHaveTextContent('C');
     expect(fireBolt).toHaveTextContent(/Cantrip · Evocation/i);
-    expect(fireBolt).toHaveTextContent('2d10');
+    expect(fireBolt).toHaveTextContent('1d10');
     const magicMissile = within(sheet).getByRole('button', { name: /Magic Missile/i });
     expect(magicMissile).toHaveTextContent('Lv. 1 (2)');
     expect(magicMissile).toHaveTextContent('3d4+3');
