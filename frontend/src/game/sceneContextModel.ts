@@ -125,6 +125,21 @@ const MARKET_SCENE_APPROACH_IDS = new Set([
   ...MARKET_WATERWAY_APPROACH_IDS,
 ]);
 
+/** Shrine — Green Hand / Echo Ward aftermath and Caldus quest beats with costs. */
+const SHRINE_GREEN_HAND_ECHO_APPROACH_IDS = new Set([
+  'shrine.accept_green_hand_toll',
+  'shrine.close_green_hand_war',
+  'shrine.ask_echo_ward',
+  'shrine.report_brass_manifests',
+  'shrine.report_crate_seals',
+  'shrine.report_silt_heart_stilled',
+  'shrine.report_silt_breach_quelled',
+  'shrine.ask_silt_breach_threat',
+  'shrine.invent_brass_scheme',
+  'shrine.present_echo_warning_charm',
+  'shrine.report_river_seals',
+]);
+
 /** Shrine talk/study beats with readable costs (not generic travel). */
 const SHRINE_SCENE_APPROACH_IDS = new Set([
   'shrine.talk_caldus_bell',
@@ -133,6 +148,7 @@ const SHRINE_SCENE_APPROACH_IDS = new Set([
   'shrine.collect_pilgrim_favor',
   'shrine.altar_take',
   'shrine.altar_respect',
+  ...SHRINE_GREEN_HAND_ECHO_APPROACH_IDS,
 ]);
 
 /** Moonbroken toll — social and steel choices with engine-authored costs. */
@@ -141,11 +157,47 @@ const LANDING_SCENE_APPROACH_IDS = new Set([
   'landing.ask_toll_price',
   'landing.pay_toll',
   'landing.cut_toll_rope',
+  'landing.inspect_toll_rope',
 ]);
 
 /** Soft Ledger culvert — read ledger before the brass yard. */
 const SOFT_LEDGER_SCENE_APPROACH_IDS = new Set([
   'soft_ledger.read',
+]);
+
+/** North Brass Yard — Vex fence beat with engine-authored costs. */
+const BRASS_YARD_SCENE_APPROACH_IDS = new Set([
+  'brass_yard.disable_alarm',
+  'brass_yard.persuade_vex',
+  'brass_yard.buy_hush',
+  'brass_yard.investigate',
+  'brass_yard.fight_vex',
+]);
+
+/** Broken Moon Wharf — Sera pier crate with engine-authored costs. */
+const WHARF_SCENE_APPROACH_IDS = new Set([
+  'wharf.persuade_sera',
+  'wharf.ask_crate_hush_price',
+  'wharf.buy_hush',
+  'wharf.investigate',
+  'wharf.fight_sera',
+]);
+
+/** Forgotten Crypt — Echo Ward haunt (study, trap, bind/silence/steel). */
+const CRYPT_ECHO_SCENE_APPROACH_IDS = new Set([
+  'crypt.study_echo_ward',
+  'crypt.detect_magic_echo_ward',
+  'crypt.disarm_echo_glyph',
+  'crypt.pick_echo_glyph_tools',
+  'crypt.mage_hand_echo_glyph',
+  'crypt.bind_echo_ward',
+  'crypt.bind_echo_religion',
+  'crypt.bind_echo_history',
+  'crypt.silence_echo_ward',
+  'crypt.silence_echo_arcana',
+  'crypt.silence_echo_intimidation',
+  'crypt.fight_echo_ward',
+  'crypt.revisit_claw_marks_after_echo',
 ]);
 
 function buildSceneApproaches(
@@ -402,7 +454,13 @@ export function buildSceneContextView(
             ? buildSceneApproaches(interactions, LANDING_SCENE_APPROACH_IDS)
             : pkg.location_id === 'The Soft Ledger Cut'
               ? buildSceneApproaches(interactions, SOFT_LEDGER_SCENE_APPROACH_IDS)
-              : [];
+              : pkg.location_id === 'The North Brass Yard'
+                ? buildSceneApproaches(interactions, BRASS_YARD_SCENE_APPROACH_IDS)
+                : pkg.location_id === 'The Broken Moon Wharf'
+                  ? buildSceneApproaches(interactions, WHARF_SCENE_APPROACH_IDS)
+                  : pkg.location_id === 'The Forgotten Crypt'
+                    ? buildSceneApproaches(interactions, CRYPT_ECHO_SCENE_APPROACH_IDS)
+                    : [];
 
   return {
     locationId: pkg.location_id,

@@ -1958,7 +1958,9 @@ export function bellWardenLevelGateNotice(
 }
 
 export function scenePrompt(character: Character, events: JournalEvent[], t: (value: string) => string) {
-  if (character.hp <= 0) return t('You have fallen. The cellar falls quiet around you.');
+  if (character.hp <= 0) {
+    return t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.');
+  }
   if (character.in_combat) return t('A hostile creature is in front of you. Fight or make a run for it.');
   if (character.hp < character.max_hp) {
     if (shortRestChipAllowed(character)) {

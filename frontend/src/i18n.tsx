@@ -1717,6 +1717,74 @@ const cs: Record<string, string> = {
   'Study the map fragment': 'Prostudovat útržek mapy',
   'Learn what the green hand brand on the map fragment means.':
     'Zjisti, co znamená značka zelené ruky na útržku mapy.',
+  'Rogue/tools prevent heat ambush reinforcement.':
+    'Zloděj nebo nářadí zabrání posile při horké přepadení.',
+  'DC drops with named fence / safe passage; rises with heat or abandon.':
+    'ST klesá při pojmenovaném překupníkovi / bezpečném průchodu; roste při násilí nebo opuštění.',
+  'Customer rates and altar heat change the gold cost.':
+    'Zákaznické sazby a tlak u oltáře mění cenu ve zlatě.',
+  'Copy proof for Caldus — freed prisoner softens the DC.':
+    'Zkopíruj důkaz pro Calduse — osvobozený vězeň sníží ST.',
+  'Fight the hobgoblin fence; victory ends the racket with cache gold.':
+    'Boj s hobgobliním překupníkem; vítězství ukončí shodu a přinese zlato ze skrýše.',
+  'DC drops after quiet Vex / mercy; rises after steel heat.':
+    'ST klesá po tichém Vexovi / milosrdenství; roste po ocelovém násilí.',
+  'Learn crate hush gold and negotiation DC without paying.':
+    'Zjisti cenu umlčení bedny a ST vyjednávání bez platby.',
+  'Copy seals for Caldus — Vex manifests soften the DC.':
+    'Zkopíruj pečeti pro Calduse — Vexovy manifesty sníží ST.',
+  'Fight for the pier cache; victory ends the crate with gold.':
+    'Boj o přístavištní skrýš; vítězství ukončí bednu se zlatem.',
+  'Seal the Green Hand adventure with shrine gold and story XP.':
+    'Uzavři dobrodružství Zelené ruky svatynním zlatem a příběhovými ZK.',
+  'Close the Broken Moon Wharf crate with shrine gold and story XP.':
+    'Uzavři bednu Mola zlomeného měsíce svatynním zlatem a příběhovými ZK.',
+  'Lasting quiet/steel standing, bounty, pilgrim draught — then Echo Ward offer.':
+    'Trvalé spořádané/ocelové postavení, odměna, poutnický doušek — pak nabídka Ozvěnové stráže.',
+  'Opens a magic/crypt conflict — not another brass smuggler beat.':
+    'Otevře magický/kryptový konflikt — ne další pašeráckou mosaz.',
+  'Close the river brass ledger with shrine gold and story XP.':
+    'Uzavři říční mosaznou účetní knihu svatynním zlatem a příběhovými ZK.',
+  'Caldus names false tolls at the Moonbroken Landing — the next adventure opens.':
+    'Caldus pojmenuje falešná výběrčí na Měsíčním přístavišti — začíná další dobrodružství.',
+  'Close the claw rumor — then stand one honest watch at the crossing.':
+    'Utiš drápové fámy — pak jednu poctivou hlídku u brodu.',
+  'Class skill at shrine or market — trace brass chalk runners; success pays hush coin and closes the one-shot beat.':
+    'Klasová dovednost u svatyně nebo na trhu — vystopuj mosazné křídové běžce; úspěch platí úplatek za ticho a uzavře jednorázový beat.',
+  'Names the silt breach the burned gossip chalk woke under the crossing.':
+    'Pojmenuje bahnitou trhlinu, kterou pod brodem probudilo spálené klepavé křídy.',
+  'Pilgrim blessing on your next Wisdom save; Caldus teaches the Soft Ledger hush-sign.':
+    'Poutnické požehnání k příštímu záchranému hodu na Moudrost; Caldus naučí znak ticha Měkkého výřezu.',
+  'Close the river ledger with shrine bounty and story XP — then Caldus names the pilgrim watch in the corridor.':
+    'Uzavři říční účetní knihu svatynní odměnou a příběhovými ZK — pak Caldus jmenuje poutnickou hlídku v chodbě.',
+  'Find the false toll rope and Rell\'s booth.':
+    'Najdi falešné výběrčí lano a Rellovo stanoviště.',
+  'Investigation or Arcana skill check (proficiency softens DC) — one attempt. Saying Detect Magic is not a cast.':
+    'Vyšetřování nebo mystika (profese sníží ST) — jeden pokus. Říct Zjisti kouzla není seslání kouzla.',
+  'Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll.':
+    'Musíš umět Zjisti kouzla a utratit slot 1. úrovně — vykreslí bariéru bez dovednostního hodu.',
+  'Dexterity trap; thieves\' tools or Mage Hand (if known) are safer approaches — failure spawns the brass shadow.':
+    'Past na Obratnost; zlodějské nářadí nebo Mágova ruka (pokud ji znáš) jsou bezpečnější — neúspěch probudí mosazný stín.',
+  'Requires thieves\' tools and training (Rogue or Sleight of Hand) — Sleight of Hand check.':
+    'Vyžaduje zlodějské nářadí a výcvik (zloděj nebo zručnost rukou) — hod na zručnost rukou.',
+  'Cast Mage Hand (cantrip) — next Dexterity manipulate check has advantage.':
+    'Seslat Mágovu ruku (trik) — další manipulační hod na Obratnost má výhodu.',
+  'Legacy default uses History; choose Religion explicitly when that is your method. Cast Guidance first (concentration d4) — skill_check consumes it.':
+    'Výchozí je Historie; zvol Náboženství, pokud je to tvá cesta. Nejprve sesli Vedení (soustředění d4) — dovednostní hod ho spotřebuje.',
+  'Legacy default uses Intimidation; choose Arcana explicitly when that is your method. Cast Guidance first (concentration d4) — skill_check consumes it.':
+    'Výchozí je Zastrašování; zvol Mystiku, pokud je to tvá cesta. Nejprve sesli Vedení (soustředění d4) — dovednostní hod ho spotřebuje.',
+  'Use Religion to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
+    'Použij Náboženství a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v engine explicitní.',
+  'Use History to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
+    'Použij Historii a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v engine explicitní.',
+  'Use Arcana to erase the brass haunt. The chosen method stays explicit in the engine.':
+    'Použij Mystiku a vymaž mosazné strašení. Zvolená metoda zůstane v engine explicitní.',
+  'Use Intimidation to erase the brass haunt. The chosen method stays explicit in the engine.':
+    'Použij Zastrašování a vymaž mosazné strašení. Zvolená metoda zůstane v engine explicitní.',
+  'Steel ends the haunt — muted brass dust and story XP when it falls; Caldus loses the warning bind would have preserved.':
+    'Ocel ukončí strašení — při pádu ztlumený mosazný prach a příběhové ZK; Caldus přijde o varování, které by svázání zachovalo.',
+  'The niche is spent — claw marks remain, but no relic hunt restarts after the Echo Ward.':
+    'Výklenek je vyčerpán — drápy zůstávají, ale po Ozvěnové stráži se hon na relikvii nespustí znovu.',
   'Sneak past sentries': 'Proklouznout kolem hlídek',
   'Bluff the captain': 'Oklamat velitele',
   'Help the wounded bandit': 'Pomoci zraněnému banditovi',

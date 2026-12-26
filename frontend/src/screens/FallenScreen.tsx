@@ -20,7 +20,7 @@ export function FallenScreen({
       <article className="fallen-card" aria-labelledby="fallen-title">
         <p className="eyebrow">{t('CHAPTER ONE')}</p>
         <h1 id="fallen-title">{t('You have fallen')}</h1>
-        <p>{t('You have fallen. The cellar falls quiet around you.')}</p>
+        <p>{t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}</p>
         <p className="fallen-meta">
           {character.name} · {character.gold} {t('gp')}
         </p>
