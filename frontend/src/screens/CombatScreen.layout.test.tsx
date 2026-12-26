@@ -216,7 +216,7 @@ describe('CombatScreen layout P0', () => {
         boss_phase: 2,
       },
     };
-    render(
+    const { container } = render(
       <CombatScreen
         character={pitCharacter}
         events={events}
@@ -232,6 +232,7 @@ describe('CombatScreen layout P0', () => {
         onRetryError={vi.fn()}
       />,
     );
+    expect(container.querySelector('.combat-boss-phase')).toHaveTextContent('The Bell Chorus');
     expect(screen.getByTestId('combat-battlefield-bell-chorus-melee')).toHaveTextContent(
       'The Bell Chorus',
     );

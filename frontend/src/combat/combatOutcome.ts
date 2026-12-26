@@ -72,7 +72,8 @@ export function shouldRetainCombatSurface(
   if (hp <= 0) return false;
   if (isCombatDefeatRespawn(events)) return false;
   if (extractCombatVictory(events) == null) return false;
-  if (!resolution) return false;
+  // Goblin scout (7 HP) can end combat on the defeat line before beats attach on the stream turn.
+  if (!resolution) return true;
   if (resolution.combat_beat_focus?.last_hero_beat_index != null) return true;
   const beats = resolution.beats;
   if (!Array.isArray(beats) || beats.length === 0) return false;

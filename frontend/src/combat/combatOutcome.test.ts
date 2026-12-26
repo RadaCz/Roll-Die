@@ -66,7 +66,7 @@ describe('combat victory screen facts', () => {
     expect(shouldRetainCombatSurface(true, false, 10, events, resolution)).toBe(true);
     expect(shouldRetainCombatSurface(true, true, 10, events, resolution)).toBe(false);
     expect(shouldRetainCombatSurface(false, false, 10, events, resolution)).toBe(false);
-    expect(shouldRetainCombatSurface(true, false, 10, events, null)).toBe(false);
+    expect(shouldRetainCombatSurface(true, false, 10, events, null)).toBe(true);
     expect(shouldRetainCombatSurface(true, false, 0, events, resolution)).toBe(false);
   });
 

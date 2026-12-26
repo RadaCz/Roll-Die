@@ -325,8 +325,8 @@ export function buildTacticalCombatHint(
   }
 
   if (wr?.can_attack === true && distanceFt <= reachFt) {
-  const wardenMeleeHint = bellWardenMeleeTacticalHint(character, distanceFt, reachFt, t);
-  if (wardenMeleeHint) return wardenMeleeHint;
+    const wardenMeleeHint = bellWardenMeleeTacticalHint(character, distanceFt, reachFt, t);
+    if (wardenMeleeHint) return wardenMeleeHint;
 
     const disengaged = Boolean(character.combat_flags?.disengaged);
     const retreatOaRisk = playerRetreatOpportunityAttackRisk(character, tactics);
