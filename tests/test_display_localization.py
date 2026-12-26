@@ -229,6 +229,21 @@ def test_closed_brass_road_arrival_beats_cs():
             "lantern hangs on the far-bank hook, not in this crypt.",
             "protějšího břehu",
         ),
+        (
+            "Black water still whispers past the stone. Mara in this corridor can still name "
+            "the deeper pulse under the ferry stones, where Green Hand brass still washes.",
+            "hlubší tep",
+        ),
+        (
+            "Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara "
+            "in the corridor still hears a deeper pulse under the ferry stones.",
+            "hlubší tep",
+        ),
+        (
+            "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel "
+            "is not his price chalk, and Mara still hears a deeper pulse at the Underground River.",
+            "hlubší tep",
+        ),
     )
     for beat, expected in beats:
         cs = display_arrival_beat(beat, "cs")
