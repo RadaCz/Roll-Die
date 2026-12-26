@@ -748,6 +748,10 @@ describe('cellar approach failure Czech presentation', () => {
       'Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.';
     expect(presentEngineEventLine(hungBuyersFail, 'cs')).toMatch(/zavěšená přívozní lucerna/);
     expect(presentEngineEventLine(hungBuyersFail, 'cs')).not.toMatch(/ask Mara|hung ferry lantern/i);
+    const caldusLantern =
+      'Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.';
+    expect(presentEngineEventLine(caldusLantern, 'cs')).toMatch(/tichá přívozní lucerna/);
+    expect(presentEngineEventLine(caldusLantern, 'cs')).not.toMatch(/quiet ferry lantern|snapped hook/i);
     const maraFear =
       'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
     expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);

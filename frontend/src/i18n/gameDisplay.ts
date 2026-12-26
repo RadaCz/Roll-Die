@@ -1684,6 +1684,18 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Tichá lucerna visí na zlomeném přívozním háku — poutníci vidí, že prázdné řetězy jsou prázdné, ne úkryt drápů.",
   "You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.":
     "Řekneš Caldusovi, že poutníci můžou přívoz projít bez lucerny. Přikývne, ale prázdné řetězy je po setmění pořád nechávají váhat.",
+  "Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.":
+    "Caldus pohlédne k říční cestě — slyšel, že tichá přívozní lucerna teď drží na zlomeném háku a prázdné řetězy se čtou jako prázdné.",
+  "Caldus keeps the brass road closed — he heard you left the snapped ferry lantern unlit, and pilgrims still hesitate at empty chains.":
+    "Caldus drží mosaznou cestu uzavřenou — slyšel, že jsi nechal zlomenou přívozní lucernu nezapálenou a poutníci pořád váhají u prázdných řetězů.",
+  "She heard a quiet ferry lantern now hangs on the snapped hook — pilgrims can see the empty chains are empty.":
+    "Slyšela, že tichá přívozní lucerna teď visí na zlomeném háku — poutníci vidí, že prázdné řetězy jsou prázdné.",
+  "She still hears pilgrims hesitate at empty ferry chains after you left the lantern unlit.":
+    "Pořád slyší, jak poutníci váhají u prázdných přívozních řetězů, když jsi lucernu nechal nezapálenou.",
+  "He heard a quiet lantern now hangs on the snapped ferry hook — leftover claw rumors lost their dark.":
+    "Slyšel, že tichá lucerna teď visí na zlomeném přívozním háku — zbylé drápové šeptandy přišly o tmu.",
+  "He heard you left the snapped ferry lantern unlit — empty chains still worry pilgrim purses after dark.":
+    "Slyšel, že jsi nechal zlomenou přívozní lucernu nezapálenou — prázdné řetězy po setmění pořád trápí poutnické měšce.",
   "You gain 25 XP for hanging the quiet ferry lantern.":
     "Získáváš 25 XP za zavěšení tiché přívozní lucerny.",
   "Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.":
