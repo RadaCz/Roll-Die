@@ -586,6 +586,32 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.',
   'You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.':
     'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.',
+  'Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.':
+    'Caldus zapíše, jak skutečné drápy pod kameny přívozu usnuly, když klepová křída shořela.',
+  'You name the steel that broke the nest — he thanks you while remarking how loud claws echoed.':
+    'Pojmenuješ ocel, která hnízdo zlomila — poděkuje ti a poznamená, jak hlasitě drápy duněly.',
+  'You bargained the nest into silence — he marks the deal in the shrine book without sermon.':
+    'Smlouváním jsi hnízdo utišil — zapíše dohodu do svatynní knihy bez kázání.',
+  'You admit the kobolds took coin to drag chalk deeper — he sighs but accepts a quiet chain.':
+    'Přiznáš, že koboldi vzali mince, aby křídu zatáhli hlouběji — povzdechne si, ale přijme tichý řetěz.',
+  'You describe hushing the nest without a claw finding stone — he bows because pilgrims cross without hearing a fight.':
+    'Popíšeš, jak jsi hnízdo utišil, aniž by dráp našel kámen — ukloní se, protože poutníci přejdou bez boje.',
+  'You show him the bound echo ward still humming on the chain link — he marks the tunnel sealed without sermon or shouted steel.':
+    'Ukážeš mu svázanou ozvěnovou ochranu, která pořád bzučí na článku řetězu — označí tunel jako zapečetěný bez kázání a bez křičené oceli.',
+  'You tell him the tunnel sleeps — he closes the claw rumor in the pilgrim ferry ledger.':
+    'Řekneš mu, že tunel spí — uzavře klepy o drápech v poutnické přívozní knize.',
+  'He asks you to stand one honest watch at the crossing — pilgrims read fear in empty chains.':
+    'Požádá tě, ať jednou poctivě hlídáš přechod — poutníci čtou strach v prázdných řetězech.',
+  'You gain 30 XP for telling Caldus the ferry is quiet.':
+    'Získáváš 30 XP za to, že jsi Caldusovi řekl, že přívoz ztichl.',
+  'Caldus closed the claw rumor in the ferry ledger — he asked you to stand one honest watch at the quiet crossing.':
+    'Caldus uzavřel klepy o drápech v přívozní knize — požádal tě, ať jednou poctivě hlídáš tichý přechod.',
+  'The corridor still breathes toward a quiet ferry — Caldus at the shrine still needs the word of how the nest slept.':
+    'Chodba pořád dýchá k tichému přívozu — Caldus ve svatyni pořád potřebuje slovo o tom, jak hnízdo usnulo.',
+  'The corridor still leads to a quiet ferry — Caldus asked you to stand one honest watch at the crossing.':
+    'Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.',
+  "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
+    'Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1428,6 +1454,32 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.",
   "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.":
     "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.",
+  "Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.":
+    "Caldus zapíše, jak skutečné drápy pod kameny přívozu usnuly, když klepová křída shořela.",
+  "You name the steel that broke the nest — he thanks you while remarking how loud claws echoed.":
+    "Pojmenuješ ocel, která hnízdo zlomila — poděkuje ti a poznamená, jak hlasitě drápy duněly.",
+  "You bargained the nest into silence — he marks the deal in the shrine book without sermon.":
+    "Smlouváním jsi hnízdo utišil — zapíše dohodu do svatynní knihy bez kázání.",
+  "You admit the kobolds took coin to drag chalk deeper — he sighs but accepts a quiet chain.":
+    "Přiznáš, že koboldi vzali mince, aby křídu zatáhli hlouběji — povzdechne si, ale přijme tichý řetěz.",
+  "You describe hushing the nest without a claw finding stone — he bows because pilgrims cross without hearing a fight.":
+    "Popíšeš, jak jsi hnízdo utišil, aniž by dráp našel kámen — ukloní se, protože poutníci přejdou bez boje.",
+  "You show him the bound echo ward still humming on the chain link — he marks the tunnel sealed without sermon or shouted steel.":
+    "Ukážeš mu svázanou ozvěnovou ochranu, která pořád bzučí na článku řetězu — označí tunel jako zapečetěný bez kázání a bez křičené oceli.",
+  "You tell him the tunnel sleeps — he closes the claw rumor in the pilgrim ferry ledger.":
+    "Řekneš mu, že tunel spí — uzavře klepy o drápech v poutnické přívozní knize.",
+  "He asks you to stand one honest watch at the crossing — pilgrims read fear in empty chains.":
+    "Požádá tě, ať jednou poctivě hlídáš přechod — poutníci čtou strach v prázdných řetězech.",
+  "You gain 30 XP for telling Caldus the ferry is quiet.":
+    "Získáváš 30 XP za to, že jsi Caldusovi řekl, že přívoz ztichl.",
+  "Caldus closed the claw rumor in the ferry ledger — he asked you to stand one honest watch at the quiet crossing.":
+    "Caldus uzavřel klepy o drápech v přívozní knize — požádal tě, ať jednou poctivě hlídáš tichý přechod.",
+  "The corridor still breathes toward a quiet ferry — Caldus at the shrine still needs the word of how the nest slept.":
+    "Chodba pořád dýchá k tichému přívozu — Caldus ve svatyni pořád potřebuje slovo o tom, jak hnízdo usnulo.",
+  "The corridor still leads to a quiet ferry — Caldus asked you to stand one honest watch at the crossing.":
+    "Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.",
+  "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
+    "Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

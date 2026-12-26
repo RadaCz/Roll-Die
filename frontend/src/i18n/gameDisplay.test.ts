@@ -691,5 +691,9 @@ describe('cellar approach failure Czech presentation', () => {
     const nest = 'The kobold nest breaks — stolen shrine chalk spills into the black water.';
     expect(presentEngineEventLine(nest, 'cs')).toMatch(/koboldí hnízdo/i);
     expect(presentEngineEventLine(nest, 'cs')).not.toMatch(/kobold nest breaks/i);
+    const report =
+      'Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.';
+    expect(presentEngineEventLine(report, 'cs')).toMatch(/kameny přívozu/i);
+    expect(presentEngineEventLine(report, 'cs')).not.toMatch(/gossip chalk/i);
   });
 });

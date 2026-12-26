@@ -715,6 +715,12 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně zapomenutých — ohlas, jak jsi bahenní průlom utišil, aby poutníci přestali platit daň z fám za drápy, které už usnuly.',
   'Tell Caldus the ferry is quiet via Sunken Corridor':
     'Řekni Caldusovi, že přívoz ztichl přes Potopenou chodbu',
+  'Stand watch at the quiet ferry': 'Stůj hlídku u tichého přívozu',
+  'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator braid your class into what you invent.':
+    'Na Podzemní řece jednou ohlídej přechod — zloději čtou mastnotu drápů, bojovníci ukážou ocel, kněží požehnají poutníkům. V režimu Normal volný text nechá vypravěče vplést tvou třídu do toho, co vymyslíš.',
+  'Quiet ferry watch': 'Hlídka u tichého přívozu',
+  'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.':
+    'Stůj jednu poctivou hlídku u Podzemní řeky — tvá třída čte kameny jinak. Volný text v režimu Normal nechá vypravěče vplést to, co vymyslíš.',
   'Ferry breach closed': 'Přívozní průlom uzavřen',
   'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
     'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',

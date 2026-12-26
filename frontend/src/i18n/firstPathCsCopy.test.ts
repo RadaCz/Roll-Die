@@ -220,5 +220,11 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(quell).toMatch(/přívozním řetězem/);
     expect(quell).not.toMatch(/ferry chain|tunnel kobolds|hush/i);
     expect(t('Tell Caldus the ferry is quiet via Sunken Corridor')).toMatch(/Potopenou chodbu/);
+    expect(t('Stand watch at the quiet ferry')).toMatch(/tichého přívozu/);
+    const watch = t(
+      'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator braid your class into what you invent.',
+    );
+    expect(watch).toMatch(/Podzemní řece/);
+    expect(watch).not.toMatch(/Underground River|claw grease/i);
   });
 });
