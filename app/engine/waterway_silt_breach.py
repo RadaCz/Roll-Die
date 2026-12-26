@@ -537,7 +537,7 @@ def try_sting_ferry_rumormonger(
     )
     events.extend(xp_events)
     events.append(
-        "Chapter One's brass road is closed — on Normal billing, free text still resolves through the engine "
+        "The brass road is closed — on Normal, free text still resolves through the engine "
         "if you invent schemes; Lite stays on prepared chips."
     )
     return TurnResult(
