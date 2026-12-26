@@ -1,0 +1,272 @@
+"""L7–L10 core class features for the four MVP classes."""
+
+from __future__ import annotations
+
+import random
+from dataclasses import asdict
+
+from app.engine.class_features import (
+    destroy_undead_applies,
+    evasion_adjusted_damage,
+    use_divine_intervention,
+    use_turn_undead,
+)
+from app.engine.combat_effects import SaveEffectDefinition, resolve_save_effect
+from app.engine.equipment import load_character_state
+from app.engine.intent import CLASS_FEATURE, parse_action_intent
+from app.engine.models import MonsterState
+from app.engine.ruleset_v1 import public_summary
+from app.engine.saving_throws import SavingThrowRequest, perform_saving_throw
+from app.engine.service import GameEngine, XP_THRESHOLD
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
+
+
+def _hero(character_class: str, seed: int = 11) -> tuple[GameEngine, object]:
+    game = GameEngine(random.Random(seed))
+    hero = game.create_character(1, "Hero", "human", character_class)
+    return game, hero
+
+
+def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
+    while hero.level < target_level:
+        hero.xp += XP_THRESHOLD
+        game._level_up(hero)
+        resolve_pending_ability_choice_for_test(game, hero)
+        if hero.pending_expertise_choice:
+            from app.engine.class_features import remaining_expertise_candidates
+
+            extra = remaining_expertise_candidates(hero)[:2]
+            game.resolve_action(hero, f"Gain expertise in {extra[0]} and {extra[1]}", None)
+
+
+def test_public_summary_lists_l7_l10_core_features_and_honest_gaps():
+    notes = public_summary()["notes"]
+    assert "Rogue Evasion" in notes
+    assert "Fighter Indomitable" in notes
+    assert "Divine Intervention" in notes
+    assert "higher slots upcast" in notes
+    assert "native 4th" in notes
+    assert "Martial Archetype" in notes
+
+
+def test_rogue_level_seven_gains_evasion():
+    game, hero = _hero("rogue")
+    _level_up_to(game, hero, 6)
+    hero.xp += XP_THRESHOLD
+    events, facts = game._level_up(hero)
+    assert hero.level == 7
+    assert hero.evasion_available is True
+    assert "Evasion" in facts["class_features_gained"]
+    assert any("Evasion" in event for event in events)
+
+
+def test_evasion_rewrites_dexterity_half_damage_only():
+    game, hero = _hero("rogue")
+    hero.level = 7
+    hero.evasion_available = True
+    none, note = evasion_adjusted_damage(
+        hero,
+        ability="dexterity",
+        on_success="half",
+        success=True,
+        rolled_total=11,
+        damage=5,
+    )
+    half, fail_note = evasion_adjusted_damage(
+        hero,
+        ability="dexterity",
+        on_success="half",
+        success=False,
+        rolled_total=11,
+        damage=11,
+    )
+    unchanged, empty = evasion_adjusted_damage(
+        hero,
+        ability="constitution",
+        on_success="half",
+        success=True,
+        rolled_total=11,
+        damage=5,
+    )
+    assert none == 0 and "no damage" in note
+    assert half == 5 and "half damage" in fail_note
+    assert unchanged == 5 and empty == ""
+
+
+def test_evasion_applies_on_save_effect_resolution():
+    game, hero = _hero("rogue")
+    hero.level = 7
+    hero.evasion_available = True
+    hero.hp = 20
+    hero.max_hp = 20
+    game.rng.randint = lambda _a, _b: 20
+    hazard = SaveEffectDefinition(
+        ability="dexterity",
+        dc=10,
+        damage_dice="2d6",
+        damage_bonus=0,
+        on_fail="full",
+        on_success="half",
+        source="test",
+        source_id="fire_burst",
+        context_en="A burst of fire.",
+        outcome_success_en="You duck.",
+        outcome_fail_en="Fire washes over you.",
+    )
+    result, damage, events = resolve_save_effect(game, hero, hazard)
+    assert result.success
+    assert damage == 0
+    assert hero.hp == 20
+    assert any("Evasion" in event for event in events)
+
+
+def test_cleric_level_eight_destroy_undead_kills_ghoul():
+    game, hero = _hero("cleric")
+    _level_up_to(game, hero, 8)
+    assert hero.destroy_undead_available is True
+    assert destroy_undead_applies(hero, "ghoul")
+    hero.in_combat = True
+    hero.channel_divinity_available = True
+    hero.channel_divinity_uses_spent = 0
+    ghoul = MonsterState(
+        name="Cellar ghoul",
+        hp=22,
+        max_hp=22,
+        saving_throws={"wisdom": 0},
+        template_key="ghoul",
+    )
+    game.rng.randint = lambda _a, _b: 1
+    ok, _, facts = use_turn_undead(game, hero, ghoul)
+    assert ok and facts.get("destroyed")
+    assert ghoul.hp == 0
+
+
+def test_fighter_level_nine_gains_indomitable_and_rerolls_failed_save():
+    game, hero = _hero("fighter")
+    _level_up_to(game, hero, 8)
+    hero.xp += XP_THRESHOLD
+    events, facts = game._level_up(hero)
+    assert hero.level == 9
+    assert hero.indomitable_available is True
+    assert "Indomitable" in facts["class_features_gained"]
+    rolls = iter([1, 20])
+    game.rng.randint = lambda _a, _b: next(rolls)
+    result = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("wisdom", 15, "test", "indomitable"),
+    )
+    assert result.success
+    assert result.d20_roll == 20
+    assert "Indomitable" in result.lucky_note
+    assert hero.indomitable_available is False
+
+
+def test_spent_indomitable_does_not_reroll_and_returns_on_long_rest():
+    game, hero = _hero("fighter")
+    hero.level = 9
+    hero.indomitable_available = False
+    hero.quest_flags["indomitable_granted"] = True
+    game.rng.randint = lambda _a, _b: 1
+    result = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("wisdom", 15, "test", "spent"),
+    )
+    assert result.success is False
+    from app.engine.class_features import on_long_rest_class_features
+
+    notes = on_long_rest_class_features(hero)
+    assert hero.indomitable_available is True
+    assert any("Indomitable" in note for note in notes)
+
+
+def test_legacy_fighter_nine_plus_is_granted_indomitable_on_load():
+    game, hero = _hero("fighter")
+    hero.level = 10
+    hero.indomitable_available = False
+    hero.quest_flags.pop("indomitable_granted", None)
+    loaded = load_character_state(asdict(hero))
+    assert loaded.indomitable_available is True
+    loaded.indomitable_available = False
+    again = load_character_state(asdict(loaded))
+    assert again.indomitable_available is False
+
+
+def test_cleric_level_ten_divine_intervention_intent_and_failure():
+    parsed = parse_action_intent("Divine Intervention")
+    assert parsed.kind == CLASS_FEATURE
+    assert parsed.class_feature == "divine_intervention"
+    czech = parse_action_intent("božský zásah")
+    assert czech.class_feature == "divine_intervention"
+
+    game, hero = _hero("cleric")
+    _level_up_to(game, hero, 10)
+    assert hero.divine_intervention_available is True
+    hero.hp = 4
+    game.rng.randint = lambda _a, _b: 100
+    ok, lines, facts = use_divine_intervention(game, hero, None)
+    assert ok and facts["success"] is False
+    assert hero.hp == 4
+    assert hero.divine_intervention_available is False
+    assert any("unanswered" in line for line in lines)
+
+
+def test_divine_intervention_success_heals_and_locks_seven_long_rests():
+    game, hero = _hero("cleric")
+    hero.level = 10
+    hero.divine_intervention_available = True
+    hero.quest_flags["divine_intervention_granted"] = True
+    hero.hp = 3
+    hero.max_hp = 40
+    game.rng.randint = lambda _a, _b: 7
+    ok, _, facts = use_divine_intervention(game, hero, None)
+    assert ok and facts["success"] is True
+    assert hero.hp == 40
+    assert hero.divine_intervention_lock_long_rests == 7
+    from app.engine.class_features import on_long_rest_class_features
+
+    for remaining in range(6, 0, -1):
+        on_long_rest_class_features(hero)
+        assert hero.divine_intervention_available is False
+        assert hero.divine_intervention_lock_long_rests == remaining
+    on_long_rest_class_features(hero)
+    assert hero.divine_intervention_lock_long_rests == 0
+    assert hero.divine_intervention_available is True
+
+
+def test_wizard_level_seven_gains_fourth_level_slot_and_fireball_upcasts():
+    game, hero = _hero("wizard")
+    _level_up_to(game, hero, 7)
+    assert hero.max_spell_slots.get(4) == 1
+    hero.known_spells = list(dict.fromkeys([*hero.known_spells, "Fireball"]))
+    hero.prepared_spells = list(dict.fromkeys([*hero.prepared_spells, "Fireball"]))
+    hero.spell_slots = {4: 1}
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    game.rng.randint = lambda _a, _b: 1
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=200,
+        max_hp=200,
+        armor_class=10,
+        saving_throws={"dexterity": -10},
+    )
+    result, _ = game.resolve_action(hero, "cast Fireball", monster)
+    assert result.spell_facts["slot_level"] == 4
+    assert result.spell_facts["effect"]["damage"] == 9
+
+
+def test_level_features_survive_reload():
+    game, rogue = _hero("rogue")
+    _level_up_to(game, rogue, 7)
+    loaded = load_character_state(asdict(rogue))
+    assert loaded.evasion_available is True
+    game, fighter = _hero("fighter", seed=12)
+    _level_up_to(game, fighter, 9)
+    loaded_fighter = load_character_state(asdict(fighter))
+    assert loaded_fighter.indomitable_available is True
+    game, cleric = _hero("cleric", seed=13)
+    _level_up_to(game, cleric, 10)
+    loaded_cleric = load_character_state(asdict(cleric))
+    assert loaded_cleric.divine_intervention_available is True

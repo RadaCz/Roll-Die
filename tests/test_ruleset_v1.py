@@ -25,6 +25,9 @@ def test_public_summary_matches_playable_level_ten_rules():
     assert "two more at level 6" in notes
     assert "Rogue Expertise 6" not in notes
     assert "feats are unsupported" in notes
+    assert "Rogue Evasion" in notes
+    assert "Fighter Indomitable" in notes
+    assert "Divine Intervention" in notes
 
 
 def test_mvp_race_and_class_sets():

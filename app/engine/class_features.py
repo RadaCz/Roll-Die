@@ -379,6 +379,8 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
     elif grants_asi_at_level(klass, level):
         offer_ability_score_improvement(character, level)
         mechanical.append("Ability Score Improvement (choose +2 or +1/+1)")
+        if level == 8 and klass == "cleric":
+            mechanical.append("Destroy Undead (CR 1)")
     elif level == 6 and klass == "rogue":
         offer_rogue_expertise_choice(character)
         mechanical.append("Expertise (choose two more skills)")
@@ -398,6 +400,23 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
             mechanical.append("3rd-level Spell Slots")
         elif klass in {"warlock"}:
             mechanical.append("2nd-level Pact Slots (upgraded)")
+    elif level == 6 and klass == "cleric":
+        mechanical.append("Channel Divinity (2 uses)")
+    elif level == 7 and klass == "rogue":
+        character.evasion_available = True
+        mechanical.append("Evasion")
+    elif level == 7 and klass in {"cleric", "wizard"}:
+        mechanical.append("4th-level Spell Slots")
+    elif level == 9 and klass == "fighter":
+        character.indomitable_available = True
+        character.quest_flags["indomitable_granted"] = True
+        mechanical.append("Indomitable")
+    elif level == 9 and klass in {"cleric", "wizard"}:
+        mechanical.append("5th-level Spell Slots")
+    elif level == 10 and klass == "cleric":
+        character.divine_intervention_available = True
+        character.quest_flags["divine_intervention_granted"] = True
+        mechanical.append("Divine Intervention")
     return mechanical, deferred
 
 
@@ -424,6 +443,17 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
     if character.character_class == "cleric" and character.level >= 5:
         if not getattr(character, "destroy_undead_available", False):
             character.destroy_undead_available = True
+    if character.character_class == "rogue" and character.level >= 7:
+        character.evasion_available = True
+    if character.character_class == "fighter" and character.level >= 9:
+        if not character.quest_flags.get("indomitable_granted"):
+            character.indomitable_available = True
+            character.quest_flags["indomitable_granted"] = True
+    if character.character_class == "cleric" and character.level >= 10:
+        if not character.quest_flags.get("divine_intervention_granted"):
+            if int(getattr(character, "divine_intervention_lock_long_rests", 0) or 0) <= 0:
+                character.divine_intervention_available = True
+            character.quest_flags["divine_intervention_granted"] = True
     _backfill_missed_ability_score_improvements(character)
     _backfill_missed_rogue_expertise(character)
 
@@ -469,6 +499,117 @@ def use_action_surge(character: CharacterState) -> tuple[bool, list[str], dict]:
     return True, ["Action Surge! You can take another action this turn."], facts
 
 
+def restore_long_rest_class_features(character: CharacterState) -> list[str]:
+    """Restore long-rest class resources that are not short-rest features."""
+    notes: list[str] = []
+    if character.character_class == "fighter" and character.level >= 9:
+        if not character.indomitable_available:
+            character.indomitable_available = True
+            notes.append("Indomitable is available again.")
+        character.quest_flags["indomitable_granted"] = True
+    if character.character_class == "cleric" and character.level >= 10:
+        lock = max(0, int(getattr(character, "divine_intervention_lock_long_rests", 0) or 0))
+        if lock > 0:
+            lock -= 1
+            character.divine_intervention_lock_long_rests = lock
+            if lock == 0:
+                character.divine_intervention_available = True
+                notes.append("Divine Intervention is available again.")
+            else:
+                character.divine_intervention_available = False
+                notes.append(
+                    f"Divine Intervention remains spent for {lock} more long rest(s)."
+                )
+        elif not character.divine_intervention_available:
+            character.divine_intervention_available = True
+            notes.append("Divine Intervention is available again.")
+        character.quest_flags["divine_intervention_granted"] = True
+    return notes
+
+
+def evasion_adjusted_damage(
+    character: CharacterState,
+    *,
+    ability: str,
+    on_success: str,
+    success: bool,
+    rolled_total: int,
+    damage: int,
+) -> tuple[int, str]:
+    """SRD Evasion: DEX save for half → 0 on success, half on failure."""
+    if not getattr(character, "evasion_available", False):
+        return damage, ""
+    if (ability or "").casefold() != "dexterity" or on_success != "half":
+        return damage, ""
+    if success:
+        return 0, "Evasion: you take no damage."
+    return max(0, rolled_total // 2), "Evasion: you take half damage."
+
+
+def use_divine_intervention(
+    engine: GameEngine,
+    character: CharacterState,
+    monster: MonsterState | None,
+) -> tuple[bool, list[str], dict]:
+    """Cleric L10 Divine Intervention.
+
+    SRD: action, d100 ≤ cleric level. Success is DM-chosen; this MVP uses a
+    documented Life Domain house rule because the Mini App has no human DM
+    and no calendar: restore the cleric to full HP, turn the current undead
+    foe if one is fighting, then lock the feature for seven long rests.
+    Failure spends it until the next long rest.
+    """
+    if character.character_class != "cleric" or character.level < 10:
+        return False, ["Divine Intervention requires a level 10 cleric."], {}
+    lock = max(0, int(getattr(character, "divine_intervention_lock_long_rests", 0) or 0))
+    if lock > 0 or not character.divine_intervention_available:
+        return False, ["Divine Intervention is spent."], {}
+    roll = engine.rng.randint(1, 100)
+    facts = {
+        "kind": "divine_intervention",
+        "d100": roll,
+        "success": roll <= character.level,
+    }
+    character.divine_intervention_available = False
+    if roll > character.level:
+        character.divine_intervention_lock_long_rests = 0
+        return (
+            True,
+            [
+                f"Divine Intervention — d100 roll {roll} vs {character.level}: "
+                "the plea goes unanswered. You can try again after a long rest."
+            ],
+            facts,
+        )
+    character.divine_intervention_lock_long_rests = 7
+    before = character.hp
+    character.hp = character.max_hp
+    gained = character.hp - before
+    lines = [
+        f"Divine Intervention — d100 roll {roll} vs {character.level}: "
+        f"a Life Domain miracle restores {gained} HP. Your HP: {character.hp}/{character.max_hp}.",
+        "House rule: without a human DM, success restores you to full HP and turns a current undead foe. "
+        "The feature stays spent for seven long rests.",
+    ]
+    facts["healing"] = gained
+    facts["hp_after"] = character.hp
+    if monster is not None and character.in_combat:
+        from .encounters import monster_template_key
+        from .conditions import TURNED_ID, apply_monster_condition
+
+        key = monster_template_key(monster)
+        if is_undead_template(key) and monster.hp > 0:
+            apply_monster_condition(
+                monster,
+                TURNED_ID,
+                "divine_intervention",
+                applied_at_round=character.combat_round,
+            )
+            facts["turned"] = True
+            lines.append(f"{monster.name} is turned by the intervention.")
+    return True, lines, facts
+
+
 def on_short_rest_class_features(character: CharacterState) -> list[str]:
     from .feature_resources import restore_short_rest_exhaustible_features
 
@@ -500,6 +641,7 @@ def on_long_rest_class_features(character: CharacterState) -> list[str]:
     # wizard Arcane Recovery here — long rest resets the long-rest cycle instead.
     notes = restore_short_rest_exhaustible_features(character)
     notes.extend(clear_aid_hp_bonus(character))
+    notes.extend(restore_long_rest_class_features(character))
     if character.character_class == "wizard":
         changed = (not character.arcane_recovery_available) or character.arcane_recovery_ready
         character.arcane_recovery_available = True
@@ -712,18 +854,31 @@ def is_undead_template(template_key: str) -> bool:
     return key in UNDEAD_MONSTER_KEYS
 
 
+# SRD Destroy Undead CR steps that fall inside the MVP cap.
+DESTROY_UNDEAD_CR1_TEMPLATE_KEYS = frozenset({"ghoul"})
+
+
 def destroy_undead_applies(character: CharacterState, template_key: str) -> bool:
-    """L5+ Destroy Undead: on failed Turn Undead save, eligible low-CR undead are destroyed."""
+    """L5+ Destroy Undead: failed Turn Undead destroys eligible undead.
+
+    L5–L7: CR 1/2 or lower (skeleton, zombie, shadow). L8+: also CR 1 (ghoul).
+    """
     if not getattr(character, "destroy_undead_available", False):
         return False
     if template_key in UNDEAD_DESTROYABLE_TEMPLATE_KEYS:
+        return True
+    if character.level >= 8 and template_key in DESTROY_UNDEAD_CR1_TEMPLATE_KEYS:
         return True
     from .encounters import MONSTERS
 
     template = MONSTERS.get(template_key)
     if template is None:
         return False
-    return template.tier <= 1 and template_key in UNDEAD_MONSTER_KEYS
+    if template_key not in UNDEAD_MONSTER_KEYS:
+        return False
+    if template.tier <= 1:
+        return True
+    return character.level >= 8 and template.tier <= 2
 
 
 def preserve_life_validation_error(character: CharacterState) -> str | None:
@@ -1007,6 +1162,9 @@ def public_class_feature_summary(character: CharacterState) -> dict:
         "arcane_recovery_available": character.arcane_recovery_available,
         "arcane_recovery_ready": character.arcane_recovery_ready,
         "sneak_attack_dice": sneak_attack_dice(character.level) if character.character_class == "rogue" else None,
+        "evasion_available": bool(getattr(character, "evasion_available", False)),
+        "indomitable_available": bool(getattr(character, "indomitable_available", False)),
+        "divine_intervention_available": bool(getattr(character, "divine_intervention_available", False)),
     }
     if character.character_class == "wizard":
         summary["spellbook_size"] = len([s for s in character.known_spells if (spell_level(s) or 0) > 0])

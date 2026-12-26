@@ -73,7 +73,7 @@ Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **
 ## 7. Neslibovat hráči (co engine ještě nemá nebo UI neprodává)
 
 - Úrovně **> 10** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
-- L6–L10: Fighter Indomitable / archetyp, Rogue Evasion, Cleric 4.–5. kouzla, Wizard tradice. Full caster sloty do L10 existují; modelované bojové efekty končí na 3. úrovni kouzel. Cleric má 2 použití Channel Divinity od L6. Rogue na L6 volí další 2 Expertise dovednosti.
+- L6–L10: subclass (Martial Archetype, Roguish Archetype, Arcane Tradition) zůstává jen popisná. Rogue má Evasion od L7. Cleric Destroy Undead na L8 ničí i CR 1 (ghoul). Fighter má Indomitable od L9 (house rule: neúspěšný hod se automaticky opakuje a platí druhý výsledek). Cleric má Divine Intervention na L10 (house rule: d100 ≤ úroveň obnoví plné HP a zažene aktuálního nemrtvého; úspěch zamkne schopnost na sedm dlouhých odpočinků, protože engine nemá kalendář ani lidského DM). Full caster sloty do L10 existují; nativní modelovaná kouzla končí na 3. úrovni, vyšší sloty umí tyto efekty upcastovat. Cleric má 2 použití Channel Divinity od L6. Rogue na L6 volí další 2 Expertise dovednosti.
 - Další Cleric domény mimo Life
 - Plná iniciativa s více protivníky současně, death saves, většina SRD stavů mimo MVP sadu
 - Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**

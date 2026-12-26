@@ -50,6 +50,10 @@ SPARE_THE_DYING_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ACTION_SURGE_PATTERN = re.compile(r"\b(?:action surge|p?ř?íval akce)\b", re.IGNORECASE)
+DIVINE_INTERVENTION_PATTERN = re.compile(
+    r"\b(?:divine intervention|bo[zž]sk[yý]\s+z[aá]sah)\b",
+    re.IGNORECASE,
+)
 DISENGAGE_PATTERN = re.compile(
     r"\b(?:disengage|disengaging|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
     re.IGNORECASE,
@@ -515,6 +519,7 @@ def _matched_kinds(text: str) -> set[str]:
         or TURN_UNDEAD_PATTERN.search(text)
         or ACTION_SURGE_PATTERN.search(text)
         or UNCANNY_DODGE_PATTERN.search(text)
+        or DIVINE_INTERVENTION_PATTERN.search(text)
     ):
         found.add(CLASS_FEATURE)
     if END_TURN_PATTERN.search(text):
@@ -650,6 +655,8 @@ def parse_action_intent(action: str) -> ActionIntent:
                     feature = "preserve_life"
                 elif UNCANNY_DODGE_PATTERN.search(text):
                     feature = "uncanny_dodge"
+                elif DIVINE_INTERVENTION_PATTERN.search(text):
+                    feature = "divine_intervention"
                 else:
                     feature = "hide"
             if kind == COMBAT_MOVE:

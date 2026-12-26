@@ -162,6 +162,18 @@ def resolve_save_effect(
         else:
             damage = _apply_damage_multiplier(rolled.total, definition.on_fail)
             tail = definition.outcome_fail_en
+        from .class_features import evasion_adjusted_damage
+
+        damage, evasion_note = evasion_adjusted_damage(
+            character,
+            ability=definition.ability,
+            on_success=definition.on_success,
+            success=result.success,
+            rolled_total=rolled.total,
+            damage=damage,
+        )
+        if evasion_note:
+            events.append(evasion_note)
         if damage > 0:
             from .race_features import apply_poison_damage_resistance
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import TYPE_CHECKING, Callable
 
 from .catalog import ABILITY_ORDER
@@ -214,7 +214,7 @@ def perform_saving_throw(
 
     total = natural + modifier
     success = total >= request.dc
-    return SavingThrowResult(
+    result = SavingThrowResult(
         ability=request.ability,
         dc=request.dc,
         d20_roll=natural,
@@ -236,6 +236,20 @@ def perform_saving_throw(
         actor_name=character.name,
         modifier_breakdown=tuple(modifier_breakdown),
     )
+    # House rule: the Mini App has no pending-choice window on most saves, so a
+    # level 9+ fighter automatically spends Indomitable on a failed save and
+    # must use the second roll. Paralyzed auto-failures stay failed.
+    if (
+        not result.success
+        and character.character_class == "fighter"
+        and character.level >= 9
+        and getattr(character, "indomitable_available", False)
+    ):
+        character.indomitable_available = False
+        rerolled = perform_saving_throw(engine, character, request, roll_d20=roll_d20)
+        note = f"{rerolled.lucky_note} Indomitable reroll — the second save stands.".strip()
+        return replace(rerolled, lucky_note=f" {note}" if not note.startswith(" ") else note)
+    return result
 
 
 def perform_monster_saving_throw(

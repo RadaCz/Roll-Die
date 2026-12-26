@@ -96,6 +96,11 @@ class CharacterState:
     pending_ability_score_improvement: bool = False
     # Rogue 6: two additional Expertise skills must be chosen before another turn.
     pending_expertise_choice: bool = False
+    # L7–L10 core class features. Defaulted so legacy JSON saves still decode.
+    evasion_available: bool = False
+    indomitable_available: bool = False
+    divine_intervention_available: bool = False
+    divine_intervention_lock_long_rests: int = 0
 
 @dataclass
 class MonsterState:
