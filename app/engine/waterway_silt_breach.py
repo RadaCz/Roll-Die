@@ -793,7 +793,7 @@ def try_post_brass_creative_intent(
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after "
             "Caldus burned the gossip chalk.",
-            "Chapter One's brass road stays closed; you still own travel chips and every honest scheme in free text.",
+            "The brass road stays closed; you still own travel chips and every honest scheme in free text.",
         ]
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
