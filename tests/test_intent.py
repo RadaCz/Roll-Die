@@ -42,6 +42,8 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("look around").kind == EXPLORE
     assert parse_action_intent("rozhlédnu se").kind == EXPLORE
     assert parse_action_intent("vypiju léčivý lektvar").kind == USE_ITEM
+    assert parse_action_intent("present the Echo warning charm").kind == USE_ITEM
+    assert parse_action_intent("present the Echo warning charm to Caldus").kind == USE_ITEM
     assert parse_action_intent("prohledám zdi").kind == EXPLORE
     assert parse_action_intent("zeptám se Mary na hlubší tep").kind == TALK
     assert parse_action_intent("když jsou dveře zamčené, prohledám zdi").kind == EXPLORE

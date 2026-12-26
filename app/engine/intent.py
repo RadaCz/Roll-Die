@@ -132,7 +132,7 @@ SHOP_PATTERN = re.compile(
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|použij|vypij)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
+    r"\b(?:use|drink|pouzij|použij|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
     r"(?:(?:healing|léčiv\w*|leciv\w*)\s+)?(?:potion|item|lektvar)|"
     r"echo\s+warning\s+charm|warning\s+charm|"
     r"muted\s+brass\s+dust|brass\s+dust"
