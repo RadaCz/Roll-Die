@@ -232,7 +232,9 @@ describe('CombatScreen layout P0', () => {
         onRetryError={vi.fn()}
       />,
     );
-    expect(screen.getByText('The Bell Chorus')).toBeInTheDocument();
+    expect(screen.getByTestId('combat-battlefield-bell-chorus-melee')).toHaveTextContent(
+      'The Bell Chorus',
+    );
   });
 
   it('mounts adventure journal when combat ended but combat surface retained for chips', () => {
