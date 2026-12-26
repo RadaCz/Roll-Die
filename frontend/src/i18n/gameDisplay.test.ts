@@ -680,5 +680,13 @@ describe('cellar approach failure Czech presentation', () => {
     expect(displayInventoryLabel('Wet brass chalk scrap', 'cs')).toBe(
       'útržek mokré mosazné křídy',
     );
+    const mara =
+      'Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.';
+    expect(presentEngineEventLine(mara, 'cs')).toMatch(/Mara/);
+    expect(presentEngineEventLine(mara, 'cs')).not.toMatch(/gossip board|fence chalk/i);
+    const scout =
+      'Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.';
+    expect(presentEngineEventLine(scout, 'cs')).toMatch(/bahenní tunel/i);
+    expect(presentEngineEventLine(scout, 'cs')).not.toMatch(/silt tunnel|market gossip/i);
   });
 });

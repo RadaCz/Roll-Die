@@ -693,6 +693,11 @@ const cs: Record<string, string> = {
     'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila. Kryptové ticho ti může umožnit průzkum, aniž bys probudil hnízdo.',
   'Reach the ferry crossing via Sunken Corridor': 'Dojdi k přívoznímu přechodu přes Potopenou chodbu',
   'Ask Mara about the ferry claws': 'Zeptej se Mary na přívozní drápy',
+  'Bargain with the tunnel kobolds': 'Smlouvej s koboldy v tunelu',
+  'Pay off the tunnel kobolds': 'Vyplať koboldy v tunelu',
+  'Fight the tunnel kobolds': 'Bojuj s koboldy v tunelu',
+  'Hush the silt tunnel': 'Utiš bahenní tunel',
+  'Ward the silt tunnel': 'Chraň bahenní tunel',
   'Ask Caldus about the ferry threat': 'Zeptej se Calduse na přívozní hrozbu',
   'Burning the gossip chalk stirred claws under the ferry stones — ask Caldus at the shrine what woke in the silt.':
     'Spálení klepové křídy pohnulo drápy pod kameny přívozu — zeptej se Calduse ve svatyni, co se v bahně probudilo.',

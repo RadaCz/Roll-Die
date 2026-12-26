@@ -212,5 +212,12 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(hint).not.toMatch(/Underground River|kobold tunnel/i);
     expect(t('Reach the ferry crossing via Sunken Corridor')).toMatch(/Potopenou chodbu/);
     expect(t('Ask Mara about the ferry claws')).toMatch(/přívozní drápy/);
+    expect(t('Bargain with the tunnel kobolds')).toMatch(/koboldy/);
+    expect(t('Fight the tunnel kobolds')).toMatch(/koboldy/);
+    const quell = t(
+      'Under the ferry chain, deal with the kobolds: bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.',
+    );
+    expect(quell).toMatch(/přívozním řetězem/);
+    expect(quell).not.toMatch(/ferry chain|tunnel kobolds/i);
   });
 });

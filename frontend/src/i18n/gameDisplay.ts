@@ -554,6 +554,24 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.',
   'The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.':
     'Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.',
+  'Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.':
+    'Mara sleduje mokré stopy drápů podél kamenů řetězu — koboldi kopali za fámovým prknem, zatímco Nib prodával plotovou křídu.',
+  'She marks which ferry link still hides their tunnel mouth; your next river scout should read easier.':
+    'Označí, který přívozní článek pořád skrývá ústí jejich tunelu; příští říční průzkum by se měl číst snáz.',
+  'Your pilgrim watch already logged runner gossip — she folds that into her chalk map.':
+    'Tvá poutnická hlídka už zapsala klepy běžců — ona je zanese do své křídové mapy.',
+  'Silt clouds the tunnel mouth — try again when Mara or Caldus briefed you better.':
+    'Bahno zakrývá ústí tunelu — zkus to znovu, až tě Mara nebo Caldus lépe poučí.',
+  'Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.':
+    'Pod přívozním řetězem najdeš bahenní tunel — koboldi syčí nad chrámovou křídou, kterou ukradli, když tržní klepy maskovaly jejich kopání.',
+  'Deal, buy them off, or fight before pilgrims cross.':
+    'Smlouvej, vyplať je, nebo bojuj, než poutníci přejdou.',
+  'Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.':
+    'Ocel tohle bahno už jednou probudila — drápy zůstávají neklidné; samotná nenápadnost je neusne.',
+  'The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.':
+    'Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.',
+  'Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.':
+    'Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1364,6 +1382,24 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.",
   "The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.":
     "Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.",
+  "Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.":
+    "Mara sleduje mokré stopy drápů podél kamenů řetězu — koboldi kopali za fámovým prknem, zatímco Nib prodával plotovou křídu.",
+  "She marks which ferry link still hides their tunnel mouth; your next river scout should read easier.":
+    "Označí, který přívozní článek pořád skrývá ústí jejich tunelu; příští říční průzkum by se měl číst snáz.",
+  "Your pilgrim watch already logged runner gossip — she folds that into her chalk map.":
+    "Tvá poutnická hlídka už zapsala klepy běžců — ona je zanese do své křídové mapy.",
+  "Silt clouds the tunnel mouth — try again when Mara or Caldus briefed you better.":
+    "Bahno zakrývá ústí tunelu — zkus to znovu, až tě Mara nebo Caldus lépe poučí.",
+  "Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.":
+    "Pod přívozním řetězem najdeš bahenní tunel — koboldi syčí nad chrámovou křídou, kterou ukradli, když tržní klepy maskovaly jejich kopání.",
+  "Deal, buy them off, or fight before pilgrims cross.":
+    "Smlouvej, vyplať je, nebo bojuj, než poutníci přejdou.",
+  "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.":
+    "Ocel tohle bahno už jednou probudila — drápy zůstávají neklidné; samotná nenápadnost je neusne.",
+  "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.":
+    "Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.",
+  "Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.":
+    "Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":
