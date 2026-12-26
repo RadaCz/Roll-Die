@@ -3085,6 +3085,16 @@ export async function defeatBellWardenViaUiOnly(
     phaseTracker.labeled = true;
     phaseTwoLabeled = true;
   }
+  if (!phaseTracker.labeled) {
+    // A killing blow can fire Bell Chorus and end combat in the same cast.
+    // Exit clears the combat flag, so the adventure journal remains the UI proof.
+    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    const uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceSatisfied(uiText, events)) {
+      phaseTracker.labeled = true;
+    }
+  }
   phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
