@@ -132,6 +132,14 @@ export function classFeatureLines(character: Character, t: (value: string) => st
         status: t('Always available'),
       });
     }
+    if (character.death_ward_active) {
+      lines.push({
+        key: 'death_ward',
+        label: t('Death Ward'),
+        detail: t('The first drop to 0 HP leaves you at 1 HP, then the ward ends.'),
+        status: t('Ready'),
+      });
+    }
     if (level >= 10) {
       const locked = (character.divine_intervention_lock_long_rests ?? 0) > 0;
       lines.push({

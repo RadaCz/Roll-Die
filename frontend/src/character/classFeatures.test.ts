@@ -87,4 +87,15 @@ describe('classFeatures', () => {
     expect(lines.find(line => line.key === 'channel_divinity')?.detail).toMatch(/Two uses/);
     expect(lines.find(line => line.key === 'disciple')?.detail).toMatch(/healing spell restores HP/);
   });
+
+  it('shows an active Death Ward on the cleric sheet', () => {
+    const lines = classFeatureLines({
+      ...base,
+      character_class: 'cleric',
+      divine_domain: 'life',
+      level: 7,
+      death_ward_active: true,
+    }, t);
+    expect(lines.find(line => line.key === 'death_ward')?.status).toBe('Ready');
+  });
 });

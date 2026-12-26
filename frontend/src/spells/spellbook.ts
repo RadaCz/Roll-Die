@@ -215,6 +215,8 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   Blight: 'save',
   'Cone of Cold': 'save',
   Aid: 'utility',
+  'Death Ward': 'utility',
+  'Greater Invisibility': 'utility',
   'Hunger of Hadar': 'save',
 };
 

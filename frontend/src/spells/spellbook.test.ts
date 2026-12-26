@@ -221,6 +221,10 @@ describe('spellbook', () => {
       offensive.map(spell => spell.name).sort(),
     );
     expect(spellEngineKind({ name: 'Mass Cure Wounds', level: 5, school: 'evocation', range: '60 feet', text: '', effect_modeled: true })).toBe('healing');
+    expect(spellEngineKind({ name: 'Death Ward', level: 4, school: 'abjuration', range: 'Touch', text: '', effect_modeled: true })).toBe('utility');
+    expect(spellEngineKind({ name: 'Greater Invisibility', level: 4, school: 'illusion', range: 'Touch', text: '', effect_modeled: true })).toBe('utility');
+    expect(buildCastAction(combatCaster, 'Death Ward')).toBe('cast Death Ward');
+    expect(buildCastAction(combatCaster, 'Greater Invisibility')).toBe('cast Greater Invisibility');
   });
 
   it('blocks composer spell pick when main action is spent', () => {

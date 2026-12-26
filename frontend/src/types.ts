@@ -67,6 +67,7 @@ export interface Character {
   evasion_available?: boolean;
   indomitable_available?: boolean;
   divine_intervention_available?: boolean;
+  death_ward_active?: boolean;
   divine_intervention_lock_long_rests?: number;
   hardcore_mode?: boolean;
   run_seed?: number | null;

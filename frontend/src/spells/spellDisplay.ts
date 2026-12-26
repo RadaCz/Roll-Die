@@ -62,6 +62,8 @@ export const SPELL_NAMES_CS_KEYS = [
   'Prayer of Healing',
   'Aid',
   'Invisibility',
+  'Death Ward',
+  'Greater Invisibility',
   'Vicious Mockery',
 ] as const;
 

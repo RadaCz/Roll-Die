@@ -1363,6 +1363,8 @@ const cs: Record<string, string> = {
     'Akce: získáš dalších {distance} pohybu v tomto tahu.',
   'Spell slots: {summary}.': 'Kouzelné sloty: {summary}.',
   'Divine Intervention': 'Božský zásah',
+  'Death Ward': 'Ochrana před smrtí',
+  'The first drop to 0 HP leaves you at 1 HP, then the ward ends.': 'První pád na 0 životů tě nechá na 1 životě a ochrana skončí.',
   'Action: call for divine aid. Success restores you to full HP.':
     'Akce: požádej o božskou pomoc. Úspěch tě vyléčí na plné životy.',
   'Action Surge': 'Příval akce',
