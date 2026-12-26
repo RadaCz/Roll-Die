@@ -490,6 +490,70 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.',
   "You gain 25 XP for hearing Nib's market fence line.":
     'Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.',
+  'Behind Nib\'s stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.':
+    'Za Nibovým stánkem sloupneš úlomek mokré mosazné křídy — pořád teplý poutnickými klepy, že chrámová mosaz zemřela v bahně, i když je řeka Zelené ruky uzavřená.',
+  'Rust flakes on the chalk smell like the steel that ended your Echo Ward.':
+    'Rezavé vločky na křídě voní ocelí, která ukončila tvou Ozvěnovou stráž.',
+  'Bound warning memory makes the chalk hum faintly — Caldus should read it before market runners copy it.':
+    'Svázaná varovná vzpomínka nechá křídu slabě bzučet — Caldus by ji měl přečíst, než ji tržní běžci opíšou.',
+  'Crypt-quiet steps let you lift the chalk without a nail snag — pilgrims will not hear you prying.':
+    'Kryptově tiché kroky ti dovolí zvednout křídu bez zachycení o hřebík — poutníci tě při páčení neuslyší.',
+  'Honest brass dust in the groove is worth 12 gp to a shrine clerk.':
+    'Poctivý mosazný prach v drážce má pro svatynního písaře cenu 12 zl.',
+  'A rusted nail bites your glove (−1 HP) — the chalk smears unread, but you know it is still there.':
+    'Rezavý hřebík kousne do rukavice (−1 život) — křída se rozmaže nepřečtená, ale víš, že tam pořád je.',
+  'The pick slips — the chalk stays hidden until you try again with a steadier hand.':
+    'Paklíč sklouzne — křída zůstane skrytá, dokud to nezkusíš znovu jistější rukou.',
+  'You have no Green Hand courier mark to show. Nib\'s fence runners want a real brand, tools, or a careful search — not an empty claim.':
+    'Nemáš kurýrský znak Zelené ruky, který bys mohl ukázat. Nibovi plotoví běžci chtějí skutečnou značku, nářadí nebo opatrné hledání — ne prázdné tvrzení.',
+  'You do not know Guidance — search the board with plain care or another approach.':
+    'Neznáš Vedení — prohledej prkno obyčejnou opatrností nebo jiným přístupem.',
+  'The real courier mark eases the fence runners.':
+    'Skutečný kurýrský znak uklidní plotové běžce.',
+  'Fence runners still flinch from the landing steel — the board is harder to lift.':
+    'Plotoví běžci se pořád trhnou před ocelí z přistání — prkno se zvedá hůř.',
+  "The courier lie is still being tested — Nib's fence does not loosen for a bluff.":
+    'Kurýrská lež se pořád zkouší — Nibův plot se kvůli blafu neuvolní.',
+  "Quiet landing trust loosens Nib's fence a notch.":
+    'Tichá důvěra z přistání uvolní Nibův plot o kousek.',
+  'You gain 30 XP for securing Nib\'s wet brass chalk.':
+    'Získáváš 30 XP za zajištění Nibovy mokré mosazné křídy.',
+  'Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.':
+    'Caldus seškrábne mokrou mosaznou křídu do svatynní knihy a spálí řádek fámy, který poutníci opisovali.',
+  'Bound warning memory matches the chalk scrape — he notes your Echo mercy kept the fence board from waking kobold claws twice.':
+    'Svázaná varovná vzpomínka sladí škrábanec křídy — zapíše, že tvá ozvěnová milost nenechala prkno plotu dvakrát probudit koboldí drápy.',
+  'He hears how crypt silence let you lift the chalk without market steel — Nib\'s runners lose their headline by morning.':
+    'Slyší, jak ti kryptové ticho dovolilo zvednout křídu bez tržní oceli — Nibovi běžci přijdou o titulek do rána.',
+  'Steel that ended the Echo Ward still tastes in the chalk — Caldus pays the gossip bounty without asking whose blade warmed the foam.':
+    'Ocel, která ukončila Ozvěnovou stráž, je v křídě pořád cítit — Caldus vyplatí odměnu za klepy, aniž by se ptal, čí čepel zahřála pěnu.',
+  'The Green Hand river is closed; the last fence chalk dies here so honest pilgrims stop paying rumor tax.':
+    'Řeka Zelené ruky je uzavřená; poslední plotová křída tu umírá, aby poctiví poutníci přestali platit daň z fám.',
+  'Caldus pays 18 gp from the coffer and tells you the shrine road is yours until a real threat names itself — not another brass ledger.':
+    'Caldus vyplatí 18 zl z pokladny a řekne ti, že svatynní cesta je tvoje, dokud se nepojmenuje skutečná hrozba — ne další mosazná kniha.',
+  'You gain 45 XP for sealing the market gossip with Caldus.':
+    'Získáváš 45 XP za zapečetění tržních klepů s Caldusem.',
+  'Ash from the burned chalk drifts toward the ferry stones — Caldus hears kobold claws scratching silt under the crossing where rumor tax hid their nest.':
+    'Popel ze spálené křídy vane ke kamenům přívozu — Caldus slyší koboldí drápy škrábat bahno pod přechodem, kde daň z fám skrývala jejich hnízdo.',
+  'Objective: travel to the Underground River and scout the breach before pilgrims cross blind.':
+    'Cíl: dojdi k Podzemní řece a prozkoumej průlom, než poutníci přejdou naslepo.',
+  "Caldus burned the rumor chalk — kobold claws still stir under the ferry stones, and pilgrims need the threat named.":
+    'Caldus spálil fámovou křídu — koboldí drápy se pořád hýbou pod kameny přívozu a poutníci potřebují hrozbu pojmenovat.',
+  "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under the ferry stones. Pilgrims need the river scouted before they cross blind.":
+    'Caldus spálil Nibovu fámovou křídu — koboldí drápy pořád škrábou bahno pod kameny přívozu. Poutníci potřebují řeku prozkoumat, než přejdou naslepo.',
+  'Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, and the shrine waits on how you quiet the kobolds under the stones.':
+    'Caldus drží popel ze spálené křídy u knihy — přívozní hnízdo je otevřené a svatyně čeká, jak utišíš koboldy pod kameny.',
+  'The ferry nest is quiet, but Caldus still needs the shrine word of how you quelled the silt breach.':
+    'Přívozní hnízdo utichlo, ale Caldus pořád potřebuje svatynní slovo o tom, jak jsi bahenní průlom utišil.',
+  "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk no longer sells, but ferry pilgrims still fear claws in the silt.":
+    'Nibův plot ztichl, když Caldus spálil fámovou křídu — řeči o chrámové mosazi už nejdou na odbyt, ale přívozní poutníci se pořád bojí drápů v bahně.',
+  'The corridor still breathes toward the Underground River — kobold claws scratch under the ferry stones after the rumor chalk burned.':
+    'Chodba pořád dýchá k Podzemní řece — koboldí drápy škrábou pod kameny přívozu, když fámová křída shořela.',
+  'The silt-heart is still, but kobold claws scratch under the ferry stones — the burned rumor chalk woke a nest pilgrims still cross above.':
+    'Bahenní srdce utichlo, ale koboldí drápy škrábou pod kameny přívozu — spálená fámová křída probudila hnízdo, nad nímž poutníci pořád přecházejí.',
+  'The tunnel under the ferry chain is open — kobolds wait in the nest that rumor tax hid.':
+    'Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.',
+  'The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.':
+    'Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1012,10 +1076,11 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
-    /^(Investigation|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    /^(Investigation|Athletics|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
     (skill, total, dc, outcome, detail) => {
       const skillName = {
         investigation: 'Pátrání',
+        athletics: 'Atletika',
         stealth: 'Nenápadnost',
         religion: 'Náboženství',
         history: 'Historie',
@@ -1235,6 +1300,70 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.",
   "You gain 25 XP for hearing Nib's market fence line.":
     "Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.",
+  "Behind Nib's stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.":
+    "Za Nibovým stánkem sloupneš úlomek mokré mosazné křídy — pořád teplý poutnickými klepy, že chrámová mosaz zemřela v bahně, i když je řeka Zelené ruky uzavřená.",
+  "Rust flakes on the chalk smell like the steel that ended your Echo Ward.":
+    "Rezavé vločky na křídě voní ocelí, která ukončila tvou Ozvěnovou stráž.",
+  "Bound warning memory makes the chalk hum faintly — Caldus should read it before market runners copy it.":
+    "Svázaná varovná vzpomínka nechá křídu slabě bzučet — Caldus by ji měl přečíst, než ji tržní běžci opíšou.",
+  "Crypt-quiet steps let you lift the chalk without a nail snag — pilgrims will not hear you prying.":
+    "Kryptově tiché kroky ti dovolí zvednout křídu bez zachycení o hřebík — poutníci tě při páčení neuslyší.",
+  "Honest brass dust in the groove is worth 12 gp to a shrine clerk.":
+    "Poctivý mosazný prach v drážce má pro svatynního písaře cenu 12 zl.",
+  "A rusted nail bites your glove (−1 HP) — the chalk smears unread, but you know it is still there.":
+    "Rezavý hřebík kousne do rukavice (−1 život) — křída se rozmaže nepřečtená, ale víš, že tam pořád je.",
+  "The pick slips — the chalk stays hidden until you try again with a steadier hand.":
+    "Paklíč sklouzne — křída zůstane skrytá, dokud to nezkusíš znovu jistější rukou.",
+  "You have no Green Hand courier mark to show. Nib's fence runners want a real brand, tools, or a careful search — not an empty claim.":
+    "Nemáš kurýrský znak Zelené ruky, který bys mohl ukázat. Nibovi plotoví běžci chtějí skutečnou značku, nářadí nebo opatrné hledání — ne prázdné tvrzení.",
+  "You do not know Guidance — search the board with plain care or another approach.":
+    "Neznáš Vedení — prohledej prkno obyčejnou opatrností nebo jiným přístupem.",
+  "The real courier mark eases the fence runners.":
+    "Skutečný kurýrský znak uklidní plotové běžce.",
+  "Fence runners still flinch from the landing steel — the board is harder to lift.":
+    "Plotoví běžci se pořád trhnou před ocelí z přistání — prkno se zvedá hůř.",
+  "The courier lie is still being tested — Nib's fence does not loosen for a bluff.":
+    "Kurýrská lež se pořád zkouší — Nibův plot se kvůli blafu neuvolní.",
+  "Quiet landing trust loosens Nib's fence a notch.":
+    "Tichá důvěra z přistání uvolní Nibův plot o kousek.",
+  "You gain 30 XP for securing Nib's wet brass chalk.":
+    "Získáváš 30 XP za zajištění Nibovy mokré mosazné křídy.",
+  "Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.":
+    "Caldus seškrábne mokrou mosaznou křídu do svatynní knihy a spálí řádek fámy, který poutníci opisovali.",
+  "Bound warning memory matches the chalk scrape — he notes your Echo mercy kept the fence board from waking kobold claws twice.":
+    "Svázaná varovná vzpomínka sladí škrábanec křídy — zapíše, že tvá ozvěnová milost nenechala prkno plotu dvakrát probudit koboldí drápy.",
+  "He hears how crypt silence let you lift the chalk without market steel — Nib's runners lose their headline by morning.":
+    "Slyší, jak ti kryptové ticho dovolilo zvednout křídu bez tržní oceli — Nibovi běžci přijdou o titulek do rána.",
+  "Steel that ended the Echo Ward still tastes in the chalk — Caldus pays the gossip bounty without asking whose blade warmed the foam.":
+    "Ocel, která ukončila Ozvěnovou stráž, je v křídě pořád cítit — Caldus vyplatí odměnu za klepy, aniž by se ptal, čí čepel zahřála pěnu.",
+  "The Green Hand river is closed; the last fence chalk dies here so honest pilgrims stop paying rumor tax.":
+    "Řeka Zelené ruky je uzavřená; poslední plotová křída tu umírá, aby poctiví poutníci přestali platit daň z fám.",
+  "Caldus pays 18 gp from the coffer and tells you the shrine road is yours until a real threat names itself — not another brass ledger.":
+    "Caldus vyplatí 18 zl z pokladny a řekne ti, že svatynní cesta je tvoje, dokud se nepojmenuje skutečná hrozba — ne další mosazná kniha.",
+  "You gain 45 XP for sealing the market gossip with Caldus.":
+    "Získáváš 45 XP za zapečetění tržních klepů s Caldusem.",
+  "Ash from the burned chalk drifts toward the ferry stones — Caldus hears kobold claws scratching silt under the crossing where rumor tax hid their nest.":
+    "Popel ze spálené křídy vane ke kamenům přívozu — Caldus slyší koboldí drápy škrábat bahno pod přechodem, kde daň z fám skrývala jejich hnízdo.",
+  "Objective: travel to the Underground River and scout the breach before pilgrims cross blind.":
+    "Cíl: dojdi k Podzemní řece a prozkoumej průlom, než poutníci přejdou naslepo.",
+  "Caldus burned the rumor chalk — kobold claws still stir under the ferry stones, and pilgrims need the threat named.":
+    "Caldus spálil fámovou křídu — koboldí drápy se pořád hýbou pod kameny přívozu a poutníci potřebují hrozbu pojmenovat.",
+  "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under the ferry stones. Pilgrims need the river scouted before they cross blind.":
+    "Caldus spálil Nibovu fámovou křídu — koboldí drápy pořád škrábou bahno pod kameny přívozu. Poutníci potřebují řeku prozkoumat, než přejdou naslepo.",
+  "Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, and the shrine waits on how you quiet the kobolds under the stones.":
+    "Caldus drží popel ze spálené křídy u knihy — přívozní hnízdo je otevřené a svatyně čeká, jak utišíš koboldy pod kameny.",
+  "The ferry nest is quiet, but Caldus still needs the shrine word of how you quelled the silt breach.":
+    "Přívozní hnízdo utichlo, ale Caldus pořád potřebuje svatynní slovo o tom, jak jsi bahenní průlom utišil.",
+  "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk no longer sells, but ferry pilgrims still fear claws in the silt.":
+    "Nibův plot ztichl, když Caldus spálil fámovou křídu — řeči o chrámové mosazi už nejdou na odbyt, ale přívozní poutníci se pořád bojí drápů v bahně.",
+  "The corridor still breathes toward the Underground River — kobold claws scratch under the ferry stones after the rumor chalk burned.":
+    "Chodba pořád dýchá k Podzemní řece — koboldí drápy škrábou pod kameny přívozu, když fámová křída shořela.",
+  "The silt-heart is still, but kobold claws scratch under the ferry stones — the burned rumor chalk woke a nest pilgrims still cross above.":
+    "Bahenní srdce utichlo, ale koboldí drápy škrábou pod kameny přívozu — spálená fámová křída probudila hnízdo, nad nímž poutníci pořád přecházejí.",
+  "The tunnel under the ferry chain is open — kobolds wait in the nest that rumor tax hid.":
+    "Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.",
+  "The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.":
+    "Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

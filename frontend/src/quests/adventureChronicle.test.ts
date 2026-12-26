@@ -280,6 +280,29 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/Sunken Corridor/i);
   });
 
+  it('points the chronicle at the ferry silt breach after Caldus burns the rumor chalk', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_steel: true,
+          waterway_river_ledger_closed: true,
+          waterway_pilgrim_watch_named: true,
+          waterway_pilgrim_watch_complete: true,
+          waterway_market_gossip_sealed: true,
+          waterway_silt_breach_known: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.waterway_silt_breach_scout');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.titleKey).toBe('Silt breach under the ferry');
+    expect(lead?.bodyKey).toMatch(/Underground River/i);
+  });
+
   it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
     const leads = optionalLeads(
       hero({

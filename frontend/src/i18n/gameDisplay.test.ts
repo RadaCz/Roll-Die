@@ -669,5 +669,16 @@ describe('cellar approach failure Czech presentation', () => {
       'Nib leans close over the stall — pilgrim-watch gossip still rides the market air.';
     expect(presentEngineEventLine(fence, 'cs')).toMatch(/Nib/);
     expect(presentEngineEventLine(fence, 'cs')).not.toMatch(/pilgrim-watch gossip/i);
+    const chalk =
+      "Behind Nib's stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.";
+    expect(presentEngineEventLine(chalk, 'cs')).toMatch(/mokré mosazné křídy/i);
+    expect(presentEngineEventLine(chalk, 'cs')).not.toMatch(/wet brass chalk|Green Hand river/i);
+    const gossip =
+      'Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.';
+    expect(presentEngineEventLine(gossip, 'cs')).toMatch(/mokrou mosaznou křídu/i);
+    expect(presentEngineEventLine(gossip, 'cs')).not.toMatch(/wet brass chalk/i);
+    expect(displayInventoryLabel('Wet brass chalk scrap', 'cs')).toBe(
+      'útržek mokré mosazné křídy',
+    );
   });
 });

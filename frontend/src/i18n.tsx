@@ -684,6 +684,30 @@ const cs: Record<string, string> = {
     'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní. Kryptové ticho by ti mělo umožnit zvednout křídu bez tržní oceli.',
   'Return to the Shrine of the Forgotten with the wet brass chalk scrap — Caldus must burn the rumor line before pilgrims pay fence tax again.':
     'Vrať se do Svatyně zapomenutých s útržkem mokré mosazné křídy — Caldus musí spálit řádek fámy, než poutníci znovu zaplatí plotovou daň.',
+  'Scout the ferry silt breach': 'Prozkoumej bahenní průlom u přívozu',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila.',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed. Bound Echo memory — listen for the silt heartbeat (Religion check, softer DC).':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila. Svázaná ozvěnová vzpomínka — naslouchej tepu bahna (hod Náboženství, měkčí ST).',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed. Crypt silence may let you scout without waking the nest.':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila. Kryptové ticho ti může umožnit průzkum, aniž bys probudil hnízdo.',
+  'Reach the ferry crossing via Sunken Corridor': 'Dojdi k přívoznímu přechodu přes Potopenou chodbu',
+  'Ask Mara about the ferry claws': 'Zeptej se Mary na přívozní drápy',
+  'Ask Caldus about the ferry threat': 'Zeptej se Calduse na přívozní hrozbu',
+  'Burning the gossip chalk stirred claws under the ferry stones — ask Caldus at the shrine what woke in the silt.':
+    'Spálení klepové křídy pohnulo drápy pod kameny přívozu — zeptej se Calduse ve svatyni, co se v bahně probudilo.',
+  'Quell the ferry silt breach': 'Utiš bahenní průlom u přívozu',
+  'Under the ferry chain, deal with the kobolds: bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: smlouvej, vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Ferry threat stirring': 'Přívozní hrozba se hýbe',
+  'Burning the gossip chalk woke claws under the ferry stones — ask Caldus what names itself in the silt.':
+    'Spálení klepové křídy probudilo drápy pod kameny přívozu — zeptej se Calduse, co se v bahně pojmenovává.',
+  'Silt breach under the ferry': 'Bahenní průlom pod přívozem',
+  'Kobolds dug behind the rumor board — scout the tunnel at the Underground River before pilgrims cross blind.':
+    'Koboldi kopali za fámovým prknem — prozkoumej tunel u Podzemní řeky, než poutníci přejdou naslepo.',
+  'Quell the silt breach': 'Utiš bahenní průlom',
+  "The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — smlouvej, plať, utiš nenápadností, nebo bojuj; Mařina křídová mapa čtení změkčí.',
   'You are already at the playable level cap.':
     'Už jsi na hratelném stropu úrovně.',
   'Listen to the silt-heart pulse': 'Poslouchej tep bahenního srdce',

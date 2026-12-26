@@ -201,4 +201,16 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(watch).toMatch(/poutnickou hlídku/);
     expect(watch).not.toMatch(/pilgrim watch|wet chalk/i);
   });
+
+  it('localizes ferry-breach overlay hints after Caldus burns the rumor chalk', () => {
+    const t = csT();
+    expect(t('Scout the ferry silt breach')).toMatch(/přívozu/);
+    const hint = t(
+      'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.',
+    );
+    expect(hint).toMatch(/Podzemní řece/);
+    expect(hint).not.toMatch(/Underground River|kobold tunnel/i);
+    expect(t('Reach the ferry crossing via Sunken Corridor')).toMatch(/Potopenou chodbu/);
+    expect(t('Ask Mara about the ferry claws')).toMatch(/přívozní drápy/);
+  });
 });
