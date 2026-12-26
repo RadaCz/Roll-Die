@@ -22,6 +22,7 @@ import {
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { clickOverviewResume } from './lib/navigation.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
@@ -110,7 +111,7 @@ test('lethal goblin scout shows chips, journal on retain, composer after victory
 
   const victoryOverlay = page.locator('.victory-moment-card');
   await expect(victoryOverlay).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).click();
+  await clickOverviewResume(page);
   await expect(victoryOverlay).toHaveCount(0);
   await expect(combat).toHaveCount(0);
   await waitForAdventureComposerReady(page);
