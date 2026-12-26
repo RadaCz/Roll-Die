@@ -120,6 +120,18 @@ def test_vault_shows_shrine_tag_keyring_before_study():
     assert studied["inspectable"] is False
 
 
+def test_soft_ledger_book_visible_after_courier():
+    _game, hero = _hero("The Soft Ledger Cut", green_hand_courier_met=True)
+    book = next(o for o in build_scene_objects(hero) if o["object_id"] == "soft_ledger_book")
+    assert book["label"] == "Soft-bound Green Hand ledger"
+    assert book["state"] == "wet ink"
+    assert book["inspectable"] is True
+    hero.quest_flags["soft_ledger_cut_read"] = True
+    read = next(o for o in build_scene_objects(hero) if o["object_id"] == "soft_ledger_book")
+    assert read["state"] == "read"
+    assert read["inspectable"] is False
+
+
 def test_crypt_echo_ward_object_during_quest():
     _game, hero = _hero("The Forgotten Crypt", echo_ward_quest_accepted=True)
     ward = next(o for o in build_scene_objects(hero) if o["object_id"] == "crypt_echo_ward")

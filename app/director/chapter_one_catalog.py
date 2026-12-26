@@ -5032,6 +5032,28 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "cut" if rope_open else "barring the pier",
             }
         )
+    elif loc == SOFT_LEDGER:
+        flags = character.quest_flags
+        from app.engine.green_hand_arc import FLAG_COURIER_MET, FLAG_SOFT_LEDGER_HEAT, FLAG_SOFT_LEDGER_READ
+
+        if flags.get(FLAG_COURIER_MET) and not flags.get("green_hand_campaign_complete"):
+            ledger_state = (
+                "heat"
+                if flags.get(FLAG_SOFT_LEDGER_HEAT)
+                else "read"
+                if flags.get(FLAG_SOFT_LEDGER_READ)
+                else "wet ink"
+            )
+            objects.append(
+                {
+                    "object_id": "soft_ledger_book",
+                    "label": "Soft-bound Green Hand ledger",
+                    "inspectable": not (
+                        flags.get(FLAG_SOFT_LEDGER_READ) or flags.get(FLAG_SOFT_LEDGER_HEAT)
+                    ),
+                    "state": ledger_state,
+                }
+            )
     elif loc == WHARF and character.quest_flags.get("broken_moon_wharf_known"):
         objects.append(
             {
