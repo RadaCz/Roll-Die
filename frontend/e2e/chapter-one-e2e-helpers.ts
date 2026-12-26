@@ -3486,7 +3486,9 @@ export async function refreshAdventureUiAfterFixtureMutation(
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
     await dismissTurnMomentIfPresent(page);
-    await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
+    // Fixture API mutations can grant ASI while the Mini App still shows the
+    // previous sheet. Character/Campaign tab switches hydrate that pending
+    // choice; waiting for the overlay before the refresh races a stale UI.
     const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
