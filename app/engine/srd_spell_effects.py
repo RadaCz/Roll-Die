@@ -53,6 +53,7 @@ _ABILITY_INDEX_TO_NAME: dict[str, str] = {
 # Index → engine kind + dice/buff key (pin fields alone are insufficient).
 _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "guidance": ("guidance", "1d4", None, None),
+    "resistance": ("resistance", "1d4", None, None),
     "spare-the-dying": ("spare_dying", "", None, None),
     "light": ("light", "", None, None),
     "mage-hand": ("mage_hand", "", None, None),
@@ -106,6 +107,7 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Thunderwave",
     "Sleep",
     "Guidance",
+    "Resistance",
     "Spare the Dying",
     "Light",
     "Mage Hand",

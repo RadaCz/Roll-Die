@@ -89,6 +89,34 @@ def test_guidance_adds_its_die_to_the_next_skill_check_then_ends():
     assert "Guidance" not in follow_note
 
 
+def test_resistance_adds_its_die_to_the_next_saving_throw_then_ends():
+    from app.engine.saving_throws import SavingThrowRequest, perform_saving_throw
+
+    game = GameEngine(random.Random(1))
+    hero = create_hero("cleric", wisdom=14)
+    hero.prepared_spells = list(hero.prepared_spells) + ["Resistance"]
+    game.rng.randint = _queue([3])
+    result, _ = game.resolve_action(hero, "cast Resistance", None)
+    assert result.state_changed
+    assert hero.concentration_effect == "resistance"
+    assert hero.concentration_bonus == 3
+    req = SavingThrowRequest(
+        ability="wisdom",
+        dc=30,
+        source="test",
+        source_id="resistance",
+    )
+    saved = perform_saving_throw(game, hero, req, roll_d20=lambda: 10)
+    wisdom_mod = (hero.abilities.get("wisdom", 10) - 10) // 2
+    prof = 2 if "wisdom" in hero.saving_throw_proficiencies else 0
+    assert saved.total == 10 + wisdom_mod + prof + 3
+    assert "Resistance +3" in saved.lucky_note
+    assert hero.concentration_spell == ""
+    follow = perform_saving_throw(game, hero, req, roll_d20=lambda: 10)
+    assert follow.total == 10 + wisdom_mod + prof
+    assert "Resistance" not in follow.lucky_note
+
+
 def test_spare_the_dying_does_nothing_while_you_are_standing():
     game = GameEngine(random.Random(1))
     hero = create_hero("cleric")

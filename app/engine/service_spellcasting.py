@@ -1153,6 +1153,20 @@ class SpellcastingPipeline:
                 f"True Strike guides your aim at {monster.name} — your first attack against them on your next turn has advantage."
             )
             spell_outcome = {"utility_effect": "true_strike", "target": monster.name}
+        elif kind == "resistance":
+            from .concentration import EFFECT_RESISTANCE, start_concentration
+
+            resistance_roll = self._engine.roll("1d4", 0).total
+            events.extend(
+                start_concentration(
+                    character,
+                    spell_name=selected,
+                    effect=EFFECT_RESISTANCE,
+                    bless_roll=resistance_roll,
+                )
+            )
+            effect_facts.update({"resistance_bonus": resistance_roll, "concentration": selected})
+            spell_outcome = {"concentration_effect": EFFECT_RESISTANCE, "bonus": resistance_roll}
         elif kind == "guidance":
             from .concentration import EFFECT_GUIDANCE, start_concentration
     

@@ -229,6 +229,9 @@ SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
     "Guidance": (
         "the d4 is rolled when cast, then spent on the next ability or skill check",
     ),
+    "Resistance": (
+        "the d4 is rolled when cast, then spent on the next saving throw",
+    ),
     "Light": (
         "no darkness system; the next Perception check has advantage instead of a 20-foot light",
     ),
@@ -254,6 +257,7 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Prayer of Healing": {"concentration": False, "casting_time": "10 minutes"},
     "Aid": {"concentration": False, "casting_time": "action"},
     "Guidance": {"concentration": True, "casting_time": "action"},
+    "Resistance": {"concentration": True, "casting_time": "action"},
     "Spare the Dying": {"concentration": False, "casting_time": "action"},
     "Light": {"concentration": False, "casting_time": "action"},
     "Mage Hand": {"concentration": False, "casting_time": "action"},

@@ -33,6 +33,7 @@ def test_public_summary_matches_playable_level_ten_rules():
     assert "cantrips known" in notes
     assert "do not consume the cleric prepare budget" in notes
     assert "Cleric creation prepares four other 1st-level spells" in notes
+    assert "Cleric level 10 grants Resistance" in notes
 
 
 def test_mvp_race_and_class_sets():

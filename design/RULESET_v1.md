@@ -53,9 +53,9 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 ## 5. Kouzla
 
-Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**43** jmen; zdroj `app/engine/srd_spell_effects.py`):
+Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**44** jmen; zdroj `app/engine/srd_spell_effects.py`):
 
-- Triky: Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Guidance, Light, Mage Hand, Poison Spray, Ray of Frost, Sacred Flame, Shocking Grasp, Spare the Dying, Vicious Mockery
+- Triky: Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Guidance, Light, Mage Hand, Poison Spray, Ray of Frost, Resistance, Sacred Flame, Shocking Grasp, Spare the Dying, Vicious Mockery
 - 1. úroveň: Bless, Burning Hands, Cure Wounds, Guiding Bolt, Healing Word, Inflict Wounds, Mage Armor, Magic Missile, Shield (reakce), Shield of Faith, Sleep, Thunderwave
 - 2. úroveň: Aid, Invisibility, Misty Step (bonus), Prayer of Healing, Scorching Ray
 - 3. úroveň (modeled těla; L5 sloty u full casterů): Call Lightning, Fireball, Hunger of Hadar, Lightning Bolt, Mass Healing Word

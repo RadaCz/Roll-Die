@@ -84,7 +84,7 @@ Other SRD classes exist in reference data but are out of Chapter One MVP player 
 
 ## Modeled spells (engine)
 
-**Count:** `len(MODELED_SPELL_EFFECTS) == 43` in `app/engine/srd_spell_effects.py` (verify: `PYTHONPATH=. python -c "from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS; print(len(MODELED_SPELL_EFFECTS))"`).
+**Count:** `len(MODELED_SPELL_EFFECTS) == 44` in `app/engine/srd_spell_effects.py` (verify: `PYTHONPATH=. python -c "from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS; print(len(MODELED_SPELL_EFFECTS))"`).
 
 | Spell | Lvl | Kind | Save / attack | Slot | Concentration (SRD) |
 |-------|-----|------|---------------|------|---------------------|

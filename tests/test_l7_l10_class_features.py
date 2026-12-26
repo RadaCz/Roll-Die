@@ -394,6 +394,10 @@ def test_cleric_and_wizard_gain_modeled_cantrips_at_four_and_ten():
     cleric_cantrips = [name for name in cleric.prepared_spells if spell_level(name) == 0]
     assert len(cleric_cantrips) == 4
     assert "Light" in cleric_cantrips
+    _level_up_to(game, cleric, 10)
+    cleric_cantrips = [name for name in cleric.prepared_spells if spell_level(name) == 0]
+    assert len(cleric_cantrips) == 5
+    assert "Resistance" in cleric_cantrips
 
     game, wizard = _hero("wizard", seed=42)
     _level_up_to(game, wizard, 10)

@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 EFFECT_BLESS = "bless"
 EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
 EFFECT_GUIDANCE = "guidance"
+EFFECT_RESISTANCE = "resistance"
 EFFECT_FAERIE_FIRE = "faerie_fire"
 EFFECT_CALL_LIGHTNING = "call_lightning"
 EFFECT_HUNGER_OF_HADAR = "hunger_of_hadar"
@@ -25,6 +26,7 @@ CONCENTRATION_SPELLS = frozenset(
         "Shield of Faith",
         "Invisibility",
         "Guidance",
+        "Resistance",
         "Faerie Fire",
         "Call Lightning",
         "Hunger of Hadar",
@@ -95,6 +97,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
         msg = "Detect Magic ends — the layered auras fade."
     elif effect == EFFECT_GUIDANCE:
         msg = "Guidance ends — the bonus die is gone."
+    elif effect == EFFECT_RESISTANCE:
+        msg = "Resistance ends — the bonus die is gone."
     elif effect == EFFECT_TRUE_STRIKE:
         from .true_strike import clear_true_strike_on_concentration_end
 
@@ -119,12 +123,18 @@ def start_concentration(
         events.extend(clear_concentration(character, reason=f"replaced by {spell_name}"))
     character.concentration_spell = spell_name
     character.concentration_effect = effect
-    character.concentration_bonus = bless_roll if effect in {EFFECT_BLESS, EFFECT_GUIDANCE} else 0
+    character.concentration_bonus = (
+        bless_roll if effect in {EFFECT_BLESS, EFFECT_GUIDANCE, EFFECT_RESISTANCE} else 0
+    )
     if effect == EFFECT_BLESS:
         events.append(f"Bless: +{bless_roll} to attacks and saving throws while you concentrate (self).")
     elif effect == EFFECT_GUIDANCE:
         events.append(
             f"Guidance: +{bless_roll} on your next ability or skill check. The spell then ends."
+        )
+    elif effect == EFFECT_RESISTANCE:
+        events.append(
+            f"Resistance: +{bless_roll} on your next saving throw. The spell then ends."
         )
     elif effect == EFFECT_SHIELD_OF_FAITH:
         from .equipment import refresh_armor_class
@@ -216,6 +226,25 @@ def clear_resting_cantrip_benefits(character: CharacterState) -> list[str]:
         character.quest_flags.pop("charm_person_target", None)
         notes.append("Charm Person's influence fades.")
     return notes
+
+
+def peek_resistance_bonus(character: CharacterState) -> int:
+    if character.concentration_effect != EFFECT_RESISTANCE:
+        return 0
+    return max(0, int(character.concentration_bonus or 0))
+
+
+def consume_resistance_bonus(character: CharacterState) -> tuple[int, str]:
+    """Spend Resistance on the save being made. The die was rolled when the cantrip was cast."""
+    bonus = peek_resistance_bonus(character)
+    if character.concentration_effect != EFFECT_RESISTANCE:
+        return 0, ""
+    character.concentration_spell = ""
+    character.concentration_effect = ""
+    character.concentration_bonus = 0
+    if bonus <= 0:
+        return 0, ""
+    return bonus, f" Resistance +{bonus} (the spell ends)."
 
 
 def consume_guidance_bonus(character: CharacterState) -> tuple[int, str]:

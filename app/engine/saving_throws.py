@@ -127,6 +127,7 @@ def perform_saving_throw(
     request: SavingThrowRequest,
     *,
     roll_d20: Callable[[], int] | None = None,
+    consume_resistance: bool = True,
 ) -> SavingThrowResult:
     validate_saving_throw_request(request)
     from .conditions import player_save_forced_failure
@@ -157,10 +158,11 @@ def perform_saving_throw(
     ability_mod = _ability_modifier(character, request.ability)
     prof = _proficiency_bonus(character.level)
     proficient = request.ability in character.saving_throw_proficiencies
-    from .concentration import bless_save_bonus
+    from .concentration import bless_save_bonus, consume_resistance_bonus, peek_resistance_bonus
 
     bless_bonus = bless_save_bonus(character)
-    modifier = ability_mod + (prof if proficient else 0) + bless_bonus
+    resistance_bonus = peek_resistance_bonus(character)
+    modifier = ability_mod + (prof if proficient else 0) + bless_bonus + resistance_bonus
     # Always keep the ability line so the journal can show the same sources the
     # resolver used, including a +0 ability score with no Bless.
     modifier_breakdown: list[tuple[str, int]] = [("ability", ability_mod)]
@@ -168,6 +170,8 @@ def perform_saving_throw(
         modifier_breakdown.append(("proficiency", prof))
     if bless_bonus:
         modifier_breakdown.append(("bless", bless_bonus))
+    if resistance_bonus:
+        modifier_breakdown.append(("resistance", resistance_bonus))
 
     from .conditions import player_dodge_active
     from .race_features import halfling_lucky_reroll, saving_throw_racial_advantage
@@ -236,6 +240,14 @@ def perform_saving_throw(
         actor_name=character.name,
         modifier_breakdown=tuple(modifier_breakdown),
     )
+    resistance_note = ""
+    if consume_resistance and resistance_bonus:
+        _spent, resistance_note = consume_resistance_bonus(character)
+        if resistance_note:
+            result = replace(
+                result,
+                lucky_note=f"{result.lucky_note}{resistance_note}".strip(),
+            )
     # House rule: the Mini App has no pending-choice window on most saves, so a
     # level 9+ fighter automatically spends Indomitable on a failed save and
     # must use the second roll. Paralyzed auto-failures stay failed.
@@ -246,7 +258,9 @@ def perform_saving_throw(
         and getattr(character, "indomitable_available", False)
     ):
         character.indomitable_available = False
-        rerolled = perform_saving_throw(engine, character, request, roll_d20=roll_d20)
+        rerolled = perform_saving_throw(
+            engine, character, request, roll_d20=roll_d20, consume_resistance=False
+        )
         note = f"{rerolled.lucky_note} Indomitable reroll — the second save stands.".strip()
         return replace(rerolled, lucky_note=f" {note}" if not note.startswith(" ") else note)
     return result
