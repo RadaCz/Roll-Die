@@ -5,6 +5,8 @@ from app.engine.intent import (
     CAST,
     EQUIP,
     EXPLORE,
+    QUEST,
+    SHOP,
     TALK,
     UNKNOWN,
     USE_ITEM,
@@ -47,6 +49,29 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("prohledám zdi").kind == EXPLORE
     assert parse_action_intent("zeptám se Mary na hlubší tep").kind == TALK
     assert parse_action_intent("když jsou dveře zamčené, prohledám zdi").kind == EXPLORE
+    assert parse_action_intent("buy a healing potion").kind == SHOP
+    assert parse_action_intent("search the river for leftover brass buyers").kind != SHOP
+    assert parse_action_intent("prohledám řeku kvůli zbylým kupcům mosazi").kind != SHOP
+    caldus = parse_action_intent("zeptám se Calduse na ukradený zvon")
+    assert caldus.kind == QUEST
+    assert caldus.quest_step == "accept_caldus"
+
+
+def test_czech_caldus_ask_reaches_the_same_shrine_quest_as_english():
+    from app.engine.npc_interactions import npc_id_from_action
+    from app.engine.service import GameEngine
+
+    assert npc_id_from_action("zeptám se Calduse na ukradený zvon") == "caldus"
+    game = GameEngine()
+    hero = game.create_character(51, "CaldusAsk", "human", "cleric")
+    hero.location = "The Shrine of the Forgotten"
+    en, _ = game.resolve_action(hero, "ask Caldus about the stolen bell", None)
+    cs_hero = game.create_character(52, "CaldusAskCs", "human", "cleric")
+    cs_hero.location = "The Shrine of the Forgotten"
+    cs, _ = game.resolve_action(cs_hero, "zeptám se Calduse na ukradený zvon", None)
+    assert "No one here answers" not in " ".join(cs.events)
+    assert en.events
+    assert cs.events
 
 
 def test_unequip_routes_to_equip_intent():

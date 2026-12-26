@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.social_inquiry import fold_social_text, is_conditional_intent
+
 from .aliases import match_interaction_ids
 from .models import StructuredActionProposal
 
@@ -148,6 +150,9 @@ def classify_npc_open_intent(text: str) -> str | None:
     npc = _dialogue_addressees(folded)
     if not npc:
         return None
+    if is_conditional_intent(fold_social_text(text)):
+        # A hedge is not a committed talk or quest accept.
+        return "ambiguous"
     if _AMBIGUOUS_NPC_RE.search(folded):
         return "ambiguous"
     # A direct question such as "Mara, what do these tracks mean?" is

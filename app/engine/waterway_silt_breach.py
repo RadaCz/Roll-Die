@@ -563,17 +563,25 @@ def _is_invent_scheme_action(folded: str) -> bool:
         return False
     has_verb = bool(
         re.search(
-            r"\b(invent|scheme|trace|track|case|tail|follow|map|sniff|read|study)\b",
+            r"\b(invent|scheme|trace|track|case|tail|follow|map|sniff|read|study|"
+            r"vymysl\w*|plán|plan|vystop\w*|sleduj)\b",
             folded,
         )
     )
     has_topic = bool(
         re.search(
-            r"\b(brass|chalk|smuggl|fence|grease|rumor|runner|ferry|hawker|board)\b",
+            r"\b(brass|chalk|smuggl|fence|grease|rumor|runner|ferry|hawker|board|"
+            r"mosaz\w*|kříd\w*|krid\w*|pašer\w*|paser\w*|plot\w*|nibov\w*)\b",
             folded,
         )
     )
-    return has_topic and (has_verb or re.search(r"\b(smuggl|runner|hawker|fence board)\b", folded))
+    return has_topic and (
+        has_verb
+        or re.search(
+            r"\b(smuggl|runner|hawker|fence board|pašer\w*|paser\w*)\b",
+            folded,
+        )
+    )
 
 
 def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
@@ -704,26 +712,31 @@ def try_invent_post_brass_scheme(
 def _is_post_brass_creative_market(folded: str) -> bool:
     if _is_invent_scheme_action(folded):
         return True
-    if re.search(r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper)\b", folded) and re.search(
-        r"\b(nib|fence|stall|market|runner|chalk|brass|board)\b",
+    if re.search(
+        r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper|naslouch\w*|poslouch\w*)\b",
+        folded,
+    ) and re.search(
+        r"\b(nib|niba|fence|stall|market|runner|chalk|brass|board|plot\w*|kříd\w*|krid\w*|mosaz\w*)\b",
         folded,
     ):
         return True
     return bool(
-        re.search(r"\b(case|tail|watch|shadow|lean|press)\b", folded)
-        and re.search(r"\b(nib|fence|runner|stall|board)\b", folded)
+        re.search(r"\b(case|tail|watch|shadow|lean|press|prohled\w*|prohléd\w*)\b", folded)
+        and re.search(r"\b(nib|niba|fence|runner|stall|board|plot\w*)\b", folded)
     )
 
 
 def _is_post_brass_creative_river(folded: str) -> bool:
     if not re.search(
-        r"\b(search|scout|listen|track|watch|study|investigate|probe|scan)\b",
+        r"\b(search|scout|listen|track|watch|study|investigate|probe|scan|"
+        r"prohled\w*|prohléd\w*|prozkoum\w*|naslouch\w*|poslouch\w*|sleduj)\b",
         folded,
     ):
         return False
     return bool(
         re.search(
-            r"\b(river|water|ferry|chain|silt|brass|buyer|runner|fence|smuggl|chalk|gossip|hawker)\b",
+            r"\b(river|water|ferry|chain|silt|brass|buyer|runner|fence|smuggl|chalk|gossip|hawker|"
+            r"řek\w*|rek\w*|přívoz\w*|privoz\w*|kup(?:ec|ci|ců|cu|cům|cum|ce)|mosaz\w*|běžc\w*|bezc\w*)\b",
             folded,
         )
     )
@@ -767,8 +780,15 @@ def try_post_brass_creative_intent(
 
     if character.location == RIVER and _is_post_brass_creative_river(folded):
         skill = "Investigation"
-        if re.search(r"\b(listen|watch|track|scout)\b", folded):
-            skill = "Perception" if re.search(r"\b(listen|watch)\b", folded) else "Survival"
+        if re.search(
+            r"\b(listen|watch|track|scout|naslouch\w*|poslouch\w*|sleduj)\b",
+            folded,
+        ):
+            skill = (
+                "Perception"
+                if re.search(r"\b(listen|watch|naslouch\w*|poslouch\w*)\b", folded)
+                else "Survival"
+            )
         dc = 12
         if flags.get(FLAG_INVENT_SCHEME_DONE):
             dc -= 1
@@ -946,7 +966,7 @@ def try_post_brass_creative_intent(
             [
                 f"Leftover brass buyers trade under the ferry chain at the Underground River — not at {where}.",
                 "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.",
-                "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.",
+                "Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.",
             ],
             False,
             costs_adventure_mana=False,

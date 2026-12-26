@@ -64,12 +64,18 @@ def npc_id_from_action(action: str) -> str | None:
         return bound_target.group(1)
     if not re.search(
         r"\b(talk|speak|ask|greet|show|explain|tell|present|remember|recall|"
-        r"pamatu|vzpom|mluv|zeptej|promluv|předlož|predloz)\b",
+        r"pamatu|vzpom|mluv|mluvit|zeptej|zeptám|zeptam|zeptat|ptám|ptam|ptát|ptat|"
+        r"promluv|předlož|predloz)\b",
         folded,
     ):
         return None
-    for npc_id in NPC_HOME:
-        if re.search(rf"\b{npc_id}\b", folded):
+    npc_names = {
+        "caldus": r"caldus(?:e|em|a|ovi)?",
+        "nib": r"nib(?:a|em|ovi|e)?",
+        "mara": r"mara|mary|marou|mare|maru|maro",
+    }
+    for npc_id, names in npc_names.items():
+        if re.search(rf"\b(?:{names})\b", folded):
             return npc_id
     return None
 

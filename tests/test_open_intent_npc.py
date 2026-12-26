@@ -48,6 +48,8 @@ def _hero(location: str, **flags):
         ("travel to The Goblin Market", None),
         ("don't talk to Caldus", None),
         ("nechci se ptát Mary", None),
+        ("if Caldus tells me where the bell is, I will go look", "ambiguous"),
+        ("když mi Caldus řekne, kde je zvon, půjdu ho hledat", "ambiguous"),
     ],
 )
 def test_classify_npc_open_intent(phrase, kind):
@@ -524,6 +526,35 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
     assert proposal and not proposal.needs_clarification
     assert proposal.interaction_id == "corridor.inspect_tracks"
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("if Caldus tells me where the bell is, I will go look", "en"),
+        ("když mi Caldus řekne, kde je zvon, půjdu ho hledat", "cs"),
+    ],
+)
+def test_conditional_caldus_ask_clarifies_without_accepting_the_bell(phrase, language):
+    import asyncio
+
+    from app.director.interpret import interpret_player_text
+
+    game, hero = _hero(SHRINE)
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=Settings(_env_file=None),
+            language=language,
+        )
+    )
+    assert interpreted.kind == "clarification"
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    turn, _ = game.resolve_action(hero, phrase, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
 
 
 def test_direct_address_question_stays_with_mara_instead_of_inspecting_tracks():

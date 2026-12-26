@@ -670,6 +670,11 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     )
     assert river is not None and river.state_changed
     assert any(" check:" in line.casefold() for line in river.events)
+    cs_river = try_post_brass_creative_intent(
+        game, hero, "prohledám řeku kvůli zbylým kupcům mosazi"
+    )
+    assert cs_river is not None and cs_river.state_changed
+    assert any(" check:" in line.casefold() for line in cs_river.events)
 
     hero.location = "The Goblin Market"
     market = try_post_brass_creative_intent(
@@ -1322,3 +1327,29 @@ def test_ferry_lantern_buy_refuses_without_gold():
     assert bought is not None
     assert not hero.quest_flags.get(FLAG_FERRY_LANTERN_BOUGHT)
     assert hero.gold == LANTERN_GP - 1
+
+
+def test_czech_leftover_and_invent_match_english_free_text():
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+    invent = try_invent_post_brass_scheme(
+        game,
+        hero,
+        "vymyslím plán, jak vystopovat pašeráky mosazné křídy u Nibova plotu",
+    )
+    assert invent is not None
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags[FLAG_INVENT_SCHEME_DONE] = True
+    shrine, _ = game.resolve_action(
+        hero, "prohledám řeku kvůli zbylým kupcům mosazi", None
+    )
+    joined = " ".join(shrine.events).casefold()
+    assert "no shop here" not in joined
+    assert "underground river" in joined

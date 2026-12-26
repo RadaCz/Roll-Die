@@ -96,11 +96,12 @@ def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> s
 
 
 _BRASS_INVENT_RE = re.compile(
-    r"\b(invent|vymysl\w*).{0,48}(?:next\s+move|scheme|pl[aá]n|plan).{0,48}"
-    r"(?:smuggl|runner|chalk|brass|fence|plot|překup|prekup)|"
-    r"\b(invent|vymysl\w*).{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board|plot)|"
-    r"\b(trace|case|track|sled|vysled).{0,40}(?:brass|chalk|mosaz).{0,32}"
-    r"(?:smuggl|runner|trail|překup|prekup|stop).{0,24}(?:nib|fence|board|plot)|"
+    r"\b(invent|vymysl\w*).{0,48}(?:next\s+move|scheme|pl[aá]n|plan).{0,72}"
+    r"(?:smuggl|runner|chalk|brass|fence|plot|překup|prekup|pašer|paser|mosaz|kříd|krid)|"
+    r"\b(invent|vymysl\w*).{0,40}(?:scheme|brass|chalk|smuggl|pl[aá]n|plan).{0,48}"
+    r"(?:nib|fence|board|plot)|"
+    r"\b(trace|case|track|sled|vysled|vystop).{0,40}(?:brass|chalk|mosaz).{0,32}"
+    r"(?:smuggl|runner|trail|překup|prekup|stop|pašer|paser).{0,24}(?:nib|fence|board|plot)|"
     r"\b(case|track).{0,32}(?:brass|chalk).{0,32}trail.{0,24}(?:nib|fence|board)|"
     r"\b(read|trace|sled).{0,32}(?:ferry\s+)?grease.{0,40}(?:brass|chalk|smuggl|fence)|"
     r"\b(intimidate|stealth|arcane|study|insight|persuasion).{0,32}"

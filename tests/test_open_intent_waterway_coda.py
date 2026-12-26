@@ -171,6 +171,7 @@ def _post_invent_hero(character_class: str = "rogue"):
         "invent my next move against the smugglers",
         "trace the brass chalk smugglers at Nib fence using my ferry grease read",
         "case the brass chalk trail at Nib's fence board",
+        "vymyslím plán, jak vystopovat pašeráky mosazné křídy u Nibova plotu",
     ],
 )
 def test_market_invent_brass_typed_send(phrase):

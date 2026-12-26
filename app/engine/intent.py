@@ -128,7 +128,10 @@ KEYWORD_INTENT_FAMILIES: dict[str, tuple[str, ...]] = {
     "bluff": ("bluff", "persuade", "intimidate", "přesvědč", "presvedc"),
 }
 SHOP_PATTERN = re.compile(
-    r"\b(buy|purchase|kup|nakup|koupit|koup|sell|prodej|prodat|odprodat)\w*\b",
+    r"\b(?:buy|buys|buying|purchase|purchases|purchasing|"
+    r"kup(?:uju|uji|uješ|ujes|ujeme|ujete|me|te)?|"
+    r"nakup\w*|koup(?:it|ím|im|íš|is|í|i|íme|ime|íte|ite)?|"
+    r"sell|sells|selling|prodej\w*|prodat|odprodat)\b",
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
@@ -169,22 +172,25 @@ QUEST_RETURN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _QUEST_ADDRESS_VERB = (
-    r"(?:talk|speak|ask|accept|help|mluv\w*|zeptej|promluv)"
+    r"(?:talk|speak|ask|accept|help|mluv\w*|zeptej|zeptám|zeptam|zeptat|"
+    r"ptám|ptam|ptát|ptat|promluv)"
 )
+_CALDUS_NAME = r"caldus(?:e|em|a|ovi)?"
+_NIB_NAME = r"nib(?:a|em|ovi|e)?"
 QUEST_CALDUS_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+)?caldus\b"
-    rf".+?\b(?:about\s+)?(?:the\s+)?"
-    rf"(?:shrine\s+bell|stolen\s+bell|zvon|market\s+brass\s+rumor|brass\s+rumor|"
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_CALDUS_NAME}\b"
+    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?"
+    rf"(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon|zvon|market\s+brass\s+rumor|brass\s+rumor|"
     rf"sanction(?:\s+the\s+market)?|mosazn\w*\s+klep)\b",
     re.IGNORECASE,
 )
 QUEST_NIB_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+)?nib\b"
-    rf".+?\b(?:about\s+)?(?:the\s+)?(?:shrine\s+bell|bell|zvon)\b",
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_NIB_NAME}\b"
+    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon|bell|zvon)\b",
     re.IGNORECASE,
 )
 QUEST_CALDUS_VAULT_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+)?caldus\b"
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_CALDUS_NAME}\b"
     rf".+\b(?:vault of echoes|vault|treasury|temple crypt)\b",
     re.IGNORECASE,
 )
