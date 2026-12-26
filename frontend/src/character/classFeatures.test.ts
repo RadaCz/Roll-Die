@@ -47,4 +47,43 @@ describe('classFeatures', () => {
     }, t);
     expect(lines.some(line => line.key === 'sneak_attack')).toBe(true);
   });
+
+  it('shows fighter Extra Attack and Indomitable at the levels the engine grants them', () => {
+    const lines = classFeatureLines({
+      ...base,
+      fighting_style: 'dueling',
+      level: 10,
+      extra_attack_available: true,
+      indomitable_available: true,
+    }, t);
+    expect(lines.some(line => line.key === 'extra_attack')).toBe(true);
+    expect(lines.some(line => line.key === 'indomitable' && line.status === 'Ready')).toBe(true);
+  });
+
+  it('shows rogue Uncanny Dodge and Evasion at the levels the engine grants them', () => {
+    const lines = classFeatureLines({
+      ...base,
+      character_class: 'rogue',
+      level: 7,
+      expertise_skills: ['Stealth', 'Acrobatics'],
+    }, t);
+    expect(lines.some(line => line.key === 'uncanny_dodge')).toBe(true);
+    expect(lines.some(line => line.key === 'evasion')).toBe(true);
+  });
+
+  it('shows cleric Destroy Undead and Divine Intervention on the sheet', () => {
+    const lines = classFeatureLines({
+      ...base,
+      character_class: 'cleric',
+      divine_domain: 'life',
+      level: 10,
+      channel_divinity_available: true,
+      channel_divinity_uses_spent: 0,
+      destroy_undead_available: true,
+      divine_intervention_available: true,
+    }, t);
+    expect(lines.some(line => line.key === 'destroy_undead' && /CR 1/.test(line.detail ?? ''))).toBe(true);
+    expect(lines.some(line => line.key === 'divine_intervention' && line.status === 'Ready')).toBe(true);
+    expect(lines.find(line => line.key === 'channel_divinity')?.detail).toMatch(/Two uses/);
+  });
 });

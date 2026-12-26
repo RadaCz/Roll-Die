@@ -7,9 +7,18 @@ export function sneakAttackDiceLabel(level: number): string {
 
 export type ClassFeatureLine = { key: string; label: string; detail?: string; status?: string };
 
+function readyOrSpent(
+  available: boolean | undefined,
+  t: (value: string) => string,
+  spentKey: string,
+): string {
+  return available ? t('Ready') : t(spentKey);
+}
+
 export function classFeatureLines(character: Character, t: (value: string) => string): ClassFeatureLine[] {
   const lines: ClassFeatureLine[] = [];
   const klass = character.character_class;
+  const level = character.level ?? 1;
 
   if (klass === 'fighter' && character.fighting_style) {
     const style =
@@ -18,19 +27,35 @@ export function classFeatureLines(character: Character, t: (value: string) => st
     lines.push({
       key: 'second_wind',
       label: t('Second Wind'),
-      status: character.second_wind_available ? t('Ready') : t('Spent until rest'),
+      status: readyOrSpent(character.second_wind_available, t, 'Spent until rest'),
     });
-    if ((character.level ?? 1) >= 2) {
+    if (level >= 2) {
       lines.push({
         key: 'action_surge',
         label: t('Action Surge'),
-        status: character.action_surge_available ? t('Ready') : t('Spent until short rest'),
+        status: readyOrSpent(character.action_surge_available, t, 'Spent until short rest'),
+      });
+    }
+    if (level >= 5) {
+      lines.push({
+        key: 'extra_attack',
+        label: t('Extra Attack'),
+        detail: t('When you take the Attack action, you can strike twice.'),
+        status: t('Always available'),
+      });
+    }
+    if (level >= 9) {
+      lines.push({
+        key: 'indomitable',
+        label: t('Indomitable'),
+        detail: t('A failed saving throw is rerolled automatically; the second result stands.'),
+        status: readyOrSpent(character.indomitable_available, t, 'Spent until long rest'),
       });
     }
   }
 
   if (klass === 'rogue') {
-    if ((character.level ?? 1) >= 2) {
+    if (level >= 2) {
       lines.push({
         key: 'cunning_action',
         label: t('Cunning Action'),
@@ -47,8 +72,24 @@ export function classFeatureLines(character: Character, t: (value: string) => st
     lines.push({
       key: 'sneak_attack',
       label: t('Sneak Attack'),
-      detail: `${sneakAttackDiceLabel(character.level)} — ${t('advantage or hidden')}`,
+      detail: `${sneakAttackDiceLabel(level)} — ${t('advantage or hidden')}`,
     });
+    if (level >= 5) {
+      lines.push({
+        key: 'uncanny_dodge',
+        label: t('Uncanny Dodge'),
+        detail: t('Reaction: halve the damage of one attack that hits you.'),
+        status: t('Always available'),
+      });
+    }
+    if (level >= 7) {
+      lines.push({
+        key: 'evasion',
+        label: t('Evasion'),
+        detail: t('Dexterity save for half: no damage on a success, half on a failure.'),
+        status: t('Always available'),
+      });
+    }
     lines.push({
       key: 'thieves_cant',
       label: t("Thieves' Cant"),
@@ -64,12 +105,42 @@ export function classFeatureLines(character: Character, t: (value: string) => st
       label: t('Disciple of Life'),
       detail: t('+2 + spell level on Cure Wounds / Healing Word'),
     });
-    if ((character.level ?? 1) >= 2) {
+    if (level >= 2) {
+      const maxUses = level >= 6 ? 2 : 1;
+      const spent = Math.max(
+        0,
+        character.channel_divinity_uses_spent
+          ?? (character.channel_divinity_available ? 0 : 1),
+      );
+      const remaining = Math.max(0, maxUses - spent);
       lines.push({
         key: 'channel_divinity',
         label: t('Channel Divinity'),
-        status: character.channel_divinity_available ? t('Ready') : t('Spent until short rest'),
-        detail: t('Preserve Life (heal) or Turn Undead (undead foes).'),
+        status: remaining > 0 ? t('Ready') : t('Spent until short rest'),
+        detail: level >= 6
+          ? t('Preserve Life or Turn Undead. Two uses, restored on a short rest.')
+          : t('Preserve Life (heal) or Turn Undead (undead foes).'),
+      });
+    }
+    if (level >= 5) {
+      lines.push({
+        key: 'destroy_undead',
+        label: t('Destroy Undead'),
+        detail: level >= 8
+          ? t('Failed Turn Undead destroys undead of CR 1 or lower.')
+          : t('Failed Turn Undead destroys undead of CR 1/2 or lower.'),
+        status: t('Always available'),
+      });
+    }
+    if (level >= 10) {
+      const locked = (character.divine_intervention_lock_long_rests ?? 0) > 0;
+      lines.push({
+        key: 'divine_intervention',
+        label: t('Divine Intervention'),
+        detail: t('Action: call for divine aid. Success restores you to full HP.'),
+        status: locked || character.divine_intervention_available === false
+          ? t('Spent until long rest')
+          : t('Ready'),
       });
     }
   }

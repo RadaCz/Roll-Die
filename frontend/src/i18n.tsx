@@ -770,6 +770,24 @@ const cs: Record<string, string> = {
   'ready': 'připravených',
   'Arcane Recovery': 'Mystická obnova',
   'Spent until long rest': 'Spotřebováno do dlouhého odpočinku',
+  'Always available': 'Vždy k dispozici',
+  'Extra Attack': 'Extra útok',
+  'When you take the Attack action, you can strike twice.':
+    'Když zvolíš akci Útok, můžeš udeřit dvakrát.',
+  'Reaction: halve the damage of one attack that hits you.':
+    'Reakce: sniž na polovinu poškození jednoho útoku, který tě zasáhne.',
+  Evasion: 'Únik',
+  'Dexterity save for half: no damage on a success, half on a failure.':
+    'Záchrana Obratnosti na polovinu: při úspěchu žádné poškození, při neúspěchu polovina.',
+  Indomitable: 'Nezlomnost',
+  'A failed saving throw is rerolled automatically; the second result stands.':
+    'Neúspěšný záchranný hod se automaticky opakuje; platí druhý výsledek.',
+  'Preserve Life or Turn Undead. Two uses, restored on a short rest.':
+    'Zachovat život nebo Obrátit nemrtvé. Dvě použití, obnova krátkým odpočinkem.',
+  'Failed Turn Undead destroys undead of CR 1/2 or lower.':
+    'Neúspěšné Obrácení nemrtvých zničí nemrtvé s nebezpečností 1/2 nebo nižší.',
+  'Failed Turn Undead destroys undead of CR 1 or lower.':
+    'Neúspěšné Obrácení nemrtvých zničí nemrtvé s nebezpečností 1 nebo nižší.',
   'Ready after short rest': 'Po krátkém odpočinku',
   'Take a short rest first': 'Nejdřív krátký odpočinek',
   Hide: 'Skrýt',
@@ -1327,8 +1345,8 @@ const cs: Record<string, string> = {
   'Share death card': 'Sdílet kartu porážky',
   'Share run result': 'Sdílet výsledek výpravy',
   'Start a new hero': 'Začít s novým hrdinou',
-  'You have been defeated': 'Byl jsi poren',
-  'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v poslednim bezpecnem ukrytu.',
+  'You have been defeated': 'Byl jsi poražen',
+  'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v posledním bezpečném úkrytu.',
   'Maximum HP increased by {amount}.': 'Maximální životy se zvýšily o {amount}.',
   'New abilities: {list}.': 'Nové schopnosti: {list}.',
   'Coming later: {list}.': 'Připravuje se: {list}.',
@@ -1348,8 +1366,8 @@ const cs: Record<string, string> = {
   Share: 'Sdílet',
   'Earlier story': 'Dřívější děj',
   'Copied to clipboard': 'Zkopírováno do schránky',
-  'Sharing is not available in this browser': 'Sdileni v tomto prohlizeci není k dispozici',
-  'Opening share…': 'Oteviram sdileni…',
+  'Sharing is not available in this browser': 'Sdílení v tomto prohlížeči není k dispozici',
+  'Opening share…': 'Otevírám sdílení…',
   'View item details': 'Zobrazit detail předmětu',
   'Healing potion': 'Lecivy lektvar',
   'Healing potion: drink to restore 2d4+2 HP (one use).': 'Lecivy lektvar: po vypiti obnovis 2d4+2 ZP (jednorazove).',

@@ -643,7 +643,7 @@
     "ruleset": {
       "edition": "SRD 5.1",
       "label": "Doup\u011bDraka Ruleset v1",
-      "max_level": 3,
+      "max_level": 10,
       "mvp_races": [
         "dwarf",
         "elf",
@@ -656,7 +656,7 @@
         "rogue",
         "wizard"
       ],
-      "notes": "Reference catalogs may list additional SRD entries; only mvp_* options are fully supported in chapter 1. Subclass and lineage picks are flavor text. Levels above 3 are locked until Extra Attack, Uncanny Dodge, Destroy Undead, and level-3 spell lists are implemented."
+      "notes": "Reference catalogs may list additional SRD entries; only mvp_* options are fully supported in play. Subclass and lineage picks are flavor text; feats are unsupported. Levels 1–10 are playable."
     },
     "standard_array": [
       15,

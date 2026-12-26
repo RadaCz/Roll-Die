@@ -58,6 +58,7 @@ export interface Character {
   second_wind_available?: boolean;
   action_surge_available?: boolean;
   channel_divinity_available?: boolean;
+  channel_divinity_uses_spent?: number;
   arcane_recovery_available?: boolean;
   arcane_recovery_ready?: boolean;
   extra_attack_available?: boolean;
@@ -66,6 +67,7 @@ export interface Character {
   evasion_available?: boolean;
   indomitable_available?: boolean;
   divine_intervention_available?: boolean;
+  divine_intervention_lock_long_rests?: number;
   hardcore_mode?: boolean;
   run_seed?: number | null;
   run_label?: string | null;
