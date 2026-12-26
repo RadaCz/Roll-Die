@@ -244,6 +244,17 @@ def test_closed_brass_road_arrival_beats_cs():
             "is not his price chalk, and Mara still hears a deeper pulse at the Underground River.",
             "hlubší tep",
         ),
+        (
+            "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
+            "not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse "
+            "under the ferry stones.",
+            "hlubší tep",
+        ),
+        (
+            "Scraped brass dust ghosts the slick stones — steel ended the haunt below, "
+            "and Mara in the corridor still hears a deeper pulse under the ferry stones.",
+            "hlubší tep",
+        ),
     )
     for beat, expected in beats:
         cs = display_arrival_beat(beat, "cs")
