@@ -656,6 +656,18 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.',
   'The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.':
     'Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.',
+  'The corridor still breathes under Mara\'s named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — tichá přívozní lucerna teď visí na říčním háku a prázdné řetězy se čtou jako prázdné.',
+  'The corridor still breathes under Mara\'s named fear — empty ferry chains after you left the snapped lantern unlit.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.',
+  'Nib\'s board is quiet — the brass road is closed, and a quiet ferry lantern now hangs on the river hook.':
+    'Nibova tabule je tichá — mosazná cesta je uzavřená a tichá přívozní lucerna teď visí na říčním háku.',
+  'Nib\'s board still carries pilgrim fear — empty ferry chains after you left the snapped lantern unlit.':
+    'Nibova tabule pořád nese poutnický strach — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.',
+  'Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — tichá přívozní lucerna visí na háku protějšího břehu, ne v této kryptě.',
+  'Scraped brass dust still glints where the haunt fell — empty ferry chains still worry pilgrims after you left the lantern unlit.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou.',
   'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.':
     'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.',
   'You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.':
@@ -712,6 +724,14 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.',
   'Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.':
     'Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.',
+  'Black water hides who still trades brass — try another angle at the crossing.':
+    'Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel na přechodu.',
+  'Black water stays quiet — leftover buyers already quit; the snapped lantern hook still marks where runners left.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili; zlomený hák lucerny pořád značí, kudy běžci odešli.',
+  'Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili a zavěšená přívozní lucerna pořád drží.',
+  'Black water stays quiet — leftover buyers already quit, and the snapped ferry hook stays dark.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili a zlomený přívozní hák zůstává temný.',
   'Runners still duck when you lean too obvious — invent a quieter read on Nib\'s fence.':
     'Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.',
   'You already cased the runner cache; today\'s read still lands — travel chips stay honest, or keep inventing in free text.':
@@ -1636,6 +1656,26 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.",
   "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.":
     "Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.",
+  "The corridor still breathes under Mara's named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — tichá přívozní lucerna teď visí na říčním háku a prázdné řetězy se čtou jako prázdné.",
+  "The corridor still breathes under Mara's named fear — empty ferry chains after you left the snapped lantern unlit.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+  "Nib's board is quiet — the brass road is closed, and a quiet ferry lantern now hangs on the river hook.":
+    "Nibova tabule je tichá — mosazná cesta je uzavřená a tichá přívozní lucerna teď visí na říčním háku.",
+  "Nib's board still carries pilgrim fear — empty ferry chains after you left the snapped lantern unlit.":
+    "Nibova tabule pořád nese poutnický strach — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+  "Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — tichá přívozní lucerna visí na háku protějšího břehu, ne v této kryptě.",
+  "Scraped brass dust still glints where the haunt fell — empty ferry chains still worry pilgrims after you left the lantern unlit.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou.",
+  "The crypt side remains open to you.":
+    "Strana krypty ti zůstává otevřená.",
+  "You already crossed these links — the crypt side remains open to you.":
+    "Tyto články už jsi přešel — strana krypty ti zůstává otevřená.",
+  "No fresh buyers — a quiet lantern already hangs on the snapped ferry hook, and empty chains read as empty.":
+    "Žádní noví kupci — tichá lucerna už visí na zlomeném přívozním háku a prázdné řetězy se čtou jako prázdné.",
+  "No fresh buyers — the snapped ferry hook stays dark after you left the lantern unlit.":
+    "Žádní noví kupci — zlomený přívozní hák zůstává temný, když jsi lucernu nechal nezapálenou.",
   "Caldus names what leftover fear still is: empty ferry chains and a snapped lantern hook. Buy a lamp from Nib, repair scrap at the river, or tell him pilgrims can walk without it.":
     "Caldus pojmenuje, čím zbylý strach pořád je: prázdné přívozní řetězy a zlomený lucernový hák. Kup lampu od Niba, oprav šrot u řeky, nebo mu řekni, že poutníci můžou jít bez ní.",
   "Nib wraps a squat ferry lantern and takes 6 gp. Hang it on the snapped hook at the Underground River.":
@@ -1702,6 +1742,14 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.",
   "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.":
     "Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.",
+  "Black water hides who still trades brass — try another angle at the crossing.":
+    "Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel na přechodu.",
+  "Black water stays quiet — leftover buyers already quit; the snapped lantern hook still marks where runners left.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili; zlomený hák lucerny pořád značí, kudy běžci odešli.",
+  "Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili a zavěšená přívozní lucerna pořád drží.",
+  "Black water stays quiet — leftover buyers already quit, and the snapped ferry hook stays dark.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili a zlomený přívozní hák zůstává temný.",
   "Runners still duck when you lean too obvious — invent a quieter read on Nib's fence.":
     "Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.",
   "You already cased the runner cache; today's read still lands — travel chips stay honest, or keep inventing in free text.":

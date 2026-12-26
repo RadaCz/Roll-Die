@@ -736,6 +736,18 @@ describe('cellar approach failure Czech presentation', () => {
       'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.';
     expect(presentEngineEventLine(leftoverCrypt, 'cs')).toMatch(/mosazná cesta je uzavřená/);
     expect(presentEngineEventLine(leftoverCrypt, 'cs')).not.toMatch(/brass road is closed|far bank/i);
+    const hungCorridor =
+      "The corridor still breathes under Mara's named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.";
+    expect(presentEngineEventLine(hungCorridor, 'cs')).toMatch(/tichá přívozní lucerna/);
+    expect(presentEngineEventLine(hungCorridor, 'cs')).not.toMatch(/quiet ferry lantern|river hook/i);
+    const hungCrypt =
+      'Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.';
+    expect(presentEngineEventLine(hungCrypt, 'cs')).toMatch(/protějšího břehu/);
+    expect(presentEngineEventLine(hungCrypt, 'cs')).not.toMatch(/far-bank hook|quiet ferry lantern/i);
+    const hungBuyersFail =
+      'Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.';
+    expect(presentEngineEventLine(hungBuyersFail, 'cs')).toMatch(/zavěšená přívozní lucerna/);
+    expect(presentEngineEventLine(hungBuyersFail, 'cs')).not.toMatch(/ask Mara|hung ferry lantern/i);
     const maraFear =
       'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
     expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);
