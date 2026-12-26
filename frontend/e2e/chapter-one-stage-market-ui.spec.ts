@@ -127,7 +127,7 @@ test('Alpha stage B: Market NPCs + altar moral → vault unlock (real state)', a
   // Shrine → Caldus accept (EN free-text) + altar respect moral decision.
   await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine|Forgotten|Svatyn/i);
   await syncPlayScreen(page);
-  await submitAdventureAction(page, 'talk to Caldus');
+  await submitAdventureAction(page, 'talk to Caldus about the shrine bell');
   await waitForQuestFlag(request, token, characterId!, 'bell_quest_accepted');
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toContainText(/Caldus|zvon|bell|Goblin Market|quest|úkol/i, { timeout: 45_000 });
