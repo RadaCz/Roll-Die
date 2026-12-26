@@ -474,6 +474,22 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Získáváš 45 XP za projití Caldusovy poutnické hlídky.',
   'You are already at the playable level cap.':
     'Už jsi na hratelném stropu úrovně.',
+  "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — shrine brass stopped moving through the silt, and his fence still sells the leftover talk.":
+    'Nibův stánek pořád třpytí, ale pováleční poutníci kupují mokré mosazné fámy — chrámová mosaz přestala putovat bahnem a jeho plot pořád prodává zbylé klepy.',
+  'Nib taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.':
+    'Nib poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.',
+  "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor line before pilgrims pay Nib's fence tax again.":
+    'Mokrá mosazná křída pořád jede v batohu — Caldus ve svatyni musí spálit řádek fámy, než poutníci znovu zaplatí Nibovu plotovou daň.',
+  'Nib leans close over the stall — pilgrim-watch gossip still rides the market air.':
+    'Nib se nakloní blíž nad stánek — klepy z poutnické hlídky pořád visí ve vzduchu trhu.',
+  'Runners whisper that shrine brass stopped moving through the silt, but loose fence chalk behind his boards still sells rumors to anyone with coin.':
+    'Běžci šeptají, že chrámová mosaz přestala putovat bahnem, ale uvolněná plotová křída za jeho prkny pořád prodává fámy každému s mincí.',
+  "He heard you walked Caldus's corridor watch — his claws still, but not surprised you traced wet chalk before asking him.":
+    'Slyšel, že jsi prošel Caldusovu hlídku v chodbě — drápy má klidné, ale nepřekvapí ho, že jsi sledoval mokrou křídu, než ses ho zeptal.',
+  'He taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.':
+    'Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.',
+  "You gain 25 XP for hearing Nib's market fence line.":
+    'Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1209,6 +1225,16 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Získáváš 45 XP za projití Caldusovy poutnické hlídky.",
   "You are already at the playable level cap.":
     "Už jsi na hratelném stropu úrovně.",
+  "Nib leans close over the stall — pilgrim-watch gossip still rides the market air.":
+    "Nib se nakloní blíž nad stánek — klepy z poutnické hlídky pořád visí ve vzduchu trhu.",
+  "Runners whisper that shrine brass stopped moving through the silt, but loose fence chalk behind his boards still sells rumors to anyone with coin.":
+    "Běžci šeptají, že chrámová mosaz přestala putovat bahnem, ale uvolněná plotová křída za jeho prkny pořád prodává fámy každému s mincí.",
+  "He heard you walked Caldus's corridor watch — his claws still, but not surprised you traced wet chalk before asking him.":
+    "Slyšel, že jsi prošel Caldusovu hlídku v chodbě — drápy má klidné, ale nepřekvapí ho, že jsi sledoval mokrou křídu, než ses ho zeptal.",
+  "He taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.":
+    "Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.",
+  "You gain 25 XP for hearing Nib's market fence line.":
+    "Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

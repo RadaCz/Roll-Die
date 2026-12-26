@@ -665,5 +665,9 @@ describe('cellar approach failure Czech presentation', () => {
       'Brass foam stains the slick stones where steel ended the echo-touched remnant — the silt-heart is still, and Green Hand gossip drifts back toward Nib\'s stall.';
     expect(presentEngineEventLine(steelRiver, 'cs')).toMatch(/bahenní srdce/i);
     expect(presentEngineEventLine(steelRiver, 'cs')).not.toMatch(/silt-heart|Green Hand gossip/i);
+    const fence =
+      'Nib leans close over the stall — pilgrim-watch gossip still rides the market air.';
+    expect(presentEngineEventLine(fence, 'cs')).toMatch(/Nib/);
+    expect(presentEngineEventLine(fence, 'cs')).not.toMatch(/pilgrim-watch gossip/i);
   });
 });
