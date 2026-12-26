@@ -7448,9 +7448,9 @@
 
   /* After a beat: keep a world-dominant plate strip (>=96px glance contract) on short phones. */
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat:has(.play-situation.is-collapsed) .play-scene-illustration {
-    min-height: 72px !important;
-    height: 80px !important;
-    max-height: 80px !important;
+    min-height: 96px !important;
+    height: min(18vh, 128px) !important;
+    max-height: min(18vh, 128px) !important;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage:has(.play-situation.is-collapsed) {

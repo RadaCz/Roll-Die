@@ -277,6 +277,28 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/Echo Ward/i);
   });
 
+  it('does not reopen the Green Hand toll quest after the brass war is closed', () => {
+    const { next, active } = {
+      ...chapterOneQuestProgress({
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      }),
+      ...visibleQuestTimeline({
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      }),
+    };
+    expect(next?.id).toBe('echo_ward_complete');
+    expect(active?.label).toMatch(/Face the Echo Ward/i);
+    expect(active?.location).toBe('The Forgotten Crypt');
+  });
+
   it('names Echo Ward offer on Play after GH complete', () => {
     const { active } = visibleQuestTimeline({
       chapter_one_complete: true,

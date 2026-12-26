@@ -15,6 +15,7 @@ import {
   scoreClassCapabilityChip,
   scorePlayChip,
   isAuthoredContinuationPlayChip,
+  isGreenHandPlayChip,
   isMoralAftermathPlayChip,
   isNpcScenePlayChip,
   type PlayActionChip,
@@ -1147,8 +1148,18 @@ export function ActionComposer(props: PlayScreenProps) {
   // already encode the current discovery (e.g. brass token before flavour talk).
   const questTravel = resolveQuestTravelAction(character, locations, t);
   const questHopTravelChip = questTravel
-    ? specificTravelChips.find(
-      chip => (chip.action ?? '').toLowerCase() === questTravel.action.toLowerCase(),
+    ? (
+      specificTravelChips.find(chip =>
+        (chip.action ?? '').toLowerCase() === questTravel.action.toLowerCase()
+        && (
+          isAlwaysVisibleAuthoredChip(chip)
+          || isGreenHandPlayChip(chip)
+          || /echo ward/i.test(`${chip.key} ${chip.label}`)
+        ),
+      )
+      ?? specificTravelChips.find(
+        chip => (chip.action ?? '').toLowerCase() === questTravel.action.toLowerCase(),
+      )
     )
     : undefined;
   const restIsUrgent = character.max_hp > 0 && character.hp / character.max_hp <= 0.5;
@@ -1156,7 +1167,6 @@ export function ActionComposer(props: PlayScreenProps) {
     const key = chip.key.toLowerCase();
     const isRest = key === 'rest' || key === 'short_rest' || key.startsWith('rest.');
     if (isRest && !restIsUrgent) return false;
-    if (isOwnedMarketSellChip(chip, character) && questHopTravelChip) return false;
     if (character.quest_flags?.chapter_one_complete && isMoralAftermathPlayChip(chip)) return false;
     return true;
   }) ?? rankedContextChips.find(chip =>
@@ -1176,20 +1186,37 @@ export function ActionComposer(props: PlayScreenProps) {
   const moralContext = laterQuestHere || character.quest_flags?.chapter_one_complete
     ? undefined
     : rankedContextChips.find(chip => isMoralAftermathPlayChip(chip));
-  const marketTradeContext = rankedContextChips.find(chip => {
-    if (isNibBellSocialChip(chip, character)) return true;
-    if (!isOwnedMarketSellChip(chip, character)) return false;
-    // Shop clutter stays in More while a quest hop is the current move.
-    return !questHopTravelChip;
+  const ownedSellChip = rankedContextChips.find(chip => isOwnedMarketSellChip(chip, character));
+  // Owned stall goods stay a scene verb at the market. A quest hop must remain
+  // reachable, but it must not bury sell in More after the player just bought.
+  const keepOwnedSellOnPrimary = Boolean(ownedSellChip);
+  const marketTradeContext = ownedSellChip
+    ?? rankedContextChips.find(chip => isNibBellSocialChip(chip, character));
+  const pendingMoralChoiceChips = rankedContextChips.filter(chip => {
+    const key = chip.key.toLowerCase();
+    return key === 'shrine.altar_take' || key === 'shrine.altar_respect';
   });
+  const currentSceneObjectiveChip = rankedContextChips.find(chip => isGreenHandPlayChip(chip));
   // Prefer the hop toward the current objective. A backward authored return
   // (for example Soft Ledger after Vex) must not hide the next adventure leg.
+  const authoredContinuationTravelChip = authoredTravelChips.find(chip =>
+    isGreenHandPlayChip(chip) || /echo ward/i.test(`${chip.key} ${chip.label}`),
+  );
+  // At the current objective, leftover returns (for example landing → market)
+  // must not crowd survey/pay/report verbs. Authored hops still win when the
+  // next destination is elsewhere.
   const continuationTravelChip = questHopTravelChip
-    ?? (laterQuestHere ? undefined : (authoredTravelChips[0] ?? genericSpecificTravelChip));
+    ?? (
+      laterQuestHere
+        ? undefined
+        : (authoredContinuationTravelChip ?? authoredTravelChips[0] ?? genericSpecificTravelChip)
+    );
   // Reserve a primary slot for travel only when that hop is actually shown.
   // At the objective itself, leftover exits must not shrink the scene verbs to two.
   const contextCap = continuationTravelChip ? 2 : 3;
   const roleContextChips = [
+    ...pendingMoralChoiceChips,
+    currentSceneObjectiveChip,
     npcContext,
     classCapabilityContext,
     moralContext,
@@ -1200,6 +1227,13 @@ export function ActionComposer(props: PlayScreenProps) {
   ].filter((chip, index, all): chip is NonNullable<typeof chip> =>
     Boolean(chip) && all.findIndex(candidate => candidate?.key === chip?.key) === index,
   );
+  const mustKeepContextCount = [
+    ...pendingMoralChoiceChips,
+    currentSceneObjectiveChip,
+    keepOwnedSellOnPrimary ? ownedSellChip : undefined,
+  ].filter((chip, index, all): chip is NonNullable<typeof chip> =>
+    Boolean(chip) && all.findIndex(candidate => candidate?.key === chip?.key) === index,
+  ).length;
   const primaryContextChips = [
     ...roleContextChips,
     ...rankedContextChips.filter(chip => {
@@ -1207,11 +1241,15 @@ export function ActionComposer(props: PlayScreenProps) {
       const key = chip.key.toLowerCase();
       const isRest = key === 'rest' || key === 'short_rest' || key.startsWith('rest.');
       if (isRest && questHopTravelChip && !restIsUrgent) return false;
-      if (isOwnedMarketSellChip(chip, character) && questHopTravelChip) return false;
       if (character.quest_flags?.chapter_one_complete && isMoralAftermathPlayChip(chip)) return false;
       return true;
     }),
-  ].slice(0, Math.max(contextCap, Math.min(3, roleContextChips.length)));
+  ].slice(0, Math.max(
+    contextCap,
+    mustKeepContextCount,
+    Math.min(3, roleContextChips.length),
+    pendingMoralChoiceChips.length >= 2 ? 4 : 0,
+  ));
   const primarySceneChips = [
     ...primaryContextChips,
     ...(continuationTravelChip ? [continuationTravelChip] : []),

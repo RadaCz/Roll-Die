@@ -849,6 +849,72 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
   });
 
+  it('keeps the landing survey and toll pay verbs on the primary row at the objective', () => {
+    const landingHero: Character = {
+      ...hero,
+      character_class: 'wizard',
+      location: 'The Moonbroken Landing',
+      gold: 57,
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'landing.default',
+        location_id: 'The Moonbroken Landing',
+        quest_context: {
+          main_quest_step_id: 'green_hand_quest_complete',
+          objective_label: 'Silence the false tolls',
+          objective_hint: 'Survey the landing, then talk, pay, or cut the rope.',
+          objective_location: 'The Moonbroken Landing',
+        },
+        ui_suggestions: [
+          { interaction_id: 'landing.survey', label_key: 'Survey the Moonbroken Landing', action: 'survey the landing for false toll marks', priority: 55, category: 'explore' },
+          { interaction_id: 'landing.persuade_rell', label_key: 'Talk Rell down from the false toll', action: 'persuade Rell to stand down', priority: 50, category: 'talk' },
+          { interaction_id: 'landing.ask_toll_price', label_key: 'Ask Rell the toll price', action: 'ask Rell the toll price', priority: 45, category: 'talk' },
+          { interaction_id: 'landing.pay_toll', label_key: 'Pay the Green Hand toll', action: 'pay the Green Hand toll', priority: 40, category: 'talk' },
+          { interaction_id: 'landing.cut_toll_rope', label_key: 'Cut the false toll rope', action: 'cut the false toll rope', priority: 35, category: 'combat' },
+          { interaction_id: 'landing.travel_market', label_key: 'Return to the Goblin Market', action: 'travel to The Goblin Market', priority: 30, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(landingHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.survey"]',
+    )).not.toBeNull();
+    const surveyedHero: Character = {
+      ...landingHero,
+      quest_flags: {
+        ...landingHero.quest_flags,
+        moonbroken_landing_surveyed: true,
+      },
+      scene_package: {
+        ...landingHero.scene_package!,
+        ui_suggestions: [
+          { interaction_id: 'landing.persuade_rell', label_key: 'Talk Rell down from the false toll', action: 'persuade Rell to stand down', priority: 55, category: 'talk' },
+          { interaction_id: 'landing.ask_toll_price', label_key: 'Ask Rell the toll price', action: 'ask Rell the toll price', priority: 50, category: 'talk' },
+          { interaction_id: 'landing.pay_toll', label_key: 'Pay the Green Hand toll', action: 'pay the Green Hand toll', priority: 45, category: 'talk' },
+          { interaction_id: 'landing.cut_toll_rope', label_key: 'Cut the false toll rope', action: 'cut the false toll rope', priority: 40, category: 'combat' },
+          { interaction_id: 'landing.inspect_toll_rope', label_key: 'Inspect the false toll rope', action: 'inspect the false toll rope', priority: 35, category: 'inspect' },
+          { interaction_id: 'landing.travel_market', label_key: 'Return to the Goblin Market', action: 'travel to The Goblin Market', priority: 30, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(surveyedHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.ask_toll_price"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.persuade_rell"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.pay_toll"]',
+    )).not.toBeNull();
+  });
+
   it('keeps a ScenePackage talk approach on the primary row when ids are persuade, not talk', () => {
     const yardHero: Character = {
       ...hero,
@@ -948,7 +1014,7 @@ describe('ActionComposer mobile UX', () => {
     )).toBeNull();
   });
 
-  it('keeps shop rest and sell off the primary row while a quest hop is the current move', () => {
+  it('keeps shop rest off the primary row while a quest hop is the current move', () => {
     const marketHero: Character = {
       ...hero,
       character_class: 'fighter',
@@ -1006,7 +1072,7 @@ describe('ActionComposer mobile UX', () => {
     )).toBeNull();
   });
 
-  it('keeps shop sell off the primary row when the river hop is three rooms away', () => {
+  it('keeps the river hop visible when the stall also offers owned sell', () => {
     const marketHero: Character = {
       ...hero,
       character_class: 'fighter',
@@ -1063,7 +1129,7 @@ describe('ActionComposer mobile UX', () => {
     )).not.toBeNull();
     expect(document.querySelector(
       '.suggested-actions-row button[data-action="sell shortsword"]',
-    )).toBeNull();
+    )).not.toBeNull();
   });
 
   it('keeps a moral IOU continuation visible in the primary deck', () => {
@@ -1530,5 +1596,211 @@ describe('PlayCoachingStrip class capability', () => {
       </LocaleProvider>,
     );
     expect(screen.getByTestId('play-class-capability-hint')).toHaveTextContent(/Detect Magic/i);
+  });
+
+  it('keeps both shrine altar choices visible after Caldus accepts the bell', () => {
+    const shrineHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_shrine_of_the_forgotten.default',
+        location_id: 'The Shrine of the Forgotten',
+        quest_context: {
+          main_quest_step_id: 'bell_acquired',
+          objective_label: 'Obtain the bell from Nib',
+          objective_hint: 'Travel to the Goblin Market.',
+          objective_location: 'The Goblin Market',
+        },
+        ui_suggestions: [
+          { interaction_id: 'shrine.altar_take', label_key: 'Take the altar offering', action: 'pocket the coins', priority: 70, category: 'manipulate' },
+          { interaction_id: 'shrine.altar_respect', label_key: 'Respect the altar', action: 'respect the altar', priority: 69, category: 'manipulate' },
+          { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 68, category: 'talk' },
+          { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 60, category: 'inspect' },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 55, category: 'travel' },
+          { interaction_id: 'travel.to_sunken_corridor', label_key: 'Travel to Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 50, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(shrineHero, [], [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ]);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="shrine.altar_respect"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="shrine.altar_take"]',
+    )).not.toBeNull();
+  });
+
+  it('keeps the owned healing-potion sell chip visible beside live Nib market verbs', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      background: 'folk hero',
+      location: 'The Goblin Market',
+      inventory: ['healing potion'],
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_goblin_market.default',
+        location_id: 'The Goblin Market',
+        quest_context: {
+          main_quest_step_id: 'bell_acquired',
+          objective_label: 'Obtain the bell from Nib',
+          objective_hint: 'Ask Nib about the shrine bell.',
+          objective_location: 'The Goblin Market',
+        },
+        ui_suggestions: [
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Persuade Nib', action: 'ask Nib about the shrine bell; persuade', priority: 100, category: 'talk' },
+          { interaction_id: 'market.bluff_nib_bell', label_key: 'Bluff Nib', action: 'ask Nib about the shrine bell; bluff', priority: 95, category: 'talk' },
+          { interaction_id: 'market.intimidate_nib_bell', label_key: 'Threaten Nib', action: 'ask Nib about the shrine bell; threaten', priority: 90, category: 'talk' },
+          { interaction_id: 'market.speak_nib', label_key: 'Speak with Nib', action: 'talk to Nib', priority: 55, category: 'talk' },
+          { interaction_id: 'market.inspect_stall', label_key: "Inspect Nib's stall", action: "inspect Nib's stall", priority: 50, category: 'inspect' },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 45, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(marketHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="sell healing potion"]',
+    )).not.toBeNull();
+  });
+
+  it('keeps the Caldus river-seal report on the shrine primary row', () => {
+    const shrineHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        green_hand_campaign_complete: false,
+        river_brass_scavenge_known: true,
+        river_brass_scavenge_recovered: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_shrine_of_the_forgotten.default',
+        location_id: 'The Shrine of the Forgotten',
+        quest_context: {
+          main_quest_step_id: 'green_hand_coda_ready',
+          objective_label: 'Bring river seals to Caldus',
+          objective_hint: 'Show Caldus the river silt seals.',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+        ui_suggestions: [
+          { interaction_id: 'shrine.talk_caldus_bell', label_key: 'Talk to Caldus about the shrine bell', action: 'talk to Caldus about the shrine bell', priority: 100, category: 'talk' },
+          { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 60, category: 'inspect' },
+          { interaction_id: 'shrine.report_river_seals', label_key: 'Show Caldus the river silt seals', action: 'talk to Caldus about the river seals', priority: 55, category: 'talk' },
+          { interaction_id: 'shrine.travel_underground_river', label_key: 'Travel toward the Underground River', action: 'travel to The Sunken Corridor', priority: 50, category: 'travel' },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 45, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(shrineHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="shrine.report_river_seals"]',
+    )).not.toBeNull();
+  });
+
+  it('keeps the Echo Ward corridor departure on the shrine primary row after accept', () => {
+    const shrineHero: Character = {
+      ...hero,
+      character_class: 'wizard',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_shrine_of_the_forgotten.default',
+        location_id: 'The Shrine of the Forgotten',
+        quest_context: {
+          main_quest_step_id: 'echo_ward_complete',
+          objective_label: 'Face the Echo Ward',
+          objective_hint: 'Reach the Forgotten Crypt.',
+          objective_location: 'The Forgotten Crypt',
+        },
+        ui_suggestions: [
+          { interaction_id: 'shrine.ask_green_hand_tolls', label_key: 'Ask Caldus about the Green Hand tolls', action: 'talk to Caldus about the Green Hand tolls', priority: 80, category: 'talk' },
+          { interaction_id: 'shrine.ask_vault', label_key: 'Ask Caldus about the Vault', action: 'talk to Caldus about the vault', priority: 70, category: 'talk' },
+          { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 60, category: 'inspect' },
+          { interaction_id: 'shrine.travel_echo_ward_corridor', label_key: 'Set out for the Echo Ward (corridor)', action: 'travel to The Sunken Corridor', priority: 50, category: 'travel' },
+          { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Travel to Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 40, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(shrineHero, [], [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Underground River', 'The Vault of Echoes'] },
+      { name: 'The Vault of Echoes', connections: ['The Shrine of the Forgotten', 'The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    ]);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="shrine.travel_echo_ward_corridor"]',
+    )).not.toBeNull();
+  });
+
+  it('keeps the authored Echo river route primary when the corridor also offers the waterway follow', () => {
+    const corridorHero: Character = {
+      ...hero,
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+        river_brass_scavenge_complete: true,
+        mara_warned: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_sunken_corridor.default',
+        location_id: 'The Sunken Corridor',
+        quest_context: {
+          main_quest_step_id: 'echo_ward_complete',
+          objective_label: 'Face the Echo Ward',
+          objective_hint: 'Reach the Forgotten Crypt.',
+          objective_location: 'The Forgotten Crypt',
+        },
+        ui_suggestions: [
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 55, category: 'talk' },
+          { interaction_id: 'corridor.travel_river_for_echo_ward', label_key: 'Take the river route toward the Echo Ward', action: 'travel to The Underground River', priority: 50, category: 'travel' },
+          { interaction_id: 'corridor.inspect_brass_token', label_key: 'Study the brass token in the silt', action: 'inspect the brass token in the silt', priority: 45, category: 'inspect' },
+          { interaction_id: 'corridor.inspect_tracks', label_key: 'Study the wet footprints', action: 'inspect the wet footprints', priority: 40, category: 'inspect' },
+          { interaction_id: 'corridor.face_stalker', label_key: 'Listen for the waterway stalker', action: 'listen for the waterway stalker', priority: 35, category: 'investigate' },
+          { interaction_id: 'corridor.follow_waterway', label_key: 'Follow the waterway to the Underground River', action: 'travel to The Underground River', priority: 30, category: 'travel' },
+          { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Travel to Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 15, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(corridorHero, [], [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+      { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+      { name: 'The Vault of Echoes', connections: ['The Shrine of the Forgotten', 'The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    ]);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.travel_river_for_echo_ward"]',
+    )).not.toBeNull();
   });
 });

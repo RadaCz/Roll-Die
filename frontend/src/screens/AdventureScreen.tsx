@@ -202,7 +202,7 @@ export function AdventureScreen(props: PlayScreenProps) {
     : null;
   const showExploreDiceCoach = dismissedCoachHero !== character.id
     && shouldShowExploreDiceCoach(character, events)
-    && !classCapabilityHint
+    && (events.length === 0 || !classCapabilityHint)
     && playActionChips(character, events, locations, t, props.spells.length > 0,
       character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
