@@ -87,6 +87,48 @@ def test_fought_echo_without_named_silt_points_at_mara():
     assert ctx.get("objective_label") == "Ask Mara about the deeper pulse"
 
 
+def test_fought_echo_silt_hints_do_not_ask_for_bound_memory():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_fought=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Answer the silt-heart pulse"
+    assert "steel" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+
+    hero.quest_flags["silt_heart_echo_attuned"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "listen again" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+    assert "echo charm" not in overlay["objective_hint"].casefold()
+
+    hero.quest_flags["silt_heart_echo_agitated"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "listen again" in overlay["objective_hint"].casefold()
+    assert "strike" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+
+
+def test_silenced_echo_silt_hints_keep_the_quiet_crossing():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_silenced=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    hero.quest_flags["silt_heart_echo_attuned"] = True
+    hero.quest_flags["silt_heart_echo_agitated"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "quiet crossing" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+    assert "steel" not in overlay["objective_hint"].casefold()
+
+
 def test_quest_context_not_empty_after_full_campaign_and_silt():
     _game, hero = _post_echo_hero(
         soft_ledger_silt_crossing_hush=True,

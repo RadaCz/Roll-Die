@@ -495,9 +495,24 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             )
         if silt_heart_echo_eligible(flags):
             if flags.get("silt_heart_echo_attuned") and not flags.get("silt_heart_echo_agitated"):
+                if flags.get("echo_ward_bound"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for bound memory, your Echo charm, or steel."
+                    )
+                if flags.get("echo_ward_silenced"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for a quiet crossing or muted brass dust."
+                    )
+                if flags.get("echo_ward_fought"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for another listen or steel."
+                    )
                 return (
                     "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
-                    "waits for memory, hush, or steel."
+                    "waits for another listen, or steel."
                 )
             if flags.get("silt_heart_echo_agitated"):
                 return (

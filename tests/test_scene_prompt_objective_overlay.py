@@ -255,4 +255,5 @@ def test_echo_bind_silt_pulse_objective_after_attune():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Answer the silt-heart pulse"
     assert "You caught the rhythm" in overlay["objective_hint"]
+    assert "memory" in overlay["objective_hint"].casefold()
     assert "Listen at the ferry stones" not in overlay["objective_hint"]

@@ -161,6 +161,47 @@ def test_silt_heart_echo_resolves_via_explore_path():
     assert hero.quest_flags.get(FLAG_QUIET)
 
 
+def test_fought_listen_does_not_ask_for_bound_memory():
+    game = GameEngine(random.Random(2))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_fought"] = True
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 1, "natural": 1, "modifier": 0})(),
+        False,
+        "",
+    )
+    result, monster = game.resolve_action(hero, "listen to the silt-heart pulse", None)
+    assert monster is None
+    joined = " ".join(result.events).casefold()
+    assert "listen again" in joined
+    assert "bound memory" not in joined
+    assert "echo charm" not in joined
+
+
+def test_silenced_stealth_fail_does_not_ask_for_a_bound_charm():
+    game = GameEngine(random.Random(4))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_silenced"] = True
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    game.resolve_action(hero, "listen to the silt-heart pulse", None)
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 1, "natural": 1, "modifier": 0})(),
+        False,
+        "",
+    )
+    result, _ = game.resolve_action(hero, "listen to the silt-heart pulse", None)
+    joined = " ".join(result.events).casefold()
+    assert "quiet crossing" in joined
+    assert "charm you bound" not in joined
+    assert "steel" not in joined
+
+
 def test_steel_fight_settles_silt_heart_echo():
     game = GameEngine(random.Random(9))
     hero = _post_echo_river_hero(game)

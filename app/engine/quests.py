@@ -275,6 +275,68 @@ def _warden_coda_objective_deferred(flags: dict) -> bool:
     return False
 
 
+def _silt_heart_pulse_hint(flags: dict) -> str:
+    """Keep the silt-heart overlay honest to the Echo rite the hero actually finished."""
+    attuned = bool(flags.get("silt_heart_echo_attuned"))
+    agitated = bool(flags.get("silt_heart_echo_agitated"))
+    bound = bool(flags.get("echo_ward_bound"))
+    silenced = bool(flags.get("echo_ward_silenced"))
+    fought = bool(flags.get("echo_ward_fought"))
+    if attuned:
+        if agitated:
+            if bound:
+                return (
+                    "The pulse doubled when your first listen slipped — answer with bound memory "
+                    "at the ferry stones, or steel before the remnant climbs."
+                )
+            if silenced:
+                return (
+                    "The pulse doubled when your first listen slipped — try the quiet crossing again, "
+                    "or spend muted brass dust before the remnant climbs."
+                )
+            if fought:
+                return (
+                    "The pulse doubled when your first listen slipped — listen again to name what "
+                    "the crypt steel changed, or strike before the remnant climbs."
+                )
+            return (
+                "The pulse doubled when your first listen slipped — listen again, "
+                "or strike before the remnant climbs."
+            )
+        if bound:
+            return (
+                "You caught the rhythm under the ferry stones — answer the echo-touched "
+                "remnant with memory, your Echo charm, or steel."
+            )
+        if silenced:
+            return (
+                "You caught the rhythm under the ferry stones — answer the echo-touched "
+                "remnant with a quiet crossing or muted brass dust."
+            )
+        if fought:
+            return (
+                "You caught the rhythm under the ferry stones — listen again to name what "
+                "the crypt steel changed, or strike what rises from the mud."
+            )
+        return (
+            "You caught the rhythm under the ferry stones — listen again and study how "
+            "your Echo rite changed the black water."
+        )
+    if bound:
+        return (
+            "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
+        )
+    if silenced:
+        return (
+            "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
+        )
+    if fought:
+        return (
+            "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
+        )
+    return "Listen at the ferry stones — study how your Echo rite changed the black water."
+
+
 def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     """Player-facing quest_context hints for active steps (after Caldus accepts)."""
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
@@ -817,36 +879,9 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": "The Underground River",
             }
         if flags.get("river_brass_scavenge_complete") and not flags.get("silt_heart_echo_settled"):
-            attuned = bool(flags.get("silt_heart_echo_attuned"))
-            agitated = bool(flags.get("silt_heart_echo_agitated"))
-            if attuned:
-                if agitated:
-                    pulse_hint = (
-                        "The pulse doubled when your first listen slipped — answer with bound memory "
-                        "at the ferry stones, or steel before the remnant climbs."
-                    )
-                else:
-                    pulse_hint = (
-                        "You caught the rhythm under the ferry stones — answer the echo-touched "
-                        "remnant with memory, your Echo charm, or steel."
-                    )
-            elif flags.get("echo_ward_bound"):
-                pulse_hint = (
-                    "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
-                )
-            elif flags.get("echo_ward_silenced"):
-                pulse_hint = (
-                    "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
-                )
-            elif flags.get("echo_ward_fought"):
-                pulse_hint = (
-                    "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
-                )
-            else:
-                pulse_hint = "Listen at the ferry stones — study how your Echo rite changed the black water."
             return {
                 "objective_label": "Answer the silt-heart pulse",
-                "objective_hint": pulse_hint,
+                "objective_hint": _silt_heart_pulse_hint(flags),
                 "objective_location": "The Underground River",
             }
     if (
