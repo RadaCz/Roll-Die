@@ -622,6 +622,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.',
   'Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.':
     'Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.',
+  "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.":
+    'Caldus drží mosaznou cestu uzavřenou — zbylý strach je pojmenovaný a řeka neukázala žádné kupce, ale Nibův plot pořád chce případ zbylých klepů.',
   'Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.':
     'Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.',
   'Nib\'s fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.':
@@ -1588,6 +1590,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.",
   "Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.":
     "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.",
+  "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý strach je pojmenovaný a řeka neukázala žádné kupce, ale Nibův plot pořád chce případ zbylých klepů.",
   "Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.":
     "Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.",
   "Nib's fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.":

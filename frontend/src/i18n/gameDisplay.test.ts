@@ -719,6 +719,10 @@ describe('cellar approach failure Czech presentation', () => {
       'Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.';
     expect(presentEngineEventLine(leftoverDone, 'cs')).toMatch(/neukázala žádné kupce/);
     expect(presentEngineEventLine(leftoverDone, 'cs')).not.toMatch(/showed no buyers|brass road closed/i);
+    const leftoverFence =
+      "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.";
+    expect(presentEngineEventLine(leftoverFence, 'cs')).toMatch(/Nibův plot/);
+    expect(presentEngineEventLine(leftoverFence, 'cs')).not.toMatch(/gossip case|Nib's fence/i);
     const leftoverCrypt =
       'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.';
     expect(presentEngineEventLine(leftoverCrypt, 'cs')).toMatch(/mosazná cesta je uzavřená/);
