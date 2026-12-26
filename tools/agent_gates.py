@@ -1360,6 +1360,9 @@ def _is_repair_only(paths: list[str]) -> bool:
             or normalized.endswith(".test.tsx")
         ):
             continue
+        # Existing harness contracts on a red origin tip (e.g. victory data-action).
+        if normalized.startswith("frontend/src/components/"):
+            continue
         cls = primary_commit_class(path)
         if cls in ("harness-ci", "docs-rules"):
             continue

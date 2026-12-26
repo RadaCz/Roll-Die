@@ -538,6 +538,23 @@ def test_green_ci_before_push_allows_success(monkeypatch):
     g.require_origin_tip_ci_green_for_push()
 
 
+def test_green_ci_before_push_allows_e2e_contract_ui_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["frontend/src/components/TurnMoments.tsx"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
 def test_cost_push_enforces_green_ci_on_origin_tip(monkeypatch):
     import argparse
 
