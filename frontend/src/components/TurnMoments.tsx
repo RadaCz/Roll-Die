@@ -307,10 +307,13 @@ export function CombatVictoryOverlay({
   rewards,
   character,
   onDismiss,
+  onPresented,
 }: {
   rewards: CombatVictoryRewards;
   character?: Character | null;
   onDismiss: () => void;
+  /** After lethal-hit chips paint, release retained combat surface under the overlay. */
+  onPresented?: () => void;
 }) {
   const { t, locale } = useI18n();
   const foe = rewards.foeName ? displayCreature(rewards.foeName, locale) : null;
@@ -331,9 +334,33 @@ export function CombatVictoryOverlay({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!onPresented) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        onPresented();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+    };
+    // Intentionally mount-once: parent passes inline onPresented.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
-      <div className="turn-moment-card victory-moment-card combat-outcome-card">
+      <div
+        className="turn-moment-card victory-moment-card combat-outcome-card"
+        style={{
+          maxHeight: 'calc(100dvh - var(--tg-safe-top, 0px) - var(--tg-safe-bottom, 0px) - 48px)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          alignContent: 'start',
+        }}
+      >
         <p className="eyebrow">{t('VICTORY')}</p>
         <h2 id="victory-title">{t('Victory')}</h2>
         {foe && (
