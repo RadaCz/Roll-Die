@@ -1426,6 +1426,7 @@ const cs: Record<string, string> = {
   'Concentration': 'Koncentrace',
   'Mage Armor active': 'Mage Armor aktivní',
   'attack & save bonus': 'k útokům a záchranným hodům',
+  'next save': 'k příštímu záchrannému hodu',
   'paralyzed': 'Paralyza',
   'dazed': 'Omámení',
   'The Silent Guardian': 'Tichý strážce',

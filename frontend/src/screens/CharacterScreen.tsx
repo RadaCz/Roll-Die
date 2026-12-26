@@ -315,6 +315,9 @@ export function CharacterScreen({
             {character.concentration_effect === 'bless' && character.concentration_bonus
               ? ` (+${character.concentration_bonus} ${t('attack & save bonus')})`
               : ''}
+            {character.concentration_effect === 'resistance' && character.concentration_bonus
+              ? ` (+${character.concentration_bonus} ${t('next save')})`
+              : ''}
           </p>
         ) : null}
         {character.mage_armor_active ? (
