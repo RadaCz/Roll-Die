@@ -546,8 +546,7 @@ def try_sting_ferry_rumormonger(
     )
     events.extend(xp_events)
     events.append(
-        "The brass road is closed — on Normal, free text still resolves through the engine "
-        "if you invent schemes; Lite stays on prepared chips."
+        "The brass road is closed — Lite and Normal both resolve free text through the engine."
     )
     return TurnResult(
         action,
@@ -972,20 +971,19 @@ def post_brass_leftover_objective(flags: dict) -> dict[str, str]:
             joined = ", ".join(remaining[:-1]) + ", or " + remaining[-1]
         hint = (
             f"The brass smuggler arc is done — {joined} in free text. "
-            "Normal resolves skill checks; Lite uses prepared chips only."
+            "Lite and Normal both resolve free text through the engine."
         )
     elif ferry_lantern_pending(flags):
         return ferry_lantern_objective(flags)
     elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
         hint = (
             "Empty ferry chains still worry pilgrims after you left the lantern unlit. "
-            "Travel chips stay honest; Normal free text still resolves skill checks; "
-            "Lite stays on prepared chips."
+            "Travel chips stay honest; Lite and Normal both resolve free text through the engine."
         )
     else:
         hint = (
-            "The ferry lantern holds. Travel chips stay honest; Normal free text still "
-            "resolves skill checks; Lite stays on prepared chips."
+            "The ferry lantern holds. Travel chips stay honest; Lite and Normal both "
+            "resolve free text through the engine."
         )
     return {
         "objective_label": "The brass road is closed",
