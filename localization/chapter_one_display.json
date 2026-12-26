@@ -213,7 +213,16 @@
     "The named silt-heart no longer turns below the crossing — only the open crypt route and shrine roads still pull travelers onward.": "Pojmenované bahenní srdce se pod přechodem už netočí — dál táhnou poutníky jen otevřená kryptová cesta a svatynní silnice.",
     "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — shrine brass stopped moving through the silt, and his fence still sells the leftover talk.": "Nibův stánek pořád třpytí, ale pováleční poutníci kupují mokré mosazné fámy — chrámová mosaz přestala putovat bahnem a jeho plot pořád prodává zbylé klepy.",
     "Nib taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.": "Nib poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.",
-    "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor line before pilgrims pay Nib's fence tax again.": "Mokrá mosazná křída pořád jede v batohu — Caldus ve svatyni musí spálit řádek fámy, než poutníci znovu zaplatí Nibovu plotovou daň."
+    "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor line before pilgrims pay Nib's fence tax again.": "Mokrá mosazná křída pořád jede v batohu — Caldus ve svatyni musí spálit řádek fámy, než poutníci znovu zaplatí Nibovu plotovou daň.",
+    "Caldus burned the rumor chalk — kobold claws still stir under the ferry stones, and pilgrims need the threat named.": "Caldus spálil fámovou křídu — koboldí drápy se pořád hýbou pod kameny přívozu a poutníci potřebují hrozbu pojmenovat.",
+    "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under the ferry stones. Pilgrims need the river scouted before they cross blind.": "Caldus spálil Nibovu fámovou křídu — koboldí drápy pořád škrábou bahno pod kameny přívozu. Poutníci potřebují řeku prozkoumat, než přejdou naslepo.",
+    "Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, and the shrine waits on how you quiet the kobolds under the stones.": "Caldus drží popel ze spálené křídy u knihy — přívozní hnízdo je otevřené a svatyně čeká, jak utišíš koboldy pod kameny.",
+    "The ferry nest is quiet, but Caldus still needs the shrine word of how you quelled the silt breach.": "Přívozní hnízdo utichlo, ale Caldus pořád potřebuje svatynní slovo o tom, jak jsi bahenní průlom utišil.",
+    "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk no longer sells, but ferry pilgrims still fear claws in the silt.": "Nibův plot ztichl, když Caldus spálil fámovou křídu — řeči o chrámové mosazi už nejdou na odbyt, ale přívozní poutníci se pořád bojí drápů v bahně.",
+    "The corridor still breathes toward the Underground River — kobold claws scratch under the ferry stones after the rumor chalk burned.": "Chodba pořád dýchá k Podzemní řece — koboldí drápy škrábou pod kameny přívozu, když fámová křída shořela.",
+    "The silt-heart is still, but kobold claws scratch under the ferry stones — the burned rumor chalk woke a nest pilgrims still cross above.": "Bahenní srdce utichlo, ale koboldí drápy škrábou pod kameny přívozu — spálená fámová křída probudila hnízdo, nad nímž poutníci pořád přecházejí.",
+    "The tunnel under the ferry chain is open — kobolds wait in the nest that rumor tax hid.": "Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.",
+    "The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.": "Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil."
   },
   "creatures": {
     "Goblin scout": "Gobliní zvěd",
@@ -286,6 +295,7 @@
     "vestments": "liturgická roucha",
     "pouch with 15 gp": "měšec s 15 zl",
     "muted brass dust": "ztlumený mosazný prach",
+    "wet brass chalk scrap": "útržek mokré mosazné křídy",
     "spark residue": "jiskrový zbytek",
     "shrine goods ledger": "účetní kniha svatynního zboží",
     "green shard": "zelený střep",

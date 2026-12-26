@@ -113,6 +113,22 @@ def test_silt_heart_settled_steel_river_arrival_beat_cs():
     assert display_arrival_beat(beat, "en") == beat
 
 
+def test_wet_brass_chalk_item_label_cs():
+    assert display_item("Wet brass chalk scrap", "cs") == "útržek mokré mosazné křídy"
+    assert display_item("Wet brass chalk scrap", "en") == "Wet brass chalk scrap"
+
+
+def test_ferry_breach_arrival_beat_cs():
+    beat = (
+        "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under "
+        "the ferry stones. Pilgrims need the river scouted before they cross blind."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "koboldí drápy" in cs
+    assert "rumor chalk" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
 def test_market_fence_line_arrival_beat_cs():
     beat = (
         "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — "
