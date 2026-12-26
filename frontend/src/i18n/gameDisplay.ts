@@ -644,6 +644,18 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.',
   'The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.':
     'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.',
+  'Caldus keeps the brass road closed — leftover pilgrim fear is named and the snapped ferry lantern still waits on the river hook.':
+    'Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a zlomená přívozní lucerna pořád čeká na říčním háku.',
+  'Caldus keeps the brass road closed — a quiet ferry lantern now hangs on the snapped hook, and empty chains read as empty.':
+    'Caldus drží mosaznou cestu uzavřenou — tichá přívozní lucerna teď visí na zlomeném háku a prázdné řetězy se čtou jako prázdné.',
+  'Caldus keeps the brass road closed — pilgrims still hesitate at empty ferry chains after you left the snapped lantern unlit.':
+    'Caldus drží mosaznou cestu uzavřenou — poutníci pořád váhají u prázdných přívozních řetězů, když jsi nechal zlomenou lucernu nezapálenou.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still wants a quiet lamp.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád chce tichou lampu.',
+  'A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.':
+    'Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.',
+  'The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.':
+    'Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.',
   'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.':
     'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.',
   'You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.':
@@ -1612,6 +1624,28 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.",
   "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.":
     "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.",
+  "Caldus keeps the brass road closed — leftover pilgrim fear is named and the snapped ferry lantern still waits on the river hook.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a zlomená přívozní lucerna pořád čeká na říčním háku.",
+  "Caldus keeps the brass road closed — a quiet ferry lantern now hangs on the snapped hook, and empty chains read as empty.":
+    "Caldus drží mosaznou cestu uzavřenou — tichá přívozní lucerna teď visí na zlomeném háku a prázdné řetězy se čtou jako prázdné.",
+  "Caldus keeps the brass road closed — pilgrims still hesitate at empty ferry chains after you left the snapped lantern unlit.":
+    "Caldus drží mosaznou cestu uzavřenou — poutníci pořád váhají u prázdných přívozních řetězů, když jsi nechal zlomenou lucernu nezapálenou.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still wants a quiet lamp.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád chce tichou lampu.",
+  "A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.":
+    "Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.",
+  "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.":
+    "Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.",
+  "Caldus names what leftover fear still is: empty ferry chains and a snapped lantern hook. Buy a lamp from Nib, repair scrap at the river, or tell him pilgrims can walk without it.":
+    "Caldus pojmenuje, čím zbylý strach pořád je: prázdné přívozní řetězy a zlomený lucernový hák. Kup lampu od Niba, oprav šrot u řeky, nebo mu řekni, že poutníci můžou jít bez ní.",
+  "Nib wraps a squat ferry lantern and takes 6 gp. Hang it on the snapped hook at the Underground River.":
+    "Nib zabalí podsaditou přívozní lucernu a vezme 6 zl. Zavěs ji na zlomený hák u Podzemní řeky.",
+  "A quiet lantern hangs on the snapped ferry hook — pilgrims can see the empty chains are empty, not hiding claws.":
+    "Tichá lucerna visí na zlomeném přívozním háku — poutníci vidí, že prázdné řetězy jsou prázdné, ne úkryt drápů.",
+  "You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.":
+    "Řekneš Caldusovi, že poutníci můžou přívoz projít bez lucerny. Přikývne, ale prázdné řetězy je po setmění pořád nechávají váhat.",
+  "You gain 25 XP for hanging the quiet ferry lantern.":
+    "Získáváš 25 XP za zavěšení tiché přívozní lucerny.",
   "Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.":
     "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.",
   "You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.":

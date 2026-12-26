@@ -745,6 +745,16 @@ const cs: Record<string, string> = {
     'Oblouk pašeráků mosazi je hotový — prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
   'Leftover fear is named and the river showed no buyers. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
     'Zbylý strach je pojmenovaný a řeka neukázala žádné kupce. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'At the Shrine of the Forgotten, ask Caldus about the snapped ferry lantern. Then buy a lantern from Nib, or repair the hook with scrap at the river.':
+    'Ve Svatyni zapomenutých se zeptej Calduse na zlomenou přívozní lucernu. Pak kup lucernu od Niba, nebo oprav hák šrotem u řeky.',
+  "At the Underground River, hang Nib's ferry lantern on the snapped hook. Survival or Athletics can still repair scrap if the bought lamp is lost.":
+    'U Podzemní řeky zavěs Nibovu přívozní lucernu na zlomený hák. Přežití nebo Atletika pořád umí opravit šrot, pokud se koupená lampa ztratí.',
+  'Buy a ferry lantern from Nib at the Goblin Market, or repair the snapped hook with scrap at the Underground River. Refusing leaves pilgrims fearing empty chains.':
+    'Kup přívozní lucernu od Niba na Gobliním trhu, nebo oprav zlomený hák šrotem u Podzemní řeky. Odmítnutí nechá poutníky bát se prázdných řetězů.',
+  'The ferry lantern holds. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
+    'Přívozní lucerna drží. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'Empty ferry chains still worry pilgrims after you left the lantern unlit. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
+    'Prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
   'Ferry breach closed': 'Přívozní průlom uzavřen',
   'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
     'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',
@@ -1941,6 +1951,10 @@ const cs: Record<string, string> = {
   'Invent a scheme against the brass smugglers': 'Vymyslet plán proti pašerákům mosazi',
   'Ask Mara what pilgrims still fear': 'Zeptat se Mary, čeho se poutníci pořád bojí',
   'Search for leftover brass buyers': 'Hledat zbylé mosazné kupce',
+  'Ask Caldus about the snapped ferry lantern': 'Zeptat se Calduse na zlomenou přívozní lucernu',
+  'Tell Caldus pilgrims can walk without a lantern': 'Říct Caldusovi, že poutníci můžou jít bez lucerny',
+  'Buy a ferry lantern from Nib': 'Koupit přívozní lucernu od Niba',
+  'Hang a lantern on the snapped ferry hook': 'Zavěsit lucernu na zlomený přívozní hák',
   'Lift the glyph with Mage Hand': 'Zvednout glyf kouzlem Mágova ruka',
   'Listen for the waterway stalker': 'Naslouchat vodnímu pronásledovateli',
   'Look around again': 'Rozhlédnout se znovu',
@@ -2772,6 +2786,7 @@ const cs: Record<string, string> = {
     'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
   'The brass road is closed': 'Mosazná stezka je uzavřená',
+  'Hang a lantern on the quiet ferry': 'Zavěs lucernu na tichý přívoz',
   'Invent your next move': 'Vymysli další tah',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',
