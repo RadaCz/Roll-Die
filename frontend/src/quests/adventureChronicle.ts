@@ -670,8 +670,20 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
   const agitated = Boolean(flags.silt_heart_echo_agitated);
   const bodyKey = attuned
     ? agitated
-      ? 'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.'
-      : 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.'
+      ? flags.echo_ward_bound
+        ? 'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.'
+        : flags.echo_ward_silenced
+          ? 'The silt-heart doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.'
+          : flags.echo_ward_fought
+            ? 'The silt-heart doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.'
+            : 'The silt-heart doubled when your first listen slipped — listen again, or strike before the remnant climbs.'
+      : flags.echo_ward_bound
+        ? 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.'
+        : flags.echo_ward_silenced
+          ? 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with a quiet crossing or muted brass dust.'
+          : flags.echo_ward_fought
+            ? 'You caught the rhythm under the ferry stones — listen again to name what the crypt steel changed, or strike what rises from the mud.'
+            : 'You caught the rhythm under the ferry stones — listen again and study how your Echo rite changed the black water.'
     : flags.echo_ward_bound
       ? 'The crate is gone but the silt-heart churns — listen once to name the pulse, then bound warning memory or your Echo charm may calm it.'
       : flags.echo_ward_silenced

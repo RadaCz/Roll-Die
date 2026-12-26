@@ -173,4 +173,18 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(stakes).toMatch(/mosazný prach/);
     expect(stakes).not.toMatch(/Steel ended|Stealth advantage/i);
   });
+
+  it('localizes fought silt-heart overlay hints after Mara names the pulse', () => {
+    const t = csT();
+    const named = t(
+      'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.',
+    );
+    expect(named).toMatch(/Bahenní srdce/);
+    expect(named).not.toMatch(/silt-heart|echo-touched/i);
+    const slipped = t(
+      'The pulse doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.',
+    );
+    expect(slipped).toMatch(/Tep se zdvojnásobil/);
+    expect(slipped).not.toMatch(/bound memory|first listen slipped/i);
+  });
 });

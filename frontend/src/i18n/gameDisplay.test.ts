@@ -630,4 +630,21 @@ describe('cellar approach failure Czech presentation', () => {
     expect(presentEngineEventLine(next, 'cs')).toMatch(/mosazný žeton/);
     expect(presentEngineEventLine(next, 'cs')).not.toMatch(/\bfollow the mark\b/i);
   });
+
+  it('localizes fought silt-heart naming, listen, and steel aftermath for CS', () => {
+    const named =
+      'Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.';
+    expect(presentEngineEventLine(named, 'cs')).toMatch(/bahenní srdce/);
+    expect(presentEngineEventLine(named, 'cs')).not.toMatch(/silt-heart|ferry stones/i);
+    const slipped =
+      'Listen again while the rhythm is named, or strike before the remnant climbs. Nib\'s Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.';
+    expect(presentEngineEventLine(slipped, 'cs')).toMatch(/Znovu poslouchej/);
+    expect(presentEngineEventLine(slipped, 'cs')).not.toMatch(/Listen again|bound memory/i);
+    const steel = 'You gain 40 XP for answering the silt-heart echo (steel).';
+    expect(presentEngineEventLine(steel, 'cs')).toMatch(/bahenního srdce/);
+    expect(presentEngineEventLine(steel, 'en')).toBe(steel);
+    const studyFail = 'Investigation check: 4 vs DC 12 — failure.';
+    expect(presentEngineEventLine(studyFail, 'cs')).toMatch(/Test Pátrání/);
+    expect(presentEngineEventLine(studyFail, 'cs')).not.toMatch(/Investigation check/i);
+  });
 });

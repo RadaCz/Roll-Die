@@ -588,6 +588,70 @@ const cs: Record<string, string> = {
   'Answer the silt-heart pulse': 'Odpověz na tep bahenního srdce',
   'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.':
     'Bahenní srdce pění ocelí — poslouchej, nebo zaútoč na to, co stoupá z bahna zasaženého ozvěnou.',
+  'Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse.':
+    'Poslouchej u kamenů přívozu — svázaná varovná vzpomínka nebo amulet ozvěny mohou tep uklidnit.',
+  'Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel.':
+    'Poslouchej u kamenů přívozu — Nenápadnost a ztlumený mosazný prach mohou tep utišit bez oceli.',
+  'Listen at the ferry stones — study how your Echo rite changed the black water.':
+    'Poslouchej u kamenů přívozu — prostuduj, jak tvůj obřad ozvěny změnil černou vodu.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, your Echo charm, or steel.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou vzpomínkou, amuletem ozvěny, nebo ocelí.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with a quiet crossing or muted brass dust.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou tichým přechodem, nebo ztlumeným mosazným prachem.',
+  'You caught the rhythm under the ferry stones — listen again to name what the crypt steel changed, or strike what rises from the mud.':
+    'Zachytil jsi rytmus pod kameny přívozu — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř na to, co stoupá z bahna.',
+  'You caught the rhythm under the ferry stones — listen again and study how your Echo rite changed the black water.':
+    'Zachytil jsi rytmus pod kameny přívozu — znovu poslouchej a prostuduj, jak tvůj obřad ozvěny změnil černou vodu.',
+  'The pulse doubled when your first listen slipped — answer with bound memory at the ferry stones, or steel before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — odpověz svázanou vzpomínkou u kamenů přívozu, nebo ocelí, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — listen again, or strike before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — znovu poslouchej, nebo udeř, než zbytek vyleze.',
+  'Silt-heart pulse': 'Tep bahenního srdce',
+  'River silt still turns': 'Říční bahno se pořád hýbe',
+  'The Echo Ward is answered — in the Sunken Corridor, ask Mara about the deeper pulse where Green Hand brass still washes.':
+    'Ozvěnová stráž je zodpovězena — v Potopené chodbě se zeptej Mary na hlubší tep tam, kde se pořád smývá mosaz Zelené ruky.',
+  'Silt-heart scavengers': 'Sběrači bahenního srdce',
+  'Mara named the pulse under the ferry stones — at the Underground River bargain once, pay scavengers off, recover seals for Caldus, or fight.':
+    'Mara pojmenovala tep pod kameny přívozu — u Podzemní řeky jednou smlouvej, vyplať sběrače, získej pečetě pro Calduse, nebo bojuj.',
+  ' Scavengers smell the steel that ended your Echo Ward.':
+    ' Sběrači cítí ocel, která ukončila tvou Ozvěnovou stráž.',
+  'Silt-heart answered': 'Bahenní srdce zodpovězeno',
+  'Steel ended the echo-touched remnant — the river foamed once, then still; market gossip still tastes of wet brass.':
+    'Ocel ukončila zbytek zasažený ozvěnou — řeka jednou zpěnila a pak ztichla; tržní klepy pořád chutnají mokrou mosazí.',
+  'The Underground River matched your Echo rite — the named pulse under the ferry stones is still.':
+    'Podzemní řeka odpověděla na tvůj obřad ozvěny — pojmenovaný tep pod kameny přívozu utichl.',
+  'Bound warning memory sealed the silt-heart — Caldus hears pilgrim bell hum at the ferry stones again.':
+    'Svázaná varovná vzpomínka uzavřela bahenní srdce — Caldus u kamenů přívozu znovu slyší poutnický zvon.',
+  'Crypt silence bought the crossing — the silt-heart matched your muted ward without waking kobold claws.':
+    'Kryptové ticho koupilo přechod — bahenní srdce sladilo tvou ztlumenou stráž, aniž by probudilo koboldí drápy.',
+  "The silt-heart went quiet under your muted steps — Nib's Soft Ledger cut cooled, and his stall should shave a little heat off honest potions.":
+    'Bahenní srdce ztichlo pod tvými ztlumenými kroky — Nibův výřez měkké účetní knihy vychladl a jeho stánek by měl z poctivých lektvarů sebrat trochu napětí.',
+  ' Bound crypt memory should soften words at the scavenger crate.':
+    ' Svázaná kryptová vzpomínka by měla změkčit slova u bedny sběračů.',
+  ' Crypt silence makes talk harder — coin, seals, or steel may still move them.':
+    ' Kryptové ticho ztěžuje řeč — mince, pečeti, nebo ocel je pořád mohou pohnout.',
+  'The crate is gone but the silt-heart churns — listen once to name the pulse, then bound warning memory or your Echo charm may calm it.':
+    'Bedna je pryč, ale bahenní srdce se zmítá — jednou poslouchej a pojmenuj tep; pak ho může uklidnit svázaná varovná vzpomínka nebo amulet ozvěny.',
+  'The crate is gone but the silt-heart churns — listen to name the rhythm; then Stealth and muted brass dust can hush it without steel.':
+    'Bedna je pryč, ale bahenní srdce se zmítá — poslouchej a pojmenuj rytmus; pak ho Nenápadnost a ztlumený mosazný prach mohou utišit bez oceli.',
+  'The crate is gone but brass foam gathers — listen to name the surge, or attack the echo-touched remnant rising from the mud.':
+    'Bedna je pryč, ale sbírá se mosazná pěna — poslouchej a pojmenuj příval, nebo zaútoč na zbytek zasažený ozvěnou, který stoupá z bahna.',
+  'The crate is gone but the named pulse still turns — listen at the Underground River and study how your Echo rite changed the water.':
+    'Bedna je pryč, ale pojmenovaný tep se pořád točí — poslouchej u Podzemní řeky a prostuduj, jak tvůj obřad ozvěny změnil vodu.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou vzpomínkou, tichým krokem, nebo ocelí.',
+  'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — u kamenů přívozu odpověz svázanou vzpomínkou, ztlumenou mosazí, nebo ocelí, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — listen again, or strike before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — znovu poslouchej, nebo udeř, než zbytek vyleze.',
   'Tell Caldus the silt-heart stilled': 'Řekni Caldusovi, že bahenní srdce utichlo',
   'Listen to the silt-heart pulse': 'Poslouchej tep bahenního srdce',
   'Strike the silt-heart surge': 'Udeř do přívalu bahenního srdce',

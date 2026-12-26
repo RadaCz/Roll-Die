@@ -241,6 +241,25 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/answer the echo-touched remnant/i);
   });
 
+  it('keeps fought silt-heart lead honest after a slipped listen', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_attuned: true,
+          silt_heart_echo_agitated: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.silt_heart_echo');
+    expect(lead?.bodyKey).toMatch(/listen again/i);
+    expect(lead?.bodyKey).toMatch(/strike/i);
+    expect(lead?.bodyKey).not.toMatch(/bound memory/i);
+  });
+
   it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
     const leads = optionalLeads(
       hero({

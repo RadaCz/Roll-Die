@@ -410,6 +410,52 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a řeka nese tu práci čepele zpět ke Caldusovi.',
   'The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — the warning memory is gone.':
     'Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — varovná vzpomínka je pryč.',
+  "Mara's lantern steadies. She already heard the shrine bells quiet — Caldus knows the Bell Warden fell.":
+    'Mařina lucerna se ustálí. Už slyšela, že zvony svatyně ztichly — Caldus ví, že Strážce zvonu padl.',
+  'Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.':
+    'Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — pomalejší teď, když kryptové varování zmizelo.',
+  'Walk the corridor to the Underground River if you want the water to remember what you did in the crypt.':
+    'Projdi chodbou k Podzemní řece, pokud chceš, aby si voda pamatovala, co jsi udělal v kryptě.',
+  'Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart tests whether blade-work is your only tongue here.':
+    'U kotvy řetězu se sbírá mosazná pěna — ocel už ukončila jeden přízrak a bahenní srdce zkouší, jestli je tu tvým jediným jazykem práce čepele.',
+  "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt your crypt rite left jealous in the mud.":
+    'Zachytíš rytmus bahenního srdce — tentokrát to není mince sběračů, ale přízrak, který tvůj kryptový obřad nechal v bahně žárlit.',
+  'An echo-touched remnant turns below; listen again to name what the crypt steel changed, or strike before it climbs.':
+    'Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než vyleze.',
+  'The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed tests whether you still hear your own warning.':
+    'Tep jednou ujede a pak se zdvojnásobí — u kotvy řetězu se sbírá pěna a něco s mosaznýma očima zkouší, jestli ještě slyšíš vlastní varování.',
+  'Listen again while the rhythm is named, or strike before the remnant climbs.':
+    'Znovu poslouchej, dokud je rytmus pojmenovaný, nebo udeř, než zbytek vyleze.',
+  "Nib's Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.":
+    'Nibův výřez měkké účetní knihy taky naslouchá — kameny přívozu ještě neskončily s počítáním tvého obřadu ozvěny.',
+  'Caldus still wants river proof sealed before pilgrims lose the bell\'s hum.':
+    'Caldus pořád chce zapečetěný říční důkaz, než poutníci přijdou o bzukot zvonu.',
+  'Brass foam boils up — an echo-touched scavenger remnant claws out of the silt-heart, angry that steel already ended the crypt warning.':
+    'Mosazná pěna vře — z bahenního srdce se vydrápe zbytek sběrače zasažený ozvěnou, rozzlobený, že ocel už ukončila kryptové varování.',
+  'You strike the churning silt — something small and brass-eyed surges up to meet the blade.':
+    'Udeříš do vířícího bahna — něco malého s mosaznýma očima vyrazí vstříc čepeli.',
+  'You map how the silt-heart borrows your crypt outcome — the current eases when you name what changed.':
+    'Zmapuješ, jak si bahenní srdce půjčuje výsledek z krypty — proud povolí, když pojmenuješ, co se změnilo.',
+  'The pulse keeps turning — steel may be the only language it answers now.':
+    'Tep se pořád točí — ocel může být jediný jazyk, kterému teď odpoví.',
+  'Steel ends the echo-touched scavenger — the silt-heart foams once, then stills.':
+    'Ocel ukončí sběrače zasaženého ozvěnou — bahenní srdce jednou zpění a pak ztichne.',
+  'Washed shrine brass yields 10 gp from the settling silt.':
+    'Smytá chrámová mosaz vydá 10 zl z usazujícího se bahna.',
+  'You gain 40 XP for answering the silt-heart echo (steel).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (ocelí).',
+  'You gain 40 XP for answering the silt-heart echo (study).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (studiem).',
+  'You gain 40 XP for answering the silt-heart echo (memory).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (vzpomínkou).',
+  'You gain 40 XP for answering the silt-heart echo (quiet).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (tichem).',
+  'The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for another listen or steel.':
+    'Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na další naslouchání nebo ocel.',
+  'Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, and something brass-eyed may climb if you hesitate.':
+    'U kotvy řetězu vře mosazná pěna — bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo, a něco s mosaznýma očima může vylézt, pokud zaváháš.',
+  'The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite.':
+    'Pojmenované bahenní srdce se pod přechodem pořád točí — něco v bahně si pamatuje tvůj obřad ozvěny.',
   'The shadow leaves a pinch of spark residue. Together with one green shard, it can imbue a weapon you already carry.':
     'Stín po sobě zanechá špetku jiskrového zbytku. Spolu s jedním zeleným střepem jím lze očarovat zbraň, kterou už neseš.',
   'Dueling (+2 damage).':
@@ -886,6 +932,29 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
+    /^(Investigation|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    (skill, total, dc, outcome, detail) => {
+      const skillName = {
+        investigation: 'Pátrání',
+        stealth: 'Nenápadnost',
+        religion: 'Náboženství',
+        history: 'Historie',
+        nature: 'Příroda',
+        medicine: 'Lékařství',
+        survival: 'Přežití',
+        'animal handling': 'Zacházení se zvířaty',
+        insight: 'Vhled',
+        'sleight of hand': 'Šikovnost',
+        arcana: 'Mystika',
+      }[skill.toLowerCase()] ?? skill;
+      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const localizedDetail = detail
+        .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
+        .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).');
+      return `Test ${skillName}: ${total} proti ST ${dc} — ${verdict}.${localizedDetail}`;
+    },
+  ],
+  [
     /^You slip into the current and slam against the stones\. You take (\d+) damage\. Your HP: (\d+)\/(\d+)\.?$/i,
     (damage, hp, maxHp) => `Proud tě strhne a udeříš o kameny. Utrpíš ${damage} poškození. Životy: ${hp}/${maxHp}.`,
   ],
@@ -962,6 +1031,92 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "Mara's lantern steadies. She already heard the shrine bells quiet — Caldus knows the Bell Warden fell.":
+    "Mařina lucerna se ustálí. Už slyšela, že zvony svatyně ztichly — Caldus ví, že Strážce zvonu padl.",
+  "Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.":
+    "Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — pomalejší teď, když kryptové varování zmizelo.",
+  "Mara names the pulse at last: a silt-heart under the ferry stones — jealous of the warning you silenced in the crypt.":
+    "Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — žárlí na varování, které jsi v kryptě umlčel.",
+  "Walk the corridor to the Underground River if you want the water to remember what you did in the crypt.":
+    "Projdi chodbou k Podzemní řece, pokud chceš, aby si voda pamatovala, co jsi udělal v kryptě.",
+  "Spend muted brass dust on Play before the next Stealth beat that cannot echo, or walk the waterway if something still stirs in the silt.":
+    "Utrať ztlumený mosazný prach na Hře před dalším krokem Nenápadnosti, který nesmí ozvěnu, nebo projdi vodní cestu, pokud se v bahně ještě něco hýbe.",
+  "Scraped brass dust ghosts the slick stones — steel ended the haunt below, and the river carries that blade-work back toward Caldus.":
+    "Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a řeka nese tu práci čepele zpět ke Caldusovi.",
+  "Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart tests whether blade-work is your only tongue here.":
+    "U kotvy řetězu se sbírá mosazná pěna — ocel už ukončila jeden přízrak a bahenní srdce zkouší, jestli je tu tvým jediným jazykem práce čepele.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for another listen or steel.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na další naslouchání nebo ocel.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for bound memory, your Echo charm, or steel.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na svázanou vzpomínku, amulet ozvěny, nebo ocel.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for a quiet crossing or muted brass dust.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na tichý přechod nebo ztlumený mosazný prach.",
+  "The silt-heart drums under the ferry stones — bound crypt memory still rides the current, and the pulse asks whether pilgrims hear it again.":
+    "Bahenní srdce bubnuje pod kameny přívozu — svázaná kryptová vzpomínka pořád jede s proudem a tep se ptá, jestli ho poutníci znovu uslyší.",
+  "Black water slaps the stones in a jealous hush — the silt-heart turns where you erased the crypt warning, hungry for a quiet answer.":
+    "Černá voda plácá o kameny v žárlivém tichu — bahenní srdce se otáčí tam, kde jsi smazal kryptové varování, a hladoví po tiché odpovědi.",
+  "Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, and something brass-eyed may climb if you hesitate.":
+    "U kotvy řetězu vře mosazná pěna — bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo, a něco s mosaznýma očima může vylézt, pokud zaváháš.",
+  "The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite.":
+    "Pojmenované bahenní srdce se pod přechodem pořád točí — něco v bahně si pamatuje tvůj obřad ozvěny.",
+  "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt your crypt rite left jealous in the mud.":
+    "Zachytíš rytmus bahenního srdce — tentokrát to není mince sběračů, ale přízrak, který tvůj kryptový obřad nechal v bahně žárlit.",
+  "An echo-touched remnant turns below; listen again to name what the crypt steel changed, or strike before it climbs.":
+    "Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než vyleze.",
+  "An echo-touched remnant turns below; answer it with bound memory, your Echo charm, or steel.":
+    "Dole se otáčí zbytek zasažený ozvěnou; odpověz svázanou vzpomínkou, amuletem ozvěny, nebo ocelí.",
+  "An echo-touched remnant turns below; answer it with a quiet crossing or muted brass dust.":
+    "Dole se otáčí zbytek zasažený ozvěnou; odpověz tichým přechodem nebo ztlumeným mosazným prachem.",
+  "An echo-touched remnant turns below; listen again, or strike what rises from the mud.":
+    "Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, nebo udeř na to, co stoupá z bahna.",
+  "The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed tests whether you still hear your own warning.":
+    "Tep jednou ujede a pak se zdvojnásobí — u kotvy řetězu se sbírá pěna a něco s mosaznýma očima zkouší, jestli ještě slyšíš vlastní varování.",
+  "Listen again while the rhythm is named, or strike before the remnant climbs.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo udeř, než zbytek vyleze.",
+  "Listen again while the rhythm is named, or answer with bound memory or steel.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo odpověz svázanou vzpomínkou či ocelí.",
+  "Listen again while the rhythm is named, or spend muted brass dust before the quiet crossing.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo utrať ztlumený mosazný prach před tichým přechodem.",
+  "Nib's Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.":
+    "Nibův výřez měkké účetní knihy taky naslouchá — kameny přívozu ještě neskončily s počítáním tvého obřadu ozvěny.",
+  "Caldus still wants river proof sealed before pilgrims lose the bell's hum.":
+    "Caldus pořád chce zapečetěný říční důkaz, než poutníci přijdou o bzukot zvonu.",
+  "Brass foam boils up — an echo-touched scavenger remnant claws out of the silt-heart, angry that steel already ended the crypt warning.":
+    "Mosazná pěna vře — z bahenního srdce se vydrápe zbytek sběrače zasažený ozvěnou, rozzlobený, že ocel už ukončila kryptové varování.",
+  "You strike the churning silt — something small and brass-eyed surges up to meet the blade.":
+    "Udeříš do vířícího bahna — něco malého s mosaznýma očima vyrazí vstříc čepeli.",
+  "You map how the silt-heart borrows your crypt outcome — the current eases when you name what changed.":
+    "Zmapuješ, jak si bahenní srdce půjčuje výsledek z krypty — proud povolí, když pojmenuješ, co se změnilo.",
+  "The pulse keeps turning — steel may be the only language it answers now.":
+    "Tep se pořád točí — ocel může být jediný jazyk, kterému teď odpoví.",
+  "The silt-heart answers your bound warning — memory rides the black water like a pilgrim bell.":
+    "Bahenní srdce odpoví na tvé svázané varování — vzpomínka jede po černé vodě jako poutnický zvon.",
+  "It settles without kobold claws; Caldus will feel the hum you kept.":
+    "Uklidní se bez koboldích drápů; Caldus ucítí bzukot, který jsi udržel.",
+  "The pulse slips your grasp — steel or a hushed step may still calm it.":
+    "Tep ti vyklouzne — ocel nebo tichý krok ho ještě mohou uklidnit.",
+  "You slip through the silt-heart's rhythm without waking another haunt — the silence you bought in the crypt buys this crossing too.":
+    "Proklouzneš rytmem bahenního srdce, aniž bys probudil další přízrak — ticho, které jsi koupil v kryptě, koupí i tento přechod.",
+  "The pulse ripples anyway — try the quiet crossing again, or spend muted brass dust if you still carry it.":
+    "Tep se přesto zavlní — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, pokud ho ještě neseš.",
+  "The crossing hush crosses Nib's cut on the ledger — market heat eases a finger-width.":
+    "Ticho přechodu přejde Nibův výřez v knize — tržní napětí povolí o šířku prstu.",
+  "Steel ends the echo-touched scavenger — the silt-heart foams once, then stills.":
+    "Ocel ukončí sběrače zasaženého ozvěnou — bahenní srdce jednou zpění a pak ztichne.",
+  "Washed shrine brass yields 10 gp from the settling silt.":
+    "Smytá chrámová mosaz vydá 10 zl z usazujícího se bahna.",
+  "You gain 40 XP for answering the silt-heart echo (steel).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (ocelí).",
+  "You gain 40 XP for answering the silt-heart echo (study).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (studiem).",
+  "You gain 40 XP for answering the silt-heart echo (memory).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (vzpomínkou).",
+  "You gain 40 XP for answering the silt-heart echo (quiet).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (tichem).",
+  "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
+    "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
+  "The remnant drags itself back under the silt. Catch your breath, then try again.":
+    "Zbytek se odtáhne zpět pod bahno. Popadni dech a zkus to znovu.",
   "A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.":
     "Běžec Zelené ruky tě pozná jako platícího zákazníka. Později nabídne zapečetěný tip za 2 zl — zákazník, ne nepřítel — a řekne, že Výřez měkké účetní knihy se otevírá za mince, ne za ocel.",
   "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.":
