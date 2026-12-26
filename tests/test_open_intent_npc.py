@@ -121,7 +121,7 @@ def test_ambiguous_mara_intent_clarifies_without_mutation():
     [
         (SHRINE, "talk to Mara", "en", "Sunken Corridor"),
         (SHRINE, "Ask Mara about the river", "en", "Sunken Corridor"),
-        (SHRINE, "Zeptám se Mary na nebezpečí", "cs", "Sunken Corridor"),
+        (SHRINE, "Zeptám se Mary na nebezpečí", "cs", "Potopen"),
         (CORRIDOR, "talk to Caldus", "en", "Shrine"),
         (CORRIDOR, "Ask Caldus about the bell", "en", "Shrine"),
         (MARKET, "Warn Mara about the water", "en", "Sunken Corridor"),
@@ -613,10 +613,29 @@ def test_conditional_caldus_ask_clarifies_without_accepting_the_bell(phrase, lan
         )
     )
     assert interpreted.kind == "clarification"
+    if language == "cs":
+        assert "Caldusovi" in (interpreted.player_message or "")
+        assert "Caldus," not in (interpreted.player_message or "")
     assert not hero.quest_flags.get("bell_quest_accepted")
     turn, _ = game.resolve_action(hero, phrase, None)
     assert not hero.quest_flags.get("bell_quest_accepted")
     assert not turn.state_changed
+
+
+@pytest.mark.asyncio
+async def test_absent_mara_czech_clarification_uses_local_place_name():
+    game, hero = _hero("The Forgotten Crypt")
+    interpreted = await interpret_player_text(
+        "zeptám se Mary na hlubší tep",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="cs",
+    )
+    assert interpreted.kind == "clarification"
+    message = interpreted.player_message or ""
+    assert "Potopené chodbě" in message
+    assert "The Sunken Corridor" not in message
 
 
 def test_direct_address_question_stays_with_mara_instead_of_inspecting_tracks():

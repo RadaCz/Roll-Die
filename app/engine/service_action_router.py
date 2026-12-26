@@ -37,6 +37,7 @@ from .intent import (
 )
 from .locations import is_travel_action
 from .models import CharacterState, MonsterState, TurnResult, combat_action_denied
+from .social_inquiry import fold_social_text, is_conditional_intent
 from .service_player_text import (
     player_lang,
     unknown_command_message,
@@ -137,6 +138,25 @@ class ActionRouter:
             return TurnResult(
                 action,
                 ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
+        if is_conditional_intent(fold_social_text(action)) and intent.kind in {
+            EXPLORE,
+            SHOP,
+            USE_ITEM,
+            QUEST,
+            TRAVEL,
+        }:
+            cs = player_lang(character) == "cs"
+            return TurnResult(
+                action,
+                [
+                    "To zní jako podmínka — nic se nemění, dokud neřekneš, co uděláš teď."
+                    if cs
+                    else "That is not yet a committed action. Say what you will do now."
+                ],
                 False,
                 costs_adventure_mana=False,
                 action_rejected=True,

@@ -21,6 +21,12 @@ _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("caldus", ("caldus", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
     ("nib", ("nib", "niba", "nibem", "nibovi"), "The Goblin Market"),
 )
+_CS_DATIVE = {"mara": "Maře", "caldus": "Caldusovi", "nib": "Nibovi"}
+_CS_HOME_IN = {
+    "The Sunken Corridor": "v Potopené chodbě",
+    "The Shrine of the Forgotten": "ve Svatyni zapomenutých",
+    "The Goblin Market": "na Gobliním trhu",
+}
 
 _TALK_VERB_RE = re.compile(
     r"(?:talk|speak|ask|tell|warn|advise|negotiat|persuad|convinc|"
@@ -198,10 +204,12 @@ def npc_open_intent_proposal(
         )
     npc_id, home = mentioned[0]
     display = npc_id.title()
+    cs_dative = _CS_DATIVE.get(npc_id, display)
+    cs_home = _CS_HOME_IN.get(home, home)
 
     if kind == "ambiguous":
         question = (
-            f"Co přesně chceš říct {display}, nebo se zeptat?"
+            f"Co přesně chceš říct {cs_dative}, nebo se zeptat?"
             if cs
             else f"What exactly do you want to say to {display}, or ask about?"
         )
@@ -215,10 +223,10 @@ def npc_open_intent_proposal(
 
     if not _npc_present(package, npc_id):
         question = (
-            f"{display} tu teď není — najdeš ji v {home}."
+            f"{display} tu teď není — najdeš ji {cs_home}."
             if cs and npc_id == "mara"
             else (
-                f"{display} tu teď není — je v {home}."
+                f"{display} tu teď není — je {cs_home}."
                 if cs
                 else f"{display} isn't here — try {home}."
             )
