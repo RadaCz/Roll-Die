@@ -241,6 +241,7 @@ def _post_brass_river_hero(character_class: str = "cleric"):
         "eavesdrop on Nib fence gossip about brass",
         "watch the fence board for runners",
         "lean on Nib stall and listen for rumor",
+        "prohledám plot kvůli mosazným kupcům",
     ],
 )
 def test_market_post_brass_fence_read_typed_send(phrase):
@@ -249,7 +250,8 @@ def test_market_post_brass_fence_read_typed_send(phrase):
     assert "market.post_brass_fence_read" in {
         row["interaction_id"] for row in pkg["interactions"]
     }
-    proposal = lite_interpret(phrase, pkg, language="en")
+    language = "cs" if phrase.startswith("prohledám") else "en"
+    proposal = lite_interpret(phrase, pkg, language=language)
     assert proposal is not None
     assert proposal.interaction_id == "market.post_brass_fence_read"
     assert not proposal.narrative_only

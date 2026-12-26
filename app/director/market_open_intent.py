@@ -180,6 +180,13 @@ _SEARCH_FENCE_CHALK_RE = re.compile(
     re.I,
 )
 
+_LEFTOVER_MARKET_CONTEXT_RE = re.compile(
+    r"\b(?:brass|mosaz\w*|chalk|kř[ií]d\w*|krid\w*|gossip|rumou?r|drb\w*|"
+    r"buyer|kup(?:ec|ci|ců|cu|cům|cum|ce)|smuggl\w*|pašer\w*|paser\w*|"
+    r"invent|scheme|pl[aá]n)\b",
+    re.I,
+)
+
 _SEARCH_RUNNER_RE = re.compile(
     r"(?:search|look|check|prohled|prohléd|prohledám|prohledam|hledej|hledám|hledam)"
     r".{0,56}(?:fence|board|plank|prkno|desk[aouye]|plot|skrýš|skrys|cache|runner|packing)|"
@@ -470,6 +477,11 @@ def classify_market_approach(text: str) -> str | None:
     if "wash_coins" in hits and "claim_favor" in hits:
         hits = [h for h in hits if h != "claim_favor"]
     # Fence-board / packing-slip / wash tip beats bare stall inspect.
+    if "search_runner" in hits and "post_brass_fence_read" in hits:
+        if _LEFTOVER_MARKET_CONTEXT_RE.search(folded):
+            hits = [h for h in hits if h != "search_runner"]
+        else:
+            hits = [h for h in hits if h != "post_brass_fence_read"]
     if "search_runner" in hits and "inspect_stall" in hits:
         hits = [h for h in hits if h != "inspect_stall"]
     if "press_runner_slip" in hits and "inspect_stall" in hits:
@@ -585,7 +597,16 @@ def market_open_intent_proposal(
             confidence=0.9,
             target_refs=(),
         )
-    if _POST_BRASS_FENCE_READ in interactions and post_brass_market_read_matches(text):
+    runner_search_without_leftover_context = (
+        _SEARCH_RUNNER in interactions
+        and bool(_SEARCH_RUNNER_RE.search(_fold(text)))
+        and not _LEFTOVER_MARKET_CONTEXT_RE.search(_fold(text))
+    )
+    if (
+        _POST_BRASS_FENCE_READ in interactions
+        and post_brass_market_read_matches(text)
+        and not runner_search_without_leftover_context
+    ):
         row = interactions[_POST_BRASS_FENCE_READ]
         return StructuredActionProposal(
             interaction_id=_POST_BRASS_FENCE_READ,
