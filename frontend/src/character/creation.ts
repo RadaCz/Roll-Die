@@ -40,7 +40,10 @@ const PREFERRED_CANTRIPS: Record<string, readonly string[]> = {
 /** Mirrors WIZARD_DEFAULT_SPELLBOOK (engine-modeled only — no catalog-only Detect Magic). */
 const PREFERRED_LEVEL_ONE: Record<string, readonly string[]> = {
   wizard: ['Magic Missile', 'Shield', 'Burning Hands', 'Mage Armor'],
+  cleric: ['Healing Word', 'Guiding Bolt', 'Shield of Faith', 'Detect Magic'],
 };
+
+const CLERIC_DOMAIN_SPELLS = new Set(['Bless', 'Cure Wounds']);
 
 function pickFromPool(preferred: readonly string[], pool: string[], need: number): string[] {
   const allowed = new Set(pool);
@@ -68,9 +71,12 @@ export function defaultSpellPicks(
   );
   const levelKey = classKey === 'wizard' ? 'level_one_known' : 'level_one_prepared';
   const need = limits[levelKey] ?? 0;
+  const levelOnePool = classKey === 'cleric'
+    ? options.level_one.filter(spell => !CLERIC_DOMAIN_SPELLS.has(spell))
+    : options.level_one;
   const level_one_spells = pickFromPool(
-    PREFERRED_LEVEL_ONE[classKey] ?? options.level_one,
-    options.level_one,
+    PREFERRED_LEVEL_ONE[classKey] ?? levelOnePool,
+    levelOnePool,
     need,
   );
   return { cantrips, level_one_spells };

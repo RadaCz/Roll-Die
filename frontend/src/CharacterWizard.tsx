@@ -533,6 +533,11 @@ export function CharacterWizard({
           <p className="wizard-note" role="status">
             {t('Pick your starting spells — they appear in combat and on your character sheet.')}
           </p>
+          {classKey === 'cleric' && (
+            <p className="wizard-note" role="note">
+              {t('Bless and Cure Wounds are already prepared. Choose four other 1st-level spells.')}
+            </p>
+          )}
           <fieldset className="option-fieldset">
             <legend>
               {t('Cantrips')} ({cantrips.length}/{cantripLimit})
@@ -556,7 +561,9 @@ export function CharacterWizard({
               {t('Level 1')} ({levelOneSpells.length}/{levelOneLimit})
             </legend>
             <div className="option-row compact-options">
-              {(meta.spell_options?.[classKey]?.level_one ?? []).map(spell => (
+              {(meta.spell_options?.[classKey]?.level_one ?? [])
+                .filter(spell => classKey !== 'cleric' || (spell !== 'Bless' && spell !== 'Cure Wounds'))
+                .map(spell => (
                 <button
                   type="button"
                   key={spell}

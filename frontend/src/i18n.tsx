@@ -805,6 +805,8 @@ const cs: Record<string, string> = {
     'Bonusová akce: obnoví 1k10 + úroveň ŽP (jednou za odpočinek).',
   'Disciple of Life bonus on healing spells; Bless and Cure Wounds always prepared.':
     'Bonus Učedníka života na léčení; Požehnání a Léčení ran vždy připraveny.',
+  'Bless and Cure Wounds are already prepared. Choose four other 1st-level spells.':
+    'Požehnání a Léčení ran už máš připravené. Vyber čtyři další kouzla 1. úrovně.',
   Progress: 'Postup',
   'Experience toward next level': 'Zkušenosti k další úrovni',
   'Chapter 1 level cap reached': 'Dosažen strop úrovně kapitoly 1',

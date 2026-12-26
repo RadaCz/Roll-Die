@@ -21,7 +21,7 @@ const meta: CreationMeta = {
     },
     cleric: {
       cantrips: ['Sacred Flame', 'Guidance', 'Spare the Dying'],
-      level_one: ['Cure Wounds', 'Healing Word', 'Bless', 'Shield of Faith'],
+      level_one: ['Healing Word', 'Guiding Bolt', 'Shield of Faith', 'Detect Magic', 'Inflict Wounds'],
     },
   },
 };
@@ -63,5 +63,8 @@ describe('defaultSpellPicks', () => {
     const picks = defaultSpellPicks('cleric', meta);
     expect(picks.cantrips).toEqual(['Guidance', 'Sacred Flame', 'Spare the Dying']);
     expect(picks.level_one_spells).toHaveLength(4);
+    expect(picks.level_one_spells).toEqual(['Healing Word', 'Guiding Bolt', 'Shield of Faith', 'Detect Magic']);
+    expect(picks.level_one_spells).not.toContain('Bless');
+    expect(picks.level_one_spells).not.toContain('Cure Wounds');
   });
 });

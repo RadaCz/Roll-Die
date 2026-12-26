@@ -88,7 +88,7 @@ const referenceData = {
       },
       cleric: {
         cantrips: ['Guidance', 'Sacred Flame', 'Spare the Dying'],
-        level_one: ['Cure Wounds', 'Bless', 'Shield of Faith', 'Guiding Bolt'],
+        level_one: ['Healing Word', 'Guiding Bolt', 'Shield of Faith', 'Detect Magic', 'Inflict Wounds'],
       },
     },
     personality_fields: ['alignment', 'ideal', 'bond', 'flaw', 'backstory'],
