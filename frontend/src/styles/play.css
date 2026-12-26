@@ -3698,6 +3698,13 @@
   );
 }
 
+.victory-moment-card.combat-outcome-card {
+  max-height: calc(100dvh - var(--tg-safe-top, 0px) - var(--tg-safe-bottom, 0px) - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+}
+
 .defeat-moment-card {
   border-color: color-mix(in srgb, #8b3030 45%, transparent);
 }
