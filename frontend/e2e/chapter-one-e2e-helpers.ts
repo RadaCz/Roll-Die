@@ -31,6 +31,11 @@ export function isCombatReactionPending(state: CharacterSnapshot): boolean {
   return Boolean(state.combat_reaction_pending && (state.combat_reaction_pending as { kind?: string }).kind);
 }
 
+/** Player-path clicks that must observe the reaction deck (coaching, decline, Shield, etc.). */
+export function isExplicitReactionCombatAction(actionId: string): boolean {
+  return actionId === 'decline_reaction' || actionId === 'cast_shield' || actionId === 'uncanny_dodge';
+}
+
 function reactionPending(state: CharacterSnapshot): boolean {
   return isCombatReactionPending(state);
 }
@@ -2289,7 +2294,10 @@ export async function clickCombatActionIdAwaitState(
   let beforeSig: string | undefined;
   if (context?.request && context.token && context.characterId) {
     const snapBefore = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
-    if (isCombatReactionPending(snapBefore)) {
+    if (
+      !isExplicitReactionCombatAction(actionId)
+      && isCombatReactionPending(snapBefore)
+    ) {
       if (!(await resolveCombatReactionViaUi(page).catch(() => false))) {
         await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
       }
