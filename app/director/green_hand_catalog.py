@@ -337,6 +337,41 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 outcomes_summary="Reach the silt crate via corridor or crypt routes.",
             )
         )
+    if (
+        flags.get(FLAG_QUEST_ACCEPTED)
+        and not flags.get(FLAG_QUEST_COMPLETE)
+        and not character.in_combat
+    ):
+        hop = first_hop_toward(character.location, LANDING, flags)
+        if hop and hop != character.location:
+            short = hop[4:] if hop.startswith("The ") else hop
+            label = (
+                "Travel to the Moonbroken Landing"
+                if hop == LANDING
+                else f"Travel toward Moonbroken Landing via {short}"
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.travel_moonbroken_landing",
+                    label=label,
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "caldus_warden_victory_reported",
+                            FLAG_QUEST_ACCEPTED,
+                        ],
+                        "quest_flags_absent": [FLAG_QUEST_COMPLETE],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Reach Rell's false toll pier."
+                        if hop == LANDING
+                        else "Follow the Green Hand road past the market to silence false tolls."
+                    ),
+                )
+            )
     if not flags.get("caldus_warden_victory_reported"):
         return out
     if flags.get(FLAG_QUEST_ACCEPTED) or flags.get(FLAG_QUEST_COMPLETE):

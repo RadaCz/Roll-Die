@@ -17,6 +17,8 @@ from app.engine.green_hand_arc import (
     FLAG_TOLL_PERSUADE_FAILED,
     FLAG_TOLL_PERSUADED,
     LANDING,
+    MARKET,
+    SHRINE,
     SOFT_LEDGER,
     TOLL_GOLD_GP,
     persuasion_dc,
@@ -527,6 +529,34 @@ def test_courier_and_soft_ledger_use_persuade_path(monkeypatch):
     assert hero.quest_flags.get("green_hand_safe_passage")
     joined = " ".join(read.events).casefold()
     assert "brass yard" in joined or "vex" in joined
+
+
+def test_scene_package_at_shrine_offers_moonbroken_continuation():
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine(random.Random(81))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = SHRINE
+    package = build_scene_package(hero)
+    assert package is not None
+    qc = package.get("quest_context") or {}
+    assert qc.get("objective_label") == "Silence the false tolls"
+    assert qc.get("objective_location") == LANDING
+    interaction_ids = {row["interaction_id"] for row in package["interactions"]}
+    ui_ids = {row["interaction_id"] for row in package["ui_suggestions"]}
+    assert "shrine.travel_moonbroken_landing" in interaction_ids
+    assert "shrine.travel_moonbroken_landing" in ui_ids
+    row = next(
+        ix
+        for ix in package["interactions"]
+        if ix["interaction_id"] == "shrine.travel_moonbroken_landing"
+    )
+    assert row["suggested_action_text"] == f"travel to {MARKET}"
+    assert "shrine.present_bandit_ledger" not in ui_ids
+    travel, _ = game.resolve_action(hero, row["suggested_action_text"], None)
+    assert travel.state_changed
+    assert hero.location == MARKET
 
 
 def test_scene_package_at_landing():
