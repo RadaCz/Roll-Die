@@ -243,7 +243,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     const coach = page.getByTestId('explore-dice-onboarding');
     const advice = coach.getByTestId('play-first-turn-hint');
     await expect(advice).toBeVisible();
-    await expect(advice).toContainText(/d6/i);
+    await expect(advice).toContainText(/prozkoumej|průzkum|Explore|survey/i);
     if (viewport.height === 640) {
       await advice.scrollIntoViewIfNeeded();
       await expect(advice).toBeInViewport({ ratio: 0.99 });
