@@ -238,6 +238,7 @@ def test_prayer_of_healing_uses_second_level_slot_outside_combat():
     assert result.state_changed
     assert cleric.spell_slots[2] == before - 1
     assert cleric.hp > 8
+    assert result.spell_facts["effect"]["disciple_of_life"] == 4
 
 
 def test_prayer_of_healing_cannot_be_cast_during_combat():

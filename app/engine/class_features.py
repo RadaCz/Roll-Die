@@ -700,12 +700,25 @@ def use_arcane_recovery(character: CharacterState) -> tuple[bool, list[str], dic
     )
 
 
+_DISCIPLE_OF_LIFE_HEAL_SPELLS = frozenset(
+    {
+        "Cure Wounds",
+        "Healing Word",
+        "Prayer of Healing",
+        "Mass Healing Word",
+        "Mass Cure Wounds",
+    }
+)
+
+
 def disciple_of_life_bonus(character: CharacterState, spell_name: str, slot_level: int) -> int:
+    """SRD Life Domain: restore HP with a 1st-level+ spell, bonus 2 + slot level."""
     if character.character_class != "cleric" or character.divine_domain != DOMAIN_LABEL:
         return 0
-    if spell_level(spell_name) != 1 or spell_name not in {"Cure Wounds", "Healing Word"}:
+    base_level = spell_level(spell_name) or 0
+    if base_level < 1 or spell_name not in _DISCIPLE_OF_LIFE_HEAL_SPELLS:
         return 0
-    return 2 + max(1, slot_level)
+    return 2 + max(base_level, slot_level)
 
 
 def apply_life_domain_prepared_spells(character: CharacterState) -> None:

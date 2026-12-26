@@ -272,6 +272,7 @@ def test_mass_healing_word_uses_bonus_action_in_combat():
     assert result.state_changed
     assert result.spell_facts["slot_consumed"] is True
     assert result.spell_facts["effect"]["action_cost"] == "bonus"
+    assert result.spell_facts["effect"]["disciple_of_life"] == 5
     assert hero.combat_flags.get("bonus_action_used") is True
     assert not hero.combat_flags.get("action_used")
     assert any("bonus action" in line for line in result.events)

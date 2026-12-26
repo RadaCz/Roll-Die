@@ -287,6 +287,7 @@ def test_cleric_level_nine_casts_mass_cure_wounds_from_fifth_slot():
     game.rng.randint = lambda _a, _b: 1
     result, _ = game.resolve_action(cleric, "cast Mass Cure Wounds", None)
     assert result.spell_facts["slot_level"] == 5
+    assert result.spell_facts["effect"]["disciple_of_life"] == 7
     assert cleric.hp > 10
     assert cleric.spell_slots.get(5, 0) == 0
 

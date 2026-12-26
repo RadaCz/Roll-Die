@@ -74,6 +74,7 @@ def public_summary() -> dict:
             "plus Detect Magic for Chapter One scene utility. "
             "Wizard creation HP is 6 + CON + 2 (Chapter One house rule). "
             "Cleric Channel Divinity: 1 use at L2, 2 uses at L6, restored on a short rest. "
+            "Life Domain Disciple of Life adds 2 + slot level whenever a modeled healing spell restores HP. "
             "Rogue Expertise: two proficient skills at creation, two more at level 6. "
             "Unsupported in this MVP: Martial Archetype, Roguish Archetype, "
             "Arcane Tradition, feats, and most native 4th–5th level spell effects."
