@@ -179,6 +179,11 @@ def test_closed_brass_road_arrival_beats_cs():
             "neukázala žádné kupce",
         ),
         (
+            "Caldus keeps the brass road closed — leftover fear is named and the "
+            "river showed no buyers, but Nib's fence still wants a leftover gossip case.",
+            "Nibův plot",
+        ),
+        (
             "The ferry stones stay quiet — leftover brass buyers already quit, and "
             "the snapped lantern hook still marks where runners left.",
             "zlomený hák lucerny",
