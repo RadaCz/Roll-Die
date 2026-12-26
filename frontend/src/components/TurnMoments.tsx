@@ -357,7 +357,13 @@ export function CombatVictoryOverlay({
             <ShareButton message={shareMessage} className="share-chip share-chip-gold" />
           </p>
         )}
-        <button type="button" className="primary" onClick={onDismiss}>
+        <button
+          type="button"
+          className="primary"
+          data-action="continue-adventure"
+          data-testid="victory-continue-adventure"
+          onClick={onDismiss}
+        >
           {t('Continue adventure')}
         </button>
       </div>
