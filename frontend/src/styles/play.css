@@ -3664,6 +3664,20 @@
   color: var(--text-soft);
 }
 
+.victory-moment-card .combat-victory-story {
+  margin: 0 0 12px;
+}
+
+.victory-moment-card .combat-victory-story-line {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.victory-moment-card .combat-victory-story-line:last-child {
+  margin-bottom: 0;
+}
+
 .victory-moment-card .combat-victory-rewards {
   margin: 0 0 12px;
   padding: 0;

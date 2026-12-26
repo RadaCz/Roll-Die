@@ -5,16 +5,19 @@ export interface CombatVictoryRewards {
   xp?: number;
   gold?: number;
   lootLines: string[];
+  /** Boss aftermath / chapter coda copy from the engine defeat event list. */
+  storyLines: string[];
   foeName?: string;
 }
 
 const XP_RE = /gain\s+(\d+)\s+xp/i;
 const GOLD_RE = /(\d+)\s*gp\b|gold\s*\+\s*(\d+)/i;
+const DEFEAT_XP_LINE = /^(.+?)\s+is defeated\.\s*you gain\s+\d+\s+xp\.?$/i;
 
 export function extractCombatVictory(events: string[]): CombatVictoryRewards | null {
   const joined = events.join('\n');
   if (!/is defeated|defeated\.\s*you gain/i.test(joined)) return null;
-  const rewards: CombatVictoryRewards = { lootLines: [] };
+  const rewards: CombatVictoryRewards = { lootLines: [], storyLines: [] };
   const xpMatch = joined.match(XP_RE);
   if (xpMatch) rewards.xp = Number(xpMatch[1]);
   const goldMatch = joined.match(GOLD_RE);
@@ -24,10 +27,14 @@ export function extractCombatVictory(events: string[]): CombatVictoryRewards | n
   for (const line of events) {
     const trimmed = line.trim();
     if (!trimmed) continue;
+    if (DEFEAT_XP_LINE.test(trimmed)) continue;
     if (/loot|found|picked up|získáváš|kořist/i.test(trimmed)
       && !/is defeated|you gain.*xp/i.test(trimmed)) {
       rewards.lootLines.push(trimmed);
+      continue;
     }
+    if (/is defeated|you gain\s+\d+\s+xp/i.test(trimmed)) continue;
+    rewards.storyLines.push(trimmed);
   }
   return rewards;
 }

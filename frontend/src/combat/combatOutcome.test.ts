@@ -12,7 +12,23 @@ describe('combat victory screen facts', () => {
     ]);
     expect(rewards?.xp).toBe(50);
     expect(rewards?.foeName).toBe('Goblin scout');
+    expect(rewards?.storyLines).toEqual([]);
     expect(extractCombatVictory(['You miss.'])).toBeNull();
+  });
+
+  it('surfaces Bell Warden chapter coda and defeat echo on the victory card', () => {
+    const rewards = extractCombatVictory([
+      'Bell Warden is defeated. You gain 200 XP.',
+      'Chapter complete: the shrine\'s bells fall silent. You claim 25 gold from the vault and earn a clear route back to the surface.',
+      'Return to Caldus at the Shrine of the Forgotten — he will want to hear how the Warden fell, and what still stirs beneath the quiet.',
+      'Quiet mercy in the Vault denied the Warden\'s first reaction — that breath still lingers as the pit falls silent.',
+    ]);
+    expect(rewards?.xp).toBe(200);
+    expect(rewards?.foeName).toBe('Bell Warden');
+    expect(rewards?.storyLines).toHaveLength(3);
+    expect(rewards?.storyLines[0]).toMatch(/Chapter complete/i);
+    expect(rewards?.storyLines[1]).toMatch(/Return to Caldus/i);
+    expect(rewards?.storyLines[2]).toMatch(/quiet mercy/i);
   });
 
   it('offers victory overlay when combat ends with positive HP', () => {

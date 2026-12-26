@@ -21,7 +21,7 @@ describe('AC16-3 combat outcome overlays', () => {
   it('renders victory card with rewards', () => {
     render(
       <CombatVictoryOverlay
-        rewards={{ xp: 50, gold: 0, lootLines: [], foeName: 'Goblin scout' }}
+        rewards={{ xp: 50, gold: 0, lootLines: [], storyLines: [], foeName: 'Goblin scout' }}
         onDismiss={() => undefined}
       />,
     );
@@ -29,11 +29,32 @@ describe('AC16-3 combat outcome overlays', () => {
     expect(screen.getByText(/Experience gained/)).toBeInTheDocument();
   });
 
+  it('renders boss aftermath story lines before the reward list', () => {
+    render(
+      <CombatVictoryOverlay
+        rewards={{
+          xp: 200,
+          gold: 25,
+          lootLines: [],
+          storyLines: [
+            'Return to Caldus at the Shrine of the Forgotten — he will want to hear how the Warden fell.',
+            'Quiet mercy in the Vault denied the Warden\'s first reaction — that breath still lingers as the pit falls silent.',
+          ],
+          foeName: 'Bell Warden',
+        }}
+        onDismiss={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId('combat-victory-story')).toBeInTheDocument();
+    expect(screen.getByText(/Return to Caldus/i)).toBeInTheDocument();
+    expect(screen.getByText(/quiet mercy/i)).toBeInTheDocument();
+  });
+
   it('keeps victory rewards visible until the player continues', () => {
     const onDismiss = vi.fn();
     render(
       <CombatVictoryOverlay
-        rewards={{ xp: 40, gold: 5, lootLines: ['Rusty key'], foeName: 'Alerted bandit captain' }}
+        rewards={{ xp: 40, gold: 5, lootLines: ['Rusty key'], storyLines: [], foeName: 'Alerted bandit captain' }}
         onDismiss={onDismiss}
       />,
     );
@@ -56,7 +77,7 @@ describe('AC16-3 combat outcome overlays', () => {
     const onDismiss = vi.fn();
     render(
       <CombatVictoryOverlay
-        rewards={{ xp: 10, gold: 0, lootLines: [], foeName: 'Goblin scout' }}
+        rewards={{ xp: 10, gold: 0, lootLines: [], storyLines: [], foeName: 'Goblin scout' }}
         onDismiss={onDismiss}
       />,
     );

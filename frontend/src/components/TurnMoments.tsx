@@ -9,7 +9,7 @@ import {
   abilityModifier,
   type AbilityKey,
 } from '../character/characterSheet';
-import { displayCreature } from '../i18n/gameDisplay';
+import { displayCreature, presentEngineEventLine } from '../i18n/gameDisplay';
 import { ShareButton } from './ShareButton';
 import {
   buildLevelUpShareMessage,
@@ -341,6 +341,15 @@ export function CombatVictoryOverlay({
             {t('{foe} is defeated.').replace('{foe}', foe)}
           </p>
         )}
+        {rewards.storyLines.length > 0 && (
+          <div className="combat-victory-story" data-testid="combat-victory-story">
+            {rewards.storyLines.map((line, index) => (
+              <p key={index} className="turn-moment-body combat-victory-story-line">
+                {presentEngineEventLine(line, locale)}
+              </p>
+            ))}
+          </div>
+        )}
         <ul className="combat-victory-rewards" role="list">
           {rewards.xp != null && (
             <li>{t('Experience gained: +{amount} XP').replace('{amount}', String(rewards.xp))}</li>
@@ -349,7 +358,7 @@ export function CombatVictoryOverlay({
             <li>{t('Gold gained: +{amount} gp').replace('{amount}', String(rewards.gold))}</li>
           )}
           {rewards.lootLines.map((line, index) => (
-            <li key={index}>{line}</li>
+            <li key={index}>{presentEngineEventLine(line, locale)}</li>
           ))}
         </ul>
         {shareMessage && (
