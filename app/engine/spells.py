@@ -409,7 +409,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     if character_class not in CASTER_CLASSES:
         return []
 
-    max_spell_level = max(character.max_spell_slots, default=0)
+    max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
     available = [
         spell
         for level, names in CLASS_SPELL_LISTS[character_class].items()
@@ -498,7 +498,7 @@ def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
     character_class = character.character_class
     if character_class not in CASTER_CLASSES:
         return []
-    max_spell_level = max(character.max_spell_slots or {}, default=0)
+    max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
     additions: list[str] = []
     known = list(character.known_spells or [])
     prepared = list(character.prepared_spells or [])

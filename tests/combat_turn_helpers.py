@@ -154,6 +154,23 @@ def resolve_pending_ability_choice_for_test(
         result, _ = game.resolve_action(hero, action, None)
         if result.action_rejected:
             raise AssertionError(f"Simulation ability choice was rejected: {result.events!r}")
+    resolve_pending_expertise_choice_for_test(game, hero)
+
+
+def resolve_pending_expertise_choice_for_test(game: GameEngine, hero: CharacterState) -> None:
+    """Make a deterministic legal Expertise pick when the rogue 6 choice is pending."""
+    if not getattr(hero, "pending_expertise_choice", False):
+        return
+    from app.engine.class_features import remaining_expertise_candidates
+
+    extra = remaining_expertise_candidates(hero)[:2]
+    if len(extra) < 2:
+        raise AssertionError("Pending Expertise choice has fewer than two legal skills")
+    result, _ = game.resolve_action(
+        hero, f"Gain expertise in {extra[0]} and {extra[1]}", None
+    )
+    if result.action_rejected:
+        raise AssertionError(f"Simulation Expertise choice was rejected: {result.events!r}")
 
 
 def resolve_action_with_pending_ability_choice(

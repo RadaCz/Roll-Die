@@ -519,6 +519,9 @@ def test_scout_hush_completes_breach(monkeypatch):
         "sting the rumormonger with the claw grease scrape from the ferry chain",
     )
     assert sting is not None and hero.quest_flags.get(FLAG_RUMORMONGER_STUNG)
+    from tests.combat_turn_helpers import resolve_pending_expertise_choice_for_test
+
+    resolve_pending_expertise_choice_for_test(game, hero)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Invent your next move"
     assert "scheme" in overlay["objective_hint"].casefold()

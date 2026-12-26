@@ -25,7 +25,7 @@ def play_chip(game: GameEngine, hero, interaction_id: str):
         hero, row["suggested_action_text"], monster_from_hero(hero)
     )
     sync_combatant(hero, monster)
-    if hero.pending_ability_score_improvement:
+    if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
         resolve_pending_ability_choice_for_test(game, hero)
     return result, monster
 
@@ -33,7 +33,7 @@ def play_chip(game: GameEngine, hero, interaction_id: str):
 def act(game: GameEngine, hero, action: str):
     result, monster = game.resolve_action(hero, action, monster_from_hero(hero))
     sync_combatant(hero, monster)
-    if hero.pending_ability_score_improvement:
+    if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
         resolve_pending_ability_choice_for_test(game, hero)
     return result
 
