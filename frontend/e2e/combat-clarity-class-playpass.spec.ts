@@ -19,7 +19,7 @@ import {
   fetchCharacterState,
   FIRE_BOLT_BEAT_MATCH,
   journalHasResolutionBeat,
-  leaveCombatIfNeeded,
+  clearStaleCombatViaUi,
   PRESERVE_LIFE_BEAT_MATCH,
   resolvePendingReactionForE2E,
   refreshAdventureUiAfterFixtureMutation,
@@ -519,9 +519,9 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
       expertise_skills: ['Stealth', 'Acrobatics'],
       abilities: { strength: 8, dexterity: 16, constitution: 14, intelligence: 12, wisdom: 10, charisma: 13 },
     },
-    prepare: async (_page, request, token, id) => {
+    prepare: async (page, request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
-      await leaveCombatForPrep(request, token, id);
+      await leaveCombatForPrep(page, request, token, id);
     },
     signatureActionId: 'hide',
     chipPattern: /Hide|Skrýt|Stealth|Lstivá akce/i,
@@ -545,7 +545,7 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
       await startCellarCombatViaComposer(page, request, token, id, 'goblin scout');
       await syncPlayScreen(page);
       await ensureHpBelowHalfMax(request, token, id, 40);
-      await leaveCombatForPrep(request, token, id);
+      await leaveCombatForPrep(page, request, token, id);
       const wounded = await fetchCharacterState(request, token, id);
       const halfCap = Math.max(1, Math.floor((wounded.max_hp ?? 20) / 2));
       expect((wounded.hp ?? wounded.max_hp ?? 20)).toBeLessThan(halfCap);
@@ -576,11 +576,14 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
 ];
 
 async function leaveCombatForPrep(
+  page: Page,
   request: APIRequestContext,
   token: string,
   characterId: string,
 ) {
-  await leaveCombatIfNeeded(request, token, characterId, 40);
+  const state = await fetchCharacterState(request, token, characterId);
+  if (!state.in_combat) return;
+  await clearStaleCombatViaUi(page, request, token, characterId, 40);
 }
 
 function wizardOptionsFromCreateBody(body: Record<string, unknown>): {

@@ -580,12 +580,15 @@ export async function startCellarCombatViaComposer(
   characterId: string,
   foePhrase = 'goblin scout',
 ) {
-  await resolvePendingReactionForE2E(request, token, characterId);
   await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
   let state = await fetchCharacterState(request, token, characterId);
 
   if (state.in_combat) {
-    await leaveCombatIfNeeded(request, token, characterId, 60);
+    await syncPlayScreen(page);
+    if (!(await resolveCombatReactionViaUi(page))) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+    }
+    state = await clearStaleCombatViaUi(page, request, token, characterId, 48);
   }
 
   if (!/Cellar|sklep/i.test(state.location ?? '')) {
@@ -621,8 +624,14 @@ export async function startCellarCombatViaComposer(
     expect(state.combatant?.name ?? '').toMatch(/skeleton/i);
   }
 
-  await resolvePendingReactionForE2E(request, token, characterId);
-  await waitForPlayerCombatTurn(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    await syncPlayScreen(page);
+    if (isCombatReactionPending(state) && !(await resolveCombatReactionViaUi(page))) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+    }
+    await waitForPlayerCombatTurn(request, token, characterId);
+  }
 }
 
 export async function fetchCharacterState(
@@ -1406,6 +1415,95 @@ export async function leaveCombatIfNeeded(
   return final;
 }
 
+/**
+ * Clear leftover combat through the live combat deck (no API attack loops).
+ * Falls back to `leaveCombatIfNeeded` only when the deck cannot advance.
+ */
+export async function clearStaleCombatViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 48,
+): Promise<CharacterSnapshot> {
+  await syncPlayScreen(page);
+  for (let round = 0; round < maxRounds; round += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) {
+      await dismissTurnMomentIfPresent(page);
+      return state;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+      await syncPlayScreen(page);
+      continue;
+    }
+    await dismissTurnMomentIfPresent(page);
+    if (await resolveCombatReactionViaUi(page)) {
+      continue;
+    }
+    if (isCombatReactionPending(state)) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      continue;
+    }
+    state = await settleCombatEconomyForMainAction(page, request, token, characterId);
+    if (!state.in_combat) {
+      await dismissTurnMomentIfPresent(page);
+      return state;
+    }
+    const enabled = await discoverEnabledCombatActionIds(page);
+    const attackId = enabled.find(id => id.startsWith('attack'));
+    if (attackId) {
+      await clickCombatActionIdAwaitState(page, attackId, {
+        request,
+        token,
+        characterId,
+        state,
+        label: attackId,
+      });
+      continue;
+    }
+    if (enabled.includes('advance')) {
+      await clickCombatActionIdAwaitState(page, 'advance', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'advance',
+      });
+      continue;
+    }
+    if (enabled.includes('flee')) {
+      await clickCombatActionIdAwaitState(page, 'flee', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'flee',
+      });
+      continue;
+    }
+    if (enabled.includes('end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'end_turn',
+      });
+      continue;
+    }
+    return leaveCombatIfNeeded(request, token, characterId, 12);
+  }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.in_combat, `clearStaleCombatViaUi exhausted ${maxRounds} rounds`).toBeFalsy();
+  return final;
+}
+
 /** Engine refuses potions at full HP — explore/defend until wounded (real combat rolls). */
 export async function ensureHpBelowMaxForPotionUse(
   request: APIRequestContext,
@@ -1904,12 +2002,13 @@ export function combatActionRequiresMainAction(actionId: string): boolean {
 }
 
 export async function resolveCombatReactionViaUi(page: Page): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  if (!(await deck.isVisible().catch(() => false))) return false;
   await waitForCombatDeckReady(page);
   if (await combatActionIdVisibleEnabled(page, 'decline_reaction')) {
     await clickCombatActionIdAwaitState(page, 'decline_reaction');
     return true;
   }
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
   const decline = deck.getByRole('button', { name: DECLINE_REACTION });
   if (await decline.isEnabled().catch(() => false)) {
     const streamDone = playStreamResponse(page);
@@ -2065,7 +2164,12 @@ export async function clickCombatActionIdAwaitState(
   }
   let beforeSig: string | undefined;
   if (context?.request && context.token && context.characterId) {
-    await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
+    const snapBefore = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
+    if (isCombatReactionPending(snapBefore)) {
+      if (!(await resolveCombatReactionViaUi(page).catch(() => false))) {
+        await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
+      }
+    }
     const snap = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
     beforeSig = combatProgressSignature(snap);
     await requireEnabledCombatActionId(page, snap, actionId, context.label ?? actionId);
