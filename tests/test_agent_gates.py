@@ -605,6 +605,17 @@ def test_play_scene_red_tip_bundle_allows_verified_play_scene_repair():
     ]
     assert g._is_play_scene_red_tip_bundle(paths)
     assert not g._is_play_scene_red_tip_bundle(["frontend/src/i18n.tsx", "app/api.py"])
+    assert g._is_play_scene_red_tip_bundle(
+        [
+            "frontend/src/screens/sharedPlayUI.tsx",
+            "app/engine/quests.py",
+            "app/engine/class_features.py",
+            "tests/test_level_progression.py",
+        ]
+    )
+    assert not g._is_play_scene_red_tip_bundle(
+        ["frontend/src/screens/sharedPlayUI.tsx", "app/engine/service.py"]
+    )
 
 
 def test_green_ci_before_push_allows_verified_play_scene_repair_on_red_tip(monkeypatch):

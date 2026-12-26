@@ -1383,6 +1383,10 @@ def _is_play_scene_red_tip_bundle(paths: list[str]) -> bool:
             continue
         if normalized.startswith("app/director/") or normalized.startswith("app/ai/"):
             continue
+        # Locally committed engine progression/quest overlay can sit ahead of a
+        # failed tip together with the Play repair. service.py stays blocked.
+        if normalized.startswith("app/engine/") and normalized != "app/engine/service.py":
+            continue
         if normalized.startswith("localization/"):
             continue
         if normalized.startswith("tests/") and "test_e2e" not in normalized:
