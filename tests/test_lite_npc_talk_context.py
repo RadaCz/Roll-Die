@@ -43,7 +43,7 @@ def test_fresh_shrine_generic_talk_selects_active_bell_quest(phrase):
     proposal = lite_interpret(phrase, pkg, language="cs" if "Caldusem" in phrase or "promluvit" in phrase else "en")
     assert proposal is not None
     assert proposal.interaction_id == "shrine.talk_caldus_bell"
-    assert proposal.normalized_action == "talk to Caldus about the shrine bell"
+    assert proposal.normalized_action == phrase
     assert not proposal.narrative_only
     assert not proposal.needs_clarification
 
@@ -201,6 +201,28 @@ def test_absent_npc_is_not_mapped_across_locations():
     assert proposal is not None
     assert proposal.interaction_id is None
     assert proposal.interaction_id != "corridor.talk_mara"
+
+
+def test_generic_caldus_talk_does_not_accept_return_or_brief_the_vault():
+    game, hero = _hero(SHRINE)
+    interpreted_action = "talk to caldus: talk to Caldus"
+    fresh, _ = game.resolve_action(hero, interpreted_action, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not fresh.state_changed
+
+    hero.quest_flags["bell_quest_accepted"] = True
+    hero.quest_flags["bell_acquired"] = True
+    hero.inventory.append("shrine bell")
+    held, _ = game.resolve_action(hero, interpreted_action, None)
+    assert not hero.quest_flags.get("bell_quest_complete")
+    assert "shrine bell" in [item.casefold() for item in hero.inventory]
+    assert not held.state_changed
+
+    hero.quest_flags["bell_quest_complete"] = True
+    hero.inventory = [item for item in hero.inventory if item.casefold() != "shrine bell"]
+    vault, _ = game.resolve_action(hero, interpreted_action, None)
+    assert not hero.quest_flags.get("vault_hint_given")
+    assert not vault.state_changed
 
 
 def test_fresh_shrine_ui_does_not_resurrect_competing_speak_chip():

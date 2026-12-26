@@ -528,6 +528,68 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     assert proposal.interaction_id == "corridor.inspect_tracks"
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("talk to Caldus", "en"),
+        ("promluvím s Caldusem", "cs"),
+    ],
+)
+async def test_generic_caldus_talk_does_not_accept_the_bell_quest(phrase, language):
+    game, hero = _hero(SHRINE)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language=language,
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
+    joined = " ".join(turn.events).casefold()
+    assert "agree to recover" not in joined
+
+
+@pytest.mark.asyncio
+async def test_topical_czech_caldus_ask_still_accepts_the_bell_quest():
+    game, hero = _hero(SHRINE)
+    interpreted = await interpret_player_text(
+        "Chci se Calduse zeptat, co ví o ukradeném zvonu.",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.quest_flags.get("bell_quest_accepted")
+    assert turn.state_changed
+
+
+@pytest.mark.asyncio
+async def test_generic_caldus_talk_does_not_sanction_market_rumor():
+    game, hero = _hero(
+        SHRINE,
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+        bell_market_rumor=True,
+    )
+    interpreted = await interpret_player_text(
+        "talk to Caldus",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="en",
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
+
+
 @pytest.mark.parametrize(
     "phrase,language",
     [

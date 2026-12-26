@@ -285,13 +285,9 @@ def npc_open_intent_proposal(
     row = candidates[0]
     return StructuredActionProposal(
         interaction_id=row["interaction_id"],
-        # Keep the player's question; the Director will bind it to this
-        # validated target before handing it to the existing engine resolver.
-        normalized_action=(
-            text.strip()
-            if preserve_player_question
-            else row.get("suggested_action_text") or text.strip()
-        ),
+        # Keep the player's wording. Chip clicks still resolve the catalog
+        # action; generic talk must not silently accept, return, or brief.
+        normalized_action=text.strip(),
         intent_kind="talk",
         confidence=0.88,
         target_refs=(npc_id,),

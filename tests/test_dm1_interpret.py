@@ -54,7 +54,7 @@ def test_lite_czech_caldus_bell_maps_to_shrine_quest():
     proposal = lite_interpret("Chci se Calduse zeptat, co ví o ukradeném zvonu.", pkg)
     assert proposal is not None
     assert proposal.interaction_id == "shrine.talk_caldus_bell"
-    assert "talk to Caldus" in (proposal.normalized_action or "")
+    assert proposal.normalized_action == "Chci se Calduse zeptat, co ví o ukradeném zvonu."
 
 
 def test_lite_market_nib_bell_requires_quest_accepted():
