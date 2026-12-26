@@ -1265,6 +1265,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Krátký odpočinek: obnovíš $1 životů. Životy: $2/$3.',
   ],
   [
+    /^You drink a healing potion and recover (\d+) HP\. Your HP: (\d+)\/(\d+)\.?$/i,
+    'Vypiješ léčivý lektvar a obnovíš $1 životů. Životy: $2/$3.',
+  ],
+  [
     /^Hit die: 1d(\d+) \+ Constitution\.?$/i,
     'Kostka životů: 1k$1 + Odolnost.',
   ],
@@ -2035,6 +2039,12 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Mara pozná, že tě tvor ve vodě vylekal. Radí ti dávat pozor, kdyby v chodbě něco zaútočilo.',
   'Light: you touch a wet stone and bright light floods the flooded corridor. Your next Perception check has advantage.':
     'Světlo: dotkneš se mokrého kamene a zatopenou chodbu zaplaví jas. Další test Vnímání máš s výhodou.',
+  'Light: an object you touch sheds bright light in a 20-foot radius. There is no darkness on this map, so your next Perception check has advantage.':
+    'Světlo: předmět, kterého se dotkneš, září jasným světlem v okruhu 6 metrů. Na této mapě není tma, takže další test Vnímání máš s výhodou.',
+  'Mage Hand: a spectral hand appears within 30 feet. It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage.':
+    'Mágova ruka: do 9 metrů se objeví přízračná ruka. Batoh neunese, takže další test Obratnosti při manipulaci s předmětem máš s výhodou.',
+  'You are already at full health.':
+    'Už máš plné zdraví.',
   'In the bright light, claw-wet prints race toward the Shrine of the Forgotten — you can follow that disturbance to the shrine doors.':
     'V jasném světle mokré otisky drápů míří ke Svatyni zapomenutých — můžeš sledovat ten rušivý pohyb ke dveřím svatyně.',
   'Mara will want to know you faced what follows the water.':

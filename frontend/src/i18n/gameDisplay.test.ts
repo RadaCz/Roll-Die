@@ -801,4 +801,21 @@ describe('cellar approach failure Czech presentation', () => {
     expect(presentEngineEventLine(leftover, 'cs')).toMatch(/Podzemní řeky/);
     expect(presentEngineEventLine(leftover, 'cs')).not.toMatch(/Leftover brass buyers/i);
   });
+
+  it('localizes Light, Mage Hand, healing potion, and full-health engine lines for CS', () => {
+    const light =
+      'Light: an object you touch sheds bright light in a 20-foot radius. There is no darkness on this map, so your next Perception check has advantage.';
+    expect(presentEngineEventLine(light, 'cs')).toMatch(/Světlo/);
+    expect(presentEngineEventLine(light, 'cs')).not.toMatch(/bright light|Perception/i);
+    expect(presentEngineEventLine(light, 'en')).toBe(light);
+    const mageHand =
+      'Mage Hand: a spectral hand appears within 30 feet. It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage.';
+    expect(presentEngineEventLine(mageHand, 'cs')).toMatch(/Mágova ruka/);
+    expect(presentEngineEventLine(mageHand, 'cs')).not.toMatch(/spectral hand|Dexterity/i);
+    const potion = 'You drink a healing potion and recover 5 HP. Your HP: 10/10.';
+    expect(presentEngineEventLine(potion, 'cs')).toBe(
+      'Vypiješ léčivý lektvar a obnovíš 5 životů. Životy: 10/10.',
+    );
+    expect(presentEngineEventLine('You are already at full health.', 'cs')).toBe('Už máš plné zdraví.');
+  });
 });
