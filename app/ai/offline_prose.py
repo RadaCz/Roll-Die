@@ -31,7 +31,9 @@ _CS_ACTION_MARK_RE = re.compile(
 )
 _EN_ACTION_MARK_RE = re.compile(
     r"\b(?:i'll|i |try|push|listen|pry|inspect|examine|force|open|look around|"
-    r"with my|the panel|the old|search|study)\b",
+    r"with my|the panel|the old|search|study|negotiate|persuade|intimidate|"
+    r"talk|ask|pay|travel|attack|buy|investigate|disable|help|ignore|"
+    r"bind|disarm|silence|study|cross)\b",
     re.I,
 )
 
@@ -103,7 +105,7 @@ def skill_check_prose(context: NarrationContext, *, language: str) -> str:
                 options = options + (f"Zkouška ({skill}) — tvůj pokus dopadne úspěšně.",)
             return choose(options, seed)
         options = (
-            "Zkouška selže; nic z toho nemáš.",
+            "Zkouška selže; výsledek zůstává, jak padl.",
             "Pokus se nepovede podle plánu.",
             "Úsilí při pokusu nepřinese výhodu.",
             "Snažení se nepovede podle plánu.",

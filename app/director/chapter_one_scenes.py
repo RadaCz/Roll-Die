@@ -30,6 +30,7 @@ class UiSuggestion:
     priority: int
     price_gp: int | None = None
     afford: bool | None = None
+    category: str | None = None
 
     def as_dict(self) -> dict:
         row = {
@@ -42,6 +43,8 @@ class UiSuggestion:
             row["price_gp"] = self.price_gp
         if self.afford is not None:
             row["afford"] = self.afford
+        if self.category:
+            row["category"] = self.category
         return row
 
 
@@ -94,7 +97,7 @@ def _shrine_bandit_ledger_chip(character: CharacterState) -> UiSuggestion | None
         return None
     if not (flags.get("vault_hint_given") or flags.get("vault_unlocked")):
         return None
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) or flags.get("chapter_one_complete"):
         return None
     # Active Green Hand toll leg owns the shrine row — ledger prep stays in the catalog, not
     # above the named Moonbroken continuation chip.

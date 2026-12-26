@@ -701,6 +701,59 @@ def test_inspect_toll_rope_names_the_pier_and_survives_survey():
     assert "landing.inspect_toll_rope" in ids
 
 
+def test_chapter_one_complete_hides_leftover_ledger_briefing():
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine(random.Random(23))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags["bandit_shrine_evidence"] = True
+    hero.quest_flags["vault_hint_given"] = True
+    hero.inventory.append("Shrine goods ledger")
+    hero.location = SHRINE
+    package = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in package.get("interactions") or []}
+    ui_ids = {row["interaction_id"] for row in package.get("ui_suggestions") or []}
+    assert "shrine.present_bandit_ledger" not in ids
+    assert "shrine.present_bandit_ledger" not in ui_ids
+    hero.location = MARKET
+    market = build_scene_package(hero)
+    market_ids = {row["interaction_id"] for row in market.get("interactions") or []}
+    assert "market.take_ledger_to_shrine" not in market_ids
+
+
+def test_camp_fallout_hides_chapter_one_ledger_return():
+    from app.director.scene_package import build_scene_package
+    from app.engine.bandit_camp_fallout import FLAG_FALLOUT_KNOWN
+
+    game = GameEngine(random.Random(19))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.location = "The Bandit Camp"
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["bandit_shrine_evidence"] = True
+    hero.quest_flags["broken_moon_wharf_complete"] = True
+    hero.quest_flags[FLAG_FALLOUT_KNOWN] = True
+    package = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in package.get("interactions") or []}
+    assert "bandit.return_with_ledger" not in ids
+    assert "bandit.fallout_deal" in ids
+    assert "bandit.fallout_pay" in ids
+
+
+def test_brass_yard_talk_suggestions_keep_catalog_category():
+    from app.director.scene_package import build_scene_package
+    from app.engine.green_hand_brass_yard import FLAG_NORTH_YARD_KNOWN
+
+    game = GameEngine(random.Random(17))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
+    hero.location = "The North Brass Yard"
+    package = build_scene_package(hero)
+    by_id = {row["interaction_id"]: row for row in package.get("ui_suggestions") or []}
+    assert by_id["brass_yard.persuade_vex"]["category"] == "talk"
+    assert by_id["brass_yard.buy_hush"]["category"] == "talk"
+
+
 def test_showing_courier_mark_opens_soft_ledger_after_intimidation(monkeypatch):
     from app.engine.green_hand_arc import COURIER_MARK_ITEM, FLAG_TOLL_INTIMIDATED
 

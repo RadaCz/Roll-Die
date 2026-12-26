@@ -127,7 +127,12 @@ def _action_echoes_place(context: NarrationContext) -> bool:
 
 def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
     """Fallback when no fact-specific offline branch matched — sensory, no meta-game voice."""
-    from ..display_localization import display_location, display_location_in, display_location_to
+    from ..display_localization import (
+        display_location,
+        display_location_gen_cs,
+        display_location_in,
+        display_location_to,
+    )
 
     seed = variety_seed(context)
 
@@ -146,6 +151,7 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
     place_in = display_location_in(raw_place, "cs") if language == "cs" else raw_place
     place_to = display_location_to(raw_place, "cs") if language == "cs" else raw_place
     place_nom = place
+    place_gen = display_location_gen_cs(raw_place, "cs") if language == "cs" else raw_place
     echo_place = _action_echoes_place(context)
 
     if language == "cs":
@@ -177,7 +183,7 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
             ),
             "explore": explore_cs,
             "travel": (
-                f"{lead}Kroky odnesou dál od {place_nom}; cesta voní prachem a chladným vzduchem.",
+                f"{lead}Kroky odnesou dál od {place_gen}; cesta voní prachem a chladným vzduchem.",
                 f"{lead}Batoh šustí a ulice podzemí mizí za zády.",
                 f"{lead}Překročíš práh — {place_nom} zůstává v paměti, dokud se nevrátíš.",
             ),

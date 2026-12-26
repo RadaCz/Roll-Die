@@ -297,7 +297,13 @@ def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
         if name and (name in action or npc_id in action):
             targets.append(npc)
     if not targets and len(present) == 1:
-        targets = present
+        # Only unnamed generic talk belongs to the sole present NPC. Authored
+        # scene verbs (courier, ledger, toll) keep the engine outcome as the lead.
+        if re.search(r"\b(talk|speak|ask|promluv|zept)\b", action) and not re.search(
+            r"\b(courier|green\s*hand|ledger|vex|rell|sera|kurýr|kuryr|pašer)\b",
+            action,
+        ):
+            targets = present
     for npc in targets:
         npc_id = npc.get("id") or ""
         rel = npc.get("relationship_to_hero") or ""

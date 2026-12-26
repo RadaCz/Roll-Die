@@ -183,7 +183,13 @@
     "Nib minds his stall of mismatched charms. The stolen shrine bell is no longer his problem to hawk.": "Nib se stará o stánek s nesourodými amulety. Ukradený chrámový zvon už není jeho starost k přeprodání.",
     "The pit is quiet. Shackled bells hang still where the Bell Warden fell.": "Jáma je tichá. Spoutané zvony visí nehybně tam, kde Strážce zvonu padl.",
     "The cellar stairs feel familiar now — a safe refuge after the chapter's storm.": "Sklepní schody teď působí známě — bezpečný úkryt po bouři kapitoly.",
-    "A cold draft curls around the old stone stairs; the opened panel still breathes toward the sunken corridor.": "Studený průvan se vine kolem starých kamenných schodů; otevřený panel stále dýchá směrem k potopené chodbě."
+    "A cold draft curls around the old stone stairs; the opened panel still breathes toward the sunken corridor.": "Studený průvan se vine kolem starých kamenných schodů; otevřený panel stále dýchá směrem k potopené chodbě.",
+    "Caldus waits by the cracked altar — the brass road from landing to river is broken, and he will close the Green Hand war when you report.": "Caldus čeká u popraskaného oltáře — mosazná cesta od přístaviště k řece je zlomená a válku Zelené ruky uzavře, až podáš hlášení.",
+    "Caldus keeps the returned bell steady — he named you a quiet hand after the brass war closed, and the shrine favors word and coin over blood.": "Caldus drží vrácený zvon pevně — po uzavření mosazné války tě nazval tichou rukou a svatyně dává přednost slovu a minci před krví.",
+    "Brass-fed memory hums through the niches. An Echo Ward stirs here — study it, reveal it with Detect Magic if you know the spell, or risk the floor glyph blind.": "Nikami hučí mosazí živená paměť. Ozvěnová stráž se tu probouzí — prostuduj ji, odhal kouzlem Detekce magie, pokud ho znáš, nebo riskuj glyf na podlaze naslepo.",
+    "A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.": "Pod mosazným prachem čeká zneškodněný tlakový glyf. Ozvěnová stráž stále hučí — svaž bolest jako varování, umlč ji, nebo povolej přízrak k oceli.",
+    "Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — study the brass-fed haunt before you bind, silence, or call it out in steel.": "Černá voda táhne k cestě do krypty. Caldus ti svěřil Ozvěnovou stráž — nejdřív prostuduj mosazí živený přízrak, než ho svážeš, umlčíš, nebo vyzveš ocelí.",
+    "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite.": "Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha."
   },
   "creatures": {
     "Goblin scout": "Gobliní zvěd",
@@ -342,6 +348,7 @@
   },
   "travel_chip_labels_cs": {
     "Travel to the Moonbroken Landing": "Cesta do Přístaviště zlomeného měsíce",
+    "Travel toward Moonbroken Landing via Goblin Market": "Cesta k Přístavišti zlomeného měsíce přes Gobliní trh",
     "Travel to Moonbroken Landing": "Cesta do Přístaviště zlomeného měsíce",
     "Travel to the Soft Ledger Cut": "Cesta do Výřezu měkké účetní knihy",
     "Travel to Soft Ledger Cut": "Cesta do Výřezu měkké účetní knihy",
@@ -1759,6 +1766,7 @@
     "Travel to the Goblin Market and press Nib for the stolen shrine bell.": "Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.",
     "Travel to the Goblin Market toward the Bandit Camp — grow to level 3 before the Bell Warden.": "Cestuj na Gobliní trh směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.",
     "Travel to the Moonbroken Landing": "Cesta do Přístaviště zlomeného měsíce",
+    "Travel toward Moonbroken Landing via Goblin Market": "Cesta k Přístavišti zlomeného měsíce přes Gobliní trh",
     "Travel to the North Brass Yard": "Cesta na Severní mosazný dvůr",
     "Travel to the Shrine of the Forgotten toward the Bandit Camp — grow to level 3 before the Bell Warden.": "Cestuj do Svatyně Zapomenutých směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.",
     "Travel to the Shrine of the Forgotten toward the crypt relic — grow to level 3 before the Bell Warden.": "Cestuj do Svatyně Zapomenutých za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.",

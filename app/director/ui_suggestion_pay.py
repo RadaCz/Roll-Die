@@ -32,4 +32,5 @@ def with_pay_affordance(character: CharacterState, suggestion: UiSuggestion) -> 
         priority=suggestion.priority,
         price_gp=price,
         afford=gold >= price,
+        category=suggestion.category,
     )
