@@ -56,6 +56,33 @@ def test_warden_coda_objective_deferred_while_silt_heart_open():
     assert "Warden" not in overlay.get("objective_label", "")
 
 
+def test_silenced_echo_without_named_silt_points_at_mara():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_silenced=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
+    assert overlay["objective_location"] == "The Sunken Corridor"
+
+
+def test_fought_echo_without_named_silt_points_at_mara():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_fought=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
+    assert overlay["objective_location"] == "The Sunken Corridor"
+    ctx = build_quest_context(hero)
+    assert ctx.get("objective_label") == "Ask Mara about the deeper pulse"
+
+
 def test_quest_context_not_empty_after_full_campaign_and_silt():
     _game, hero = _post_echo_hero(
         soft_ledger_silt_crossing_hush=True,
