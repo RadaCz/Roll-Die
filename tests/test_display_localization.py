@@ -80,6 +80,17 @@ def test_first_path_corridor_brass_object_and_silt_cs_catalog():
     assert display_ui_chip_label("silt", "cs") == "bahno"
 
 
+def test_fought_silt_heart_river_arrival_beat_cs():
+    beat = (
+        "Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart "
+        "tests whether blade-work is your only tongue here."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "bahenní srdce" in cs
+    assert "silt-heart" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
 def test_corridor_mara_arrival_beat_cs_diacritics():
     beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
     cs = display_arrival_beat(beat, "cs")
