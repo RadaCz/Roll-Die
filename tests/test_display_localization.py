@@ -91,6 +91,28 @@ def test_fought_silt_heart_river_arrival_beat_cs():
     assert display_arrival_beat(beat, "en") == beat
 
 
+def test_silt_heart_settled_corridor_arrival_beat_cs():
+    beat = (
+        "Black water still whispers past the stone. The silt-heart is still — Caldus at "
+        "the shrine still needs the river word before the ledger can close."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "bahenní srdce" in cs.casefold()
+    assert "silt-heart" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
+def test_silt_heart_settled_steel_river_arrival_beat_cs():
+    beat = (
+        "Brass foam stains the slick stones where steel ended the echo-touched remnant — the "
+        "silt-heart is still, and Green Hand gossip drifts back toward Nib's stall."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "bahenní srdce" in cs.casefold()
+    assert "silt-heart" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
 def test_corridor_mara_arrival_beat_cs_diacritics():
     beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
     cs = display_arrival_beat(beat, "cs")
