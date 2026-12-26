@@ -135,8 +135,8 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(displayEncounterPlannerMonster('goblin', 'cs')).not.toBe('Gobliní zvěd');
     expect(displayInventoryLabel('holy symbol', 'cs')).toBe('svatý symbol');
     expect(displayInventoryLabel('pouch with 15 gp', 'cs')).toBe('měšec s 15 zl');
-    expect(t('+2 + spell level on Cure Wounds / Healing Word')).toMatch(/Léčení ran/);
-    expect(t('+2 + spell level on Cure Wounds / Healing Word')).not.toMatch(/Cure Wounds/);
+    expect(t('+2 + spell level whenever a healing spell restores HP')).toMatch(/léčivé kouzlo/);
+    expect(t('+2 + spell level whenever a healing spell restores HP')).not.toMatch(/healing spell/);
     expect(t('Scholarly training reveals lore in the Vault of Echoes.')).toMatch(/Komnatě ozvěn/);
     expect(t('Search your spellbook')).toBe('Hledat v grimoáru');
     expect(t('Casting time')).toBe('Doba vyvolávání');

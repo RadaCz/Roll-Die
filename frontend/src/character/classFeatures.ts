@@ -103,7 +103,7 @@ export function classFeatureLines(character: Character, t: (value: string) => st
     lines.push({
       key: 'disciple',
       label: t('Disciple of Life'),
-      detail: t('+2 + spell level on Cure Wounds / Healing Word'),
+      detail: t('+2 + spell level whenever a healing spell restores HP'),
     });
     if (level >= 2) {
       const maxUses = level >= 6 ? 2 : 1;

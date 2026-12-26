@@ -770,8 +770,8 @@ const cs: Record<string, string> = {
   'Divine Domain': 'Božská doména',
   'Life Domain (MVP)': 'Doména života (MVP)',
   'Disciple of Life': 'Učedník života',
-  '+2 + spell level on Cure Wounds / Healing Word':
-    '+2 + úroveň kouzla u Léčení ran / Léčivého slova',
+  '+2 + spell level whenever a healing spell restores HP':
+    '+2 + úroveň kouzla, kdykoli léčivé kouzlo obnoví životy',
   Spellbook: 'Grimoár',
   'Known spells': 'Známá kouzla',
   'spells known': 'známých kouzel',
