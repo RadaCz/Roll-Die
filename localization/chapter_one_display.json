@@ -231,6 +231,9 @@
     "Caldus closed the rumor tax — Nib's fence still wants one honest scheme against the brass chalk smugglers.": "Caldus uzavřel daň z fám — Nibův plot pořád chce jeden poctivý plán proti pašerákům mosazné křídy.",
     "Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.": "Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.",
     "Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.": "Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.",
+    "Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.": "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.",
+    "Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.": "Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.",
+    "Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.": "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.",
     "Nib's fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.": "Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.",
     "Nib's board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.": "Nibova tabule pořád nese duchy mosazné křídy — vymysli plán proti zbývající pašerácké stezce.",
     "Nib's board only carries pilgrim fear now — the brass road is closed, and leftover chalk ghosts are not fresh runners.": "Nibova tabule teď nese jen poutnický strach — mosazná cesta je uzavřená a zbylí duchové křídy nejsou noví běžci.",
@@ -238,7 +241,8 @@
     "The corridor still leads to Nib's market fence — the brass chalk trail wants one honest invent.": "Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.",
     "The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.": "Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.",
     "The corridor still breathes under Mara's named fear — empty ferry chains after the brass road closed, not living claws.": "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.",
-    "The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.": "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu."
+    "The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.": "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.",
+    "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.": "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli."
   },
   "creatures": {
     "Goblin scout": "Gobliní zvěd",

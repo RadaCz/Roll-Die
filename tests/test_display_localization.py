@@ -173,6 +173,21 @@ def test_closed_brass_road_arrival_beats_cs():
             "search still names the closed road.",
             "uzavřenou cestu",
         ),
+        (
+            "Caldus keeps the brass road closed — leftover pilgrim fear is named "
+            "and the river showed no buyers. Empty ferry chains still worry pilgrims.",
+            "neukázala žádné kupce",
+        ),
+        (
+            "The ferry stones stay quiet — leftover brass buyers already quit, and "
+            "the snapped lantern hook still marks where runners left.",
+            "zlomený hák lucerny",
+        ),
+        (
+            "Scraped brass dust still glints where the haunt fell — the brass road is "
+            "closed, and leftover pilgrim fear lives on the far bank, not in this crypt.",
+            "mosazná cesta je uzavřená",
+        ),
     )
     for beat, expected in beats:
         cs = display_arrival_beat(beat, "cs")
