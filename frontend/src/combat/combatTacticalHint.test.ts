@@ -253,6 +253,51 @@ describe('buildTacticalCombatHint', () => {
     };
     expect(buildTacticalCombatHint(reaction, 'en', identityT, [])).toBeNull();
   });
+
+  it('coaches Bell Chorus melee when boss_phase is 2', () => {
+    const bellChorus: Character = {
+      ...base,
+      combatant: {
+        name: 'Bell Warden',
+        hp: 20,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 2,
+        template_key: 'bell_warden',
+      },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    const hint = buildTacticalCombatHint(bellChorus, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/Bell Chorus/i);
+  });
+
+  it('surfaces weakness advantage on Bell Warden melee', () => {
+    const weakness: Character = {
+      ...base,
+      combat_flags: { bell_warden_weakness_advantage: true },
+      combatant: {
+        name: 'Bell Warden',
+        hp: 30,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 1,
+        template_key: 'bell_warden',
+      },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    const hint = buildTacticalCombatHint(weakness, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/advantage/i);
+  });
 });
 
 describe('buildReactionWindowHint', () => {

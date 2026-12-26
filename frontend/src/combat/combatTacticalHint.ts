@@ -10,6 +10,7 @@ import {
 import type { Character, Spell } from '../types';
 import { buildReactionCombatActions, isReactionWindow } from './combatActions';
 import { readCombatEconomy } from './combatEconomy';
+import { isBellWardenCombatant } from './bellWardenCombatant';
 import {
   playerRetreatOpportunityAttackRisk,
   rangeDisadvantageLabel,
@@ -324,6 +325,9 @@ export function buildTacticalCombatHint(
   }
 
   if (wr?.can_attack === true && distanceFt <= reachFt) {
+  const wardenMeleeHint = bellWardenMeleeTacticalHint(character, distanceFt, reachFt, t);
+  if (wardenMeleeHint) return wardenMeleeHint;
+
     const disengaged = Boolean(character.combat_flags?.disengaged);
     const retreatOaRisk = playerRetreatOpportunityAttackRisk(character, tactics);
     if (disengaged) {
@@ -346,4 +350,34 @@ export function buildTacticalCombatHint(
   }
 
   return null;
+}
+
+function bellWardenMeleeTacticalHint(
+  character: Character,
+  distanceFt: number,
+  reachFt: number,
+  t: (key: string) => string,
+): CombatTacticalHint | null {
+  const enemy = character.combatant;
+  if (!isBellWardenCombatant(enemy)) return null;
+  if (distanceFt > reachFt) return null;
+
+  if (character.combat_flags?.bell_warden_weakness_advantage) {
+    return {
+      summary: t('Combat hint: weakness exposed — attacks have advantage this turn.'),
+      detail: t('Combat hint: bell weakness detail — strike before the Warden recovers.'),
+    };
+  }
+
+  const phase = enemy?.boss_phase ?? 1;
+  if (phase >= 2) {
+    return {
+      summary: t('Combat hint: Bell Chorus — press melee; foe turns may force Wisdom saves.'),
+      detail: t('Combat hint: bell chorus detail — use Disengage to retreat without provoking.'),
+    };
+  }
+
+  return {
+    summary: t('Combat hint: Bell Warden melee — end phase I before the chorus rings.'),
+  };
 }

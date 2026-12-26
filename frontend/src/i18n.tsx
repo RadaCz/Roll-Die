@@ -1789,6 +1789,16 @@ const cs: Record<string, string> = {
     'Útok je možný, ale s nevýhodou — {reason}.',
   'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.':
     'Odstoupení může vyvolat útok příležitosti — nejdřív Odpojení pro bezpečný ústup.',
+  'Combat hint: weakness exposed — attacks have advantage this turn.':
+    'Slabina odhalena — útoky mají tuto kolo výhodu.',
+  'Combat hint: bell weakness detail — strike before the Warden recovers.':
+    'Zasáhni dřív, než se Strážce zotaví.',
+  'Combat hint: Bell Chorus — press melee; foe turns may force Wisdom saves.':
+    'Sbor zvonů — drž na blízko; nepřátelské tahy mohou vynutit záchranu na Moudrost.',
+  'Combat hint: bell chorus detail — use Disengage to retreat without provoking.':
+    'Pro ústup bez útoku příležitosti použij Odpojení.',
+  'Combat hint: Bell Warden melee — end phase I before the chorus rings.':
+    'V blízkém boji ukonči první fázi dřív, než zazní sbor zvonů.',
   'Combat status: Defend active — visible attackers have disadvantage until your next turn.':
     'Obrana aktivní — viditelní útočníci mají nevýhodu do začátku tvého dalšího tahu.',
   'Combat hint: disengage active — retreat without provoking opportunity attacks.':

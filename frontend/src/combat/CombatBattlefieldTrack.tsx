@@ -7,6 +7,7 @@ import {
   formatWizardSpeedFt,
 } from '../character/wizardDisplay';
 import { isPlayerCombatTurn, isReactionWindow, playerParalyzed } from './combatActions';
+import { isBellWardenCombatant } from './bellWardenCombatant';
 import { BATTLEFIELD_TRACK_MAX_FT, battlefieldLayout, battlefieldRangeCaption } from './combatBattlefield';
 import { playerRetreatOpportunityAttackRisk, readCombatTactics } from './combatRange';
 
@@ -61,6 +62,15 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
   const rangeCaptionWarn =
     Boolean(tactics?.weapon_range?.can_attack)
     && Boolean(tactics?.weapon_range?.disadvantage_reason);
+  const bellWarden = isBellWardenCombatant(character.combatant);
+  const bellChorusMelee =
+    bellWarden
+    && inMelee
+    && (character.combatant?.boss_phase ?? 1) >= 2;
+  const bellWeaknessMelee =
+    bellWarden
+    && inMelee
+    && Boolean(character.combat_flags?.bell_warden_weakness_advantage);
   return (
     <div
       className={`combat-battlefield${inMelee ? ' combat-battlefield-in-melee' : ' combat-battlefield-out-of-melee'}`}
@@ -177,6 +187,22 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
           >
             {rangeCaption}
           </em>
+          {bellWeaknessMelee ? (
+            <em
+              className="combat-battlefield-range-tag combat-battlefield-range-tag-warn"
+              data-testid="combat-battlefield-bell-weakness"
+            >
+              {t('Combat hint: weakness exposed — attacks have advantage this turn.')}
+            </em>
+          ) : null}
+          {bellChorusMelee ? (
+            <em
+              className="combat-battlefield-range-tag combat-battlefield-range-tag-warn"
+              data-testid="combat-battlefield-bell-chorus-melee"
+            >
+              {t('The Bell Chorus')}
+            </em>
+          ) : null}
         </span>
         <span className="combat-battlefield-caption-foe" title={foeLabel}>
           {foeLabel}
