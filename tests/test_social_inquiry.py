@@ -128,6 +128,22 @@ def _hero_at_landing():
     return game, hero
 
 
+def test_refusing_talk_is_not_refuse_pay():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    for phrase in (
+        "don't talk to Rell",
+        "nechci mluvit s Reltem",
+        "don't talk to Caldus",
+    ):
+        folded = fold_social_text(phrase)
+        assert not is_refuse_pay_at_scene(folded, pkg)
+        proposal = interpret_deterministic_normal(phrase, pkg, language="en")
+        question = (proposal.clarification_question or "").casefold() if proposal else ""
+        assert "refuse to pay" not in question
+        assert "persuade, bluff, or intimidate" not in question
+
+
 def test_refuse_pay_at_landing_clarifies():
     _, hero = _hero_at_landing()
     pkg = build_scene_package(hero)

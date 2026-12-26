@@ -523,7 +523,16 @@ _MARKET_JUNK_RE = re.compile(
     re.IGNORECASE,
 )
 _CRYPT_BIER_RE = re.compile(
-    r"\b(?:biers?|már(?:y|ách|ami)|mar(?:y|ach|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    r"\b(?:biers?|már(?:y|ách|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    re.IGNORECASE,
+)
+# Unaccented "mary" is Mara's Czech name. Treat it as the bier only with a search verb.
+_CRYPT_BIER_UNACCENTED_RE = re.compile(
+    r"\bmar(?:y|ach|ami)\b",
+    re.IGNORECASE,
+)
+_CRYPT_BIER_SEARCH_RE = re.compile(
+    r"\b(?:search|inspect|look|examine|prohledej|prohled\w*|prozkoum\w*|zkoum\w*)\b",
     re.IGNORECASE,
 )
 _CRYPT_WARHAMMER_RE = re.compile(
@@ -550,7 +559,11 @@ def try_chapter_spare_finds(character: CharacterState, action: str) -> TurnResul
             found="Behind the shuttered stalls, under a drift of copper scales, you find a handaxe. It is spare gear — dismantle it, or keep it.",
             again="You already took the junk handaxe from behind the stalls.",
         )
-    if character.location == _CRYPT and _CRYPT_BIER_RE.search(folded):
+    bier_named = bool(_CRYPT_BIER_RE.search(folded)) or (
+        bool(_CRYPT_BIER_UNACCENTED_RE.search(folded))
+        and bool(_CRYPT_BIER_SEARCH_RE.search(folded))
+    )
+    if character.location == _CRYPT and bier_named:
         return _take_spare_once(
             character,
             action,

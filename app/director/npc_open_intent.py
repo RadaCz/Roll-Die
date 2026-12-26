@@ -22,7 +22,7 @@ _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
 
 _TALK_VERB_RE = re.compile(
     r"(?:talk|speak|ask|tell|warn|advise|negotiat|persuad|convinc|"
-    r"mluv|promluv|zept|rek|rict|rekn|presved|varuj|porad|"
+    r"mluv|promluv|zept|ptat|rek|rict|rekn|presved|varuj|porad|"
     r"vyjedn|domluv|chci\s+(?:si\s+)?(?:promluvit|mluvit)|"
     r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear)|"
     r"remember|recall|pamatu|vzpom|"
@@ -50,7 +50,7 @@ _DIRECT_ADDRESS_QUESTION_RE = re.compile(
 
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not|refuse|refuses|odm[ií]t\w*).{0,40}"
-    r"(?:talk|speak|ask|mluv|zept|warn|varuj)",
+    r"(?:talk|speak|ask|mluv|zept|ptat|warn|varuj)",
     re.I,
 )
 
@@ -143,7 +143,8 @@ def classify_npc_open_intent(text: str) -> str | None:
     if not folded:
         return None
     if _NEGATE_RE.search(folded):
-        return "ambiguous"
+        # Refusal is not a vague talk request. Let the engine hold back.
+        return None
     npc = _dialogue_addressees(folded)
     if not npc:
         return None

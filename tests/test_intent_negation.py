@@ -37,6 +37,9 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci mluvit s Caldus o zvonu",
         "I refuse to buy a potion",
         "odmítám koupit lektvar",
+        "nechci se ptát Mary",
+        "don't ask Mara",
+        "don't talk to Caldus",
     ],
 )
 def test_negated_commands_are_rejected_intent(action):
@@ -75,6 +78,26 @@ def test_negated_use_potion_does_not_consume_inventory():
     result, _ = game.resolve_action(hero, "don't use a potion", None)
     assert not result.state_changed
     assert _snapshot(hero) == before
+
+
+def test_czech_mara_refusal_does_not_loot_crypt_spear():
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+
+    game = GameEngine()
+    hero = _hero()
+    hero.location = "The Forgotten Crypt"
+    before = _snapshot(hero)
+    result, _ = game.resolve_action(hero, "nechci se ptát Mary", None)
+    assert not result.state_changed
+    assert "spear" not in hero.inventory
+    assert _snapshot(hero) == before
+    reloaded = load_character_state(asdict(hero))
+    assert "spear" not in reloaded.inventory
+    bier, _ = game.resolve_action(hero, "prohledej máry", None)
+    assert bier.state_changed
+    assert hero.inventory.count("spear") == 1
 
 
 def test_negated_caldus_talk_does_not_accept_quest():

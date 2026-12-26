@@ -46,6 +46,8 @@ def _hero(location: str, **flags):
         ("Co mám říct Maře?", "ambiguous"),
         ("inspect the wet footprints", None),
         ("travel to The Goblin Market", None),
+        ("don't talk to Caldus", None),
+        ("nechci se ptát Mary", None),
     ],
 )
 def test_classify_npc_open_intent(phrase, kind):
@@ -72,6 +74,32 @@ def test_corridor_mara_topical_maps_to_talk(phrase, language):
     assert proposal.needs_clarification is False
     assert proposal.narrative_only is False
     assert proposal.normalized_action == phrase
+
+
+def test_refusing_npc_talk_holds_back_instead_of_asking_what_to_say():
+    import asyncio
+
+    game, hero = _hero(SHRINE)
+    before = dict(hero.quest_flags)
+    for phrase, language in (
+        ("don't talk to Caldus", "en"),
+        ("nechci mluvit s Caldusem", "cs"),
+    ):
+        interpreted = asyncio.run(
+            interpret_player_text(
+                phrase,
+                hero,
+                narration_tier="lite",
+                settings=Settings(),
+                language=language,
+            )
+        )
+        assert interpreted.kind != "clarification"
+        result, _ = game.resolve_action(hero, phrase, None)
+        assert not result.state_changed
+        assert hero.quest_flags == before
+        joined = " ".join(result.events).casefold()
+        assert "hold back" in joined or "decide not" in joined or "unchanged" in joined
 
 
 def test_ambiguous_mara_intent_clarifies_without_mutation():
@@ -281,7 +309,6 @@ def test_npc_recollections_never_replace_a_reply_or_a_requested_memory():
 @pytest.mark.parametrize(
     "location,phrase",
     [
-        (CORRIDOR, "Don't ask Mara about the wet footprints."),
         (SHRINE, "Ask Mara about the river."),
         (CORRIDOR, "Ask Mara and Caldus about the footprints."),
     ],
@@ -305,6 +332,24 @@ async def test_director_clarifies_negated_absent_or_multiple_npc_requests(locati
     assert interpreted.proposal.interaction_id is None
     assert hero.quest_flags == before_flags
     assert hero.campaign_facts == before_facts
+
+
+@pytest.mark.asyncio
+async def test_director_does_not_talk_or_inspect_when_player_refuses_mara():
+    game, hero = _hero(CORRIDOR)
+    before_flags = dict(hero.quest_flags)
+    interpreted = await interpret_player_text(
+        "Don't ask Mara about the wet footprints.",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="en",
+    )
+    assert interpreted.kind != "normalized"
+    assert interpreted.proposal is None or interpreted.proposal.interaction_id is None
+    result, _ = game.resolve_action(hero, "Don't ask Mara about the wet footprints.", None)
+    assert not result.state_changed
+    assert hero.quest_flags == before_flags
 
 
 def test_clarification_path_does_not_warn_mara():
@@ -413,6 +458,13 @@ def test_corridor_talk_and_exploration_do_not_steal_each_others_intents(phrase, 
     _, hero = _hero(CORRIDOR)
     before = dict(hero.quest_flags)
     proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    if phrase.casefold().startswith(("nechci", "don't", "dont")):
+        assert proposal is None or proposal.interaction_id is None
+        assert proposal is None or not proposal.interaction_id
+        result, _ = GameEngine().resolve_action(hero, phrase, None)
+        assert not result.state_changed
+        assert hero.quest_flags == before
+        return
     assert proposal is not None
     assert proposal.interaction_id == expected
     assert proposal.needs_clarification is (expected is None)

@@ -10,6 +10,7 @@ from app.engine.intent import (
     CRAFT,
     EQUIP,
     IMBUE,
+    REJECTED,
     SHOP,
     TALK,
     UNKNOWN,
@@ -213,6 +214,14 @@ def lite_interpret(
     exact = _exact_interaction_match(text, interactions)
     if exact:
         return exact
+
+    if parse_action_intent(text).kind == REJECTED:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            narrative_only=True,
+            confidence=0.9,
+        )
 
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:

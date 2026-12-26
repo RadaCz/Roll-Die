@@ -118,7 +118,10 @@ def classify_landing_approach(text: str) -> str | None:
         hits.append("inspect_rope")
     elif _SURVEY_RE.search(folded):
         hits.append("survey")
-    if _PAY_RE.search(folded):
+    if _PAY_RE.search(folded) or (
+        is_conditional_intent(folded)
+        and re.search(r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b", folded)
+    ):
         hits.append("pay")
     if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
         hits.append("ask_price")

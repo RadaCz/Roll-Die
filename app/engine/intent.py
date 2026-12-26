@@ -93,7 +93,7 @@ REST_PATTERN = re.compile(
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
 EXPLORE_PATTERN = re.compile(
-    r"\b(?:look around|explore|search|investigate|prozkoumej|prohledej|rozhl[eé]d\w*)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoumej|prohledej|prohled[aá]m|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
 TRAVEL_EXPLORE_PATTERN = re.compile(
@@ -105,7 +105,8 @@ TRAVEL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
-    r"\b(talk|speak|ask|show|explain|tell|present|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
+    r"\b(talk|speak|ask|show|explain|tell|present|mluv|mluvit|zeptej|zeptám|zeptam|zeptat|"
+    r"ptám|ptam|ptát|ptat|promluv|předlož|predloz)\b",
     re.IGNORECASE,
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
@@ -247,7 +248,25 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ),
     DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
-    TALK: ("talk", "speak", "ask", "show", "tell", "present", "mluv", "mluvit", "zeptej", "promluv"),
+    TALK: (
+        "talk",
+        "speak",
+        "ask",
+        "show",
+        "tell",
+        "present",
+        "mluv",
+        "mluvit",
+        "zeptej",
+        "zeptám",
+        "zeptam",
+        "zeptat",
+        "ptám",
+        "ptam",
+        "ptát",
+        "ptat",
+        "promluv",
+    ),
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
@@ -258,8 +277,20 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
 
 _QUEST_NEGATION: dict[str, tuple[str, ...]] = {
     "return_bell": ("return", "give", "deliver", "vratit", "vrátit", "vrat", "vrát", "odevzdat", "predat", "předat", "zvon", "bell"),
-    "accept_caldus": ("talk", "speak", "ask", "mluv", "mluvit", "zeptej", "accept", "caldus"),
-    "ask_nib": ("ask", "talk", "speak", "mluv", "zeptej", "nib"),
+    "accept_caldus": (
+        "talk",
+        "speak",
+        "ask",
+        "mluv",
+        "mluvit",
+        "zeptej",
+        "zeptám",
+        "ptám",
+        "ptat",
+        "accept",
+        "caldus",
+    ),
+    "ask_nib": ("ask", "talk", "speak", "mluv", "zeptej", "zeptám", "ptám", "ptat", "nib"),
 }
 
 
