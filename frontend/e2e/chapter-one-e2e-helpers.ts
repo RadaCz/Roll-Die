@@ -60,7 +60,7 @@ export async function resolvePendingReactionForE2E(
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
   const growthOverlay = page.locator('.turn-moment-overlay').first();
-  const levelUpDialog = page.getByRole('dialog', { name: /You reached level|Dosáhl jsi úrovně/i });
+  const levelUpDialog = page.locator('.turn-moment-overlay[aria-labelledby="level-up-title"]');
   const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
 
   // Level-ups without ASI (e.g. L5 features) show Continue on the overlay, not ability picks.
@@ -3234,6 +3234,9 @@ export async function completeBellWardenBossViaUI(
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
     await dismissTurnMomentIfPresent(page);
+    await resolveAbilityChoiceIfPresent(page);
+    await dismissTurnMomentIfPresent(page);
+    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
     await resolveAbilityChoiceIfPresent(page);
     await dismissTurnMomentIfPresent(page);
     await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });

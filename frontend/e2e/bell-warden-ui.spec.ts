@@ -135,7 +135,7 @@ async function runBellWardenClassKitFight(
           );
           sawMeleeTacticalHint = true;
         } else if (chorusTrack && state.combat_flags?.bell_warden_chorus_triggered) {
-          await expect(trackMelee).toContainText(/Bell Chorus|Zvonový sbor/i);
+          await expect(trackMelee).toContainText(/Bell Chorus|Sbor zvonů/i);
           sawMeleeTacticalHint = true;
         }
       }
