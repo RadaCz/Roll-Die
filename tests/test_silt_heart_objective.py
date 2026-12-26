@@ -19,6 +19,46 @@ def _post_echo_hero(**extra):
     return game, hero
 
 
+def test_fought_echo_quell_hint_does_not_offer_stealth_hush():
+    _game, hero = _post_echo_hero(
+        echo_ward_fought=True,
+        silt_heart_echo_steel=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Quell the ferry silt breach"
+    hint = overlay["objective_hint"].casefold()
+    assert "hush" not in hint
+    assert "fight" in hint
+    assert "bargain" in hint
+
+
+def test_silenced_echo_quell_hint_does_not_offer_bargain():
+    _game, hero = _post_echo_hero(
+        echo_ward_silenced=True,
+        silt_heart_echo_quiet=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Quell the ferry silt breach"
+    hint = overlay["objective_hint"].casefold()
+    assert "bargain" not in hint
+    assert "hush" in hint
+    assert "fight" in hint
+
+
 def test_settled_silt_points_at_nib_when_ledger_hush_active():
     _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
     overlay = chapter_one_objective_overlay(hero)

@@ -486,11 +486,30 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "objective_location": "The Underground River",
                 }
             if breach_needs_river_resolution(flags):
+                from .waterway_silt_breach import (
+                    breach_bargain_available,
+                    breach_hush_available,
+                    breach_ward_available,
+                )
+
+                options = []
+                if breach_ward_available(flags):
+                    options.append("ward the mouth with bound echo memory")
+                if breach_bargain_available(flags):
+                    options.append("bargain")
+                options.append("pay them off")
+                if breach_hush_available(flags):
+                    options.append("hush the tunnel with stealth")
+                options.append("fight")
+                if len(options) == 1:
+                    joined = options[0]
+                else:
+                    joined = ", ".join(options[:-1]) + ", or " + options[-1]
                 return {
                     "objective_label": "Quell the ferry silt breach",
                     "objective_hint": (
-                        "Under the ferry chain, deal with the kobolds: bargain, pay them off, "
-                        "hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds."
+                        f"Under the ferry chain, deal with the kobolds: {joined} — "
+                        "Mara and pilgrim watch change the odds."
                     ),
                     "objective_location": "The Underground River",
                 }

@@ -1330,7 +1330,11 @@ def note_breach_fight_fled(character: CharacterState) -> list[str]:
         return []
     character.quest_flags.pop(FLAG_BREACH_FIGHT_ENGAGED, None)
     return [
-        "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel."
+        (
+            "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel."
+            if not breach_hush_available(character.quest_flags)
+            else "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel."
+        )
     ]
 
 
