@@ -49,7 +49,7 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 - **Iniciativa:** zjednodušená, v boji je jeden aktivní protivník.
 - **Záchranné hody:** `saving_throws.py`, `spell_saves.py`.
 - **Stavy:** jen `paralyzed` (ghoul; opakovaný CON hod DC 10 na konci tahu postiženého; max. 10 kol; automatický neúspěch STR/DEX hodů; útoky proti mají výhodu), `turned` (Turn Undead) a jednorázová nevýhoda na další útok (Vicious Mockery).
-- **Koncentrace:** Bless, Shield of Faith, Invisibility. Po zásahu CON hod DC max(10, ½ poškození); končí při neschopnosti, 0 HP, pádu a dlouhém odpočinku (`concentration.py`).
+- **Koncentrace:** Bless, Shield of Faith, Invisibility, Guidance, True Strike, Faerie Fire, Call Lightning, Hunger of Hadar. Po zásahu CON hod DC max(10, ½ poškození); končí při neschopnosti, 0 HP, pádu a dlouhém odpočinku (`concentration.py`).
 
 ## 5. Kouzla
 
@@ -65,6 +65,8 @@ Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**41** jm
 Část jmen (např. Guidance, Light, Sleep) slouží i jako startovní / sheet výběry — UI musí respektovat `effect_modeled` z API; ne-modelované efekty nesmí utratit slot.
 
 Level-up auto-learn a auto-prepare (`learn_level_up_spells`, `reconcile_auto_prepared_spells`) přidělují jen kouzla s modelovaným efektem plus Detect Magic pro scénovou utilitu Kapitoly 1. Katalogová jména nesmí zabírat prepared sloty.
+
+Cleric Life: Bless a Cure Wounds jsou vždy připravené a nezabírají prepared rozpočet WIS + úroveň. Cleric i wizard mají 3 cantripy na L1, 4 na L4 a 5 na L10; engine přidá jen modelované cantripy. Poškozující cantripy škálují s úrovní postavy (2 kostky od L5). Wizard kniha na tvorbě zůstává G-09: 4 kouzla 1. úrovně, ne SRD 6.
 
 Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **jen katalog**.
 

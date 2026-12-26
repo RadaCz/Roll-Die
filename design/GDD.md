@@ -322,7 +322,7 @@ Chapter One should let the player choose how to deal with people and threats, ra
 
 ### 5. Progression
 
-**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 10` in `ruleset_v1.py`). ASI is offered at SRD ranks within that cap: every class at 4 and 8, Fighter also at 6, Rogue also at 10. Rogue Expertise is two skills at creation and two more at level 6. Rogue Evasion starts at 7, Cleric Destroy Undead reaches CR 1 at 8, Fighter Indomitable starts at 9, and Cleric Divine Intervention starts at 10. Native modeled spells now include Blight at 4th level and Cone of Cold / Mass Cure Wounds at 5th; other 4th–5th names stay catalog-only. Higher slots still upcast modeled spells. Level-up auto-learn and auto-prepare grant only spells with modeled effects, plus Detect Magic for Chapter One scene utility. Subclass features stay unimplemented.
+**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 10` in `ruleset_v1.py`). ASI is offered at SRD ranks within that cap: every class at 4 and 8, Fighter also at 6, Rogue also at 10. Rogue Expertise is two skills at creation and two more at level 6. Rogue Evasion starts at 7, Cleric Destroy Undead reaches CR 1 at 8, Fighter Indomitable starts at 9, and Cleric Divine Intervention starts at 10. Native modeled spells now include Blight at 4th level and Cone of Cold / Mass Cure Wounds at 5th; other 4th–5th names stay catalog-only. Higher slots still upcast modeled spells. Level-up auto-learn and auto-prepare grant only spells with modeled effects, plus Detect Magic for Chapter One scene utility. Cleric and wizard cantrips known are 3 / 4 / 5 at levels 1 / 4 / 10, granting only modeled cantrips. Damage cantrips scale at character level 5. Life Domain Bless and Cure Wounds stay always prepared and do not consume the cleric prepare budget. Subclass features stay unimplemented.
 
 **You are meant to reach level 3 for the Warden** through idempotent story awards — bell, vault route reveal, bandit evidence, first descent — not by farming repeated vault surveys. Survey grinding is a helper smell, not the player fantasy.
 
@@ -479,6 +479,7 @@ These are intentional player-facing deviations. Do not “fix” them to match a
 6. **You hear Lite NPCs via flag templates** — not every `campaign_facts` row; facts still persist for Normal and later play.
 7. **You still earn the Vault and Warden** — tier 3 / level ≥ 3 and `vault_unlocked` are not lowered for pacing convenience.
 8. **Wizard level-1 HP is 6 + CON + 2** (`MVP_CHAPTER_ONE_L1_HP_BONUS` in `app/engine/ruleset_v1.py`) so a default wizard is not deleted by early cellar/kobold swings.
+9. **Wizard creation spellbook is 4 first-level spells** (`SPELL_PICK_LIMITS` / G-09), not the SRD 6, because the closed-beta book is filled from modeled playable names.
 
 ---
 

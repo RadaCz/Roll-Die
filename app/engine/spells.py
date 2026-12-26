@@ -133,6 +133,75 @@ from .srd_spell_effects import MODELED_SPELL_EFFECTS
 SCENE_PLAYABLE_SPELLS = frozenset({"Detect Magic"})
 
 
+# Life Domain spells are always prepared and do not consume the cleric prepare budget.
+LIFE_DOMAIN_ALWAYS_PREPARED = frozenset({"Bless", "Cure Wounds"})
+
+
+def cantrips_known_limit(character_class: str, level: int) -> int | None:
+    """SRD 5.1 cantrips known for the two playable casters."""
+    if character_class not in {"cleric", "wizard"}:
+        return None
+    if level >= 10:
+        return 5
+    if level >= 4:
+        return 4
+    return 3
+
+
+def _life_domain_prepared_names(character: CharacterState) -> set[str]:
+    if character.character_class != "cleric":
+        return set()
+    domain = str(getattr(character, "divine_domain", "") or "").strip().casefold()
+    if domain and domain != "life":
+        return set()
+    return set(LIFE_DOMAIN_ALWAYS_PREPARED)
+
+
+def prepared_budget_count(character: CharacterState) -> int:
+    """Leveled prepares that consume the SRD budget; domain spells stay free."""
+    domain = _life_domain_prepared_names(character)
+    return sum(
+        1
+        for spell in (character.prepared_spells or [])
+        if (spell_level(spell) or 0) > 0 and spell not in domain
+    )
+
+
+def grant_srd_cantrips(character: CharacterState) -> list[str]:
+    """Grant remaining modeled cantrips at cleric/wizard levels 4 and 10."""
+    limit = cantrips_known_limit(character.character_class, character.level)
+    if not limit:
+        return []
+    if character.character_class == "wizard":
+        pool = list(character.known_spells or [])
+    else:
+        pool = list(character.prepared_spells or [])
+    current = [name for name in pool if (spell_level(name) or 0) == 0]
+    if len(current) >= limit:
+        return []
+    additions: list[str] = []
+    have = set(current)
+    for name in CLASS_SPELL_LISTS.get(character.character_class, {}).get(0, ()):
+        if len(current) + len(additions) >= limit:
+            break
+        if name in have or not spell_is_auto_playable(name):
+            continue
+        additions.append(name)
+        have.add(name)
+    if not additions:
+        return []
+    if character.character_class == "wizard":
+        character.known_spells = list(character.known_spells or []) + additions
+        character.prepared_spells = list(
+            dict.fromkeys([*(character.prepared_spells or []), *additions])
+        )
+    else:
+        character.prepared_spells = list(
+            dict.fromkeys([*(character.prepared_spells or []), *additions])
+        )
+    return additions
+
+
 def spell_is_auto_playable(spell_name: str) -> bool:
     """True when auto-learn/prepare may grant a spell the player can actually use."""
     if spell_name in MODELED_SPELL_EFFECTS:
@@ -457,6 +526,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     if character_class not in CASTER_CLASSES:
         return []
 
+    cantrip_adds = grant_srd_cantrips(character)
     max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
     available = unlocked_auto_spell_candidates(character)
 
@@ -470,7 +540,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
             prepared_limit = 0
         prepared = list(character.prepared_spells)
         candidates = [spell for spell in available if spell not in prepared]
-        prepared_count = sum((spell_level(spell) or 0) > 0 for spell in prepared)
+        prepared_count = prepared_budget_count(character)
         room = max(0, prepared_limit - prepared_count)
         additions: list[str] = []
         for unlock_level in (5, 4, 3, 2, 1):
@@ -490,7 +560,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         if room:
             additions.extend(candidates[:room])
         character.prepared_spells.extend(additions)
-        return additions
+        return [*cantrip_adds, *additions]
 
     known = set(character.known_spells)
     candidates = [spell for spell in available if spell not in known]
@@ -517,7 +587,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         room = max(0, wizard_prepared_limit(character) - prepared_leveled)
         if room:
             character.prepared_spells = list(character.prepared_spells or []) + additions[:room]
-    return additions
+    return [*cantrip_adds, *additions]
 
 
 def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
@@ -559,6 +629,7 @@ def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
 def reconcile_auto_prepared_spells(character: CharacterState) -> None:
     """Drop catalog-only auto-prepares and refill remaining SRD prepare room with playable spells."""
     character_class = character.character_class
+    grant_srd_cantrips(character)
     if character_class in SPELLBOOK_CASTERS:
         if character.known_spells:
             _prepare_wizard_from_spellbook(character)
@@ -581,7 +652,7 @@ def reconcile_auto_prepared_spells(character: CharacterState) -> None:
         prepared_limit = max(1, character.level // 2 + ability_mod)
     if not character.max_spell_slots:
         return
-    prepared_count = sum((spell_level(spell) or 0) > 0 for spell in character.prepared_spells)
+    prepared_count = prepared_budget_count(character)
     room = max(0, prepared_limit - prepared_count)
     if room <= 0:
         return

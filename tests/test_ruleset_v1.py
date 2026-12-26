@@ -30,6 +30,8 @@ def test_public_summary_matches_playable_level_ten_rules():
     assert "Divine Intervention" in notes
     assert "auto-learn and auto-prepare" in notes
     assert "Wizard creation HP" in notes
+    assert "cantrips known" in notes
+    assert "do not consume the cleric prepare budget" in notes
 
 
 def test_mvp_race_and_class_sets():

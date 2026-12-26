@@ -382,3 +382,65 @@ def test_reload_replaces_catalog_only_prepared_spells_with_modeled_ones():
     assert "Command" not in loaded.prepared_spells
     assert all(spell_is_auto_playable(name) for name in loaded.prepared_spells)
     assert "Shield of Faith" in loaded.prepared_spells
+
+
+def test_cleric_and_wizard_gain_modeled_cantrips_at_four_and_ten():
+    from app.engine.spells import spell_level
+
+    game, cleric = _hero("cleric", seed=41)
+    _level_up_to(game, cleric, 4)
+    cleric_cantrips = [name for name in cleric.prepared_spells if spell_level(name) == 0]
+    assert len(cleric_cantrips) == 4
+    assert "Light" in cleric_cantrips
+
+    game, wizard = _hero("wizard", seed=42)
+    _level_up_to(game, wizard, 10)
+    wizard_cantrips = [name for name in wizard.known_spells if spell_level(name) == 0]
+    assert len(wizard_cantrips) == 5
+    assert set(wizard_cantrips) <= set(wizard.prepared_spells)
+
+    wizard.known_spells = [
+        name
+        for name in wizard.known_spells
+        if name in {"Fire Bolt", "Mage Hand", "Light"} or (spell_level(name) or 0) > 0
+    ]
+    wizard.prepared_spells = [
+        name for name in wizard.prepared_spells if name in wizard.known_spells
+    ]
+    loaded = load_character_state(asdict(wizard))
+    loaded_cantrips = [name for name in loaded.known_spells if spell_level(name) == 0]
+    assert len(loaded_cantrips) == 5
+
+
+def test_life_domain_spells_do_not_consume_cleric_prepare_budget():
+    from app.engine.spells import prepared_budget_count, spell_level
+
+    game, cleric = _hero("cleric", seed=43)
+    leveled = [name for name in cleric.prepared_spells if (spell_level(name) or 0) > 0]
+    assert "Bless" in leveled
+    assert "Cure Wounds" in leveled
+    assert prepared_budget_count(cleric) == 4
+    assert len(leveled) >= 6
+
+
+def test_sacred_flame_combat_scales_to_two_dice_at_level_five():
+    game, cleric = _hero("cleric", seed=44)
+    _level_up_to(game, cleric, 5)
+    cleric.in_combat = True
+    cleric.combat_turn = "player"
+    if "Sacred Flame" not in cleric.prepared_spells:
+        cleric.prepared_spells = ["Sacred Flame", *list(cleric.prepared_spells)]
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=30,
+        max_hp=30,
+        armor_class=12,
+        saving_throws={"dexterity": -5},
+    )
+    game.rng.randint = lambda _a, _b: 1
+    result, after = game.resolve_action(cleric, "cast Sacred Flame", monster)
+    assert result.state_changed
+    effect = (result.spell_facts or {}).get("effect") or {}
+    assert effect.get("damage") == 2
+    assert after is not None
+    assert after.hp == 28
