@@ -118,6 +118,10 @@ def test_wet_brass_chalk_item_label_cs():
     assert display_item("Wet brass chalk scrap", "en") == "Wet brass chalk scrap"
     assert display_item("ferry lantern", "cs") == "přívozní lucerna"
     assert display_item("ferry lantern", "en") == "ferry lantern"
+    assert (
+        display_ui_chip_label("Take the river crossing toward the Forgotten Crypt", "cs")
+        == "Vydat se přes řeku k Zapomenuté kryptě"
+    )
 
 
 def test_quiet_ferry_watch_arrival_beat_cs():
@@ -209,6 +213,21 @@ def test_closed_brass_road_arrival_beats_cs():
             "Scraped brass dust still glints where the haunt fell — the brass road is "
             "closed, and leftover pilgrim fear lives on the far bank, not in this crypt.",
             "mosazná cesta je uzavřená",
+        ),
+        (
+            "The corridor still breathes under Mara's named fear — a quiet ferry "
+            "lantern now hangs on the river hook, and empty chains read as empty.",
+            "tichá přívozní lucerna",
+        ),
+        (
+            "Nib's board is quiet — the brass road is closed, and a quiet "
+            "ferry lantern now hangs on the river hook.",
+            "Nibova tabule je tichá",
+        ),
+        (
+            "Scraped brass dust still glints where the haunt fell — a quiet ferry "
+            "lantern hangs on the far-bank hook, not in this crypt.",
+            "protějšího břehu",
         ),
     )
     for beat, expected in beats:

@@ -249,7 +249,13 @@
     "Caldus keeps the brass road closed — pilgrims still hesitate at empty ferry chains after you left the snapped lantern unlit.": "Caldus drží mosaznou cestu uzavřenou — poutníci pořád váhají u prázdných přívozních řetězů, když jsi nechal zlomenou lucernu nezapálenou.",
     "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still wants a quiet lamp.": "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád chce tichou lampu.",
     "A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.": "Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.",
-    "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.": "Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou."
+    "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.": "Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.",
+    "The corridor still breathes under Mara's named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.": "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — tichá přívozní lucerna teď visí na říčním háku a prázdné řetězy se čtou jako prázdné.",
+    "The corridor still breathes under Mara's named fear — empty ferry chains after you left the snapped lantern unlit.": "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+    "Nib's board is quiet — the brass road is closed, and a quiet ferry lantern now hangs on the river hook.": "Nibova tabule je tichá — mosazná cesta je uzavřená a tichá přívozní lucerna teď visí na říčním háku.",
+    "Nib's board still carries pilgrim fear — empty ferry chains after you left the snapped lantern unlit.": "Nibova tabule pořád nese poutnický strach — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+    "Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.": "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — tichá přívozní lucerna visí na háku protějšího břehu, ne v této kryptě.",
+    "Scraped brass dust still glints where the haunt fell — empty ferry chains still worry pilgrims after you left the lantern unlit.": "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou."
   },
   "creatures": {
     "Goblin scout": "Gobliní zvěd",
@@ -1735,6 +1741,7 @@
     "Tell Caldus pilgrims can walk without a lantern": "Říct Caldusovi, že poutníci můžou jít bez lucerny",
     "Buy a ferry lantern from Nib": "Koupit přívozní lucernu od Niba",
     "Hang a lantern on the snapped ferry hook": "Zavěsit lucernu na zlomený přívozní hák",
+    "Take the river crossing toward the Forgotten Crypt": "Vydat se přes řeku k Zapomenuté kryptě",
     "Search for leftover brass buyers": "Hledat zbylé mosazné kupce",
     "Take a long rest": "Dlouhý odpočinek",
     "Look around again": "Rozhlédnout se znovu",
