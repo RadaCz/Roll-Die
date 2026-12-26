@@ -1109,6 +1109,17 @@ def test_ferry_lantern_l10_hang_does_not_claim_discarded_xp(monkeypatch):
     assert hung is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
     assert not any("XP" in line for line in hung.events)
 
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.location = "The Shrine of the Forgotten"
+    caldus, _ = game.resolve_action(hero, "speak with Caldus", None)
+    assert any("quiet ferry lantern" in line.casefold() for line in caldus.events)
+    hero.location = "The Sunken Corridor"
+    mara, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert any("quiet ferry lantern" in line.casefold() for line in mara.events)
+    hero.location = "The Goblin Market"
+    nib, _ = game.resolve_action(hero, "speak with Nib", None)
+    assert any("quiet lantern now hangs" in line.casefold() for line in nib.events)
+
 
 def test_ferry_lantern_refuse_leaves_empty_chains():
     from app.engine.waterway_silt_breach import (
@@ -1137,6 +1148,15 @@ def test_ferry_lantern_refuse_leaves_empty_chains():
     assert overlay["objective_label"] == "The brass road is closed"
     assert "unlit" in overlay["objective_hint"].casefold()
     assert "ferry lantern holds" not in overlay["objective_hint"].casefold()
+    hero.quest_flags["chapter_one_complete"] = True
+    caldus, _ = game.resolve_action(hero, "speak with Caldus", None)
+    assert any("left the snapped ferry lantern unlit" in line.casefold() for line in caldus.events)
+    hero.location = "The Sunken Corridor"
+    mara, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert any("left the lantern unlit" in line.casefold() for line in mara.events)
+    hero.location = "The Goblin Market"
+    nib, _ = game.resolve_action(hero, "speak with Nib", None)
+    assert any("left the snapped ferry lantern unlit" in line.casefold() for line in nib.events)
 
 
 def test_ferry_lantern_scrap_repair_without_buying(monkeypatch):
