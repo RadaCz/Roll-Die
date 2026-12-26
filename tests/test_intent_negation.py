@@ -40,6 +40,9 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci se ptát Mary",
         "don't ask Mara",
         "don't talk to Caldus",
+        "I don't hide",
+        "nechci se schovat",
+        "I don't dodge",
     ],
 )
 def test_negated_commands_are_rejected_intent(action):
@@ -184,6 +187,27 @@ def test_narrative_mentions_do_not_change_quest_state(action, location, flags):
     assert [i for i in hero.inventory if "bell" in i.casefold()] == [
         i for i in before_inventory if "bell" in i.casefold()
     ]
+
+
+def test_combat_hide_refusal_does_not_spend_bonus_action():
+    from app.engine.models import MonsterState
+
+    game = GameEngine()
+    hero = game.create_character(7, "HideRefuse", "human", "rogue")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    foe = MonsterState(name="Goblin scout", hp=7, max_hp=7, armor_class=12)
+    before_hidden = bool((hero.combat_flags or {}).get("hidden"))
+    before_bonus = bool((hero.combat_flags or {}).get("bonus_action_used"))
+    for action in ("I don't hide", "nechci se schovat"):
+        result, _ = game.resolve_action(hero, action, foe)
+        assert result.state_changed is False
+        assert result.action_rejected is True
+        assert bool((hero.combat_flags or {}).get("hidden")) is before_hidden
+        assert bool((hero.combat_flags or {}).get("bonus_action_used")) is before_bonus
+    hide, _ = game.resolve_action(hero, "Schovat se", foe)
+    assert hide.state_changed
+    assert any("Hide" in line or "cover" in line for line in hide.events)
 
 
 def test_valid_quest_chain_still_works():

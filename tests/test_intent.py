@@ -3,6 +3,9 @@ from app.engine.intent import (
     ATTACK,
     AMBIGUOUS,
     CAST,
+    CLASS_FEATURE,
+    DEFEND,
+    DISENGAGE,
     EQUIP,
     EXPLORE,
     QUEST,
@@ -54,6 +57,19 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("krátký odpočinek").kind == REST
     assert parse_action_intent("odpočinu si").kind == REST
     assert parse_action_intent("dám si krátký odpočinek").kind == REST
+    hide = parse_action_intent("Schovat se")
+    assert hide.kind == CLASS_FEATURE
+    assert hide.class_feature == "hide"
+    assert parse_action_intent("schovám se").class_feature == "hide"
+    assert parse_action_intent("Skrýt").class_feature == "hide"
+    assert parse_action_intent("zaútočím").kind == ATTACK
+    assert parse_action_intent("uhnu").kind == DEFEND
+    assert parse_action_intent("odpojit se").kind == DISENGAGE
+    dash = parse_action_intent("poběžím")
+    assert dash.kind == CLASS_FEATURE
+    assert dash.class_feature == "cunning_dash"
+    assert parse_action_intent("I don't hide").kind == REJECTED
+    assert parse_action_intent("nechci se schovat").kind == REJECTED
     assert parse_action_intent("nechci odpočívat").kind == REJECTED
     assert parse_action_intent("nechci krátký odpočinek").kind == REJECTED
     assert parse_action_intent("I will not take a short rest").kind == REJECTED

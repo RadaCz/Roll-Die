@@ -37,9 +37,15 @@ END_TURN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ARCANE_RECOVERY_PATTERN = re.compile(r"\b(?:arcane recovery|arcan\w*\s+obnov)\b", re.IGNORECASE)
-HIDE_COMBAT_PATTERN = re.compile(r"\b(?:hide|schovej|ukry)\b", re.IGNORECASE)
-DASH_COMBAT_PATTERN = re.compile(r"\b(?:\bdash\b|cunning action dash)\b", re.IGNORECASE)
-SPRINT_COMBAT_PATTERN = re.compile(r"\b(?:sprint|výpad)\b", re.IGNORECASE)
+HIDE_COMBAT_PATTERN = re.compile(
+    r"\b(?:hide|hiding|schov\w*|skr[yý]\w*|ukry\w*|ukrý\w*)\b",
+    re.IGNORECASE,
+)
+DASH_COMBAT_PATTERN = re.compile(
+    r"\b(?:dash|cunning action dash|poběž\w*|pobez\w*)\b",
+    re.IGNORECASE,
+)
+SPRINT_COMBAT_PATTERN = re.compile(r"\b(?:sprint|výpad|vypad)\b", re.IGNORECASE)
 PRESERVE_LIFE_PATTERN = re.compile(
     r"\b(?:preserve life|channel divinity preserve|channel divinity)\b",
     re.IGNORECASE,
@@ -55,7 +61,7 @@ DIVINE_INTERVENTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 DISENGAGE_PATTERN = re.compile(
-    r"\b(?:disengage|disengaging|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
+    r"\b(?:disengage|disengaging|odpoj\w*|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
     re.IGNORECASE,
 )
 DECLINE_REACTION_PATTERN = re.compile(
@@ -73,7 +79,10 @@ CAST_PATTERN = re.compile(
     r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
     re.IGNORECASE,
 )
-ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
+ATTACK_PATTERN = re.compile(
+    r"\b(attack|attacks|attacking|strike|hit|útok\w*|utok\w*|zaútoč\w*|zautoc\w*)\b",
+    re.IGNORECASE,
+)
 # Combat entry uses "confront the <foe>" — not social chips like "confront Nib with the …".
 ENGAGE_PATTERN = re.compile(
     r"\b(?:"
@@ -115,7 +124,7 @@ TALK_PATTERN = re.compile(
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
 DEFEND_PATTERN = re.compile(
-    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhni|bran)\b",
+    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|bran)\b",
     re.IGNORECASE,
 )
 
@@ -241,7 +250,18 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ENGAGE: ("confront", "face", "engage", "challenge", "fight", "bojuj", "vyzvi", "postav se"),
-    ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
+    ATTACK: (
+        "attack",
+        "strike",
+        "hit",
+        "útok",
+        "utok",
+        "zaútoč",
+        "zautoc",
+        "zaútočit",
+        "zaútočím",
+        "zautocim",
+    ),
     CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
@@ -264,7 +284,30 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "kratky oddech",
         "krátký oddech",
     ),
-    DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
+    DEFEND: ("dodge", "defend", "brace", "uhni", "uhnu", "uhýbám", "uhybam", "bran"),
+    CLASS_FEATURE: (
+        "hide",
+        "hiding",
+        "schovat",
+        "schovám",
+        "schovej",
+        "schovam",
+        "skrýt",
+        "skryt",
+        "ukryju",
+        "ukryj",
+        "dash",
+        "sprint",
+        "poběžím",
+        "pobezim",
+        "second wind",
+        "druhý dech",
+        "druhy dech",
+        "action surge",
+        "příval akce",
+        "prival akce",
+    ),
+    DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
     TALK: (
         "talk",
