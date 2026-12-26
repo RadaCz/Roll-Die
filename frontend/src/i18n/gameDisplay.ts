@@ -620,6 +620,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.',
   'Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.':
     'Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.',
+  'Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.':
+    'Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.',
+  'Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.':
+    'Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.',
   'Nib\'s fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.':
     'Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.',
   'Nib\'s board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.':
@@ -636,6 +640,12 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.',
   'The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.':
     'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.',
+  'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.',
+  'You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.':
+    'Tichý přívozní řetěz jsi už prohledal — zbylí kupci skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.',
   'You hold the ferry stones until a pilgrim bell passes without clutching the rail.':
     'Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.',
   'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.':
@@ -1576,6 +1586,10 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.",
   "Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.":
     "Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.",
+  "Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.",
+  "Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.":
+    "Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.",
   "Nib's fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.":
     "Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.",
   "Nib's board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.":
@@ -1592,6 +1606,12 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.",
   "The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.":
     "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.",
+  "Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.",
+  "You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.":
+    "Tichý přívozní řetěz jsi už prohledal — zbylí kupci skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.",
   "You hold the ferry stones until a pilgrim bell passes without clutching the rail.":
     "Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.",
   "You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.":
