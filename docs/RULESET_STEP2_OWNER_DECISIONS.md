@@ -10,7 +10,7 @@ Owner delegated **best judgment** for all open items from the Single Rule Set au
 
 | ID | Topic | Decision |
 |----|--------|----------|
-| **A1** | MVP level cap | **5** (`ruleset_v1.MAX_MVP_LEVEL`). **Bell Warden** access remains **level ≥ 3** (`BELL_WARDEN_MIN_LEVEL`) — separate gate, not the global cap. |
+| **A1** | MVP level cap | **10** (`ruleset_v1.MAX_MVP_LEVEL`). Step 2 originally froze the cap at 5; later L7–L10 work raised the playable cap. **Bell Warden** access remains **level ≥ 3** (`BELL_WARDEN_MIN_LEVEL`) — separate gate, not the global cap. |
 | **A2** | Working spells | **44** entries in `MODELED_SPELL_EFFECTS` (`srd_spell_effects.py` → `spells.py`). |
 | **A3** | Rogue Hide | **Bonus action from L1** + **Stealth total ≥ DC 12** (not opposed Perception). House rules — [`design/GDD.md`](../design/GDD.md) § **CONTRADICTIONS**. |
 | **A4** | Cleric L2 | **Aid** + **Prayer of Healing** in the modeled / progression slice (keep). |
