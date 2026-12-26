@@ -198,10 +198,26 @@ def test_atmosphere_before_silt_naming_points_at_maras_deeper_pulse():
     assert "deeper pulse" in market_line.casefold()
     assert "scavengers whisper" not in market_line.casefold()
 
+    _, crypt = _hero("The Forgotten Crypt", **flags)
+    crypt_line = location_arrival_atmosphere(crypt)
+    assert "deeper pulse" in crypt_line.casefold()
+    assert "mara" in crypt_line.casefold()
+    assert "binding rope" in crypt_line.casefold()
+
+    _, river = _hero("The Underground River", **flags)
+    river_line = location_arrival_atmosphere(river)
+    assert "deeper pulse" in river_line.casefold()
+    assert "mara" in river_line.casefold()
+    assert "back toward caldus" not in river_line.casefold()
+
     corridor.quest_flags["waterway_silt_heart_named"] = True
     named = location_arrival_atmosphere(corridor)
     assert "mara named the silt-heart" in named.casefold()
     assert "can still name" not in named.casefold()
+    river.quest_flags["waterway_silt_heart_named"] = True
+    named_river = location_arrival_atmosphere(river)
+    assert "still hears a deeper pulse" not in named_river.casefold()
+    assert "can still name" not in named_river.casefold()
 
 
 def test_silt_heart_continuation_replaces_stale_chapter_question_atmosphere():

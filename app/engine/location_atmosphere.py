@@ -730,12 +730,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
 
     if location == CRYPT:
         if flags.get("echo_ward_complete"):
+            pre_silt_pulse = (
+                flags.get("green_hand_campaign_complete")
+                and not flags.get("waterway_silt_heart_named")
+                and not flags.get("silt_heart_echo_settled")
+            )
             if flags.get("echo_ward_bound"):
+                if pre_silt_pulse:
+                    return (
+                        "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, "
+                        "not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
                 return (
                     "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, "
                     "not a weapon. Bone dust settles where the haunt once pressed."
                 )
             if flags.get("echo_ward_silenced"):
+                if pre_silt_pulse:
+                    return (
+                        "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
                 return (
                     "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
                     "the warning memory is gone."
@@ -760,6 +775,12 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     return (
                         "Scraped brass dust still glints where the haunt fell — the brass road is "
                         "closed, and leftover pilgrim fear lives on the far bank, not in this crypt."
+                    )
+                if pre_silt_pulse:
+                    return (
+                        "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
+                        "not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse "
+                        "under the ferry stones."
                     )
                 return (
                     "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
@@ -936,6 +957,26 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             )
         # Echo Ward resolve echoes on the crypt crossing — same moral axes as shrine/Market.
         if flags.get("echo_ward_complete"):
+            if (
+                flags.get("green_hand_campaign_complete")
+                and not flags.get("waterway_silt_heart_named")
+                and not flags.get("silt_heart_echo_settled")
+            ):
+                if flags.get("echo_ward_bound"):
+                    return (
+                        "The current runs clearer — word already crossed that you bound the crypt haunt. "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
+                if flags.get("echo_ward_silenced"):
+                    return (
+                        "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
+                if flags.get("echo_ward_fought"):
+                    return (
+                        "Scraped brass dust ghosts the slick stones — steel ended the haunt below, "
+                        "and Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
             if flags.get("echo_ward_bound"):
                 return (
                     "The current runs clearer — word already crossed that you bound the crypt haunt. "
