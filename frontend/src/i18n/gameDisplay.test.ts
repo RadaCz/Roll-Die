@@ -817,5 +817,6 @@ describe('cellar approach failure Czech presentation', () => {
       'Vypiješ léčivý lektvar a obnovíš 5 životů. Životy: 10/10.',
     );
     expect(presentEngineEventLine('You are already at full health.', 'cs')).toBe('Už máš plné zdraví.');
+    expect(presentEngineEventLine('You have no usable potion.', 'cs')).toBe('Nemáš použitelný lektvar.');
   });
 });

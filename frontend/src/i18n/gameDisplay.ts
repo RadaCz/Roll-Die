@@ -2045,6 +2045,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Mágova ruka: do 9 metrů se objeví přízračná ruka. Batoh neunese, takže další test Obratnosti při manipulaci s předmětem máš s výhodou.',
   'You are already at full health.':
     'Už máš plné zdraví.',
+  'You have no usable potion.':
+    'Nemáš použitelný lektvar.',
   'In the bright light, claw-wet prints race toward the Shrine of the Forgotten — you can follow that disturbance to the shrine doors.':
     'V jasném světle mokré otisky drápů míří ke Svatyni zapomenutých — můžeš sledovat ten rušivý pohyb ke dveřím svatyně.',
   'Mara will want to know you faced what follows the water.':
