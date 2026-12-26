@@ -1643,6 +1643,30 @@ export function explorationClassCapabilityHint(
       return t('Study the Echo Ward before you touch it — Investigation or Arcana applies.');
     }
   }
+  if (
+    loc === 'The Moonbroken Landing'
+    && flags.green_hand_quest_accepted
+    && !flags.green_hand_quest_complete
+    && !character.in_combat
+  ) {
+    const skills = new Set(character.skill_proficiencies ?? []);
+    if (available('landing.ask_toll_price') && !flags.green_hand_toll_persuade_failed) {
+      return t(
+        'Ask Rell the toll price before you commit — persuasion, gold, or steel can each clear the pier.',
+      );
+    }
+    if (available('landing.persuade_rell') && skills.has('Persuasion')) {
+      return t(
+        'Trained Persuasion can talk Rell down — camp mercy and Echo rites may ease his DC.',
+      );
+    }
+    if (available('landing.persuade_rell') && skills.has('Deception')) {
+      return t('Deception can bluff past Rell once — intimidation and coin stay on the table.');
+    }
+    if (available('landing.persuade_rell') && skills.has('Intimidation')) {
+      return t('Intimidation can cow Rell once — persuasion or paying the toll still work.');
+    }
+  }
   if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
     const skills = new Set(character.skill_proficiencies ?? []);
     if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {

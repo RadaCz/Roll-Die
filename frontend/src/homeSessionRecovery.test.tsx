@@ -67,7 +67,7 @@ describe('HomeScreen session recovery hint', () => {
     expect(banner?.querySelector('.banner-mark')).toBeNull();
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
     expect(screen.getByText(/Lite storyteller is free/i)).toBeInTheDocument();
-    expect(screen.getByText(/d6|Adventure tab/i)).toBeInTheDocument();
+    expect(screen.getByText(/scene action|záložka Hra|scénovou akci/i)).toBeInTheDocument();
   });
 
   it('surfaces unfinished turn on overview in Czech', () => {

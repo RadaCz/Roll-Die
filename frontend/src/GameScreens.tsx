@@ -174,8 +174,8 @@ export function HomeScreen({
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
               {t(
                 freshCampaign && liteOnlyNarration
-                  ? 'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.'
-                  : 'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.',
+                  ? 'Lite storyteller is free for every turn. Adventure tab: pick a scene action or describe what you do — Czech or English.'
+                  : 'Adventure tab: pick a scene action or describe what you do — Czech or English.',
               )}
             </p>
           )}

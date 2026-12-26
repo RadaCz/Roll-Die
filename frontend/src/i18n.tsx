@@ -125,10 +125,19 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
-  'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.':
-    'Vypravěč Lite je v této betě zdarma na každý tah. Záložka Hra: klepni na kostku nebo na chip — česky i anglicky.',
-  'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
-    'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
+  'Lite storyteller is free for every turn. Adventure tab: pick a scene action or describe what you do — Czech or English.':
+    'Vypravěč Lite je zdarma na každý tah. Záložka Hra: zvol scénovou akci nebo napiš, co děláš — česky i anglicky.',
+  'Adventure tab: pick a scene action or describe what you do — Czech or English.':
+    'Záložka Hra: zvol scénovou akci nebo napiš, co děláš — česky i anglicky.',
+  'Ask Rell the toll price before you commit — persuasion, gold, or steel can each clear the pier.':
+    'Nejdřív se zeptej Rella na mýtné — přesvědčení, zlato i ocel mohou přístaviště otevřít.',
+  'Trained Persuasion can talk Rell down — camp mercy and Echo rites may ease his DC.':
+    'Vycvičené přesvědčování může Rella usadit — milosrdenství v táboře a ozvěnové rituály sníží DC.',
+  'Deception can bluff past Rell once — intimidation and coin stay on the table.':
+    'Lživost může Rella jednou obejít — zastrašení i zaplacení zůstávají možnosti.',
+  'Intimidation can cow Rell once — persuasion or paying the toll still work.':
+    'Zastrašení může Rella jednou zatlačit — přesvědčení i zaplacení mýtného pořád fungují.',
+  'Echo Ward haunt': 'Ozvěnová strašidla',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
   'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
     'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',

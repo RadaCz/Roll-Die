@@ -51,6 +51,7 @@ const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> 
   pit_scribe_chalk_rim: 'study',
   corridor_scribe_chalk_marks: 'study',
   crypt_sarcophagus: 'study',
+  crypt_echo_ward: 'study',
 };
 
 export interface SceneContextView {
@@ -93,6 +94,7 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   vault_captive: ['vault.free_prisoner'],
   vault_scribe_chalk_trail: ['vault.study_scribe_chalk'],
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
+  crypt_echo_ward: ['crypt.study_echo_ward', 'crypt.detect_magic_echo_ward'],
   landing_false_toll_rope: ['landing.inspect_toll_rope'],
   wharf_broken_moon_crate: ['wharf.investigate'],
 };

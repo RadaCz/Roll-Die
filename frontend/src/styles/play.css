@@ -1178,8 +1178,24 @@
   background: color-mix(in srgb, var(--accent-verb, #6fcf7f) 12%, transparent);
 }
 
-/* Persistent Adventure Scene Context — parchment card (ScenePackage-backed) */
-.adventure-scene-context {
+/* Play Hra: situation strip stays dark chrome (FANTASY_PLAY_VISUAL_SYSTEM) — not hub parchment. */
+.adventure-screen .adventure-scene-context.play-situation {
+  margin: 0 10px 6px;
+  padding: 6px 2px 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text, #ece7dc);
+}
+
+.adventure-screen .adventure-scene-context.play-situation .eyebrow,
+.adventure-screen .adventure-scene-context.play-situation .adventure-scene-section-label {
+  color: color-mix(in srgb, var(--muted, #9aa3ad) 92%, var(--text));
+}
+
+/* Persistent Adventure Scene Context — parchment card (hub/journal legacy; not Play .play-situation) */
+.adventure-scene-context:not(.play-situation) {
   /* May shrink under composer pressure, but never below a readable header. */
   flex: 0 1 auto;
   width: 100%;
