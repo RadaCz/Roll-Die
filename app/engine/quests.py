@@ -506,8 +506,12 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_hint": "Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.",
             "objective_location": _SHRINE,
         }
-    if flags.get("caldus_warden_victory_reported") and not (
-        flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+    if (
+        flags.get("caldus_warden_victory_reported")
+        and not flags.get("green_hand_campaign_complete")
+        and not (
+            flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+        )
     ):
         return {
             "objective_label": "Take the Green Hand toll quest",
@@ -1059,6 +1063,24 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
     """Whether a chapter-one or continuation step is done — API / director / UI contract."""
     if step_id == "caldus_warden_victory_reported":
         return bool(flags.get("caldus_warden_victory_reported"))
+    # Closing the brass war finishes every earlier Green Hand beat, even if a
+    # seed or partial save never wrote the intermediate accept/toll flags.
+    if flags.get("green_hand_campaign_complete") and step_id in {
+        "green_hand_quest_accepted",
+        "green_hand_quest_complete",
+        "green_hand_courier_met",
+        "green_hand_north_yard_known",
+        "green_hand_adventure_complete",
+        "broken_moon_wharf_known",
+        "broken_moon_wharf_complete",
+        "green_hand_camp_fallout_known",
+        "green_hand_camp_fallout_complete",
+        "river_brass_scavenge_known",
+        "river_brass_scavenge_complete",
+        "green_hand_coda_ready",
+        "green_hand_campaign_complete",
+    }:
+        return True
     if step_id == "green_hand_quest_accepted":
         return bool(flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"))
     if step_id == "green_hand_quest_complete":
@@ -1139,6 +1161,7 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
     if step_id == "green_hand_quest_accepted":
         return bool(
             flags.get("caldus_warden_victory_reported")
+            and not flags.get("green_hand_campaign_complete")
             and not flags.get("green_hand_quest_accepted")
             and not flags.get("green_hand_quest_complete")
         )
