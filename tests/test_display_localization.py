@@ -35,15 +35,15 @@ def test_spell_presentation_cs():
     assert display_spell("Fire Bolt", "en") == "Fire Bolt"
 
 
-def test_first_session_cellar_d6_hint_cs_ui_catalog():
+def test_first_session_cellar_survey_hint_cs_ui_catalog():
     hint = (
-        "The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine "
-        "when the way opens."
+        "Survey the cellar when you are ready — tracks, coin, or danger may answer. "
+        "Travel chips open the way to Caldus at the shrine."
     )
     cs = display_ui_chip_label(hint, "cs")
-    assert "čip d6" in cs
-    assert "cestovním čipem" in cs
-    assert "follow Travel" not in cs
+    assert "prozkoumej sklep" in cs.lower()
+    assert "cestovní" in cs.lower()
+    assert "Travel chips open" not in cs
 
 
 def test_market_bell_objective_hints_cs_ui_catalog():
