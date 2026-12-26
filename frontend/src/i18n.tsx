@@ -583,8 +583,8 @@ const cs: Record<string, string> = {
   'Clear the river brass silt': 'Vyčisti říční mosazný nános',
   'End the Green Hand campaign': 'Ukonči tažení Zelené ruky',
   'Walk the pilgrim river epilogue': 'Projdi pouťní říční epilog',
-  'In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.':
-    'V Potopené chodbě nebo u Podzemní řeky se zeptej Mary na hlubší tep — pojmenuje bahenní srdce tam, kde se pořád smývá mosaz Zelené ruky.',
+  'In the Sunken Corridor, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.':
+    'V Potopené chodbě se zeptej Mary na hlubší tep — pojmenuje bahenní srdce tam, kde se pořád smývá mosaz Zelené ruky.',
   'Answer the silt-heart pulse': 'Odpověz na tep bahenního srdce',
   'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.':
     'Bahenní srdce pění ocelí — poslouchej, nebo zaútoč na to, co stoupá z bahna zasaženého ozvěnou.',

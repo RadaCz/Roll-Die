@@ -167,6 +167,8 @@ describe('nextReachableStepToward', () => {
       connections: ['The Sunken Corridor', "The Bell Warden's Pit", 'The Shrine of the Forgotten'],
     },
     { name: "The Bell Warden's Pit", connections: ['The Vault of Echoes'] },
+    { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
   ];
 
   it('points to the first reachable hop toward a known quest goal', () => {
@@ -189,6 +191,28 @@ describe('nextReachableStepToward', () => {
 
   it('does not reveal a hidden or locked destination as a route', () => {
     expect(nextReachableStepToward(hero, "The Bell Warden's Pit", chapterLocations)).toBeNull();
+  });
+
+  it('leaves the crypt toward the corridor by the river instead of the Vault', () => {
+    const cryptHero = {
+      ...hero,
+      level: 10,
+      location: 'The Forgotten Crypt',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+        'The Vault of Echoes',
+        'The Forgotten Crypt',
+        'The Underground River',
+      ],
+      quest_flags: { vault_unlocked: true, chapter_one_complete: true },
+    } as Character;
+
+    expect(nextReachableStepToward(cryptHero, 'The Sunken Corridor', chapterLocations))
+      .toBe('The Underground River');
+    expect(nextReachableStepToward(cryptHero, 'The Vault of Echoes', chapterLocations))
+      .toBe('The Vault of Echoes');
   });
 });
 

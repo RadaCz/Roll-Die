@@ -118,7 +118,17 @@ export function nextReachableStepToward(
   const visited = new Set([current]);
   const queue: Array<{ place: string; firstHop: string }> = [];
 
-  for (const neighbor of firstLocation.connections) {
+  const firstHops = [...firstLocation.connections];
+  if (
+    current === 'The Forgotten Crypt'
+    && destination !== 'The Vault of Echoes'
+    && destination !== "The Bell Warden's Pit"
+  ) {
+    firstHops.sort(
+      (left, right) => Number(left === 'The Vault of Echoes') - Number(right === 'The Vault of Echoes'),
+    );
+  }
+  for (const neighbor of firstHops) {
     if (!travelEligibility(neighbor, character, locations).canTravel || !canFollowKnownRoute(neighbor)) {
       continue;
     }

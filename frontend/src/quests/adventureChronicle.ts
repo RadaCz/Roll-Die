@@ -480,7 +480,7 @@ function echoWaterwayAftermathLead(flags: Record<string, boolean>): ChronicleCar
     id: 'lead.echo_waterway_silt',
     titleKey: 'River silt still turns',
     bodyKey:
-      'The Echo Ward is answered — in the Sunken Corridor or Underground River, ask Mara about the deeper pulse where Green Hand brass still washes.',
+      'The Echo Ward is answered — in the Sunken Corridor, ask Mara about the deeper pulse where Green Hand brass still washes.',
     status: 'actionable',
     statusLabelKey: STATUS_LABEL.actionable,
   };

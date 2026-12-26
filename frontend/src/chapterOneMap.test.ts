@@ -93,6 +93,16 @@ describe('chapterOneMap', () => {
     );
   });
 
+  it('leaves the crypt toward the corridor by the river instead of the Vault', () => {
+    const flags = { vault_unlocked: true, chapter_one_complete: true };
+    expect(firstHopToward('The Forgotten Crypt', 'The Sunken Corridor', flags)).toBe(
+      'The Underground River',
+    );
+    expect(firstHopToward('The Forgotten Crypt', 'The Vault of Echoes', flags)).toBe(
+      'The Vault of Echoes',
+    );
+  });
+
   it('levelGateXpQuestTarget keeps Quests/Map on an adjacent hop', () => {
     const flags = { vault_unlocked: true, vault_first_descent_story_awarded: true };
     expect(levelGateXpQuestTarget('The Shrine of the Forgotten', flags).location).toBe(

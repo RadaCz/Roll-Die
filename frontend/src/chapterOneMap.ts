@@ -73,8 +73,21 @@ export function firstHopToward(
   if (!start || !goal || start === goal) return null;
   if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
 
-  const visible = (place: string) =>
-    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+  const visible = (place: string) => {
+    const routes = (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route =>
+      travelAllowedDestination(route, quests),
+    );
+    if (
+      place === 'The Forgotten Crypt'
+      && goal !== 'The Vault of Echoes'
+      && goal !== BELL_WARDEN_PIT
+    ) {
+      return [...routes].sort((left, right) =>
+        Number(left === 'The Vault of Echoes') - Number(right === 'The Vault of Echoes'),
+      );
+    }
+    return routes;
+  };
 
   const queue: string[] = [start];
   const parent = new Map<string, string | null>([[start, null]]);

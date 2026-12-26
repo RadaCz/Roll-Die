@@ -828,7 +828,12 @@ export function playActionChips(
       const existingTravel = out.findIndex(chip => (chip.action ?? '').toLowerCase() === travelAction);
       if (existingTravel >= 0) {
         const existing = out[existingTravel];
-        if (isGenericTravelChipLabel(existing.label)) {
+        // Generic graph exits stay "Travel to …" in English and "Cesta …" in Czech.
+        // Promote either so the active hop keeps quest-travel scoring and survives the cap.
+        if (
+          isGenericTravelChipLabel(existing.label)
+          || existing.key.toLowerCase().startsWith('travel.')
+        ) {
           out[existingTravel] = {
             ...existing,
             key: `quest-travel-${questTravel.action}`,
@@ -1197,9 +1202,10 @@ function survivesSceneSuggestionCap(
   }) > 0;
 }
 
-/** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
+/** Generic graph exits use "Travel to …" / Czech "Cesta …"; labeled aftermath routes use consequence copy. */
 function isGenericTravelChipLabel(label: string): boolean {
-  return /^travel to\b/i.test(label.trim());
+  const trimmed = label.trim();
+  return /^travel to\b/i.test(trimmed) || /^cesta\b/i.test(trimmed);
 }
 
 /** Higher = more important for the capped Adventure suggestion row. */

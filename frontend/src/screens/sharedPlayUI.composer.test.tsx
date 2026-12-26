@@ -1928,4 +1928,61 @@ describe('PlayCoachingStrip class capability', () => {
       '.suggested-actions-row button[data-interaction-id="corridor.travel_river_for_echo_ward"]',
     )).not.toBeNull();
   });
+
+  it('keeps the Czech crypt river hop primary after Echo while Mara still names the silt-heart', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const cryptHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      level: 10,
+      hp: 69,
+      max_hp: 94,
+      location: 'The Forgotten Crypt',
+      quest_flags: {
+        vault_unlocked: true,
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        echo_ward_fought: true,
+        river_brass_scavenge_complete: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_forgotten_crypt.default',
+        location_id: 'The Forgotten Crypt',
+        quest_context: {
+          main_quest_step_id: 'chapter_two_pilgrim_epilogue',
+          objective_label: 'Ask Mara about the deeper pulse',
+          objective_hint:
+            'In the Sunken Corridor, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.',
+          objective_location: 'The Sunken Corridor',
+        },
+        ui_suggestions: [
+          { interaction_id: 'crypt.revisit_claw_marks_after_echo', label_key: 'Study the claw marks on the lid', action: 'inspect the claw marks on the sarcophagus lid', priority: 82 },
+          { interaction_id: 'crypt.revisit_sarcophagus_after_echo', label_key: 'Inspect the cracked sarcophagus', action: 'inspect the cracked sarcophagus', priority: 70 },
+          { interaction_id: 'echo.use_muted_brass_dust', label_key: 'Use muted brass dust', action: 'use muted brass dust', priority: 60 },
+          { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Travel to Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 40, category: 'travel' },
+          { interaction_id: 'travel.to_underground_river', label_key: 'Travel to Underground River', action: 'travel to The Underground River', priority: 40, category: 'travel' },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Forgotten Crypt', priority: 10 },
+        ],
+      },
+    };
+    renderComposer(cryptHero, [], [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+      { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+      { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', 'The Forgotten Crypt', 'The Shrine of the Forgotten'] },
+      { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    ]);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="travel to The Underground River"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="travel.to_vault_of_echoes"]',
+    )).toBeNull();
+    localStorage.removeItem('app_locale');
+  });
 });
