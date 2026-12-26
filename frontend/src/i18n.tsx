@@ -1717,6 +1717,16 @@ const cs: Record<string, string> = {
   'Study the map fragment': 'Prostudovat útržek mapy',
   'Learn what the green hand brand on the map fragment means.':
     'Zjisti, co znamená značka zelené ruky na útržku mapy.',
+  'Disable chalk alarms (thieves\' tools)': 'Zneškodnit křídové poplachy (zlodějské nářadí)',
+  'Negotiate with Vex': 'Vyjednávat s Vexem',
+  'Pay Vex hush gold': 'Zaplatit Vexovi zlato za mlčení',
+  'Investigate brass manifests': 'Vyšetřit mosazné manifesty',
+  'Attack Vex\'s enforcers': 'Zaútočit na Vexovy ozbrojence',
+  'Negotiate with Sera': 'Vyjednávat se Serou',
+  'Ask Sera the crate hush price': 'Zeptat se Sery na cenu umlčení bedny',
+  'Pay Sera crate hush gold': 'Zaplatit Serě zlato za umlčení bedny',
+  'Investigate crate seals': 'Vyšetřit pečeti na bedně',
+  'Attack Sera\'s dock toughs': 'Zaútočit na Seriny přístavištní drsníky',
   'Rogue/tools prevent heat ambush reinforcement.':
     'Zloděj nebo nářadí zabrání posile při horké přepadení.',
   'DC drops with named fence / safe passage; rises with heat or abandon.':
@@ -1774,13 +1784,13 @@ const cs: Record<string, string> = {
   'Legacy default uses Intimidation; choose Arcana explicitly when that is your method. Cast Guidance first (concentration d4) — skill_check consumes it.':
     'Výchozí je Zastrašování; zvol Mystiku, pokud je to tvá cesta. Nejprve sesli Vedení (soustředění d4) — dovednostní hod ho spotřebuje.',
   'Use Religion to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
-    'Použij Náboženství a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v engine explicitní.',
+    'Použij Náboženství a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v enginu explicitní.',
   'Use History to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
-    'Použij Historii a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v engine explicitní.',
+    'Použij Historii a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v enginu explicitní.',
   'Use Arcana to erase the brass haunt. The chosen method stays explicit in the engine.':
-    'Použij Mystiku a vymaž mosazné strašení. Zvolená metoda zůstane v engine explicitní.',
+    'Použij Mystiku a vymaž mosazné strašení. Zvolená metoda zůstane v enginu explicitní.',
   'Use Intimidation to erase the brass haunt. The chosen method stays explicit in the engine.':
-    'Použij Zastrašování a vymaž mosazné strašení. Zvolená metoda zůstane v engine explicitní.',
+    'Použij Zastrašování a vymaž mosazné strašení. Zvolená metoda zůstane v enginu explicitní.',
   'Steel ends the haunt — muted brass dust and story XP when it falls; Caldus loses the warning bind would have preserved.':
     'Ocel ukončí strašení — při pádu ztlumený mosazný prach a příběhové ZK; Caldus přijde o varování, které by svázání zachovalo.',
   'The niche is spent — claw marks remain, but no relic hunt restarts after the Echo Ward.':
