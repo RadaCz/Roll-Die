@@ -451,7 +451,7 @@ def try_quiet_ferry_standing(
     ]
     if (character.level or 1) >= 4:
         events.append(
-            "Chapter One's road ended — keep playing with free text on Normal if you want the narrator "
+            "The campaign stays open — keep playing with free text on Normal if you want the narrator "
             "to braid class strengths into what you invent next."
         )
     return TurnResult(action, events, True, costs_adventure_mana=False)

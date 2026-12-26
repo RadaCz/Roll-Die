@@ -571,7 +571,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             return {
                 "objective_label": "The brass road is closed",
                 "objective_hint": (
-                    "Chapter One's brass smuggler arc is done — ask Mara what pilgrims still fear, search the "
+                    "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the "
                     "river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves "
                     "skill checks; Lite uses prepared chips only."
                 ),
