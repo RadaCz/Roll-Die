@@ -1233,8 +1233,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Už jsi měl krátký odpočinek. Dopřej si dlouhý odpočinek ve sklepě, svatyni či na trhu, než znovu krátce odpočineš.',
   ],
   [
+    /^(.+)'s (.+) hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (name, _label, dmg, hp, max) =>
+      `${displayCreature(name, 'cs')} tě zasáhne za ${dmg}. Tvoje HP: ${hp}/${max}.`,
+  ],
+  [
     /^(.+) hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
     (name, dmg, hp, max) => `${displayCreature(name, 'cs')} tě zasáhne za ${dmg}. Tvoje HP: ${hp}/${max}.`,
+  ],
+  [
+    /^Combat shift — The Bell Chorus: the (?:Bell Warden|Strážce zvonu)'s shackled bells ring in a deafening chorus!?$/i,
+    'Změna boje — Sbor zvonů: spoutané zvony Strážce zvonu zazní ohlušujícím sborem!',
+  ],
+  [
+    /^The Silent Guardian gives way to a resonant assault — cover your ears and brace your will\.?$/i,
+    'Tichý strážce ustoupí zvučnému útoku — zakryj si uši a seber vůli.',
   ],
   [
     /^You take a long rest and recover (\d+) HP\.?$/i,
@@ -1385,7 +1398,44 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^Damage (\d+)(.*)$/i, 'Poškození: $1$2'],
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
   [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
+  [
+    /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. You act first\.?$/i,
+    (you, foe, foeRoll) => `Iniciativa: ty ${you} (OBR), ${foe} ${foeRoll} (OBR). Hraješ první.`,
+  ],
   [/^Initiative: (.*)$/i, 'Iniciativa: $1'],
+  [
+    /^You (advance|retreat) (\d+) ft — now (\d+) ft from (.+)\. Movement remaining: (\d+) ft\.?$/i,
+    (verb, steps, distance, foe, remaining) => {
+      const move = verb.toLowerCase() === 'retreat' ? 'Ustoupíš' : 'Přiblížíš se';
+      return `${move} o ${steps} stop — teď ${distance} stop od ${foe}. Zbývá pohyb: ${remaining} stop.`;
+    },
+  ],
+  [
+    /^(.+)'s attack misses\.?$/i,
+    (foe) => `${foe} mine.`,
+  ],
+  [
+    /^(.+)'s disadvantaged attack misses\. You keep your guard\.?$/i,
+    (foe) => `${foe} mine i s nevýhodou. Držíš kryt.`,
+  ],
+  [
+    /^(.+)'s attack misses despite advantage against you\.?$/i,
+    (foe) => `${foe} mine i přes výhodu proti tobě.`,
+  ],
+  [/^Quest complete\.?$/i, 'Úkol splněn.'],
+  [
+    /^Chapter complete: the shrine's bells fall silent\. You claim (\d+) gold from the vault and earn a clear route back to the surface\.?$/i,
+    (gold) =>
+      `Kapitola dokončena: zvony svatyně utichnou. Získáš ${gold} zlata z krypty a volnou cestu zpět na povrch.`,
+  ],
+  [
+    /^Return to Caldus at (?:the Shrine of the Forgotten|Svatyně zapomenutých) — he will want to hear how the Warden fell, and what still stirs beneath the quiet\.?$/i,
+    'Vrať se ke Caldusovi do Svatyně zapomenutých — bude chtít slyšet, jak Strážce padl a co se ještě hýbe pod tichem.',
+  ],
+  [
+    /^Caldus pays a shrine bounty of (\d+) gp for ending the Green Hand brass war\.?$/i,
+    (gp) => `Caldus vyplatí odměnu svatyně ${gp} zl za ukončení mosazné války Zelené ruky.`,
+  ],
   [
     /^(Hide|Cunning Action: Hide) — you melt into cover \(Stealth (\d+)\)\. Your next strike has advantage\.(.*)$/i,
     (_label, total, note) =>

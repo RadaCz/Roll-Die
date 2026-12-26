@@ -837,5 +837,28 @@ describe('cellar approach failure Czech presentation', () => {
         'cs',
       ),
     ).toMatch(/nevýhodu/);
+    expect(
+      presentEngineEventLine(
+        'You advance 15 ft — now 0 ft from Bell Warden. Movement remaining: 15 ft.',
+        'cs',
+      ),
+    ).toMatch(/Přiblížíš se/);
+    expect(presentEngineEventLine("Bell Warden's attack misses.", 'cs')).toBe('Strážce zvonu mine.');
+    expect(presentEngineEventLine('Quest complete.', 'cs')).toBe('Úkol splněn.');
+    expect(
+      presentEngineEventLine(
+        "Chapter complete: the shrine's bells fall silent. You claim 25 gold from the vault and earn a clear route back to the surface.",
+        'cs',
+      ),
+    ).toMatch(/Kapitola dokončena/);
+    expect(
+      presentEngineEventLine("Bell Warden's attack hits you for 11. Your HP: 23/36.", 'cs'),
+    ).toBe('Strážce zvonu tě zasáhne za 11. Tvoje HP: 23/36.');
+    expect(
+      presentEngineEventLine(
+        "Combat shift — The Bell Chorus: the Bell Warden's shackled bells ring in a deafening chorus!",
+        'cs',
+      ),
+    ).toMatch(/Sbor zvonů/);
   });
 });
