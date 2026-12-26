@@ -138,6 +138,9 @@ describe('gameDisplay', () => {
   it('localizes inventory labels', () => {
     expect(displayInventoryLabel('shortsword', 'cs')).toBe('krátký meč');
     expect(displayInventoryLabel('shortbow', 'cs')).toBe('krátký luk');
+    expect(displayInventoryLabel('Muted brass dust', 'cs')).toBe('ztlumený mosazný prach');
+    expect(displayInventoryLabel('spark residue', 'cs')).toBe('jiskrový zbytek');
+    expect(displayInventoryLabel('Shrine goods ledger', 'cs')).toBe('účetní kniha svatynního zboží');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');
   });
 

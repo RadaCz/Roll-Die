@@ -57,6 +57,20 @@ describe('CharacterInventoryPanel', () => {
     expect(screen.getByRole('button', { name: 'štít' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'řemeslnické nářadí' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /shortsword/i })).not.toBeInTheDocument();
+    cleanup();
+    wrapCs(
+      <CharacterInventoryPanel
+        character={{
+          ...base,
+          inventory: ['Muted brass dust', 'spark residue', 'Shrine goods ledger'],
+        }}
+        onInventoryAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'ztlumený mosazný prach' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'jiskrový zbytek' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'účetní kniha svatynního zboží' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Muted brass dust/i })).not.toBeInTheDocument();
   });
 
   it('shows fantasy pack chrome and offers equip for wieldable weapons', () => {

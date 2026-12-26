@@ -1399,6 +1399,18 @@ const cs: Record<string, string> = {
   'Shrine bell': 'Chrámový zvon',
   'A stolen shrine bell. Caldus at the Shrine of the Forgotten will reward its return.':
     'Ukradený chrámový zvon. Caldus ve Svatyni zapomenutých odmění jeho návrat.',
+  'Muted brass dust': 'Ztlumený mosazný prach',
+  'Use for advantage on your next Stealth check — one quiet crossing.':
+    'Použij pro výhodu při příštím hodu na Nenápadnost — jedno tiché přejití.',
+  'Spark residue': 'Jiskrový zbytek',
+  'One spark residue and one green shard can imbue a weapon you already carry.':
+    'Jeden jiskrový zbytek a jeden zelený střep mohou očarovat zbraň, kterou už neseš.',
+  'Shrine goods ledger': 'Účetní kniha svatynního zboží',
+  'Bandit proof of stolen shrine goods. Nib or Caldus can still use these pages.':
+    'Banditský doklad o ukradeném svatynním zboží. Nib nebo Caldus s těmito stránkami ještě mohou pracovat.',
+  'Green shard': 'Zelený střep',
+  'Crafted from spare gear. One green shard and one spark residue imbue a carried weapon.':
+    'Vyrobený z náhradní výbavy. Jeden zelený střep a jeden jiskrový zbytek očarují nesenou zbraň.',
   'Adventuring gear': 'Dobrodružná výbava',
   'Worn gear that shapes your look in the story. Armor class comes from class and stats.':
     'Oblečení, které formuje příběh. Třída obrany vychází z povolání a atributu.',

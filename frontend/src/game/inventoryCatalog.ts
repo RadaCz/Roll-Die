@@ -71,6 +71,30 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     },
   },
   {
+    match: key => key.includes('spark residue'),
+    meta: {
+      icon: '✨',
+      nameKey: 'Spark residue',
+      descriptionKey: 'One spark residue and one green shard can imbue a weapon you already carry.',
+    },
+  },
+  {
+    match: key => key.includes('shrine goods ledger'),
+    meta: {
+      icon: '📒',
+      nameKey: 'Shrine goods ledger',
+      descriptionKey: 'Bandit proof of stolen shrine goods. Nib or Caldus can still use these pages.',
+    },
+  },
+  {
+    match: key => key.includes('green shard'),
+    meta: {
+      icon: '💚',
+      nameKey: 'Green shard',
+      descriptionKey: 'Crafted from spare gear. One green shard and one spark residue imbue a carried weapon.',
+    },
+  },
+  {
     match: key => key.includes('bell'),
     meta: {
       icon: '🔔',
