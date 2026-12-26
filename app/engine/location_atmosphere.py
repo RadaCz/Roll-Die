@@ -158,14 +158,23 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                             "Caldus closed the rumor tax — Nib's fence still wants one honest "
                             "scheme against the brass chalk smugglers."
                         )
-                    from .waterway_silt_breach import FLAG_POST_BRASS_BUYERS_READ
+                    from .waterway_silt_breach import (
+                        FLAG_POST_BRASS_BUYERS_READ,
+                        FLAG_POST_BRASS_FENCE_CASED,
+                    )
 
                     fear_named = bool(flags.get(FLAG_PILGRIM_FEAR_NAMED))
                     buyers_read = bool(flags.get(FLAG_POST_BRASS_BUYERS_READ))
-                    if fear_named and buyers_read:
+                    fence_cased = bool(flags.get(FLAG_POST_BRASS_FENCE_CASED))
+                    if fear_named and buyers_read and fence_cased:
                         return (
                             "Caldus keeps the brass road closed — leftover pilgrim fear is named "
                             "and the river showed no buyers. Empty ferry chains still worry pilgrims."
+                        )
+                    if fear_named and buyers_read:
+                        return (
+                            "Caldus keeps the brass road closed — leftover fear is named and the "
+                            "river showed no buyers, but Nib's fence still wants a leftover gossip case."
                         )
                     if fear_named:
                         return (

@@ -300,16 +300,22 @@ def test_atmosphere_after_ferry_watch_names_the_remaining_hawker_and_closed_road
     assert "closed road" in river_line.casefold()
     assert "already quit" in river_line.casefold()
 
-    leftover_flags = dict(
+    leftover_partial = dict(
         closed_flags,
         waterway_pilgrim_fear_named=True,
         waterway_post_brass_buyers_read=True,
-        waterway_post_brass_fence_cased=True,
     )
+    _, shrine = _hero("The Shrine of the Forgotten", **leftover_partial)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "still wants a leftover gossip case" in shrine_line.casefold()
+    assert "empty ferry chains" not in shrine_line.casefold()
+
+    leftover_flags = dict(leftover_partial, waterway_post_brass_fence_cased=True)
     _, shrine = _hero("The Shrine of the Forgotten", **leftover_flags)
     shrine_line = location_arrival_atmosphere(shrine)
     assert "showed no buyers" in shrine_line.casefold()
     assert "still wants a buyer search" not in shrine_line.casefold()
+    assert "empty ferry chains" in shrine_line.casefold()
 
     _, river = _hero("The Underground River", **leftover_flags)
     river_line = location_arrival_atmosphere(river)
