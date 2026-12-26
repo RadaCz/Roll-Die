@@ -1397,13 +1397,17 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.fight_echo_ward",
-                    label="Attack the brass echo",
-                    category="combat",
-                    suggested_action_text="attack the Echo Ward",
-                    preconditions={"not_in_combat": True},
-                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                        label="Attack the brass echo",
+                        category="combat",
+                        suggested_action_text="attack the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "attack"},
+                        outcomes_summary=(
+                            "Steel ends the haunt — muted brass dust and story XP when it falls; "
+                            "Caldus loses the warning bind would have preserved."
+                        ),
+                    )
                 )
-            )
         if (
             flags.get("echo_ward_complete")
             and not flags.get("crypt_relic_claimed")
