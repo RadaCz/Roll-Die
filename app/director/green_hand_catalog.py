@@ -1145,6 +1145,30 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         )
     else:
         out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
+    from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+    if ferry_lantern_pending(flags):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.hang_ferry_lantern",
+                label="Hang a lantern on the snapped ferry hook",
+                category="explore",
+                suggested_action_text="hang a lantern on the snapped ferry hook",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "skill"},
+                requires_roll=True,
+                outcomes_summary=(
+                    "Athletics if you bought Nib's lantern; Survival scrap repair if you did not."
+                ),
+            )
+        )
     if post_brass_river_reads:
         out.append(
             interaction_to_dict(
@@ -1221,6 +1245,47 @@ def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str,
                     "Class skill at shrine or market — trace brass chalk runners; "
                     "success pays hush coin and closes the one-shot beat."
                 ),
+            )
+        )
+    from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+    if ferry_lantern_pending(flags):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.ask_ferry_lantern",
+                label="Ask Caldus about the snapped ferry lantern",
+                category="talk",
+                suggested_action_text="ask Caldus about the snapped ferry lantern",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Caldus names leftover pilgrim fear — buy Nib's lantern, repair scrap, or refuse."
+                ),
+            )
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.refuse_ferry_lantern",
+                label="Tell Caldus pilgrims can walk without a lantern",
+                category="talk",
+                suggested_action_text="tell Caldus pilgrims can walk without a lantern",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Refuse the lantern — empty chains still make pilgrims hesitate after dark.",
             )
         )
     if not breach_needs_caldus_naming(flags):

@@ -116,6 +116,8 @@ def test_silt_heart_settled_steel_river_arrival_beat_cs():
 def test_wet_brass_chalk_item_label_cs():
     assert display_item("Wet brass chalk scrap", "cs") == "útržek mokré mosazné křídy"
     assert display_item("Wet brass chalk scrap", "en") == "Wet brass chalk scrap"
+    assert display_item("ferry lantern", "cs") == "přívozní lucerna"
+    assert display_item("ferry lantern", "en") == "ferry lantern"
 
 
 def test_quiet_ferry_watch_arrival_beat_cs():
@@ -187,6 +189,21 @@ def test_closed_brass_road_arrival_beats_cs():
             "The ferry stones stay quiet — leftover brass buyers already quit, and "
             "the snapped lantern hook still marks where runners left.",
             "zlomený hák lucerny",
+        ),
+        (
+            "Caldus keeps the brass road closed — leftover pilgrim fear is named "
+            "and the snapped ferry lantern still waits on the river hook.",
+            "zlomená přívozní lucerna",
+        ),
+        (
+            "The ferry stones stay quiet — leftover brass buyers already quit, "
+            "and the snapped lantern hook still wants a quiet lamp.",
+            "tichou lampu",
+        ),
+        (
+            "A quiet lantern hangs on the snapped ferry hook — empty chains "
+            "read as empty, not hiding claws.",
+            "Tichá lucerna",
         ),
         (
             "Scraped brass dust still glints where the haunt fell — the brass road is "

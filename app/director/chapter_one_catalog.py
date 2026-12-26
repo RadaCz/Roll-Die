@@ -1747,6 +1747,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+        if ferry_lantern_pending(flags) and not flags.get("waterway_ferry_lantern_bought"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.buy_ferry_lantern",
+                    label="Buy a ferry lantern from Nib",
+                    category="talk",
+                    suggested_action_text="buy a ferry lantern from Nib",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                        "quest_flags_absent": [
+                            "waterway_ferry_lantern_bought",
+                            "waterway_ferry_lantern_hung",
+                            "waterway_ferry_lantern_refused",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="Nib sells a squat ferry lantern for 6 gp — hang it on the river hook.",
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")

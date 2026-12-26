@@ -234,7 +234,14 @@ class ActionRouter:
             if shard_use is not None:
                 return shard_use, None
 
-            from .waterway_silt_breach import try_post_brass_creative_intent
+            from .waterway_silt_breach import (
+                try_ferry_lantern_arc,
+                try_post_brass_creative_intent,
+            )
+
+            lantern = try_ferry_lantern_arc(self._engine, character, action)
+            if lantern is not None:
+                return lantern, None
 
             post_brass = try_post_brass_creative_intent(self._engine, character, action)
             if post_brass is not None:

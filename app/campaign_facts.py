@@ -693,6 +693,50 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_ferry_lantern_asked",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_asked",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="asked_waterway_ferry_lantern",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_bought",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_bought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_waterway_ferry_lantern",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_hung",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_hung",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="hung_waterway_ferry_lantern",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_refused",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_refused",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="refused_waterway_ferry_lantern",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten", "The Underground River"),
+        ),
+    ),
+    (
         "soft_ledger_silt_market_hush_collected",
         CampaignFact(
             fact_id="story:hero:soft_ledger_silt_market_hush_collected",
@@ -1822,6 +1866,18 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_post_brass_buyers_read": (
         "You searched the quiet ferry chain after the brass road closed — leftover buyers already quit, and the snapped lantern hook still marks where runners left."
+    ),
+    "story:hero:waterway_ferry_lantern_asked": (
+        "Caldus named the snapped ferry lantern — leftover pilgrim fear is empty chains after dark."
+    ),
+    "story:hero:waterway_ferry_lantern_bought": (
+        "Nib sold you a ferry lantern for the snapped hook at the Underground River."
+    ),
+    "story:hero:waterway_ferry_lantern_hung": (
+        "You hung a quiet lantern on the snapped ferry hook — pilgrims can see the empty chains are empty."
+    ),
+    "story:hero:waterway_ferry_lantern_refused": (
+        "You told Caldus pilgrims can walk the ferry without a lantern — empty chains still make them hesitate after dark."
     ),
     "story:hero:soft_ledger_silt_market_hush_collected": (
         "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."

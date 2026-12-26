@@ -701,12 +701,11 @@ def test_post_brass_leftover_overlay_drops_finished_reads():
         },
     )
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay["objective_label"] == "The brass road is closed"
+    assert overlay["objective_label"] == "Hang a lantern on the quiet ferry"
     hint = overlay["objective_hint"].casefold()
-    assert "leftover fear is named" in hint
+    assert "caldus" in hint
     assert "ask mara" not in hint
     assert "search the river" not in hint
-    assert "nib's fence" not in hint
 
 
 def test_shrine_hides_stale_warden_report_while_breach_report_pending():
@@ -988,3 +987,172 @@ def test_echo_fought_raises_post_brass_market_read_dc(monkeypatch):
         game, hero, "case Nib's fence for another runner angle",
     )
     assert result is not None and seen == [15]
+
+
+def test_ferry_lantern_buy_then_hang_closes_leftover_fear(monkeypatch):
+    from app.director.chapter_one_catalog import build_available_interactions
+    from app.engine.waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_ASKED,
+        FLAG_FERRY_LANTERN_BOUGHT,
+        FLAG_FERRY_LANTERN_HUNG,
+        LANTERN_GP,
+        LANTERN_ITEM,
+        try_ferry_lantern_arc,
+    )
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    hero.gold = 20
+    hero.location = "The Shrine of the Forgotten"
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "shrine.ask_ferry_lantern" in chip_ids
+    asked = try_ferry_lantern_arc(game, hero, "ask Caldus about the snapped ferry lantern")
+    assert asked is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_ASKED)
+
+    hero.location = "The Goblin Market"
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "market.buy_ferry_lantern" in chip_ids
+    bought = try_ferry_lantern_arc(game, hero, "buy a ferry lantern from Nib")
+    assert bought is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_BOUGHT)
+    assert hero.gold == 20 - LANTERN_GP
+    assert LANTERN_ITEM in hero.inventory
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    hero.location = "The Underground River"
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "river.hang_ferry_lantern" in chip_ids
+    hung = try_ferry_lantern_arc(game, hero, "hang a lantern on the snapped ferry hook")
+    assert hung is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
+    assert LANTERN_ITEM not in hero.inventory
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "The brass road is closed"
+    assert "ferry lantern holds" in overlay["objective_hint"].casefold()
+
+
+def test_ferry_lantern_l10_hang_does_not_claim_discarded_xp(monkeypatch):
+    from app.engine.waterway_silt_breach import FLAG_FERRY_LANTERN_HUNG, try_ferry_lantern_arc
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    hero.level = 10
+    hero.location = "The Underground River"
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    hung = try_ferry_lantern_arc(game, hero, "repair the snapped ferry hook with scrap")
+    assert hung is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
+    assert not any("XP" in line for line in hung.events)
+
+
+def test_ferry_lantern_refuse_leaves_empty_chains():
+    from app.engine.waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_REFUSED,
+        try_ferry_lantern_arc,
+    )
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    hero.location = "The Shrine of the Forgotten"
+    refused = try_ferry_lantern_arc(
+        game, hero, "tell Caldus pilgrims can walk without a lantern"
+    )
+    assert refused is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_REFUSED)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "The brass road is closed"
+    assert "unlit" in overlay["objective_hint"].casefold()
+    assert "ferry lantern holds" not in overlay["objective_hint"].casefold()
+
+
+def test_ferry_lantern_scrap_repair_without_buying(monkeypatch):
+    from app.engine.waterway_silt_breach import FLAG_FERRY_LANTERN_HUNG, try_ferry_lantern_arc
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    hero.location = "The Underground River"
+    seen: list[tuple[str, int]] = []
+
+    def _always_pass(self, character, skill, dc):
+        seen.append((skill, dc))
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    hung = try_ferry_lantern_arc(
+        game, hero, "repair the snapped ferry hook with scrap"
+    )
+    assert hung is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
+    assert seen == [("Survival", 13)]
+
+
+def test_ferry_lantern_buy_refuses_without_gold():
+    from app.engine.waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_BOUGHT,
+        LANTERN_GP,
+        try_ferry_lantern_arc,
+    )
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+    hero.gold = LANTERN_GP - 1
+    hero.location = "The Goblin Market"
+    bought = try_ferry_lantern_arc(game, hero, "buy a ferry lantern from Nib")
+    assert bought is not None
+    assert not hero.quest_flags.get(FLAG_FERRY_LANTERN_BOUGHT)
+    assert hero.gold == LANTERN_GP - 1

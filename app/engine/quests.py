@@ -570,7 +570,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "objective_location": _MARKET,
                 }
             leftover = post_brass_leftover_objective(flags)
-            leftover["objective_location"] = character.location or _MARKET
+            leftover.setdefault("objective_location", character.location or _MARKET)
             return leftover
         return {}
     if (

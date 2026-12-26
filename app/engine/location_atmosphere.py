@@ -167,9 +167,24 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     buyers_read = bool(flags.get(FLAG_POST_BRASS_BUYERS_READ))
                     fence_cased = bool(flags.get(FLAG_POST_BRASS_FENCE_CASED))
                     if fear_named and buyers_read and fence_cased:
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "Caldus keeps the brass road closed — a quiet ferry lantern now "
+                                "hangs on the snapped hook, and empty chains read as empty."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "Caldus keeps the brass road closed — pilgrims still hesitate at "
+                                "empty ferry chains after you left the snapped lantern unlit."
+                            )
                         return (
                             "Caldus keeps the brass road closed — leftover pilgrim fear is named "
-                            "and the river showed no buyers. Empty ferry chains still worry pilgrims."
+                            "and the snapped ferry lantern still waits on the river hook."
                         )
                     if fear_named and buyers_read:
                         return (
@@ -720,6 +735,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
 
                 if flags.get(FLAG_INVENT_SCHEME_DONE):
                     if flags.get(FLAG_POST_BRASS_BUYERS_READ):
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                            ferry_lantern_pending,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "A quiet lantern hangs on the snapped ferry hook — empty chains "
+                                "read as empty, not hiding claws."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "The snapped ferry hook stays dark — pilgrims still hesitate at "
+                                "empty chains after you left the lantern unlit."
+                            )
+                        if ferry_lantern_pending(flags):
+                            return (
+                                "The ferry stones stay quiet — leftover brass buyers already quit, "
+                                "and the snapped lantern hook still wants a quiet lamp."
+                            )
                         return (
                             "The ferry stones stay quiet — leftover brass buyers already quit, and "
                             "the snapped lantern hook still marks where runners left."
