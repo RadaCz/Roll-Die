@@ -70,6 +70,51 @@ class TestLevelFourASI:
             f"Level-up events missing ASI message: {events}"
         )
 
+    def test_fighter_level_six_grants_asi(self):
+        game, hero = _hero("fighter")
+        _level_up_to(game, hero, 5)
+        hero.xp += XP_THRESHOLD
+        events, _ = game._level_up(hero)
+        assert hero.level == 6
+        assert hero.pending_ability_score_improvement is True
+        assert any("Ability Score Improvement" in e for e in events)
+        result, _ = game.resolve_action(hero, "Improve Constitution by 2", None)
+        assert result.state_changed
+        assert hero.pending_ability_score_improvement is False
+        assert hero.abilities["constitution"] >= 12
+
+    def test_cleric_level_six_does_not_grant_asi(self):
+        game, hero = _hero("cleric")
+        _level_up_to(game, hero, 5)
+        hero.xp += XP_THRESHOLD
+        game._level_up(hero)
+        assert hero.level == 6
+        assert hero.pending_ability_score_improvement is False
+
+    def test_rogue_level_ten_grants_asi(self):
+        game, hero = _hero("rogue")
+        _level_up_to(game, hero, 9)
+        hero.xp += XP_THRESHOLD
+        events, _ = game._level_up(hero)
+        assert hero.level == 10
+        assert hero.pending_ability_score_improvement is True
+        assert any("Ability Score Improvement" in e for e in events)
+
+    def test_legacy_fighter_past_six_is_offered_missed_asi(self):
+        from app.engine.equipment import load_character_state
+        from dataclasses import asdict
+
+        game, hero = _hero("fighter")
+        hero.level = 10
+        hero.pending_ability_score_improvement = False
+        hero.quest_flags.pop("asi_offered_6", None)
+        loaded = load_character_state(asdict(hero))
+        assert loaded.pending_ability_score_improvement is True
+        assert loaded.quest_flags.get("asi_offered_6") is True
+        loaded.pending_ability_score_improvement = False
+        again = load_character_state(asdict(loaded))
+        assert again.pending_ability_score_improvement is False
+
     def test_level_eight_grants_second_asi(self):
         game, hero = _hero("rogue")
         _level_up_to(game, hero, 7)

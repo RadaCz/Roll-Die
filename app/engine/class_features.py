@@ -42,6 +42,37 @@ UNDEAD_DESTROYABLE_TEMPLATE_KEYS = frozenset({"skeleton", "zombie", "shadow"})
 
 ASI_BOOST = 2
 ABILITY_CAP = 20
+# SRD 5.1 Ability Score Improvement levels within the MVP cap (10).
+# Fighter also gains ASI at 6; rogue also gains ASI at 10. Feats are unsupported.
+ASI_LEVELS_BY_CLASS: dict[str, tuple[int, ...]] = {
+    "fighter": (4, 6, 8),
+    "rogue": (4, 8, 10),
+    "cleric": (4, 8),
+    "wizard": (4, 8),
+}
+# Levels the pre-L6 ASI schedule never offered. Existing saves that already
+# passed these ranks still need the missed choice; L4/L8 were already granted.
+MISSED_ASI_BACKFILL: dict[str, tuple[int, ...]] = {
+    "fighter": (6,),
+    "rogue": (10,),
+}
+
+
+def asi_levels_for_class(character_class: str) -> tuple[int, ...]:
+    return ASI_LEVELS_BY_CLASS.get(character_class, (4, 8))
+
+
+def grants_asi_at_level(character_class: str, level: int) -> bool:
+    return level in asi_levels_for_class(character_class)
+
+
+def _asi_offered_flag(level: int) -> str:
+    return f"asi_offered_{level}"
+
+
+def offer_ability_score_improvement(character: CharacterState, level: int) -> None:
+    character.pending_ability_score_improvement = True
+    character.quest_flags[_asi_offered_flag(level)] = True
 
 
 def ensure_class_identity_defaults(character: CharacterState) -> None:
@@ -320,8 +351,8 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
             character.channel_divinity_available = True
         elif klass == "wizard":
             deferred.append("Arcane Tradition")
-    elif level in (4, 8):
-        character.pending_ability_score_improvement = True
+    elif grants_asi_at_level(klass, level):
+        offer_ability_score_improvement(character, level)
         mechanical.append("Ability Score Improvement (choose +2 or +1/+1)")
     elif level == 5:
         if klass == "fighter":
@@ -363,6 +394,20 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
     if character.character_class == "cleric" and character.level >= 5:
         if not getattr(character, "destroy_undead_available", False):
             character.destroy_undead_available = True
+    _backfill_missed_ability_score_improvements(character)
+
+
+def _backfill_missed_ability_score_improvements(character: CharacterState) -> None:
+    """Offer SRD ASI ranks that older saves skipped (fighter 6, rogue 10)."""
+    if character.pending_ability_score_improvement:
+        return
+    for level in MISSED_ASI_BACKFILL.get(character.character_class, ()):
+        if character.level < level:
+            continue
+        if character.quest_flags.get(_asi_offered_flag(level)):
+            continue
+        offer_ability_score_improvement(character, level)
+        return
 
 
 def use_action_surge(character: CharacterState) -> tuple[bool, list[str], dict]:

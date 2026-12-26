@@ -9,7 +9,7 @@ from __future__ import annotations
 
 RULESET_EDITION = "SRD 5.1"
 RULESET_LABEL = "DoupěDraka Ruleset v1"
-# Chapter 1 expanded: L1–L5 (ASI at 4, Extra Attack / L3+ spells at 5).
+# MVP play reaches levels 1–10. Subclass features stay flavor-only.
 MAX_MVP_LEVEL = 10
 
 MVP_RACES: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
@@ -55,10 +55,16 @@ def public_summary() -> dict:
         "mvp_classes": sorted(MVP_CLASSES),
         "notes": (
             "Reference catalogs may list additional SRD entries; only mvp_* options "
-            "are fully supported in chapter 1. Subclass and lineage picks are flavor text. "
-            "L4: player assigns two Ability Score Improvement points (+2 one ability or +1 two; max 20). "
+            "are fully supported in play. Subclass and lineage picks are flavor text; "
+            "feats are unsupported. Levels 1–10 are playable. "
+            "ASI: all classes at 4 and 8; Fighter also at 6; Rogue also at 10 "
+            "(+2 one ability or +1 two; max 20). "
             "L5: Extra Attack (Fighter), Uncanny Dodge (Rogue), "
-            "Destroy Undead / 3rd-level spells (Cleric/Wizard). "
-            "Levels above 5 are locked."
+            "Destroy Undead / 3rd-level slots (Cleric/Wizard). "
+            "Full casters gain SRD slot tables through level 10, but modeled combat "
+            "spells currently stop at 3rd-level effects. "
+            "Unsupported in this MVP: Fighter Indomitable / Martial Archetype, "
+            "Rogue Expertise 6 / Evasion, Cleric Channel Divinity 2 uses / 4th–5th "
+            "spells / Divine Intervention, Wizard Arcane Tradition."
         ),
     }
