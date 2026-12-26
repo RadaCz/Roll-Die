@@ -136,13 +136,37 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                         "you quelled the silt breach."
                     )
                 if flags.get(FLAG_BREACH_REPORTED):
-                    from .waterway_silt_breach import FLAG_FERRY_STANDING
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_STANDING,
+                        FLAG_INVENT_SCHEME_DONE,
+                        FLAG_PILGRIM_FEAR_NAMED,
+                        FLAG_RUMORMONGER_STUNG,
+                    )
 
                     if not flags.get(FLAG_FERRY_STANDING):
                         return (
                             "Caldus closed the claw rumor in the ferry ledger — he asked you to "
                             "stand one honest watch at the quiet crossing."
                         )
+                    if not flags.get(FLAG_RUMORMONGER_STUNG):
+                        return (
+                            "Caldus closed the quiet ferry watch — a hawker at Nib's stall still "
+                            "sells claw fright the nest already slept."
+                        )
+                    if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                        return (
+                            "Caldus closed the rumor tax — Nib's fence still wants one honest "
+                            "scheme against the brass chalk smugglers."
+                        )
+                    if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                        return (
+                            "Caldus keeps the brass road closed — Mara already named leftover "
+                            "pilgrim fear, and the river still wants a buyer search."
+                        )
+                    return (
+                        "Caldus keeps the brass road closed — Mara in the corridor can still "
+                        "name leftover pilgrim fear, and the river still wants a buyer search."
+                    )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -265,6 +289,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 )
             if flags.get("waterway_market_gossip_sealed"):
                 if flags.get("waterway_silt_breach_complete"):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_STANDING,
+                        FLAG_INVENT_SCHEME_DONE,
+                        FLAG_RUMORMONGER_STUNG,
+                    )
+
+                    if flags.get(FLAG_FERRY_STANDING) and not flags.get(FLAG_RUMORMONGER_STUNG):
+                        return (
+                            "Nib's fence still hides a hawker selling claw fright — Caldus sealed "
+                            "the real threat, but rumor tax still walks the stall."
+                        )
+                    if flags.get(FLAG_RUMORMONGER_STUNG) and not flags.get(FLAG_INVENT_SCHEME_DONE):
+                        return (
+                            "Nib's board still carries brass chalk ghosts — invent a scheme "
+                            "against the remaining smuggler path."
+                        )
+                    if flags.get(FLAG_INVENT_SCHEME_DONE):
+                        return (
+                            "Nib's board only carries pilgrim fear now — the brass road is closed, "
+                            "and leftover chalk ghosts are not fresh runners."
+                        )
                     return (
                         "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, "
                         "but the claw rumor lost its heat."
@@ -470,6 +515,31 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                         "The corridor still leads to a quiet ferry — Caldus asked you to stand "
                         "one honest watch at the crossing."
                     )
+                from .waterway_silt_breach import (
+                    FLAG_INVENT_SCHEME_DONE,
+                    FLAG_PILGRIM_FEAR_NAMED,
+                    FLAG_RUMORMONGER_STUNG,
+                )
+
+                if not flags.get(FLAG_RUMORMONGER_STUNG):
+                    return (
+                        "The corridor still leads toward the Goblin Market — a hawker at Nib's "
+                        "fence still sells ferry claw rumors."
+                    )
+                if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                    return (
+                        "The corridor still leads to Nib's market fence — the brass chalk trail "
+                        "wants one honest invent."
+                    )
+                if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                    return (
+                        "The corridor still breathes under Mara's named fear — empty ferry chains "
+                        "after the brass road closed, not living claws."
+                    )
+                return (
+                    "The corridor still breathes toward Mara — pilgrims still fear empty ferry "
+                    "chains after the brass road closed."
+                )
             if flags.get("waterway_market_gossip_sealed"):
                 return (
                     "The corridor still breathes toward the Underground River — kobold claws scratch "
@@ -615,6 +685,13 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "rumor tax hid."
                 )
             if flags.get(FLAG_BREACH_COMPLETE):
+                from .waterway_silt_breach import FLAG_INVENT_SCHEME_DONE
+
+                if flags.get(FLAG_INVENT_SCHEME_DONE):
+                    return (
+                        "The ferry stones stay quiet — leftover brass buyers already quit, and a "
+                        "search still names the closed road."
+                    )
                 return (
                     "The ferry stones are quiet again — the kobold nest slept after you quelled "
                     "the silt breach."

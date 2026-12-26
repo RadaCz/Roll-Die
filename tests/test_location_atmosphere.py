@@ -241,6 +241,66 @@ def test_atmosphere_after_ferry_report_names_the_quiet_watch():
     assert "still fear claws" not in market_line.casefold()
 
 
+def test_atmosphere_after_ferry_watch_names_the_remaining_hawker_and_closed_road():
+    base = dict(
+        chapter_one_complete=True,
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_fought=True,
+        silt_heart_echo_settled=True,
+        silt_heart_echo_steel=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    _, shrine = _hero("The Shrine of the Forgotten", **base)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "hawker" in shrine_line.casefold()
+    assert "warning died" not in shrine_line.casefold()
+
+    _, corridor = _hero("The Sunken Corridor", **base)
+    corridor_line = location_arrival_atmosphere(corridor)
+    assert "hawker" in corridor_line.casefold()
+    assert "kobold claws scratch" not in corridor_line.casefold()
+
+    _, market = _hero("The Goblin Market", **base)
+    market_line = location_arrival_atmosphere(market)
+    assert "rumor tax" in market_line.casefold()
+
+    invent_flags = dict(base, waterway_ferry_rumormonger_stung=True)
+    _, shrine = _hero("The Shrine of the Forgotten", **invent_flags)
+    assert "honest scheme" in location_arrival_atmosphere(shrine).casefold()
+    _, market = _hero("The Goblin Market", **invent_flags)
+    assert "brass chalk ghosts" in location_arrival_atmosphere(market).casefold()
+
+    closed_flags = dict(invent_flags, waterway_brass_invent_scheme_done=True)
+    _, shrine = _hero("The Shrine of the Forgotten", **closed_flags)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "brass road closed" in shrine_line.casefold()
+    assert "warning died" not in shrine_line.casefold()
+
+    _, corridor = _hero("The Sunken Corridor", **closed_flags)
+    corridor_line = location_arrival_atmosphere(corridor)
+    assert "empty ferry chains" in corridor_line.casefold()
+    assert "kobold claws scratch" not in corridor_line.casefold()
+
+    _, market = _hero("The Goblin Market", **closed_flags)
+    assert "brass road is closed" in location_arrival_atmosphere(market).casefold()
+
+    _, river = _hero("The Underground River", **closed_flags)
+    river_line = location_arrival_atmosphere(river)
+    assert "closed road" in river_line.casefold()
+    assert "already quit" in river_line.casefold()
+
+
 def test_atmosphere_after_gossip_seal_names_the_ferry_breach():
     flags = dict(
         chapter_one_complete=True,
