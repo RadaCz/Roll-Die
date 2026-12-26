@@ -39,8 +39,8 @@ describe('firstSessionPlayHint', () => {
 
   it('guides new cellar heroes toward travel and the shrine', () => {
     const hint = firstSessionPlayHint(cellarHero, t);
-    expect(hint).toMatch(/d6/i);
-    expect(hint).toMatch(/shrine/i);
+    expect(hint).toMatch(/survey|cellar/i);
+    expect(hint).toMatch(/shrine|Caldus/i);
     expect(hint).toMatch(/Travel/i);
   });
 
@@ -111,8 +111,8 @@ describe('firstSessionPlayHint', () => {
       t,
     );
     expect(hint).toMatch(/Bojovník může desku vypáčit silou/i);
-    expect(hint).toMatch(/čip d6/i);
-    expect(hint).toMatch(/cestovním čipem ke svatyni/i);
+    expect(hint).toMatch(/prozkoumej sklep/i);
+    expect(hint).toMatch(/cestovní čipy|svatyni/i);
     expect(hint).not.toMatch(/follow Travel toward the shrine/i);
     expect(hint).not.toMatch(/coins or danger —/i);
   });

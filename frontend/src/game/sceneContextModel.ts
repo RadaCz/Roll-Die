@@ -52,6 +52,7 @@ const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> 
   corridor_scribe_chalk_marks: 'study',
   crypt_sarcophagus: 'study',
   crypt_echo_ward: 'study',
+  soft_ledger_book: 'study',
 };
 
 export interface SceneContextView {
@@ -96,6 +97,7 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
   crypt_echo_ward: ['crypt.study_echo_ward', 'crypt.detect_magic_echo_ward'],
   landing_false_toll_rope: ['landing.inspect_toll_rope'],
+  soft_ledger_book: ['soft_ledger.read'],
   wharf_broken_moon_crate: ['wharf.investigate'],
 };
 
@@ -131,6 +133,19 @@ const SHRINE_SCENE_APPROACH_IDS = new Set([
   'shrine.collect_pilgrim_favor',
   'shrine.altar_take',
   'shrine.altar_respect',
+]);
+
+/** Moonbroken toll — social and steel choices with engine-authored costs. */
+const LANDING_SCENE_APPROACH_IDS = new Set([
+  'landing.persuade_rell',
+  'landing.ask_toll_price',
+  'landing.pay_toll',
+  'landing.cut_toll_rope',
+]);
+
+/** Soft Ledger culvert — read ledger before the brass yard. */
+const SOFT_LEDGER_SCENE_APPROACH_IDS = new Set([
+  'soft_ledger.read',
 ]);
 
 function buildSceneApproaches(
@@ -383,7 +398,11 @@ export function buildSceneContextView(
         ? buildSceneApproaches(interactions, MARKET_SCENE_APPROACH_IDS)
         : pkg.location_id === 'The Shrine of the Forgotten'
           ? buildSceneApproaches(interactions, SHRINE_SCENE_APPROACH_IDS)
-          : [];
+          : pkg.location_id === 'The Moonbroken Landing'
+            ? buildSceneApproaches(interactions, LANDING_SCENE_APPROACH_IDS)
+            : pkg.location_id === 'The Soft Ledger Cut'
+              ? buildSceneApproaches(interactions, SOFT_LEDGER_SCENE_APPROACH_IDS)
+              : [];
 
   return {
     locationId: pkg.location_id,

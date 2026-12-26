@@ -1933,7 +1933,7 @@ export function firstSessionPlayHint(
   }
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const base = t(
-      'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.',
+      'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.',
     );
     return classHint ? `${classHint} ${base}` : base;
   }

@@ -960,7 +960,7 @@ function ExploreDiceChipButton({
       data-explore-phase={explorePhase}
       data-interaction-id={chip.key}
       data-action={chip.action ?? ''}
-      title={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${chip.action ? ` (${t(chip.action)})` : ''}`}
+      title={`${t(chip.label)} — ${t('Search the area for tracks, coin, or trouble')}${chip.action ? ` (${t(chip.action)})` : ''}`}
       className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${spinning ? ' explore-dice-chip--active' : ''}${settled ? ' explore-dice-chip--landed' : ''}`}
       disabled={busy || !chip.action}
       aria-label={`${shortLabel}${faceValue !== null ? ` — ${faceValue}` : ''}${idleRoll !== null && !pendingExplore ? ` — ${t('Last exploration roll')}: ${idleRoll}` : ''}`}
@@ -1590,7 +1590,7 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
-            <p>{t('The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.')}</p>
+            <p>{t('Explore searches the scene — tracks, loot, or a fight may follow. Scene chips handle travel, NPCs, and quests.')}</p>
             <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
             <p>{t('In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.')}</p>
           </div>

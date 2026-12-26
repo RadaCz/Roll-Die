@@ -139,20 +139,22 @@ const cs: Record<string, string> = {
     'Zastrašení může Rella jednou zatlačit — přesvědčení i zaplacení mýtného pořád fungují.',
   'Echo Ward haunt': 'Ozvěnová strašidla',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
-  'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
-    'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
+  'Tap Explore to search the area. Each survey can reveal tracks, gold, or danger.':
+    'Klepni na Prozkoumat a prohledej okolí. Každý průzkum může přinést stopy, zlato i nebezpečí.',
+  'Explore searches the scene — tracks, loot, or a fight may follow. Scene chips handle travel, NPCs, and quests.':
+    'Prozkoumání projde scénu — mohou vyjít stopy, kořist i boj. Scénové čipy řeší cestování, NPC a úkoly.',
+  'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.':
+    'Až budeš připraven, prozkoumej sklep — mohou se ukázat stopy, mince i nebezpečí. Cestovní čipy otevřou cestu ke Caldovi ve svatyni.',
+  'Search the area for tracks, coin, or trouble':
+    'Prohledej okolí — stopy, mince nebo nebezpečí',
   'Got it': 'Rozumím',
   'Explore tip': 'Průzkum kostkou',
   'Combat tip': 'Tip k boji',
   'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
     'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
-  'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
-    'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
-  'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.':
-    'Klepni na čip d6 — můžeš najít stopy, mince i nebezpečí. Až se otevře cesta, pokračuj cestovním čipem ke svatyni.',
   'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
     'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
   'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.':
@@ -1922,9 +1924,9 @@ const cs: Record<string, string> = {
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Explore roll': 'Výsledek průzkumu',
   'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
+  'Rolling explore…': 'Průzkum…',
   'Roll explore d6': 'Hod průzkum 1d6',
   'Explore roll: {n}': 'Průzkum: {n}',
-  'Rolling explore…': 'Hodí kostkou…',
   'Last exploration roll': 'Poslední hod průzkumu',
   'Turns played: {n}': 'Odehraných tahů: {n}',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',

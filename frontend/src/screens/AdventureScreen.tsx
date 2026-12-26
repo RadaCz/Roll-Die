@@ -403,7 +403,7 @@ export function AdventureScreen(props: PlayScreenProps) {
               aria-label={t('Explore tip')}
             >
               {initialCellarTip ? coaching : (
-                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+                <p>{t('Tap Explore to search the area. Each survey can reveal tracks, gold, or danger.')}</p>
               )}
               <button
                 type="button"
