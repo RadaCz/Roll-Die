@@ -344,6 +344,21 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                             "against the remaining smuggler path."
                         )
                     if flags.get(FLAG_INVENT_SCHEME_DONE):
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "Nib's board is quiet — the brass road is closed, and a quiet "
+                                "ferry lantern now hangs on the river hook."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "Nib's board still carries pilgrim fear — empty ferry chains "
+                                "after you left the snapped lantern unlit."
+                            )
                         return (
                             "Nib's board only carries pilgrim fear now — the brass road is closed, "
                             "and leftover chalk ghosts are not fresh runners."
@@ -570,6 +585,21 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                         "wants one honest invent."
                     )
                 if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_LANTERN_HUNG,
+                        FLAG_FERRY_LANTERN_REFUSED,
+                    )
+
+                    if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                        return (
+                            "The corridor still breathes under Mara's named fear — a quiet ferry "
+                            "lantern now hangs on the river hook, and empty chains read as empty."
+                        )
+                    if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                        return (
+                            "The corridor still breathes under Mara's named fear — empty ferry "
+                            "chains after you left the snapped lantern unlit."
+                        )
                     return (
                         "The corridor still breathes under Mara's named fear — empty ferry chains "
                         "after the brass road closed, not living claws."
@@ -660,6 +690,21 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 )
             if flags.get("echo_ward_fought"):
                 if flags.get("waterway_brass_invent_scheme_done"):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_LANTERN_HUNG,
+                        FLAG_FERRY_LANTERN_REFUSED,
+                    )
+
+                    if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                        return (
+                            "Scraped brass dust still glints where the haunt fell — a quiet ferry "
+                            "lantern hangs on the far-bank hook, not in this crypt."
+                        )
+                    if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                        return (
+                            "Scraped brass dust still glints where the haunt fell — empty ferry "
+                            "chains still worry pilgrims after you left the lantern unlit."
+                        )
                     return (
                         "Scraped brass dust still glints where the haunt fell — the brass road is "
                         "closed, and leftover pilgrim fear lives on the far bank, not in this crypt."

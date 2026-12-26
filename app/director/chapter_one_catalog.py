@@ -3125,7 +3125,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.extend(river_brass_interactions(character, survey_ix=_survey_ix))
         river_slug = location_slug(RIVER)
         clue_key = clue_flag(river_slug)
-        if not flags.get(clue_key):
+        if not flags.get(clue_key) and not river_crossing_complete(flags):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.inspect_chain",

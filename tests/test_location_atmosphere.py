@@ -326,6 +326,22 @@ def test_atmosphere_after_ferry_watch_names_the_remaining_hawker_and_closed_road
     assert "brass road is closed" in crypt_line.casefold()
     assert "not binding rope" not in crypt_line.casefold()
 
+    hung_flags = dict(leftover_flags, waterway_ferry_lantern_hung=True)
+    _, corridor = _hero("The Sunken Corridor", **hung_flags)
+    corridor_line = location_arrival_atmosphere(corridor)
+    assert "quiet ferry lantern" in corridor_line.casefold()
+    assert "empty ferry chains after the brass road closed" not in corridor_line.casefold()
+
+    _, market = _hero("The Goblin Market", **hung_flags)
+    market_line = location_arrival_atmosphere(market)
+    assert "quiet ferry lantern" in market_line.casefold()
+    assert "leftover chalk ghosts" not in market_line.casefold()
+
+    _, crypt = _hero("The Forgotten Crypt", **hung_flags)
+    crypt_line = location_arrival_atmosphere(crypt)
+    assert "quiet ferry lantern" in crypt_line.casefold()
+    assert "leftover pilgrim fear" not in crypt_line.casefold()
+
 
 def test_atmosphere_after_gossip_seal_names_the_ferry_breach():
     flags = dict(

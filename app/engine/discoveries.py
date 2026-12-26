@@ -911,6 +911,35 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     ):
         slug = location_slug(loc)
         key = clue_flag(slug)
+        from .waterway_arc import river_crossing_complete
+
+        if river_crossing_complete(flags):
+            first_log = not flags.get(key)
+            if first_log:
+                flags[key] = True
+            if flags.get("waterway_ferry_lantern_hung"):
+                lines = [
+                    "A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.",
+                    "The crypt side remains open to you.",
+                ]
+            elif flags.get("waterway_ferry_lantern_refused"):
+                lines = [
+                    "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.",
+                    "The crypt side remains open to you.",
+                ]
+            elif flags.get(FLAG_RIVER_CHAIN_SECURED) or flags.get("mc_river_chain_secured"):
+                lines = [
+                    "The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."
+                ]
+            elif flags.get("river_shard_parted"):
+                lines = [
+                    "The water still remembers the Echo shard's silence — the crypt side stays reachable."
+                ]
+            else:
+                lines = [
+                    "You already crossed these links — the crypt side remains open to you."
+                ]
+            return TurnResult(action, lines, first_log, costs_adventure_mana=False)
         if not flags.get(key):
             flags[key] = True
             location = LOCATIONS[loc]
@@ -923,16 +952,6 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 True,
                 costs_adventure_mana=False,
             )
-        from .waterway_arc import river_crossing_complete
-
-        if river_crossing_complete(flags):
-            if flags.get(FLAG_RIVER_CHAIN_SECURED):
-                line = "The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."
-            elif flags.get("river_shard_parted"):
-                line = "The water still remembers the Echo shard's silence — the crypt side stays reachable."
-            else:
-                line = "You already crossed these links — the crypt side remains open to you."
-            return TurnResult(action, [line], False, costs_adventure_mana=False)
         return TurnResult(
             action,
             [

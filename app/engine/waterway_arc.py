@@ -95,11 +95,14 @@ def _fold(action: str) -> str:
 
 
 def river_crossing_complete(flags: dict) -> bool:
-    """Any successful Underground River approach (Athletics / Acrobatics / Echo shard)."""
+    """Any successful Underground River approach, or later proof the crypt route is already open."""
     return bool(
         flags.get(FLAG_RIVER_CHAIN_SECURED)
         or flags.get(FLAG_RIVER_ACROBATICS_CROSSED)
         or flags.get(FLAG_RIVER_SHARD_PARTED)
+        or flags.get("mc_river_chain_secured")
+        or flags.get("river_brass_scavenge_complete")
+        or flags.get("echo_ward_complete")
     )
 
 

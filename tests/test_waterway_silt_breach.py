@@ -1041,6 +1041,45 @@ def test_ferry_lantern_buy_then_hang_closes_leftover_fear(monkeypatch):
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "The brass road is closed"
     assert "ferry lantern holds" in overlay["objective_hint"].casefold()
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "river.post_brass_buyer_read" not in chip_ids
+    assert "river.inspect_chain" not in chip_ids
+    assert "river.secure_chain" not in chip_ids
+    from app.engine.discoveries import try_focused_inspect
+
+    inspect = try_focused_inspect(hero, "inspect the broken ferry chain")
+    assert inspect is not None
+    joined = " ".join(inspect.events).casefold()
+    assert "quiet lantern hangs" in joined
+    assert "dragged it into the dark" not in joined
+
+    def _always_fail(self, character, skill, dc):
+        return SimpleNamespace(total=3), False, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_fail.__get__(game, GameEngine))
+    repeat = try_post_brass_creative_intent(
+        game, hero, "search the river for leftover brass buyers"
+    )
+    assert repeat is not None
+    repeat_joined = " ".join(repeat.events).casefold()
+    assert "hung ferry lantern still holds" in repeat_joined
+    assert "ask mara" not in repeat_joined
+
+
+def test_echo_complete_river_does_not_reopen_chapter_one_chain():
+    from app.director.chapter_one_catalog import build_available_interactions
+    from app.engine.discoveries import try_focused_inspect
+
+    game, hero = _post_gossip_hero()
+    hero.location = "The Underground River"
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "river.inspect_chain" not in chip_ids
+    assert "river.secure_chain" not in chip_ids
+    inspect = try_focused_inspect(hero, "inspect the broken ferry chain")
+    assert inspect is not None
+    joined = " ".join(inspect.events).casefold()
+    assert "already crossed" in joined or "crypt side remains open" in joined
+    assert "dragged it into the dark" not in joined
 
 
 def test_ferry_lantern_l10_hang_does_not_claim_discarded_xp(monkeypatch):

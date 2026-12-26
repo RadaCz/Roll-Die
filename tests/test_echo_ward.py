@@ -608,7 +608,8 @@ def test_echo_residue_chips_surface_in_scene_package():
 
 
 def test_mara_pilgrim_pier_tip_after_soft_ledger_hush_lowers_river_dc():
-    """Bind payoff: Soft Ledger hush door → ask Mara about pilgrim pier → easier ferry DCs."""
+    """Bind payoff: Soft Ledger hush door → ask Mara about pilgrim pier → easier ferry DCs.
+    After Echo Ward is complete the crypt route is already open, so the chain puzzle stays closed."""
     from app.director.chapter_one_catalog import CORRIDOR
     from app.engine.discoveries import RIVER_CHAIN_ATHLETICS_DC, clue_flag, location_slug
     from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
@@ -649,10 +650,11 @@ def test_mara_pilgrim_pier_tip_after_soft_ledger_hush_lowers_river_dc():
 
     game.skill_check = fake_check  # type: ignore[method-assign]
     secure, _ = game.resolve_action(hero, "secure the ferry chain", None)
-    assert secure.state_changed
-    assert seen == [RIVER_CHAIN_ATHLETICS_DC - 2]
+    assert not secure.state_changed
+    assert seen == []
     joined = " ".join(secure.events).casefold()
-    assert "pilgrim pier" in joined or "mara" in joined
+    assert "already open" in joined
+    assert "dragged" not in joined
 
 
 def test_begin_story_combat_rolls_initiative():

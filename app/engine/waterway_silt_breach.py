@@ -788,11 +788,35 @@ def try_post_brass_creative_intent(
             "challenge_id": "waterway_post_brass_river_read",
         }
         if not success:
+            if flags.get(FLAG_POST_BRASS_BUYERS_READ):
+                if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit, "
+                        "and the hung ferry lantern still holds."
+                    )
+                elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit, "
+                        "and the snapped ferry hook stays dark."
+                    )
+                else:
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit; "
+                        "the snapped lantern hook still marks where runners left."
+                    )
+            elif flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                fail_line = (
+                    "Black water hides who still trades brass — try another angle at the crossing."
+                )
+            else:
+                fail_line = (
+                    "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear."
+                )
             return TurnResult(
                 action,
                 [
                     f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
-                    "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.",
+                    fail_line,
                 ],
                 True,
                 save_facts={"skill": skill_facts},
@@ -804,6 +828,15 @@ def try_post_brass_creative_intent(
             "Caldus burned the gossip chalk.",
             "The brass road stays closed; you still own travel chips and every honest scheme in free text.",
         ]
+        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+            events[1] = (
+                "No fresh buyers — a quiet lantern already hangs on the snapped ferry hook, "
+                "and empty chains read as empty."
+            )
+        elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
+            events[1] = (
+                "No fresh buyers — the snapped ferry hook stays dark after you left the lantern unlit."
+            )
         if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
             flags[FLAG_POST_BRASS_BUYERS_READ] = True
             from app.campaign_facts import record_fact_for_quest_flag

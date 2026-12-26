@@ -785,6 +785,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         return out
     from app.engine.waterway_silt_breach import (
         FLAG_INVENT_SCHEME_DONE,
+        FLAG_POST_BRASS_BUYERS_READ,
         breach_report_pending,
         ferry_standing_pending,
         silt_breach_eligible,
@@ -1169,7 +1170,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 ),
             )
         )
-    if post_brass_river_reads:
+    if post_brass_river_reads and not flags.get(FLAG_POST_BRASS_BUYERS_READ):
         out.append(
             interaction_to_dict(
                 interaction_id="river.post_brass_buyer_read",
