@@ -243,6 +243,24 @@ function buildClassFeatureActions(
       );
     }
   }
+  if (
+    character.character_class === 'cleric'
+    && (character.level ?? 1) >= 10
+    && character.divine_intervention_available
+    && playerTurn
+  ) {
+    featureActions.push(
+      wrap(character, playerTurn, economy, t, {
+        id: 'divine_intervention',
+        kind: 'class_feature',
+        label: t('Divine Intervention'),
+        description: t('Action: call for divine aid. Success restores you to full HP.'),
+        icon: 'feature',
+        action: 'divine intervention',
+        economySlot: 'action',
+      }),
+    );
+  }
   if (character.character_class === 'fighter' && character.second_wind_available && playerTurn) {
     featureActions.push(
       wrap(character, playerTurn, economy, t, {

@@ -63,6 +63,9 @@ export interface Character {
   extra_attack_available?: boolean;
   uncanny_dodge_available?: boolean;
   destroy_undead_available?: boolean;
+  evasion_available?: boolean;
+  indomitable_available?: boolean;
+  divine_intervention_available?: boolean;
   hardcore_mode?: boolean;
   run_seed?: number | null;
   run_label?: string | null;

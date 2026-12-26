@@ -1336,6 +1336,9 @@ const cs: Record<string, string> = {
   'Action: gain {distance} more movement this turn.':
     'Akce: získáš dalších {distance} pohybu v tomto tahu.',
   'Spell slots: {summary}.': 'Kouzelné sloty: {summary}.',
+  'Divine Intervention': 'Božský zásah',
+  'Action: call for divine aid. Success restores you to full HP.':
+    'Akce: požádej o božskou pomoc. Úspěch tě vyléčí na plné životy.',
   'Action Surge': 'Příval akce',
   'Take one additional action this turn (once per short rest).':
     'Proveď jednu další akci v tomto tahu (jednou za krátký odpočinek).',

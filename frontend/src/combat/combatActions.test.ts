@@ -638,6 +638,18 @@ describe('combatActions', () => {
     expect(attackSingle?.description).not.toMatch(/Extra Attack/);
   });
 
+  it('surfaces Divine Intervention for a level 10 cleric', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric',
+      level: 10,
+      divine_intervention_available: true,
+      channel_divinity_available: false,
+    };
+    const deck = buildCombatActionDeck(cleric, spells, t);
+    expect(deck.classPowerActions.some(a => a.id === 'divine_intervention' && !a.disabled)).toBe(true);
+  });
+
   it('surfaces Second Wind on class power strip without opening spell panel', () => {
     const wind = {
       ...fighter,
