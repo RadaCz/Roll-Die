@@ -1015,7 +1015,9 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
 export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
   const key = chip.key.toLowerCase();
   return (
-    key === 'corridor.inspect_brass_token'
+    key === 'corridor.inspect_tracks'
+    || key === 'corridor.follow_tracks_to_shrine'
+    || key === 'corridor.inspect_brass_token'
     || key === 'corridor.follow_scribe_chalk'
     || key === 'corridor.press_vault_chorus_tip'
     // This is the authored Echo Ward continuation leg. It is emitted from the

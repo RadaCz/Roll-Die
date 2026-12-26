@@ -1081,7 +1081,9 @@ export function ActionComposer(props: PlayScreenProps) {
   // leg. A specific continuation route is a primary move (not overflow), while
   // the generic map opener stays available through More actions.
   const contextChips = sceneChips.filter(chip => !isTravelChip(chip));
-  const pinnedCellarInspect = contextChips.find(chip => chip.key === 'cellar.inspect_panel');
+  const pinnedSceneInspect = contextChips.find(
+    chip => chip.key === 'cellar.inspect_panel' || chip.key === 'corridor.inspect_tracks',
+  );
   const scenePkg = scenePackageForCharacter(character);
   const rankedContextChips = [...contextChips].sort((left, right) => {
     const scoreDelta = scorePlayChip(right, character, scenePkg) - scorePlayChip(left, character, scenePkg);
@@ -1129,27 +1131,27 @@ export function ActionComposer(props: PlayScreenProps) {
   ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
   const contextCap = specificTravelChip ? 2 : 3;
   const orderedContextChips = [
-    ...(pinnedCellarInspect ? [pinnedCellarInspect] : []),
-    ...authoredPriorityContext.filter(chip => chip.key !== pinnedCellarInspect?.key),
-    ...(objectiveContext && objectiveContext.key !== pinnedCellarInspect?.key
+    ...(pinnedSceneInspect ? [pinnedSceneInspect] : []),
+    ...authoredPriorityContext.filter(chip => chip.key !== pinnedSceneInspect?.key),
+    ...(objectiveContext && objectiveContext.key !== pinnedSceneInspect?.key
       && !authoredPriorityContext.some(chip => chip.key === objectiveContext.key)
       ? [objectiveContext]
       : []),
     ...(backgroundFeatureContext
-      && backgroundFeatureContext.key !== pinnedCellarInspect?.key
+      && backgroundFeatureContext.key !== pinnedSceneInspect?.key
       && backgroundFeatureContext.key !== objectiveContext?.key
       && !authoredPriorityContext.some(chip => chip.key === backgroundFeatureContext.key)
       ? [backgroundFeatureContext]
       : []),
     ...(classCapabilityContext
-      && classCapabilityContext.key !== pinnedCellarInspect?.key
+      && classCapabilityContext.key !== pinnedSceneInspect?.key
       && classCapabilityContext.key !== objectiveContext?.key
       && classCapabilityContext.key !== backgroundFeatureContext?.key
       && !authoredPriorityContext.some(chip => chip.key === classCapabilityContext.key)
       ? [classCapabilityContext]
       : []),
     ...rankedContextChips.filter(
-      chip => chip.key !== pinnedCellarInspect?.key
+      chip => chip.key !== pinnedSceneInspect?.key
         && !authoredPriorityContext.some(priorityChip => priorityChip.key === chip.key)
         && chip.key !== objectiveContext?.key
         && chip.key !== backgroundFeatureContext?.key
