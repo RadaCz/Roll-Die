@@ -396,7 +396,7 @@ export function CharacterWizard({
           <ClassGrid catalog={catalog} classKey={classKey} setClassKey={setClassKey} t={t} />
           {classKey === 'cleric' && (
             <p className="wizard-note" role="note">
-              {t('Life Domain (MVP)')}: {t('Disciple of Life bonus on healing spells; Bless and Cure Wounds always prepared.')}
+              {t('Life Domain (MVP)')}: {t('Disciple of Life bonus on modeled healing spells; Bless and Cure Wounds always prepared.')}
             </p>
           )}
         </div>

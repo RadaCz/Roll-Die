@@ -439,8 +439,8 @@ const cs: Record<string, string> = {
   'No entries match this filter yet.': 'Žádné záznamy v tomto filtru.',
   'Main quest and progress': 'Hlavní úkol a postup',
   'Open spell rules reference': 'Otevřit pravidla kouzel',
-  'This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.':
-    'Tato třída v aktuální kapitole nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
+  'This class does not cast spells. Fighters and Rogues use weapons and skills instead.':
+    'Tato třída nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
   'Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.':
     'Hrdina zatím nemá naučená kouzla. Získáš je postupem — při level-upu nebo v dobrodružství.',
   'Your hero has no prepared spells yet. Level up or learn spells through play when the engine grants them.':
@@ -770,8 +770,8 @@ const cs: Record<string, string> = {
   'Divine Domain': 'Božská doména',
   'Life Domain (MVP)': 'Doména života (MVP)',
   'Disciple of Life': 'Učedník života',
-  '+2 + spell level whenever a healing spell restores HP':
-    '+2 + úroveň kouzla, kdykoli léčivé kouzlo obnoví životy',
+  '+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.':
+    '+2 + úroveň kouzla, kdykoli modelované léčivé kouzlo obnoví životy. Pomoc tento bonus nedostane.',
   Spellbook: 'Grimoár',
   'Known spells': 'Známá kouzla',
   'spells known': 'známých kouzel',
@@ -803,8 +803,8 @@ const cs: Record<string, string> = {
     'Plížení pro výhodu ke Kradmému útoku.',
   'Bonus action: recover 1d10 + level HP (once per rest).':
     'Bonusová akce: obnoví 1k10 + úroveň ŽP (jednou za odpočinek).',
-  'Disciple of Life bonus on healing spells; Bless and Cure Wounds always prepared.':
-    'Bonus Učedníka života na léčení; Požehnání a Léčení ran vždy připraveny.',
+  'Disciple of Life bonus on modeled healing spells; Bless and Cure Wounds always prepared.':
+    'Bonus Učedníka života na modelovaná léčivá kouzla; Požehnání a Léčení ran vždy připraveny.',
   'Bless and Cure Wounds are already prepared. Choose four other 1st-level spells.':
     'Požehnání a Léčení ran už máš připravené. Vyber čtyři další kouzla 1. úrovně.',
   Progress: 'Postup',
@@ -1367,8 +1367,8 @@ const cs: Record<string, string> = {
   'Divine Intervention': 'Božský zásah',
   'Death Ward': 'Ochrana před smrtí',
   'The first drop to 0 HP leaves you at 1 HP, then the ward ends.': 'První pád na 0 životů tě nechá na 1 životě a ochrana skončí.',
-  'Action: call for divine aid. Success restores you to full HP.':
-    'Akce: požádej o božskou pomoc. Úspěch tě vyléčí na plné životy.',
+  'Action: call for divine aid. Success restores you to full HP and turns a current undead foe.':
+    'Akce: požádej o božskou pomoc. Úspěch tě vyléčí na plné životy a zažene současného nemrtvého protivníka.',
   'Action Surge': 'Příval akce',
   'Take one additional action this turn (once per short rest).':
     'Proveď jednu další akci v tomto tahu (jednou za krátký odpočinek).',

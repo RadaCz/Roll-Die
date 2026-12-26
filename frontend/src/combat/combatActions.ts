@@ -254,7 +254,7 @@ function buildClassFeatureActions(
         id: 'divine_intervention',
         kind: 'class_feature',
         label: t('Divine Intervention'),
-        description: t('Action: call for divine aid. Success restores you to full HP.'),
+        description: t('Action: call for divine aid. Success restores you to full HP and turns a current undead foe.'),
         icon: 'feature',
         action: 'divine intervention',
         economySlot: 'action',

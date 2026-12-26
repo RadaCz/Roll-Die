@@ -135,8 +135,13 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(displayEncounterPlannerMonster('goblin', 'cs')).not.toBe('Gobliní zvěd');
     expect(displayInventoryLabel('holy symbol', 'cs')).toBe('svatý symbol');
     expect(displayInventoryLabel('pouch with 15 gp', 'cs')).toBe('měšec s 15 zl');
-    expect(t('+2 + spell level whenever a healing spell restores HP')).toMatch(/léčivé kouzlo/);
-    expect(t('+2 + spell level whenever a healing spell restores HP')).not.toMatch(/healing spell/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).toMatch(/modelované léčivé kouzlo/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).not.toMatch(/healing spell/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).toMatch(/Pomoc/);
+    expect(t('This class does not cast spells. Fighters and Rogues use weapons and skills instead.')).toBe(
+      'Tato třída nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
+    );
+    expect(t('Action: call for divine aid. Success restores you to full HP and turns a current undead foe.')).toMatch(/nemrtvého/);
     expect(t('Scholarly training reveals lore in the Vault of Echoes.')).toMatch(/Komnatě ozvěn/);
     expect(t('Search your spellbook')).toBe('Hledat v grimoáru');
     expect(t('Casting time')).toBe('Doba vyvolávání');

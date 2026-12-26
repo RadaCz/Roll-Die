@@ -103,7 +103,7 @@ export function classFeatureLines(character: Character, t: (value: string) => st
     lines.push({
       key: 'disciple',
       label: t('Disciple of Life'),
-      detail: t('+2 + spell level whenever a healing spell restores HP'),
+      detail: t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.'),
     });
     if (level >= 2) {
       const maxUses = level >= 6 ? 2 : 1;
@@ -145,7 +145,7 @@ export function classFeatureLines(character: Character, t: (value: string) => st
       lines.push({
         key: 'divine_intervention',
         label: t('Divine Intervention'),
-        detail: t('Action: call for divine aid. Success restores you to full HP.'),
+        detail: t('Action: call for divine aid. Success restores you to full HP and turns a current undead foe.'),
         status: locked || character.divine_intervention_available === false
           ? t('Spent until long rest')
           : t('Ready'),

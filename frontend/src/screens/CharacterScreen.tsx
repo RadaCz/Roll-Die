@@ -553,7 +553,7 @@ export function CharacterScreen({
             <p>
               {hasSpellcasting
                 ? t('Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.')
-                : t('This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.')}
+                : t('This class does not cast spells. Fighters and Rogues use weapons and skills instead.')}
             </p>
             {onOpenTools && (
               <button type="button" className="text-button" onClick={onOpenTools}>{t('Open spell rules reference')}</button>
