@@ -70,6 +70,21 @@ describe('combat victory screen facts', () => {
     expect(shouldRetainCombatSurface(true, false, 0, events, resolution)).toBe(false);
   });
 
+  it('retains when lethal save-fail pins spell_damage with foe HP even without beat_focus', () => {
+    const events = ['Goblin scout is defeated. You gain 50 XP.'];
+    const resolution = {
+      beats: [{
+        kind: 'spell_damage' as const,
+        actor: 'hero',
+        spell_name: 'Poison Spray',
+        subtype: 'saving_throw',
+        success: false,
+        enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+      }],
+    };
+    expect(shouldRetainCombatSurface(true, false, 10, events, resolution)).toBe(true);
+  });
+
   it('does not retain when combat ends without a victory extract (defeat / flee recovery)', () => {
     const resolution = {
       beats: [{ kind: 'attack' as const, outcome: 'miss' }],

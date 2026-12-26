@@ -77,8 +77,15 @@ export function shouldRetainCombatSurface(
   if (resolution.combat_beat_focus?.last_hero_beat_index != null) return true;
   const beats = resolution.beats;
   if (!Array.isArray(beats) || beats.length === 0) return false;
+  const chipBeatKinds = new Set([
+    'attack',
+    'spell',
+    'spell_damage',
+    'skill_check',
+    'check',
+  ]);
   return beats.some(
     (beat) => typeof beat === 'object' && beat != null && 'kind' in beat
-      && (beat.kind === 'attack' || beat.kind === 'spell' || beat.kind === 'skill_check'),
+      && chipBeatKinds.has(String(beat.kind)),
   );
 }
