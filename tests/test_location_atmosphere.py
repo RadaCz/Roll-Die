@@ -206,6 +206,24 @@ def test_silt_heart_continuation_replaces_stale_chapter_question_atmosphere():
     assert "warning died" not in open_ledger.casefold()
 
 
+def test_market_atmosphere_after_pilgrim_watch_names_fence_rumors():
+    _, hero = _hero(
+        "The Goblin Market",
+        chapter_one_complete=True,
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_fought=True,
+        silt_heart_echo_settled=True,
+        silt_heart_echo_steel=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+    )
+    line = location_arrival_atmosphere(hero)
+    assert "wet brass rumors" in line.casefold()
+    assert "haunt you broke in steel" not in line.casefold()
+
+
 def test_return_travel_narrates_post_chapter_corridor():
     game, hero = _hero(
         "The Whispering Cellar",

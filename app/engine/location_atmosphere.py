@@ -202,6 +202,28 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == MARKET:
+        if flags.get("silt_heart_echo_settled") and flags.get("waterway_river_ledger_closed"):
+            from .waterway_silt_coda import (
+                waterway_fence_chalk_pending,
+                waterway_fence_line_pending,
+                waterway_gossip_seal_pending,
+            )
+
+            if waterway_fence_line_pending(flags):
+                return (
+                    "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — "
+                    "shrine brass stopped moving through the silt, and his fence still sells the leftover talk."
+                )
+            if waterway_fence_chalk_pending(flags):
+                return (
+                    "Nib taps the loose fence board behind his stall — post-war pilgrims still buy "
+                    "rumors written in wet brass chalk."
+                )
+            if waterway_gossip_seal_pending(flags):
+                return (
+                    "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor "
+                    "line before pilgrims pay Nib's fence tax again."
+                )
         if flags.get("echo_ward_bound"):
             return (
                 "Nib's stall still glitters, but pilgrims whisper about a warning charm — "
