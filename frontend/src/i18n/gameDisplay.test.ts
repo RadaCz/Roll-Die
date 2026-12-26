@@ -711,6 +711,11 @@ describe('cellar approach failure Czech presentation', () => {
       'Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.';
     expect(presentEngineEventLine(crossing, 'cs')).toMatch(/Lite i Normal vyhodnotí test dovednosti/);
     expect(presentEngineEventLine(crossing, 'cs')).not.toMatch(/prepared chips|připravených čipů/i);
+    const cellarQuestion =
+      'Zkoušíš: co je v tomhle sklepě?. V The Whispering Cellar si všímáš kontextu scény — A cold draft curls around the old stone stairs. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.';
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).toMatch(/Šeptajícím sklepě/);
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).toMatch(/Studený průvan/);
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).not.toMatch(/The Whispering Cellar|cold draft/i);
     const sting =
       'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.';
     expect(presentEngineEventLine(sting, 'cs')).toMatch(/18 zl/);

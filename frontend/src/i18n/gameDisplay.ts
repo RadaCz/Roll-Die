@@ -10,6 +10,7 @@ type LocationEntry = string | {
   acc?: string;
   ins?: string;
   dat?: string;
+  in_cs?: string;
 };
 
 function locationNom(key: string): string {
@@ -139,6 +140,20 @@ function rewriteCsStoredPlaceCases(line: string): string {
   for (const entry of entries) {
     output = output.split(`Cestuješ do místa ${entry.nom}`).join(`Cestuješ do ${entry.gen}`);
     output = output.split(`od ${entry.nom}`).join(`od ${entry.gen}`);
+  }
+  const placeIns = Object.entries(locations)
+    .map(([canonical, entry]) => {
+      if (typeof entry === 'string' || !entry.in_cs) return null;
+      return { canonical, nom: entry.nom, inCs: entry.in_cs };
+    })
+    .filter((entry): entry is { canonical: string; nom: string; inCs: string } => Boolean(entry))
+    .sort((left, right) => right.canonical.length - left.canonical.length);
+  for (const entry of placeIns) {
+    const headed = entry.inCs[0].toUpperCase() + entry.inCs.slice(1);
+    output = output.split(`V ${entry.canonical}`).join(headed);
+    output = output.split(`v ${entry.canonical}`).join(entry.inCs);
+    output = output.split(`V ${entry.nom}`).join(headed);
+    output = output.split(`v ${entry.nom}`).join(entry.inCs);
   }
   return output;
 }
@@ -1389,7 +1404,7 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
   if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
   const knownNarration = presentKnownNarrationLine(trimmed, locale);
-  if (knownNarration !== trimmed) return knownNarration;
+  if (knownNarration !== trimmed) return localizeEmbeddedSceneNames(knownNarration, locale);
   const arrival = displayArrivalBeat(trimmed, locale);
   if (arrival !== trimmed) return arrival;
   return localizeMechanicsLine(line, locale);
@@ -2169,6 +2184,12 @@ export function presentKnownNarrationLine(line: string, locale: Locale): string 
   if (locale !== 'cs' || !line.trim()) return line;
   let localized = line.trim();
   for (const [english, czech] of Object.entries(CHAPTER_ONE_KNOWN_LINES_CS).sort(
+    ([left], [right]) => right.length - left.length,
+  )) {
+    if (localized.includes(english)) localized = localized.split(english).join(czech);
+  }
+  const arrivalBeats = (chapterCatalog as { arrival_beats_cs?: Record<string, string> }).arrival_beats_cs ?? {};
+  for (const [english, czech] of Object.entries(arrivalBeats).sort(
     ([left], [right]) => right.length - left.length,
   )) {
     if (localized.includes(english)) localized = localized.split(english).join(czech);
