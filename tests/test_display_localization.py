@@ -151,6 +151,36 @@ def test_market_fence_line_arrival_beat_cs():
     assert display_arrival_beat(beat, "en") == beat
 
 
+def test_closed_brass_road_arrival_beats_cs():
+    beats = (
+        (
+            "Caldus keeps the brass road closed — Mara in the corridor can still "
+            "name leftover pilgrim fear, and the river still wants a buyer search.",
+            "mosaznou cestu uzavřenou",
+        ),
+        (
+            "Nib's board only carries pilgrim fear now — the brass road is closed, "
+            "and leftover chalk ghosts are not fresh runners.",
+            "mosazná cesta je uzavřená",
+        ),
+        (
+            "The corridor still breathes toward Mara — pilgrims still fear empty ferry "
+            "chains after the brass road closed.",
+            "prázdných přívozních řetězů",
+        ),
+        (
+            "The ferry stones stay quiet — leftover brass buyers already quit, and a "
+            "search still names the closed road.",
+            "uzavřenou cestu",
+        ),
+    )
+    for beat, expected in beats:
+        cs = display_arrival_beat(beat, "cs")
+        assert expected in cs
+        assert "brass road" not in cs
+        assert display_arrival_beat(beat, "en") == beat
+
+
 def test_corridor_mara_arrival_beat_cs_diacritics():
     beat = "Mara, a lantern-bearing scavenger, warns that something follows the waterway."
     cs = display_arrival_beat(beat, "cs")
