@@ -53,12 +53,21 @@ export async function resolvePendingReactionForE2E(
 
 /** Resolve the real L4 choice in UI journeys before another control click. */
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
-  // After reload, wait for account bootstrap before checking the modal. The main
-  // navigation is rendered with the restored character, including a pending L4 choice.
-  await expect(
-    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
-  ).toBeVisible({ timeout: 60_000 });
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  if (!(await abilityChoice.isVisible().catch(() => false))) {
+    return false;
+  }
+  // After reload, bootstrap may lag — but never block combat-only polls on nav when no choice shows.
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  await expect
+    .poll(async () => {
+      if (await abilityChoice.isVisible().catch(() => false)) return true;
+      if (await nav.isVisible().catch(() => false)) return true;
+      if (await combatDeck.isVisible().catch(() => false)) return true;
+      return false;
+    }, { timeout: 60_000, intervals: [200, 400, 800] })
+    .toBe(true);
   if (!(await abilityChoice.isVisible().catch(() => false))) return false;
 
   // A level-up can arrive in the same stream turn that ends combat. Wait for
@@ -572,6 +581,51 @@ export async function startCellarCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Player-visible recovery before cellar engage — revive/continue/long rest; API revive only as last resort. */
+export async function recoverBeforeCellarEngageViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await syncPlayScreen(page);
+  let state = await fetchCharacterState(request, token, characterId);
+  if ((state.hp ?? 1) <= 0) {
+    const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await revive.isVisible().catch(() => false)) {
+      await revive.click();
+      await waitForGameScreenIdle(page);
+    } else {
+      await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+    }
+    await expect.poll(
+      async () => (await fetchCharacterState(request, token, characterId)).hp ?? 0,
+      { timeout: 30_000 },
+    ).toBeGreaterThan(0);
+    await syncPlayScreen(page);
+    state = await fetchCharacterState(request, token, characterId);
+  }
+  if (isMvpCombatDefeatRecovery(state)) {
+    await dismissTurnMomentIfPresent(page);
+    const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueAdventure.isVisible().catch(() => false)) {
+      await continueAdventure.click();
+      await waitForGameScreenIdle(page);
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    const safeHub = /Whispering Cellar|Shrine|Market|Šeptající|Svatyn|Goblin/i;
+    // Only top off MVP defeat at 1 HP — never long-rest a deliberate partial wound (e.g. Preserve Life prep).
+    if (safeHub.test(state.location ?? '') && state.hp === 1) {
+      const stream = playStreamResponse(page);
+      await waitForAdventureComposerReady(page);
+      await page.getByRole('textbox').fill('take a long rest');
+      await page.getByRole('textbox').press('Enter');
+      await stream;
+      await waitForGameScreenIdle(page);
+    }
+  }
+}
+
 /** Same engine path as `startCellarCombat`, but typed intent through the live Play composer. */
 export async function startCellarCombatViaComposer(
   page: Page,
@@ -580,7 +634,7 @@ export async function startCellarCombatViaComposer(
   characterId: string,
   foePhrase = 'goblin scout',
 ) {
-  await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+  await recoverBeforeCellarEngageViaUi(page, request, token, characterId);
   let state = await fetchCharacterState(request, token, characterId);
 
   if (state.in_combat) {
@@ -1425,8 +1479,17 @@ export async function clearStaleCombatViaUi(
   token: string,
   characterId: string,
   maxRounds = 48,
+  options?: { exitStrategy?: 'win' | 'leave' },
 ): Promise<CharacterSnapshot> {
+  const exitStrategy = options?.exitStrategy ?? 'win';
   await syncPlayScreen(page);
+  let boot = await fetchCharacterState(request, token, characterId);
+  if (
+    boot.in_combat
+    && !(await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false))
+  ) {
+    await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
+  }
   for (let round = 0; round < maxRounds; round += 1) {
     let state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) {
@@ -1457,44 +1520,33 @@ export async function clearStaleCombatViaUi(
     }
     const enabled = await discoverEnabledCombatActionIds(page);
     const attackId = enabled.find(id => id.startsWith('attack'));
-    if (attackId) {
-      await clickCombatActionIdAwaitState(page, attackId, {
+    const actionOrder =
+      exitStrategy === 'leave'
+        ? [
+            ...(enabled.includes('flee') ? (['flee'] as const) : []),
+            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+            ...(attackId ? [attackId] : []),
+            ...(enabled.includes('advance') ? (['advance'] as const) : []),
+          ]
+        : [
+            ...(attackId ? [attackId] : []),
+            ...(enabled.includes('advance') ? (['advance'] as const) : []),
+            ...(enabled.includes('flee') ? (['flee'] as const) : []),
+            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+          ];
+    let acted = false;
+    for (const actionId of actionOrder) {
+      await clickCombatActionIdAwaitState(page, actionId, {
         request,
         token,
         characterId,
         state,
-        label: attackId,
+        label: actionId,
       });
-      continue;
+      acted = true;
+      break;
     }
-    if (enabled.includes('advance')) {
-      await clickCombatActionIdAwaitState(page, 'advance', {
-        request,
-        token,
-        characterId,
-        state,
-        label: 'advance',
-      });
-      continue;
-    }
-    if (enabled.includes('flee')) {
-      await clickCombatActionIdAwaitState(page, 'flee', {
-        request,
-        token,
-        characterId,
-        state,
-        label: 'flee',
-      });
-      continue;
-    }
-    if (enabled.includes('end_turn')) {
-      await clickCombatActionIdAwaitState(page, 'end_turn', {
-        request,
-        token,
-        characterId,
-        state,
-        label: 'end_turn',
-      });
+    if (acted) {
       continue;
     }
     return leaveCombatIfNeeded(request, token, characterId, 12);
@@ -1531,6 +1583,78 @@ export async function ensureHpBelowMaxForPotionUse(
   state = await fetchCharacterState(request, token, characterId);
   expect((state.hp ?? 0), 'Expected damage from explore/combat before potion use').toBeLessThan(maxHp);
   return state;
+}
+
+/** Wound hero below half max through defend/end-turn on the live combat deck (Preserve Life prep). */
+export async function ensureHpBelowHalfMaxViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 40,
+): Promise<CharacterSnapshot> {
+  for (let round = 0; round < maxRounds; round += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    const maxHp = state.max_hp ?? 12;
+    const halfCap = Math.max(1, Math.floor(maxHp / 2));
+    if ((state.hp ?? maxHp) < halfCap) {
+      return state;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverBeforeCellarEngageViaUi(page, request, token, characterId);
+      continue;
+    }
+    if (!state.in_combat) {
+      return ensureHpBelowHalfMax(request, token, characterId, 12);
+    }
+    await dismissTurnMomentIfPresent(page);
+    if (await resolveCombatReactionViaUi(page)) {
+      continue;
+    }
+    if (isCombatReactionPending(state)) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      continue;
+    }
+    await waitForCombatDeckReady(page);
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.combat_flags?.action_used) {
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await clickCombatActionIdAwaitState(page, 'end_turn', {
+          request,
+          token,
+          characterId,
+          state,
+          label: 'end_turn',
+        });
+      }
+      continue;
+    }
+    if (await combatActionIdEnabled(page, 'defend')) {
+      await clickCombatActionIdAwaitState(page, 'defend', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'defend',
+      });
+      continue;
+    }
+    if (await combatActionIdEnabled(page, 'end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'end_turn',
+      });
+      continue;
+    }
+  }
+  return ensureHpBelowHalfMax(request, token, characterId, 8);
 }
 
 /** Damage until HP is strictly below half max (Preserve Life SRD cap requires room under half). */

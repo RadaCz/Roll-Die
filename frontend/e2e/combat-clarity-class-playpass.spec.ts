@@ -12,8 +12,8 @@ import {
   combatActionRequiresMainAction,
   COMBAT_HIDE_BEAT_MATCH,
   dismissTurnMomentIfPresent,
+  resolveAbilityChoiceIfPresent,
   ensureCombatDeckTab,
-  ensureHpBelowHalfMax,
   ensureLevelAtLeast,
   fetchCharacterEvents,
   fetchCharacterState,
@@ -23,6 +23,7 @@ import {
   PRESERVE_LIFE_BEAT_MATCH,
   resolvePendingReactionForE2E,
   refreshAdventureUiAfterFixtureMutation,
+  refreshCombatUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
   settleCombatEconomyForMainAction,
   startCellarCombatViaComposer,
@@ -293,11 +294,13 @@ async function runClassCombatClarityPlaypass(
     bearerToken = tokenRef.current;
     await dismissTurnMomentIfPresent(page);
     const afterPrep = await fetchCharacterState(request, bearerToken, characterId);
-    await expect(
-      afterPrep.in_combat,
-      'Wound prep must finish out of combat before player-path re-engage',
-    ).toBeFalsy();
-    expect((afterPrep.hp ?? 0)).toBeLessThan(afterPrep.max_hp ?? 1);
+    if (spec.signatureActionId !== 'preserve_life') {
+      await expect(
+        afterPrep.in_combat,
+        'Wound prep must finish out of combat before player-path re-engage',
+      ).toBeFalsy();
+      expect((afterPrep.hp ?? 0)).toBeLessThan(afterPrep.max_hp ?? 1);
+    }
     await startCellarCombatViaComposer(page, request, bearerToken, characterId, 'goblin scout');
     await syncPlayScreen(page);
     await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
@@ -352,7 +355,43 @@ async function runClassCombatClarityPlaypass(
   }
   if (spec.signatureActionId === 'preserve_life') {
     state = await fetchCharacterState(request, bearerToken, characterId);
-    expect((state.hp ?? 0)).toBeLessThan(state.max_hp ?? 1);
+    await waitForCombatDeckReady(page);
+    const halfCap = Math.max(1, Math.floor((state.max_hp ?? 20) / 2));
+    for (let woundRound = 0; woundRound < 56; woundRound += 1) {
+      state = await fetchCharacterState(request, bearerToken, characterId);
+      if ((state.hp ?? state.max_hp ?? 20) < halfCap) break;
+      if (!state.in_combat) {
+        await restartCellarCombatInUi(page, request, bearerToken, characterId);
+        await waitForMainActionPlayerTurn(page, request, bearerToken, characterId);
+        continue;
+      }
+      await resolvePendingReactionForE2E(request, bearerToken, characterId);
+      if (state.combat_turn !== 'player') {
+        await waitForPlayerCombatTurn(request, bearerToken, characterId);
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'defend')) {
+        await clickCombatActionIdAwaitState(page, 'defend', {
+          request,
+          token: bearerToken,
+          characterId,
+          state,
+          label: 'defend_wound_prep',
+        });
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await clickCombatActionIdAwaitState(page, 'end_turn', {
+          request,
+          token: bearerToken,
+          characterId,
+          state,
+          label: 'end_turn_wound_prep',
+        });
+      }
+    }
+    state = await fetchCharacterState(request, bearerToken, characterId);
+    expect((state.hp ?? 0)).toBeLessThan(halfCap);
     if (spec.deckTab) {
       await ensureCombatDeckTab(page, spec.deckTab);
     }
@@ -542,13 +581,8 @@ const PLAYPASS_CASES: ClassPlaypassCase[] = [
     },
     prepare: async (page, request, token, id) => {
       await ensureLevelAtLeast(request, token, id, 2, 48);
-      await startCellarCombatViaComposer(page, request, token, id, 'goblin scout');
-      await syncPlayScreen(page);
-      await ensureHpBelowHalfMax(request, token, id, 40);
-      await leaveCombatForPrep(page, request, token, id);
-      const wounded = await fetchCharacterState(request, token, id);
-      const halfCap = Math.max(1, Math.floor((wounded.max_hp ?? 20) / 2));
-      expect((wounded.hp ?? wounded.max_hp ?? 20)).toBeLessThan(halfCap);
+      await refreshAdventureUiAfterFixtureMutation(page, request, token, id);
+      await resolveAbilityChoiceIfPresent(page);
     },
     signatureActionId: 'preserve_life',
     chipPattern: /Preserve Life|Zachovat život|\+.*HP|\+.*ŽP/i,
@@ -583,7 +617,7 @@ async function leaveCombatForPrep(
 ) {
   const state = await fetchCharacterState(request, token, characterId);
   if (!state.in_combat) return;
-  await clearStaleCombatViaUi(page, request, token, characterId, 40);
+  await clearStaleCombatViaUi(page, request, token, characterId, 40, { exitStrategy: 'leave' });
 }
 
 function wizardOptionsFromCreateBody(body: Record<string, unknown>): {
