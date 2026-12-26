@@ -1772,6 +1772,7 @@ async function openCampaignPlayFromAppShell(page: Page): Promise<void> {
       // fall through
     }
   }
+  await dismissTurnMomentIfPresent(page);
   await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
 }
 
@@ -3375,6 +3376,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
     if (options?.tokenRef) options.tokenRef.current = activeToken;
+    await dismissTurnMomentIfPresent(page);
   } else {
     // Keep the existing API session. Switching away from and back to Adventure
     // invokes App's authoritative refreshCharacter without minting another
@@ -3382,6 +3384,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     // token held by the surrounding journey helper.
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
+    await dismissTurnMomentIfPresent(page);
     const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
