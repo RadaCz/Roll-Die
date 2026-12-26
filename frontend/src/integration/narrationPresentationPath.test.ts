@@ -22,7 +22,7 @@ describe('narration presentation path', () => {
     const viaStream = formatJournalStreamResult(raw, facts, 'cs');
     const proseOnly = presentNarrationProse(raw, 'cs');
     expect(viaStream.startsWith(proseOnly)).toBe(true);
-    expect(viaStream).toContain('Potopená chodba');
+    expect(viaStream).toContain('Potopené chodbě');
     expect(viaStream).not.toMatch(/catch your breath/i);
     expect(viaStream).toMatch(/hrozbu|Průzkum/i);
     expect(viaStream).not.toMatch(/no immediate threat/i);

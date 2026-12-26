@@ -22,7 +22,7 @@ describe('narrationPresent', () => {
 
   it('localizes embedded location names in CS prose', () => {
     const raw = 'V The Sunken Corridor je klid.';
-    expect(presentNarrationProse(raw, 'cs')).toContain('Potopená chodba');
+    expect(presentNarrationProse(raw, 'cs')).toContain('Potopené chodbě');
     expect(presentNarrationProse(raw, 'cs')).not.toContain('Sunken Corridor');
   });
 
