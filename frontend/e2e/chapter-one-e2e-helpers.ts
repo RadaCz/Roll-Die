@@ -59,7 +59,28 @@ export async function resolvePendingReactionForE2E(
 /** Resolve the real L4 choice in UI journeys before another control click. */
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
-  if (!(await abilityChoice.isVisible().catch(() => false))) {
+  const growthOverlay = page.locator('.turn-moment-overlay').first();
+  const levelUpDialog = page.getByRole('dialog', { name: /You reached level|Dosáhl jsi úrovně/i });
+  const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
+
+  // Level-ups without ASI (e.g. L5 features) show Continue on the overlay, not ability picks.
+  if (await levelUpDialog.isVisible().catch(() => false) && !(await abilityScoresGroup.isVisible().catch(() => false))) {
+    const simpleContinue = growthOverlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await simpleContinue.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      await simpleContinue.click();
+      await expect(levelUpDialog).toHaveCount(0, { timeout: 60_000 });
+      return true;
+    }
+    return false;
+  }
+
+  const asiHydrating =
+    (await abilityChoice.isVisible().catch(() => false))
+    || (await abilityScoresGroup.isVisible().catch(() => false))
+    || (await levelUpDialog.isVisible().catch(() => false));
+  if (!asiHydrating) {
     return false;
   }
   // After reload, bootstrap may lag — but never block combat-only polls on nav when no choice shows.
@@ -68,6 +89,8 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   await expect
     .poll(async () => {
       if (await abilityChoice.isVisible().catch(() => false)) return true;
+      if (await abilityScoresGroup.isVisible().catch(() => false)) return false;
+      if (await levelUpDialog.isVisible().catch(() => false)) return false;
       if (await nav.isVisible().catch(() => false)) return true;
       if (await combatDeck.isVisible().catch(() => false)) return true;
       return false;
@@ -3209,7 +3232,10 @@ export async function completeBellWardenBossViaUI(
     const pendingAuth = beginCaptureTelegramAuth(page, initData);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
+    await dismissTurnMomentIfPresent(page);
     await resolveAbilityChoiceIfPresent(page);
+    await dismissTurnMomentIfPresent(page);
+    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
       await continueBtn.click();
