@@ -7,6 +7,8 @@ export interface Character {
   abilities: Record<string, number>;
   /** Engine-owned level-four choice; absent on legacy character payloads means false. */
   pending_ability_score_improvement?: boolean;
+  /** Engine-owned rogue 6 choice; absent on legacy payloads means false. */
+  pending_expertise_choice?: boolean;
   hp: number;
   max_hp: number;
   armor_class: number;

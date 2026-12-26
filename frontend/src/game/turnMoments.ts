@@ -8,6 +8,7 @@ export interface LevelUpNotice {
   classFeaturesDeferred?: string[];
   spellSlotSummary?: string;
   abilityScoreImprovements?: AbilityScoreImprovementFact[];
+  expertiseAdded?: string[];
   constitutionHpGain?: number;
   armorClassBefore?: number;
   armorClassAfter?: number;
@@ -28,6 +29,7 @@ export interface LevelUpFacts {
   class_features_deferred?: string[];
   max_spell_slots?: Record<string, number>;
   ability_score_improvements?: AbilityScoreImprovementFact[];
+  expertise_added?: string[];
   constitution_hp_gain?: number;
   armor_class_before?: number;
   armor_class_after?: number;
@@ -48,8 +50,9 @@ export function noticeFromLevelUp(
   const abilityScoreImprovements = facts?.ability_score_improvements?.length
     ? [...facts.ability_score_improvements]
     : undefined;
+  const expertiseAdded = facts?.expertise_added?.length ? [...facts.expertise_added] : undefined;
   const hasLevelUp = typeof facts?.new_level === 'number' || after.level > before.level;
-  if (!hasLevelUp && !abilityScoreImprovements?.length) return null;
+  if (!hasLevelUp && !abilityScoreImprovements?.length && !expertiseAdded?.length) return null;
 
   const hpGained = typeof facts?.hp_gained === 'number'
     ? facts.hp_gained
@@ -73,6 +76,7 @@ export function noticeFromLevelUp(
     notice.classFeaturesDeferred = [...facts.class_features_deferred];
   }
   if (abilityScoreImprovements) notice.abilityScoreImprovements = abilityScoreImprovements;
+  if (expertiseAdded) notice.expertiseAdded = expertiseAdded;
   if (typeof facts?.constitution_hp_gain === 'number') notice.constitutionHpGain = facts.constitution_hp_gain;
   if (typeof facts?.armor_class_before === 'number') notice.armorClassBefore = facts.armor_class_before;
   if (typeof facts?.armor_class_after === 'number') notice.armorClassAfter = facts.armor_class_after;

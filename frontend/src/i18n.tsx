@@ -1280,6 +1280,18 @@ const cs: Record<string, string> = {
   'Growth applied': 'Růst dokončen',
   'Choose +2 for one ability, or +1 for two different abilities.':
     'Zvol +2 k jedné vlastnosti, nebo +1 ke dvěma různým.',
+  'Choose two more proficient skills for Expertise.':
+    'Vyber další dvě dovednosti, ve kterých jsi zběhlý, pro Odbornost.',
+  'Those skills double your proficiency bonus.':
+    'U těchto dovedností se bonus odbornosti zdvojnásobí.',
+  'Choose two different skills.':
+    'Vyber dvě různé dovednosti.',
+  'Apply expertise':
+    'Použít odbornost',
+  'Expertise (choose two more skills)':
+    'Odbornost (zvol další dvě dovednosti)',
+  'Expertise added: {list}.':
+    'Přidaná odbornost: {list}.',
   'Growth style': 'Způsob růstu',
   'Focus one (+2)': 'Zaměř se na jednu (+2)',
   'Balance two (+1 each)': 'Rozvíjej dvě (+1 ke každé)',

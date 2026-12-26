@@ -51,7 +51,9 @@ export function LevelUpModal({
   const { t, locale } = useI18n();
   const [mode, setMode] = useState<'focused' | 'balanced'>('focused');
   const [selected, setSelected] = useState<AbilityKey[]>([]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const choicePending = character.pending_ability_score_improvement === true;
+  const expertisePending = character.pending_expertise_choice === true;
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
@@ -105,7 +107,73 @@ export function LevelUpModal({
     onChoose(action);
   };
 
-  if (choicePending || choiceSaving) {
+  const expertiseChoices = (character.skill_proficiencies ?? [])
+    .filter(skill => !(character.expertise_skills ?? []).includes(skill));
+  const canApplyExpertise = expertisePending
+    && !choiceSaving
+    && selectedSkills.length === 2
+    && selectedSkills[0] !== selectedSkills[1];
+
+  const toggleSkill = (skill: string) => {
+    setSelectedSkills(current => {
+      if (current.includes(skill)) return current.filter(item => item !== skill);
+      return current.length >= 2 ? current : [...current, skill];
+    });
+  };
+
+  const submitExpertise = () => {
+    if (!canApplyExpertise || busy) return;
+    const action = locale === 'cs'
+      ? `Získej odbornost ve ${selectedSkills[0]} a ${selectedSkills[1]}`
+      : `Gain expertise in ${selectedSkills[0]} and ${selectedSkills[1]}`;
+    onChoose(action);
+  };
+
+  if (expertisePending) {
+    return (
+      <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
+        <div className="turn-moment-card level-up-card ability-choice-card">
+          <p className="eyebrow">{t('CHOOSE YOUR GROWTH')}</p>
+          <h2 id="level-up-title">{t('You reached level {level}.').replace('{level}', String(level))}</h2>
+          <p className="turn-moment-body">
+            {t('Choose two more proficient skills for Expertise.')}
+          </p>
+          <p className="turn-moment-body">
+            {t('Those skills double your proficiency bonus.')}
+          </p>
+          <p className="ability-choice-progress" aria-live="polite">
+            {t('Choose two different skills.')} {selectedSkills.length}/2
+          </p>
+          <div className="ability-choice-grid" role="group" aria-label={t('Choose two different skills.')}>
+            {expertiseChoices.map(skill => {
+              const selectedSkill = selectedSkills.includes(skill);
+              return (
+                <button
+                  key={skill}
+                  type="button"
+                  className={`ability-choice-option${selectedSkill ? ' selected' : ''}`}
+                  data-skill={skill}
+                  aria-pressed={selectedSkill}
+                  disabled={busy}
+                  onClick={() => toggleSkill(skill)}
+                >
+                  <span className="ability-choice-option-head">
+                    <span>{t(skill)}</span>
+                    {selectedSkill ? <small>{t('Selected')}</small> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="primary" disabled={!canApplyExpertise || busy} onClick={submitExpertise}>
+            {busy ? t('Saving choice…') : t('Apply expertise')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (choicePending || (choiceSaving && !expertisePending)) {
     return (
       <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
         <div className="turn-moment-card level-up-card ability-choice-card">
@@ -225,6 +293,11 @@ export function LevelUpModal({
             {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
           </p>
         )}
+        {notice.expertiseAdded?.length ? (
+          <p className="turn-moment-body">
+            {t('Expertise added: {list}.').replace('{list}', notice.expertiseAdded.map(skill => t(skill)).join(', '))}
+          </p>
+        ) : null}
         {notice.abilityScoreImprovements?.map((change: AbilityScoreImprovementFact) => {
           const ability = change.ability as AbilityKey;
           const label = ABILITY_LABEL_KEYS[ability] ? t(ABILITY_LABEL_KEYS[ability]) : change.ability;
