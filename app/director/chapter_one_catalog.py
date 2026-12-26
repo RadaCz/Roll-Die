@@ -30,6 +30,7 @@ from app.engine.discoveries import (
 )
 from app.engine.waterway_arc import (
     FLAG_STALKER_TRAIL_FOUND,
+    river_chain_puzzle_closed,
     river_crossing_complete,
     stalker_challenge_resolved,
 )
@@ -3125,7 +3126,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.extend(river_brass_interactions(character, survey_ix=_survey_ix))
         river_slug = location_slug(RIVER)
         clue_key = clue_flag(river_slug)
-        if not flags.get(clue_key) and not river_crossing_complete(flags):
+        if not flags.get(clue_key) and not river_chain_puzzle_closed(flags):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.inspect_chain",
@@ -3136,7 +3137,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        elif not river_crossing_complete(flags):
+        elif not river_chain_puzzle_closed(flags):
             from app.engine.cellar_passage import knows_guidance
             from app.engine.concentration import EFFECT_GUIDANCE
 
@@ -4905,7 +4906,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             )
     elif loc == RIVER:
         # Always visible once the player reaches the river — inspect logs the chain clue.
-        if river_crossing_complete(flags) or flags.get("river_chain_secured"):
+        if river_chain_puzzle_closed(flags) or flags.get("river_chain_secured"):
             chain_state = "secured"
         elif flags.get(clue_flag(location_slug(RIVER))) or flags.get("river_chain_slipped"):
             chain_state = "broken"
@@ -4915,7 +4916,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             {
                 "object_id": "river_ferry_chain",
                 "label": "Broken ferry chain",
-                "inspectable": not river_crossing_complete(flags),
+                "inspectable": not river_chain_puzzle_closed(flags),
                 "state": chain_state,
             }
         )
@@ -5137,7 +5138,7 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                         ),
                     }
                 )
-    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
+    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_chain_puzzle_closed(
         flags
     ):
         from app.engine.cellar_passage import knows_guidance

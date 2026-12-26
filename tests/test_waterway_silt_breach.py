@@ -1082,6 +1082,38 @@ def test_echo_complete_river_does_not_reopen_chapter_one_chain():
     assert "dragged it into the dark" not in joined
 
 
+def test_echo_bind_residue_still_secures_ferry_after_river_seals():
+    from app.director.chapter_one_catalog import build_available_interactions
+    from app.engine.discoveries import RIVER_CHAIN_ATHLETICS_DC, clue_flag, location_slug
+    from app.engine.models import RollResult
+    from app.engine.waterway_arc import river_approach_dc, river_chain_puzzle_closed
+
+    game, hero = _post_gossip_hero()
+    hero.quest_flags.pop("silt_heart_echo_settled", None)
+    hero.quest_flags.pop("waterway_river_ledger_closed", None)
+    hero.quest_flags["echo_ward_silenced"] = False
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["river_brass_scavenge_complete"] = True
+    hero.quest_flags["mara_pilgrim_pier_tip"] = True
+    hero.location = "The Underground River"
+    hero.quest_flags[clue_flag(location_slug("The Underground River"))] = True
+    assert not river_chain_puzzle_closed(hero.quest_flags)
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "river.secure_chain" in chip_ids
+    seen: list[int] = []
+
+    def fake_check(_character, skill, dc, **kwargs):
+        assert skill == "Athletics"
+        seen.append(dc)
+        return RollResult("1d20", (14,), 2, 16), True, ""
+
+    game.skill_check = fake_check  # type: ignore[method-assign]
+    secure, _ = game.resolve_action(hero, "secure the ferry chain", None)
+    assert secure.state_changed
+    assert seen == [river_approach_dc(hero.quest_flags, RIVER_CHAIN_ATHLETICS_DC)]
+    assert hero.quest_flags.get("river_chain_secured")
+
+
 def test_ferry_lantern_l10_hang_does_not_claim_discarded_xp(monkeypatch):
     from app.engine.waterway_silt_breach import FLAG_FERRY_LANTERN_HUNG, try_ferry_lantern_arc
     from types import SimpleNamespace
