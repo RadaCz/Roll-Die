@@ -772,6 +772,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.',
   'Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.':
     'Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.',
+  'Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.':
+    'Vymysli další tah pořád platí; Lite i Normal vyhodnotí test dovednosti, až budeš stát na přechodu.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1832,6 +1834,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.",
   "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.":
     "Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.",
+  "Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.":
+    "Vymysli další tah pořád platí; Lite i Normal vyhodnotí test dovednosti, až budeš stát na přechodu.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

@@ -707,6 +707,10 @@ describe('cellar approach failure Czech presentation', () => {
       'The brass road is closed — Lite and Normal both resolve free text through the engine.';
     expect(presentEngineEventLine(closedRoad, 'cs')).toMatch(/Lite i Normal řeší volný text přes engine/);
     expect(presentEngineEventLine(closedRoad, 'cs')).not.toMatch(/prepared chips|připravených čipů/i);
+    const crossing =
+      'Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.';
+    expect(presentEngineEventLine(crossing, 'cs')).toMatch(/Lite i Normal vyhodnotí test dovednosti/);
+    expect(presentEngineEventLine(crossing, 'cs')).not.toMatch(/prepared chips|připravených čipů/i);
     const sting =
       'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.';
     expect(presentEngineEventLine(sting, 'cs')).toMatch(/18 zl/);
