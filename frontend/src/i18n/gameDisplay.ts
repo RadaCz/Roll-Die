@@ -1736,6 +1736,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Tichá lucerna visí na zlomeném přívozním háku — poutníci vidí, že prázdné řetězy jsou prázdné, ne úkryt drápů.",
   "You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.":
     "Řekneš Caldusovi, že poutníci můžou přívoz projít bez lucerny. Přikývne, ale prázdné řetězy je po setmění pořád nechávají váhat.",
+  "You hold back and do nothing — the game state is unchanged.":
+    "Zůstaneš stát a nic neuděláš — stav hry se nemění.",
   "Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.":
     "Caldus pohlédne k říční cestě — slyšel, že tichá přívozní lucerna teď drží na zlomeném háku a prázdné řetězy se čtou jako prázdné.",
   "Caldus keeps the brass road closed — he heard you left the snapped ferry lantern unlit, and pilgrims still hesitate at empty chains.":

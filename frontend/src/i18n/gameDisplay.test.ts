@@ -752,6 +752,13 @@ describe('cellar approach failure Czech presentation', () => {
       'Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.';
     expect(presentEngineEventLine(caldusLantern, 'cs')).toMatch(/tichá přívozní lucerna/);
     expect(presentEngineEventLine(caldusLantern, 'cs')).not.toMatch(/quiet ferry lantern|snapped hook/i);
+    const refuseLantern =
+      'You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.';
+    expect(presentEngineEventLine(refuseLantern, 'cs')).toMatch(/bez lucerny/);
+    expect(presentEngineEventLine(refuseLantern, 'cs')).not.toMatch(/without a lantern|empty chains/i);
+    const holdBack = 'You hold back and do nothing — the game state is unchanged.';
+    expect(presentEngineEventLine(holdBack, 'cs')).toMatch(/stav hry se nemění/);
+    expect(presentEngineEventLine(holdBack, 'cs')).not.toMatch(/hold back|game state/i);
     const maraFear =
       'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
     expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);
