@@ -107,6 +107,7 @@ async function runBellWardenClassKitFight(
   });
 
   let sawOutcomeCard = false;
+  let sawMeleeTacticalHint = false;
   token = await completeBellWardenBossViaUI(page, request, token, characterId!, initData, 48, {
     onChoice: (choice, state: CharacterSnapshot) => {
       choices.push(choice);
@@ -114,6 +115,30 @@ async function runBellWardenClassKitFight(
       void state;
     },
     onRound: async (_round, _action, state) => {
+      const tactics = state.combat_tactics;
+      const reachFt = tactics?.weapon_range?.normal_ft ?? 5;
+      const distanceFt = tactics?.distance_ft ?? 99;
+      if (
+        !sawMeleeTacticalHint
+        && state.in_combat
+        && tactics?.weapon_range?.can_attack === true
+        && distanceFt <= reachFt
+        && /bell warden/i.test(state.combatant?.name ?? '')
+      ) {
+        const hintDeck = page.locator('.combat-tactical-hint-deck');
+        const trackMelee = page.getByTestId('combat-battlefield-bell-chorus-melee');
+        const hintVisible = await hintDeck.isVisible().catch(() => false);
+        const chorusTrack = await trackMelee.isVisible().catch(() => false);
+        if (hintVisible) {
+          await expect(hintDeck).toContainText(
+            /Bell Warden melee|Bell Chorus|weakness exposed|Combat hint:/i,
+          );
+          sawMeleeTacticalHint = true;
+        } else if (chorusTrack && (state.combatant?.boss_phase ?? 1) >= 2) {
+          await expect(trackMelee).toContainText(/Bell Chorus|Zvonový sbor/i);
+          sawMeleeTacticalHint = true;
+        }
+      }
       if (!mobileViewport || sawOutcomeCard) return;
       const outcome = page.getByTestId('combat-latest-outcome');
       if (await outcome.isVisible().catch(() => false)) {
@@ -129,6 +154,10 @@ async function runBellWardenClassKitFight(
   const done = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
   expect(done.quest_flags?.chapter_one_complete, bossLoopSnapshot(done, 0, 'victory')).toBe(true);
   assertClassKitChoices(classKit, choices);
+  expect(
+    sawMeleeTacticalHint,
+    'Bell Warden melee path must surface tactical rail or chorus melee facts before boss ends',
+  ).toBe(true);
 
   if (mobileViewport) {
     expect(sawOutcomeCard, 'mobile combat must surface latest outcome card').toBe(true);
