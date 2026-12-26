@@ -4644,7 +4644,35 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "crypt relic, bandit camp, or vault fights still harden you."
             )
     elif character.location == CRYPT:
-        if flags.get("crypt_relic_claimed"):
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if echo_resolved := (
+                flags.get("echo_ward_bound")
+                or flags.get("echo_ward_silenced")
+                or flags.get("echo_ward_fought")
+            ):
+                facts.append(
+                    "The Echo Ward haunt is settling — return to Caldus at the shrine with what you chose."
+                )
+            elif flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
+                facts.append(
+                    "The glyph scar is cold — bind the Echo Ward to keep its warning for pilgrims, "
+                    "silence it to erase the pain, or meet the haunt in steel."
+                )
+            elif flags.get("echo_ward_studied"):
+                facts.append(
+                    "You mapped the brass-fed memory haunt — disarm the floor glyph before bind, silence, or steel."
+                )
+            elif flags.get("echo_ward_study_failed"):
+                facts.append(
+                    "The ward still cloaks its glyph — cast Detect Magic if you know it, "
+                    "or study again with Investigation or Arcana."
+                )
+            else:
+                facts.append(
+                    "Caldus named the Echo Ward: desecrated shrine brass woke a memory-haunt behind the sarcophagus. "
+                    "Study the haunt, reveal it with Detect Magic if you know the spell, then tame the glyph trap."
+                )
+        elif flags.get("crypt_relic_claimed"):
             if (
                 any(i.casefold() == "echo shard" for i in character.inventory)
                 and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
@@ -4913,6 +4941,27 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == CRYPT:
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                ward_state = "bound"
+            elif flags.get("echo_ward_silenced"):
+                ward_state = "silenced"
+            elif flags.get("echo_ward_fought"):
+                ward_state = "spent"
+            elif flags.get("echo_ward_trap_disarmed"):
+                ward_state = "tamed"
+            elif flags.get("echo_ward_studied"):
+                ward_state = "mapped"
+            else:
+                ward_state = "warded"
+            objects.append(
+                {
+                    "object_id": "crypt_echo_ward",
+                    "label": "Echo Ward haunt",
+                    "inspectable": not flags.get("echo_ward_studied"),
+                    "state": ward_state,
+                }
+            )
         if flags.get("crypt_relic_claimed"):
             sarcophagus_state = "claimed"
         elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
@@ -5196,6 +5245,22 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                 "summary": (
                     "Rell's false toll bars the pier. Asking the price spends no gold. "
                     "A social attempt is one try — words, coin, or steel after that."
+                ),
+            }
+        )
+    if (
+        loc == CRYPT
+        and flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not flags.get("echo_ward_trap_disarmed")
+        and not flags.get("echo_ward_trap_triggered")
+    ):
+        risks.append(
+            {
+                "risk_id": "crypt_echo_glyph_trap",
+                "summary": (
+                    "A brass-fed glyph trap rings under the ward. Disarm it with thieves' tools, "
+                    "Mage Hand, or careful hands before you bind, silence, or fight the haunt."
                 ),
             }
         )

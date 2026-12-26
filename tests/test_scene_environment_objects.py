@@ -120,6 +120,20 @@ def test_vault_shows_shrine_tag_keyring_before_study():
     assert studied["inspectable"] is False
 
 
+def test_crypt_echo_ward_object_during_quest():
+    _game, hero = _hero("The Forgotten Crypt", echo_ward_quest_accepted=True)
+    ward = next(o for o in build_scene_objects(hero) if o["object_id"] == "crypt_echo_ward")
+    assert ward["label"] == "Echo Ward haunt"
+    assert ward["state"] == "warded"
+    assert ward["inspectable"] is True
+    hero.quest_flags["echo_ward_studied"] = True
+    studied = next(o for o in build_scene_objects(hero) if o["object_id"] == "crypt_echo_ward")
+    assert studied["state"] == "mapped"
+    assert studied["inspectable"] is False
+    risks = build_scene_risks(hero)
+    assert any(r["risk_id"] == "crypt_echo_glyph_trap" for r in risks)
+
+
 def test_environment_objects_survive_reload():
     _game, hero = _hero("The Whispering Cellar")
     before = build_scene_objects(hero)
