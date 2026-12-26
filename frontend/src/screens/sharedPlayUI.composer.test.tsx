@@ -661,6 +661,115 @@ describe('ActionComposer mobile UX', () => {
     expect(iou).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps Goblin Market quest travel in the primary row beside altar choices after Caldus accepts', () => {
+    const shrineLocations = [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ];
+    const shrineHero: Character = {
+      ...hero,
+      background: 'folk hero',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'shrine.bell_quest',
+        location_id: 'The Shrine of the Forgotten',
+        ui_suggestions: [
+          { interaction_id: 'shrine.altar_take', label_key: 'Take the altar offering', action: 'pocket the coins', priority: 85 },
+          { interaction_id: 'shrine.altar_respect', label_key: 'Respect the altar', action: 'respect the altar', priority: 84 },
+          { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 70 },
+          { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 68 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 75 },
+          { interaction_id: 'travel.to_sunken_corridor', label_key: 'Travel to Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 70 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Shrine of the Forgotten', priority: 10 },
+        ],
+      },
+    };
+  render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={shrineHero}
+          spells={[]}
+          events={[]}
+          locations={shrineLocations}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(
+      row?.querySelector(
+        '[data-interaction-id="travel.to_goblin_market"], [data-action="travel to The Goblin Market"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it('surfaces Goblin Market travel in Czech Play chrome beside altar choices', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const shrineHero: Character = {
+      ...hero,
+      background: 'folk hero',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'shrine.bell_quest',
+        location_id: 'The Shrine of the Forgotten',
+        ui_suggestions: [
+          { interaction_id: 'shrine.altar_take', label_key: 'Take the altar offering', action: 'pocket the coins', priority: 85 },
+          { interaction_id: 'shrine.altar_respect', label_key: 'Respect the altar', action: 'respect the altar', priority: 84 },
+          { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 70 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 75 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Shrine of the Forgotten', priority: 10 },
+        ],
+      },
+    };
+    renderComposer(shrineHero, []);
+    const row = document.querySelector('.suggested-actions-row');
+    expect(
+      row?.querySelector(
+        '[data-interaction-id="travel.to_goblin_market"], [data-action="travel to The Goblin Market"]',
+      ),
+    ).not.toBeNull();
+    localStorage.removeItem('app_locale');
+  });
+
+  it('still surfaces Goblin Market travel when the location graph has not hydrated yet', () => {
+    const shrineHero: Character = {
+      ...hero,
+      background: 'folk hero',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'shrine.bell_quest',
+        location_id: 'The Shrine of the Forgotten',
+        ui_suggestions: [
+          { interaction_id: 'shrine.altar_take', label_key: 'Take the altar offering', action: 'pocket the coins', priority: 85 },
+          { interaction_id: 'shrine.altar_respect', label_key: 'Respect the altar', action: 'respect the altar', priority: 84 },
+          { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 70 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 75 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Shrine of the Forgotten', priority: 10 },
+        ],
+      },
+    };
+    renderComposer(shrineHero, []);
+    const row = document.querySelector('.suggested-actions-row');
+    expect(
+      row?.querySelector(
+        '[data-interaction-id="travel.to_goblin_market"], [data-action="travel to The Goblin Market"]',
+      ),
+    ).not.toBeNull();
+  });
+
   it('keeps Nib bell approaches visible beside proof and travel', () => {
     const marketHero: Character = {
       ...hero,

@@ -337,6 +337,8 @@ describe('playActionChips scene package slice', () => {
     const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
     expect(chips.some(c => c.key === 'prep.seek_crypt_relic_via_route')).toBe(true);
     expect(chips.some(c => c.key === 'prep.seek_bandit_camp_via_route')).toBe(true);
+    expect(chips.some(c => c.key === 'shrine.descend_to_vault')).toBe(true);
+    expect(chips.some(c => c.key === 'travel.to_goblin_market')).toBe(true);
   });
 
   it('keeps vault scene package chips when quest objective is already at the vault', () => {
@@ -1376,6 +1378,78 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.findIndex(c => /talk to caldus about the shrine bell/i.test(c.action ?? ''))).toBeLessThan(
       chips.findIndex(c => c.key === 'explore.survey'),
     );
+  });
+
+  it('keeps Goblin Market quest travel visible beside altar moral chips after Caldus accepts', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      background: 'folk hero',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        ...pkgFor('The Shrine of the Forgotten', [
+          {
+            interaction_id: 'shrine.altar_take',
+            label_key: 'Take the altar offering',
+            action: 'take the altar offering',
+            priority: 85,
+          },
+          {
+            interaction_id: 'shrine.altar_respect',
+            label_key: 'Respect the altar',
+            action: 'respect the altar',
+            priority: 84,
+          },
+          {
+            interaction_id: 'shrine.speak_caldus',
+            label_key: 'Speak with Caldus',
+            action: 'talk to Caldus',
+            priority: 70,
+          },
+          {
+            interaction_id: 'travel.to_goblin_market',
+            label_key: 'Travel to Goblin Market',
+            action: 'travel to The Goblin Market',
+            priority: 75,
+          },
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Shrine of the Forgotten',
+            priority: 10,
+          },
+        ]),
+        interactions: [
+          {
+            interaction_id: 'travel.to_goblin_market',
+            label: 'Travel to Goblin Market',
+            category: 'travel',
+            suggested_action_text: 'travel to The Goblin Market',
+          },
+        ],
+      },
+    });
+    expect(resolveQuestTravelAction(character, shrineGraph, t)?.action).toBe(
+      'travel to The Goblin Market',
+    );
+    expect(resolveQuestTravelAction(character, [], t)?.action).toBe(
+      'travel to The Goblin Market',
+    );
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(
+      chips.some(
+        c =>
+          (/goblin market/i.test(c.action ?? ''))
+          && (c.key.startsWith('quest-travel-') || c.key === 'travel.to_goblin_market'),
+      ),
+    ).toBe(true);
+    const chipsNoGraph = playActionChips(character, [], [], t, false, false);
+    expect(
+      chipsNoGraph.some(
+        c =>
+          (/goblin market/i.test(c.action ?? ''))
+          && (c.key.startsWith('quest-travel-') || c.key === 'travel.to_goblin_market'),
+      ),
+    ).toBe(true);
   });
 
   it('Shrine after accepting the quest keeps Travel to Goblin Market over Survey clutter', () => {

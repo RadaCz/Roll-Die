@@ -23,6 +23,14 @@ const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
 const SUNKEN_CORRIDOR = 'The Sunken Corridor';
 const GOBLIN_MARKET = 'The Goblin Market';
 
+/** Active Chapter One quest leg destination when it is not the current room. */
+function activeQuestDestination(character: Character): string | null {
+  const { active } = visibleQuestTimelineForCharacter(character);
+  const dest = active?.location?.trim();
+  if (!dest || dest === character.location) return null;
+  return dest;
+}
+
 function siltMarketHushPending(flags: Record<string, boolean>): boolean {
   return Boolean(
     flags.green_hand_campaign_complete
@@ -488,7 +496,23 @@ export function resolveQuestTravelAction(
   }
   if (destination === character.location) return null;
   const node = locations.find(item => item.name === character.location);
-  if (!node) return null;
+  if (!node) {
+    // Location catalog may not be hydrated yet on first paint; still surface the
+    // Goblin Market leg after Caldus accepts the bell quest at the shrine.
+    if (
+      quests.bell_quest_accepted
+      && !quests.bell_acquired
+      && !quests.bell_found
+      && character.location === SHRINE_OF_THE_FORGOTTEN
+      && destination === GOBLIN_MARKET
+    ) {
+      return {
+        label: t(`Travel to ${destination}`),
+        action: `travel to ${destination}`,
+      };
+    }
+    return null;
+  }
   if (node.connections.includes(destination) && routeOpen(destination, quests)) {
     return {
       label: t(`Travel to ${destination}`),
@@ -864,6 +888,25 @@ export function playActionChips(
         return false;
     }
   };
+  /** Vault route + level-gate hops must stay tappable when ScenePackage still offers them. */
+  const isVaultChapterPinnedChip = (chip: PlayActionChip) => {
+    const flags = character.quest_flags ?? {};
+    if (flags.chapter_one_complete || character.in_combat) return false;
+    const key = chip.key.toLowerCase();
+    if (flags.vault_unlocked && character.location === SHRINE_OF_THE_FORGOTTEN) {
+      if (key === 'shrine.descend_to_vault' || key === 'travel.to_goblin_market') return true;
+    }
+    if (
+      flags.vault_unlocked
+      && character.level < BELL_WARDEN_MIN_LEVEL
+    ) {
+      if (character.location === GOBLIN_MARKET && key === 'travel.to_bandit_camp') return true;
+      if (character.location === SHRINE_OF_THE_FORGOTTEN && key === 'travel.to_forgotten_crypt') {
+        return true;
+      }
+    }
+    return false;
+  };
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
   const marketTrade = out.filter(isMarketTradeChip);
@@ -871,6 +914,7 @@ export function playActionChips(
   const explorePinned = out.filter(chip => isExploreDiceChip(chip));
   const inspectPinned = out.filter(isPinnedSceneInspectChip);
   const nibBellPinned = out.filter(isNibBellSocialChip);
+  const vaultChapterPinned = out.filter(isVaultChapterPinnedChip);
   const contextual = out.filter(
     chip =>
       !isRecoveryChip(chip)
@@ -879,6 +923,7 @@ export function playActionChips(
       && !isExploreDiceChip(chip)
       && !isPinnedSceneInspectChip(chip)
       && !isNibBellSocialChip(chip)
+      && !isVaultChapterPinnedChip(chip)
       && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
@@ -900,6 +945,7 @@ export function playActionChips(
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
   const row = [
+    ...vaultChapterPinned.filter(chip => !selected.some(selectedChip => selectedChip.key === chip.key)),
     ...selected,
     ...nibBellPinned.filter(chip => !selected.some(selectedChip => selectedChip.key === chip.key)),
     ...inspectPinned.slice(0, 1),
@@ -1033,6 +1079,7 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
     || key === 'market.confront_ledger'
     || key === 'market.ledger_demand_gold'
     || key === 'market.ledger_potion_discount'
+    || key === 'shrine.descend_to_vault'
     || isMoralAftermathPlayChip(chip)
     || isGreenHandPlayChip(chip)
   );
@@ -1149,6 +1196,33 @@ export function scorePlayChip(
         return 976;
       }
     }
+  }
+
+  if (
+    flags.bell_quest_accepted
+    && !flags.bell_acquired
+    && !flags.bell_found
+    && character.location === SHRINE_OF_THE_FORGOTTEN
+    && activeQuestDestination(character) === GOBLIN_MARKET
+    && (
+      key === 'travel.to_goblin_market'
+      || (key.startsWith('quest-travel-') && /goblin market/i.test(action))
+    )
+  ) {
+    return 1001;
+  }
+
+  if (
+    flags.vault_unlocked
+    && !flags.chapter_one_complete
+    && character.location === SHRINE_OF_THE_FORGOTTEN
+    && key === 'travel.to_goblin_market'
+  ) {
+    return 1000;
+  }
+
+  if (key === 'shrine.descend_to_vault' && flags.vault_unlocked && !flags.chapter_one_complete) {
+    return 999;
   }
 
   if (echoDeeperPulseNamingPending(character)) {
