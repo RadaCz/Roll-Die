@@ -174,6 +174,36 @@ def test_crypt_survey_after_inspect_does_not_claim_untouched():
     assert "still waits for a careful investigation" not in text
 
 
+def test_atmosphere_before_silt_naming_points_at_maras_deeper_pulse():
+    flags = dict(
+        chapter_one_complete=True,
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_fought=True,
+    )
+    _, corridor = _hero("The Sunken Corridor", **flags)
+    corridor_line = location_arrival_atmosphere(corridor)
+    assert "deeper pulse" in corridor_line.casefold()
+    assert "mara" in corridor_line.casefold()
+    assert "chapter's question" not in corridor_line.casefold()
+    assert "already walked" not in corridor_line.casefold()
+
+    _, shrine = _hero("The Shrine of the Forgotten", **flags)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "deeper pulse" in shrine_line.casefold()
+    assert "warning died" not in shrine_line.casefold()
+
+    _, market = _hero("The Goblin Market", **flags)
+    market_line = location_arrival_atmosphere(market)
+    assert "deeper pulse" in market_line.casefold()
+    assert "scavengers whisper" not in market_line.casefold()
+
+    corridor.quest_flags["waterway_silt_heart_named"] = True
+    named = location_arrival_atmosphere(corridor)
+    assert "mara named the silt-heart" in named.casefold()
+    assert "can still name" not in named.casefold()
+
+
 def test_silt_heart_continuation_replaces_stale_chapter_question_atmosphere():
     _, corridor = _hero(
         "The Sunken Corridor",

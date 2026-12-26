@@ -205,6 +205,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                         "Caldus keeps the brass road closed — Mara in the corridor can still "
                         "name leftover pilgrim fear, and the river still wants a buyer search."
                     )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Caldus keeps the returned bell near the altar — a faint brass hum still warns "
+                    "pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark "
+                    "in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara "
+                    "in the corridor still hears a deeper pulse under the ferry stones."
+                )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -370,6 +391,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 return (
                     "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk "
                     "no longer sells, but ferry pilgrims still fear claws in the silt."
+                )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Nib's stall still glitters — pilgrims still whisper about a bound warning charm, "
+                    "and Mara still hears a deeper pulse at the Underground River."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Nib's stall still glitters — muted brass from the hushed crypt haunt is not his "
+                    "price chalk, and Mara still hears a deeper pulse at the Underground River."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel "
+                    "is not his price chalk, and Mara still hears a deeper pulse at the Underground River."
                 )
         if flags.get("echo_ward_bound"):
             return (
@@ -636,6 +678,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "A spent Soft Ledger hush-sign still rides your palm — Mara waits downstream "
                 "if you mean to name the quieter chalk crossing."
+            )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            return (
+                "Black water still whispers past the stone. Mara in this corridor can still name "
+                "the deeper pulse under the ferry stones, where Green Hand brass still washes."
             )
         if flags.get("chapter_one_complete"):
             return (
