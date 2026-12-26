@@ -56,6 +56,40 @@ export async function resolvePendingReactionForE2E(
   expect(reactionPending(state)).toBeFalsy();
 }
 
+function hasPendingGrowthChoice(state: CharacterSnapshot): boolean {
+  return Boolean(state.pending_ability_score_improvement || state.pending_expertise_choice);
+}
+
+/**
+ * Engine-pending ASI/Expertise can hydrate after reload. Wait for the real
+ * overlay when the character payload still requires a growth choice.
+ */
+export async function resolvePendingGrowthFromCharacter(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!hasPendingGrowthChoice(state)) {
+    await resolveAbilityChoiceIfPresent(page);
+    return fetchCharacterState(request, token, characterId);
+  }
+  const growthCard = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  await expect(
+    growthCard,
+    'A pending Ability Score Improvement or Expertise choice must appear before Play continues',
+  ).toBeVisible({ timeout: 20_000 });
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    hasPendingGrowthChoice(state),
+    `Growth choice stayed pending after UI apply. level=${state.level} asi=${state.pending_ability_score_improvement} expertise=${state.pending_expertise_choice}`,
+  ).toBeFalsy();
+  return state;
+}
+
 /** Resolve the real L4 choice in UI journeys before another control click. */
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
@@ -333,6 +367,7 @@ export type CharacterSnapshot = {
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
   pending_ability_score_improvement?: boolean;
+  pending_expertise_choice?: boolean;
   ability_drain?: Record<string, number>;
   /** Present when the character payload includes the live ScenePackage. */
   scene_package?: {
@@ -3442,6 +3477,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     activeToken = await pendingAuth;
     if (options?.tokenRef) options.tokenRef.current = activeToken;
     await dismissTurnMomentIfPresent(page);
+    await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
   } else {
     // Keep the existing API session. Switching away from and back to Adventure
     // invokes App's authoritative refreshCharacter without minting another
@@ -3450,13 +3486,14 @@ export async function refreshAdventureUiAfterFixtureMutation(
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
     await dismissTurnMomentIfPresent(page);
+    await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
     const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
     }
     await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
   }
-  await resolveAbilityChoiceIfPresent(page);
+  await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
   await openCampaignPlayFromAppShell(page);
 
   // After fixture mutations there are events → DM peek + journal; empty world stage alone is not enough.
