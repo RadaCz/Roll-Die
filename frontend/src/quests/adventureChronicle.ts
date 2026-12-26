@@ -569,11 +569,17 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
             statusLabelKey: STATUS_LABEL.actionable,
           };
         }
+        const hushOff = Boolean(flags.echo_ward_fought || flags.silt_heart_echo_steel);
+        const bargainOff = Boolean(flags.echo_ward_silenced || flags.silt_heart_echo_quiet);
+        const bodyKey = hushOff
+          ? 'The ferry chain hides a kobold nest — bargain, pay, or fight; stealth hush is off the table after crypt steel, and Mara\'s chalk map softens the read.'
+          : bargainOff
+            ? 'The ferry chain hides a kobold nest — pay, hush with stealth, or fight; crypt silence closed the bargain, and Mara\'s chalk map softens the read.'
+            : 'The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara\'s chalk map softens the read.';
         return {
           id: 'lead.waterway_silt_breach_active',
           titleKey: 'Quell the silt breach',
-          bodyKey:
-            'The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara\'s chalk map softens the read.',
+          bodyKey,
           status: 'actionable',
           statusLabelKey: STATUS_LABEL.actionable,
         };

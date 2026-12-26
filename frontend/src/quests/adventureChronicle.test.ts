@@ -303,6 +303,31 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/Underground River/i);
   });
 
+  it('keeps fought ferry-breach chronicle honest after the tunnel is scouted', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_steel: true,
+          waterway_river_ledger_closed: true,
+          waterway_pilgrim_watch_named: true,
+          waterway_pilgrim_watch_complete: true,
+          waterway_market_gossip_sealed: true,
+          waterway_silt_breach_known: true,
+          waterway_silt_breach_scouted: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.waterway_silt_breach_active');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/fight/i);
+    expect(lead?.bodyKey).not.toMatch(/hush with stealth/i);
+  });
+
   it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
     const leads = optionalLeads(
       hero({

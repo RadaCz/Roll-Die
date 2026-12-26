@@ -688,5 +688,8 @@ describe('cellar approach failure Czech presentation', () => {
       'Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.';
     expect(presentEngineEventLine(scout, 'cs')).toMatch(/bahenní tunel/i);
     expect(presentEngineEventLine(scout, 'cs')).not.toMatch(/silt tunnel|market gossip/i);
+    const nest = 'The kobold nest breaks — stolen shrine chalk spills into the black water.';
+    expect(presentEngineEventLine(nest, 'cs')).toMatch(/koboldí hnízdo/i);
+    expect(presentEngineEventLine(nest, 'cs')).not.toMatch(/kobold nest breaks/i);
   });
 });

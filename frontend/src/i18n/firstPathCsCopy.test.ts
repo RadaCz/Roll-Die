@@ -215,9 +215,10 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(t('Bargain with the tunnel kobolds')).toMatch(/koboldy/);
     expect(t('Fight the tunnel kobolds')).toMatch(/koboldy/);
     const quell = t(
-      'Under the ferry chain, deal with the kobolds: bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.',
+      'Under the ferry chain, deal with the kobolds: bargain, pay them off, or fight — Mara and pilgrim watch change the odds.',
     );
     expect(quell).toMatch(/přívozním řetězem/);
-    expect(quell).not.toMatch(/ferry chain|tunnel kobolds/i);
+    expect(quell).not.toMatch(/ferry chain|tunnel kobolds|hush/i);
+    expect(t('Tell Caldus the ferry is quiet via Sunken Corridor')).toMatch(/Potopenou chodbu/);
   });
 });

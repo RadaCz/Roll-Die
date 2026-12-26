@@ -572,6 +572,20 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.',
   'Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.':
     'Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.',
+  'Kobolds rake the tunnel mouth with rusted picks over stolen shrine chalk.':
+    'Koboldi hrabou ústí tunelu rezavými krumpáči nad ukradenou chrámovou křídou.',
+  'The kobold nest breaks — stolen shrine chalk spills into the black water.':
+    'Koboldí hnízdo se láme — ukradená chrámová křída se sype do černé vody.',
+  'You gain 15 gp from their silt cache.':
+    'Získáváš 15 zl z jejich bahenní skrýše.',
+  'You gain 55 XP for quelling the ferry silt breach (fought).':
+    'Získáváš 55 XP za utišení bahenního průlomu u přívozu (bojem).',
+  'The Underground River ferry stones go still — Caldus can tell pilgrims the real threat slept.':
+    'Kameny přívozu na Podzemní řece ztichnou — Caldus může poutníkům říct, že skutečná hrozba usnula.',
+  'You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel.':
+    'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.',
+  'You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.':
+    'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1400,6 +1414,20 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.",
   "Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.":
     "Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.",
+  "Kobolds rake the tunnel mouth with rusted picks over stolen shrine chalk.":
+    "Koboldi hrabou ústí tunelu rezavými krumpáči nad ukradenou chrámovou křídou.",
+  "The kobold nest breaks — stolen shrine chalk spills into the black water.":
+    "Koboldí hnízdo se láme — ukradená chrámová křída se sype do černé vody.",
+  "You gain 15 gp from their silt cache.":
+    "Získáváš 15 zl z jejich bahenní skrýše.",
+  "You gain 55 XP for quelling the ferry silt breach (fought).":
+    "Získáváš 55 XP za utišení bahenního průlomu u přívozu (bojem).",
+  "The Underground River ferry stones go still — Caldus can tell pilgrims the real threat slept.":
+    "Kameny přívozu na Podzemní řece ztichnou — Caldus může poutníkům říct, že skutečná hrozba usnula.",
+  "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel.":
+    "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.",
+  "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.":
+    "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":

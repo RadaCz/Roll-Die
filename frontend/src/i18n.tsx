@@ -704,6 +704,24 @@ const cs: Record<string, string> = {
   'Quell the ferry silt breach': 'Utiš bahenní průlom u přívozu',
   'Under the ferry chain, deal with the kobolds: bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
     'Pod přívozním řetězem vyřeš koboldy: smlouvej, vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: bargain, pay them off, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: smlouvej, vyplať je, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: ward the mouth with bound echo memory, bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: ochraň ústí svázanou ozvěnovou vzpomínkou, smlouvej, vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Tell Caldus the ferry is quiet': 'Řekni Caldusovi, že přívoz ztichl',
+  'Return to the Shrine of the Forgotten — report how you quelled the silt breach so pilgrims stop paying rumor tax for claws that already slept.':
+    'Vrať se do Svatyně zapomenutých — ohlas, jak jsi bahenní průlom utišil, aby poutníci přestali platit daň z fám za drápy, které už usnuly.',
+  'Tell Caldus the ferry is quiet via Sunken Corridor':
+    'Řekni Caldusovi, že přívoz ztichl přes Potopenou chodbu',
+  'Ferry breach closed': 'Přívozní průlom uzavřen',
+  'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
+    'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',
+  "The ferry chain hides a kobold nest — bargain, pay, or fight; stealth hush is off the table after crypt steel, and Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — smlouvej, plať, nebo bojuj; tiché utišení po kryptové oceli nepřipadá v úvahu a Mařina křídová mapa čtení změkčí.',
+  "The ferry chain hides a kobold nest — pay, hush with stealth, or fight; crypt silence closed the bargain, and Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — plať, utiš nenápadností, nebo bojuj; kryptové ticho smlouvání uzavřelo a Mařina křídová mapa čtení změkčí.',
   'Ferry threat stirring': 'Přívozní hrozba se hýbe',
   'Burning the gossip chalk woke claws under the ferry stones — ask Caldus what names itself in the silt.':
     'Spálení klepové křídy probudilo drápy pod kameny přívozu — zeptej se Calduse, co se v bahně pojmenovává.',
