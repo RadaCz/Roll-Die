@@ -1292,7 +1292,101 @@ describe('ActionComposer mobile UX', () => {
 
     const row = document.querySelector('.suggested-actions-row');
     expect(row?.querySelector('[data-interaction-id="market.ask_nib_bell"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.press_brass_moon_token"]')).not.toBeNull();
     expect(row?.querySelector('[data-interaction-id="market.claim_pilgrim_favor"]')).not.toBeNull();
+  });
+
+  it('keeps the corridor token proof on the primary row beside Nib and stall sell', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      inventory: ['Shortsword'],
+      quest_flags: { bell_quest_accepted: true, disc_clue_sunken_corridor: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.bell_approaches',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Persuade Nib', action: 'ask Nib about the shrine bell', priority: 90 },
+          { interaction_id: 'market.bluff_nib_bell', label_key: 'Bluff Nib', action: 'ask Nib about the shrine bell; bluff', priority: 85 },
+          { interaction_id: 'market.intimidate_nib_bell', label_key: 'Threaten Nib', action: 'ask Nib about the shrine bell; threaten', priority: 80 },
+          { interaction_id: 'market.press_brass_moon_token', label_key: 'Confront Nib with the broken-moon token', action: 'confront Nib with the broken-moon brass token', priority: 75 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 60 },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="market.press_brass_moon_token"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.ask_nib_bell"]')).not.toBeNull();
+  });
+
+  it('keeps Nib ledger bargain outcomes on the primary row', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      inventory: ['Shortsword', 'Shrine goods ledger'],
+      quest_flags: { bandit_shrine_evidence: true, bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.ledger_bargain',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.confront_ledger', label_key: 'Confront Nib with the bandit ledger', action: 'confront Nib with the bandit ledger', priority: 90, category: 'talk' },
+          { interaction_id: 'market.ledger_demand_gold', label_key: 'Demand 5 gp compensation', action: 'demand 5 gp compensation from Nib for the ledger', priority: 85, category: 'talk' },
+          { interaction_id: 'market.ledger_potion_discount', label_key: 'Negotiate 5 gp potion discount', action: 'negotiate a 5 gp healing potion discount with Nib', priority: 80, category: 'talk' },
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Persuade Nib', action: 'ask Nib about the shrine bell', priority: 70, category: 'talk' },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 60, category: 'travel' },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="market.ledger_demand_gold"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.confront_ledger"]')).not.toBeNull();
+  });
+
+  it('keeps the refuse IOU visible beside Nib ledger bargain chips', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      inventory: ['Shortsword', 'Shrine goods ledger', 'Bloodstained IOU'],
+      quest_flags: {
+        bandit_shrine_evidence: true,
+        bell_quest_accepted: true,
+        mc_refused_bandit: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.ledger_bargain',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.confront_ledger', label_key: 'Confront Nib with the bandit ledger', action: 'confront Nib with the bandit ledger', priority: 90, category: 'talk' },
+          { interaction_id: 'market.ledger_demand_gold', label_key: 'Demand 5 gp compensation', action: 'demand 5 gp compensation from Nib for the ledger', priority: 85, category: 'talk' },
+          { interaction_id: 'market.ledger_potion_discount', label_key: 'Negotiate 5 gp potion discount', action: 'negotiate a 5 gp healing potion discount with Nib', priority: 80, category: 'talk' },
+          { interaction_id: 'market.press_refuse_iou', label_key: 'Press Nib with the bloodstained IOU', action: 'press Nib with the bloodstained IOU', priority: 75, category: 'talk' },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 60, category: 'travel' },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="market.press_refuse_iou"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.ledger_demand_gold"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="market.confront_ledger"]')).not.toBeNull();
   });
 
   it('keeps an owned market trade in the primary action row', () => {
@@ -1473,6 +1567,37 @@ describe('ActionComposer mobile UX', () => {
       '.suggested-actions-row button[data-action="invoke military rank"]',
     );
     expect(rank).not.toBeNull();
+  });
+
+  it('keeps soldier rank visible beside the wounded-bandit moral fork', () => {
+    const soldierHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      background: 'soldier',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Intimidation', 'Athletics'],
+      quest_flags: { bandit_bounty_read: true, bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.camp_moral',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the wounded bandit', priority: 90 },
+          { interaction_id: 'bandit.refuse_wounded', label_key: 'Refuse the wounded bandit', action: 'refuse the wounded bandit', priority: 85 },
+          { interaction_id: 'bandit.bluff_captain', label_key: 'Talk past the captain', action: 'intimidate the bandit captain', priority: 80 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Follow the bounty lead to the Goblin Market', action: 'travel to The Goblin Market', priority: 60 },
+        ],
+      },
+    };
+
+    renderComposer(soldierHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="bandit.help_wounded"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="bandit.refuse_wounded"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="bandit.bluff_captain"]')).not.toBeNull();
+    expect(row?.querySelector('[data-action="invoke military rank"]')).not.toBeNull();
   });
 
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {

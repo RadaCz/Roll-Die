@@ -1197,6 +1197,22 @@ export function ActionComposer(props: PlayScreenProps) {
     return key === 'shrine.altar_take' || key === 'shrine.altar_respect';
   });
   const currentSceneObjectiveChip = rankedContextChips.find(chip => isGreenHandPlayChip(chip));
+  // Corridor token / camp bounty / ledger proof are the current bell objective.
+  // They must stay on the primary row even when stall sell and class threats
+  // would otherwise fill the three scene slots.
+  const currentQuestProofChips = rankedContextChips.filter(chip => {
+    const key = chip.key.toLowerCase();
+    return key === 'market.press_brass_moon_token'
+      || key === 'market.press_camp_bounty'
+      || key === 'market.confront_ledger'
+      || key === 'market.ledger_demand_gold'
+      || key === 'market.ledger_potion_discount';
+  });
+  // Help/refuse residue (IOU, runner cache, pilgrim favor) is the current
+  // consequence of the camp choice. Ledger proof must not bury it in More.
+  const currentMoralAftermathChips = laterQuestHere || character.quest_flags?.chapter_one_complete
+    ? []
+    : rankedContextChips.filter(chip => isMoralAftermathPlayChip(chip));
   // Prefer the hop toward the current objective. A backward authored return
   // (for example Soft Ledger after Vex) must not hide the next adventure leg.
   const authoredContinuationTravelChip = authoredTravelChips.find(chip =>
@@ -1217,10 +1233,12 @@ export function ActionComposer(props: PlayScreenProps) {
   const roleContextChips = [
     ...pendingMoralChoiceChips,
     currentSceneObjectiveChip,
-    npcContext,
-    classCapabilityContext,
-    moralContext,
+    ...currentQuestProofChips,
+    ...currentMoralAftermathChips,
     backgroundFeatureContext,
+    classCapabilityContext,
+    npcContext,
+    moralContext,
     marketTradeContext,
     objectiveContext,
     pinnedSceneInspect,
@@ -1230,7 +1248,13 @@ export function ActionComposer(props: PlayScreenProps) {
   const mustKeepContextCount = [
     ...pendingMoralChoiceChips,
     currentSceneObjectiveChip,
-    keepOwnedSellOnPrimary ? ownedSellChip : undefined,
+    ...currentQuestProofChips,
+    ...currentMoralAftermathChips,
+    backgroundFeatureContext,
+    classCapabilityContext,
+    currentQuestProofChips.length || currentMoralAftermathChips.length
+      ? undefined
+      : (keepOwnedSellOnPrimary ? ownedSellChip : undefined),
   ].filter((chip, index, all): chip is NonNullable<typeof chip> =>
     Boolean(chip) && all.findIndex(candidate => candidate?.key === chip?.key) === index,
   ).length;
@@ -1249,6 +1273,11 @@ export function ActionComposer(props: PlayScreenProps) {
     mustKeepContextCount,
     Math.min(3, roleContextChips.length),
     pendingMoralChoiceChips.length >= 2 ? 4 : 0,
+    currentQuestProofChips.length >= 2 ? currentQuestProofChips.length : 0,
+    currentQuestProofChips.length
+      + currentMoralAftermathChips.length
+      + (backgroundFeatureContext ? 1 : 0)
+      + (classCapabilityContext ? 1 : 0),
   ));
   const primarySceneChips = [
     ...primaryContextChips,
