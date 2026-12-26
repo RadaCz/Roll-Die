@@ -818,5 +818,24 @@ describe('cellar approach failure Czech presentation', () => {
     );
     expect(presentEngineEventLine('You are already at full health.', 'cs')).toBe('Už máš plné zdraví.');
     expect(presentEngineEventLine('You have no usable potion.', 'cs')).toBe('Nemáš použitelný lektvar.');
+    expect(presentEngineEventLine('There is no shop here.', 'cs')).toBe('Tady žádný obchod není.');
+    expect(
+      presentEngineEventLine(
+        'Hide — you melt into cover (Stealth 22). Your next strike has advantage.',
+        'cs',
+      ),
+    ).toMatch(/Schováš se/);
+    expect(
+      presentEngineEventLine(
+        'Hide — you fail to find cover (Stealth 9). You are exposed.',
+        'cs',
+      ),
+    ).toMatch(/Nedaří se ti schovat/);
+    expect(
+      presentEngineEventLine(
+        'Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage.',
+        'cs',
+      ),
+    ).toMatch(/nevýhodu/);
   });
 });

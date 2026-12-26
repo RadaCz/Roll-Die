@@ -1386,6 +1386,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
   [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
   [/^Initiative: (.*)$/i, 'Iniciativa: $1'],
+  [
+    /^(Hide|Cunning Action: Hide) — you melt into cover \(Stealth (\d+)\)\. Your next strike has advantage\.(.*)$/i,
+    (_label, total, note) =>
+      `Schováš se (Nenápadnost ${total}). Příští útok máš s výhodou.${note}`,
+  ],
+  [
+    /^(Hide|Cunning Action: Hide) — you fail to find cover \(Stealth (\d+)\)\. You are exposed\.(.*)$/i,
+    (_label, total, note) =>
+      `Nedaří se ti schovat (Nenápadnost ${total}). Jsi odhalený.${note}`,
+  ],
+  [
+    /^Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage\.?$/i,
+    'Do začátku tvého dalšího tahu mají útoky nepřátel, které vidíš, nevýhodu a tvé záchranné hody na Obratnost mají výhodu.',
+  ],
+  [/^There is no shop here\.?$/i, 'Tady žádný obchod není.'],
   [/^closing the Green Hand campaign$/i, 'ukončení tažení Zelené ruky'],
   [/^resolving the Echo Ward \((bound|silenced|fought)\)$/i, (_path) => 'vyřešení Ozvěnové stráže'],
 ];
