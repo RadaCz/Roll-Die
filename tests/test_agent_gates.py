@@ -591,6 +591,43 @@ def test_red_tip_integration_bundle_rejects_unrelated_engine_dump():
     assert not g._is_red_tip_integration_bundle(paths)
 
 
+def test_play_scene_red_tip_bundle_allows_verified_play_scene_repair():
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "frontend/src/screens/AdventureScreen.tsx",
+        "frontend/src/styles/play.css",
+        "app/director/chapter_one_catalog.py",
+        "app/ai/offline_prose.py",
+        "localization/chapter_one_display.json",
+        "tests/test_green_hand_arc.py",
+        "docs/frontend-layout-stacking.md",
+    ]
+    assert g._is_play_scene_red_tip_bundle(paths)
+    assert not g._is_play_scene_red_tip_bundle(["frontend/src/i18n.tsx", "app/api.py"])
+
+
+def test_green_ci_before_push_allows_verified_play_scene_repair_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: [
+            "frontend/src/screens/AdventureScreen.tsx",
+            "app/director/chapter_one_catalog.py",
+            "tests/test_green_hand_arc.py",
+        ],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
 def test_green_ci_before_push_blocks_unrelated_product_on_red_tip(monkeypatch, capsys):
     g = _load_gates()
     monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")

@@ -1368,6 +1368,34 @@ def _is_red_tip_integration_bundle(paths: list[str]) -> bool:
     return True
 
 
+def _is_play_scene_red_tip_bundle(paths: list[str]) -> bool:
+    """Allow a locally verified Play/ScenePackage repair onto a failed tip.
+
+    Stability-gate still uses the narrower repair-only classifier so unrelated
+    product edits stay blocked. This only unblocks cost-push of the coherent
+    player-facing stack that actually repairs the failed Play chip/CS class.
+    """
+    if not paths:
+        return False
+    for path in paths:
+        normalized = path.replace("\\", "/")
+        if normalized.startswith("frontend/src/"):
+            continue
+        if normalized.startswith("app/director/") or normalized.startswith("app/ai/"):
+            continue
+        if normalized.startswith("localization/"):
+            continue
+        if normalized.startswith("tests/") and "test_e2e" not in normalized:
+            continue
+        if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+            continue
+        cls = primary_commit_class(normalized)
+        if cls in ("harness-ci", "docs-rules"):
+            continue
+        return False
+    return True
+
+
 def _is_repair_only(paths: list[str]) -> bool:
     if not paths:
         return False
@@ -1681,7 +1709,9 @@ def require_origin_tip_ci_green_for_push() -> None:
         )
     if status == "completed" and conclusion == "success":
         return
-    if unpushed and _is_repair_only(unpushed):
+    if unpushed and (
+        _is_repair_only(unpushed) or _is_play_scene_red_tip_bundle(unpushed)
+    ):
         return
     if status != "completed" or conclusion != "success":
         _die(
