@@ -3,6 +3,7 @@ import type { Character, JournalEvent } from '../types';
 import {
   canonicalPlayLocation,
   combatAtmosphereLine,
+  combatFirstFightClassTip,
   combatIntroProse,
   latestCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
@@ -156,6 +157,15 @@ describe('combatDisplay', () => {
     expect(latestCombatWasTriggeredBySurveyRoll([naturalSpawn, forcedSpawn])).toBe(false);
     expect(latestCombatWasTriggeredBySurveyRoll([naturalSpawn, forcedSpawn, naturalSpawn])).toBe(true);
     expect(latestCombatWasTriggeredBySurveyRoll([])).toBe(false);
+  });
+
+  it('names each MVP class on the debut fight intro', () => {
+    const t = (value: string) => value;
+    expect(combatFirstFightClassTip({ ...base, character_class: 'fighter' }, t)).toMatch(/Fighter/i);
+    expect(combatFirstFightClassTip({ ...base, character_class: 'rogue', level: 1 }, t)).toMatch(/2nd level/i);
+    expect(combatFirstFightClassTip({ ...base, character_class: 'rogue', level: 2 }, t)).toMatch(/Hide/i);
+    expect(combatFirstFightClassTip({ ...base, character_class: 'cleric' }, t)).toMatch(/Spells/i);
+    expect(combatFirstFightClassTip({ ...base, character_class: 'wizard' }, t)).toMatch(/Fire Bolt/i);
   });
 
   it('writes distinct intro prose in CS and EN using foe and location', () => {

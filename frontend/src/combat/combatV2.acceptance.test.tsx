@@ -230,6 +230,7 @@ describe('AC16-4 result card layers', () => {
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/d6 landed on 1/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+    expect(screen.getByTestId('combat-first-fight-class-tip')).toHaveTextContent(/Fighter/i);
     expect(screen.queryByTestId('combat-survey-trigger')).not.toBeInTheDocument();
 
     rerender(

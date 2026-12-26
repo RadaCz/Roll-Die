@@ -18,6 +18,7 @@ import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '
 import { buildReactionWindowHint, buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
+  combatFirstFightClassTip,
   combatIntroProse,
   latestCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
@@ -523,6 +524,10 @@ export function CombatMoment({
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
   const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
   const encounterFromSurvey = useMemo(() => latestCombatWasTriggeredBySurveyRoll(events), [events]);
+  const firstFightClassTip = useMemo(
+    () => combatFirstFightClassTip(character, t),
+    [character, t],
+  );
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
@@ -573,19 +578,30 @@ export function CombatMoment({
           <h2 className="combat-result-heading">{t('Story')}</h2>
           <p className="combat-story-prose combat-intro-prose">{combatIntroProse(character, locale)}</p>
           {firstEncounter && (
-            <p
-              className="combat-first-fight-guide"
-              role="note"
-              aria-label={t('First fight guide')}
-              data-testid="combat-first-fight-guide"
-            >
-              {encounterFromSurvey && (
-                <>
-                  {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
-                </>
-              )}
-              {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
-            </p>
+            <>
+              <p
+                className="combat-first-fight-guide"
+                role="note"
+                aria-label={t('First fight guide')}
+                data-testid="combat-first-fight-guide"
+              >
+                {encounterFromSurvey && (
+                  <>
+                    {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
+                  </>
+                )}
+                {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
+              </p>
+              {firstFightClassTip ? (
+                <p
+                  className="combat-first-fight-class-tip"
+                  role="note"
+                  data-testid="combat-first-fight-class-tip"
+                >
+                  {firstFightClassTip}
+                </p>
+              ) : null}
+            </>
           )}
           {!firstEncounter && encounterFromSurvey && (
             <p

@@ -347,6 +347,16 @@ const cs: Record<string, string> = {
     'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
   'The d6 landed on 1 during your survey, bringing a foe into this scene.':
     'Při průzkumu padla na šestistěnné kostce jednička — v téhle scéně se objevil nepřítel.',
+  'As a Fighter, strike from Weapons and open Abilities for Second Wind when you are wounded.':
+    'Jako Bojovník útoč ze záložky Zbraně a otevři Schopnosti pro Druhý dech, když jsi zraněný.',
+  'As a Rogue, strike from Weapons and use Abilities for Hide when you need cover.':
+    'Jako Zloděj útoč ze Zbraní a v Schopnostech použij Skrýt, když potřebuješ kryt.',
+  'As a Rogue, strike from Weapons — Hide on Abilities unlocks at 2nd level.':
+    'Jako Zloděj útoč ze Zbraní — Skrýt ve Schopnostech od 2. úrovně.',
+  'As a Cleric, cast from Spells — Sacred Flame and other cantrips cost no slot.':
+    'Jako Klerik čaruj z Kouzel — Posvátný plamen a jiné triky neberou žádný slot.',
+  'As a Wizard, cast cantrips from Spells — Fire Bolt and similar tricks cost no slot.':
+    'Jako Čaroděj házej triky z Kouzel — Ohnivá střela a podobné kouzla neberou slot.',
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
