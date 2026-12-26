@@ -703,5 +703,9 @@ describe('cellar approach failure Czech presentation', () => {
       'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.';
     expect(presentEngineEventLine(open, 'cs')).toMatch(/Kampaň zůstává otevřená/);
     expect(presentEngineEventLine(open, 'cs')).not.toMatch(/Chapter One|road ended/i);
+    const sting =
+      'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.';
+    expect(presentEngineEventLine(sting, 'cs')).toMatch(/18 zl/);
+    expect(presentEngineEventLine(sting, 'cs')).not.toMatch(/chalk tray|claw talk/i);
   });
 });

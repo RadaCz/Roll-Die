@@ -626,6 +626,14 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.',
   'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.':
     'Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.',
+  'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.':
+    'Ocel v hlase mu vyprázdní křídový tác — Nib ti vyplatí zabavené fámové mince (18 zl) a plot ztichne od řečí o drápech.',
+  'The hawker ducks behind Nib\'s boards — you still know the grease scrape from the ferry watch; try again.':
+    'Šiřitel se schová za Nibova prkna — mastnou škrábanici z přívozní hlídky pořád znáš; zkus to znovu.',
+  'You gain 45 XP for stinging the ferry rumormonger.':
+    'Získáváš 45 XP za úder na přívozního šiřitele fám.',
+  'The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.':
+    'Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1508,6 +1516,14 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.",
   "The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.":
     "Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.",
+  "Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.":
+    "Ocel v hlase mu vyprázdní křídový tác — Nib ti vyplatí zabavené fámové mince (18 zl) a plot ztichne od řečí o drápech.",
+  "The hawker ducks behind Nib's boards — you still know the grease scrape from the ferry watch; try again.":
+    "Šiřitel se schová za Nibova prkna — mastnou škrábanici z přívozní hlídky pořád znáš; zkus to znovu.",
+  "You gain 45 XP for stinging the ferry rumormonger.":
+    "Získáváš 45 XP za úder na přívozního šiřitele fám.",
+  "The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.":
+    "Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":
