@@ -335,7 +335,9 @@ export function CombatVictoryOverlay({
   }, []);
 
   useEffect(() => {
-    if (!onPresented) return;
+    // Boss victory codas need the adventure journal under the overlay; generic kills keep
+    // retainCombatSurface until the player dismisses (combat-lethal-victory harness).
+    if (!onPresented || rewards.storyLines.length === 0) return;
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
