@@ -11,7 +11,7 @@ import {
 const E2E_API_BASE = 'http://127.0.0.1:8001';
 const MELEE_REACH_FT = 5;
 
-function combatDistanceFt(state: CharacterSnapshot): number {
+export function combatDistanceFt(state: CharacterSnapshot): number {
   return (
     state.combat_tactics?.distance_ft
     ?? state.combat_distance_ft

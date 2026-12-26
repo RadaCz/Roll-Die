@@ -3,6 +3,7 @@ import {
   completeBellQuestViaEngine,
   completeBellWardenBossViaUI,
   completeVaultDescentViaEngine,
+  combatDistanceFt,
   fetchCharacterState,
   leaveCombatIfNeeded,
   travelToLocation,
@@ -115,14 +116,13 @@ async function runBellWardenClassKitFight(
       void state;
     },
     onRound: async (_round, _action, state) => {
-      const tactics = state.combat_tactics;
-      const reachFt = tactics?.weapon_range?.normal_ft ?? 5;
-      const distanceFt = tactics?.distance_ft ?? 99;
+      const distanceFt = combatDistanceFt(state);
+      const weaponAllowed = state.combat_tactics?.weapon_range?.allowed !== false;
       if (
         !sawMeleeTacticalHint
         && state.in_combat
-        && tactics?.weapon_range?.can_attack === true
-        && distanceFt <= reachFt
+        && weaponAllowed
+        && distanceFt <= 5
         && /bell warden/i.test(state.combatant?.name ?? '')
       ) {
         const hintDeck = page.locator('.combat-tactical-hint-deck');
@@ -134,7 +134,7 @@ async function runBellWardenClassKitFight(
             /Bell Warden melee|Bell Chorus|weakness exposed|Combat hint:/i,
           );
           sawMeleeTacticalHint = true;
-        } else if (chorusTrack && (state.combatant?.boss_phase ?? 1) >= 2) {
+        } else if (chorusTrack && state.combat_flags?.bell_warden_chorus_triggered) {
           await expect(trackMelee).toContainText(/Bell Chorus|Zvonový sbor/i);
           sawMeleeTacticalHint = true;
         }
