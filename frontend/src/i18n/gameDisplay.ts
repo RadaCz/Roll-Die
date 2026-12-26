@@ -650,6 +650,18 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
   'Nib\'s stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.':
     'Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Kryptový podlahový glyf je tichý pod svázaným mosazným hučením — poutnické varování, ne zbraň. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'The current runs clearer — word already crossed that you bound the crypt haunt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Proud teče čistěji — slovo už přešlo, že jsi svázal kryptové strašidlo. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Černá voda pleská o kameny v podivném tichu — Ozvěnová stráž v kryptě zmlkla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
   'The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.':
     'Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.',
   'The corridor still breathes under Mara\'s named fear — empty ferry chains after the brass road closed, not living claws.':
@@ -1664,6 +1676,18 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
   "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.":
     "Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Kryptový podlahový glyf je tichý pod svázaným mosazným hučením — poutnické varování, ne zbraň. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "The current runs clearer — word already crossed that you bound the crypt haunt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Proud teče čistěji — slovo už přešlo, že jsi svázal kryptové strašidlo. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Černá voda pleská o kameny v podivném tichu — Ozvěnová stráž v kryptě zmlkla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
   "The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.":
     "Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.",
   "The corridor still breathes under Mara's named fear — empty ferry chains after the brass road closed, not living claws.":

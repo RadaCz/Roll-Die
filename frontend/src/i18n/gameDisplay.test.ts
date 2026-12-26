@@ -768,6 +768,14 @@ describe('cellar approach failure Czech presentation', () => {
       "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.";
     expect(presentEngineEventLine(marketPulse, 'cs')).toMatch(/hlubší tep/);
     expect(presentEngineEventLine(marketPulse, 'cs')).not.toMatch(/deeper pulse|scavengers whisper/i);
+    const cryptPulse =
+      'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(cryptPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(cryptPulse, 'cs')).not.toMatch(/deeper pulse|binding rope/i);
+    const riverPulse =
+      'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(riverPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(riverPulse, 'cs')).not.toMatch(/deeper pulse|back toward Caldus/i);
     const leftover =
       'Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.';
     expect(presentEngineEventLine(leftover, 'cs')).toMatch(/Podzemní řeky/);
