@@ -144,7 +144,7 @@ const cs: Record<string, string> = {
   'Explore searches the scene — tracks, loot, or a fight may follow. Scene chips handle travel, NPCs, and quests.':
     'Prozkoumání projde scénu — mohou vyjít stopy, kořist i boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.':
-    'Až budeš připraven, prozkoumej sklep — mohou se ukázat stopy, mince i nebezpečí. Cestovní čipy otevřou cestu ke Caldovi ve svatyni.',
+    'Až budeš připraven, prozkoumej sklep — mohou se ukázat stopy, mince i nebezpečí. Cestovní čipy otevřou cestu ke Caldusovi ve svatyni.',
   'Search the area for tracks, coin, or trouble':
     'Prohledej okolí — stopy, mince nebo nebezpečí',
   'Got it': 'Rozumím',
@@ -156,7 +156,7 @@ const cs: Record<string, string> = {
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
   'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.':
-    'Chodba svažuje ke Caldovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
+    'Chodba svažuje ke Caldusovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
@@ -567,9 +567,9 @@ const cs: Record<string, string> = {
   'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová bariéra',
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
   'Spine phase: River ledger closed': 'Fáze kampaně: říční účetní kniha uzavřena',
-  'Ask Caldus about the Green Hand tolls': 'Zeptej se Calda na mýtné Zelené ruky',
+  'Ask Caldus about the Green Hand tolls': 'Zeptej se Calduse na mýtné Zelené ruky',
   'Face the Echo Ward': 'Čel Ozvěnové bariéře',
-  'Ask Caldus about the Echo Ward': 'Zeptej se Calda na Ozvěnovou bariéru',
+  'Ask Caldus about the Echo Ward': 'Zeptej se Calduse na Ozvěnovou bariéru',
   'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
   'Close the Green Hand war with Caldus': 'Uzavři válku Zelené ruky s Caldusem',
   'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
@@ -800,7 +800,7 @@ const cs: Record<string, string> = {
   'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
     'Ocel ukončila kryptové strašidlo — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
   'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
-    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calda na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
+    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou bariéru v Kryptě zapomenutých.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
@@ -1692,8 +1692,8 @@ const cs: Record<string, string> = {
   'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
-  "Ask Caldus about the Warden's tolls": 'Zeptat se Calda na mýto Strážce',
-  'Ask Caldus about the vault shrine tag': 'Zeptat se Calda na štítek z Komnaty',
+  "Ask Caldus about the Warden's tolls": 'Zeptat se Calduse na mýto Strážce',
+  'Ask Caldus about the vault shrine tag': 'Zeptat se Calduse na štítek z Komnaty',
   'Follow the vault tag charge to Nib': 'Sledovat štítek z Komnaty k Nibovi',
   'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
@@ -1842,7 +1842,7 @@ const cs: Record<string, string> = {
   'Listen at the water': 'Poslouchat u vody',
   'Talk to Mara': 'Promluvit s Marou',
   'Talk past the captain': 'Přemluvit kapitána',
-  'Ask Caldus about the Vault': 'Zeptat se Calda na Komnatu ozvěn',
+  'Ask Caldus about the Vault': 'Zeptat se Calduse na Komnatu ozvěn',
   'That quest step cannot be resolved here.': 'Tenhle krok úkolu se tady splnit nedá.',
   'That action cannot be resolved here. Try a clearer command or a UI chip.':
     'Tohle se tady udělat nedá. Zkus jinou akci nebo klepni na nabídku.',
@@ -2118,7 +2118,7 @@ const cs: Record<string, string> = {
   'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.':
     'Než se u Niba zmíníš o krádeži, promluv s Caldusem ve svatyni — přines mu klepy o mosazi, ať ti povolí pátrání.',
   'Return to the shrine and give the bell back to Caldus.':
-    'Vrať se do svatyně a odevzdej zvon Caldovi.',
+    'Vrať se do svatyně a odevzdej zvon Caldusovi.',
   'Return to the Shrine of the Forgotten and speak with Caldus again. After the bell is returned, he reveals the path to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Komnaty ozvěn.',
   'Enter the Vault of Echoes and face the Bell Warden in the pit.':
@@ -2285,7 +2285,7 @@ const cs: Record<string, string> = {
   'Choose or create an adventurer to see the map.': 'Vyber nebo vytvoř hrdinu, abys viděl mapu.',
   'Recover the stolen shrine bell': 'Získej ukradený chrámový zvon',
   'Obtain the bell from Nib': 'Získej zvon od Niba',
-  'Return the bell to Caldus': 'Vrať zvon Caldovi',
+  'Return the bell to Caldus': 'Vrať zvon Caldusovi',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
   'Defeat the Bell Warden': 'Poraz Strazce zvonu',
   Complete: 'Hotovo',
@@ -2661,7 +2661,7 @@ const cs: Record<string, string> = {
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
   'Locked — complete the shrine bell quest first.': 'Zamčeno — nejdřív dokonči úkol se zvonem u svatyně.',
   'Locked — ask Caldus at the shrine about the Green Hand tolls, then the Moonbroken Landing opens beyond the Goblin Market.':
-    'Zamčeno — zeptej se Calda ve svatyni na mýtné Zelené ruky, pak se za tržištěm skřetů otevře Přístaviště zlomeného měsíce.',
+    'Zamčeno — zeptej se Calduse ve svatyni na mýtné Zelené ruky, pak se za tržištěm skřetů otevře Přístaviště zlomeného měsíce.',
   'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Krypta ozvěn.',
   'This path is not open yet.': 'Tato cesta zatím není otevřená.',
@@ -2690,11 +2690,11 @@ const cs: Record<string, string> = {
   'You carry proof and the Shrine goods ledger. Confront Nib at the Goblin Market to settle the theft.':
     'Neseš důkaz i Účetní knihu svatynního zboží. Na Gobliním tržišti konfrontuj Niba kvůli krádeži.',
   'Nib owes you a one-time healing potion discount. The ledger remains evidence you can still show Caldus.':
-    'Nib ti dluží jednorázovou slevu na lektvar. Kniha zůstává důkazem pro Calda.',
+    'Nib ti dluží jednorázovou slevu na lektvar. Kniha zůstává důkazem pro Calduse.',
   'Nib honored your potion discount. Keep the ledger — Caldus can still study it for the Vault.':
     'Nib splnil slevu na lektvar. Kniha zůstává — Caldus z ní může čerpat pro Kryptu.',
   'Nib paid you 5 gp to bury the scandal. The ledger still documents the theft for Caldus.':
-    'Nib ti zaplatil 5 zl. za umlčení skandálu. Kniha stále dokumentuje krádež pro Calda.',
+    'Nib ti zaplatil 5 zl. za umlčení skandálu. Kniha stále dokumentuje krádež pro Calduse.',
   'Caldus studied the ledger — the shrine briefing for the Bell Chorus is recorded below.':
     'Caldus knihu prostudoval — návod ke Sboru zvonů je zaznamenán níže.',
   'Forgotten Crypt relic': 'Relikvie zapomenuté krypty',
@@ -2713,7 +2713,7 @@ const cs: Record<string, string> = {
   'Bell Chorus preparation — the first Wisdom save DC is reduced from 13 to 11 (one use during the Bell Warden fight).':
     'Příprava ke Sboru zvonů — první DC záchrany Moudrostí je sníženo z 13 na 11 (jednou při boji se Strážcem zvonu).',
   'Show Caldus the bandit ledger at the Shrine — he may reveal how to resist the Bell Chorus more easily.':
-    'Ukaž Caldovi banditskou knihu ve svatyni — může prozradit, jak snáze odolat Sboru zvonů.',
+    'Ukaž Caldusovi banditskou knihu ve svatyni — může prozradit, jak snáze odolat Sboru zvonů.',
   'Echo shard insight': 'Vhled ze střepu ozvěny',
   'You spent the shard’s insight — your first attack against the Bell Warden already had advantage.':
     'Vhled ze střepu je utracen — tvůj první útok proti Strážci zvonu už měl výhodu.',
@@ -2742,7 +2742,7 @@ const cs: Record<string, string> = {
   'Nib paid you gold, but the ledger still documents the theft.':
     'Nib ti zaplatil zlato, ale kniha stále dokumentuje krádež.',
   'You can also present it to Caldus at the Shrine for Bell Chorus insight.':
-    'Můžeš ji také předložit Caldovi ve svatyni kvůli vhledu ke Sboru zvonů.',
+    'Můžeš ji také předložit Caldusovi ve svatyni kvůli vhledu ke Sboru zvonů.',
   'Has a special use in the Vault of Echoes — resonate with the bells once to reveal the Bell Warden’s weakness (consumes the shard).':
     'Má zvláštní použití v Komnatě ozvěn — jednou rezonuj se zvony a odhal slabost Strážce zvonu (střep se spotřebuje).',
   'From your journal': 'Z deníku',
@@ -2755,7 +2755,7 @@ const cs: Record<string, string> = {
   'You found a lead on the stolen shrine bell.':
     'Našel jsi stopu ke ukradenému chrámovému zvonu.',
   'You returned the bell to Caldus; the shrine falls quiet again.':
-    'Vrátil jsi zvon Caldovi; svatyně zase utichne.',
+    'Vrátil jsi zvon Caldusovi; svatyně zase utichne.',
   'Caldus revealed the path to the Vault of Echoes beneath the cellar.':
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
   "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
@@ -2781,7 +2781,7 @@ const cs: Record<string, string> = {
   'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.':
     'Caldus slyšel, jak Strážce padl — a pojmenoval mýtné Zelené ruky u Přístaviště zlomeného měsíce.',
   'You took Caldus\'s charge to silence the false Green Hand tolls.':
-    'Přijal jsi od Calda úkol utišit falešné mýto Zelené ruky.',
+    'Přijal jsi od Calduse úkol utišit falešné mýto Zelené ruky.',
   'The Moonbroken Landing no longer rings for the Green Hand.':
     'Přístaviště zlomeného měsíce už nezvoní pro Zelenou ruku.',
   'A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.':
@@ -2803,7 +2803,7 @@ const cs: Record<string, string> = {
   'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
     'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
-    'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
+    'Sklep může znovu dýchat — řekni Caldusovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
   'The brass road is closed': 'Mosazná stezka je uzavřená',
   'Hang a lantern on the quiet ferry': 'Zavěs lucernu na tichý přívoz',

@@ -123,7 +123,7 @@ describe('firstSessionPlayHint', () => {
       { ...cellarHero, location: 'The Sunken Corridor' },
       t,
     );
-    expect(hint).toMatch(/Chodba svažuje ke Caldovi/i);
+    expect(hint).toMatch(/Chodba svažuje ke Caldusovi/i);
     expect(hint).not.toMatch(/use Travel or a scene chip when you are ready/i);
   });
 

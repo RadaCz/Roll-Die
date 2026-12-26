@@ -269,7 +269,7 @@ describe('AC15 scene intro and quest toast helpers', () => {
       return <span>{t('Ask Caldus about the Vault')}</span>;
     }
     renderCs(<VaultTopicLabel />);
-    expect(screen.getByText('Zeptat se Calda na Komnatu ozvěn')).toBeInTheDocument();
+    expect(screen.getByText('Zeptat se Calduse na Komnatu ozvěn')).toBeInTheDocument();
   });
 
   it('lists up to three NPC topics at the shrine', () => {
