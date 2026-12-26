@@ -1050,6 +1050,7 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key === 'market.travel_broken_moon_wharf'
     || key === 'market.travel_bandit_camp_fallout'
     || key === 'market.travel_shrine_for_river'
+    || key === 'shrine.travel_moonbroken_landing'
     || key === 'shrine.travel_broken_moon_wharf'
     || key === 'shrine.travel_underground_river'
     || key === 'shrine.travel_echo_ward_corridor'
