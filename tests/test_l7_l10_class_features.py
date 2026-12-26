@@ -47,6 +47,7 @@ def test_public_summary_lists_l7_l10_core_features_and_honest_gaps():
     assert "Higher slots also upcast" in notes
     assert "Blight" in notes
     assert "Mass Cure Wounds" in notes
+    assert "auto-prepare" in notes
     assert "Martial Archetype" in notes
 
 
@@ -339,3 +340,44 @@ def test_level_features_survive_reload():
     _level_up_to(game, cleric, 10)
     loaded_cleric = load_character_state(asdict(cleric))
     assert loaded_cleric.divine_intervention_available is True
+
+
+def test_level_up_auto_prepare_skips_catalog_only_spells():
+    from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS
+    from app.engine.spells import spell_is_auto_playable
+
+    game, cleric = _hero("cleric", seed=31)
+    _level_up_to(game, cleric, 10)
+    unmodeled = [
+        name
+        for name in cleric.prepared_spells
+        if not spell_is_auto_playable(name)
+    ]
+    assert unmodeled == []
+    assert "Shield of Faith" in cleric.prepared_spells
+    assert "Inflict Wounds" in cleric.prepared_spells
+    assert "Mass Cure Wounds" in cleric.prepared_spells
+    assert all(
+        name in MODELED_SPELL_EFFECTS or name == "Detect Magic"
+        for name in cleric.prepared_spells
+    )
+
+    game, wizard = _hero("wizard", seed=32)
+    _level_up_to(game, wizard, 10)
+    assert "Disguise Self" not in wizard.known_spells
+    assert "Thunderwave" in wizard.known_spells
+    assert "Cone of Cold" in wizard.prepared_spells
+    assert all(spell_is_auto_playable(name) for name in wizard.prepared_spells)
+
+
+def test_reload_replaces_catalog_only_prepared_spells_with_modeled_ones():
+    from app.engine.spells import spell_is_auto_playable
+
+    game, cleric = _hero("cleric", seed=33)
+    _level_up_to(game, cleric, 8)
+    cleric.prepared_spells = list(cleric.prepared_spells) + ["Bane", "Command"]
+    loaded = load_character_state(asdict(cleric))
+    assert "Bane" not in loaded.prepared_spells
+    assert "Command" not in loaded.prepared_spells
+    assert all(spell_is_auto_playable(name) for name in loaded.prepared_spells)
+    assert "Shield of Faith" in loaded.prepared_spells

@@ -128,6 +128,19 @@ STARTING_SPELLS = {
 
 from .srd_spell_effects import MODELED_SPELL_EFFECTS
 
+# Detect Magic is scene-modeled in Chapter One even though it has no global
+# MODELED_SPELL_EFFECTS tuple. Auto-learn/prepare may still grant it.
+SCENE_PLAYABLE_SPELLS = frozenset({"Detect Magic"})
+
+
+def spell_is_auto_playable(spell_name: str) -> bool:
+    """True when auto-learn/prepare may grant a spell the player can actually use."""
+    if spell_name in MODELED_SPELL_EFFECTS:
+        return True
+    return _normalize_spell_name(spell_name) in {
+        _normalize_spell_name(name) for name in SCENE_PLAYABLE_SPELLS
+    }
+
 
 def resolve_modeled_spell_effect(
     name: str,
@@ -181,6 +194,9 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     # pinned 5e-bits dump does not contain this warlock spell. Its concentration
     # contract still follows the SRD spell rules.
     "Hunger of Hadar": {"concentration": True, "casting_time": "action"},
+    "Blight": {"concentration": False, "casting_time": "action"},
+    "Cone of Cold": {"concentration": False, "casting_time": "action"},
+    "Mass Cure Wounds": {"concentration": False, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}
@@ -255,6 +271,7 @@ def select_wizard_leveled_prepared(leveled: list[str], limit: int) -> list[str]:
     """Pick leveled prepares: class-identity spells first, then spellbook order (SRD cap)."""
     if limit <= 0:
         return []
+    leveled = [name for name in leveled if spell_is_auto_playable(name)]
     picked: list[str] = []
     by_norm = {_normalize_spell_name(name): name for name in leveled}
     for pref in _WIZARD_LEVELED_PREPARE_PRIORITY:
@@ -403,12 +420,11 @@ def advance_spellcasting(character: CharacterState) -> None:
     character.spell_slots = {level: count for level, count in current.items() if count > 0}
 
 
-def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list[str]:
-    """Apply the class's level-up spell learning/preparation at its new level."""
+def unlocked_auto_spell_candidates(character: CharacterState) -> list[str]:
+    """Playable spells unlocked by the caster's current slot tier."""
     character_class = character.character_class
     if character_class not in CASTER_CLASSES:
         return []
-
     max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
     available = [
         spell
@@ -432,6 +448,17 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         spell for spell in LEVEL_FIVE_SPELL_LISTS.get(character_class, ())
         if max_spell_level >= 5
     )
+    return [spell for spell in available if spell_is_auto_playable(spell)]
+
+
+def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list[str]:
+    """Apply the class's level-up spell learning/preparation at its new level."""
+    character_class = character.character_class
+    if character_class not in CASTER_CLASSES:
+        return []
+
+    max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
+    available = unlocked_auto_spell_candidates(character)
 
     if character_class in PREPARED_CASTERS:
         ability_mod = _ability_modifier(character, character.spellcasting_ability)
@@ -527,3 +554,57 @@ def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
     character.known_spells = known
     character.prepared_spells = prepared
     return additions
+
+
+def reconcile_auto_prepared_spells(character: CharacterState) -> None:
+    """Drop catalog-only auto-prepares and refill remaining SRD prepare room with playable spells."""
+    character_class = character.character_class
+    if character_class in SPELLBOOK_CASTERS:
+        if character.known_spells:
+            _prepare_wizard_from_spellbook(character)
+        return
+    if character_class not in PREPARED_CASTERS:
+        return
+    cantrips = [
+        name for name in (character.prepared_spells or []) if (spell_level(name) or 0) == 0
+    ]
+    kept = [
+        name
+        for name in (character.prepared_spells or [])
+        if (spell_level(name) or 0) > 0 and spell_is_auto_playable(name)
+    ]
+    character.prepared_spells = list(dict.fromkeys([*cantrips, *kept]))
+    ability_mod = _ability_modifier(character, character.spellcasting_ability or "wis")
+    if character_class in {"cleric", "druid"}:
+        prepared_limit = max(1, character.level + ability_mod)
+    else:
+        prepared_limit = max(1, character.level // 2 + ability_mod)
+    if not character.max_spell_slots:
+        return
+    prepared_count = sum((spell_level(spell) or 0) > 0 for spell in character.prepared_spells)
+    room = max(0, prepared_limit - prepared_count)
+    if room <= 0:
+        return
+    prepared = set(character.prepared_spells)
+    additions: list[str] = []
+    max_spell_level = max((int(level) for level in (character.max_spell_slots or {})), default=0)
+    candidates = [
+        spell for spell in unlocked_auto_spell_candidates(character) if spell not in prepared
+    ]
+    for unlock_level in (5, 4, 3, 2, 1):
+        if room <= 0 or max_spell_level < unlock_level:
+            continue
+        tier = [
+            spell
+            for spell in candidates
+            if (spell_level(spell) or 0) == unlock_level
+        ]
+        take = tier[:room]
+        additions.extend(take)
+        room -= len(take)
+        if take:
+            taken = set(take)
+            candidates = [spell for spell in candidates if spell not in taken]
+    if room:
+        additions.extend(candidates[:room])
+    character.prepared_spells.extend(additions)

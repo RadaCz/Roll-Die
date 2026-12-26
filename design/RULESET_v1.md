@@ -64,6 +64,8 @@ Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**41** jm
 
 Část jmen (např. Guidance, Light, Sleep) slouží i jako startovní / sheet výběry — UI musí respektovat `effect_modeled` z API; ne-modelované efekty nesmí utratit slot.
 
+Level-up auto-learn a auto-prepare (`learn_level_up_spells`, `reconcile_auto_prepared_spells`) přidělují jen kouzla s modelovaným efektem plus Detect Magic pro scénovou utilitu Kapitoly 1. Katalogová jména nesmí zabírat prepared sloty.
+
 Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **jen katalog**.
 
 ## 6. Odpočinek, inventář, svět
