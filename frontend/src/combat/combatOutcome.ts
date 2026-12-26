@@ -48,6 +48,18 @@ export function shouldOfferCombatVictory(
   return wasInCombat && !nowInCombat && hp > 0 && extractCombatVictory(events) != null;
 }
 
+/** Boss/chapter codas need adventure journal under the victory overlay; generic kills keep combat retained until dismiss. */
+export function shouldReleaseRetainForVictoryJournal(rewards: CombatVictoryRewards): boolean {
+  if (rewards.storyLines.length === 0) return false;
+  const foe = (rewards.foeName || '').toLowerCase();
+  if (foe.includes('bell warden')) return true;
+  const joined = rewards.storyLines.join('\n');
+  if (/chapter complete/i.test(joined)) return true;
+  if (/return to caldus/i.test(joined)) return true;
+  if (/quiet mercy in the vault/i.test(joined)) return true;
+  return false;
+}
+
 /** Keep CombatScreen mounted through lethal victory hits so CombatMoment chips can render. */
 export function shouldRetainCombatSurface(
   wasInCombat: boolean,

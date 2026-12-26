@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import type { AbilityScoreImprovementFact, LevelUpNotice } from '../game/turnMoments';
-import type { CombatVictoryRewards } from '../combat/combatOutcome';
+import {
+  shouldReleaseRetainForVictoryJournal,
+  type CombatVictoryRewards,
+} from '../combat/combatOutcome';
 import type { Character } from '../types';
 import {
   ABILITY_KEYS,
@@ -337,7 +340,7 @@ export function CombatVictoryOverlay({
   useEffect(() => {
     // Boss victory codas need the adventure journal under the overlay; generic kills keep
     // retainCombatSurface until the player dismisses (combat-lethal-victory harness).
-    if (!onPresented || rewards.storyLines.length === 0) return;
+    if (!onPresented || !shouldReleaseRetainForVictoryJournal(rewards)) return;
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {

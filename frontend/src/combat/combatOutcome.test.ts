@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   extractCombatVictory,
   shouldOfferCombatVictory,
+  shouldReleaseRetainForVictoryJournal,
   shouldRetainCombatSurface,
 } from './combatOutcome';
 
@@ -29,6 +30,24 @@ describe('combat victory screen facts', () => {
     expect(rewards?.storyLines[0]).toMatch(/Chapter complete/i);
     expect(rewards?.storyLines[1]).toMatch(/Return to Caldus/i);
     expect(rewards?.storyLines[2]).toMatch(/quiet mercy/i);
+  });
+
+  it('releases retain for journal only on boss chapter codas, not stray combat event lines', () => {
+    expect(
+      shouldReleaseRetainForVictoryJournal({
+        lootLines: [],
+        storyLines: ['Goblin scout hits for 3 damage.'],
+        foeName: 'Goblin scout',
+      }),
+    ).toBe(false);
+    expect(
+      shouldReleaseRetainForVictoryJournal({
+        xp: 200,
+        lootLines: [],
+        storyLines: ['Chapter complete: the shrine\'s bells fall silent.'],
+        foeName: 'Bell Warden',
+      }),
+    ).toBe(true);
   });
 
   it('offers victory overlay when combat ends with positive HP', () => {

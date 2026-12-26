@@ -70,6 +70,7 @@ import type { CombatVictoryRewards } from './combat/combatOutcome';
 import {
   shouldOfferCombatVictory,
   extractCombatVictory,
+  shouldReleaseRetainForVictoryJournal,
   shouldRetainCombatSurface,
 } from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
@@ -978,7 +979,12 @@ function AppContent() {
           }
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
-          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingVictory) {
+            setCombatVictory(pendingVictory);
+            if (shouldReleaseRetainForVictoryJournal(pendingVictory)) {
+              setRetainCombatSurface(false);
+            }
+          }
           if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           haptic('success');
@@ -1009,7 +1015,12 @@ function AppContent() {
           await refreshCharacter(character.id);
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
-          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingVictory) {
+            setCombatVictory(pendingVictory);
+            if (shouldReleaseRetainForVictoryJournal(pendingVictory)) {
+              setRetainCombatSurface(false);
+            }
+          }
           if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
