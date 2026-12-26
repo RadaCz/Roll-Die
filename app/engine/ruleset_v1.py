@@ -77,6 +77,7 @@ def public_summary() -> dict:
             "Cleric Channel Divinity: 1 use at L2, 2 uses at L6, restored on a short rest. "
             "Life Domain Disciple of Life adds 2 + slot level whenever a modeled healing spell restores HP. "
             "Life Domain spells Bless and Cure Wounds stay always prepared and do not consume the cleric prepare budget. "
+            "Cleric creation prepares four other 1st-level spells from the modeled list plus Detect Magic. "
             "Cleric and wizard cantrips known: 3 at L1, 4 at L4, 5 at L10, granting only modeled cantrips. "
             "Damage cantrips scale with character level (2 dice at L5 within the L10 cap). "
             "Rogue Expertise: two proficient skills at creation, two more at level 6. "

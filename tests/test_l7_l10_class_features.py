@@ -430,9 +430,15 @@ def test_cleric_creation_keeps_inflict_wounds_without_restoring_healing_word():
     )
     assert "Inflict Wounds" in hero.prepared_spells
     assert "Healing Word" not in hero.prepared_spells
+    assert "Bless" in hero.prepared_spells
+    assert "Cure Wounds" in hero.prepared_spells
+    from app.engine.spells import prepared_budget_count
+
+    assert prepared_budget_count(hero) == 4
     loaded = load_character_state(asdict(hero))
     assert "Inflict Wounds" in loaded.prepared_spells
     assert "Healing Word" not in loaded.prepared_spells
+    assert prepared_budget_count(loaded) == 4
 
 
 def test_life_domain_spells_do_not_consume_cleric_prepare_budget():
