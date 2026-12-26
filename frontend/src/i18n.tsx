@@ -148,15 +148,13 @@ const cs: Record<string, string> = {
   'Search the area for tracks, coin, or trouble':
     'Prohledej okolí — stopy, mince nebo nebezpečí',
   'Got it': 'Rozumím',
-  'Explore tip': 'Průzkum kostkou',
+  'Explore tip': 'Tip k průzkumu okolí',
   'Combat tip': 'Tip k boji',
   'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
     'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
-  'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
-    'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
   'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.':
     'Chodba svažuje ke Caldovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
@@ -1923,11 +1921,9 @@ const cs: Record<string, string> = {
   'Sending…': 'Odesílám…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Explore roll': 'Výsledek průzkumu',
-  'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
   'Rolling explore…': 'Průzkum…',
-  'Roll explore d6': 'Hod průzkum 1d6',
   'Explore roll: {n}': 'Průzkum: {n}',
-  'Last exploration roll': 'Poslední hod průzkumu',
+  'Last exploration roll': 'Poslední průzkum',
   'Turns played: {n}': 'Odehraných tahů: {n}',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',
   'Your last action may not have finished. You can try again without losing progress.':
