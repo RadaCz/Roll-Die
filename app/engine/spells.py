@@ -341,11 +341,12 @@ _WIZARD_LEVELED_PREPARE_PRIORITY: tuple[str, ...] = (
     "Magic Missile",
     "Mage Armor",
     "Shield",
+    "Detect Magic",
 )
 
 
 def select_wizard_leveled_prepared(leveled: list[str], limit: int) -> list[str]:
-    """Pick leveled prepares: class-identity spells first, then spellbook order (SRD cap)."""
+    """Pick leveled prepares: identity spells first, then higher-level modeled book spells."""
     if limit <= 0:
         return []
     leveled = [name for name in leveled if spell_is_auto_playable(name)]
@@ -355,9 +356,9 @@ def select_wizard_leveled_prepared(leveled: list[str], limit: int) -> list[str]:
         norm = _normalize_spell_name(pref)
         if norm in by_norm and len(picked) < limit:
             picked.append(by_norm[norm])
-    for name in leveled:
-        if name in picked:
-            continue
+    remaining = [name for name in leveled if name not in picked]
+    remaining.sort(key=lambda name: (-(spell_level(name) or 0), leveled.index(name)))
+    for name in remaining:
         if len(picked) >= limit:
             break
         picked.append(name)
@@ -588,13 +589,8 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
             remaining = [spell for spell in candidates if spell not in additions]
             additions.extend(rng.sample(remaining, min(count - len(additions), len(remaining))))
     character.known_spells.extend(additions)
-    if character_class in SPELLBOOK_CASTERS and additions:
-        prepared_leveled = sum(
-            1 for spell in (character.prepared_spells or []) if (spell_level(spell) or 0) > 0
-        )
-        room = max(0, wizard_prepared_limit(character) - prepared_leveled)
-        if room:
-            character.prepared_spells = list(character.prepared_spells or []) + additions[:room]
+    if character_class in SPELLBOOK_CASTERS:
+        _prepare_wizard_from_spellbook(character)
     return [*cantrip_adds, *additions]
 
 

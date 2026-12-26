@@ -159,6 +159,10 @@ class ProgressionSurface:
             character.max_hp += constitution_hp_gain
             character.hp = min(character.max_hp, character.hp + constitution_hp_gain)
         character.pending_ability_score_improvement = False
+        if character.character_class == "wizard":
+            from .spells import _prepare_wizard_from_spellbook
+
+            _prepare_wizard_from_spellbook(character)
         armor_class_after = refresh_armor_class(character)
 
         language = (character.narration_language or "en").lower().split("-")[0]

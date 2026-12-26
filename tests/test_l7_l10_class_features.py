@@ -518,3 +518,26 @@ def test_wizard_level_seven_learns_greater_invisibility_and_keeps_it_after_attac
     assert not attack.action_rejected
     assert wizard.invisible is True
     assert wizard.concentration_effect == "greater_invisible"
+
+
+def test_wizard_prepares_to_srd_limit_after_asi_and_keeps_high_level_spells_on_reload():
+    from app.engine.class_features import wizard_prepared_count
+    from app.engine.spells import prepared_budget_count, spell_is_castable, spell_level
+
+    game, wizard = _hero("wizard", seed=47)
+    _level_up_to(game, wizard, 10)
+    known_leveled = [
+        name for name in wizard.known_spells if (spell_level(name) or 0) > 0
+    ]
+    expected = min(wizard_prepared_count(wizard), len(known_leveled))
+    assert prepared_budget_count(wizard) == expected
+    assert "Cone of Cold" in wizard.prepared_spells
+    assert "Greater Invisibility" in wizard.prepared_spells
+    assert "Detect Magic" in wizard.prepared_spells
+    assert spell_is_castable(wizard, "Cone of Cold")
+    assert spell_is_castable(wizard, "Detect Magic")
+
+    loaded = load_character_state(asdict(wizard))
+    assert prepared_budget_count(loaded) == expected
+    assert "Cone of Cold" in loaded.prepared_spells
+    assert spell_is_castable(loaded, "Cone of Cold")
