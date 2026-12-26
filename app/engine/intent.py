@@ -349,10 +349,14 @@ _ANAPHORIC_POSITIVE = re.compile(
 )
 
 
+_REFUSAL_CUE = (
+    r"(?:no|not|never|don't|dont|refuse|refuses|refused|refusing|"
+    r"nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu|odm[ií]t\w*)"
+)
+
+
 def _clause_negates(clause: str, escaped_term: str) -> bool:
-    if re.search(rf"\b(?:no|not|never|don't|dont)\b.{{0,32}}{escaped_term}\b", clause):
-        return True
-    if re.search(rf"\b(?:nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu)\b.{{0,32}}{escaped_term}\b", clause):
+    if re.search(rf"\b{_REFUSAL_CUE}\b.{{0,32}}{escaped_term}\b", clause):
         return True
     if re.search(rf"\bne\s+\w+(?:\s+\w+){{0,4}}\s+{escaped_term}\b", clause):
         return True
@@ -408,12 +412,7 @@ def keyword_family_refused(folded: str, family: str) -> bool:
 
 
 def _clause_has_refusal_cue(clause: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(?:no|not|never|don't|dont|nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu)\b",
-            clause,
-        )
-    )
+    return bool(re.search(rf"\b{_REFUSAL_CUE}\b", clause))
 
 
 def classify_keyword_handler_intents(

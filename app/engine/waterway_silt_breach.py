@@ -1501,6 +1501,63 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
     return events
 
 
+_LANTERN_OBJECT = re.compile(
+    r"\b(lantern|lamp|lucern\w*|ferry hook|snapped hook|hák|hak)\b"
+)
+_LANTERN_BUY_VERBS = ("buy", "purchase", "pay", "koupit", "kup")
+_LANTERN_HANG_VERBS = (
+    "hang",
+    "lash",
+    "repair",
+    "fix",
+    "light",
+    "zavesit",
+    "zavěsit",
+    "opravit",
+)
+_LANTERN_ASK_VERBS = (
+    "ask",
+    "tell",
+    "speak",
+    "talk",
+    "zeptat",
+    "zeptej",
+    "ptát",
+    "ptat",
+    "říct",
+    "rict",
+    "řeknu",
+    "reknu",
+)
+
+
+def _mentions_lantern(folded: str) -> bool:
+    return bool(_LANTERN_OBJECT.search(folded))
+
+
+def _has_any_verb(folded: str, verbs: tuple[str, ...]) -> bool:
+    return any(re.search(rf"\b{re.escape(verb)}\w*\b", folded) for verb in verbs)
+
+
+def _lantern_hop_refused(folded: str) -> bool:
+    """True when the player refuses the lantern hop, not a single buy/hang verb."""
+    from .intent import _negated
+
+    if re.search(r"\b(without a lantern|walk without|leave the hook|bez lucerny)\b", folded):
+        return True
+    if not _mentions_lantern(folded):
+        return False
+    if _has_any_verb(folded, _LANTERN_BUY_VERBS) or _has_any_verb(folded, _LANTERN_HANG_VERBS):
+        return False
+    if re.search(r"\b(refuse|refuses|refused|refusing|odm[ií]t\w*)\b", folded):
+        return True
+    if _has_any_verb(folded, _LANTERN_ASK_VERBS):
+        return False
+    if re.search(r"\b(nechci|nechce|don't want|dont want|do not want)\b", folded):
+        return True
+    return _negated(folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny"))
+
+
 def try_ferry_lantern_arc(
     engine: "GameEngine", character: CharacterState, action: str
 ) -> TurnResult | None:
@@ -1514,10 +1571,9 @@ def try_ferry_lantern_arc(
     if re.search(r"^\s*(?:travel to|take a short rest|attack |cast )", folded):
         return None
 
-    if character.location == SHRINE and re.search(
-        r"\b(refuse|without a lantern|walk without|leave the hook|bez lucerny|odmitnout|odmítnout)\b",
-        folded,
-    ):
+    from .intent import _negated
+
+    if _lantern_hop_refused(folded):
         flags[FLAG_FERRY_LANTERN_REFUSED] = True
         from app.campaign_facts import record_fact_for_quest_flag
 
@@ -1533,8 +1589,17 @@ def try_ferry_lantern_arc(
         )
 
     if character.location == SHRINE and re.search(
-        r"\b(caldus|shrine|caldusovi|caldusovi)\b", folded
+        r"\b(caldus\w*|shrine)\b", folded
     ) and re.search(r"\b(lantern|hook|snapped|empty chains|lucern\w*|hak|hák)\b", folded):
+        if _negated(folded, _LANTERN_ASK_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
         if flags.get(FLAG_FERRY_LANTERN_ASKED):
             return TurnResult(
                 action,
@@ -1563,6 +1628,15 @@ def try_ferry_lantern_arc(
     if character.location == MARKET and re.search(
         r"\b(buy|purchase|pay|koupit|kup)\b", folded
     ) and re.search(r"\b(lantern|lamp|lucern\w*)\b", folded):
+        if _negated(folded, _LANTERN_BUY_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
         if flags.get(FLAG_FERRY_LANTERN_BOUGHT):
             return TurnResult(
                 action,
@@ -1603,6 +1677,15 @@ def try_ferry_lantern_arc(
     if character.location == RIVER and re.search(
         r"\b(hang|lash|repair|fix|light|zavesit|zavěsit|opravit)\b", folded
     ) and re.search(r"\b(lantern|lamp|hook|lucern\w*|hak|hák)\b", folded):
+        if _negated(folded, _LANTERN_HANG_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
         bought = bool(flags.get(FLAG_FERRY_LANTERN_BOUGHT))
         skill = "Survival" if not bought or re.search(r"\b(scrap|repair|fix)\b", folded) else "Athletics"
         dc = 12 if bought and skill == "Athletics" else 14

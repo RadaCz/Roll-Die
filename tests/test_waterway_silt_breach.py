@@ -1191,6 +1191,81 @@ def test_ferry_lantern_refuse_leaves_empty_chains():
     assert any("left the snapped ferry lantern unlit" in line.casefold() for line in nib.events)
 
 
+def _lantern_pending_hero():
+    return _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+            FLAG_PILGRIM_FEAR_NAMED: True,
+            FLAG_POST_BRASS_FENCE_CASED: True,
+            FLAG_POST_BRASS_BUYERS_READ: True,
+        },
+    )
+
+
+def test_ferry_lantern_refuse_intent_order_cs_en_and_reload():
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+    from app.engine.waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_ASKED,
+        FLAG_FERRY_LANTERN_BOUGHT,
+        FLAG_FERRY_LANTERN_HUNG,
+        FLAG_FERRY_LANTERN_REFUSED,
+    )
+
+    refuse_cases = (
+        ("The Shrine of the Forgotten", "I refuse the lantern"),
+        ("The Shrine of the Forgotten", "I don't want a lantern"),
+        ("The Shrine of the Forgotten", "odmítám lucernu"),
+        ("The Shrine of the Forgotten", "Řeknu Caldusovi, že odmítám lucernu"),
+        ("The Shrine of the Forgotten", "nechci lucernu"),
+        ("The Goblin Market", "I refuse the lantern"),
+        ("The Underground River", "odmítám lucernu"),
+    )
+    for location, phrase in refuse_cases:
+        game, hero = _lantern_pending_hero()
+        hero.location = location
+        result, _ = game.resolve_action(hero, phrase, None)
+        joined = " ".join(result.events).casefold()
+        assert hero.quest_flags.get(FLAG_FERRY_LANTERN_REFUSED), phrase
+        assert not hero.quest_flags.get(FLAG_FERRY_LANTERN_ASKED), phrase
+        assert "caldus names what leftover fear" not in joined, phrase
+        assert "without a lantern" in joined, phrase
+        reloaded = load_character_state(asdict(hero))
+        assert reloaded.quest_flags.get(FLAG_FERRY_LANTERN_REFUSED), phrase
+        overlay = chapter_one_objective_overlay(reloaded)
+        assert overlay["objective_label"] == "The brass road is closed"
+        assert "unlit" in overlay["objective_hint"].casefold()
+
+    hold_cases = (
+        ("The Goblin Market", "I refuse to buy Nib's lantern", FLAG_FERRY_LANTERN_BOUGHT),
+        ("The Goblin Market", "odmítám koupit lucernu", FLAG_FERRY_LANTERN_BOUGHT),
+        ("The Goblin Market", "nechci koupit lucernu", FLAG_FERRY_LANTERN_BOUGHT),
+        ("The Underground River", "don't hang the lantern", FLAG_FERRY_LANTERN_HUNG),
+        ("The Underground River", "I refuse to hang a lantern", FLAG_FERRY_LANTERN_HUNG),
+        ("The Underground River", "nechci zavěsit lucernu", FLAG_FERRY_LANTERN_HUNG),
+        ("The Underground River", "odmítám zavěsit lucernu", FLAG_FERRY_LANTERN_HUNG),
+        ("The Shrine of the Forgotten", "don't ask Caldus about the lantern", FLAG_FERRY_LANTERN_ASKED),
+        ("The Shrine of the Forgotten", "nechci se ptát Calduse na lucernu", FLAG_FERRY_LANTERN_ASKED),
+    )
+    for location, phrase, blocked_flag in hold_cases:
+        game, hero = _lantern_pending_hero()
+        hero.location = location
+        gold_before = hero.gold
+        result, _ = game.resolve_action(hero, phrase, None)
+        assert not result.state_changed, phrase
+        assert hero.gold == gold_before, phrase
+        assert not hero.quest_flags.get(blocked_flag), phrase
+        assert not hero.quest_flags.get(FLAG_FERRY_LANTERN_REFUSED), phrase
+        reloaded = load_character_state(asdict(hero))
+        assert not reloaded.quest_flags.get(blocked_flag), phrase
+        assert not reloaded.quest_flags.get(FLAG_FERRY_LANTERN_REFUSED), phrase
+
+
 def test_ferry_lantern_scrap_repair_without_buying(monkeypatch):
     from app.engine.waterway_silt_breach import FLAG_FERRY_LANTERN_HUNG, try_ferry_lantern_arc
     from types import SimpleNamespace
