@@ -1264,7 +1264,7 @@ const cs: Record<string, string> = {
   'Hero vitals': 'Přehled hrdiny',
   'Applies in play': 'Platí ve hře',
   'Story only': 'Jen v příběhu',
-  'In chapter 1, the highest level is {max_level}.': 'V 1. kapitole je nejvyšší {max_level}. úroveň.',
+  'The highest playable level is {max_level}.': 'Nejvyšší hratelná úroveň je {max_level}.',
   'Hit points': 'Životy',
   'Spell slots': 'Kouzlové sloty',
   'About Adventure Mana': 'O dobrodružné mane',
