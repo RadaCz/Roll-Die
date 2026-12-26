@@ -65,7 +65,67 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return 'Odhalit vodního otravce Světlem';
   }
 
+  const talkMatch = raw.match(/^(talk|speak)\s+to\s+(.+?)(?:\s+about\s+(.+))?$/i);
+  if (talkMatch) {
+    const who = localizeNpcName(talkMatch[2], 'ins');
+    const topic = talkMatch[3] ? ` o ${localizeTalkTopic(talkMatch[3])}` : '';
+    return `Promluvit s ${who}${topic}`;
+  }
+  const askMatch = raw.match(/^ask\s+(.+?)\s+about\s+(.+)$/i) ?? raw.match(/^ask\s+about\s+(.+)$/i);
+  if (askMatch) {
+    if (askMatch.length === 2 || !askMatch[2]) {
+      return `Zeptat se na ${localizeTalkTopic(askMatch[1])}`;
+    }
+    return `Zeptat se ${localizeNpcName(askMatch[1], 'gen')} na ${localizeTalkTopic(askMatch[2])}`;
+  }
+  if (folded === 'pay the green hand toll' || folded === 'pay the toll') {
+    return 'Zaplatit mýto Zelené ruky';
+  }
+  if (folded === 'advance 15 ft' || folded.startsWith('advance ')) {
+    return 'Přiblížit se';
+  }
+  if (folded === 'end turn') {
+    return 'Konec tahu';
+  }
+  if (folded === 'second wind') {
+    return 'Druhý dech';
+  }
+  if (folded === 'action surge') {
+    return 'Akční vlna';
+  }
+  if (folded.startsWith('step back') || folded.startsWith('retreat ')) {
+    return 'Ustoupit';
+  }
+  if (folded === 'read the soft ledger') {
+    return 'Přečíst měkkou účetní knihu';
+  }
+
   return raw;
+}
+
+function localizeNpcName(name: string, grammaticalCase: 'ins' | 'gen'): string {
+  const folded = name.trim().toLowerCase();
+  if (folded.startsWith('caldus')) return grammaticalCase === 'ins' ? 'Caldusem' : 'Calduse';
+  if (folded.startsWith('mara') || folded === 'mary') return grammaticalCase === 'ins' ? 'Marou' : 'Mary';
+  if (folded.startsWith('nib')) return grammaticalCase === 'ins' ? 'Nibem' : 'Niba';
+  if (folded.startsWith('rell')) return grammaticalCase === 'ins' ? 'Relkem' : 'Rella';
+  return name.trim();
+}
+
+function localizeTalkTopic(topic: string): string {
+  const folded = topic.trim().toLowerCase();
+  const topics: Record<string, string> = {
+    'the bell warden': 'Strážci zvonu',
+    'the shrine bell': 'chrámovém zvonu',
+    'the stolen shrine bell': 'ukradeném chrámovém zvonu',
+    'the green hand tolls': 'mýto Zelené ruky',
+    'the green hand toll': 'mýto Zelené ruky',
+    'the green hand courier': 'běžci Zelené ruky',
+    'ending the green hand brass war': 'ukončení mosazné války Zelené ruky',
+    'the echo ward': 'Ozvěnové stráži',
+    'the toll price': 'ceně mýta',
+  };
+  return topics[folded] ?? topic.trim();
 }
 
 /** Play/journal chip label — presentJournalAction plus scene t() fallback for CS commands. */

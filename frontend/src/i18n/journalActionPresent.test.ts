@@ -24,6 +24,18 @@ describe('presentJournalAction', () => {
       'Cesta: Svatyně zapomenutých',
     );
   });
+
+  it('localizes Caldus talk and toll actions in Czech', () => {
+    expect(presentJournalAction('talk to Caldus about the Bell Warden', 'cs')).toBe(
+      'Promluvit s Caldusem o Strážci zvonu',
+    );
+    expect(presentJournalAction('ask Caldus about the green hand tolls', 'cs')).toBe(
+      'Zeptat se Calduse na mýto Zelené ruky',
+    );
+    expect(presentJournalAction('pay the green hand toll', 'cs')).toBe('Zaplatit mýto Zelené ruky');
+    expect(presentJournalAction('second wind', 'cs')).toBe('Druhý dech');
+    expect(presentJournalAction('action surge', 'cs')).toBe('Akční vlna');
+  });
 });
 
 describe('presentJournalActionLabel', () => {

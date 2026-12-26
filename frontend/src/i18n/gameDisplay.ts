@@ -43,6 +43,10 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */
 export const CREATURE_CS: Record<string, string> = {
   ...(chapterCatalog.creatures as Record<string, string>),
+  'bandit captain': 'Velitel loupežníků',
+  'Bandit captain': 'Velitel loupežníků',
+  'Alerted bandit captain': 'Poplachovaný velitel loupežníků',
+  Shadow: 'Stín',
 };
 
 // Match a complete creature name once. In particular, "orc" is not a part
@@ -181,6 +185,31 @@ export function displaySceneApproachesHeading(locale: Locale): string {
 export function displayCreature(name: string, locale: Locale): string {
   if (locale !== 'cs') return name;
   return CREATURE_CS[name] ?? CREATURE_CS[name.trim()] ?? name;
+}
+
+function localizeClassFeatureNames(features: string): string {
+  return features
+    .split(/\s*,\s*/)
+    .map(name => {
+      const mapped = {
+        'action surge': 'Akční vlna',
+        'extra attack': 'Extra útok',
+        'second wind': 'Druhý dech',
+      }[name.trim().toLowerCase()];
+      return mapped ?? localizeMechanicsLine(name.trim(), 'cs');
+    })
+    .join(', ');
+}
+
+function localizeAbilityName(ability: string): string {
+  return {
+    strength: 'Sílu',
+    dexterity: 'Obratnost',
+    constitution: 'Odolnost',
+    intelligence: 'Inteligenci',
+    wisdom: 'Moudrost',
+    charisma: 'Charisma',
+  }[ability.toLowerCase()] ?? ability;
 }
 
 /** SRD encounter planner monster id — generic Czech labels, not campaign combat names. */
@@ -945,8 +974,11 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   ],
   [
     /^New class features: (.+)\.$/i,
-    (_features) => `Nové schopnosti: ${localizeMechanicsLine(_features, 'cs')}.`,
+    (_features) => `Nové schopnosti: ${localizeClassFeatureNames(_features)}.`,
   ],
+  [/^Action Surge$/i, 'Akční vlna'],
+  [/^Extra Attack$/i, 'Extra útok'],
+  [/^Second Wind$/i, 'Druhý dech'],
   [
     /^Choose how to use your two ability points: \+2 to one ability or \+1 to each of two different abilities \(maximum 20\)\.$/i,
     'Rozděl 2 body vlastností: +2 k jedné schopnosti, nebo +1 ke dvěma různým (maximum 20).',
@@ -1355,8 +1387,14 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     /^You slip into the current and slam against the stones\. You take (\d+) damage\. Your HP: (\d+)\/(\d+)\.?$/i,
     (damage, hp, maxHp) => `Proud tě strhne a udeříš o kameny. Utrpíš ${damage} poškození. Životy: ${hp}/${maxHp}.`,
   ],
-  [/Saving throw — (\w+)\. DC (\d+)/i, 'Záchranný hod — $1. ST $2.'],
-  [/(.+) saving throw — (\w+)\. DC (\d+)/i, '$1 — záchranný hod na $2. ST $3.'],
+  [
+    /Saving throw — (\w+)\. DC (\d+)\.?/i,
+    (ability, dc) => `Záchranný hod — ${localizeAbilityName(ability)}. ST ${dc}.`,
+  ],
+  [
+    /(.+) saving throw — (\w+)\. DC (\d+)/i,
+    (label, ability, dc) => `${label} — záchranný hod na ${localizeAbilityName(ability)}. ST ${dc}.`,
+  ],
   [
     /Roll (\d+)(?:\/(\d+) \((advantage|disadvantage)\))? ([+\-]?\d+) total save modifier = (\d+) — (success|failure)/i,
     (natural, second, mode, modifier, total, outcome) => {
@@ -1400,19 +1438,34 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
   [
     /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. You act first\.?$/i,
-    (you, foe, foeRoll) => `Iniciativa: ty ${you} (OBR), ${foe} ${foeRoll} (OBR). Hraješ první.`,
+    (you, foe, foeRoll) =>
+      `Iniciativa: ty ${you} (OBR), ${displayCreature(foe, 'cs')} ${foeRoll} (OBR). Hraješ první.`,
+  ],
+  [
+    /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. (.+) acts first\.?$/i,
+    (you, foe, foeRoll, actor) =>
+      `Iniciativa: ty ${you} (OBR), ${displayCreature(foe, 'cs')} ${foeRoll} (OBR). ${displayCreature(actor, 'cs')} jedná první.`,
   ],
   [/^Initiative: (.*)$/i, 'Iniciativa: $1'],
   [
     /^You (advance|retreat) (\d+) ft — now (\d+) ft from (.+)\. Movement remaining: (\d+) ft\.?$/i,
     (verb, steps, distance, foe, remaining) => {
       const move = verb.toLowerCase() === 'retreat' ? 'Ustoupíš' : 'Přiblížíš se';
-      return `${move} o ${steps} stop — teď ${distance} stop od ${foe}. Zbývá pohyb: ${remaining} stop.`;
+      return `${move} o ${steps} stop — teď ${distance} stop od ${displayCreature(foe, 'cs')}. Zbývá pohyb: ${remaining} stop.`;
     },
   ],
   [
+    /^(.+)'s ranged attack misses\.?$/i,
+    (foe) => `${displayCreature(foe, 'cs')} mine střelou.`,
+  ],
+  [
+    /^(.+)'s ranged attack hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (foe, dmg, hp, maxHp) =>
+      `${displayCreature(foe, 'cs')} tě zasáhne střelou za ${dmg}. Tvoje HP: ${hp}/${maxHp}.`,
+  ],
+  [
     /^(.+)'s attack misses\.?$/i,
-    (foe) => `${foe} mine.`,
+    (foe) => `${displayCreature(foe, 'cs')} mine.`,
   ],
   [
     /^(.+)'s disadvantaged attack misses\. You keep your guard\.?$/i,
@@ -1453,6 +1506,35 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^There is no shop here\.?$/i, 'Tady žádný obchod není.'],
   [/^closing the Green Hand campaign$/i, 'ukončení tažení Zelené ruky'],
   [/^resolving the Echo Ward \((bound|silenced|fought)\)$/i, (_path) => 'vyřešení Ozvěnové stráže'],
+  [/^securing proof of the stolen shrine goods$/i, 'zajištění důkazu o ukradeném chrámovém zboží'],
+  [/^Combat opens at (\d+) ft\.?$/i, (distance) => `Boj začíná na ${distance} stop.`],
+  [/^Choose your next action\.?$/i, 'Zvol další akci.'],
+  [/^You end your turn\.?$/i, 'Ukončíš tah.'],
+  [
+    /^Second Wind restores (\d+) HP \(([^)]+)\)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (gained, dice, hp, maxHp) =>
+      `Druhý dech obnoví ${gained} životů (${dice.replace(/d/gi, 'k')}). Tvoje HP: ${hp}/${maxHp}.`,
+  ],
+  [/^Second Wind is available again\.?$/i, 'Druhý dech je znovu k dispozici.'],
+  [/^Action Surge! You can take another action this turn\.?$/i, 'Akční vlna! V tomto tahu můžeš provést další akci.'],
+  [/^Hit Dice left: (\d+) of (\d+)\.?$/i, 'Zbývá kostek životů: $1 z $2.'],
+  [
+    /^Defeated in combat\. You black out and wake at (.+) with 1 HP \((\d+)\/(\d+)\)\.?$/i,
+    (place, hp, maxHp) =>
+      `Porážka v boji. Omdlíš a probudíš se v ${displayLocation(place, 'cs')} s 1 životem (${hp}/${maxHp}).`,
+  ],
+  [
+    /^A wall of sound rolls from the pit — Wisdom save \(DC (\d+)\) to keep your footing as the chorus hits\.?$/i,
+    (dc) => `Z jámy se valí stěna zvuku — záchranný hod na Moudrost (ST ${dc}), abys udržel rovnováhu, když sbor udeří.`,
+  ],
+  [/^Bell Chorus — Wisdom saving throw!?$/i, 'Sbor zvonů — záchranný hod na Moudrost!'],
+  [
+    /^You grit through the reverberation; your mind stays sharp\.?$/i,
+    'Vydržíš doznívání; mysl ti zůstane ostrá.',
+  ],
+  [/^The kobold spits alchemical froth — dodge or burn!?$/i, 'Kobold plivne alchymistickou pěnu — uhni, nebo shoříš!'],
+  [/^You avoid the worst of the spittle\. You take no damage\.?$/i, 'Vyhneš se nejhoršímu z plivance. Neutrpíš žádné poškození.'],
+  [/^You avoid the worst of the spittle\.?$/i, 'Vyhneš se nejhoršímu z plivance.'],
 ];
 
 function localizeDiscoveryLine(line: string): string {
@@ -2254,6 +2336,40 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.',
   'Travel to the Goblin Market and press Nib for the stolen shrine bell.':
     'Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.',
+  'The bandit captain falls. You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.':
+    'Velitel loupežníků padne. Sebereš účetní knihu, která bandity spojuje s ukradeným chrámovým zbožím, a získáš 20 zlatých.',
+  'You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.':
+    'Sebereš účetní knihu, která bandity spojuje s ukradeným chrámovým zbožím, a získáš 20 zlatých.',
+  'The shrine feels settled, yet Caldus watches the door — he still waits to hear how the Bell Warden fell.':
+    'Svatyně působí uklidněně, ale Caldus hlídá dveře — pořád čeká, až uslyší, jak Strážce zvonu padl.',
+  "Caldus listens as you describe the Bell Warden's fall. Relief softens his face.":
+    'Caldus poslouchá, jak popisuješ pád Strážce zvonu. Úleva mu změkčí tvář.',
+  'Caldus reads the quiet in your face before you finish speaking — he knows the Warden fell.':
+    'Caldus ti z ticha ve tváři vyčte, že Strážce padl, ještě než domluvíš.',
+  'He says the shrine can finally breathe — yet false Green Hand tolls still ring at the Moonbroken Landing beyond the Goblin Market.':
+    'Říká, že svatyně konečně může dýchat — falešné mýto Zelené ruky ale pořád zní na Přístavišti zlomeného měsíce za Gobliním trhem.',
+  'Ask him about those tolls when you are ready — that road continues your campaign with the same hero and the same debts.':
+    'Až budeš chtít, zeptej se ho na to mýto — ta cesta pokračuje ve tvém tažení se stejným hrdinou a stejnými dluhy.',
+  "Caldus lowers his voice: the Green Hand's fence road still rings false tolls at the Moonbroken Landing beyond the Goblin Market.":
+    'Caldus ztiší hlas: překupnická cesta Zelené ruky pořád vybírá falešné mýto na Přístavišti zlomeného měsíce za Gobliním trhem.',
+  'He asks you to end that racket — persuade the collector, pay him off, or break his hold — before pilgrims mistake those bells for the shrine\'s again.':
+    'Žádá tě, ať tu vydírání ukončíš — přesvědč výběrčího, vyplať ho, nebo zlom jeho moc — než poutníci znovu spletou ty zvony se svatyní.',
+  'Quest accepted: silence the false tolls at the Moonbroken Landing.':
+    'Úkol přijat: umlč falešné mýto na Přístavišti zlomeného měsíce.',
+  'The shrine feels settled. Caldus tends the returned bell, listening past the quiet for a deeper pulse that has not yet named itself.':
+    'Svatyně působí uklidněně. Caldus pečuje o vrácený zvon a naslouchá za tichem hlubšímu tepu, který se ještě nepojmenoval.',
+  'Rell names the price without warmth: 8 gp buys silence. Say you pay the toll if you agree — or walk away.':
+    'Rell bez vřelosti jmenuje cenu: 8 zl koupí ticho. Řekni, že mýto zaplatíš, pokud souhlasíš — nebo odejdi.',
+  'Rell sneers: pay 8 gp for the toll, or cut the rope with steel. Words will not work twice.':
+    'Rell se ušklíbne: zaplať 8 zl mýta, nebo přetni lano ocelí. Slova podruhé nezaberou.',
+  'You count out 8 gp. Rell pockets the coin and drops the bell rope.':
+    'Odpočítáš 8 zl. Rell schová minci a pustí lano zvonu.',
+  'The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.':
+    'Falešné mýto skončí v tichu — vykoupené, ne zlomené. Zelená ruka tě teď bere jako platícího zákazníka.',
+  'The echoes still hunt anyone who fled the threshold. A kobold scout darts from the bell-chains — the vault still defends itself.':
+    'Ozvěny pořád loví každého, kdo utekl od prahu. Z řetězů zvonů vyrazí koboldí zvěd — komnata se pořád brání.',
+  'You call the brass haunt out — a shadow peels from the crypt niches.':
+    'Vyzveš mosazné strašidlo — ze kryptových výklenků se odloupne stín.',
 };
 
 /** Localize known story clauses inside compound NPC lines without changing their facts. */
@@ -2313,6 +2429,9 @@ export function localizeEmbeddedSceneNames(text: string, locale: Locale): string
     const re = new RegExp(`\\b${en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
     output = output.replace(re, cs);
   }
+  output = output
+    .replace(/\bAlerted Bandita Captain\b/gi, 'Poplachovaný velitel loupežníků')
+    .replace(/\bBandita Captain\b/gi, 'Velitel loupežníků');
   return output;
 }
 

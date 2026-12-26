@@ -46,4 +46,10 @@ describe('narrationPresent', () => {
       'Gobliní zvěd',
     );
   });
+
+  it('keeps Czech follow-up lines that contain the words a and to', () => {
+    const line =
+      'Až budeš chtít, zeptej se ho na to mýto — ta cesta pokračuje ve tvém tažení se stejným hrdinou a stejnými dluhy.';
+    expect(presentNarrationProse(line, 'cs')).toBe(line);
+  });
 });

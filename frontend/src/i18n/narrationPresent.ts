@@ -21,6 +21,7 @@ const ENGLISH_NPC_SENTENCE =
   /^(?:Caldus|Mara|Nib)(?:'s)?\s+(?:has|have|had|is|are|was|were|glances|nods|watches|looks|offers|says|smiles|already|still)\b/i;
 
 function isEnglishProseLine(line: string): boolean {
+  if (/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(line)) return false;
   if (EN_PROSE_LINE.test(line) || ENGLISH_NPC_SENTENCE.test(line)) return true;
   return (line.match(ENGLISH_NARRATION_MARKERS) ?? []).length >= 2;
 }

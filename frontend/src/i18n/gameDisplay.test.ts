@@ -6,6 +6,7 @@ import {
   displayLocationGen,
   displayLocationShort,
   displaySceneApproachesHeading,
+  localizeEmbeddedSceneNames,
   localizeMechanicsLine,
   presentEngineEventLine,
   presentKnownNarrationLine,
@@ -860,5 +861,55 @@ describe('cellar approach failure Czech presentation', () => {
         'cs',
       ),
     ).toMatch(/Sbor zvonů/);
+    expect(presentEngineEventLine('Combat opens at 60 ft.', 'cs')).toBe('Boj začíná na 60 stop.');
+    expect(presentEngineEventLine("Kobold skirmisher's ranged attack misses.", 'cs')).toBe(
+      'Koboldí záškodník mine střelou.',
+    );
+    expect(presentEngineEventLine('Choose your next action.', 'cs')).toBe('Zvol další akci.');
+    expect(
+      presentEngineEventLine('Second Wind restores 8 HP (1d10+4). Your HP: 21/36.', 'cs'),
+    ).toMatch(/Druhý dech obnoví 8/);
+    expect(
+      presentEngineEventLine(
+        'The bandit captain falls. You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.',
+        'cs',
+      ),
+    ).toMatch(/Velitel loupežníků padne/);
+    expect(
+      presentEngineEventLine('You gain 50 XP for securing proof of the stolen shrine goods.', 'cs'),
+    ).toMatch(/zajištění důkazu o ukradeném chrámovém zboží/);
+    expect(
+      presentEngineEventLine(
+        'The shrine feels settled, yet Caldus watches the door — he still waits to hear how the Bell Warden fell.',
+        'cs',
+      ),
+    ).toMatch(/Caldus hlídá dveře/);
+    expect(
+      presentEngineEventLine(
+        "Caldus listens as you describe the Bell Warden's fall. Relief softens his face.",
+        'cs',
+      ),
+    ).toMatch(/pád Strážce zvonu/);
+    expect(
+      presentEngineEventLine(
+        'You count out 8 gp. Rell pockets the coin and drops the bell rope.',
+        'cs',
+      ),
+    ).toMatch(/Odpočítáš 8 zl/);
+    expect(presentEngineEventLine('Alerted bandit captain is defeated. You gain 80 XP.', 'cs')).toBe(
+      'Poplachovaný velitel loupežníků je poražen. Získáváš 80 XP.',
+    );
+    expect(presentEngineEventLine('Saving throw — Wisdom. DC 13.', 'cs')).toBe(
+      'Záchranný hod — Moudrost. ST 13.',
+    );
+    expect(presentEngineEventLine('New class features: Action Surge.', 'cs')).toBe(
+      'Nové schopnosti: Akční vlna.',
+    );
+    expect(presentEngineEventLine('New class features: Extra Attack.', 'cs')).toBe(
+      'Nové schopnosti: Extra útok.',
+    );
+    expect(
+      localizeEmbeddedSceneNames('Zbraň najde cíl a Alerted Bandita Captain sykne bolestí.', 'cs'),
+    ).toContain('Poplachovaný velitel loupežníků');
   });
 });
