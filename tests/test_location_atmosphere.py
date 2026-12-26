@@ -206,6 +206,43 @@ def test_silt_heart_continuation_replaces_stale_chapter_question_atmosphere():
     assert "warning died" not in open_ledger.casefold()
 
 
+def test_atmosphere_after_gossip_seal_names_the_ferry_breach():
+    flags = dict(
+        chapter_one_complete=True,
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_fought=True,
+        silt_heart_echo_settled=True,
+        silt_heart_echo_steel=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+    )
+    _, shrine = _hero("The Shrine of the Forgotten", **flags)
+    shrine_line = location_arrival_atmosphere(shrine)
+    assert "ferry stones" in shrine_line.casefold()
+    assert "warning died" not in shrine_line.casefold()
+
+    _, market = _hero("The Goblin Market", **flags)
+    market_line = location_arrival_atmosphere(market)
+    assert "ferry pilgrims" in market_line.casefold()
+    assert "haunt you broke in steel" not in market_line.casefold()
+
+    _, corridor = _hero("The Sunken Corridor", **flags)
+    corridor_line = location_arrival_atmosphere(corridor)
+    assert "kobold claws" in corridor_line.casefold()
+    assert "nib's fence" not in corridor_line.casefold()
+
+    _, river = _hero("The Underground River", **flags)
+    river_line = location_arrival_atmosphere(river)
+    assert "kobold claws" in river_line.casefold()
+    assert "green hand gossip" not in river_line.casefold()
+
+
 def test_market_atmosphere_after_pilgrim_watch_names_fence_rumors():
     _, hero = _hero(
         "The Goblin Market",

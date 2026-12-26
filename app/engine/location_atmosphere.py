@@ -104,6 +104,37 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Caldus closed the Green Hand river — Nib's market fence still carries wet "
                     "brass gossip from the silt, and the shrine will burn that line when you bring proof."
                 )
+            if flags.get("waterway_market_gossip_sealed"):
+                from .waterway_silt_breach import (
+                    FLAG_BREACH_COMPLETE,
+                    FLAG_BREACH_KNOWN,
+                    FLAG_BREACH_REPORTED,
+                    FLAG_BREACH_SCOUTED,
+                    silt_breach_eligible,
+                )
+
+                if silt_breach_eligible(flags) and not flags.get(FLAG_BREACH_KNOWN):
+                    return (
+                        "Caldus burned the rumor chalk — kobold claws still stir under the ferry "
+                        "stones, and pilgrims need the threat named."
+                    )
+                if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_KNOWN) and not flags.get(
+                    FLAG_BREACH_SCOUTED
+                ):
+                    return (
+                        "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under "
+                        "the ferry stones. Pilgrims need the river scouted before they cross blind."
+                    )
+                if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_SCOUTED):
+                    return (
+                        "Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, "
+                        "and the shrine waits on how you quiet the kobolds under the stones."
+                    )
+                if flags.get(FLAG_BREACH_COMPLETE) and not flags.get(FLAG_BREACH_REPORTED):
+                    return (
+                        "The ferry nest is quiet, but Caldus still needs the shrine word of how "
+                        "you quelled the silt breach."
+                    )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -223,6 +254,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 return (
                     "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor "
                     "line before pilgrims pay Nib's fence tax again."
+                )
+            if flags.get("waterway_market_gossip_sealed"):
+                return (
+                    "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk "
+                    "no longer sells, but ferry pilgrims still fear claws in the silt."
                 )
         if flags.get("echo_ward_bound"):
             return (
@@ -410,6 +446,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here "
                     "before market gossip hardens at the Goblin Market."
                 )
+            if flags.get("waterway_market_gossip_sealed"):
+                return (
+                    "The corridor still breathes toward the Underground River — kobold claws scratch "
+                    "under the ferry stones after the rumor chalk burned."
+                )
             if flags.get("waterway_pilgrim_watch_complete"):
                 return (
                     "The corridor still breathes under the closed river war — Nib's fence at the "
@@ -532,6 +573,28 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
     if location == RIVER:
         from .silt_heart_echo import silt_heart_echo_eligible
 
+        if flags.get("waterway_market_gossip_sealed"):
+            from .waterway_silt_breach import (
+                FLAG_BREACH_COMPLETE,
+                FLAG_BREACH_SCOUTED,
+                silt_breach_eligible,
+            )
+
+            if silt_breach_eligible(flags) and not flags.get(FLAG_BREACH_SCOUTED):
+                return (
+                    "The silt-heart is still, but kobold claws scratch under the ferry stones — "
+                    "the burned rumor chalk woke a nest pilgrims still cross above."
+                )
+            if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_SCOUTED):
+                return (
+                    "The tunnel under the ferry chain is open — kobolds wait in the nest that "
+                    "rumor tax hid."
+                )
+            if flags.get(FLAG_BREACH_COMPLETE):
+                return (
+                    "The ferry stones are quiet again — the kobold nest slept after you quelled "
+                    "the silt breach."
+                )
         if flags.get("silt_heart_echo_settled"):
             if flags.get("soft_ledger_silt_crossing_hush"):
                 return (
