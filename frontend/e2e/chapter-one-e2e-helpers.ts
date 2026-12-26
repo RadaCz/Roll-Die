@@ -2597,8 +2597,8 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
   if (fighterShouldSecondWind && await bellWardenActionUsable(ctx.page, 'second_wind')) {
     await logBellWardenTurnChoice(ctx, state, 'second_wind_boss');
     state = await bwClickActionId(ctx, state, 'second_wind');
-    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
-    return 'acted';
+    combatFlags = state.combat_flags ?? {};
+    // Second Wind is a bonus action. Keep the remaining Attack / Action Surge.
   }
 
   if (
@@ -2793,6 +2793,13 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
     if (!combatFlags.action_used && await bellWardenActionUsable(ctx.page, 'attack')) {
       await logBellWardenTurnChoice(ctx, state, 'fighter_attack');
       state = await bwClickActionId(ctx, state, 'attack');
+      if (
+        state.in_combat
+        && state.combat_turn === 'player'
+        && state.action_surge_available
+      ) {
+        return 'acted';
+      }
       await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
       return 'acted';
     }
@@ -2856,6 +2863,14 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
   if (!combatFlags.action_used && await bellWardenActionUsable(ctx.page, 'attack')) {
     await logBellWardenTurnChoice(ctx, state, 'attack_fallback');
     state = await bwClickActionId(ctx, state, 'attack');
+    if (
+      state.character_class === 'fighter'
+      && state.in_combat
+      && state.combat_turn === 'player'
+      && state.action_surge_available
+    ) {
+      return 'acted';
+    }
     await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
     return 'acted';
   }
