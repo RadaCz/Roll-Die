@@ -1389,6 +1389,9 @@ def _is_play_scene_red_tip_bundle(paths: list[str]) -> bool:
             continue
         if normalized.startswith("localization/"):
             continue
+        # Ruleset pin validator ships with modeled-spell / L7-L10 contract bumps.
+        if normalized == "tools/validate_ruleset_doc_sync.py":
+            continue
         if normalized.startswith("tests/") and "test_e2e" not in normalized:
             continue
         if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):

@@ -616,6 +616,16 @@ def test_play_scene_red_tip_bundle_allows_verified_play_scene_repair():
     assert not g._is_play_scene_red_tip_bundle(
         ["frontend/src/screens/sharedPlayUI.tsx", "app/engine/service.py"]
     )
+    assert g._is_play_scene_red_tip_bundle(
+        [
+            "app/engine/spells.py",
+            "frontend/src/spells/spellbook.ts",
+            "tools/validate_ruleset_doc_sync.py",
+        ]
+    )
+    assert not g._is_play_scene_red_tip_bundle(
+        ["tools/validate_ruleset_doc_sync.py", "app/api.py"]
+    )
 
 
 def test_green_ci_before_push_allows_verified_play_scene_repair_on_red_tip(monkeypatch):
