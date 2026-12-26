@@ -197,6 +197,32 @@ describe('spellbook', () => {
     expect(healing.map(spell => spellEngineKind(spell))).toEqual(['healing', 'healing', 'utility']);
   });
 
+  it('keeps native 4th- and 5th-level modeled spells targetable in Play', () => {
+    const combatCaster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+      known_spells: ['Blight', 'Cone of Cold', 'Mass Cure Wounds'],
+      prepared_spells: ['Blight', 'Cone of Cold', 'Mass Cure Wounds'],
+      spell_slots: { 4: 1, 5: 1 },
+      max_spell_slots: { 4: 1, 5: 1 },
+    } as Character;
+    const offensive: Spell[] = [
+      { name: 'Blight', level: 4, school: 'necromancy', range: '30 feet', text: '', effect_modeled: true },
+      { name: 'Cone of Cold', level: 5, school: 'evocation', range: 'Self (60-foot cone)', text: '', effect_modeled: true },
+    ];
+    expect(offensive.map(spell => spellEngineKind(spell))).toEqual(['save', 'save']);
+    expect(offensive.map(spell => buildCastAction(combatCaster, spell.name))).toEqual([
+      'cast Blight at Bell Warden',
+      'cast Cone of Cold at Bell Warden',
+    ]);
+    expect(modeledCombatSpells(combatCaster, offensive).map(spell => spell.name)).toEqual(
+      offensive.map(spell => spell.name).sort(),
+    );
+    expect(spellEngineKind({ name: 'Mass Cure Wounds', level: 5, school: 'evocation', range: '60 feet', text: '', effect_modeled: true })).toBe('healing');
+  });
+
   it('blocks composer spell pick when main action is spent', () => {
     const inCombat: Character = {
       ...wizard,

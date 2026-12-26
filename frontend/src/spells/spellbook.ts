@@ -25,6 +25,8 @@ export const TARGETED_COMBAT_SPELLS = new Set([
   'Lightning Bolt',
   'Call Lightning',
   'Hunger of Hadar',
+  'Blight',
+  'Cone of Cold',
 ]);
 
 /** @deprecated Keep the old export for consumers outside the spellbook module. */
@@ -208,7 +210,10 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Lightning Bolt': 'save',
   'Call Lightning': 'save',
   'Mass Healing Word': 'healing',
+  'Mass Cure Wounds': 'healing',
   'Prayer of Healing': 'healing',
+  Blight: 'save',
+  'Cone of Cold': 'save',
   Aid: 'utility',
   'Hunger of Hadar': 'save',
 };
@@ -222,6 +227,9 @@ const SPELL_PICKER_DAMAGE: Partial<Record<string, string>> = {
   'Eldritch Blast': '1d10',
   'Fire Bolt': '2d10',
   'Fireball': '8d6',
+  Blight: '8d8',
+  'Cone of Cold': '8d8',
+  'Mass Cure Wounds': '3d8+',
   'Guiding Bolt': '4d6',
   'Healing Word': '1d4+',
   'Inflict Wounds': '3d10',
