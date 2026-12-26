@@ -115,6 +115,9 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Ray of Frost",
     "Shocking Grasp",
     "True Strike",
+    "Blight",
+    "Cone of Cold",
+    "Mass Cure Wounds",
 )
 
 

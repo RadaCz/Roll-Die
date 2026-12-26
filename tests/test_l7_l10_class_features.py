@@ -44,8 +44,9 @@ def test_public_summary_lists_l7_l10_core_features_and_honest_gaps():
     assert "Rogue Evasion" in notes
     assert "Fighter Indomitable" in notes
     assert "Divine Intervention" in notes
-    assert "higher slots upcast" in notes
-    assert "native 4th" in notes
+    assert "Higher slots also upcast" in notes
+    assert "Blight" in notes
+    assert "Mass Cure Wounds" in notes
     assert "Martial Archetype" in notes
 
 
@@ -235,6 +236,60 @@ def test_divine_intervention_success_heals_and_locks_seven_long_rests():
     assert hero.divine_intervention_available is True
 
 
+def test_wizard_level_seven_learns_blight_and_cleric_level_nine_prepares_mass_cure_wounds():
+    game, wizard = _hero("wizard")
+    _level_up_to(game, wizard, 7)
+    assert "Blight" in wizard.known_spells
+    game, cleric = _hero("cleric", seed=21)
+    _level_up_to(game, cleric, 9)
+    assert cleric.max_spell_slots.get(5) == 1
+    assert "Mass Cure Wounds" in cleric.prepared_spells
+
+
+def test_blight_and_cone_of_cold_cast_from_their_native_slots():
+    game, wizard = _hero("wizard", seed=22)
+    wizard.level = 9
+    wizard.known_spells = list(dict.fromkeys([*wizard.known_spells, "Blight", "Cone of Cold"]))
+    wizard.prepared_spells = list(dict.fromkeys([*wizard.prepared_spells, "Blight", "Cone of Cold"]))
+    wizard.spell_slots = {4: 1, 5: 1}
+    wizard.max_spell_slots = {4: 1, 5: 1}
+    wizard.in_combat = True
+    wizard.combat_turn = "player"
+    game.rng.randint = lambda _a, _b: 1
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=200,
+        max_hp=200,
+        armor_class=10,
+        saving_throws={"constitution": -10},
+    )
+    blight, monster = game.resolve_action(wizard, "cast Blight", monster)
+    assert blight.spell_facts["slot_level"] == 4
+    assert blight.spell_facts["effect"]["damage"] == 8
+    wizard.combat_turn = "player"
+    wizard.combat_flags = {}
+    cone, _ = game.resolve_action(wizard, "cast Cone of Cold", monster)
+    assert cone.spell_facts["slot_level"] == 5
+    assert cone.spell_facts["effect"]["damage"] == 8
+
+
+def test_cleric_level_nine_casts_mass_cure_wounds_from_fifth_slot():
+    game, cleric = _hero("cleric", seed=23)
+    cleric.level = 9
+    cleric.prepared_spells = list(dict.fromkeys([*cleric.prepared_spells, "Mass Cure Wounds"]))
+    cleric.spell_slots = {5: 1}
+    cleric.max_spell_slots = {5: 1}
+    cleric.hp = 10
+    cleric.max_hp = 40
+    cleric.in_combat = True
+    cleric.combat_turn = "player"
+    game.rng.randint = lambda _a, _b: 1
+    result, _ = game.resolve_action(cleric, "cast Mass Cure Wounds", None)
+    assert result.spell_facts["slot_level"] == 5
+    assert cleric.hp > 10
+    assert cleric.spell_slots.get(5, 0) == 0
+
+
 def test_wizard_level_seven_gains_fourth_level_slot_and_fireball_upcasts():
     game, hero = _hero("wizard")
     _level_up_to(game, hero, 7)
@@ -255,6 +310,20 @@ def test_wizard_level_seven_gains_fourth_level_slot_and_fireball_upcasts():
     result, _ = game.resolve_action(hero, "cast Fireball", monster)
     assert result.spell_facts["slot_level"] == 4
     assert result.spell_facts["effect"]["damage"] == 9
+
+
+def test_existing_high_level_casters_receive_modeled_spells_on_load():
+    game, wizard = _hero("wizard", seed=24)
+    _level_up_to(game, wizard, 7)
+    wizard.known_spells = [name for name in wizard.known_spells if name != "Blight"]
+    wizard.prepared_spells = [name for name in wizard.prepared_spells if name != "Blight"]
+    loaded = load_character_state(asdict(wizard))
+    assert "Blight" in loaded.known_spells
+    game, cleric = _hero("cleric", seed=25)
+    _level_up_to(game, cleric, 9)
+    cleric.prepared_spells = [name for name in cleric.prepared_spells if name != "Mass Cure Wounds"]
+    loaded_cleric = load_character_state(asdict(cleric))
+    assert "Mass Cure Wounds" in loaded_cleric.prepared_spells
 
 
 def test_level_features_survive_reload():

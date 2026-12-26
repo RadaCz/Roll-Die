@@ -20,6 +20,8 @@ SPELLS_SKIP_ENEMY_RANGE = frozenset(
         "Misty Step",
         "Prayer of Healing",
         "Aid",
+        "Mass Healing Word",
+        "Mass Cure Wounds",
     }
 )
 

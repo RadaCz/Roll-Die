@@ -17,7 +17,7 @@ from .equipment import (
     equipped_weapon,
     proficiency_bonus,
 )
-from .spells import spell_level
+from .spells import backfill_modeled_high_level_spells, spell_level
 
 if TYPE_CHECKING:
     from .models import CharacterState, MonsterState
@@ -456,6 +456,7 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
             character.quest_flags["divine_intervention_granted"] = True
     _backfill_missed_ability_score_improvements(character)
     _backfill_missed_rogue_expertise(character)
+    backfill_modeled_high_level_spells(character)
 
 
 def _backfill_missed_rogue_expertise(character: CharacterState) -> None:

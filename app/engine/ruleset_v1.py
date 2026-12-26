@@ -68,10 +68,11 @@ def public_summary() -> dict:
             "L10: Cleric Divine Intervention (house rule: d100 ≤ level restores full HP "
             "and turns a current undead foe; success locks the feature for seven long rests). "
             "Full casters gain SRD slot tables through level 10. Modeled native spells "
-            "currently stop at 3rd level; higher slots upcast those modeled spells. "
+            "include Blight at 4th level and Cone of Cold / Mass Cure Wounds at 5th; "
+            "other 4th–5th names stay catalog-only. Higher slots also upcast modeled spells. "
             "Cleric Channel Divinity: 1 use at L2, 2 uses at L6, restored on a short rest. "
             "Rogue Expertise: two proficient skills at creation, two more at level 6. "
             "Unsupported in this MVP: Martial Archetype, Roguish Archetype, "
-            "Arcane Tradition, feats, and native 4th–5th level spell effects."
+            "Arcane Tradition, feats, and most native 4th–5th level spell effects."
         ),
     }

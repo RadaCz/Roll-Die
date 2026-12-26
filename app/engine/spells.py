@@ -87,6 +87,16 @@ LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "wizard": ("Fireball", "Lightning Bolt"),
 }
 
+# Honest modeled subset for L7–L10 slots. Other 4th/5th names stay catalog-only.
+LEVEL_FOUR_SPELL_LISTS: dict[str, tuple[str, ...]] = {
+    "wizard": ("Blight",),
+}
+
+LEVEL_FIVE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
+    "cleric": ("Mass Cure Wounds",),
+    "wizard": ("Cone of Cold",),
+}
+
 # A small number of modeled engine effects are intentionally outside the
 # pinned 2014 reference dump. Keep their level explicit rather than letting a
 # manual effect override become an uncastable name at the service boundary.
@@ -414,6 +424,14 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         spell for spell in LEVEL_THREE_SPELL_LISTS.get(character_class, ())
         if max_spell_level >= 3
     )
+    available.extend(
+        spell for spell in LEVEL_FOUR_SPELL_LISTS.get(character_class, ())
+        if max_spell_level >= 4
+    )
+    available.extend(
+        spell for spell in LEVEL_FIVE_SPELL_LISTS.get(character_class, ())
+        if max_spell_level >= 5
+    )
 
     if character_class in PREPARED_CASTERS:
         ability_mod = _ability_modifier(character, character.spellcasting_ability)
@@ -428,7 +446,7 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         prepared_count = sum((spell_level(spell) or 0) > 0 for spell in prepared)
         room = max(0, prepared_limit - prepared_count)
         additions: list[str] = []
-        for unlock_level in (3, 2, 1):
+        for unlock_level in (5, 4, 3, 2, 1):
             if room <= 0 or max_spell_level < unlock_level:
                 continue
             tier = [
@@ -472,4 +490,40 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         room = max(0, wizard_prepared_limit(character) - prepared_leveled)
         if room:
             character.prepared_spells = list(character.prepared_spells or []) + additions[:room]
+    return additions
+
+
+def backfill_modeled_high_level_spells(character: CharacterState) -> list[str]:
+    """Grant newly modeled 4th/5th names to existing casters who already have the slots."""
+    character_class = character.character_class
+    if character_class not in CASTER_CLASSES:
+        return []
+    max_spell_level = max(character.max_spell_slots or {}, default=0)
+    additions: list[str] = []
+    known = list(character.known_spells or [])
+    prepared = list(character.prepared_spells or [])
+    unlocks = (
+        (4, LEVEL_FOUR_SPELL_LISTS.get(character_class, ())),
+        (5, LEVEL_FIVE_SPELL_LISTS.get(character_class, ())),
+    )
+    for need, names in unlocks:
+        if max_spell_level < need:
+            continue
+        for spell in names:
+            if character_class in PREPARED_CASTERS:
+                if spell not in prepared:
+                    prepared.append(spell)
+                    additions.append(spell)
+            else:
+                if spell not in known:
+                    known.append(spell)
+                    additions.append(spell)
+                if character_class in SPELLBOOK_CASTERS and spell not in prepared:
+                    prepared_leveled = sum(
+                        1 for name in prepared if (spell_level(name) or 0) > 0
+                    )
+                    if prepared_leveled < wizard_prepared_limit(character):
+                        prepared.append(spell)
+    character.known_spells = known
+    character.prepared_spells = prepared
     return additions

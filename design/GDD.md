@@ -322,7 +322,7 @@ Chapter One should let the player choose how to deal with people and threats, ra
 
 ### 5. Progression
 
-**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 10` in `ruleset_v1.py`). ASI is offered at SRD ranks within that cap: every class at 4 and 8, Fighter also at 6, Rogue also at 10. Rogue Expertise is two skills at creation and two more at level 6. Rogue Evasion starts at 7, Cleric Destroy Undead reaches CR 1 at 8, Fighter Indomitable starts at 9, and Cleric Divine Intervention starts at 10. Native modeled spells still stop at 3rd level; 4th- and 5th-level slots upcast those modeled spells. Subclass features stay unimplemented.
+**You level when you hit 100 XP** toward the next step (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`; MVP cap `MAX_MVP_LEVEL = 10` in `ruleset_v1.py`). ASI is offered at SRD ranks within that cap: every class at 4 and 8, Fighter also at 6, Rogue also at 10. Rogue Expertise is two skills at creation and two more at level 6. Rogue Evasion starts at 7, Cleric Destroy Undead reaches CR 1 at 8, Fighter Indomitable starts at 9, and Cleric Divine Intervention starts at 10. Native modeled spells now include Blight at 4th level and Cone of Cold / Mass Cure Wounds at 5th; other 4th–5th names stay catalog-only. Higher slots still upcast modeled spells. Subclass features stay unimplemented.
 
 **You are meant to reach level 3 for the Warden** through idempotent story awards — bell, vault route reveal, bandit evidence, first descent — not by farming repeated vault surveys. Survey grinding is a helper smell, not the player fantasy.
 
