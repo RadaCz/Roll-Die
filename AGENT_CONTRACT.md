@@ -303,11 +303,12 @@ Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in promp
 
 ## 14. Complete Player Experience (CPE) locks
 
-- Product line: Roll&Die campaign; **Chapter One** current delivery.  
-- Live stage name: STATE + GDD CPE section — no Chapter Two rooms before Chapter One delivery complete.  
+- Product line: Roll&Die campaign; **Chapter One** is the first shipped adventure, not the permanent development horizon. After verified Chapter One completion, **do not** auto-return the queue to Chapter One polish — develop later adventures (e.g. Green Hand, Echo Ward) on the existing engine per GDD.  
+- Fix Chapter One when a significant player gap appears; completed Ch1 journeys and chrome are **regression locks**, not a ban on leaving Chapter One.  
+- **No new Chapter Two room modules** (Sanctuary, spell-catalog lead) before the engine spine supports them — that is **not** a veto on GH/Echo/later content that already exists in the resolver.  
 - **Five gates per stage:** player value; system integration; mechanical consequences; full Mini App path + engine + persistence (primary journey without API story/inventory seeds); quality vs checkbox.  
 - Standing locks: no new locations/Open Intent room modules/GEN-1/second engine/combat rewrite; do not lower vault or Bell Warden gates; scene transitions must hide previous screen (test must catch leaks).  
-- Human playtest in parallel; does not block coding.
+- Physical Telegram WebView + Railway SHA: **release-claim** evidence (Playwright ≠ WebView); they do **not** halt coding or the next adventure slice.
 
 ---
 

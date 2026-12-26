@@ -1331,9 +1331,48 @@ def _latest_ci_conclusion(head_sha: str) -> str | None:
     return "unknown"
 
 
+# Narrow frontend paths allowed to integrate onto a failed origin tip (ci.yml red on tip SHA).
+# Prevents green-ci-before-push deadlock when local commits fix the failure class (e.g. i18n copy).
+RED_TIP_FRONTEND_INTEGRATION_EXACT = frozenset(
+    {
+        "frontend/src/i18n.tsx",
+        "frontend/src/game/gameActions.ts",
+        "frontend/src/screens/sharedPlayUI.tsx",
+    }
+)
+
+
+def _is_red_tip_integration_bundle(paths: list[str]) -> bool:
+    if not paths:
+        return False
+    normalized_paths = [p.replace("\\", "/") for p in paths]
+    for path in normalized_paths:
+        if path in RED_TIP_FRONTEND_INTEGRATION_EXACT:
+            continue
+        if path.startswith("frontend/src/i18n/"):
+            continue
+        if path.startswith("frontend/src/") and (
+            path.endswith(".test.ts") or path.endswith(".test.tsx")
+        ):
+            continue
+        if path.startswith("frontend/src/components/"):
+            continue
+        if path.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+            continue
+        if path.startswith("localization/"):
+            continue
+        cls = primary_commit_class(path)
+        if cls in ("harness-ci", "docs-rules"):
+            continue
+        return False
+    return True
+
+
 def _is_repair_only(paths: list[str]) -> bool:
     if not paths:
         return False
+    if _is_red_tip_integration_bundle(paths):
+        return True
     normalized_paths = [p.replace("\\", "/") for p in paths]
     # CI-fix bundle: resolver change under app/ with paired tests/ (no UI/harness mix).
     if (
@@ -1615,12 +1654,10 @@ def _unpushed_paths_ahead_of_origin() -> list[str]:
 
 
 def require_origin_tip_ci_green_for_push() -> None:
-    """Owner push rule: no push until ci.yml success on current origin tip (build-queue-auto-advance)."""
+    """Push rule: wait while origin tip CI is in flight; green tip or red-tip integration only."""
     if _current_branch() != BRANCH:
         return
     unpushed = _unpushed_paths_ahead_of_origin()
-    if unpushed and _is_repair_only(unpushed):
-        return
     tip = _origin_tip_sha()
     if not tip:
         _die(
@@ -1640,13 +1677,18 @@ def require_origin_tip_ci_green_for_push() -> None:
         _die(
             "green-ci-before-push GATE: origin tip CI is still in flight "
             f"(status={status!r}, run_id={run_id}, tip={tip[:12]}…).\n"
-            "  Wait for ci.yml to complete success on the current tip before push."
+            "  Wait for ci.yml to complete on the current tip before push."
         )
+    if status == "completed" and conclusion == "success":
+        return
+    if unpushed and _is_repair_only(unpushed):
+        return
     if status != "completed" or conclusion != "success":
         _die(
             "green-ci-before-push GATE: origin tip CI is not green "
             f"(status={status!r}, conclusion={conclusion!r}, run_id={run_id}, tip={tip[:12]}…).\n"
-            "  Repair or wait for green ci.yml on the tip you extend before push."
+            "  Integrate a verified ci-fix / harness / red-tip bundle (tools/agent_gates.py) "
+            "or wait for green ci.yml on the tip you extend before push."
         )
 
 

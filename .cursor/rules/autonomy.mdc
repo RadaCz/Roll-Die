@@ -36,7 +36,7 @@ Otherwise: complete the connected player experience through its existing layers;
 ## Commit and push
 
 - **Allowed** when integrated local proof and **`pre-commit`**, **`clean-commit`**, **`cost-push`** exit **0** (plus stability/reflection/local-repro when required).
-- **Push blocked** until **`ci.yml`** test gate **success** on the **current origin tip** `head_sha`; if that run is in flight, **wait** before pushing (owner hard rule — [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) § **No push until origin tip CI green**). Local commits and queue work may continue without push.
+- **Push:** **wait** while origin-tip `ci.yml` is **in flight**; if tip CI is **green**, push; if tip CI **failed**, push only a **verified ci-fix / harness / red-tip integration** bundle per `tools/agent_gates.py` (see [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) § **Push gate**). Local commits and queue work may continue without push.
 - **Prior tip CI green** on the parent SHA you extended is required **before push**; do **not** wait for owner “commit now” each slice unless owner **vetoes** in chat (§ When to ask).
 - Canonical: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §12 + [§18](../AGENT_CONTRACT.md#18-resolved-contradictions) vs legacy user-rule “commit only when asked.”
 

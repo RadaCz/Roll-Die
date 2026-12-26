@@ -555,6 +555,61 @@ def test_green_ci_before_push_allows_e2e_contract_ui_on_red_tip(monkeypatch):
     g.require_origin_tip_ci_green_for_push()
 
 
+def test_green_ci_before_push_allows_i18n_copy_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["frontend/src/i18n.tsx"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_red_tip_integration_bundle_matches_ci_fix_unpushed_stack(monkeypatch):
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "frontend/src/game/gameActions.ts",
+        "frontend/src/screens/sharedPlayUI.tsx",
+    ]
+    assert g._is_red_tip_integration_bundle(paths)
+
+
+def test_red_tip_integration_bundle_rejects_unrelated_engine_dump():
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "app/api.py",
+    ]
+    assert not g._is_red_tip_integration_bundle(paths)
+
+
+def test_green_ci_before_push_blocks_unrelated_product_on_red_tip(monkeypatch, capsys):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["app/api.py"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    with pytest.raises(SystemExit):
+        g.require_origin_tip_ci_green_for_push()
+    assert "green-ci-before-push GATE" in capsys.readouterr().err
+
+
 def test_cost_push_enforces_green_ci_on_origin_tip(monkeypatch):
     import argparse
 

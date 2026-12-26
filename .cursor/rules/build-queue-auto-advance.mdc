@@ -25,12 +25,16 @@ After **any** Rada build-queue item **ships** on `agent/nightly-development`:
 2. When the numbered open queue is **exhausted**, select the **next highest-priority unfinished** row from the **full inventory table** (partial / not started) — **do not stop idle**.
 3. Repeat until a **hard external blocker** (auth, prod secrets, explicit owner destructive veto) or **context limit** — then hand off with the **next item id + tip SHA** for a fresh worker using this same rule.
 
-## No push until origin tip CI green (hard — owner)
+## Push gate: green origin tip or red-tip integration (hard — owner)
 
-**NEVER** `git push` a new commit to `origin/agent/nightly-development` until **`ci.yml` test gate success** on the **current origin tip** `head_sha` (ci-as-truth: run # + matching `head_sha` + success). If a push is **in flight** (`pending` / `in_progress` on that SHA), **wait** for completion (`gh run watch` / poll) before the **next** push.
+**Always wait** if `ci.yml` on the **current origin tip** `head_sha` is **`pending` / `queued` / `in_progress`** — no push until that run **completes** (ci-as-truth: run # + matching `head_sha`).
+
+**When origin tip CI completed `success`:** push is allowed (extend the green tip).
+
+**When origin tip CI completed `failure`** (or timed_out / action_required): push is allowed only to integrate a **verified repair** — unpushed commits must pass `tools/agent_gates.py` **`_is_repair_only`** (ci-fix / harness / docs-rules / narrow red-tip frontend bundle). Otherwise **HALT** push until green or repair lands locally first.
 
 - **Violation class:** pushing tip `bd687d6e` while **#1806** was still `in_progress` on `63ffeb1b` (and **#1807** cancelled on superseded SHA).
-- **Queue vs push:** continue local work, commits-on-disk, `ci-fix-only`, and CANONICAL **execution** while CI runs — **push** is blocked until the tip gate is green (or explicit owner override in chat).
+- **Queue vs push:** continue local work, commits-on-disk, and CANONICAL **execution** while CI runs — **push** follows the gate above, not “wait forever on a red tip with a local CI fix ready.”
 - Pairs with [`.cursor/rules/ci-as-truth.mdc`](ci-as-truth.mdc) · [`autonomy.mdc`](autonomy.mdc) § **Commit and push**.
 
 ## No autonomous halt

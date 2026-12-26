@@ -31,3 +31,5 @@ External Railway SHA + Android/iOS WebView + human playtest + art plates 2–9 =
 ## Do not reopen without a regression
 
 Cellar M1.3, Bandit Camp Phase 2, Mara Phase 3, Mara→River, combat↔exploration continuity, Corridor/Market/Crypt/Vault/River Open Intent, fantasy Play/Combat/Character chrome, Chapter One Stages A–C on `main`, Echo-shard optional advantage path.
+
+**Meaning:** these rows are **done** — reopen only when a **proven regression** demands it. They are **not** a requirement to keep all nightly work on Chapter One forever; GDD + CANONICAL lead the next adventure after Ch1 is verified.
