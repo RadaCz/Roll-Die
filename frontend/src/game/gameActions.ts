@@ -7,7 +7,7 @@ import {
   playChipRowsFromScenePackage,
   scenePackageForCharacter,
 } from './scenePackage';
-import { BELL_WARDEN_MIN_LEVEL, firstHopToward, routeOpen } from '../chapterOneMap';
+import { BELL_WARDEN_MIN_LEVEL, firstHopToward, hopDistance, routeOpen } from '../chapterOneMap';
 import {
   chapterOneQuestProgress,
   greenHandEchoTransitionCoaching,
@@ -22,6 +22,43 @@ import { accessibleSpellNames, detectMagicSceneModeled } from '../spells/spellbo
 const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
 const SUNKEN_CORRIDOR = 'The Sunken Corridor';
 const GOBLIN_MARKET = 'The Goblin Market';
+
+function travelDestinationFromAction(action: string): string | null {
+  const match = action.trim().match(/^travel to (.+)$/i);
+  return match?.[1]?.trim() || null;
+}
+
+/** Authored ScenePackage travel that still advances the current objective. */
+function authoredContinuationHopToward(
+  character: Character,
+  destination: string,
+  quests: Record<string, boolean>,
+): string | null {
+  const pkg = scenePackageForCharacter(character);
+  if (!pkg) return null;
+  const currentDist = hopDistance(character.location, destination, quests);
+  let bestHop: string | null = null;
+  let bestRemain = Number.POSITIVE_INFINITY;
+  for (const row of playChipRowsFromScenePackage(pkg)) {
+    if (
+      !isAuthoredContinuationPlayChip({ key: row.interaction_id })
+      && !isGreenHandPlayChip({ key: row.interaction_id })
+    ) {
+      continue;
+    }
+    const hop = travelDestinationFromAction(row.action);
+    if (!hop || hop === character.location) continue;
+    if (!routeOpen(hop, quests)) continue;
+    const remain = hop === destination ? 0 : hopDistance(hop, destination, quests);
+    if (remain == null) continue;
+    if (currentDist != null && remain > currentDist) continue;
+    if (remain < bestRemain) {
+      bestHop = hop;
+      bestRemain = remain;
+    }
+  }
+  return bestHop;
+}
 
 /** Active Chapter One quest leg destination when it is not the current room. */
 function activeQuestDestination(character: Character): string | null {
@@ -513,6 +550,25 @@ export function resolveQuestTravelAction(
     }
     return null;
   }
+  // ScenePackage can name the adventure leg even when a shorter graph shortcut
+  // exists (Vault ↔ Crypt). Prefer that authored hop when it still reaches the
+  // current objective without walking backward.
+  const authoredHop = authoredContinuationHopToward(character, destination, quests);
+  if (authoredHop && authoredHop !== character.location && routeOpen(authoredHop, quests)) {
+    return {
+      label: t(`Travel to ${authoredHop}`),
+      action: `travel to ${authoredHop}`,
+    };
+  }
+  // Destinations can sit three or more hops away (Market → Shrine → Corridor → River).
+  // A one- or two-hop scan returns null and lets shop clutter crowd the authored continuation.
+  const shortestHop = firstHopToward(character.location, destination, quests);
+  if (shortestHop && shortestHop !== character.location && routeOpen(shortestHop, quests)) {
+    return {
+      label: t(`Travel to ${shortestHop}`),
+      action: `travel to ${shortestHop}`,
+    };
+  }
   if (node.connections.includes(destination) && routeOpen(destination, quests)) {
     return {
       label: t(`Travel to ${destination}`),
@@ -662,6 +718,7 @@ export interface PlayActionChip {
   action?: string;
   run?: 'map' | 'focus';
   afford?: boolean;
+  category?: string;
 }
 
 function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character): PlayActionChip {
@@ -692,14 +749,20 @@ export function playActionChips(
 ): PlayActionChip[] {
   const seen = new Set<string>();
   const out: PlayActionChip[] = [];
-  const push = (key: string, label: string, action?: string, run?: PlayActionChip['run']) => {
+  const push = (
+    key: string,
+    label: string,
+    action?: string,
+    run?: PlayActionChip['run'],
+    category?: string,
+  ) => {
     const actionKey = (action ?? run ?? key).toLowerCase();
     // Authored ScenePackage chips: same travel destination can have distinct labels (prep vs IOU press).
     // Duplicate catalog rows with the same action+label still collapse to one chip.
     const dedupe = key.includes('.') ? `${actionKey}\0${label.toLowerCase()}` : actionKey;
     if (seen.has(dedupe)) return;
     seen.add(dedupe);
-    out.push({ key, label, action, run });
+    out.push({ key, label, action, run, ...(category ? { category } : {}) });
   };
 
   if (character.in_combat) {
@@ -719,7 +782,12 @@ export function playActionChips(
     let nonGreenHandAdded = 0;
     for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
-      const authoredContinuationChip = isAuthoredContinuationPlayChip({ key: suggestion.interaction_id });
+      const authoredContinuationChip = survivesSceneSuggestionCap(character, {
+        key: suggestion.interaction_id,
+        action: suggestion.action,
+        label: suggestion.label_key,
+        category: suggestion.category,
+      });
       const waterwayPinned =
         (brokenMoonCrateReportPending(character)
           && (suggestion.interaction_id === 'shrine.report_crate_seals'
@@ -747,7 +815,7 @@ export function playActionChips(
       const label = translatedLabel === suggestion.label_key
         ? presentEngineEventLine(suggestion.label_key, locale)
         : translatedLabel;
-      push(suggestion.interaction_id, label, suggestion.action);
+      push(suggestion.interaction_id, label, suggestion.action, undefined, suggestion.category);
     }
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel) {
@@ -930,18 +998,24 @@ export function playActionChips(
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
   const contextualCap = scenePkg ? 4 : 3;
-  const moral = scored.filter(
-    entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
-  );
   const levelPrep = out
     .filter(chip => isLevelGatePrepChip(chip, character))
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }));
+  const keptForScene = scored.filter(
+    entry =>
+      isMoralAftermathPlayChip(entry.chip)
+      || isGreenHandPlayChip(entry.chip)
+      || survivesSceneSuggestionCap(character, entry.chip),
+  );
   const capped = scored
     .filter(
-      entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip),
+      entry =>
+        !isMoralAftermathPlayChip(entry.chip)
+        && !isGreenHandPlayChip(entry.chip)
+        && !survivesSceneSuggestionCap(character, entry.chip),
     )
     .slice(0, contextualCap);
-  const selected = [...moral, ...levelPrep, ...capped]
+  const selected = [...keptForScene, ...levelPrep, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
   const row = [
@@ -1084,6 +1158,43 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
     || isMoralAftermathPlayChip(chip)
     || isGreenHandPlayChip(chip)
   );
+}
+
+/** ScenePackage NPC verbs stay executable even when the suggestion cap is tight. */
+export function isNpcScenePlayChip(chip: {
+  key: string;
+  action?: string;
+  category?: string;
+}): boolean {
+  const key = chip.key.toLowerCase();
+  const action = (chip.action ?? '').toLowerCase();
+  // Crypt bind/silence are skill challenges. Catalog currently marks them talk,
+  // which otherwise steals the NPC primary-row slot from a real conversation.
+  if (/^(bind|silence)\b/.test(action) || /\.(bind|silence)_/.test(key)) {
+    return false;
+  }
+  if ((chip.category ?? '').toLowerCase() === 'talk') return true;
+  if (
+    /\.(talk|ask|speak|persuade|negotiate|bargain)(_|$)/.test(key)
+    || key.includes('.talk_')
+    || key.includes('.ask_')
+    || key.includes('.persuade_')
+  ) {
+    return true;
+  }
+  return /^(talk|ask|speak|persuade|negotiate|bargain)\b/.test(action);
+}
+
+function survivesSceneSuggestionCap(
+  character: Character,
+  chip: { key: string; action?: string; label?: string; category?: string },
+): boolean {
+  if (isAuthoredContinuationPlayChip(chip) || isNpcScenePlayChip(chip)) return true;
+  return scoreClassCapabilityChip(character, {
+    key: chip.key,
+    label: chip.label ?? chip.key,
+    action: chip.action,
+  }) > 0;
 }
 
 /** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
@@ -1351,6 +1462,20 @@ export function scorePlayChip(
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
     return 930;
   }
+  // Current Green Hand / Echo scene beats outrank leftover Chapter One moral chips.
+  if (
+    flags.green_hand_camp_fallout_known
+    && !flags.green_hand_camp_fallout_complete
+    && (key === 'bandit.fallout_deal' || key === 'bandit.fallout_pay' || key === 'bandit.fallout_fight')
+  ) {
+    if (key === 'bandit.fallout_deal') return 954;
+    if (flags.green_hand_camp_fallout_deal_failed) {
+      if (key === 'bandit.fallout_pay') return 946;
+      return scenePayAffordable(character, 'bandit.fallout_pay') === false ? 949 : 947;
+    }
+    if (key === 'bandit.fallout_pay') return 951;
+    return 948;
+  }
   // Bandit / altar moral aftermath — playable consequences must beat Speak/Inspect clutter.
   // The row also keeps these chips outside the contextual cap (see playActionChips).
   if (isMoralAftermathPlayChip(chip)) {
@@ -1433,6 +1558,16 @@ export function scorePlayChip(
   }
   if (isGreenHandPlayChip(chip)) {
     return 935;
+  }
+  if (flags.echo_ward_bind_failed && key.startsWith('crypt.bind_echo')) {
+    return 880;
+  }
+  if (
+    flags.echo_ward_bind_failed
+    && !flags.echo_ward_complete
+    && (key === 'crypt.silence_echo_intimidation' || key === 'crypt.fight_echo_ward')
+  ) {
+    return 948;
   }
   if (
     (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)
@@ -1574,6 +1709,14 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
     wizard: ['cellar.panel_mage_hand', 'crypt.detect_magic_echo_ward', 'crypt.mage_hand_echo_glyph'],
   };
   if (byClass[klass]?.includes(key)) return 922;
+  if (
+    klass === 'fighter'
+    && key === 'crypt.fight_echo_ward'
+    && flags.echo_ward_trap_disarmed
+    && !flags.echo_ward_complete
+  ) {
+    return 922;
+  }
   if (key === 'crypt.study_echo_ward' && (skills.has('Arcana') || skills.has('Investigation'))) return 921;
   if (key === 'bandit.sneak_sentries' && !flags.bandit_stealth_challenge_done && skills.has('Stealth')) {
     if (flags.soldier_bandit_layout) return 922;
@@ -1779,6 +1922,7 @@ export function explorationClassCapabilityHint(
       heroBackgroundKey(character) === 'folk_hero'
       && folkSpec
       && backgroundFeatureAvailable(character, folkSpec)
+      && !flags.chapter_one_complete
     ) {
       return t(
         'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.',

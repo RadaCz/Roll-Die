@@ -36,13 +36,23 @@ export function orderedSceneSuggestions(pkg: ScenePackage): ScenePackageUiSugges
 /** Play chips: ui_suggestions first, then catalog interactions not already suggested (class tools). */
 export function playChipRowsFromScenePackage(
   pkg: ScenePackage,
-): Array<{ interaction_id: string; label_key: string; action: string; priority: number }> {
+): Array<{
+  interaction_id: string;
+  label_key: string;
+  action: string;
+  priority: number;
+  category?: string;
+}> {
+  const categoryById = new Map(
+    (pkg.interactions ?? []).map(ix => [ix.interaction_id, ix.category]),
+  );
   const suggestions = orderedSceneSuggestions(pkg);
   const rows = suggestions.map(s => ({
     interaction_id: s.interaction_id,
     label_key: s.label_key,
     action: s.action,
     priority: s.priority,
+    category: s.category || categoryById.get(s.interaction_id),
   }));
   const seen = new Set(rows.map(row => row.interaction_id));
   for (const ix of pkg.interactions ?? []) {
@@ -54,6 +64,7 @@ export function playChipRowsFromScenePackage(
       label_key: ix.label,
       action,
       priority: 45,
+      category: ix.category,
     });
     seen.add(ix.interaction_id);
   }

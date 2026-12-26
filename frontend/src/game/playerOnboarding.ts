@@ -27,6 +27,9 @@ export function shouldShowExploreDiceCoach(
   if (character.in_combat || character.hp <= 0) return false;
   if (exploreDiceCoachDismissed(character.id)) return false;
   if (latestExplorationRollFromEvents(events) !== null) return false;
+  // Returning campaign heroes already know Explore; keep the tip for a first session.
+  if (character.quest_flags?.chapter_one_complete) return false;
+  if (events.length > 4) return false;
   return true;
 }
 

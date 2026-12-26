@@ -33,7 +33,7 @@ describe('narrationPresent', () => {
 
   it('does not remangle already-Czech Gobliní trh / Gobliním trhu in journal prose', () => {
     expect(presentNarrationProse('Cestuješ do místa Gobliní trh.', 'cs')).toBe(
-      'Cestuješ do místa Gobliní trh.',
+      'Cestuješ do Gobliního trhu.',
     );
     const beat =
       'Okamžik na Gobliním trhu se zastaví — i kapky vody znějí hlasitěji.';

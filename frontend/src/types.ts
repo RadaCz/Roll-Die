@@ -146,6 +146,8 @@ export interface ScenePackageUiSuggestion {
   /** Engine-authored pay chip cost (Green Hand hush/toll paths). */
   price_gp?: number;
   afford?: boolean;
+  /** ScenePackage interaction category (`talk`, `inspect`, `travel`, …). */
+  category?: string;
 }
 
 export interface ScenePackageNpc {

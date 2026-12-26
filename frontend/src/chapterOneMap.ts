@@ -98,6 +98,34 @@ export function firstHopToward(
   return null;
 }
 
+/** Open-route hop count; used to keep authored ScenePackage legs from walking backward. */
+export function hopDistance(
+  start: string,
+  goal: string,
+  quests: Record<string, boolean>,
+): number | null {
+  if (!start || !goal) return null;
+  if (start === goal) return 0;
+  if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
+
+  const visible = (place: string) =>
+    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+
+  const queue: string[] = [start];
+  const dist = new Map<string, number>([[start, 0]]);
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const currentDist = dist.get(current) ?? 0;
+    for (const nxt of visible(current)) {
+      if (dist.has(nxt)) continue;
+      dist.set(nxt, currentDist + 1);
+      if (nxt === goal) return currentDist + 1;
+      queue.push(nxt);
+    }
+  }
+  return null;
+}
+
 export type LevelGateXpQuestTarget = {
   location: string;
   hint: string;

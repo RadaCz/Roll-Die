@@ -56,7 +56,7 @@ Regression signal: duplicate hero/location/foe vitals or Playwright `ensureComba
 
 **Stacking:** top bar uses the same tier as `.play-immersive-bar` (`z-index: 6`, sticky). Composer + bottom nav policy unchanged.
 
-At 320–430px, the collapsed situation card overlays the lower scene plate at scene tier (z-index 1) and keeps the focal object, one atmosphere line, and the current risk visible before the player chooses. Its Details button shares a non-overlapping header row with the focal object; atmosphere and risk follow in normal grid rows. Opening Details exposes the full context; the composer remains above it.
+At 320–430px, the collapsed situation card sits under the scene plate at scene tier (z-index 1) and keeps the focal object, one atmosphere line, and the current risk visible before the player chooses. After a story beat on tall phones, the plate shrinks so the latest narration stacks with that situation card instead of clipping or overlapping it. Its Details button shares a non-overlapping header row with the focal object; atmosphere and risk follow in normal grid rows. Opening Details exposes the full context; the composer remains above it.
 
 **Hidden on exploration play:** duplicate hero/class strip in the header, generic scene coaching when persistent Scene Context already covers the place/objective, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
 

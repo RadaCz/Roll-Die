@@ -1452,6 +1452,106 @@ describe('playActionChips quest priority contract', () => {
     ).toBe(true);
   });
 
+  it('hops toward a river objective that sits three rooms away', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.river',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [],
+        quest_context: {
+          main_quest_step_id: 'river_brass_scavenge_complete',
+          objective_label: 'Clear the river brass silt',
+          objective_hint: 'Travel to The Underground River.',
+          objective_location: 'The Underground River',
+        },
+      },
+    });
+    expect(resolveQuestTravelAction(character, [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ], t)?.action).toBe(
+      'travel to The Shrine of the Forgotten',
+    );
+  });
+
+  const echoLiveGraph: LocationReference[] = [
+    { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+    { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+    { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+    { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', 'The Forgotten Crypt', 'The Shrine of the Forgotten'] },
+    { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+    { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+  ];
+
+  it('prefers the authored Echo Ward corridor hop over the shorter vault shortcut', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        vault_unlocked: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'travel.to_vault_of_echoes',
+          label_key: 'Travel to Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.travel_echo_ward_corridor',
+          label_key: 'Set out for the Echo Ward (corridor)',
+          action: 'travel to The Sunken Corridor',
+          priority: 60,
+        },
+      ]),
+    });
+    expect(resolveQuestTravelAction(character, echoLiveGraph, t)?.action).toBe(
+      'travel to The Sunken Corridor',
+    );
+  });
+
+  it('prefers the authored Echo Ward river hop from the corridor over the vault shortcut', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        chapter_one_complete: true,
+        vault_unlocked: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        river_brass_scavenge_complete: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'travel.to_vault_of_echoes',
+          label_key: 'Travel to Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.travel_river_for_echo_ward',
+          label_key: 'Take the river route toward the Echo Ward',
+          action: 'travel to The Underground River',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(resolveQuestTravelAction(character, echoLiveGraph, t)?.action).toBe(
+      'travel to The Underground River',
+    );
+  });
+
   it('Shrine after accepting the quest keeps Travel to Goblin Market over Survey clutter', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',
@@ -2789,6 +2889,10 @@ describe('playActionChips quest priority contract', () => {
       ]),
     });
     expect(explorationClassCapabilityHint(folkHeroFresh, t)).toMatch(/Rustic hospitality earns Mara/i);
+    expect(explorationClassCapabilityHint({
+      ...folkHeroFresh,
+      quest_flags: { chapter_one_complete: true },
+    }, t)).toBeNull();
 
     const folkHeroBond = stub({
       character_class: 'fighter',

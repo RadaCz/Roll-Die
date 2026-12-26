@@ -51,9 +51,25 @@ function localizeMechanic(line: string, locale: 'en' | 'cs') {
   return localizeMechanicsLine(line, locale);
 }
 
-function presentJournalProse(line: string, locale: 'en' | 'cs'): string {
+function isEngineConsequenceLine(line: string): boolean {
+  return /\b(\d+\s*gp|XP|Objective:|DC \d+|gold|inventory)\b/i.test(line)
+    || /^(You count out|You gain|You travel|Sera names|Vex names|Customer rates|The last Green Hand|Camp runners|Wax seals|Investigation check)/i.test(line);
+}
+
+function presentJournalProse(
+  line: string,
+  locale: 'en' | 'cs',
+  keepUnknownFacts = false,
+): string {
   if (locale !== 'cs') return line;
-  return presentNarrationProse(presentEngineEventLine(line, locale), locale);
+  const localized = presentEngineEventLine(line, locale);
+  const presented = presentNarrationProse(localized, locale);
+  if (presented) return presented;
+  // Engine facts must stay visible even when a Czech line is still missing.
+  if (keepUnknownFacts || isEngineConsequenceLine(line) || isEngineConsequenceLine(localized)) {
+    return localized;
+  }
+  return presented;
 }
 
 function mechanicTone(line: string): 'success' | 'failure' | 'neutral' {
@@ -70,7 +86,8 @@ const DIALOGUE_LINE = /^(?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\wÁČĎÉĚÍŇ�
 export function splitJournalResult(result: string, locale: 'en' | 'cs') {
   const blocks: Array<{ kind: JournalBlockKind; text: string; tone?: 'success' | 'failure' | 'neutral' }> = [];
   const paragraphs = result.split('\n\n');
-  for (const paragraph of paragraphs) {
+  for (const [paragraphIndex, paragraph] of paragraphs.entries()) {
+    const keepUnknownFacts = paragraphIndex > 0;
     const lines = paragraph.split('\n');
     let prose: string[] = [];
     const flushProse = () => {
@@ -105,10 +122,10 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
         });
       } else if (DIALOGUE_LINE.test(trimmed)) {
         flushProse();
-        const text = presentJournalProse(trimmed, locale);
+        const text = presentJournalProse(trimmed, locale, keepUnknownFacts);
         if (text) blocks.push({ kind: 'dialogue', text });
       } else if (trimmed) {
-        const text = presentJournalProse(trimmed, locale);
+        const text = presentJournalProse(trimmed, locale, keepUnknownFacts);
         if (text) prose.push(text);
       }
     }

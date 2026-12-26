@@ -53,4 +53,31 @@ describe('playChipRowsFromScenePackage', () => {
       'crypt.detect_magic_echo_ward',
     ]);
   });
+
+  it('keeps catalog talk category on suggestion chips', () => {
+    const pkg: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_v1',
+      scene_id: 'brass_yard',
+      location_id: 'The North Brass Yard',
+      ui_suggestions: [
+        {
+          interaction_id: 'brass_yard.persuade_vex',
+          label_key: 'Negotiate with Vex',
+          action: 'persuade Vex to stop the brass wagons',
+          priority: 75,
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'brass_yard.persuade_vex',
+          label: 'Negotiate with Vex',
+          category: 'talk',
+          suggested_action_text: 'persuade Vex to stop the brass wagons',
+        },
+      ],
+    };
+    const rows = playChipRowsFromScenePackage(pkg);
+    expect(rows[0]?.category).toBe('talk');
+  });
 });

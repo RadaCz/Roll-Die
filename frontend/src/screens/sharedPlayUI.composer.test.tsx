@@ -50,7 +50,11 @@ const composerBase = {
   narrationStatus: null as 'narrated' | 'fallback' | null,
 };
 
-function renderComposer(character: Character = { ...hero, spell_slots: { '1': 2 } }, availableSpells: Spell[] = spells) {
+function renderComposer(
+  character: Character = { ...hero, spell_slots: { '1': 2 } },
+  availableSpells: Spell[] = spells,
+  locations: Array<{ name: string; connections: string[] }> = [],
+) {
   return render(
     <LocaleProvider>
       <ActionComposer
@@ -58,7 +62,7 @@ function renderComposer(character: Character = { ...hero, spell_slots: { '1': 2 
         character={character}
         spells={availableSpells}
         events={[]}
-        locations={[]}
+        locations={locations}
         busy={false}
         onAction={() => {}}
         onOpenSheet={() => {}}
@@ -430,6 +434,98 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.queryByRole('dialog', { name: /More actions/i })).not.toBeInTheDocument();
   });
 
+  const echoGraph = [
+    { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+    { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+    { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+    { name: 'The Vault of Echoes', connections: ['The Shrine of the Forgotten', 'The Sunken Corridor', 'The Forgotten Crypt'] },
+    { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+    { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+  ];
+
+  it('keeps the accepted Echo Ward corridor hop primary when the location graph is hydrated', () => {
+    const shrineHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'shrine_echo_departure',
+        location_id: 'The Shrine of the Forgotten',
+        quest_context: {
+          main_quest_step_id: 'echo_ward_complete',
+          objective_label: 'Face the Echo Ward',
+          objective_hint: 'Reach the Forgotten Crypt.',
+          objective_location: 'The Forgotten Crypt',
+        },
+        ui_suggestions: [
+          { interaction_id: 'shrine.ask_caldus', label_key: 'Ask Caldus about the ward', action: 'ask Caldus about the ward', priority: 90, category: 'talk' },
+          { interaction_id: 'shrine.inspect_offering_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 80 },
+          { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Descend to the Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 70, category: 'travel' },
+          { interaction_id: 'shrine.travel_echo_ward_corridor', label_key: 'Set out for the Echo Ward (corridor)', action: 'travel to The Sunken Corridor', priority: 60, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(shrineHero, [], echoGraph);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="shrine.travel_echo_ward_corridor"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="travel.to_vault_of_echoes"]',
+    )).toBeNull();
+  });
+
+  it('keeps the river Echo Ward hop primary from the corridor when the graph is hydrated', () => {
+    const corridorHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+        river_brass_scavenge_complete: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'corridor_echo_departure',
+        location_id: 'The Sunken Corridor',
+        quest_context: {
+          main_quest_step_id: 'echo_ward_complete',
+          objective_label: 'Face the Echo Ward',
+          objective_hint: 'Reach the Forgotten Crypt.',
+          objective_location: 'The Forgotten Crypt',
+        },
+        ui_suggestions: [
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 90, category: 'talk' },
+          { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Descend to the Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 80, category: 'travel' },
+          { interaction_id: 'corridor.travel_river_for_echo_ward', label_key: 'Take the river route toward the Echo Ward', action: 'travel to The Underground River', priority: 70, category: 'travel' },
+          { interaction_id: 'travel.to_underground_river', label_key: 'Travel toward the Underground River', action: 'travel to The Underground River', priority: 60, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(corridorHero, [], echoGraph);
+    const riverHop = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.travel_river_for_echo_ward"]',
+    ) ?? document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="travel.to_underground_river"]',
+    );
+    expect(riverHop).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="travel.to_vault_of_echoes"]',
+    )).toBeNull();
+  });
+
   it('keeps the river Echo Ward leg visible when its authored id uses an underscore', () => {
     const heroAtRiver: Character = {
       ...hero,
@@ -583,6 +679,34 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('button', { name: /Travel to the Moonbroken Landing/i })).toBeInTheDocument();
   });
 
+  it('keeps the brass token on the primary row when Mara talk leads the ScenePackage list', () => {
+    const corridorHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.default',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 80 },
+          { interaction_id: 'corridor.inspect_tracks', label_key: 'Study the wet footprints', action: 'inspect the wet footprints', priority: 50 },
+          { interaction_id: 'corridor.inspect_brass_token', label_key: 'Study the brass token in the silt', action: 'inspect the brass token in the silt', priority: 40 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 35 },
+        ],
+      },
+    };
+    renderComposer(corridorHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.inspect_brass_token"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.talk_mara"]',
+    )).not.toBeNull();
+  });
+
   it('keeps the corridor brass-token objective visible beside an active route', () => {
     const corridorHero: Character = {
       ...hero,
@@ -609,6 +733,65 @@ describe('ActionComposer mobile UX', () => {
     expect(brass).not.toHaveClass('suggested-chip-secondary');
   });
 
+  it('keeps Ask Mara visible after the brass token beside tracks and the market mark', () => {
+    const corridorHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      background: 'folk_hero',
+      location: 'The Sunken Corridor',
+      quest_flags: { disc_clue_sunken_corridor: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.default',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.ask_mara_brass_token', label_key: 'Ask Mara about the brass token', action: 'ask Mara about the brass token', priority: 52 },
+          { interaction_id: 'corridor.inspect_tracks', label_key: 'Study the wet footprints', action: 'inspect the wet footprints', priority: 50 },
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 45 },
+          { interaction_id: 'corridor.follow_brass_token_to_market', label_key: 'Follow the broken-moon mark toward the Market', action: 'travel to The Shrine of the Forgotten', priority: 42 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 40 },
+        ],
+      },
+    };
+    renderComposer(corridorHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.ask_mara_brass_token"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.inspect_tracks"]',
+    )).not.toBeNull();
+  });
+
+  it('keeps the corridor Light stalker chip visible beside tracks and travel', () => {
+    const corridorHero: Character = {
+      ...hero,
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      known_spells: ['Light', 'Guidance', 'Sacred Flame'],
+      prepared_spells: ['Light'],
+      quest_flags: { mara_warned: true, heard_waterway_danger: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.default',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          { interaction_id: 'corridor.face_stalker_light', label_key: 'Reveal the stalker with Light', action: 'reveal the waterway stalker with Light', priority: 80 },
+          { interaction_id: 'corridor.inspect_brass_token', label_key: 'Study the brass token in the silt', action: 'inspect the brass token in the silt', priority: 50 },
+          { interaction_id: 'corridor.inspect_tracks', label_key: 'Study the wet footprints', action: 'inspect the wet footprints', priority: 48 },
+          { interaction_id: 'corridor.talk_mara', label_key: 'Talk to Mara', action: 'talk to Mara', priority: 45 },
+          { interaction_id: 'travel.to_shrine_of_the_forgotten', label_key: 'Travel to Shrine of the Forgotten', action: 'travel to The Shrine of the Forgotten', priority: 40 },
+          { interaction_id: 'corridor.follow_waterway', label_key: 'Follow the waterway to the Underground River', action: 'travel to The Underground River', priority: 35 },
+        ],
+      },
+    };
+    renderComposer(corridorHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.face_stalker_light"]',
+    )).not.toBeNull();
+  });
+
   it('keeps the authored freed-scribe route in the primary action row', () => {
     const corridorHero: Character = {
       ...hero,
@@ -633,6 +816,254 @@ describe('ActionComposer mobile UX', () => {
     expect(document.querySelector(
       '.suggested-actions-row button[data-interaction-id="corridor.follow_scribe_chalk"]',
     )).not.toBeNull();
+  });
+
+  it('does not dump every Green Hand landing chip onto the primary row', () => {
+    const landingHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Moonbroken Landing',
+      gold: 57,
+      quest_flags: { green_hand_quest_accepted: true, chapter_one_complete: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'landing.default',
+        location_id: 'The Moonbroken Landing',
+        ui_suggestions: [
+          { interaction_id: 'landing.ask_toll_price', label_key: 'Ask the toll price', action: 'ask the toll price', priority: 80 },
+          { interaction_id: 'landing.persuade_toll', label_key: 'Persuade the toll collector', action: 'persuade the toll collector', priority: 75 },
+          { interaction_id: 'landing.pay_toll', label_key: 'Pay the 8 gp toll', action: 'pay the 8 gp toll', priority: 70 },
+          { interaction_id: 'landing.cut_way', label_key: 'Cut your way through', action: 'cut your way through the toll', priority: 65 },
+          { interaction_id: 'landing.survey_landing', label_key: 'Survey the landing', action: 'survey the landing', priority: 40 },
+          { interaction_id: 'landing.travel_goblin_market', label_key: 'Travel to the Goblin Market', action: 'travel to The Goblin Market', priority: 35 },
+        ],
+      },
+    };
+    renderComposer(landingHero, []);
+    const primary = document.querySelectorAll('.suggested-actions-row button.suggested-chip');
+    expect(primary.length).toBeLessThanOrEqual(4);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.ask_toll_price"]',
+    )).not.toBeNull();
+    expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
+  });
+
+  it('keeps a ScenePackage talk approach on the primary row when ids are persuade, not talk', () => {
+    const yardHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The North Brass Yard',
+      gold: 57,
+      quest_flags: {
+        green_hand_quest_accepted: true,
+        green_hand_north_yard_known: true,
+        green_hand_customer_rate: true,
+        chapter_one_complete: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'brass_yard.default',
+        location_id: 'The North Brass Yard',
+        ui_suggestions: [
+          { interaction_id: 'brass_yard.disable_alarm', label_key: 'Disable chalk alarms (thieves\' tools)', action: 'disable the chalk alarm with thieves\' tools', priority: 80 },
+          { interaction_id: 'brass_yard.persuade_vex', label_key: 'Negotiate with Vex', action: 'persuade Vex to stop the brass wagons', priority: 75, category: 'talk' },
+          { interaction_id: 'brass_yard.buy_hush', label_key: 'Pay Vex hush gold', action: 'pay Vex hush gold', priority: 70, category: 'talk' },
+          { interaction_id: 'brass_yard.investigate', label_key: 'Investigate brass manifests', action: 'investigate the brass manifests', priority: 65 },
+          { interaction_id: 'brass_yard.fight_vex', label_key: "Attack Vex's enforcers", action: 'attack Vex', priority: 60 },
+          { interaction_id: 'brass_yard.travel_soft_ledger', label_key: 'Return to the Soft Ledger Cut', action: 'travel to The Soft Ledger Cut', priority: 35 },
+        ],
+        interactions: [
+          { interaction_id: 'brass_yard.persuade_vex', label: 'Negotiate with Vex', category: 'talk', suggested_action_text: 'persuade Vex to stop the brass wagons' },
+          { interaction_id: 'brass_yard.buy_hush', label: 'Pay Vex hush gold', category: 'talk', suggested_action_text: 'pay Vex hush gold' },
+        ],
+      },
+    };
+    renderComposer(yardHero, []);
+    const primary = document.querySelectorAll('.suggested-actions-row button.suggested-chip');
+    expect(primary.length).toBeLessThanOrEqual(4);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="brass_yard.persuade_vex"]',
+    )).not.toBeNull();
+    expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
+  });
+
+  it('keeps the quest hop toward the next objective instead of a backward authored return', () => {
+    const yardHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The North Brass Yard',
+      gold: 45,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'brass_yard.after_vex',
+        location_id: 'The North Brass Yard',
+        quest_context: {
+          main_quest_step_id: 'broken_moon_wharf_known',
+          objective_label: 'Close the last Green Hand crate',
+          objective_hint: 'Travel to The Broken Moon Wharf.',
+          objective_location: 'The Broken Moon Wharf',
+        },
+        ui_suggestions: [
+          { interaction_id: 'brass_yard.travel_soft_ledger', label_key: 'Return to the Soft Ledger Cut', action: 'travel to The Soft Ledger Cut', priority: 40 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to the Goblin Market', action: 'travel to The Goblin Market', priority: 35 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The North Brass Yard', priority: 5 },
+        ],
+      },
+    };
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={yardHero}
+          spells={[]}
+          events={[]}
+          locations={[
+            { name: 'The North Brass Yard', connections: ['The Soft Ledger Cut', 'The Goblin Market'] },
+            { name: 'The Soft Ledger Cut', connections: ['The Goblin Market', 'The North Brass Yard'] },
+            { name: 'The Goblin Market', connections: ['The Soft Ledger Cut', 'The North Brass Yard', 'The Broken Moon Wharf'] },
+            { name: 'The Broken Moon Wharf', connections: ['The Goblin Market'] },
+          ]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="travel to The Goblin Market"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="brass_yard.travel_soft_ledger"]',
+    )).toBeNull();
+  });
+
+  it('keeps shop rest and sell off the primary row while a quest hop is the current move', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      hp: 35,
+      max_hp: 60,
+      location: 'The Goblin Market',
+      inventory: ['shortsword'],
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.after_vex',
+        location_id: 'The Goblin Market',
+        quest_context: {
+          main_quest_step_id: 'broken_moon_wharf_complete',
+          objective_label: 'Close the last Green Hand crate',
+          objective_hint: 'Travel to The Broken Moon Wharf.',
+          objective_location: 'The Broken Moon Wharf',
+        },
+        ui_suggestions: [
+          { interaction_id: 'market.speak_nib', label_key: 'Speak with Nib', action: 'talk to Nib', priority: 50, category: 'talk' },
+          { interaction_id: 'market.travel_broken_moon_wharf', label_key: 'Travel to the Broken Moon Wharf', action: 'travel to The Broken Moon Wharf', priority: 45 },
+          { interaction_id: 'rest.long', label_key: 'Take a long rest', action: 'rest', priority: 20 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Goblin Market', priority: 5 },
+        ],
+      },
+    };
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={marketHero}
+          spells={[]}
+          events={[]}
+          locations={[
+            { name: 'The Goblin Market', connections: ['The Broken Moon Wharf'] },
+            { name: 'The Broken Moon Wharf', connections: ['The Goblin Market'] },
+          ]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="travel to The Broken Moon Wharf"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="rest.long"]',
+    )).toBeNull();
+  });
+
+  it('keeps shop sell off the primary row when the river hop is three rooms away', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      hp: 35,
+      max_hp: 60,
+      location: 'The Goblin Market',
+      inventory: ['shortsword'],
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.river_hop',
+        location_id: 'The Goblin Market',
+        quest_context: {
+          main_quest_step_id: 'river_brass_scavenge_complete',
+          objective_label: 'Clear the river brass silt',
+          objective_hint: 'Travel to The Underground River.',
+          objective_location: 'The Underground River',
+        },
+        ui_suggestions: [
+          { interaction_id: 'market.speak_nib', label_key: 'Speak with Nib', action: 'talk to Nib', priority: 50, category: 'talk' },
+          { interaction_id: 'market.travel_shrine_for_river', label_key: 'Toward the Underground River via the shrine', action: 'travel to The Shrine of the Forgotten', priority: 45, category: 'travel' },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Goblin Market', priority: 5 },
+        ],
+      },
+    };
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={marketHero}
+          spells={[]}
+          events={[]}
+          locations={[
+            { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+            { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor'] },
+            { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Underground River'] },
+            { name: 'The Underground River', connections: ['The Sunken Corridor'] },
+          ]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="travel to The Shrine of the Forgotten"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="sell shortsword"]',
+    )).toBeNull();
   });
 
   it('keeps a moral IOU continuation visible in the primary deck', () => {
@@ -822,6 +1253,132 @@ describe('ActionComposer mobile UX', () => {
 
     const row = document.querySelector('.suggested-actions-row');
     expect(row?.querySelector('[data-action="sell healing potion"]')).not.toBeNull();
+  });
+
+  it('keeps Bandit Camp fallout choices on the primary row after Chapter One', () => {
+    const campHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      gold: 35,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_known: true,
+        bandit_shrine_evidence: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.fallout',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.fallout_deal', label_key: 'Cut a Green Hand brass deal', action: 'negotiate a deal about the Green Hand brass', priority: 80, category: 'talk' },
+          { interaction_id: 'bandit.fallout_pay', label_key: 'Pay camp heat gold', action: 'pay camp heat gold', priority: 75, category: 'talk' },
+          { interaction_id: 'bandit.fallout_fight', label_key: "Attack the captain's second", action: "attack the captain's second", priority: 60, category: 'combat' },
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the bandit', priority: 50 },
+          { interaction_id: 'bandit.return_with_ledger', label_key: 'Return to the Goblin Market with the ledger', action: 'travel to The Goblin Market', priority: 40, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(campHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.fallout_deal"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.fallout_pay"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.help_wounded"]',
+    )).toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.return_with_ledger"]',
+    )).toBeNull();
+  });
+
+  it('keeps the river hop visible after camp fallout instead of leftover Chapter One moral chips', () => {
+    const campHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      gold: 23,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_known: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.after_fallout',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the bandit', priority: 50 },
+          { interaction_id: 'bandit.refuse_wounded', label_key: 'Refuse the wounded bandit', action: 'ignore the wounded bandit', priority: 45 },
+          { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to the Goblin Market', action: 'travel to The Goblin Market', priority: 40, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(campHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-action="travel to The Goblin Market"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="bandit.help_wounded"]',
+    )).toBeNull();
+  });
+
+  it('keeps river scene verbs on the primary row after arriving at the silt objective', () => {
+    const riverHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Underground River',
+      gold: 23,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'river.scavenge',
+        location_id: 'The Underground River',
+        quest_context: {
+          main_quest_step_id: 'river_brass_scavenge_complete',
+          objective_label: 'Clear the river brass silt',
+          objective_hint: 'Bargain, pay, recover seals, or fight.',
+          objective_location: 'The Underground River',
+        },
+        ui_suggestions: [
+          { interaction_id: 'river.bargain_scavengers', label_key: 'Bargain with brass scavengers', action: 'negotiate a deal about the river brass', priority: 55, category: 'talk' },
+          { interaction_id: 'river.pay_scavengers', label_key: 'Buy scavengers off', action: 'pay the scavengers off', priority: 50, category: 'talk' },
+          { interaction_id: 'river.recover_seals', label_key: 'Recover silt seals for Caldus', action: 'recover the river seals', priority: 45, category: 'inspect' },
+          { interaction_id: 'river.fight_scavengers', label_key: 'Attack the scavengers', action: 'attack the scavengers', priority: 40, category: 'combat' },
+          { interaction_id: 'travel.to_sunken_corridor', label_key: 'Travel to Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 30, category: 'travel' },
+        ],
+      },
+    };
+    renderComposer(riverHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="river.bargain_scavengers"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="river.recover_seals"]',
+    )).not.toBeNull();
+    expect(document.querySelectorAll('.suggested-actions-row button[data-interaction-id]').length)
+      .toBeGreaterThanOrEqual(3);
+    fireEvent.click(screen.getByRole('button', { name: /More actions|Další akce/i }));
+    const more = screen.getByRole('dialog', { name: /More actions|Další akce/i });
+    const pay = within(more).getByRole('button', { name: /Buy scavengers off|Vyplatit sběrače/i });
+    expect(pay).toBeInTheDocument();
+    expect(pay).toHaveAttribute('data-interaction-id', 'river.pay_scavengers');
+    expect(pay).toHaveAttribute('data-action', 'pay the scavengers off');
   });
 
   it('keeps an unused background feature in the primary deck beside authored continuations', () => {

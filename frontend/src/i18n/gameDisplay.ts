@@ -2,7 +2,15 @@ import type { Locale } from '../i18n';
 import { localizeCombatRangeDenialLine } from '../combat/combatRangeDenialJournal';
 import chapterCatalog from '../../../localization/chapter_one_display.json';
 
-type LocationEntry = string | { nom: string; gen?: string; loc?: string; acc?: string; ins?: string; dat?: string };
+type LocationEntry = string | {
+  nom: string;
+  gen?: string;
+  gen_cs?: string;
+  loc?: string;
+  acc?: string;
+  ins?: string;
+  dat?: string;
+};
 
 function locationNom(key: string): string {
   const entry = (chapterCatalog.locations as Record<string, LocationEntry>)[key];
@@ -102,6 +110,39 @@ export function displayLocation(canonical: string, locale: Locale): string {
   return LOCATION_CS[canonical] ?? canonical;
 }
 
+function locationCatalogEntry(canonical: string): LocationEntry | undefined {
+  const locations = chapterCatalog.locations as Record<string, LocationEntry>;
+  return locations[canonical] ?? locations[`The ${canonical}`];
+}
+
+export function displayLocationGen(canonical: string, locale: Locale): string {
+  if (locale !== 'cs') return canonical;
+  const entry = locationCatalogEntry(canonical.trim());
+  if (!entry) return displayLocation(canonical, locale);
+  if (typeof entry === 'string') return entry;
+  if (entry.gen_cs) return entry.gen_cs;
+  const gen = entry.gen?.trim();
+  if (!gen) return entry.nom;
+  return gen[0].toUpperCase() + gen.slice(1);
+}
+
+function rewriteCsStoredPlaceCases(line: string): string {
+  const locations = chapterCatalog.locations as Record<string, LocationEntry>;
+  let output = line;
+  const entries = Object.entries(locations)
+    .map(([canonical, entry]) => {
+      const nom = typeof entry === 'string' ? entry : entry.nom;
+      return { canonical, nom, gen: displayLocationGen(canonical, 'cs') };
+    })
+    .filter(entry => entry.nom && entry.gen && entry.nom !== entry.gen)
+    .sort((left, right) => right.nom.length - left.nom.length);
+  for (const entry of entries) {
+    output = output.split(`Cestuješ do místa ${entry.nom}`).join(`Cestuješ do ${entry.gen}`);
+    output = output.split(`od ${entry.nom}`).join(`od ${entry.gen}`);
+  }
+  return output;
+}
+
 export function displayLocationShort(canonical: string, locale: Locale): string {
   const short = LOCATION_SHORT[canonical];
   if (short) return short[locale];
@@ -113,7 +154,8 @@ export function displayLocationShort(canonical: string, locale: Locale): string 
 export function displayArrivalBeat(beat: string, locale: Locale): string {
   if (locale !== 'cs' || !beat.trim()) return beat;
   const mapped = (chapterCatalog as { arrival_beats_cs?: Record<string, string> }).arrival_beats_cs?.[beat.trim()];
-  return mapped ?? beat;
+  if (mapped) return mapped;
+  return presentKnownNarrationLine(beat, locale);
 }
 
 /** Localized label for the read-only, engine-authored choice summaries in scene context. */
@@ -326,6 +368,52 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Kouř z ohniště kazí obzor nad skrytými stany.',
   'Cold water trails toward a tunnel mouth slick with moss.':
     'Studená voda stéká k ústí chodby pokryté mechem.',
+  'Caldus waits by the cracked altar — the brass road from landing to river is broken, and he will close the Green Hand war when you report.':
+    'Caldus čeká u popraskaného oltáře — mosazná cesta od přístaviště k řece je zlomená a válku Zelené ruky uzavře, až podáš hlášení.',
+  'Caldus keeps the returned bell steady — he named you a quiet hand after the brass war closed, and the shrine favors word and coin over blood.':
+    'Caldus drží vrácený zvon pevně — po uzavření mosazné války tě nazval tichou rukou a svatyně dává přednost slovu a minci před krví.',
+  'The shrine feels settled after Caldus closed the Green Hand brass war — false tolls and fenced shrine metal are done.':
+    'Svatyně působí uklidněně, když Caldus uzavřel mosaznou válku Zelené ruky — falešné mýto i překupnictví chrámového kovu skončily.',
+  'Brass-fed memory hums through the niches. An Echo Ward stirs here — study it, reveal it with Detect Magic if you know the spell, or risk the floor glyph blind.':
+    'Nikami hučí mosazí živená paměť. Ozvěnová stráž se tu probouzí — prostuduj ji, odhal kouzlem Detekce magie, pokud ho znáš, nebo riskuj glyf na podlaze naslepo.',
+  'A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.':
+    'Pod mosazným prachem čeká zneškodněný tlakový glyf. Ozvěnová stráž stále hučí — svaž bolest jako varování, umlč ji, nebo povolej přízrak k oceli.',
+  'You already mapped the brass-fed haunt: a pressure glyph mid-floor feeds the Echo Ward. Disarm carefully, or the shadow will tear free.':
+    'Mosazí živený přízrak už máš zmapovaný: tlakový glyf uprostřed podlahy živí Ozvěnovou stráž. Zneškodni ho opatrně, jinak se stín utrhne.',
+  'Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — study the brass-fed haunt before you bind, silence, or call it out in steel.':
+    'Černá voda táhne k cestě do krypty. Caldus ti svěřil Ozvěnovou stráž — nejdřív prostuduj mosazí živený přízrak, než ho svážeš, umlčíš, nebo vyzveš ocelí.',
+  'Caldus listens to the whole brass road — landing, ledger, yard, pier, camp, and river.':
+    'Caldus vyslechne celou mosaznou cestu — přístaviště, účetní knihu, dvůr, molo, tábor i řeku.',
+  'The Green Hand war ends here. No more false tolls, no more shrine brass under broken moons.':
+    'Válka Zelené ruky tu končí. Žádné další falešné mýto, žádná chrámová mosaz pod zlomenými měsíci.',
+  'Caldus breathes easier — words and coin broke the brass road more often than steel. Nib softens; the shrine names you a quiet hand.':
+    'Caldusovi se uleví — slova a mince zlomily mosaznou cestu častěji než ocel. Nib změkne; svatyně tě nazývá tichou rukou.',
+  'Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.':
+    'Caldus pojmenuje Ozvěnovou stráž: znesvěcená chrámová mosaz probudila paměťový přízrak v Zapomenuté kryptě.',
+  'Study the ward (Investigation or Arcana), cast Detect Magic if you know it, disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) or silence it (erase the memory). Magic and careful hands matter — not hush gold.':
+    'Prostuduj ochranu (Pátrání nebo Mystika), sesli Detekci magie, pokud ji znáš, opatrně nebo Mágovou rukou zneškodni glyfovou past a pak ozvěnu svaž (bolest zůstane varováním), nebo ji umlč (vzpomínka zmizí). Rozhoduje magie a opatrné ruce — ne úplatek za ticho.',
+  'Travel to The Forgotten Crypt when ready.':
+    'Až budeš připraven, vydej se do Zapomenuté krypty.',
+  'The haunt slips your rite. Silence or steel may still end it.':
+    'Přízrak ti z rituálu vyklouzne. Umlčení nebo ocel ho ještě mohou ukončit.',
+  'The echo already refused your binding — silence it or fight.':
+    'Ozvěna tvé svázání už odmítla — umlč ji, nebo bojuj.',
+  'The brass-fed shadow tears apart. The Echo Ward falls silent under steel.':
+    'Mosazí živený stín se roztrhne. Ozvěnová stráž pod ocelí utichne.',
+  'Scraped Muted brass dust clings to your blade — the haunt ended in steel, not rite.':
+    'Na čepeli ulpí setřený němý mosazný prach — přízrak skončil ocelí, ne rituálem.',
+  'The Forgotten Crypt settles. The Green Hand brass war\'s magical wake is answered.':
+    'Zapomenutá krypta se uklidní. Magická dohra války Zelené ruky je zodpovězena.',
+  'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite.':
+    'Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha.',
+  'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and the river carries that blade-work back toward Caldus.':
+    'Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a řeka nese tu práci čepele zpět ke Caldusovi.',
+  'The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — the warning memory is gone.':
+    'Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — varovná vzpomínka je pryč.',
+  'The shadow leaves a pinch of spark residue. Together with one green shard, it can imbue a weapon you already carry.':
+    'Stín po sobě zanechá špetku jiskrového zbytku. Spolu s jedním zeleným střepem jím lze očarovat zbraň, kterou už neseš.',
+  'Dueling (+2 damage).':
+    'Souboj (+2 poškození).',
   "Scratches around a stone panel mark the cellar's hidden passage.":
     'Škrábance kolem kamenného panelu označují skrytý průchod sklepa.',
   'A brass token stamped with a broken moon lies in the silt.':
@@ -464,7 +552,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   ],
   [
     /^You travel to (.+)\.$/i,
-    (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+    (place) => `Cestuješ do ${displayLocationGen(place, 'cs')}.`,
   ],
   [
     /^(.+?) is defeated\. You gain (\d+) XP\.?$/i,
@@ -825,7 +913,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     (amount, dice, name, hp, maxHp) => {
       const foe = displayCreature(name, 'cs');
       const dicePart = dice
-        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        ? ` (${dice.replace(/(\d+)d(\d+)/gi, '$1k$2').replace(/\bmodifier\b/gi, 'úprava')})`
         : '';
       return `Poškození ${amount}${dicePart}; ${foe} má ${hp}/${maxHp} životů.`;
     },
@@ -835,7 +923,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     (amount, dice, name, hp, maxHp) => {
       const foe = displayCreature(name, 'cs');
       const dicePart = dice
-        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        ? ` (${dice.replace(/(\d+)d(\d+)/gi, '$1k$2').replace(/\bmodifier\b/gi, 'úprava')})`
         : '';
       const hpPart = maxHp ? `${hp}/${maxHp}` : hp;
       return `Poškození ${amount}${dicePart}; ${foe} má ${hpPart} životů.`;
@@ -845,6 +933,8 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
   [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
   [/^Initiative: (.*)$/i, 'Iniciativa: $1'],
+  [/^closing the Green Hand campaign$/i, 'ukončení tažení Zelené ruky'],
+  [/^resolving the Echo Ward \((bound|silenced|fought)\)$/i, (_path) => 'vyřešení Ozvěnové stráže'],
 ];
 
 function localizeDiscoveryLine(line: string): string {
@@ -872,6 +962,104 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.":
+    "Běžec Zelené ruky tě pozná jako platícího zákazníka. Později nabídne zapečetěný tip za 2 zl — zákazník, ne nepřítel — a řekne, že Výřez měkké účetní knihy se otevírá za mince, ne za ocel.",
+  "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.":
+    "Otevřeš měkce vázanou knihu pod světlem křídy. Trasy chrámové mosazi míří na sever bez falešných zvonů.",
+  "The pages name The North Brass Yard — Vex's fence stacks the stolen shrine metal there.":
+    "Stránky jmenují Severní mosazný dvůr — Vexův překupník tam skládá ukradený chrámový kov.",
+  "Customer rates list hush gold for Vex — coin still buys a quieter deal than steel.":
+    "Zákaznické sazby uvádějí Vexovo úplatečné zlato — mince pořád koupí tišší dohodu než ocel.",
+  "Objective: travel to The North Brass Yard and end Vex's brass racket — negotiate, buy hush, investigate for Caldus, or fight.":
+    "Cíl: vydej se na Severní mosazný dvůr a ukonči Vexův mosazný racket — vyjednávej, zaplať mlčení, vyšetři pro Calduse, nebo bojuj.",
+  "Wagon ruts pack green-hand chalk around stacked shrine brass.":
+    "Kola vozů zadupala křídu Zelené ruky kolem naskládané chrámové mosazi.",
+  "Vex watches alarms and manifests — disable, deal, investigate, or fight.":
+    "Vex hlídá poplachy a manifesty — zneškodni je, jednej, vyšetřuj, nebo bojuj.",
+  "Vex has heard the pier was threatened — deal harder, show no empty brand, or fight.":
+    "Vex slyšel, že molo bylo ohroženo — jednej tvrději, neukazuj prázdnou značku, nebo bojuj.",
+  "Vex will test a courier brand that never came with a true introduction.":
+    "Vex vyzkouší kurýrní značku, která nikdy nepřišla se skutečným představením.",
+  "The culvert still smells of ink and brass dust. The ledger named Vex's yard — wagon ruts packed with green-hand chalk lead north.":
+    "Kanál pořád voní inkoustem a mosazným prachem. Kniha jmenovala Vexův dvůr — koleje vozů s křídou Zelené ruky vedou na sever.",
+  "Broken-moon chalk marks a warehouse above black water. Sera guards shrine brass in a pier crate — bargain, buy, investigate, or steel.":
+    "Křída zlomeného měsíce značí sklad nad černou vodou. Sera hlídá chrámovou mosaz v bedně na molu — smlouvej, kup, vyšetřuj, nebo tas ocel.",
+  "You count out 12 gp. Vex pockets the hush and orders the north brass wagons stopped.":
+    "Odpočítáš 12 zl. Vex schová úplatek a nařídí zastavit severní vozy s mosazí.",
+  "Customer rates from the Soft Ledger kept the price honest.":
+    "Zákaznické sazby z měkké účetní knihy udržely cenu poctivou.",
+  "You gain 75 XP for ending the Green Hand brass racket (bought).":
+    "Získáváš 75 ZK za ukončení mosazného racketu Zelené ruky (vykoupením).",
+  "The Green Hand's north brass road is broken for now — Caldus will want word at the shrine.":
+    "Severní mosazná cesta Zelené ruky je prozatím zlomená — Caldus bude chtít zprávu ve svatyni.",
+  "A Soft Ledger scrap still names one pier warehouse: The Broken Moon Wharf — the last shrine-brass crate under a broken-moon mark.":
+    "Útržek z měkké účetní knihy pořád jmenuje jeden sklad na molu: Molo zlomeného měsíce — poslední bedna chrámové mosazi pod značkou zlomeného měsíce.",
+  "Objective: travel to The Broken Moon Wharf. Negotiate with Sera, buy the crate hush, investigate seals for Caldus, or fight — your Vex path changes the pier.":
+    "Cíl: vydej se na Molo zlomeného měsíce. Vyjednávej se Serou, zaplať mlčení za bednu, vyšetři pečetě pro Calduse, nebo bojuj — tvůj postup proti Vexovi mění molo.",
+  "You count out 12 gp. The captain's second pockets the heat and waves the tents quiet.":
+    "Odpočítáš 12 zl. Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.",
+  "You gain 40 XP for settling the Bandit Camp Green Hand fallout (paid).":
+    "Získáváš 40 ZK za vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením).",
+  "settling the Bandit Camp Green Hand fallout (paid)":
+    "vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením)",
+  "The Bandit Camp stops hunting Green Hand brass — for now.":
+    "Tábor banditů přestane lovit mosaz Zelené ruky — prozatím.",
+  "The captain's second keeps a hand on their purse. Coin or steel may still settle it.":
+    "Zástupce kapitána drží ruku na měšci. Mince nebo ocel to ještě mohou vyřešit.",
+  "Camp scrap still names brass that never reached the pier — it washes The Underground River where kobold scavengers pick shrine marks from the silt.":
+    "Táborový šrot pořád jmenuje mosaz, která se na molo nedostala — vyplavuje ji Podzemní řeka, kde koboldí sběrači loví chrámové značky z nánosu.",
+  "Objective: from the Goblin Market, travel to the Shrine of the Forgotten, then the Sunken Corridor, then the Underground River — bargain, buy them off, recover seals for Caldus, or fight.":
+    "Cíl: z Gobliního trhu jdi do Svatyně zapomenutých, pak Potopenou chodbou k Podzemní řece — smlouvej, vyplať je, získej pečetě pro Calduse, nebo bojuj.",
+  "Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass stopped walking his fences.":
+    "Nib prodává amulety mezi řečmi o molu — bedna na Mole zlomeného měsíce je uzavřená a mosaz zlomeného měsíce už nechodí přes jeho ploty.",
+  "Caldus tends the shrine knowing the Broken Moon Wharf went dark — the north brass road broke at the pier before the river mud stirred.":
+    "Caldus hlídá svatyni s vědomím, že Molo zlomeného měsíce ztichlo — severní mosazná cesta se zlomila na molu dřív, než se pohnulo říční bahno.",
+  "Caldus tends the shrine knowing Molo zlomeného měsíce went dark — the north brass road broke at the pier before the river mud stirred.":
+    "Caldus hlídá svatyni s vědomím, že Molo zlomeného měsíce ztichlo — severní mosazná cesta se zlomila na molu dřív, než se pohnulo říční bahno.",
+  "Market noise goes on; Nib hawks charms under the quiet after Caldus heard the Bell Warden fell.":
+    "Hluk trhu pokračuje; Nib vychvaluje amulety v tichu poté, co Caldus slyšel, že Strážce zvonu padl.",
+  "Market noise goes on. Nib sells charms under the quiet after the Vault, still measuring you for the ledger bargain he closed.":
+    "Hluk trhu pokračuje. Nib prodává amulety v tichu po Komnatě a pořád tě měří kvůli dohodě o knize, kterou uzavřel.",
+  "Market noise goes on, but Nib keeps glancing toward the shrine — news of the Vault silence has reached him.":
+    "Hluk trhu pokračuje, ale Nib pořád pokukuje ke svatyni — zpráva o tichu v Komnatě se k němu donesla.",
+  "investigate the crate seals":
+    "prohlédnout pečeti na bedně",
+  "Wax seals smear — try words, coin, or steel.":
+    "Voskové pečeti se rozmažou — zkus slova, mince, nebo ocel.",
+  "THE CRATE SEALS":
+    "PEČETI NA BEDNĚ",
+  "Sera names crate hush without warmth: 10 gp buys the last broken-moon crate (customer rate from the Soft Ledger).. A real social attempt is DC 13. Say you pay if you agree, investigate the seals, or draw steel.":
+    "Sera bez vřelosti jmenuje cenu za mlčení: 10 zl koupí poslední bednu zlomeného měsíce (zákaznická sazba z měkké účetní knihy). Skutečný sociální pokus má SO 13. Řekni, že platíš, pokud souhlasíš, vyšetři pečeti, nebo tas ocel.",
+  "You count out 10 gp. Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.":
+    "Odpočítáš 10 zl. Sera schová úplatek a odemkne bednu zlomeného měsíce kvůli tichému šrotu.",
+  "You count out 10 gp. The scavengers melt into the tunnels and leave the silt crate.":
+    "Odpočítáš 10 zl. Sběrači zmizí v tunelech a nechají bednu v nánosu.",
+  "You gain 35 XP for settling the river brass scavengers (paid).":
+    "Získáváš 35 ZK za vyřízení říčních sběračů mosazi (zaplacením).",
+  "settling the river brass scavengers (paid)":
+    "vyřízení říčních sběračů mosazi (zaplacením)",
+  "The Underground River silt goes quiet — no more Green Hand brass in the current.":
+    "Nános Podzemní řeky ztichne — v proudu už není mosaz Zelené ruky.",
+  "The Green Hand brass road is broken from landing to river — Caldus at the Shrine of the Forgotten will close this war with real consequences.":
+    "Mosazná cesta Zelené ruky je zlomená od přístaviště k řece — Caldus ve Svatyni zapomenutých tuto válku uzavře se skutečnými následky.",
+  "Objective: return to Caldus. How you settled tolls, yard, pier, camp, and river shapes the shrine's judgment.":
+    "Cíl: vrať se ke Caldusovi. To, jak jsi vyřídil mýto, dvůr, molo, tábor a řeku, utváří úsudek svatyně.",
+  "Customer rates from the Soft Ledger kept the pier price honest.":
+    "Zákaznické sazby z měkké účetní knihy udržely cenu na molu poctivou.",
+  "You gain 50 XP for closing the Broken Moon Wharf crate (bought).":
+    "Získáváš 50 ZK za uzavření bedny na Mole zlomeného měsíce (vykoupením).",
+  "The last Green Hand shrine-brass crate is settled — the broken-moon pier goes quiet.":
+    "Poslední bedna chrámové mosazi Zelené ruky je vyřízená — molo zlomeného měsíce ztichne.",
+  "Camp runners already whisper that the Green Hand pier went quiet — the Bandit Camp will want a word about the brass that used to move through their tents.":
+    "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor banditů bude chtít slovo o mosazi, která dřív procházela jejich stany.",
+  "Objective: travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second.":
+    "Cíl: vydej se do Tábora banditů. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
+  "closing the Broken Moon Wharf crate (bought)":
+    "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
+  "closing Molo zlomeného měsíce crate (bought)":
+    "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
+  "ending the Green Hand brass racket (bought)":
+    "ukončení mosazného racketu Zelené ruky (vykoupením)",
   "The scribe's chalk tip has already been spent.": "Radu z písařových poznámek už jsi využil.",
   "Caldus taps the rhythm he already taught from the Warden's toll lore — you already used that coaching; it will not ease another save.": "Caldus vyťuká známý rytmus Strážcových zvonů. Jeho radu už jsi využil, další záchranný hod ti neusnadní.",
   "Level 3+ boss fight.": "Souboj se strážcem pro 3. a vyšší úroveň.",
@@ -1107,7 +1295,7 @@ export function presentKnownNarrationLine(line: string, locale: Locale): string 
   )) {
     if (localized.includes(english)) localized = localized.split(english).join(czech);
   }
-  return localized;
+  return rewriteCsStoredPlaceCases(localized);
 }
 
 /**

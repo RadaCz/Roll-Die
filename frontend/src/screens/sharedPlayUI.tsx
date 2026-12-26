@@ -15,8 +15,12 @@ import {
   scoreClassCapabilityChip,
   scorePlayChip,
   isAuthoredContinuationPlayChip,
+  isMoralAftermathPlayChip,
+  isNpcScenePlayChip,
   type PlayActionChip,
   resolveMarketShopChips,
+  resolveNpcTalkAction,
+  resolveQuestTravelAction,
   resolveNpcTopicChips,
   explorationClassCapabilityHint,
   firstSessionPlayHint,
@@ -805,7 +809,23 @@ function chipGlyph(key: string, label: string): string {
 
 function isTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
   const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
-  return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
+  const label = chip.label.toLowerCase();
+  const action = (chip.action ?? '').toLowerCase();
+  return hay.includes('travel')
+    || chip.run === 'map'
+    || label.startsWith('cest')
+    || action.startsWith('cest')
+    || label.startsWith('vyrazit')
+    || /\bdescend\b/.test(action)
+    || keyLooksLikeTravel(chip.key);
+}
+
+function keyLooksLikeTravel(key: string): boolean {
+  const folded = key.toLowerCase();
+  return folded.startsWith('travel.to_')
+    || folded.includes('.travel_')
+    || folded.startsWith('quest-travel-')
+    || folded.includes('descend_to_');
 }
 
 function isMapTravelChip(chip: { key: string; run?: string }): boolean {
@@ -1112,65 +1132,89 @@ export function ActionComposer(props: PlayScreenProps) {
     chip => scoreClassCapabilityChip(character, chip) > 0
       && !/^attack\b/i.test(chip.action ?? ''),
   ) ?? contextChips.find(chip => scoreClassCapabilityChip(character, chip) > 0);
-  // Keep the established scene-package lead for ordinary authored actions. The
-  // score is still used for the explicit always-visible set and for route
-  // selection, but replacing the lead wholesale makes older scenes silently
-  // lose their intended social/class action when a route is also present.
-  const primaryContext = contextChips.find(chip => chip.key === primaryChip);
-  const objectiveContext = primaryContext ?? rankedContextChips[0];
-  const pinnedMarketContext = rankedContextChips.filter(
-    chip => isOwnedMarketSellChip(chip, character) || isNibBellSocialChip(chip, character),
+  const npcTalk = resolveNpcTalkAction(character, t);
+  const npcAsk = rankedContextChips.find(
+    chip => /\.ask_/i.test(chip.key) || /^ask\b/i.test(chip.action ?? ''),
   );
-  const authoredPriorityContext = [
-    ...rankedContextChips.filter(isAlwaysVisibleAuthoredChip),
-    ...pinnedMarketContext,
-    // A one-time background feature is authored content with a real engine
-    // effect. Treat it like a continuation, otherwise a crowded scene can
-    // silently move it behind More actions.
-    ...(backgroundFeatureContext ? [backgroundFeatureContext] : []),
-  ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
-  const contextCap = specificTravelChip ? 2 : 3;
-  const orderedContextChips = [
-    ...(pinnedSceneInspect ? [pinnedSceneInspect] : []),
-    ...authoredPriorityContext.filter(chip => chip.key !== pinnedSceneInspect?.key),
-    ...(objectiveContext && objectiveContext.key !== pinnedSceneInspect?.key
-      && !authoredPriorityContext.some(chip => chip.key === objectiveContext.key)
-      ? [objectiveContext]
-      : []),
-    ...(backgroundFeatureContext
-      && backgroundFeatureContext.key !== pinnedSceneInspect?.key
-      && backgroundFeatureContext.key !== objectiveContext?.key
-      && !authoredPriorityContext.some(chip => chip.key === backgroundFeatureContext.key)
-      ? [backgroundFeatureContext]
-      : []),
-    ...(classCapabilityContext
-      && classCapabilityContext.key !== pinnedSceneInspect?.key
-      && classCapabilityContext.key !== objectiveContext?.key
-      && classCapabilityContext.key !== backgroundFeatureContext?.key
-      && !authoredPriorityContext.some(chip => chip.key === classCapabilityContext.key)
-      ? [classCapabilityContext]
-      : []),
-    ...rankedContextChips.filter(
-      chip => chip.key !== pinnedSceneInspect?.key
-        && !authoredPriorityContext.some(priorityChip => priorityChip.key === chip.key)
-        && chip.key !== objectiveContext?.key
-        && chip.key !== backgroundFeatureContext?.key
-        && chip.key !== classCapabilityContext?.key,
+  const npcContext = npcAsk ?? rankedContextChips.find(chip => {
+    if (npcTalk && (chip.action ?? '').toLowerCase() === npcTalk.action.toLowerCase()) return true;
+    return isNpcScenePlayChip(chip);
+  });
+  // Keep the established scene-package lead for ordinary authored actions. The
+  // score is still used for route selection, but the primary row is filled by
+  // scene role — NPC, class tool, objective — not by dumping every authored id.
+  // ScenePackage suggestion order is not the player objective. Ranked chips
+  // already encode the current discovery (e.g. brass token before flavour talk).
+  const questTravel = resolveQuestTravelAction(character, locations, t);
+  const questHopTravelChip = questTravel
+    ? specificTravelChips.find(
+      chip => (chip.action ?? '').toLowerCase() === questTravel.action.toLowerCase(),
+    )
+    : undefined;
+  const restIsUrgent = character.max_hp > 0 && character.hp / character.max_hp <= 0.5;
+  const objectiveContext = rankedContextChips.find(chip => {
+    const key = chip.key.toLowerCase();
+    const isRest = key === 'rest' || key === 'short_rest' || key.startsWith('rest.');
+    if (isRest && !restIsUrgent) return false;
+    if (isOwnedMarketSellChip(chip, character) && questHopTravelChip) return false;
+    if (character.quest_flags?.chapter_one_complete && isMoralAftermathPlayChip(chip)) return false;
+    return true;
+  }) ?? rankedContextChips.find(chip =>
+    !(character.quest_flags?.chapter_one_complete && isMoralAftermathPlayChip(chip)),
+  );
+  const laterQuestHere = Boolean(
+    character.quest_flags?.chapter_one_complete
+    && (
+      visibleQuestTimelineForCharacter(character).active?.location === character.location
+      || (
+        character.location === 'The Bandit Camp'
+        && character.quest_flags?.green_hand_camp_fallout_known
+        && !character.quest_flags?.green_hand_camp_fallout_complete
+      )
     ),
-  ];
-  const authoredContextKeys = new Set(authoredPriorityContext.map(chip => chip.key));
-  const nonAuthoredContextChips = orderedContextChips.filter(chip => !authoredContextKeys.has(chip.key));
+  );
+  const moralContext = laterQuestHere || character.quest_flags?.chapter_one_complete
+    ? undefined
+    : rankedContextChips.find(chip => isMoralAftermathPlayChip(chip));
+  const marketTradeContext = rankedContextChips.find(chip => {
+    if (isNibBellSocialChip(chip, character)) return true;
+    if (!isOwnedMarketSellChip(chip, character)) return false;
+    // Shop clutter stays in More while a quest hop is the current move.
+    return !questHopTravelChip;
+  });
+  // Prefer the hop toward the current objective. A backward authored return
+  // (for example Soft Ledger after Vex) must not hide the next adventure leg.
+  const continuationTravelChip = questHopTravelChip
+    ?? (laterQuestHere ? undefined : (authoredTravelChips[0] ?? genericSpecificTravelChip));
+  // Reserve a primary slot for travel only when that hop is actually shown.
+  // At the objective itself, leftover exits must not shrink the scene verbs to two.
+  const contextCap = continuationTravelChip ? 2 : 3;
+  const roleContextChips = [
+    npcContext,
+    classCapabilityContext,
+    moralContext,
+    backgroundFeatureContext,
+    marketTradeContext,
+    objectiveContext,
+    pinnedSceneInspect,
+  ].filter((chip, index, all): chip is NonNullable<typeof chip> =>
+    Boolean(chip) && all.findIndex(candidate => candidate?.key === chip?.key) === index,
+  );
   const primaryContextChips = [
-    ...authoredPriorityContext,
-    ...nonAuthoredContextChips.slice(0, Math.max(0, contextCap - authoredPriorityContext.length)),
-  ];
+    ...roleContextChips,
+    ...rankedContextChips.filter(chip => {
+      if (roleContextChips.some(roleChip => roleChip.key === chip.key)) return false;
+      const key = chip.key.toLowerCase();
+      const isRest = key === 'rest' || key === 'short_rest' || key.startsWith('rest.');
+      if (isRest && questHopTravelChip && !restIsUrgent) return false;
+      if (isOwnedMarketSellChip(chip, character) && questHopTravelChip) return false;
+      if (character.quest_flags?.chapter_one_complete && isMoralAftermathPlayChip(chip)) return false;
+      return true;
+    }),
+  ].slice(0, Math.max(contextCap, Math.min(3, roleContextChips.length)));
   const primarySceneChips = [
     ...primaryContextChips,
-    ...authoredTravelChips,
-    ...(genericSpecificTravelChip
-      && !authoredTravelChips.some(chip => chip.key === genericSpecificTravelChip.key)
-      ? [genericSpecificTravelChip]
-      : []),
+    ...(continuationTravelChip ? [continuationTravelChip] : []),
   ].filter((chip, index, all) => all.findIndex(candidate => candidate.key === chip.key) === index);
   const visibleSceneChips = primarySceneChips;
   const additionalSceneChips = sceneChips.filter(
@@ -1417,6 +1461,7 @@ export function ActionComposer(props: PlayScreenProps) {
                   <button
                     type="button"
                     data-interaction-id={chip.key}
+                    data-action={chip.action ?? ''}
                     disabled={busy}
                     onClick={() => handleChip(chip)}
                   >

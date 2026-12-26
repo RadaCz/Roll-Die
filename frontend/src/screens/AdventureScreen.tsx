@@ -17,7 +17,7 @@ import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
-import { playActionChips } from '../game/gameActions';
+import { explorationClassCapabilityHint, playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
 import {
   advanceReplyReveal,
@@ -197,8 +197,12 @@ export function AdventureScreen(props: PlayScreenProps) {
   }, [sceneContext?.atmosphere, t, locale]);
 
   const [dismissedCoachHero, setDismissedCoachHero] = useState<string | null>(null);
+  const classCapabilityHint = hasPersistentScene
+    ? explorationClassCapabilityHint(character, t)
+    : null;
   const showExploreDiceCoach = dismissedCoachHero !== character.id
     && shouldShowExploreDiceCoach(character, events)
+    && !classCapabilityHint
     && playActionChips(character, events, locations, t, props.spells.length > 0,
       character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
@@ -230,12 +234,9 @@ export function AdventureScreen(props: PlayScreenProps) {
     // Scroll the latest narration beat — not the whole peek box — so mobile full-chronicle
     // feeds still bring the new reply into the play-chapter-main scrollport.
     const replyRoot = replyRef.current;
-    const proseNodes = replyRoot
-      ? Array.from(replyRoot.querySelectorAll(
-        '.journal-beat:last-child .journal-narration-prose, .journal-beat:last-child .journal-prose',
-      )).filter((node): node is HTMLElement => node instanceof HTMLElement && node.clientHeight > 0)
-      : [];
-    const revealTarget = proseNodes[proseNodes.length - 1]
+    // Align the latest beat from its start so a long truthful outcome is not
+    // clipped to the last fact line.
+    const revealTarget = replyRoot?.querySelector('.journal-scene > .journal-beat:last-child')
       ?? replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
       ?? replyRoot;
     if (!revealTarget || !(revealTarget instanceof HTMLElement) || !revealTarget.clientHeight) return;
@@ -263,6 +264,19 @@ export function AdventureScreen(props: PlayScreenProps) {
     }
     if (delta !== 0) scene.scrollTop += delta;
   }, [character.id, mobileSceneFirstScroll, props.busy, latestEvent?.id, latestEvent?.result.length]);
+
+  useLayoutEffect(() => {
+    if (events.length === 0) return;
+    const scene = sceneScrollRef.current;
+    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+    const latest = replyRef.current?.querySelector('.journal-scene > .journal-beat:last-child');
+    if (!(latest instanceof HTMLElement) || !latest.clientHeight) return;
+    const bounds = scene.getBoundingClientRect();
+    const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
+    const replyBounds = latest.getBoundingClientRect();
+    const delta = replyScrollDeltaSceneFirst(viewport, replyBounds);
+    if (delta !== 0) scene.scrollTop += delta;
+  }, [events.length, latestEvent?.id, character.id, character.location]);
 
   useLayoutEffect(() => {
     if (events.length > 0) return;

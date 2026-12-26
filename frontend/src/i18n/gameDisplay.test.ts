@@ -3,6 +3,7 @@ import {
   displayCreature,
   displayInventoryLabel,
   displayLocation,
+  displayLocationGen,
   displayLocationShort,
   displaySceneApproachesHeading,
   localizeMechanicsLine,
@@ -27,6 +28,13 @@ describe('gameDisplay', () => {
     expect(presentKnownNarrationLine(line, 'cs')).toContain('Nejdřív naslouchej');
   });
 
+  it('localizes North Brass Yard atmosphere inside a travel beat', () => {
+    const line = 'Cestuješ do místa Severní mosazný dvůr. Wagon ruts pack green-hand chalk around stacked shrine brass. Vex watches alarms and manifests — disable, deal, investigate, or fight.';
+    expect(presentKnownNarrationLine(line, 'cs')).toContain('Cestuješ do Severního mosazného dvora');
+    expect(presentKnownNarrationLine(line, 'cs')).toContain('Vex hlídá poplachy');
+    expect(presentKnownNarrationLine(line, 'cs')).not.toMatch(/Wagon ruts|disable, deal/);
+  });
+
   it('keeps prose, locations and translated names intact when resolving creature aliases', () => {
     expect(localizeMechanicsLine('force the torch free', 'cs')).toBe('force the torch free');
     expect(localizeMechanicsLine('The Goblin Market', 'cs')).toBe(displayLocation('The Goblin Market', 'cs'));
@@ -39,6 +47,8 @@ describe('gameDisplay', () => {
   it('localizes canonical locations for CS UI', () => {
     expect(displayLocation('The Sunken Corridor', 'cs')).toBe('Potopená chodba');
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');
+    expect(displayLocationGen('The Underground River', 'cs')).toBe('Podzemní řeky');
+    expect(displayLocationGen('The Sunken Corridor', 'cs')).toBe('Potopené chodby');
   });
 
   it('uses compact map names while preserving each full place name elsewhere', () => {
@@ -104,6 +114,20 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine(english, 'en')).toBe(english);
   });
 
+  it('localizes Nib pier gossip after the Broken Moon crate closes', () => {
+    expect(presentKnownNarrationLine(
+      'Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass stopped walking his fences.',
+      'cs',
+    )).toMatch(/Nib prodává amulety/);
+  });
+
+  it('localizes shrine atmosphere after the Broken Moon Wharf goes quiet', () => {
+    expect(presentKnownNarrationLine(
+      'Caldus tends the shrine knowing the Broken Moon Wharf went dark — the north brass road broke at the pier before the river mud stirred.',
+      'cs',
+    )).toMatch(/Caldus hlídá svatyni/);
+  });
+
   it('localizes every repeated known clause in a compound NPC report', () => {
     const clause = 'He somehow already senses you mapped a flaw in the Vault bells — spend that Echo insight on your first strike.';
     const czech = 'Už vycítil, že jsi odhalil slabinu zvonů v Komnatě ozvěn. Využij toto poznání při prvním útoku.';
@@ -135,6 +159,8 @@ describe('gameDisplay', () => {
     expect(cs).toMatch(/Poškození 6/);
     expect(cs).toMatch(/1\/7 životů/);
     expect(cs.toLowerCase()).not.toContain('modifier');
+    expect(cs.toLowerCase()).not.toContain('mokifier');
+    expect(cs).toMatch(/1k6 \+ úprava/);
     expect(cs.toLowerCase()).not.toContain(' has ');
   });
 
@@ -269,9 +295,33 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/prošlá cesta/i);
-    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toMatch(
-      /Cestuješ do místa Potopená chodba/i,
+    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toBe(
+      'Cestuješ do Potopené chodby.',
     );
+    expect(presentEngineEventLine('You travel to The Underground River.', 'cs')).toBe(
+      'Cestuješ do Podzemní řeky.',
+    );
+    expect(
+      presentEngineEventLine(
+        'A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.',
+        'cs',
+      ),
+    ).toMatch(/zneškodněný tlakový glyf/i);
+    expect(
+      presentEngineEventLine('You gain 75 XP for closing the Green Hand campaign.', 'cs'),
+    ).toMatch(/ukončení tažení Zelené ruky/i);
+    expect(
+      presentEngineEventLine(
+        'You count out 10 gp. The scavengers melt into the tunnels and leave the silt crate.',
+        'cs',
+      ),
+    ).toContain('Sběrači zmizí v tunelech');
+    expect(
+      presentKnownNarrationLine(
+        'Kroky odnesou dál od Podzemní řeka; cesta voní prachem a chladným vzduchem.',
+        'cs',
+      ),
+    ).toContain('od Podzemní řeky');
     expect(
       presentEngineEventLine('Strength Drain: your Strength drops by 2 (now 10).', 'cs'),
     ).toMatch(/Vysátí Síly: Síla klesá o 2 \(teď 10\)/i);
