@@ -583,6 +583,14 @@ const cs: Record<string, string> = {
   'Clear the river brass silt': 'Vyčisti říční mosazný nános',
   'End the Green Hand campaign': 'Ukonči tažení Zelené ruky',
   'Walk the pilgrim river epilogue': 'Projdi pouťní říční epilog',
+  'In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.':
+    'V Potopené chodbě nebo u Podzemní řeky se zeptej Mary na hlubší tep — pojmenuje bahenní srdce tam, kde se pořád smývá mosaz Zelené ruky.',
+  'Answer the silt-heart pulse': 'Odpověz na tep bahenního srdce',
+  'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.':
+    'Bahenní srdce pění ocelí — poslouchej, nebo zaútoč na to, co stoupá z bahna zasaženého ozvěnou.',
+  'Tell Caldus the silt-heart stilled': 'Řekni Caldusovi, že bahenní srdce utichlo',
+  'Listen to the silt-heart pulse': 'Poslouchej tep bahenního srdce',
+  'Strike the silt-heart surge': 'Udeř do přívalu bahenního srdce',
   'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.':
     'Po Ozvěnové stráži Caldus pojmenuje, co se ještě hýbe pod přívozem — pořád bahenní srdce. Projdi pouťní hlídku a uzavři s ním říční knihu ve svatyni.',
   'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
