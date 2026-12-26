@@ -32,6 +32,8 @@ def run_natural_chapter_closure(character_class: str, seed: int) -> tuple[GameEn
     hero = game.create_character(1, "Pilgrim", "human", character_class)
 
     def act(action):
+        if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
+            resolve_pending_ability_choice_for_test(game, hero)
         result, monster = game.resolve_action(hero, action, monster_from_hero(hero))
         sync_combatant(hero, monster)
         if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
