@@ -118,6 +118,17 @@ def test_wet_brass_chalk_item_label_cs():
     assert display_item("Wet brass chalk scrap", "en") == "Wet brass chalk scrap"
 
 
+def test_quiet_ferry_watch_arrival_beat_cs():
+    beat = (
+        "Caldus closed the claw rumor in the ferry ledger — he asked you to "
+        "stand one honest watch at the quiet crossing."
+    )
+    cs = display_arrival_beat(beat, "cs")
+    assert "poctivě hlídáš" in cs
+    assert "honest watch" not in cs
+    assert display_arrival_beat(beat, "en") == beat
+
+
 def test_ferry_breach_arrival_beat_cs():
     beat = (
         "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under "
