@@ -756,6 +756,18 @@ describe('cellar approach failure Czech presentation', () => {
       'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
     expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);
     expect(presentEngineEventLine(maraFear, 'cs')).not.toMatch(/real threat|empty hooks/i);
+    const corridorPulse =
+      'Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.';
+    expect(presentEngineEventLine(corridorPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(corridorPulse, 'cs')).not.toMatch(/deeper pulse|chapter's question/i);
+    const shrinePulse =
+      'Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(shrinePulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(shrinePulse, 'cs')).not.toMatch(/warning died|deeper pulse/i);
+    const marketPulse =
+      "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.";
+    expect(presentEngineEventLine(marketPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(marketPulse, 'cs')).not.toMatch(/deeper pulse|scavengers whisper/i);
     const leftover =
       'Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.';
     expect(presentEngineEventLine(leftover, 'cs')).toMatch(/Podzemní řeky/);

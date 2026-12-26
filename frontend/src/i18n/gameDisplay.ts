@@ -636,6 +636,20 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.',
   'The corridor still leads to Nib\'s market fence — the brass chalk trail wants one honest invent.':
     'Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.',
+  'Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.':
+    'Černá voda pořád šeptá kolem kamene. Mara v této chodbě pořád může pojmenovat hlubší tep pod kameny přívozu, kde se pořád smývá mosaz Zelené ruky.',
+  'Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus drží vrácený zvon u oltáře — slabé mosazné hučení pořád varuje poutníky. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus pečuje o svatyni v tichu, které ho znepokojuje — Ozvěnová stráž v kryptě zhasla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus tře vryp na vráceném zvonu — ocel ukončila Ozvěnovou stráž a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Nib\'s stall still glitters — pilgrims still whisper about a bound warning charm, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — poutníci pořád šeptají o svázaném varovném amuletu a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'Nib\'s stall still glitters — muted brass from the hushed crypt haunt is not his price chalk, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'Nib\'s stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
   'The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.':
     'Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.',
   'The corridor still breathes under Mara\'s named fear — empty ferry chains after the brass road closed, not living claws.':
@@ -1636,6 +1650,20 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.",
   "The corridor still leads to Nib's market fence — the brass chalk trail wants one honest invent.":
     "Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.",
+  "Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.":
+    "Černá voda pořád šeptá kolem kamene. Mara v této chodbě pořád může pojmenovat hlubší tep pod kameny přívozu, kde se pořád smývá mosaz Zelené ruky.",
+  "Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus drží vrácený zvon u oltáře — slabé mosazné hučení pořád varuje poutníky. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus pečuje o svatyni v tichu, které ho znepokojuje — Ozvěnová stráž v kryptě zhasla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus tře vryp na vráceném zvonu — ocel ukončila Ozvěnovou stráž a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Nib's stall still glitters — pilgrims still whisper about a bound warning charm, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — poutníci pořád šeptají o svázaném varovném amuletu a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "Nib's stall still glitters — muted brass from the hushed crypt haunt is not his price chalk, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
   "The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.":
     "Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.",
   "The corridor still breathes under Mara's named fear — empty ferry chains after the brass road closed, not living claws.":
