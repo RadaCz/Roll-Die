@@ -1923,6 +1923,8 @@ const cs: Record<string, string> = {
   'Inspect the cracked sarcophagus': 'Prohlédnout prasklý sarkofág',
   "Intimidate Nib with the packing slip": 'Zastrašit Niba dodacím lístkem',
   'Invent a scheme against the brass smugglers': 'Vymyslet plán proti pašerákům mosazi',
+  'Ask Mara what pilgrims still fear': 'Zeptat se Mary, čeho se poutníci pořád bojí',
+  'Search for leftover brass buyers': 'Hledat zbylé mosazné kupce',
   'Lift the glyph with Mage Hand': 'Zvednout glyf kouzlem Mágova ruka',
   'Listen for the waterway stalker': 'Naslouchat vodnímu pronásledovateli',
   'Look around again': 'Rozhlédnout se znovu',

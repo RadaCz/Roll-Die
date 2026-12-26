@@ -711,5 +711,17 @@ describe('cellar approach failure Czech presentation', () => {
       'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.';
     expect(presentEngineEventLine(invent, 'cs')).toMatch(/12 zl/);
     expect(presentEngineEventLine(invent, 'cs')).not.toMatch(/brass chalk smear|lantern path/i);
+    const shrineClosed =
+      'Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.';
+    expect(presentEngineEventLine(shrineClosed, 'cs')).toMatch(/mosaznou cestu uzavřenou/);
+    expect(presentEngineEventLine(shrineClosed, 'cs')).not.toMatch(/brass road closed|buyer search/i);
+    const maraFear =
+      'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
+    expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);
+    expect(presentEngineEventLine(maraFear, 'cs')).not.toMatch(/real threat|empty hooks/i);
+    const leftover =
+      'Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.';
+    expect(presentEngineEventLine(leftover, 'cs')).toMatch(/Podzemní řeky/);
+    expect(presentEngineEventLine(leftover, 'cs')).not.toMatch(/Leftover brass buyers/i);
   });
 });

@@ -612,6 +612,30 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.',
   "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
     'Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.',
+  'Caldus closed the quiet ferry watch — a hawker at Nib\'s stall still sells claw fright the nest already slept.':
+    'Caldus uzavřel tichou přívozní hlídku — šiřitel u Nibova stánku pořád prodává strach z drápů, i když hnízdo už usnulo.',
+  'Caldus closed the rumor tax — Nib\'s fence still wants one honest scheme against the brass chalk smugglers.':
+    'Caldus uzavřel daň z fám — Nibův plot pořád chce jeden poctivý plán proti pašerákům mosazné křídy.',
+  'Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.':
+    'Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.',
+  'Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.':
+    'Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.',
+  'Nib\'s fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.':
+    'Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.',
+  'Nib\'s board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.':
+    'Nibova tabule pořád nese duchy mosazné křídy — vymysli plán proti zbývající pašerácké stezce.',
+  'Nib\'s board only carries pilgrim fear now — the brass road is closed, and leftover chalk ghosts are not fresh runners.':
+    'Nibova tabule teď nese jen poutnický strach — mosazná cesta je uzavřená a zbylí duchové křídy nejsou noví běžci.',
+  'The corridor still leads toward the Goblin Market — a hawker at Nib\'s fence still sells ferry claw rumors.':
+    'Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.',
+  'The corridor still leads to Nib\'s market fence — the brass chalk trail wants one honest invent.':
+    'Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.',
+  'The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.':
+    'Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.',
+  'The corridor still breathes under Mara\'s named fear — empty ferry chains after the brass road closed, not living claws.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.',
   'You hold the ferry stones until a pilgrim bell passes without clutching the rail.':
     'Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.',
   'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.':
@@ -654,6 +678,28 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.',
   'Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.':
     'Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.',
+  'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.':
+    'Říká, že Caldus zapečetil skutečnou hrozbu — u přívozního řetězu se testy průzkumu a naslouchání uvolní o krok, dokud poutníci pořád věří prázdným hákům.',
+  'Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.':
+    'Mara už pojmenovala poutnický strach — prázdné přívozní řetězy a plotová křída, která předstírá, že drápy zůstaly.',
+  'Stand at the Underground River and scout or listen; her worry eases those reads by one step.':
+    'Stůj u Podzemní řeky a prozkoumej nebo naslouchej; její starost ty čtení uvolní o krok.',
+  'Mara withholds the pilgrim worry — try asking what still frightens them on the shrine road.':
+    'Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.',
+  'Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.':
+    'Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.',
+  'Runners still duck when you lean too obvious — invent a quieter read on Nib\'s fence.':
+    'Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.',
+  'You already cased the runner cache; today\'s read still lands — travel chips stay honest, or keep inventing in free text.':
+    'Skrýš běžců už jsi prověřil; dnešní čtení pořád sedí — cestovní čipy zůstávají poctivé, nebo dál vymýšlej volným textem.',
+  'Trace a tighter scheme if you want Nib\'s hush coin to name a lantern path.':
+    'Sleduj těsnější plán, pokud chceš, aby Nibovo úplatné zlato jmenovalo lucernovou stezku.',
+  'Leftover brass buyers trade under the ferry chain at the Underground River':
+    'Zbylí mosazní kupci obchodují pod přívozním řetězem u Podzemní řeky',
+  'Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.':
+    'Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.',
+  'Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.':
+    'Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.',
   'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
     'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
   "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
@@ -1522,6 +1568,30 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.",
   "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
     "Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.",
+  "Caldus closed the quiet ferry watch — a hawker at Nib's stall still sells claw fright the nest already slept.":
+    "Caldus uzavřel tichou přívozní hlídku — šiřitel u Nibova stánku pořád prodává strach z drápů, i když hnízdo už usnulo.",
+  "Caldus closed the rumor tax — Nib's fence still wants one honest scheme against the brass chalk smugglers.":
+    "Caldus uzavřel daň z fám — Nibův plot pořád chce jeden poctivý plán proti pašerákům mosazné křídy.",
+  "Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.":
+    "Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.",
+  "Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.":
+    "Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.",
+  "Nib's fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.":
+    "Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.",
+  "Nib's board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.":
+    "Nibova tabule pořád nese duchy mosazné křídy — vymysli plán proti zbývající pašerácké stezce.",
+  "Nib's board only carries pilgrim fear now — the brass road is closed, and leftover chalk ghosts are not fresh runners.":
+    "Nibova tabule teď nese jen poutnický strach — mosazná cesta je uzavřená a zbylí duchové křídy nejsou noví běžci.",
+  "The corridor still leads toward the Goblin Market — a hawker at Nib's fence still sells ferry claw rumors.":
+    "Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.",
+  "The corridor still leads to Nib's market fence — the brass chalk trail wants one honest invent.":
+    "Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.",
+  "The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.":
+    "Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.",
+  "The corridor still breathes under Mara's named fear — empty ferry chains after the brass road closed, not living claws.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.",
   "You hold the ferry stones until a pilgrim bell passes without clutching the rail.":
     "Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.",
   "You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.":
@@ -1564,6 +1634,28 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.",
   "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.":
     "Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.",
+  "She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.":
+    "Říká, že Caldus zapečetil skutečnou hrozbu — u přívozního řetězu se testy průzkumu a naslouchání uvolní o krok, dokud poutníci pořád věří prázdným hákům.",
+  "Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.":
+    "Mara už pojmenovala poutnický strach — prázdné přívozní řetězy a plotová křída, která předstírá, že drápy zůstaly.",
+  "Stand at the Underground River and scout or listen; her worry eases those reads by one step.":
+    "Stůj u Podzemní řeky a prozkoumej nebo naslouchej; její starost ty čtení uvolní o krok.",
+  "Mara withholds the pilgrim worry — try asking what still frightens them on the shrine road.":
+    "Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.",
+  "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.":
+    "Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.",
+  "Runners still duck when you lean too obvious — invent a quieter read on Nib's fence.":
+    "Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.",
+  "You already cased the runner cache; today's read still lands — travel chips stay honest, or keep inventing in free text.":
+    "Skrýš běžců už jsi prověřil; dnešní čtení pořád sedí — cestovní čipy zůstávají poctivé, nebo dál vymýšlej volným textem.",
+  "Trace a tighter scheme if you want Nib's hush coin to name a lantern path.":
+    "Sleduj těsnější plán, pokud chceš, aby Nibovo úplatné zlato jmenovalo lucernovou stezku.",
+  "Leftover brass buyers trade under the ferry chain at the Underground River":
+    "Zbylí mosazní kupci obchodují pod přívozním řetězem u Podzemní řeky",
+  "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.":
+    "Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.",
+  "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.":
+    "Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.",
   "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
     "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
   "The remnant drags itself back under the silt. Catch your breath, then try again.":
