@@ -174,6 +174,38 @@ def test_crypt_survey_after_inspect_does_not_claim_untouched():
     assert "still waits for a careful investigation" not in text
 
 
+def test_silt_heart_continuation_replaces_stale_chapter_question_atmosphere():
+    _, corridor = _hero(
+        "The Sunken Corridor",
+        chapter_one_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        silt_heart_echo_steel=True,
+    )
+    settled = location_arrival_atmosphere(corridor)
+    assert "silt-heart is still" in settled.casefold()
+    assert "chapter's question" not in settled.casefold()
+    assert "already walked" not in settled.casefold()
+
+    corridor.quest_flags["waterway_river_ledger_closed"] = True
+    corridor.quest_flags["waterway_pilgrim_watch_named"] = True
+    watch = location_arrival_atmosphere(corridor)
+    assert "pilgrim watch" in watch.casefold()
+    assert "chapter's question" not in watch.casefold()
+
+    _, shrine = _hero(
+        "The Shrine of the Forgotten",
+        chapter_one_complete=True,
+        echo_ward_complete=True,
+        echo_ward_fought=True,
+        silt_heart_echo_settled=True,
+        silt_heart_echo_steel=True,
+    )
+    open_ledger = location_arrival_atmosphere(shrine)
+    assert "river ledger open" in open_ledger.casefold()
+    assert "warning died" not in open_ledger.casefold()
+
+
 def test_return_travel_narrates_post_chapter_corridor():
     game, hero = _hero(
         "The Whispering Cellar",

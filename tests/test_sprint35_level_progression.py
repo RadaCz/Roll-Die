@@ -135,6 +135,22 @@ def test_level_cap_clamps_xp():
     assert not events
 
 
+def test_max_level_combat_kill_does_not_claim_xp():
+    game = GameEngine(random.Random(8))
+    hero = _hero("fighter")
+    hero.level = MAX_MVP_LEVEL
+    hero.xp = 10
+    monster = MonsterState(name="Kobold skirmisher", hp=0, max_hp=5, armor_class=12, reward_xp=35)
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    joined = " ".join(events)
+    assert "Kobold skirmisher is defeated." in events
+    assert "You gain 35 XP" not in joined
+    assert "playable level cap" in joined.casefold()
+    assert hero.level == MAX_MVP_LEVEL
+    assert hero.xp == 10
+
+
 def test_invalid_xp_grant_has_no_side_effects():
     game = GameEngine(random.Random(9))
     hero = _hero("rogue")

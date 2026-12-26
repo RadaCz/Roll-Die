@@ -56,7 +56,7 @@ def public_summary() -> dict:
         "notes": (
             "Reference catalogs may list additional SRD entries; only mvp_* options "
             "are fully supported in play. Subclass and lineage picks are flavor text; "
-            "feats are unsupported. Levels 1–10 are playable. "
+            "feats are unsupported. Levels 1–10 are playable. Experience no longer advances past level 10. "
             "ASI: all classes at 4 and 8; Fighter also at 6; Rogue also at 10 "
             "(+2 one ability or +1 two; max 20). "
             "L5: Extra Attack (Fighter), Uncanny Dodge (Rogue), "

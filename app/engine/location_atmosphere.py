@@ -84,6 +84,26 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == SHRINE:
+        if flags.get("silt_heart_echo_settled"):
+            if not flags.get("waterway_river_ledger_closed"):
+                return (
+                    "Caldus keeps the river ledger open by the altar — the silt-heart is still, "
+                    "and the shrine pages still need the word of how your Echo rite ended in the mud."
+                )
+            if flags.get("waterway_pilgrim_watch_named") and not flags.get(
+                "waterway_pilgrim_watch_complete"
+            ):
+                return (
+                    "Caldus closed the river ledger — he named a quiet pilgrim watch in the "
+                    "Sunken Corridor before Nib's fence rumor hardens at market."
+                )
+            if flags.get("waterway_pilgrim_watch_complete") and not flags.get(
+                "waterway_market_gossip_sealed"
+            ):
+                return (
+                    "Caldus closed the Green Hand river — Nib's market fence still carries wet "
+                    "brass gossip from the silt, and the shrine will burn that line when you bring proof."
+                )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -360,6 +380,28 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CORRIDOR:
+        if flags.get("silt_heart_echo_settled"):
+            if flags.get("waterway_river_ledger_closed") and not flags.get(
+                "waterway_pilgrim_watch_complete"
+            ):
+                return (
+                    "Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here "
+                    "before market gossip hardens at the Goblin Market."
+                )
+            if flags.get("waterway_pilgrim_watch_complete"):
+                return (
+                    "The corridor still breathes under the closed river war — Nib's fence at the "
+                    "Goblin Market wants the runner gossip the chalk still remembers."
+                )
+            return (
+                "Black water still whispers past the stone. The silt-heart is still — Caldus at "
+                "the shrine still needs the river word before the ledger can close."
+            )
+        if flags.get("waterway_silt_heart_named"):
+            return (
+                "Black water still whispers past the stone. Mara named the silt-heart under the "
+                "ferry stones — the Underground River still wants an answer."
+            )
         if flags.get("mara_pilgrim_pier_tip"):
             return (
                 "Wet chalk marks downstream still echo Mara's pilgrim pier tip — "
