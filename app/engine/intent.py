@@ -139,9 +139,9 @@ TRAVEL_EXPLORE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _TRAVEL_VERB_PREFIX = (
-    r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|jdu|p[ůu]jdu|"
-    r"vydej\s+se|vyd[aá]m\s+se|vyraz[ií]m(?:\s+se)?|"
-    r"zam[ií]ř[ií]m(?:\s+se)?)"
+    r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|"
+    r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+    r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií]ř[ií]m(?:\s+se)?|zam[ií]řit)"
 )
 TRAVEL_PATTERN = re.compile(
     rf"\b(?:{_TRAVEL_VERB_PREFIX}\s+(?:to|do|k|na)|leave\s+for)\s+",
@@ -375,7 +375,11 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "akcni vlnu",
     ),
     DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
-    TRAVEL: ("travel", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "vydej"),
+    TRAVEL: (
+        "travel", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "jdu", "jít", "jit",
+        "půjdu", "pujdu", "vydej", "vydám", "vydam", "vydat", "vyrazím", "vyrazim", "vyrazit",
+        "zamířím", "zamirim", "zamířit", "zamirit",
+    ),
     TALK: (
         "talk",
         "speak",
@@ -716,6 +720,11 @@ def _matched_kinds(text: str) -> set[str]:
             found.add(kind)
     if ENGAGE in found and _SOCIAL_NPC_ENGAGE_BLOCK.search(text):
         found.discard(ENGAGE)
+    # Open Intent may preserve the player's approach wording after a canonical
+    # ``talk to <npc>`` prefix.  Do not let an embedded travel phrase (e.g.
+    # Czech ``jít k Maře``) steal the already-bound NPC conversation.
+    if TRAVEL in found and TALK in found and _SOCIAL_NPC_ENGAGE_BLOCK.search(text):
+        found.discard(TRAVEL)
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
     if SCENE_SURVEY_PATTERN.search(text):

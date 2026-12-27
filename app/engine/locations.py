@@ -290,9 +290,9 @@ def _travel_location_key(name: str) -> str:
 
 def _travel_phrase_tail(action: str) -> str | None:
     travel_verbs = (
-        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|jdu|p[ůu]jdu|"
-        r"vydej\s+se|vyd[aá]m\s+se|vyraz[ií]m(?:\s+se)?|"
-        r"zam[ií]ř[ií]m(?:\s+se)?)"
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|"
+        r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+        r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií]ř[ií]m(?:\s+se)?|zam[ií]řit)"
     )
     match = re.match(
         rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|na)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
@@ -351,9 +351,9 @@ def travel_destination_or_first_hop(
 
 def is_travel_action(action: str) -> bool:
     travel_verbs = (
-        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|jdu|p[ůu]jdu|"
-        r"vydej\s+se|vyd[aá]m\s+se|vyraz[ií]m(?:\s+se)?|"
-        r"zam[ií]ř[ií]m(?:\s+se)?)"
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|"
+        r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+        r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií]ř[ií]m(?:\s+se)?|zam[ií]řit)"
     )
     return re.match(
         rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|na)|leave\s+for)\s+.+",

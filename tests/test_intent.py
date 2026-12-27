@@ -70,6 +70,10 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("Vydám se do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("Vyrazím do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("Zamířím do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("jít do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("vydat se do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("vyrazit do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("zamířit do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("travel deeper").kind == EXPLORE
     assert parse_action_intent("cestovat na Gobliní trh").kind != EXPLORE
     bare_travel = parse_action_intent("Travel")
@@ -82,6 +86,10 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("nechci prohledat").kind == REJECTED
     assert parse_action_intent("nechci použít lektvar").kind == REJECTED
     assert parse_action_intent("nechci cestovat do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci jít do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci se vydat do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci vyrazit do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci zamířit do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci obranu").kind == REJECTED
     assert parse_action_intent("co tu vidím?").kind == EXPLORE
     assert parse_action_intent("co je v tomhle sklepě?").kind == EXPLORE
