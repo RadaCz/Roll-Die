@@ -18,6 +18,17 @@ function resolveLocationToken(token: string): string {
       return key;
     }
   }
+  const folded = trimmed.toLocaleLowerCase('cs');
+  for (const key of LOCATION_KEYS) {
+    const entry = (chapterCatalog.locations as Record<string, string | Record<string, string>>)[key];
+    const labels = typeof entry === 'string' ? [entry] : Object.values(entry);
+    for (const label of labels) {
+      const bareLabel = label.replace(/^(?:do|na|k|v|ve|u)\s+/i, '');
+      if (label.toLocaleLowerCase('cs') === folded || bareLabel.toLocaleLowerCase('cs') === folded) {
+        return key;
+      }
+    }
+  }
   return trimmed;
 }
 
@@ -62,7 +73,8 @@ export function presentJournalAction(action: string, locale: Locale): string {
   const travelMatch =
     raw.match(/^travel\s+to\s+(.+)$/i)
     ?? raw.match(/^go\s+to\s+(.+)$/i)
-    ?? raw.match(/^cestovat\s+do\s+(.+)$/i);
+    ?? raw.match(/^cestov(?:at|uji|uju)\s+(?:do|na|k)\s+(.+)$/i)
+    ?? raw.match(/^cestuj\s+(?:do|na|k)\s+(.+)$/i);
   if (travelMatch) {
     const placeKey = resolveLocationToken(travelMatch[1]);
     const named = displayLocation(placeKey, locale);

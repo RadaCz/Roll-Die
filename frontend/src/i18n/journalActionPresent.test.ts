@@ -36,6 +36,9 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('second wind', 'cs')).toBe('Druhý dech');
     expect(presentJournalAction('action surge', 'cs')).toBe('Akční vlna');
     expect(presentJournalAction('cestovat do Tábora banditů', 'cs')).toBe('Cesta: Tábor loupežníků');
+    expect(presentJournalAction('cestovat do Potopené chodby', 'cs')).toBe('Cesta: Potopená chodba');
+    expect(presentJournalAction('cestovat na Gobliní trh', 'cs')).toBe('Cesta: Gobliní trh');
+    expect(presentJournalAction('cestovat k Podzemní řece', 'cs')).toBe('Cesta: Podzemní řeka');
     expect(presentJournalAction('persuade Rell to drop the toll', 'cs')).toBe(
       'Přesvědčit Rella, ať pustí mýto',
     );
