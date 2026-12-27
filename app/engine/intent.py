@@ -109,7 +109,7 @@ REST_PATTERN = re.compile(
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
 EXPLORE_PATTERN = re.compile(
-    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|rozhl[eé]d\w*)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|hled\w*|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
 # Scene-survey questions are look-arounds, not NPC talk or price asks.
@@ -403,6 +403,10 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "prohledat",
         "prohledám",
         "prohledam",
+        "hledat",
+        "hledej",
+        "hledám",
+        "hledam",
         "rozhlédnout",
         "rozhlednout",
     ),

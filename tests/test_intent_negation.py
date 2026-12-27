@@ -54,6 +54,7 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci akční vlna",
         "nechci prozkoumat",
         "nechci prohledat",
+        "nechci hledat stopy",
         "nechci použít lektvar",
         "nechci cestovat do The Sunken Corridor",
         "nechci obranu",
