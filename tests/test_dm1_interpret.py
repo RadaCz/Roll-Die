@@ -92,6 +92,9 @@ def test_lite_bare_travel_asks_for_destination():
         ("Mohu cestovat do The Sunken Corridor?", "cs"),
         ("Can I inspect the cellar tracks?", "en"),
         ("Mohu prohledat stopy?", "cs"),
+        ("What are my options here?", "en"),
+        ("What do I do here?", "en"),
+        ("Jaké mám možnosti?", "cs"),
     ],
 )
 def test_capability_questions_never_become_committed_actions_in_either_language(
@@ -135,6 +138,41 @@ async def test_capability_question_survives_full_interpretation_pipeline(
 
     assert result.kind == "clarification"
     assert result.proposal and result.proposal.interaction_id is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language", "tier"),
+    [
+        ("What are my options here?", "en", "lite"),
+        ("What are my options here?", "en", "normal"),
+        ("What do I do here?", "en", "lite"),
+        ("What do I do here?", "en", "normal"),
+        ("Jaké mám možnosti?", "cs", "lite"),
+        ("Jaké mám možnosti?", "cs", "normal"),
+    ],
+)
+async def test_action_options_question_is_not_a_turn_in_either_tier(
+    phrase: str, language: str, tier: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    before_flags = dict(hero.quest_flags)
+    before_location = hero.location
+
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier=tier,
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal and result.proposal.needs_clarification
+    assert result.proposal.interaction_id is None
+    assert not result.proposal.narrative_only
+    assert hero.quest_flags == before_flags
+    assert hero.location == before_location
 
 
 @pytest.mark.asyncio
@@ -281,6 +319,7 @@ async def test_interpret_scene_survey_questions_reach_explore():
     for phrase, language in (
         ("co tu vidím?", "cs"),
         ("what do I see here?", "en"),
+        ("what can I see here?", "en"),
         ("what is in this cellar?", "en"),
     ):
         result = await interpret_player_text(

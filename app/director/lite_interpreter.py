@@ -12,6 +12,7 @@ from app.engine.intent import (
     EQUIP,
     IMBUE,
     REJECTED,
+    SCENE_SURVEY_PATTERN,
     SHOP,
     TALK,
     TRAVEL,
@@ -45,7 +46,13 @@ _UNCOMMITTED_ACTION_EN = "That is a question, not a committed action. Do you wan
 _UNCOMMITTED_ACTION_CS = "To je dotaz, ne potvrzená akce. Chceš to provést teď?"
 _CAPABILITY_QUESTION_RE = re.compile(
     r"\b(?:can\s+i|could\s+i|may\s+i|should\s+i|m[ůu][žz]u|mohu|"
-    r"je\s+možné|je\s+mozne|šlo\s+by|slo\s+by)\b",
+    r"je\s+možné|je\s+mozne|šlo\s+by|slo\s+by|"
+    r"what\s+(?:are|is)\s+(?:my|the)\s+options?|"
+    r"what\s+(?:can|should|do)\s+i\s+do|"
+    r"co\s+(?:m[ůu]žu|mohu)\s+(?:tady\s+)?(?:d[ěe]lat|ud[ěe]lat)|"
+    r"co\s+m[aá]m\s+d[ěe]lat|"
+    r"jak[ée]\s+(?:m[aá]m\s+)?mo[žz]nosti|"
+    r"co\s+lze\s+(?:tady\s+)?ud[ěe]lat)\b",
     re.I,
 )
 
@@ -267,6 +274,11 @@ def _uncommitted_engine_action(
 
 
 def _is_uncommitted_capability_question(text: str) -> bool:
+    # Observation questions are a real exploration request, even when they
+    # contain "can I" ("What can I see here?"). Keep them on the survey
+    # path instead of turning them into a generic capability clarification.
+    if SCENE_SURVEY_PATTERN.search(text):
+        return False
     return bool(
         skill_attempt_is_uncommitted(text)
         and _CAPABILITY_QUESTION_RE.search(text)
