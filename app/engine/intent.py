@@ -55,7 +55,10 @@ SPARE_THE_DYING_PATTERN = re.compile(
     r"\b(?:spare\s+the\s+dying|ušetř\w*\s+umíraj\w*|usetr\w*\s+umiraj\w*)\b",
     re.IGNORECASE,
 )
-ACTION_SURGE_PATTERN = re.compile(r"\b(?:action surge|p?ř?íval akce)\b", re.IGNORECASE)
+ACTION_SURGE_PATTERN = re.compile(
+    r"\b(?:action surge|příval akce|prival akce|akčn[ií]\s+vln\w*|akcn[ií]\s+vln\w*)\b",
+    re.IGNORECASE,
+)
 DIVINE_INTERVENTION_PATTERN = re.compile(
     r"\b(?:divine intervention|bo[zž]sk[yý]\s+z[aá]sah)\b",
     re.IGNORECASE,
@@ -80,7 +83,7 @@ CAST_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(
-    r"\b(attack|attacks|attacking|strike|hit|útok\w*|utok\w*|zaútoč\w*|zautoc\w*)\b",
+    r"\b(attack|attacks|attacking|strike|hit|útok\w*|utok\w*|útoč\w*|utoc\w*|zaútoč\w*|zautoc\w*)\b",
     re.IGNORECASE,
 )
 # Combat entry uses "confront the <foe>" — not social chips like "confront Nib with the …".
@@ -274,8 +277,28 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "zaútočit",
         "zaútočím",
         "zautocim",
+        "útočit",
+        "utocit",
+        "útočím",
+        "utocim",
     ),
-    CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
+    CAST: (
+        "cast",
+        "kouzl",
+        "kouzlit",
+        "kouzlím",
+        "kouzlim",
+        "sesl",
+        "seslat",
+        "sesíl",
+        "sesil",
+        "sesílat",
+        "sesilat",
+        "sesílám",
+        "sesilam",
+        "zakl",
+        "zakouzlit",
+    ),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
         "rest",
@@ -319,6 +342,10 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "action surge",
         "příval akce",
         "prival akce",
+        "akční vlna",
+        "akcni vlna",
+        "akční vlnu",
+        "akcni vlnu",
     ),
     DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),

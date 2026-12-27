@@ -69,6 +69,11 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("schovám se").class_feature == "hide"
     assert parse_action_intent("Skrýt").class_feature == "hide"
     assert parse_action_intent("zaútočím").kind == ATTACK
+    assert parse_action_intent("útočit").kind == ATTACK
+    surge = parse_action_intent("akční vlna")
+    assert surge.kind == CLASS_FEATURE
+    assert surge.class_feature == "action_surge"
+    assert parse_action_intent("prival akce").class_feature == "action_surge"
     assert parse_action_intent("uhnu").kind == DEFEND
     assert parse_action_intent("odpojit se").kind == DISENGAGE
     dash = parse_action_intent("poběžím")
