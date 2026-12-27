@@ -18,7 +18,7 @@ from .models import StructuredActionProposal
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
 _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("mara", ("mara", "mary", "marou", "mare", "maru", "maro"), "The Sunken Corridor"),
-    ("caldus", ("caldus", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
+    ("caldus", ("caldus", "caldusi", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
     ("nib", ("nib", "niba", "nibem", "nibovi"), "The Goblin Market"),
 )
 _CS_DATIVE = {"mara": "Maře", "caldus": "Caldusovi", "nib": "Nibovi"}
@@ -48,11 +48,15 @@ _AMBIGUOUS_NPC_RE = re.compile(
 )
 
 _DIRECT_ADDRESS_QUESTION_RE = re.compile(
-    r"^(?:mara|mary|marou|mare|maru|maro|caldus|calduse|caldusem|caldusa|caldusovi|"
-    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])\s*"
+    r"^(?:mara|mary|marou|mare|maru|maro|caldus|caldusi|calduse|caldusem|caldusa|caldusovi|"
+    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])?\s*"
     r"(?:what|why|where|when|who|how|can|could|may|co|pro[cč]|kde|kdy|kdo|jak|"
     r"m[uů]že[sš]?|muze[sš]?|dok[aá]že[sš]?|dokaze[sš]?|"
     r"tell|řek|rek|vysv[eě]|explain|objasn)",
+    re.I,
+)
+_KNOWLEDGE_QUESTION_RE = re.compile(
+    r"(?:\bco vi\w*\b|\bwhat (?:does|do)\b.{0,32}\bknow\b|\bwhat do you know\b)",
     re.I,
 )
 
@@ -164,6 +168,8 @@ def classify_npc_open_intent(text: str) -> str | None:
     # A direct question such as "Mara, what do these tracks mean?" is
     # dialogue even when the utterance contains no explicit ask/talk verb.
     if _DIRECT_ADDRESS_QUESTION_RE.search(folded):
+        return "ambiguous" if len(npc) > 1 else "talk"
+    if _KNOWLEDGE_QUESTION_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
     if _TALK_VERB_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
