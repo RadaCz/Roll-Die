@@ -149,6 +149,7 @@ class SpellcastingPipeline:
                         ["During a reaction window you may only cast Shield or decline the reaction."],
                         False,
                         costs_adventure_mana=False,
+                        action_rejected=True,
                     ),
                     monster,
                 )
@@ -161,7 +162,13 @@ class SpellcastingPipeline:
             if blocked_turn:
                 return self._engine._finish_paralyzed_player_turn(character, action, monster)
         if not spell_name:
-            return TurnResult(action, ["Name a spell to cast. No spell slot was spent."], False), monster
+            return TurnResult(
+                action,
+                ["Name a spell to cast. No spell slot was spent."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
     
         if character.character_class not in CASTER_CLASSES:
             return TurnResult(
@@ -177,6 +184,8 @@ class SpellcastingPipeline:
                     "target_hp_after": monster.hp if monster else None,
                     "save_result": None,
                 },
+                costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
     
         if (
@@ -198,6 +207,8 @@ class SpellcastingPipeline:
                     "target_hp_after": monster.hp if monster else None,
                     "save_result": None,
                 },
+                costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
     
         from .spells import castable_spell_pool
@@ -227,11 +238,24 @@ class SpellcastingPipeline:
                 "target_hp_after": monster.hp if monster else None,
                 "save_result": None,
             }
-            return TurnResult(action, [message], False, spell_facts=facts), monster
+            return TurnResult(
+                action,
+                [message],
+                False,
+                spell_facts=facts,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
     
         level = spell_level(selected)
         if level is None:
-            return TurnResult(action, [f"{selected} is not in the SRD spell catalog. No spell slot was spent."], False), monster
+            return TurnResult(
+                action,
+                [f"{selected} is not in the SRD spell catalog. No spell slot was spent."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         modeled = resolve_modeled_spell_effect(selected, character.level)
         if modeled is None and selected.casefold() == "detect magic" and not character.in_combat:
             # Scene-modeled utility: Echo Ward / crypt relic / vault bells — spend inside scene.
@@ -347,6 +371,7 @@ class SpellcastingPipeline:
                         "save_result": None,
                     },
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ),
                 monster,
             )
@@ -365,6 +390,8 @@ class SpellcastingPipeline:
                 [f"{selected} has no modeled destination outside combat. No spell slot was spent."],
                 False,
                 spell_facts=facts,
+                costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
         # Call Lightning creates one concentration storm.  Later turns call
         # lightning from that storm as an action; they do not spend another
@@ -394,7 +421,14 @@ class SpellcastingPipeline:
                 denial = f"You have no level {level} spell slots available. No slot was spent."
                 if character.in_combat:
                     return combat_action_denied(action, denial, spell_facts=facts), monster
-                return TurnResult(action, [denial], False, spell_facts=facts), monster
+                return TurnResult(
+                    action,
+                    [denial],
+                    False,
+                    spell_facts=facts,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
         slot_level_for_effect = slot_level
         if level > 0 and slot_level_for_effect is not None:
             remodeled = resolve_modeled_spell_effect(
@@ -418,6 +452,8 @@ class SpellcastingPipeline:
                     [f"{target_name} is not the active enemy. No spell slot was spent."],
                     False,
                     spell_facts=facts,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             if monster is None and target_name:
                 monster = self.named_spell_target(character, target_name)
@@ -431,6 +467,8 @@ class SpellcastingPipeline:
                             "slot_consumed": False, "effect": {"type": "unavailable"},
                             "target_hp_after": None, "save_result": None,
                         },
+                        costs_adventure_mana=False,
+                        action_rejected=True,
                     ), None
             if monster is None:
                 return TurnResult(
@@ -442,6 +480,8 @@ class SpellcastingPipeline:
                         "slot_consumed": False, "effect": {"type": "unavailable"},
                         "target_hp_after": None, "save_result": None,
                     },
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), None
         elif kind == "charm_person":
             if not target_name:
@@ -454,6 +494,8 @@ class SpellcastingPipeline:
                         "slot_consumed": False, "effect": {"type": "unavailable"},
                         "target_hp_after": None, "save_result": None,
                     },
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             npc_id = self.named_npc_target(character, target_name)
             if npc_id is None:
@@ -466,6 +508,8 @@ class SpellcastingPipeline:
                         "slot_consumed": False, "effect": {"type": "unavailable"},
                         "target_hp_after": None, "save_result": None,
                     },
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
         elif target_name and target_name.casefold() not in {
             "self", "you", "me", "myself", character.name.casefold()
@@ -479,6 +523,8 @@ class SpellcastingPipeline:
                     "slot_consumed": False, "effect": {"type": "unavailable"},
                     "target_hp_after": None, "save_result": None,
                 },
+                costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
     
         if kind == "heal" and character.hp >= character.max_hp:
@@ -491,6 +537,8 @@ class SpellcastingPipeline:
                     "slot_consumed": False, "effect": {"type": "heal", "healing": 0},
                     "target_hp_after": None, "save_result": None,
                 },
+                costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
 
         if kind == "mage_armor":
@@ -513,6 +561,8 @@ class SpellcastingPipeline:
                         "target_hp_after": None,
                         "save_result": None,
                     },
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
             from .concentration import mage_armor_applies
 
@@ -533,6 +583,8 @@ class SpellcastingPipeline:
                         "target_hp_after": None,
                         "save_result": None,
                     },
+                    costs_adventure_mana=False,
+                    action_rejected=True,
                 ), monster
     
         if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
@@ -556,6 +608,7 @@ class SpellcastingPipeline:
                     "save_result": None,
                 },
                 costs_adventure_mana=False,
+                action_rejected=True,
             ), monster
     
         if character.in_combat and monster and (damage_kind or enemy_aimed_kind):

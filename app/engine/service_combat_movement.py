@@ -29,7 +29,13 @@ class CombatMovementSurface:
 
         game = self._engine
         if not character.in_combat or monster is None:
-            return TurnResult(action, ["You can only Disengage during a fight."], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                ["You can only Disengage during a fight."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         from .combat_action_economy import FLAG_ACTION_USED, FLAG_BONUS_USED, _flag
         from .class_features import use_cunning_disengage
 
@@ -197,7 +203,13 @@ class CombatMovementSurface:
 
         game = self._engine
         if not character.in_combat or monster is None:
-            return TurnResult(action, ["You can only reposition during an active fight."], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                ["You can only reposition during an active fight."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         blocked = game._require_player_combat_turn(character, action)
         if blocked:
             return blocked, monster

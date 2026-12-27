@@ -134,7 +134,13 @@ class CombatFlowSurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         if not character.in_combat or monster is None:
-            return TurnResult(action, ["You are not in an active fight."], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                ["You are not in an active fight."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         blocked = self.require_player_combat_turn(character, action)
         if blocked:
             return blocked, monster

@@ -130,6 +130,7 @@ def test_track_recall_requires_track_flag():
     _mark_panel(hero)
     result = try_cellar_panel_action(game, hero, "use the tracks to open the panel", game._level_up)
     assert result and "tracks" in result.events[-1].casefold()
+    assert result.action_rejected
     assert not hero.quest_flags.get(FLAG_OPENED)
 
     slug = location_slug(CELLAR)

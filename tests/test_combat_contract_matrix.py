@@ -153,3 +153,25 @@ def test_invalid_combat_equipment_does_not_consume_action():
     assert equipped_weapon(fighter).key == before
     assert not fighter.combat_flags.get("action_used")
 
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "attack",
+        "disengage",
+        "end turn",
+        "decline reaction",
+        "uncanny dodge",
+        "cast Shield",
+    ],
+)
+def test_mechanical_combat_commands_outside_context_are_rejected(action: str):
+    game = GameEngine(random.Random(107))
+    hero = game.create_character(1, "Contract", "human", "wizard")
+
+    result, _ = game.resolve_action(hero, action, None)
+
+    assert not result.state_changed
+    assert result.action_rejected
+    assert result.resolution.get("status") == "rejected"
+

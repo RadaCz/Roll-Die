@@ -368,7 +368,12 @@ class PlayerCombatSurface:
             )
         if monster is not None:
             return (
-                TurnResult(action, ["Finish your current fight before engaging another foe."], False),
+                TurnResult(
+                    action,
+                    ["Finish your current fight before engaging another foe."],
+                    False,
+                    action_rejected=True,
+                ),
                 monster,
             )
         phrase = engage_target_phrase(action)
@@ -379,6 +384,7 @@ class PlayerCombatSurface:
                     action,
                     ["No enemy is in front of you. Explore the area or wait for a threat to appear."],
                     False,
+                    action_rejected=True,
                 ),
                 None,
             )
@@ -386,7 +392,12 @@ class PlayerCombatSurface:
             from .encounters import attack_block_message
 
             return (
-                TurnResult(action, [attack_block_message(character, target_key)], False),
+                TurnResult(
+                    action,
+                    [attack_block_message(character, target_key)],
+                    False,
+                    action_rejected=True,
+                ),
                 None,
             )
         if target_key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY:
@@ -422,6 +433,7 @@ class PlayerCombatSurface:
                         action,
                         ["No enemy is in front of you. Explore the area or wait for a threat to appear."],
                         False,
+                        action_rejected=True,
                     ),
                     None,
                 )
@@ -433,6 +445,7 @@ class PlayerCombatSurface:
                         action,
                         [attack_block_message(character, target_key)],
                         False,
+                        action_rejected=True,
                     ),
                     None,
                 )
@@ -459,7 +472,12 @@ class PlayerCombatSurface:
                     )
         elif monster is None:
             return (
-                TurnResult(action, ["No enemy is in front of you."], False),
+                TurnResult(
+                    action,
+                    ["No enemy is in front of you."],
+                    False,
+                    action_rejected=True,
+                ),
                 None,
             )
         if fresh_combat or not character.in_combat:
