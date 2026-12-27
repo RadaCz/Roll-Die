@@ -94,7 +94,9 @@ def test_lite_bare_travel_asks_for_destination():
         ("Mohu prohledat stopy?", "cs"),
         ("What are my options here?", "en"),
         ("What do I do here?", "en"),
+        ("How do I open the panel?", "en"),
         ("Jaké mám možnosti?", "cs"),
+        ("Jak mám otevřít panel?", "cs"),
     ],
 )
 def test_capability_questions_never_become_committed_actions_in_either_language(
@@ -148,8 +150,12 @@ async def test_capability_question_survives_full_interpretation_pipeline(
         ("What are my options here?", "en", "normal"),
         ("What do I do here?", "en", "lite"),
         ("What do I do here?", "en", "normal"),
+        ("How do I open the panel?", "en", "lite"),
+        ("How do I open the panel?", "en", "normal"),
         ("Jaké mám možnosti?", "cs", "lite"),
         ("Jaké mám možnosti?", "cs", "normal"),
+        ("Jak mám otevřít panel?", "cs", "lite"),
+        ("Jak mám otevřít panel?", "cs", "normal"),
     ],
 )
 async def test_action_options_question_is_not_a_turn_in_either_tier(

@@ -49,6 +49,8 @@ _CAPABILITY_QUESTION_RE = re.compile(
     r"je\s+možné|je\s+mozne|šlo\s+by|slo\s+by|"
     r"what\s+(?:are|is)\s+(?:my|the)\s+options?|"
     r"what\s+(?:can|should|do)\s+i\s+do|"
+    r"how\s+(?:do|can|should)\s+i\b|"
+    r"jak\s+(?:m[aá]m|m[ůu]žu|mohu)\b|"
     r"co\s+(?:m[ůu]žu|mohu)\s+(?:tady\s+)?(?:d[ěe]lat|ud[ěe]lat)|"
     r"co\s+m[aá]m\s+d[ěe]lat|"
     r"jak[ée]\s+(?:m[aá]m\s+)?mo[žz]nosti|"
