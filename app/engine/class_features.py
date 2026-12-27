@@ -552,6 +552,16 @@ def evasion_adjusted_damage(
     return max(0, rolled_total // 2), "Evasion: you take half damage."
 
 
+def divine_intervention_validation_error(character: CharacterState) -> str | None:
+    """Return the player-facing reason when Divine Intervention cannot start."""
+    if character.character_class != "cleric" or character.level < 10:
+        return "Divine Intervention requires a level 10 cleric."
+    lock = max(0, int(getattr(character, "divine_intervention_lock_long_rests", 0) or 0))
+    if lock > 0 or not character.divine_intervention_available:
+        return "Divine Intervention is spent."
+    return None
+
+
 def use_divine_intervention(
     engine: GameEngine,
     character: CharacterState,
@@ -565,11 +575,9 @@ def use_divine_intervention(
     foe if one is fighting, then lock the feature for seven long rests.
     Failure spends it until the next long rest.
     """
-    if character.character_class != "cleric" or character.level < 10:
-        return False, ["Divine Intervention requires a level 10 cleric."], {}
-    lock = max(0, int(getattr(character, "divine_intervention_lock_long_rests", 0) or 0))
-    if lock > 0 or not character.divine_intervention_available:
-        return False, ["Divine Intervention is spent."], {}
+    validation_error = divine_intervention_validation_error(character)
+    if validation_error:
+        return False, [validation_error], {}
     roll = engine.rng.randint(1, 100)
     facts = {
         "kind": "divine_intervention",

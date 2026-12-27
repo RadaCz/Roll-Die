@@ -216,6 +216,23 @@ def test_cleric_level_ten_divine_intervention_intent_and_failure():
     assert any("unanswered" in line for line in lines)
 
 
+def test_invalid_divine_intervention_does_not_consume_combat_action():
+    game, hero = _hero("fighter")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_round = 1
+    hero.combat_flags = {}
+    monster = MonsterState(name="Training goblin", hp=30, max_hp=30, armor_class=10)
+
+    result, _ = game.resolve_action(hero, "Divine Intervention", monster)
+
+    assert result.action_rejected is True
+    assert result.state_changed is False
+    assert hero.combat_flags.get("action_used") is not True
+    assert hero.combat_turn == "player"
+    assert any("level 10 cleric" in line for line in result.events)
+
+
 def test_divine_intervention_success_heals_and_locks_seven_long_rests():
     game, hero = _hero("cleric")
     hero.level = 10

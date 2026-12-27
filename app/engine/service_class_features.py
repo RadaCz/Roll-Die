@@ -24,6 +24,7 @@ class ClassFeatureSurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         from .class_features import (
+            divine_intervention_validation_error,
             preserve_life_validation_error,
             try_hide_in_combat,
             turn_undead_validation_error,
@@ -112,6 +113,16 @@ class ClassFeatureSurface:
             ), monster
 
         if feature == "divine_intervention" or DIVINE_INTERVENTION_PATTERN.search(text):
+            validation_error = divine_intervention_validation_error(character)
+            if validation_error:
+                return TurnResult(
+                    action,
+                    [validation_error],
+                    False,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
             if character.in_combat:
                 cost_ok, cost_reason = reserve_combat_cost(character, "action")
                 if not cost_ok:
