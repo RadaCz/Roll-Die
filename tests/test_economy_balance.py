@@ -83,6 +83,7 @@ def test_shop_rejects_insufficient_gold(game):
     hero.gold = HEALING_POTION_PRICE_GP - 1
     result, _ = game.resolve_action(hero, "buy healing potion", None)
     assert not result.state_changed
+    assert result.action_rejected
     assert hero.gold == HEALING_POTION_PRICE_GP - 1
 
 
@@ -178,4 +179,5 @@ def test_duplicate_buy_rejected_in_engine(game):
     assert first.state_changed
     second, _ = game.resolve_action(hero, "buy healing potion", None)
     assert not second.state_changed
+    assert second.action_rejected
     assert hero.inventory.count("healing potion") == 1

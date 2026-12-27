@@ -30,7 +30,12 @@ class ShopSurface:
 
     def shop(self, character: CharacterState, action: str) -> TurnResult:
         if character.location != SHOP_LOCATION:
-            return TurnResult(action, ["There is no shop here."], False)
+            return TurnResult(
+                action,
+                ["There is no shop here."],
+                False,
+                action_rejected=True,
+            )
         sell_listing = match_sell_listing(action)
         if sell_listing is not None:
             sell_gp = listing_sellback_gp(sell_listing)
@@ -39,11 +44,17 @@ class ShopSurface:
                     action,
                     [f"Nib will not buy back {sell_listing.shelf_name}."],
                     False,
+                    action_rejected=True,
                 )
             inv_by_key = {item.casefold(): item for item in character.inventory}
             stocked = inv_by_key.get(sell_listing.inventory_label.casefold())
             if stocked is None:
-                return TurnResult(action, [shop_catalog_message(character)], False)
+                return TurnResult(
+                    action,
+                    [shop_catalog_message(character)],
+                    False,
+                    action_rejected=True,
+                )
             character.inventory.remove(stocked)
             sync_item_instances(character)
             character.gold += sell_gp
@@ -59,15 +70,26 @@ class ShopSurface:
             )
         listing = match_shop_listing(action)
         if listing is None:
-            return TurnResult(action, [shop_catalog_message(character)], False)
+            return TurnResult(
+                action,
+                [shop_catalog_message(character)],
+                False,
+                action_rejected=True,
+            )
         price_gp = listing_price_for_character(character, listing)
         if listing.inventory_label.casefold() in {item.casefold() for item in character.inventory}:
-            return TurnResult(action, [f"You already carry {listing.shelf_name}."], False)
+            return TurnResult(
+                action,
+                [f"You already carry {listing.shelf_name}."],
+                False,
+                action_rejected=True,
+            )
         if character.gold < price_gp:
             return TurnResult(
                 action,
                 [f"{listing.shelf_name} costs {price_gp} gp. You cannot afford it (you have {character.gold} gp)."],
                 False,
+                action_rejected=True,
             )
         character.gold -= price_gp
         character.inventory.append(listing.inventory_label)
