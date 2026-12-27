@@ -538,7 +538,6 @@ class SpellcastingPipeline:
                     "target_hp_after": None, "save_result": None,
                 },
                 costs_adventure_mana=False,
-                action_rejected=True,
             ), monster
 
         if kind == "mage_armor":
@@ -562,7 +561,6 @@ class SpellcastingPipeline:
                         "save_result": None,
                     },
                     costs_adventure_mana=False,
-                    action_rejected=True,
                 ), monster
             from .concentration import mage_armor_applies
 
@@ -584,7 +582,6 @@ class SpellcastingPipeline:
                         "save_result": None,
                     },
                     costs_adventure_mana=False,
-                    action_rejected=True,
                 ), monster
     
         if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
@@ -608,7 +605,6 @@ class SpellcastingPipeline:
                     "save_result": None,
                 },
                 costs_adventure_mana=False,
-                action_rejected=True,
             ), monster
     
         if character.in_combat and monster and (damage_kind or enemy_aimed_kind):
