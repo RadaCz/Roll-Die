@@ -42,6 +42,26 @@ def _mark_panel(hero) -> None:
     hero.quest_flags["cellar_panel_marked"] = True
 
 
+@pytest.mark.asyncio
+async def test_negated_czech_panel_inspection_does_not_bind_or_open():
+    game, hero = _hero()
+    _mark_panel(hero)
+    result = await interpret_player_text(
+        "nechci prohlédnout desku",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+    assert not hero.quest_flags.get(FLAG_OPENED)
+    assert game is not None
+
+
 def test_clue_discovery_sets_panel_marked():
     _, hero = _hero()
     slug = location_slug(CELLAR)

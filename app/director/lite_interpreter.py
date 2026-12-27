@@ -18,6 +18,7 @@ from app.engine.intent import (
     USE_ITEM,
     parse_action_intent,
 )
+from app.engine.social_inquiry import skill_attempt_is_uncommitted
 
 from .aliases import match_interaction_ids
 from .chip_label_map import match_live_ui_chip_label
@@ -39,6 +40,8 @@ _CLARIFY_TRAVEL_EN = "Where do you want to travel?"
 _CLARIFY_TRAVEL_CS = "Kam chceš cestovat?"
 _UNSUPPORTED_WORLD_EN = "That request is not possible in this world."
 _UNSUPPORTED_WORLD_CS = "Tohle v tomto světě nejde."
+_UNCOMMITTED_ACTION_EN = "That is a question, not a committed action. Do you want to do it now?"
+_UNCOMMITTED_ACTION_CS = "To je dotaz, ne potvrzená akce. Chceš to provést teď?"
 
 # Generic talk phrasing — topic keywords mean the player already named a specific thread.
 _GENERIC_TALK_RE = re.compile(
@@ -206,6 +209,29 @@ def _bind_generic_npc_talk(
     return _proposal_from_hits(text, interactions, hits, language=language)
 
 
+def _uncommitted_inventory_action(
+    text: str,
+    intent_kind: str,
+    *,
+    confidence: float,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Hold inventory/economy questions before an Open Intent hook can spend state."""
+    if intent_kind not in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE):
+        return None
+    if not skill_attempt_is_uncommitted(text):
+        return None
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        intent_kind=intent_kind,
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(confidence, 0.6),
+    )
+
+
 def lite_interpret(
     text: str,
     package: dict[str, Any],
@@ -218,7 +244,8 @@ def lite_interpret(
     if exact:
         return exact
 
-    if parse_action_intent(text).kind == REJECTED:
+    intent_early = parse_action_intent(text)
+    if intent_early.kind == REJECTED:
         return StructuredActionProposal(
             interaction_id=None,
             normalized_action=text.strip(),
@@ -229,6 +256,15 @@ def lite_interpret(
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:
         return chip_label
+
+    uncommitted_inventory = _uncommitted_inventory_action(
+        text,
+        intent_early.kind,
+        confidence=intent_early.confidence,
+        language=language,
+    )
+    if uncommitted_inventory:
+        return uncommitted_inventory
 
     spell_method = bind_scene_spell_method(text, package, language=language)
     if spell_method:
@@ -247,7 +283,6 @@ def lite_interpret(
     if before_shop:
         return before_shop
 
-    intent_early = parse_action_intent(text)
     if intent_early.kind in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE) and not intent_early.needs_clarification:
         return StructuredActionProposal(
             interaction_id=None,

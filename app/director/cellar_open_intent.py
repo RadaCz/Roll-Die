@@ -47,6 +47,12 @@ _NEGATE_OPEN_RE = re.compile(
     r"(?:only|jen|pouze).{0,24}(?:podív|podiv|look|inspect|safe|bezpeč|bezpec)",
     re.I,
 )
+_NEGATE_INSPECT_RE = re.compile(
+    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,16}"
+    r"(?:prohl[eé]d\w*|prohlíž\w*|prohliz\w*|inspect\w*|examine\w*|"
+    r"study\w*|zkoum\w*|podí[ví]\w*|podiv\w*|look)",
+    re.I,
+)
 # Hearing / listening — intent quality, not one regex per sentence.
 _LISTEN_RE = re.compile(
     r"(?:poslouch|naslouch|zaposlouch|nastraž|nastraz|"
@@ -248,6 +254,12 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
     if not about_panel and not (about_crack and listen_hit) and not _OBSERVE_CRACK_RE.search(folded):
         if not (in_cellar and actionable):
             return None
+
+    if _NEGATE_INSPECT_RE.search(folded):
+        # A direct refusal to inspect is not the same as "do not open it; inspect
+        # it safely". Keep the action uncommitted and let the proposal ask what
+        # the player actually wants to do next.
+        return "refuse_open"
 
     if _NEGATE_OPEN_RE.search(folded):
         # "I don't want to open it, just check if safe" → inspect, not refuse-only.

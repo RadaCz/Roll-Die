@@ -24,6 +24,25 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
     return game, hero
 
 
+@pytest.mark.asyncio
+async def test_buy_question_is_held_before_shop_passthrough():
+    _, hero = _hero_at_market()
+    gold_before = hero.gold
+    result = await interpret_player_text(
+        "can I buy a potion?",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+    assert hero.gold == gold_before
+
+
 @pytest.mark.parametrize(
     "phrase,approach",
     [
