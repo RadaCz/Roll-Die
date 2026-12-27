@@ -63,6 +63,8 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("nechci hledat stopy").kind == REJECTED
     assert parse_action_intent("Obrana").kind == DEFEND
     assert parse_action_intent("cestovat do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("Cesta do Potopené chodby").kind == TRAVEL
+    assert parse_action_intent("Cesta ke Svatyni zapomenutých").kind == TRAVEL
     assert parse_action_intent("cestovat na Gobliní trh").kind == TRAVEL
     assert parse_action_intent("cestovat k Podzemní řece").kind == TRAVEL
     assert parse_action_intent("Jdu do The Sunken Corridor").kind == TRAVEL
@@ -149,6 +151,7 @@ def test_czech_first_person_travel_reaches_the_engine_graph():
         "Vyrazím do The Sunken Corridor",
         "Zamířím do The Sunken Corridor",
         "Zamirim do The Sunken Corridor",
+        "Cesta do Potopené chodby",
     ):
         game = GameEngine()
         hero = game.create_character(55, "TravelCs", "human", "fighter")

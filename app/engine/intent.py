@@ -126,7 +126,7 @@ SCENE_SURVEY_PATTERN = re.compile(
     re.IGNORECASE,
 )
 BARE_TRAVEL_PATTERN = re.compile(
-    r"^\s*(?:travel|cestovat|cestuji|cestuju|cestuj)\s*[.!?]*\s*$",
+    r"^\s*(?:travel|cesta|cestovat|cestuji|cestuju|cestuj)\s*[.!?]*\s*$",
     re.IGNORECASE,
 )
 # Movement with a continuation but without a destination is an exploration
@@ -139,12 +139,12 @@ TRAVEL_EXPLORE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _TRAVEL_VERB_PREFIX = (
-    r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|"
+    r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cesta|cestuj\w*|cestov\w*|"
     r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
     r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií](?:ř|r)[ií]m(?:\s+se)?|zam[ií](?:ř|r)it)"
 )
 TRAVEL_PATTERN = re.compile(
-    rf"\b(?:{_TRAVEL_VERB_PREFIX}\s+(?:to|do|k|na)|leave\s+for)\s+",
+    rf"\b(?:{_TRAVEL_VERB_PREFIX}\s+(?:to|do|k|ke|na)|leave\s+for)\s+",
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
@@ -376,7 +376,7 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ),
     DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
     TRAVEL: (
-        "travel", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "jdu", "jít", "jit",
+        "travel", "cesta", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "jdu", "jít", "jit",
         "půjdu", "pujdu", "vydej", "vydám", "vydam", "vydat", "vyrazím", "vyrazim", "vyrazit",
         "zamířím", "zamirim", "zamířit", "zamirit",
     ),

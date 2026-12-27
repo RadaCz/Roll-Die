@@ -138,6 +138,24 @@ async def test_capability_question_survives_full_interpretation_pipeline(
 
 
 @pytest.mark.asyncio
+async def test_czech_cesta_travel_binds_and_moves_through_full_pipeline():
+    game, hero = _hero("The Sunken Corridor")
+    result = await interpret_player_text(
+        "Cesta ke Svatyni zapomenutých",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+
+    assert result.kind == "normalized"
+    assert result.action_text == "travel to The Shrine of the Forgotten"
+    resolved, _ = game.resolve_action(hero, result.action_text, None)
+    assert resolved.state_changed
+    assert hero.location == "The Shrine of the Forgotten"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("tier", ["lite", "normal"])
 @pytest.mark.parametrize(
     ("phrase", "language"),
