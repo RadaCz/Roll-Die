@@ -129,6 +129,16 @@ BARE_TRAVEL_PATTERN = re.compile(
     r"^\s*(?:travel|cestovat|cestuji|cestuju|cestuj)\s*[.!?]*\s*$",
     re.IGNORECASE,
 )
+# Movement with a continuation but without a destination is an exploration
+# request (for example, ``travel deeper``).  Keep destination prepositions out
+# of this family so ``travel to ...`` and the Czech ``cestovat na ...`` remain
+# authoritative graph travel actions.
+TRAVEL_EXPLORE_PATTERN = re.compile(
+    r"\b(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|journey|"
+    r"cestuj\w*|cestov\w*|jdi|vydej\s+se)\s+"
+    r"(?!(?:to|do|k|na)\b)\S+",
+    re.IGNORECASE,
+)
 TRAVEL_PATTERN = re.compile(
     r"\b(?:(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+",
     re.IGNORECASE,
@@ -705,6 +715,8 @@ def _matched_kinds(text: str) -> set[str]:
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
     if SCENE_SURVEY_PATTERN.search(text):
+        found.add(EXPLORE)
+    if TRAVEL_EXPLORE_PATTERN.search(text):
         found.add(EXPLORE)
     if BARE_TRAVEL_PATTERN.search(text):
         found.add(TRAVEL)
