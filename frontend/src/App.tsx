@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CharacterWizard, type CharacterDraft } from './CharacterWizard';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CharacterDraft } from './CharacterWizard';
 import {
   BottomNav,
   CampaignScreen,
@@ -93,6 +93,7 @@ import {
   loginWithTelegramInitData,
   telegramInitDataHeaders,
 } from './telegramAuth';
+
 import {
   clearBrowserSessionToken,
   loginWithPassword,
@@ -112,6 +113,11 @@ import {
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { trackFunnelClientEvent } from './telemetry/funnel';
 import './styles.css';
+
+const CharacterWizard = lazy(async () => {
+  const module = await import('./CharacterWizard');
+  return { default: module.CharacterWizard };
+});
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 const ACTIVE_CHARACTER_KEY = 'active_character_id';
@@ -1490,16 +1496,18 @@ function AppContent() {
           />
         )}
         {screen === 'create' && (
-          <CharacterWizard
-            catalog={catalog}
-            presets={presets}
-            spells={spells}
-            busy={busy}
-            error={error}
-            onCreate={createCharacter}
-            onPreset={createPreset}
-            onCancel={() => navigate('home')}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading character creation…')} />}>
+            <CharacterWizard
+              catalog={catalog}
+              presets={presets}
+              spells={spells}
+              busy={busy}
+              error={error}
+              onCreate={createCharacter}
+              onPreset={createPreset}
+              onCancel={() => navigate('home')}
+            />
+          </Suspense>
         )}
         {screen === 'game' && character && character.hp <= 0 && (
           <FallenScreen

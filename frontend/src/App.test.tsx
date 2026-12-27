@@ -525,7 +525,7 @@ describe('Telegram Mini App', () => {
     const requests = setupApp();
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /create your character/i }));
-    fireEvent.click(screen.getByRole('button', { name: /quick generate/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /quick generate/i }));
     fireEvent.change(screen.getByLabelText('Character name'), { target: { value: 'Rada' } });
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(await screen.findByRole('heading', { name: /meet your adventurer/i })).toBeInTheDocument();

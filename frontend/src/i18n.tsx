@@ -39,6 +39,7 @@ const cs: Record<string, string> = {
   'Telegram sign-in is recommended here. You can also use a browser account and link Telegram in Settings.': 'Doporučujeme přihlášení přes Telegram. Můžeš také použít účet v prohlížeči a propojit Telegram v Nastavení.',
   'Retry Telegram sign-in': 'Zkusit znovu přihlášení přes Telegram',
   'Retry loading adventure data': 'Zkusit znovu načíst data dobrodružství',
+  'Loading character creation…': 'Načítám tvorbu postavy…',
   'Sign in with browser account': 'Přihlásit se účtem v prohlížeči',
   'Sign in with your username and password. Link Telegram later from Settings when you open the Mini App.': 'Přihlas se uživatelským jménem a heslem. Telegram propojíš později v Nastavení, až otevřeš Mini App.',
   'Sign-in method': 'Způsob přihlášení',
