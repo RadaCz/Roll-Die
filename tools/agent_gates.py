@@ -1082,7 +1082,7 @@ def _origin_tip_sha() -> str | None:
 
 CI_WORKFLOW_FILE = "ci.yml"
 CI_VERIFY_ANCHOR_JOB = "backend"
-GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/DoupeDraka/actions"
+GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/Roll-Die/actions"
 # Persisted full ci.yml matrix green for docs-only tip autoadvance (see ci_autoadvance_matrix_verification).
 LAST_FULL_MATRIX_GREEN_PATH = REPO / ".agent" / "last_full_matrix_green.json"
 # Owner seed (Texera): merged verify matrix in ci.yml before docs-only STATE tip chain.
