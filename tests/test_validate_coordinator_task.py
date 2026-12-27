@@ -183,3 +183,14 @@ def test_good_fixture_matches_validator_inline_shape():
     assert v.validate_payload(fixture) == []
     inline = _good_payload()
     assert inline == fixture
+
+
+def test_validate_blocks_when_ci_dispatch_pending(tmp_path, monkeypatch):
+    dispatch_file = tmp_path / "ci_dispatch.json"
+    dispatch_file.write_text(
+        json.dumps({"status": "pending", "lock_id": "ab12cd34"}), encoding="utf-8"
+    )
+    v = _load()
+    monkeypatch.setattr(v, "CI_DISPATCH_JSON", dispatch_file)
+    errs = v.validate_payload(_good_payload())
+    assert any("ci_dispatch" in e for e in errs)

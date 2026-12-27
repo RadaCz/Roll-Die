@@ -1,5 +1,53 @@
 import { describe, expect, it } from 'vitest';
-import { battlefieldLayout } from './combatBattlefield';
+import { battlefieldLayout, battlefieldRangeCaption } from './combatBattlefield';
+
+const identityT = (key: string) => key;
+
+describe('battlefieldRangeCaption', () => {
+  it('shows engine disadvantage when attack is legal at long range', () => {
+    const caption = battlefieldRangeCaption(
+      {
+        distance_ft: 90,
+        weapon_range: {
+          can_attack: true,
+          normal_ft: 80,
+          long_ft: 320,
+          disadvantage_reason: 'long range',
+        },
+      },
+      false,
+      identityT,
+    );
+    expect(caption).toBe('Long range — disadvantage on attack');
+  });
+
+  it('shows out of melee when weapon cannot reach', () => {
+    expect(
+      battlefieldRangeCaption(
+        { distance_ft: 60, weapon_range: { can_attack: false, normal_ft: 5 } },
+        false,
+        identityT,
+      ),
+    ).toBe('Out of melee');
+  });
+
+  it('prefers ranged-in-melee disadvantage over melee range tag', () => {
+    expect(
+      battlefieldRangeCaption(
+        {
+          distance_ft: 5,
+          weapon_range: {
+            can_attack: true,
+            normal_ft: 80,
+            disadvantage_reason: 'ranged in melee',
+          },
+        },
+        true,
+        identityT,
+      ),
+    ).toBe('Foe within 5 ft — ranged attack at disadvantage');
+  });
+});
 
 describe('AC16-3 battlefield layout', () => {
   it('places enemy token at 5, 15, and 60 ft on the 0–60 ft track', () => {

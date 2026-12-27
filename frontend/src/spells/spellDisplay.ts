@@ -56,9 +56,14 @@ export const SPELL_NAMES_CS_KEYS = [
   'Call Lightning',
   'Hunger of Hadar',
   'Mass Healing Word',
+  'Blight',
+  'Cone of Cold',
+  'Mass Cure Wounds',
   'Prayer of Healing',
   'Aid',
   'Invisibility',
+  'Death Ward',
+  'Greater Invisibility',
   'Vicious Mockery',
 ] as const;
 

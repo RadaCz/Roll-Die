@@ -275,6 +275,68 @@ def _warden_coda_objective_deferred(flags: dict) -> bool:
     return False
 
 
+def _silt_heart_pulse_hint(flags: dict) -> str:
+    """Keep the silt-heart overlay honest to the Echo rite the hero actually finished."""
+    attuned = bool(flags.get("silt_heart_echo_attuned"))
+    agitated = bool(flags.get("silt_heart_echo_agitated"))
+    bound = bool(flags.get("echo_ward_bound"))
+    silenced = bool(flags.get("echo_ward_silenced"))
+    fought = bool(flags.get("echo_ward_fought"))
+    if attuned:
+        if agitated:
+            if bound:
+                return (
+                    "The pulse doubled when your first listen slipped — answer with bound memory "
+                    "at the ferry stones, or steel before the remnant climbs."
+                )
+            if silenced:
+                return (
+                    "The pulse doubled when your first listen slipped — try the quiet crossing again, "
+                    "or spend muted brass dust before the remnant climbs."
+                )
+            if fought:
+                return (
+                    "The pulse doubled when your first listen slipped — listen again to name what "
+                    "the crypt steel changed, or strike before the remnant climbs."
+                )
+            return (
+                "The pulse doubled when your first listen slipped — listen again, "
+                "or strike before the remnant climbs."
+            )
+        if bound:
+            return (
+                "You caught the rhythm under the ferry stones — answer the echo-touched "
+                "remnant with memory, your Echo charm, or steel."
+            )
+        if silenced:
+            return (
+                "You caught the rhythm under the ferry stones — answer the echo-touched "
+                "remnant with a quiet crossing or muted brass dust."
+            )
+        if fought:
+            return (
+                "You caught the rhythm under the ferry stones — listen again to name what "
+                "the crypt steel changed, or strike what rises from the mud."
+            )
+        return (
+            "You caught the rhythm under the ferry stones — listen again and study how "
+            "your Echo rite changed the black water."
+        )
+    if bound:
+        return (
+            "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
+        )
+    if silenced:
+        return (
+            "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
+        )
+    if fought:
+        return (
+            "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
+        )
+    return "Listen at the ferry stones — study how your Echo rite changed the black water."
+
+
 def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     """Player-facing quest_context hints for active steps (after Caldus accepts)."""
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
@@ -330,6 +392,15 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_hint": (
                     "Your road earned a rank — on Play, choose an ability score improvement "
                     "before the next serious fight."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
+        if character.pending_expertise_choice:
+            return {
+                "objective_label": "Choose two more Expertise skills",
+                "objective_hint": (
+                    "Your rogue training deepened — on Play, pick two proficient skills "
+                    "that do not already double your proficiency bonus."
                 ),
                 "objective_location": character.location or _SHRINE,
             }
@@ -415,11 +486,30 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "objective_location": "The Underground River",
                 }
             if breach_needs_river_resolution(flags):
+                from .waterway_silt_breach import (
+                    breach_bargain_available,
+                    breach_hush_available,
+                    breach_ward_available,
+                )
+
+                options = []
+                if breach_ward_available(flags):
+                    options.append("ward the mouth with bound echo memory")
+                if breach_bargain_available(flags):
+                    options.append("bargain")
+                options.append("pay them off")
+                if breach_hush_available(flags):
+                    options.append("hush the tunnel with stealth")
+                options.append("fight")
+                if len(options) == 1:
+                    joined = options[0]
+                else:
+                    joined = ", ".join(options[:-1]) + ", or " + options[-1]
                 return {
                     "objective_label": "Quell the ferry silt breach",
                     "objective_hint": (
-                        "Under the ferry chain, deal with the kobolds: bargain, pay them off, "
-                        "hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds."
+                        f"Under the ferry chain, deal with the kobolds: {joined} — "
+                        "Mara and pilgrim watch change the odds."
                     ),
                     "objective_location": "The Underground River",
                 }
@@ -428,6 +518,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             breach_report_pending,
             ferry_rumormonger_pending,
             ferry_standing_pending,
+            post_brass_leftover_objective,
             waterway_brass_road_closed,
         )
 
@@ -478,15 +569,9 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     ),
                     "objective_location": _MARKET,
                 }
-            return {
-                "objective_label": "The brass road is closed",
-                "objective_hint": (
-                    "Chapter One's brass smuggler arc is done — ask Mara what pilgrims still fear, search the "
-                    "river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves "
-                    "skill checks; Lite uses prepared chips only."
-                ),
-                "objective_location": character.location or _MARKET,
-            }
+            leftover = post_brass_leftover_objective(flags)
+            leftover.setdefault("objective_location", character.location or _MARKET)
+            return leftover
         return {}
     if (
         flags.get("chapter_one_complete")
@@ -506,8 +591,12 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_hint": "Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.",
             "objective_location": _SHRINE,
         }
-    if flags.get("caldus_warden_victory_reported") and not (
-        flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+    if (
+        flags.get("caldus_warden_victory_reported")
+        and not flags.get("green_hand_campaign_complete")
+        and not (
+            flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+        )
     ):
         return {
             "objective_label": "Take the Green Hand toll quest",
@@ -780,7 +869,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         return {
             "objective_label": "Ask Mara about the deeper pulse",
             "objective_hint": (
-                "In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — "
+                "In the Sunken Corridor, ask Mara about the deeper pulse — "
                 "she names the silt-heart where Green Hand brass still washes."
             ),
             "objective_location": "The Sunken Corridor",
@@ -804,38 +893,25 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": "The Underground River",
             }
         if flags.get("river_brass_scavenge_complete") and not flags.get("silt_heart_echo_settled"):
-            attuned = bool(flags.get("silt_heart_echo_attuned"))
-            agitated = bool(flags.get("silt_heart_echo_agitated"))
-            if attuned:
-                if agitated:
-                    pulse_hint = (
-                        "The pulse doubled when your first listen slipped — answer with bound memory "
-                        "at the ferry stones, or steel before the remnant climbs."
-                    )
-                else:
-                    pulse_hint = (
-                        "You caught the rhythm under the ferry stones — answer the echo-touched "
-                        "remnant with memory, your Echo charm, or steel."
-                    )
-            elif flags.get("echo_ward_bound"):
-                pulse_hint = (
-                    "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
-                )
-            elif flags.get("echo_ward_silenced"):
-                pulse_hint = (
-                    "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
-                )
-            elif flags.get("echo_ward_fought"):
-                pulse_hint = (
-                    "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
-                )
-            else:
-                pulse_hint = "Listen at the ferry stones — study how your Echo rite changed the black water."
             return {
                 "objective_label": "Answer the silt-heart pulse",
-                "objective_hint": pulse_hint,
+                "objective_hint": _silt_heart_pulse_hint(flags),
                 "objective_location": "The Underground River",
             }
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and not flags.get("waterway_silt_heart_named")
+        and not flags.get("silt_heart_echo_settled")
+    ):
+        return {
+            "objective_label": "Ask Mara about the deeper pulse",
+            "objective_hint": (
+                "In the Sunken Corridor, ask Mara about the deeper pulse — "
+                "she names the silt-heart where Green Hand brass still washes."
+            ),
+            "objective_location": "The Sunken Corridor",
+        }
     if flags.get("chapter_one_complete") and flags.get("green_hand_campaign_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):
@@ -1059,6 +1135,24 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
     """Whether a chapter-one or continuation step is done — API / director / UI contract."""
     if step_id == "caldus_warden_victory_reported":
         return bool(flags.get("caldus_warden_victory_reported"))
+    # Closing the brass war finishes every earlier Green Hand beat, even if a
+    # seed or partial save never wrote the intermediate accept/toll flags.
+    if flags.get("green_hand_campaign_complete") and step_id in {
+        "green_hand_quest_accepted",
+        "green_hand_quest_complete",
+        "green_hand_courier_met",
+        "green_hand_north_yard_known",
+        "green_hand_adventure_complete",
+        "broken_moon_wharf_known",
+        "broken_moon_wharf_complete",
+        "green_hand_camp_fallout_known",
+        "green_hand_camp_fallout_complete",
+        "river_brass_scavenge_known",
+        "river_brass_scavenge_complete",
+        "green_hand_coda_ready",
+        "green_hand_campaign_complete",
+    }:
+        return True
     if step_id == "green_hand_quest_accepted":
         return bool(flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"))
     if step_id == "green_hand_quest_complete":
@@ -1139,6 +1233,7 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
     if step_id == "green_hand_quest_accepted":
         return bool(
             flags.get("caldus_warden_victory_reported")
+            and not flags.get("green_hand_campaign_complete")
             and not flags.get("green_hand_quest_accepted")
             and not flags.get("green_hand_quest_complete")
         )

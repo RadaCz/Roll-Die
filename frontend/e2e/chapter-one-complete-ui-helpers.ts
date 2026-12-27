@@ -182,7 +182,7 @@ const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
 
 /** Adventure journal + persisted events — Bell Warden phase II / Wis save beat (EN + CS chips). */
 export const BELL_CHORUS_JOURNAL_PATTERN =
-  /Bell Chorus|Sbor zvonů|Combat shift —.*Bell Chorus|deafening chorus|Wisdom save|wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS|Záchranný hod MDR|(?:^|\s)MDR\b.*vs OČ/i;
+  /Bell Chorus|Sbor zvonů|Combat shift —.*Bell Chorus|deafening chorus|Wisdom save|wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS|Záchranný hod MDR|(?:^|\s)MDR\b.*vs (?:ST|DC)\b/i;
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
@@ -286,10 +286,14 @@ async function assertBellChorusInAdventureJournal(
   );
 
   await expect.poll(async () => {
+    let events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    let uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceSatisfied(uiText, events)) return true;
+
     await syncPlayScreen(page);
     await dismissTurnMomentIfPresent(page);
-    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
-    const uiText = await readAdventureJournalSurfaceText(journal);
+    events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    uiText = await readAdventureJournalSurfaceText(journal);
     if (bellChorusEvidenceSatisfied(uiText, events)) return true;
 
     if (!reloadedForJournal) {
@@ -1934,9 +1938,10 @@ export async function completeBellQuestViaUi(
   }
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
 
-  // Integrity A: natural phrasing → Lite → engine quest accept (regression for 82d51d6).
+  // Integrity A: topical free text → Lite → engine quest accept. Generic "talk to
+  // Caldus" must stay talk and must not silently accept the recovery quest.
   await syncPlayScreen(page);
-  await submitAdventureAction(page, 'talk to Caldus');
+  await submitAdventureAction(page, 'talk to Caldus about the shrine bell');
   await waitForQuestFlag(request, token, characterId, 'bell_quest_accepted');
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toContainText(/Caldus|zvon|bell|Goblin Market|quest|úkol/i, { timeout: 45_000 });
@@ -3080,6 +3085,16 @@ export async function defeatBellWardenViaUiOnly(
   if (final.combat_flags?.bell_warden_chorus_triggered) {
     phaseTracker.labeled = true;
     phaseTwoLabeled = true;
+  }
+  if (!phaseTracker.labeled) {
+    // A killing blow can fire Bell Chorus and end combat in the same cast.
+    // Exit clears the combat flag, so the adventure journal remains the UI proof.
+    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    const uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceSatisfied(uiText, events)) {
+      phaseTracker.labeled = true;
+    }
   }
   phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();

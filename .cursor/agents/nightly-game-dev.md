@@ -15,27 +15,29 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 
 ## Source of truth (read every run — do not fork parallel rulebooks)
 
-**Step 0:** `design/GDD.md` — product bible (vision, scope, CPE gates, zákazy).
+**Bootstrap (Phase 0 #3):** [`docs/AGENT_CONTEXT.md`](docs/AGENT_CONTEXT.md) → [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) → [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) (**Phase 0** first when gate active) → `design/GDD.md` full read before product/engine — per [`AGENTS.md`](AGENTS.md) **Worker bootstrap**.
 
-1. `AGENTS.md` — immutable product + architecture rules  
-2. `docs/NORTH_STAR.md` — brief north-star pointer  
-3. `docs/EXECUTION_SEQUENCE.md` — **sole authority** for teď / pak execution order  
-4. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, handoff only  
-5. `docs/MERGED_WORK_QUEUE.md` — detail for the **active** MERGED row (not competing order)  
-6. `docs/NIGHTLY_AGENT_PROMPT.md` — full operating prompt (canonical; **CI-event orchestration**)  
-7. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
-8. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
-9. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
-10. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env, **two run modes** §4.2  
-11. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
+1. `AGENTS.md` — router + gates  
+2. `docs/CANONICAL_PRIORITY.md` — **sole** teď / pak (**Phase N #k**)  
+3. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, evidence depth  
+4. `docs/RADA_BUILD_QUEUE.md` — owner inventory blast detail (not competing order)  
+5. `docs/NORTH_STAR.md` — brief north-star pointer  
+6. `docs/EXECUTION_SEQUENCE.md` — **historical redirect** only (archive under `docs/archive/historical/`)  
+7. `docs/MERGED_WORK_QUEUE.md` — **historical redirect** — use CANONICAL row detail instead  
+8. `docs/NIGHTLY_AGENT_PROMPT.md` — full operating prompt (canonical; **CI-event orchestration**)  
+9. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
+10. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
+11. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
+12. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env, **two run modes** §4.2  
+13. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
 
 If docs disagree with code or GitHub, **believe code + CI**, then fix only the relevant doc.
 
 **Always:**
 
-- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): advance [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) steps without pausing for confirmation on queued or owner-approved work; STATE is tip/CI/handoff only; ask only before destructive ops (see rule).
-- Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for **Variant A** (local / IDE / parent Task): **act → green local proof → push → next EXECUTION_SEQUENCE step** in one session.
-- Follow [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) when order conflicts arise — **EXECUTION_SEQUENCE** wins.
+- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): advance [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) rows (**`Phase N #k`**) without pausing for confirmation on queued or owner-approved work; AGENT_CONTEXT + STATE = tip/CI/handoff only; ask only before destructive ops (see rule).
+- Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for **Variant A** (local / IDE / parent Task): **act → green local proof → push → next CANONICAL row** in one session.
+- Follow [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) when order conflicts arise — **CANONICAL_PRIORITY** wins.
 - Before audits or SRD inventories: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc).
 - Parent coordinators: spawn triggers in [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc); Task wiring in [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
 - Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.

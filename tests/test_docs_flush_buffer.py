@@ -12,7 +12,8 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 CI_GATE_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
-FLUSH_WORKFLOW = REPO / ".github" / "workflows" / "docs-daily-flush.yml"
+WORKFLOWS_DIR = REPO / ".github" / "workflows"
+REMOVED_FLUSH_WORKFLOW = WORKFLOWS_DIR / "docs-daily-flush.yml"
 
 POLICY_PATH = REPO / "tools" / "docs_buffer_policy.py"
 FLUSH_PATH = REPO / "tools" / "docs_flush.py"
@@ -202,15 +203,14 @@ def test_ci_gate_yml_declares_docs_buffer_gate_job():
     assert "docs_buffer_policy.py ci-classify" in text
 
 
-def test_docs_buffer_flush_is_manual_and_not_a_landing_window():
-    text = FLUSH_WORKFLOW.read_text(encoding="utf-8")
-    assert "workflow_dispatch" in text
-    assert "schedule:" not in text
-    assert "cron:" not in text
-    assert "docs_flush.py flush" in text
-    assert "agent/nightly-development" in text
-    assert "git rev-list --count" not in text
-    assert "ahead -ne 1" not in text
+def test_docs_buffer_flush_has_no_github_workflow_and_tool_is_manual():
+    """Daily flush GHA removed (3d3f7142); flush lands via tools/docs_flush.py only."""
+    assert not REMOVED_FLUSH_WORKFLOW.exists()
+    flush_src = FLUSH_PATH.read_text(encoding="utf-8")
+    assert "def flush" in flush_src or "flush(" in flush_src
     policy = (REPO / "tools" / "docs_buffer_policy.py").read_text(encoding="utf-8")
     assert "BUFFER_FLUSH_SUBJECT_PREFIX" in policy
     assert "DAILY_FLUSH_SUBJECT_PREFIX" not in policy
+    ci = CI_GATE_WORKFLOW.read_text(encoding="utf-8")
+    assert "docs-daily-flush" not in ci
+    assert "docs_flush.py" not in ci

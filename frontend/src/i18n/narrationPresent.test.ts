@@ -22,7 +22,7 @@ describe('narrationPresent', () => {
 
   it('localizes embedded location names in CS prose', () => {
     const raw = 'V The Sunken Corridor je klid.';
-    expect(presentNarrationProse(raw, 'cs')).toContain('Potopená chodba');
+    expect(presentNarrationProse(raw, 'cs')).toContain('Potopené chodbě');
     expect(presentNarrationProse(raw, 'cs')).not.toContain('Sunken Corridor');
   });
 
@@ -33,7 +33,7 @@ describe('narrationPresent', () => {
 
   it('does not remangle already-Czech Gobliní trh / Gobliním trhu in journal prose', () => {
     expect(presentNarrationProse('Cestuješ do místa Gobliní trh.', 'cs')).toBe(
-      'Cestuješ do místa Gobliní trh.',
+      'Cestuješ do Gobliního trhu.',
     );
     const beat =
       'Okamžik na Gobliním trhu se zastaví — i kapky vody znějí hlasitěji.';
@@ -45,5 +45,11 @@ describe('narrationPresent', () => {
     expect(localizeEmbeddedCatalogNames('A Goblin scout watches the stall.', 'cs')).toContain(
       'Gobliní zvěd',
     );
+  });
+
+  it('keeps Czech follow-up lines that contain the words a and to', () => {
+    const line =
+      'Až budeš chtít, zeptej se ho na to mýto — ta cesta pokračuje ve tvém tažení se stejným hrdinou a stejnými dluhy.';
+    expect(presentNarrationProse(line, 'cs')).toBe(line);
   });
 });

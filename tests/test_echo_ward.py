@@ -651,8 +651,9 @@ def test_mara_pilgrim_pier_tip_after_soft_ledger_hush_lowers_river_dc():
     secure, _ = game.resolve_action(hero, "secure the ferry chain", None)
     assert secure.state_changed
     assert seen == [RIVER_CHAIN_ATHLETICS_DC - 2]
+    assert hero.quest_flags.get("river_chain_secured")
     joined = " ".join(secure.events).casefold()
-    assert "pilgrim pier" in joined or "mara" in joined
+    assert "dragged" not in joined
 
 
 def test_begin_story_combat_rolls_initiative():

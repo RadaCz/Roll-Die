@@ -43,7 +43,17 @@ export function chronicleEntryLabel(event: JournalEvent, locale: Locale): string
 }
 
 export function chronicleEntrySummary(event: JournalEvent, locale: Locale): string {
-  const chips = chipsFromResolution(event.resolution, locale);
+  const focus = event.resolution?.combat_beat_focus;
+  const heroChips = chipsFromResolution(
+    event.resolution,
+    locale,
+    focus?.last_hero_beat_index != null ? { chipActor: 'hero' } : undefined,
+  );
+  const foeChips =
+    focus?.last_enemy_beat_index != null
+      ? chipsFromResolution(event.resolution, locale, { chipActor: 'enemy' })
+      : [];
+  const chips = [...heroChips, ...foeChips];
   if (chips.length) return chips.map(c => c.label).join(' · ');
   const prose = narrationProseFromJournalEvent(event, locale);
   if (prose) return prose;

@@ -69,6 +69,7 @@ class CharacterState:
     second_wind_available: bool = False
     action_surge_available: bool = False
     channel_divinity_available: bool = False
+    channel_divinity_uses_spent: int = 0
     arcane_recovery_available: bool = False
     arcane_recovery_ready: bool = False
     # L5 class features — defaulted False for backward compat with legacy saves.
@@ -93,6 +94,15 @@ class CharacterState:
     # L4's two ability points must be assigned by the player before another turn.
     # Defaulted at the end so old JSON saves and positional construction remain safe.
     pending_ability_score_improvement: bool = False
+    # Rogue 6: two additional Expertise skills must be chosen before another turn.
+    pending_expertise_choice: bool = False
+    # L7–L10 core class features. Defaulted so legacy JSON saves still decode.
+    evasion_available: bool = False
+    indomitable_available: bool = False
+    divine_intervention_available: bool = False
+    divine_intervention_lock_long_rests: int = 0
+    # Death Ward lasts 8 hours or until it prevents a drop to 0 HP. Defaulted for legacy saves.
+    death_ward_active: bool = False
 
 @dataclass
 class MonsterState:

@@ -17,9 +17,15 @@ export const ADVENTURE_JOURNAL =
 
 export const MAIN_NAV = /Main navigation|Hlavní navigace/i;
 export const MORE_HEADING = /^More$|^Více$/i;
+export const TOOLS_NAV = /^Tools$|^More$|^Nástroje$|^Více$/i;
 export const JOURNAL_CARD = /Journal.*Story and action history|Deník.*Příběh a historie/i;
 
 export const CHARACTER_DEFENSE_LABEL = /^(?:Defense \(AC\)|Obrana \(OČ\))$/i;
+
+/** Competitor inventory row slot badges (CharacterInventoryPanel). */
+export const INVENTORY_WEAPON_SLOT_BADGE = /Main hand|Hlavní ruka/i;
+export const INVENTORY_ARMOR_SLOT_BADGE = /Worn armor|Nasazená zbroj/i;
+export const INVENTORY_SHIELD_SLOT_BADGE = /Shield ready|Nasazený štít/i;
 
 export function characterDefenseValue(page: Page): Locator {
   return page
@@ -40,6 +46,6 @@ export const OVERVIEW_RESUME_OR_ENTER_NAME =
 
 export const MAP_HEADING = /^Map$|^Mapa$/i;
 export const QUESTS_HEADING = /^Quests$|^Úkoly$/i;
-export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$/i;
-export const MORE_NAV = /^More$|^Více$/i;
+export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
+export const MORE_NAV = TOOLS_NAV;
 export const QUESTS_NAV = /^Quests\b|^Úkoly\b/i;

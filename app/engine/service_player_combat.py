@@ -24,6 +24,7 @@ from .equipment import (
     item_damage_bonus,
 )
 from .models import CharacterState, MonsterState, TurnResult, combat_action_denied
+from .service_intent_lexicon import engage_target_phrase
 
 if TYPE_CHECKING:
     from .service import GameEngine
@@ -350,13 +351,77 @@ class PlayerCombatSurface:
         return invis_end + events, class_facts
 
 
+    def resolve_engage_turn(
+        self,
+        character: CharacterState,
+        action: str,
+        monster: MonsterState | None,
+    ) -> tuple[TurnResult, MonsterState | None]:
+        """Enter combat with initiative only — no attack roll or main-action spend."""
+        from .death_ward import drop_invisibility_unless_greater
+
+        drop_invisibility_unless_greater(character)
+        if character.in_combat:
+            return (
+                TurnResult(action, ["You are already in combat."], False, action_rejected=True),
+                monster,
+            )
+        if monster is not None:
+            return (
+                TurnResult(
+                    action,
+                    ["Finish your current fight before engaging another foe."],
+                    False,
+                    action_rejected=True,
+                ),
+                monster,
+            )
+        phrase = engage_target_phrase(action)
+        target_key = monster_key_from_phrase(phrase) if phrase else None
+        if target_key is None:
+            return (
+                TurnResult(
+                    action,
+                    ["No enemy is in front of you. Explore the area or wait for a threat to appear."],
+                    False,
+                    action_rejected=True,
+                ),
+                None,
+            )
+        if not monster_allowed_for_character(character, target_key):
+            from .encounters import attack_block_message
+
+            return (
+                TurnResult(
+                    action,
+                    [attack_block_message(character, target_key)],
+                    False,
+                    action_rejected=True,
+                ),
+                None,
+            )
+        if target_key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY:
+            from .encounters import resolve_bandit_captain_encounter_key
+
+            target_key = resolve_bandit_captain_encounter_key(character)
+        monster = build_monster(character.difficulty, target_key)
+        from .combat_reactions import sync_monster_to_combatant
+
+        sync_monster_to_combatant(character, monster)
+        events = list(self.open_combat_encounter(character, monster))
+        if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
+            events.append(f"You square off against {monster.name} — choose your action.")
+        return TurnResult(action, events, True), monster
+
     def resolve_attack_turn(
         self,
         character: CharacterState,
         action: str,
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
-        character.invisible = False
+        from .death_ward import drop_invisibility_unless_greater
+
+        drop_invisibility_unless_greater(character)
         fresh_combat = monster is None and not character.in_combat
         events: list[str] = []
         if fresh_combat:
@@ -368,6 +433,7 @@ class PlayerCombatSurface:
                         action,
                         ["No enemy is in front of you. Explore the area or wait for a threat to appear."],
                         False,
+                        action_rejected=True,
                     ),
                     None,
                 )
@@ -379,6 +445,7 @@ class PlayerCombatSurface:
                         action,
                         [attack_block_message(character, target_key)],
                         False,
+                        action_rejected=True,
                     ),
                     None,
                 )
@@ -405,7 +472,12 @@ class PlayerCombatSurface:
                     )
         elif monster is None:
             return (
-                TurnResult(action, ["No enemy is in front of you."], False),
+                TurnResult(
+                    action,
+                    ["No enemy is in front of you."],
+                    False,
+                    action_rejected=True,
+                ),
                 None,
             )
         if fresh_combat or not character.in_combat:
@@ -425,7 +497,12 @@ class PlayerCombatSurface:
         blocked_turn = self._engine._begin_player_combat_action(character, action)[1]
         if blocked_turn:
             return self._engine._finish_paralyzed_player_turn(character, action, monster)
-        from .combat_range import attack_is_thrown, evaluate_player_attack_range, has_ammunition
+        from .combat_range import (
+            has_ammunition,
+            player_attack_range_context,
+            player_attack_strokes,
+            weapon_is_loading,
+        )
         from .equipment import equipped_weapon, heavy_weapon_disadvantage, weapon_shield_conflict
 
         weapon = equipped_weapon(character)
@@ -437,14 +514,21 @@ class PlayerCombatSurface:
                 ),
                 monster,
             )
-        thrown = attack_is_thrown(action, weapon)
-        range_ctx = evaluate_player_attack_range(character, weapon, thrown=thrown)
+        range_ctx, thrown = player_attack_range_context(character, weapon, action=action)
         if not range_ctx.allowed:
             return (
                 combat_action_denied(action, range_ctx.denial),
                 monster,
             )
         if weapon.weapon_type == "ranged" and not has_ammunition(character, weapon):
+            return (
+                combat_action_denied(
+                    action,
+                    f"You have no ammunition for {weapon.name}.",
+                ),
+                monster,
+            )
+        if thrown and weapon.ammunition and not has_ammunition(character, weapon):
             return (
                 combat_action_denied(
                     action,
@@ -460,15 +544,12 @@ class PlayerCombatSurface:
         attack_events, attack_facts = self.attack(character, monster, thrown=thrown)
         events.extend(attack_events)
         attack_class_facts = attack_facts
-        loading_weapon = "loading" in {str(prop).casefold() for prop in weapon.properties}
+        attack_strokes = player_attack_strokes(character, weapon)
         if (
             monster is not None
             and monster.hp > 0
             and character.in_combat
-            and character.character_class == "fighter"
-            and character.level >= 5
-            and getattr(character, "extra_attack_available", False)
-            and not loading_weapon
+            and attack_strokes >= 2
         ):
             extra_events, extra_class_facts = self.attack(character, monster, thrown=thrown)
             events.extend(extra_events)
@@ -484,10 +565,11 @@ class PlayerCombatSurface:
                     level_up_facts=level_up_facts,
                 ), None
         elif (
-            loading_weapon
+            weapon_is_loading(weapon)
             and monster is not None
             and monster.hp > 0
             and character.in_combat
+            and attack_strokes == 1
             and character.character_class == "fighter"
             and character.level >= 5
             and getattr(character, "extra_attack_available", False)

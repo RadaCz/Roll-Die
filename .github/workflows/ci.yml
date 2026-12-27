@@ -1,5 +1,9 @@
-# CI gate + verify matrix in one workflow (workflow_run needs default branch; needs chain here).
-name: CI gate
+# CI gate + full verify matrix in one workflow (tests only — no deploy / Railway sync).
+# Policy (Rada): pushes to main and agent/nightly-development run the same full gate
+# (contracts → frontend → e2e-deps → E2E matrix shards). No ci-fast / fast-only nightly path.
+# promote-main requires the entire matrix green (all e2e shards + backend jobs).
+# Deploy/sync: manual owner ops only — no deploy workflows in this repo (see docs/DEPLOYMENT.md).
+name: CI test gate
 
 permissions:
   contents: read
@@ -11,15 +15,15 @@ on:
     branches: [main, agent/nightly-development]
   pull_request:
 
-# Keep the active matrix running: a newer docs-only run may skip the matrix and
-# needs a completed green ancestor as its verification basis. GitHub retains the
-# newest pending run in this per-ref concurrency group.
+# main: keep in-flight runs (stable baseline evidence). Nightly: cancel stale runs to
+# avoid Actions queue jams on rapid pushes (#1756).
 concurrency:
   group: ci-gate-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/agent/nightly-development' }}
 
 jobs:
   changes:
+    name: classify changed files
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -48,6 +52,7 @@ jobs:
           echo "docs_only=$flag" >> "$GITHUB_OUTPUT"
 
   docs-buffer-gate:
+    name: docs buffer gate
     runs-on: ubuntu-latest
     timeout-minutes: 3
     needs: [changes]
@@ -66,6 +71,7 @@ jobs:
         run: python tools/agent_gates.py docs-buffer-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
 
   contracts:
+    name: contract gates
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [changes, docs-buffer-gate]
@@ -112,10 +118,11 @@ jobs:
         run: python tools/validate_ruleset_doc_sync.py
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_backend_postgres_ci_contract.py tests/test_postgres_billing_job_contract.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_friend_player_location_plates_inventory.py tests/test_cpe_scene_first_play_item23_evidence.py tests/test_chapter_one_english_critical_paths.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py tests/test_ruleset_authority_contract.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_deploy_workflows.py tests/test_backend_postgres_ci_contract.py tests/test_postgres_billing_job_contract.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_friend_player_location_plates_inventory.py tests/test_cpe_scene_first_play_item23_evidence.py tests/test_chapter_one_english_critical_paths.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py tests/test_ruleset_authority_contract.py -q
 
   # --- verify matrix (after contracts; keep the active per-ref run intact) ---
   backend:
+    name: backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [contracts, changes]
@@ -157,6 +164,7 @@ jobs:
           retention-days: 7
 
   backend-postgres:
+    name: postgres backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [contracts, changes]
@@ -241,9 +249,46 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Build API Docker image
-        run: docker build -t doupe-api:ci .
+        run: |
+          set -eu
+          build_api() {
+            docker build \
+              --build-arg NODE_IMAGE="$1" \
+              --build-arg PYTHON_IMAGE="$2" \
+              -t doupe-api:ci .
+          }
+          for attempt in 1 2 3; do
+            if build_api \
+              public.ecr.aws/docker/library/node:24.24.0-bookworm-slim \
+              public.ecr.aws/docker/library/python:3.12-slim; then
+              exit 0
+            fi
+            echo "::warning::API image build (ECR bases) attempt ${attempt} failed"
+            sleep $((attempt * 10))
+          done
+          echo "::warning::API docker build retrying with Docker Hub base images"
+          build_api node:24.24.0-bookworm-slim python:3.12-slim
       - name: Build Compose frontend Docker image
-        run: docker build -f frontend/Dockerfile -t doupe-frontend:ci .
+        run: |
+          set -eu
+          build_fe() {
+            docker build \
+              --build-arg NODE_IMAGE="$1" \
+              --build-arg NGINX_IMAGE="$2" \
+              -f frontend/Dockerfile \
+              -t doupe-frontend:ci .
+          }
+          for attempt in 1 2 3; do
+            if build_fe \
+              public.ecr.aws/docker/library/node:24.24.0-alpine \
+              public.ecr.aws/docker/library/nginx:alpine; then
+              exit 0
+            fi
+            echo "::warning::Frontend image build (ECR bases) attempt ${attempt} failed"
+            sleep $((attempt * 10))
+          done
+          echo "::warning::Frontend docker build retrying with Docker Hub base images"
+          build_fe node:24.24.0-alpine nginx:alpine
       - name: Verify chapter display catalog in runtime image
         run: |
           docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
@@ -273,6 +318,7 @@ jobs:
             doupe-api:ci alembic check
 
   backend-slow:
+    name: slow backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [contracts, changes]
@@ -308,6 +354,7 @@ jobs:
           retention-days: 7
 
   frontend:
+    name: frontend unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [contracts, changes]
@@ -336,12 +383,14 @@ jobs:
       - run: npm run build
 
   e2e-deps:
+    name: e2e browser deps
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    needs: [contracts, changes]
+    needs: [contracts, changes, frontend]
     if: |
       always() && needs.changes.result == 'success' &&
       needs.contracts.result == 'success' &&
+      needs.frontend.result == 'success' &&
       needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
@@ -393,34 +442,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - suite: critical
-            label: critical journeys
-          - suite: journey-spine
-            label: journey spine
-          - suite: journey-rogue
-            label: journey rogue
-          - suite: journey-fighter
-            label: journey fighter
-          - suite: journey-cleric
-            label: journey cleric
-          - suite: journey-wizard
-            label: journey wizard
-          - suite: journey-alt
-            label: journey alternate
-          - suite: regression-combat
-            label: regression combat
+          - suite: chapter-one-critical
+            label: chapter one critical
+          - suite: chapter-one-spine
+            label: chapter one spine
+          - suite: chapter-one-rogue
+            label: chapter one rogue
+          - suite: chapter-one-fighter
+            label: chapter one fighter
+          - suite: chapter-one-cleric
+            label: chapter one cleric
+          - suite: chapter-one-wizard
+            label: chapter one wizard
+          - suite: chapter-one-alternate
+            label: chapter one alternate
+          - suite: regression-combat-saves
+            label: combat saves
           - suite: regression-open-intent
-            label: regression open intent
-          - suite: regression-class-slices
-            label: regression class slices
-          - suite: regression-coupling-smoke
-            label: regression coupling smoke
-          - suite: responsive
+            label: open intent rooms
+          - suite: regression-class-cellar
+            label: class cellar spells
+          - suite: regression-resume-inventory
+            label: resume and inventory
+          - suite: responsive-layout
             label: responsive layout
-          - suite: visual
+          - suite: visual-play-screen
             label: visual play screen
-          - suite: extended
-            label: extended flows
+          - suite: extended-smoke
+            label: extended smoke
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -463,7 +512,7 @@ jobs:
           E2E_PYTHON: python
           E2E_JOB_SUITE: ${{ matrix.suite }}
           E2E_SKIP_HARNESS_VALIDATE: '1'
-          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual' && '1' || '' }}
+          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual-play-screen' && '1' || '' }}
         run: cd frontend && npm run test:e2e -- --suite=${{ matrix.suite }}
         timeout-minutes: 23
       - name: List E2E diagnostic artifacts
@@ -503,25 +552,56 @@ jobs:
           retention-days: 7
           compression-level: 1
 
-  railway-live-smoke:
-    name: railway live smoke (optional)
+  promote-main:
+    name: promote nightly → main (optional)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    needs: [changes, contracts]
+    timeout-minutes: 10
+    # Full CI gate only — never promote on contracts/fast tier; all e2e matrix shards must succeed.
+    needs: [changes, contracts, backend, backend-postgres, backend-slow, frontend, e2e]
     if: |
-      always() && needs.changes.result == 'success' &&
+      vars.NIGHTLY_PROMOTE_ENABLED == 'true' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/agent/nightly-development' &&
+      needs.changes.result == 'success' &&
       needs.contracts.result == 'success' &&
+      needs.backend.result == 'success' &&
+      needs.backend-postgres.result == 'success' &&
+      needs.backend-slow.result == 'success' &&
+      needs.frontend.result == 'success' &&
+      needs.e2e.result == 'success' &&
       needs.changes.outputs.docs_only != 'true'
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: '24.24.0'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Live Railway HTTP smoke
+          fetch-depth: 0
+          token: ${{ secrets.NIGHTLY_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Promote agent/nightly-development to main
         env:
-          RAILWAY_PUBLIC_BASE_URL: ${{ vars.RAILWAY_PUBLIC_BASE_URL }}
-          INVITE_EXPECTED_SHA: ${{ vars.INVITE_EXPECTED_SHA }}
-        run: node tools/smoke_railway_live.mjs
+          GH_TOKEN: ${{ secrets.NIGHTLY_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          SRC="${GITHUB_SHA}"
+          git fetch origin agent/nightly-development main
+          if ! git merge-base --is-ancestor origin/main "origin/agent/nightly-development"; then
+            echo "::warning::main is not an ancestor of nightly — opening PR instead of direct push"
+            pr=$(gh pr list --base main --head agent/nightly-development --json number --jq '.[0].number // empty')
+            if [ -z "$pr" ]; then
+              gh pr create --base main --head agent/nightly-development \
+                --title "Promote agent/nightly-development (${SRC:0:7})" \
+                --body "Automated promote after green CI gate on ${SRC}."
+              pr=$(gh pr list --base main --head agent/nightly-development --json number --jq '.[0].number')
+            else
+              echo "PR #$pr already open"
+            fi
+            if [ -n "${{ secrets.NIGHTLY_PROMOTE_TOKEN }}" ]; then
+              gh pr merge "$pr" --merge --admin || gh pr merge "$pr" --merge || true
+            else
+              echo "::notice::Set NIGHTLY_PROMOTE_TOKEN to merge protected main without manual click"
+            fi
+            exit 0
+          fi
+          git push origin "${SRC}:refs/heads/main"

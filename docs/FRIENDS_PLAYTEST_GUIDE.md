@@ -23,6 +23,18 @@ Full facilitator checklist + focused questions: [`CLOSED_ALPHA_PLAYTEST_NOTES.md
 
 **Do not claim YES-ready until Railway SHA + at least one Android and one iOS PASS.**
 
+### Phone QA — Rada #5 narrow WebView (optional after W11)
+
+Run on **Android and iOS** after the shared W1–W11 table in [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) (W12–W13 there match these steps).
+
+| Check | Steps | PASS when |
+|-------|--------|-----------|
+| **#5a Combat safe-area** | Enter a Chapter One fight → note bottom tab bar + Telegram inset | **End Turn** and hero HP stay above the tab bar; combat deck buttons respond |
+| **#5b Hub scroll** | **Overview / Domů** → scroll main content | **Continue adventure** is fully visible and tappable; no content trapped under bottom nav |
+| **Hub tabs** | Character, More, Deník (if open) | No horizontal page wobble; vertical scroll clears bottom nav |
+
+CI smoke (Chromium only): `mobile-viewports.spec.ts` + `narrow-combat-character-visuals.spec.ts` in job **responsive layout** — see [`docs/frontend-layout-stacking.md`](frontend-layout-stacking.md).
+
 ---
 
 ## What friends play (Railway / `main`)
@@ -94,7 +106,7 @@ Owner must merge feel / RC polish later if players should see nightly visuals. *
 | Physical Telegram WebView | **Unknown** | human only |
 
 Critical E2E gate: `frontend/e2e/chapter-one-complete-ui.spec.ts` (suite `critical` via `frontend/e2e/run-tests.mjs`).  
-Alpha slices: `alpha-chapter-ui-stage-{cellar,market,finale}.spec.ts` (regression).
+Alpha slices: `chapter-one-stage-{cellar,market,finale}-ui.spec.ts` (regression).
 
 ---
 

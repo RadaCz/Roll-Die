@@ -230,6 +230,7 @@ describe('AC16-4 result card layers', () => {
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/d6 landed on 1/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+    expect(screen.getByTestId('combat-first-fight-class-tip')).toHaveTextContent(/Fighter/i);
     expect(screen.queryByTestId('combat-survey-trigger')).not.toBeInTheDocument();
 
     rerender(
@@ -316,5 +317,54 @@ describe('AC16-4 result card layers', () => {
     expect(screen.getByText('Story')).toBeInTheDocument();
     expect(screen.getByText('Turn outcome')).toBeInTheDocument();
     expect(screen.getByText(/sword.*zásah/i)).toBeInTheDocument();
+  });
+
+  it('shows pinned foe counter chips on a combined player turn', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'attack goblin',
+        result: 'Steel rings.\n\nAttack with longsword: 23 vs AC 13 — hit.',
+        created_at: new Date().toISOString(),
+        resolution: {
+          beats: [
+            {
+              kind: 'attack',
+              actor: 'hero',
+              weapon: 'longsword',
+              attack_roll: { natural: 18, modifier: 5, total: 23 },
+              target_ac: 13,
+              outcome: 'hit',
+              damage: { total: 9 },
+              enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+            },
+            {
+              kind: 'attack',
+              actor: 'enemy',
+              weapon: 'scimitar',
+              attack_roll: { natural: 5, modifier: 4, total: 9 },
+              target_ac: 16,
+              outcome: 'miss',
+            },
+          ],
+          combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+        },
+      },
+    ];
+    const combinedFoe = { name: 'Goblin scout', hp: 0, max_hp: 7, armor_class: 13 };
+    render(
+      <CombatMoment
+        character={{ ...fighter, combatant: combinedFoe }}
+        events={events}
+        busy={false}
+      />,
+    );
+    expect(screen.getByTestId('combat-hero-outcome-chips')).toHaveTextContent(/dlouhý meč|longsword/i);
+    expect(screen.getByTestId('combat-hero-outcome-chips')).not.toHaveTextContent(/scimitar|šavle/i);
+    expect(screen.getByTestId('combat-hero-outcome-chips')).toHaveTextContent(/0\/7/);
+    expect(screen.queryByTestId('combat-outcome-enemy-hp')).not.toBeInTheDocument();
+    const foeCounter = screen.getByTestId('combat-foe-counter');
+    expect(foeCounter).toHaveTextContent(/scimitar|šavle/i);
+    expect(foeCounter).not.toHaveTextContent(/dlouhý meč|longsword/i);
   });
 });

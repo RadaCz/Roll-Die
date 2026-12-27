@@ -63,6 +63,23 @@
   --fantasy-wash:
     radial-gradient(120% 80% at 50% -10%, rgba(201, 164, 92, 0.08) 0%, transparent 55%),
     linear-gradient(180deg, #0c1016 0%, #080a0e 100%);
+  --fantasy-brass: #a88b4a;
+  --fantasy-brass-bright: #dcc68a;
+  --fantasy-card-surface: color-mix(in srgb, var(--fantasy-stone-2) 90%, var(--fantasy-metal) 10%);
+  --fantasy-card-border: color-mix(in srgb, var(--fantasy-gold) 32%, var(--fantasy-stone-1));
+
+  /* Roll&Die spacing + type ramp (Play / combat / hub) */
+  --rd-space-1: 4px;
+  --rd-space-2: 8px;
+  --rd-space-3: 12px;
+  --rd-space-4: 16px;
+  --rd-space-5: 20px;
+  --rd-space-6: 24px;
+  --rd-type-caption: 0.62rem;
+  --rd-type-label: 0.68rem;
+  --rd-type-body: 0.875rem;
+  --rd-type-title: 1.05rem;
+  --rd-type-display: clamp(1.1rem, 4.2vw, 1.35rem);
 
   /* Typography */
   --font-ui: Manrope, system-ui, sans-serif;

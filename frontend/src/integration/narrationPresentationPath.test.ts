@@ -12,9 +12,9 @@ describe('narration presentation path', () => {
       'Okamžik na Gobliním trhu se zastaví — i kapky vody znějí hlasitěji.';
     const travel = presentEngineEventLine('You travel to The Goblin Market.', 'cs');
     const viaStream = formatJournalStreamResult(beat, [travel], 'cs');
-    expect(travel).toBe('Cestuješ do místa Gobliní trh.');
+    expect(travel).toBe('Cestuješ do Gobliního trhu.');
     expect(viaStream).toContain('Gobliním trhu');
-    expect(viaStream).toContain('Gobliní trh');
+    expect(viaStream).toContain('Gobliního trhu');
     expect(viaStream).not.toMatch(/zvěd/i);
   });
 
@@ -22,7 +22,7 @@ describe('narration presentation path', () => {
     const viaStream = formatJournalStreamResult(raw, facts, 'cs');
     const proseOnly = presentNarrationProse(raw, 'cs');
     expect(viaStream.startsWith(proseOnly)).toBe(true);
-    expect(viaStream).toContain('Potopená chodba');
+    expect(viaStream).toContain('Potopené chodbě');
     expect(viaStream).not.toMatch(/catch your breath/i);
     expect(viaStream).toMatch(/hrozbu|Průzkum/i);
     expect(viaStream).not.toMatch(/no immediate threat/i);

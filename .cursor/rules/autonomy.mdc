@@ -5,7 +5,7 @@ alwaysApply: true
 
 # AUTONOMIE — continuous queue execution
 
-**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). This file is the **extended** operator contract for when to stop vs continue. Full execution contract: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE**.
+**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). Product horizon + **`main` promote on CI green:** [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (Rada standing). This file is the **extended** operator contract for when to stop vs continue. Full execution contract: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE**.
 
 ## When to keep working
 
@@ -13,7 +13,7 @@ On **integrated player-stage completion** (related commits batch-pushed, or expl
 
 - Work through related actionable queue rows as one coherent player stage when they form one experience. Keep commits atomic by class and locally verify the combined stage before one batch push.
 - Do not make an atomic commit or queue row an automatic push boundary. Local verification and commits may continue as the stage develops.
-- After the stage batch push, take the next actionable step from [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) without owner ping or waiting for the prior CI conclusion.
+- After the stage batch push, take the next actionable step from [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) without owner ping or waiting for the prior CI conclusion.
 - If CI is pending or in progress after the batch, continue allowed work. A failure requires cause-based repair; the stability gate still blocks unrelated product edits on a failed origin tip.
 - Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** for that session until STATE is updated).
 
@@ -33,9 +33,16 @@ Ask only before:
 
 Otherwise: complete the connected player experience through its existing layers; gates from `AGENTS.md` still apply (stability, clean-commit, cost-push, verification-before-claim, ci-as-truth).
 
+## Commit and push
+
+- **Allowed** when integrated local proof and **`pre-commit`**, **`clean-commit`**, **`cost-push`** exit **0** (plus stability/reflection/local-repro when required).
+- **Push:** **wait** while origin-tip `ci.yml` is **in flight**; if tip CI is **green**, push; if tip CI **failed**, push only a **verified ci-fix / harness / red-tip integration** bundle per `tools/agent_gates.py` (see [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) § **Push gate**). Local commits and queue work may continue without push.
+- **Prior tip CI green** on the parent SHA you extended is required **before push**; do **not** wait for owner “commit now” each slice unless owner **vetoes** in chat (§ When to ask).
+- Canonical: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §12 + [§18](../AGENT_CONTRACT.md#18-resolved-contradictions) vs legacy user-rule “commit only when asked.”
+
 ## CI and owner override
 
-- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next EXECUTION_SEQUENCE step.
+- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next CANONICAL_PRIORITY step.
 - When the owner declares green for the session, do **not** block on re-fetching CI — proceed to the next queue item until STATE is updated (pairs with `subagent-model.mdc` / `ci-as-truth.mdc` owner override).
 
 Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog** ([`docs/agent-skills/autonomous-backlog.md`](../docs/agent-skills/autonomous-backlog.md) — queue source of truth; sequencing aligns with this rule and subagent-model).

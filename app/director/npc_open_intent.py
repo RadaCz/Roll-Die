@@ -10,19 +10,27 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.social_inquiry import fold_social_text, is_conditional_intent
+
 from .aliases import match_interaction_ids
 from .models import StructuredActionProposal
 
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
 _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("mara", ("mara", "mary", "marou", "mare", "maru", "maro"), "The Sunken Corridor"),
-    ("caldus", ("caldus", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
+    ("caldus", ("caldus", "caldusi", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
     ("nib", ("nib", "niba", "nibem", "nibovi"), "The Goblin Market"),
 )
+_CS_DATIVE = {"mara": "Maře", "caldus": "Caldusovi", "nib": "Nibovi"}
+_CS_HOME_IN = {
+    "The Sunken Corridor": "v Potopené chodbě",
+    "The Shrine of the Forgotten": "ve Svatyni zapomenutých",
+    "The Goblin Market": "na Gobliním trhu",
+}
 
 _TALK_VERB_RE = re.compile(
     r"(?:talk|speak|ask|tell|warn|advise|negotiat|persuad|convinc|"
-    r"mluv|promluv|zept|rek|rict|rekn|presved|varuj|porad|"
+    r"mluv|promluv|zept|ptat|rek|rict|rekn|presved|varuj|porad|"
     r"vyjedn|domluv|chci\s+(?:si\s+)?(?:promluvit|mluvit)|"
     r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear)|"
     r"remember|recall|pamatu|vzpom|"
@@ -40,17 +48,21 @@ _AMBIGUOUS_NPC_RE = re.compile(
 )
 
 _DIRECT_ADDRESS_QUESTION_RE = re.compile(
-    r"^(?:mara|mary|marou|mare|maru|maro|caldus|calduse|caldusem|caldusa|caldusovi|"
-    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])\s*"
+    r"^(?:mara|mary|marou|mare|maru|maro|caldus|caldusi|calduse|caldusem|caldusa|caldusovi|"
+    r"nib|niba|nibem|nibovi)\b\s*(?:[:,]|[-–—])?\s*"
     r"(?:what|why|where|when|who|how|can|could|may|co|pro[cč]|kde|kdy|kdo|jak|"
     r"m[uů]že[sš]?|muze[sš]?|dok[aá]že[sš]?|dokaze[sš]?|"
     r"tell|řek|rek|vysv[eě]|explain|objasn)",
     re.I,
 )
+_KNOWLEDGE_QUESTION_RE = re.compile(
+    r"(?:\bco vi\w*\b|\bwhat (?:does|do)\b.{0,32}\bknow\b|\bwhat do you know\b)",
+    re.I,
+)
 
 _NEGATE_RE = re.compile(
-    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:talk|speak|ask|mluv|zept|warn|varuj)",
+    r"(?:nechci|nebudu|don't|dont|do not|never|not|refuse|refuses|odm[ií]t\w*).{0,40}"
+    r"(?:talk|speak|ask|mluv|zept|ptat|warn|varuj)",
     re.I,
 )
 
@@ -143,15 +155,21 @@ def classify_npc_open_intent(text: str) -> str | None:
     if not folded:
         return None
     if _NEGATE_RE.search(folded):
-        return "ambiguous"
+        # Refusal is not a vague talk request. Let the engine hold back.
+        return None
     npc = _dialogue_addressees(folded)
     if not npc:
         return None
+    if is_conditional_intent(fold_social_text(text)):
+        # A hedge is not a committed talk or quest accept.
+        return "ambiguous"
     if _AMBIGUOUS_NPC_RE.search(folded):
         return "ambiguous"
     # A direct question such as "Mara, what do these tracks mean?" is
     # dialogue even when the utterance contains no explicit ask/talk verb.
     if _DIRECT_ADDRESS_QUESTION_RE.search(folded):
+        return "ambiguous" if len(npc) > 1 else "talk"
+    if _KNOWLEDGE_QUESTION_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
     if _TALK_VERB_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
@@ -192,10 +210,12 @@ def npc_open_intent_proposal(
         )
     npc_id, home = mentioned[0]
     display = npc_id.title()
+    cs_dative = _CS_DATIVE.get(npc_id, display)
+    cs_home = _CS_HOME_IN.get(home, home)
 
     if kind == "ambiguous":
         question = (
-            f"Co přesně chceš říct {display}, nebo se zeptat?"
+            f"Co přesně chceš říct {cs_dative}, nebo se zeptat?"
             if cs
             else f"What exactly do you want to say to {display}, or ask about?"
         )
@@ -209,10 +229,10 @@ def npc_open_intent_proposal(
 
     if not _npc_present(package, npc_id):
         question = (
-            f"{display} tu teď není — najdeš ji v {home}."
+            f"{display} tu teď není — najdeš ji {cs_home}."
             if cs and npc_id == "mara"
             else (
-                f"{display} tu teď není — je v {home}."
+                f"{display} tu teď není — je {cs_home}."
                 if cs
                 else f"{display} isn't here — try {home}."
             )
@@ -279,13 +299,9 @@ def npc_open_intent_proposal(
     row = candidates[0]
     return StructuredActionProposal(
         interaction_id=row["interaction_id"],
-        # Keep the player's question; the Director will bind it to this
-        # validated target before handing it to the existing engine resolver.
-        normalized_action=(
-            text.strip()
-            if preserve_player_question
-            else row.get("suggested_action_text") or text.strip()
-        ),
+        # Keep the player's wording. Chip clicks still resolve the catalog
+        # action; generic talk must not silently accept, return, or brief.
+        normalized_action=text.strip(),
         intent_kind="talk",
         confidence=0.88,
         target_refs=(npc_id,),

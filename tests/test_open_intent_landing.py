@@ -103,6 +103,79 @@ def test_ambiguous_rogue_social_asks_for_method():
     assert proposal.needs_clarification is True
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("I refuse to pay the toll", "en"),
+        ("odmítám zaplatit mýto", "cs"),
+        ("I won't pay Rell's toll — not a single coin", "en"),
+    ],
+)
+def test_refusing_the_toll_does_not_pay(phrase, language):
+    from dataclasses import asdict
+    import asyncio
+
+    from app.director.interpret import interpret_player_text
+    from app.engine.equipment import load_character_state
+    from app.settings import get_settings
+
+    game, hero = _hero_at_landing()
+    hero.gold = 40
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+    )
+    assert interpreted.proposal is None or interpreted.proposal.interaction_id != _PAY
+    if interpreted.kind in ("clarification", "unsupported"):
+        assert hero.gold == 40
+        assert not hero.quest_flags.get("green_hand_toll_paid")
+        return
+    action = interpreted.action_text if interpreted.kind == "normalized" else phrase
+    game.resolve_action(hero, action if interpreted.kind != "narrative" else phrase, None)
+    assert hero.gold == 40
+    assert not hero.quest_flags.get("green_hand_toll_paid")
+    reloaded = load_character_state(asdict(hero))
+    assert reloaded.gold == 40
+    assert not reloaded.quest_flags.get("green_hand_toll_paid")
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("if they lower the price I will pay", "en"),
+        ("když sleví, zaplatím", "cs"),
+    ],
+)
+def test_conditional_pay_clarifies_on_lite_without_spending(phrase, language):
+    import asyncio
+
+    from app.director.interpret import interpret_player_text
+    from app.settings import get_settings
+
+    game, hero = _hero_at_landing()
+    hero.gold = 40
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+    )
+    assert interpreted.kind == "clarification"
+    assert hero.gold == 40
+    assert not hero.quest_flags.get("green_hand_toll_paid")
+    result, _ = game.resolve_action(hero, phrase, None)
+    assert hero.gold == 40
+    assert not result.state_changed
+
+
 def test_toll_price_inquiry_binds_chip_not_clarify():
     _, hero = _hero_at_landing()
     pkg = build_scene_package(hero)

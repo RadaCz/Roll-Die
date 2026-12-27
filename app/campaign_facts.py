@@ -1,4 +1,8 @@
-"""Structured canonical campaign memory — engine-authored facts with stable identity."""
+"""Structured canonical campaign memory — engine-authored facts with stable identity.
+
+Player-facing labels for ``green_hand_*`` / ``echo_ward_*`` flag families (keys unchanged in saves):
+``app.campaign_display_names`` and ``docs/RENAME_MAP_PLAYER_FACING.md``.
+"""
 
 from __future__ import annotations
 
@@ -329,6 +333,83 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "moonbroken_landing_surveyed",
+        CampaignFact(
+            fact_id="story:hero:moonbroken_landing_surveyed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="surveyed_moonbroken_landing",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing",),
+        ),
+    ),
+    (
+        "soft_ledger_cut_heat",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_cut_heat",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="drew_green_hand_heat_at_soft_ledger",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_north_yard_known",
+        CampaignFact(
+            fact_id="story:hero:north_brass_yard_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_north_brass_yard_fence",
+            object_value="north_brass_yard",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_named_fence",
+        CampaignFact(
+            fact_id="story:hero:green_hand_named_fence",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="earned_named_fence_introduction",
+            object_value="vex",
+            scene_locations=("The North Brass Yard", "The Moonbroken Landing"),
+        ),
+    ),
+    (
+        "green_hand_customer_rate",
+        CampaignFact(
+            fact_id="story:hero:green_hand_customer_rate",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_customer_rate_at_landing",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The North Brass Yard"),
+        ),
+    ),
+    (
+        "green_hand_safe_passage",
+        CampaignFact(
+            fact_id="story:hero:green_hand_safe_passage",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bandit_mercy_safe_passage",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Bandit Camp"),
+        ),
+    ),
+    (
+        "green_hand_partial_intel",
+        CampaignFact(
+            fact_id="story:hero:green_hand_partial_intel",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="partial_fence_intel_only",
+            object_value="north_brass_yard",
+            scene_locations=("The Soft Ledger Cut", "The North Brass Yard"),
+        ),
+    ),
+    (
         "green_hand_adventure_complete",
         CampaignFact(
             fact_id="story:hero:green_hand_adventure_complete",
@@ -598,6 +679,61 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             predicate="cased_waterway_post_brass_fence",
             object_value="goblin_market",
             scene_locations=("The Goblin Market", "The Underground River"),
+        ),
+    ),
+    (
+        "waterway_post_brass_buyers_read",
+        CampaignFact(
+            fact_id="story:hero:waterway_post_brass_buyers_read",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="read_waterway_post_brass_buyers",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_asked",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_asked",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="asked_waterway_ferry_lantern",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_bought",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_bought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_waterway_ferry_lantern",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_hung",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_hung",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="hung_waterway_ferry_lantern",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "waterway_ferry_lantern_refused",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_lantern_refused",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="refused_waterway_ferry_lantern",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten", "The Underground River"),
         ),
     ),
     (
@@ -1728,6 +1864,21 @@ _RECALL_LINES: dict[str, str] = {
     "story:hero:waterway_post_brass_fence_cased": (
         "You cased Nib's fence after the brass road closed — the lantern hook you traced eases ferry-chain scout and listen reads."
     ),
+    "story:hero:waterway_post_brass_buyers_read": (
+        "You searched the quiet ferry chain after the brass road closed — leftover buyers already quit, and the snapped lantern hook still marks where runners left."
+    ),
+    "story:hero:waterway_ferry_lantern_asked": (
+        "Caldus named the snapped ferry lantern — leftover pilgrim fear is empty chains after dark."
+    ),
+    "story:hero:waterway_ferry_lantern_bought": (
+        "Nib sold you a ferry lantern for the snapped hook at the Underground River."
+    ),
+    "story:hero:waterway_ferry_lantern_hung": (
+        "You hung a quiet lantern on the snapped ferry hook — pilgrims can see the empty chains are empty."
+    ),
+    "story:hero:waterway_ferry_lantern_refused": (
+        "You told Caldus pilgrims can walk the ferry without a lantern — empty chains still make them hesitate after dark."
+    ),
     "story:hero:soft_ledger_silt_market_hush_collected": (
         "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."
     ),
@@ -1998,6 +2149,15 @@ def record_fact_for_quest_flag(character: CharacterState, flag_name: str) -> boo
             continue
         return record_campaign_fact(character, template)
     return False
+
+
+def persist_quest_flags_to_facts(character: CharacterState, *flag_names: str) -> int:
+    """Mirror quest flags into campaign_facts (idempotent). Returns new fact count."""
+    recorded = 0
+    for flag_name in flag_names:
+        if record_fact_for_quest_flag(character, flag_name):
+            recorded += 1
+    return recorded
 
 
 def _coerce_fact_row(raw: Any) -> dict[str, Any] | None:

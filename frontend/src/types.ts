@@ -7,6 +7,8 @@ export interface Character {
   abilities: Record<string, number>;
   /** Engine-owned level-four choice; absent on legacy character payloads means false. */
   pending_ability_score_improvement?: boolean;
+  /** Engine-owned rogue 6 choice; absent on legacy payloads means false. */
+  pending_expertise_choice?: boolean;
   hp: number;
   max_hp: number;
   armor_class: number;
@@ -56,11 +58,17 @@ export interface Character {
   second_wind_available?: boolean;
   action_surge_available?: boolean;
   channel_divinity_available?: boolean;
+  channel_divinity_uses_spent?: number;
   arcane_recovery_available?: boolean;
   arcane_recovery_ready?: boolean;
   extra_attack_available?: boolean;
   uncanny_dodge_available?: boolean;
   destroy_undead_available?: boolean;
+  evasion_available?: boolean;
+  indomitable_available?: boolean;
+  divine_intervention_available?: boolean;
+  death_ward_active?: boolean;
+  divine_intervention_lock_long_rests?: number;
   hardcore_mode?: boolean;
   run_seed?: number | null;
   run_label?: string | null;
@@ -68,6 +76,8 @@ export interface Character {
   death_state?: string;
   scene_package?: ScenePackage | null;
   combat_flags?: Record<string, boolean>;
+  /** Dodge (Defend action) until the player's next turn begins — engine CharacterState.dodging. */
+  dodging?: boolean;
   race_features?: {
     race: string;
     darkvision_ft: number | null;
@@ -79,13 +89,28 @@ export interface Character {
     distance_ft?: number;
     movement_remaining_ft?: number;
     speed_ft?: number;
+    /** Engine mirror of step-back OA risk (Disengage, spent foe reaction, Shocking Grasp, …). */
+    foe_opportunity_attack_risk?: boolean;
     weapon_range?: Record<string, unknown>;
     spells?: Array<{
       name: string;
       range_ft: number | null;
       can_cast: boolean;
       denial?: string | null;
+      disadvantage_reason?: string | null;
     }>;
+    economy?: {
+      round?: number;
+      player_turn?: boolean;
+      reaction_turn?: boolean;
+      reaction_prompt?: boolean;
+      action_available?: boolean;
+      bonus_available?: boolean;
+      reaction_available?: boolean;
+      action_used?: boolean;
+      bonus_used?: boolean;
+      reaction_used?: boolean;
+    };
   };
 }
 
@@ -129,6 +154,8 @@ export interface ScenePackageUiSuggestion {
   /** Engine-authored pay chip cost (Green Hand hush/toll paths). */
   price_gp?: number;
   afford?: boolean;
+  /** ScenePackage interaction category (`talk`, `inspect`, `travel`, …). */
+  category?: string;
 }
 
 export interface ScenePackageNpc {
@@ -397,6 +424,11 @@ export type ActionOutcomeStatus =
   | 'narrative_only'
   | 'interrupted';
 
+export interface CombatBeatFocus {
+  last_hero_beat_index?: number;
+  last_enemy_beat_index?: number;
+}
+
 export interface TurnResolution {
   schema_version?: number;
   status?: ActionOutcomeStatus;
@@ -408,6 +440,8 @@ export interface TurnResolution {
   state_changed?: boolean;
   dm_interpretation?: string;
   beats?: TurnResolutionBeat[];
+  /** Pins hero/enemy beat indices for CombatMoment chips on combined turns. */
+  combat_beat_focus?: CombatBeatFocus;
 }
 
 export interface JournalEvent {

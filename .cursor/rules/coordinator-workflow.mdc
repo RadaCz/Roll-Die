@@ -1,20 +1,67 @@
 ---
-description: When parent coordinators spawn Task vs work inline
-alwaysApply: false
+description: Coordinator queue-item operating sequence, Task spawn vs inline work
+alwaysApply: true
 ---
 > **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
-# Parent coordinator workflow (Task invocation)
+# Parent coordinator workflow
 
-Applies to **parent coordinator** agents (chat root) that may delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+Applies to **parent coordinator** agents (chat root) on **every queue item** (inline slice, spawn, or orchestration-only turn) and when delegating via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+
+## Operating sequence (start of **every** queue item — HALT if skipped)
+
+Before **any** orchestration, docs edit, spawn, or product slice for a new queue item, the coordinator **MUST** complete **all** steps below **in order**. **HALT** the item — do not edit, commit, or spawn — if any step is skipped or only assumed from chat memory.
+
+| # | Step | Source |
+|---|------|--------|
+| 1 | **Load and read** [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) — current **tip**, **CI state**, queue position, completed items, in-progress, owner gates | Single writer; refresh after prior handoff |
+| 2 | **Read** [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) — alive / dead / at-risk; refresh in-session if stale vs tip or CI | [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) |
+| 3 | **Blast-radius assessment** before **any** edit — paths touched, SHARED/risky scope, harness vs product class | [`.cursor/rules/blast-radius-map.mdc`](blast-radius-map.mdc) · [`docs/agent-skills/blast-radius-map.md`](../../docs/agent-skills/blast-radius-map.md) |
+| 4 | **Select skills** for this task type from [`docs/agent-skills/`](../../docs/agent-skills/) (index: [`README.md`](../../docs/agent-skills/README.md), **AGENT_CONTRACT** §10) | Load procedure files; do not improvise from rules alone |
+| 5 | **Verify previous item’s CI** is **green** on the **prior pushed `head_sha`** (ci-as-truth: Actions run # + matching `head_sha` + success) before **starting** this queue item | Owner override in chat per [`.cursor/rules/ci-as-truth.mdc`](ci-as-truth.mdc); local coding on an earlier slice may continue under AUTONOMIE — **this step is coordinator item boundaries** |
+
+**Handoff:** When emitting the seven-section block, **cite which steps 1–5 completed** (tip SHA read, map refresh yes/no, blast scope one-liner, skills loaded, prior CI run # + SHA or owner override).
+
+### Honesty — docs HALT vs mechanical proof
+
+Cursor and this repo **cannot** mechanically prove a human or agent **opened and read** `AGENT_CONTEXT.md` or the altitude map unless a separate validator inspects evidence (e.g. spawn prompt markers, session logs). Today:
+
+- [`.cursor/rules/main-agent-context.mdc`](main-agent-context.mdc) and this file state the **required** sequence (always-injected where `alwaysApply: true`).
+- `python tools/validate_spawn_prompt.py` only checks the spawn **prompt text** contains substring `AGENT_CONTEXT` — **not** proof the coordinator read the file before inline work.
+- **`agent_gates.py` read receipts** are **out of scope** for this rule change; do not add heavy gates here.
+
+**HALT on skip** is a **process contract** for coordinators; violation is orchestration failure, not a hook exit code, unless spawn validators fail separately below.
+
+**`alwaysApply: true`** — Required so parent coordinators receive this sequence every session (previously `false` and spawn-only; coordinators often worked inline without loading this file). Overlap with `main-agent-context.mdc` is intentional: this file adds **per–queue-item** step 5 (prior CI) and **handoff citation**; main-agent-context retains full startup chain including CANONICAL + GDD.
+
+## CI watcher dispatch (sole spawn when pending)
+
+When **`.agent/ci_dispatch.json`** has `"status": "pending"` ([`ci-context-watcher.mdc`](ci-context-watcher.mdc)):
+
+1. **HALT** manual `Task` spawn — consume `prompt_path` and spawn **one** worker from that dispatch only.
+2. `python tools/validate_coordinator_task.py` **fails** on implementation spawns until dispatch is claimed/completed or owner sets `DISPATCH_SPAWN_OVERRIDE=1`.
+3. Watcher is the **only** authorized spawner for that CI milestone (no parallel coordinator + watcher Tasks).
+
+## Sequential single-worker spawning (HALT on collision)
+
+**Binding on `D:\DoupeDraka` / `agent/nightly-development`:**
+
+1. **At most one** active `Task` (any `subagent_type`) against this repo at any time.
+2. **`run_in_background` must be `false`** for `nightly-game-dev`, `generalPurpose`, `explore`, and custom implementation agents — no overlapping git/editors while a worker runs.
+3. **Next Task only after** the prior worker **completes** or emits the **seven-section handoff**; paste that block into the next `prompt` under `## Prior worker handoff`.
+4. **Never** parallelize queue items as concurrent Tasks (e.g. two `nightly-game-dev` on different slices). One worker runs the **full chain** per [`.cursor/rules/build-queue-auto-advance.mdc`](build-queue-auto-advance.mdc) or hands off explicitly, then spawn **one** successor.
+5. If STATE or live session shows **single-writer conflict** → **do not spawn**; report and halt orchestration until clear.
+
+Owner may override parallel review-only types (`bugbot`, `security-review`, `ci-investigator`) — not implementation overlap.
 
 ## When to spawn `nightly-game-dev`
 
 | Trigger | Action |
 |---------|--------|
 | Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
-| GitHub Actions **CI completed** on `agent/nightly-development` and the parent is orchestrating (not the CI webhook worker itself) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion; worker applies SUCCESS vs FAILURE gate in [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
-| Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **`nightly-game-dev`** (`composer-2.5`) instead of parallel `generalPurpose` for the same fronta item. |
+| **`.agent/ci_dispatch.json`** `status=pending` after CI sync workflow | Read `prompt_path`; spawn **one** **`nightly-game-dev`** (`composer-2.5`) — do **not** invent a parallel prompt. |
+| GitHub Actions **CI completed** without dispatch file (legacy / pre-#6) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion per [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
+| Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **one** **`nightly-game-dev`** (`composer-2.5`) — not parallel `generalPurpose` / second Task on the same item. |
 | **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |
 
 ## When to work inline (no Task)
@@ -32,9 +79,36 @@ Real delegation is **`CallDynamicTool`** → namespace **`cursor`**, tool **`Tas
 
 ```text
 python tools/validate_coordinator_task.py coordinator-task-payload.json
+python tools/validate_spawn_prompt.py prompt-body.md
 ```
 
-Only invoke Task when the validator exits **0**. This prevents **`prompt undefined`** and empty `{}` arguments from reaching the platform. If validation fails, fix the JSON and re-run validate — **do not** retry `CallDynamicTool` with the same broken payload.
+Only invoke Task when **both** validators exit **0**. This prevents **`prompt undefined`**, empty `{}` arguments, and generic one-line spawns from reaching the platform. If validation fails, fix the JSON/prompt and re-run — **do not** retry `CallDynamicTool` with the same broken payload.
+
+Acquire SOT locks before spawn when the worker may touch queue files ([`sot-single-editor.mdc`](sot-single-editor.mdc)):
+
+```text
+python tools/sot_editor_lock.py acquire --holder coordinator --path docs/AGENT_CONTEXT.md
+# repeat for each guarded path the worker may edit:
+# docs/CANONICAL_PRIORITY.md docs/NIGHTLY_DEVELOPMENT_STATE.md docs/RADA_BUILD_QUEUE.md
+python tools/sot_editor_lock.py status
+```
+
+**After** the worker’s seven-section handoff is merged and [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) refreshed:
+
+```text
+python tools/sot_editor_lock.py release --holder coordinator --path docs/AGENT_CONTEXT.md
+# release every path acquired for this spawn
+```
+
+Set `SOT_LOCK_HOLDER=coordinator` when committing guarded files as lock holder. Overview: [`docs/PERMANENT_OPERATING_MODE.md`](../../docs/PERMANENT_OPERATING_MODE.md) §3.
+
+## Resume vs fresh spawn (**Phase 0 #5**)
+
+| Situation | Required action |
+|-----------|------------------|
+| Continuing the **same** worker session | Prefer Task `resume` with prior **agent id** + delta only if platform provides id; still paste **AGENT_CONTEXT** refresh (tip/CI/in-progress). |
+| Chaining after handoff | **Fresh** Task with full `prompt`; mandatory `## Prior worker handoff` (seven sections) + **AGENT_CONTEXT delta** since prior refresh. |
+| **Forbidden** | One-line prompts (“continue queue”, “fix CI”, “ship next slice”); empty `prompt`; spawn without `validate_coordinator_task.py` + `validate_spawn_prompt.py`. |
 
 ## Mandatory spawn shape
 

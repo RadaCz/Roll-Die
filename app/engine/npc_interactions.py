@@ -64,12 +64,18 @@ def npc_id_from_action(action: str) -> str | None:
         return bound_target.group(1)
     if not re.search(
         r"\b(talk|speak|ask|greet|show|explain|tell|present|remember|recall|"
-        r"pamatu|vzpom|mluv|zeptej|promluv|předlož|predloz)\b",
+        r"pamatu|vzpom|mluv\w*|zeptej|zeptám|zeptam|zeptat|ptám|ptam|ptát|ptat|"
+        r"promluv\w*|předlož|predloz)\b",
         folded,
     ):
         return None
-    for npc_id in NPC_HOME:
-        if re.search(rf"\b{npc_id}\b", folded):
+    npc_names = {
+        "caldus": r"caldus(?:e|em|a|ovi)?",
+        "nib": r"nib(?:a|em|ovi|e)?",
+        "mara": r"mara|mary|marou|mare|maru|maro",
+    }
+    for npc_id, names in npc_names.items():
+        if re.search(rf"\b(?:{names})\b", folded):
             return npc_id
     return None
 
@@ -277,6 +283,20 @@ def _caldus_green_hand_lasting_standing_line(flags: dict[str, bool]) -> str:
     return (
         "Caldus closed the Green Hand brass war at this altar — false tolls and fenced shrine metal are done."
     )
+
+
+def _caldus_ferry_lantern_line(flags: dict[str, bool]) -> str:
+    if flags.get("waterway_ferry_lantern_hung"):
+        return (
+            "Caldus glances toward the river road — he heard a quiet ferry lantern now holds "
+            "on the snapped hook, and empty chains read as empty."
+        )
+    if flags.get("waterway_ferry_lantern_refused"):
+        return (
+            "Caldus keeps the brass road closed — he heard you left the snapped ferry lantern "
+            "unlit, and pilgrims still hesitate at empty chains."
+        )
+    return ""
 
 
 def _caldus_silt_heart_echo_line(flags: dict[str, bool]) -> str:
@@ -930,6 +950,14 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             lines.append(
                 "He knows the named silt-heart went still — one fewer jealous pulse under the crossing."
             )
+    if flags.get("waterway_ferry_lantern_hung"):
+        lines.append(
+            "He heard a quiet lantern now hangs on the snapped ferry hook — leftover claw rumors lost their dark."
+        )
+    elif flags.get("waterway_ferry_lantern_refused"):
+        lines.append(
+            "He heard you left the snapped ferry lantern unlit — empty chains still worry pilgrim purses after dark."
+        )
     if flags.get("broken_moon_wharf_complete"):
         if flags.get("broken_moon_sera_defeated"):
             lines.append(
@@ -1120,6 +1148,15 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     elif flags.get("mara_warned") or flags.get("heard_waterway_danger"):
         lines.append(
             "Her earlier waterway warning still stands — stalkers haunt flooded stone even after a boss falls."
+        )
+    if flags.get("waterway_ferry_lantern_hung"):
+        lines.append(
+            "She heard a quiet ferry lantern now hangs on the snapped hook — "
+            "pilgrims can see the empty chains are empty."
+        )
+    elif flags.get("waterway_ferry_lantern_refused"):
+        lines.append(
+            "She still hears pilgrims hesitate at empty ferry chains after you left the lantern unlit."
         )
 
     if flags.get("mc_freed_prisoner"):
@@ -1525,6 +1562,7 @@ def resolve_npc_talk(
         broken_moon_line = _caldus_broken_moon_wharf_line(flags)
         river_brass_line = _caldus_river_brass_line(flags)
         silt_echo_line = _caldus_silt_heart_echo_line(flags)
+        lantern_line = _caldus_ferry_lantern_line(flags)
         coda_ready_line = _caldus_green_hand_coda_ready_line(flags)
         lasting_standing_line = _caldus_green_hand_lasting_standing_line(flags)
         echo_ward_line = _caldus_echo_ward_line(character, flags)
@@ -1541,6 +1579,7 @@ def resolve_npc_talk(
             + ([broken_moon_line] if broken_moon_line else [])
             + ([river_brass_line] if river_brass_line else [])
             + ([silt_echo_line] if silt_echo_line else [])
+            + ([lantern_line] if lantern_line else [])
             + ([coda_ready_line] if coda_ready_line else [])
             + ([lasting_standing_line] if lasting_standing_line else [])
             + ([echo_ward_line] if echo_ward_line else [])

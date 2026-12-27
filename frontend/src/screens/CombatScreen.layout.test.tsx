@@ -216,7 +216,7 @@ describe('CombatScreen layout P0', () => {
         boss_phase: 2,
       },
     };
-    render(
+    const { container } = render(
       <CombatScreen
         character={pitCharacter}
         events={events}
@@ -232,6 +232,44 @@ describe('CombatScreen layout P0', () => {
         onRetryError={vi.fn()}
       />,
     );
-    expect(screen.getByText('The Bell Chorus')).toBeInTheDocument();
+    expect(container.querySelector('.combat-boss-phase')).toHaveTextContent('The Bell Chorus');
+    expect(screen.getByTestId('combat-battlefield-bell-chorus-melee')).toHaveTextContent(
+      'The Bell Chorus',
+    );
+  });
+
+  it('mounts adventure journal when combat ended but combat surface retained for chips', () => {
+    const postVictory: Character = {
+      ...character,
+      in_combat: false,
+      combatant: undefined,
+    };
+    const victoryEvents: JournalEvent[] = [
+      {
+        id: 9,
+        action: 'attack',
+        result: 'Bell Warden is defeated. You gain 120 XP.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    render(
+      <CombatScreen
+        character={postVictory}
+        events={victoryEvents}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('group', { name: 'Combat actions' })).toBeNull();
+    expect(screen.getByRole('log', { name: 'Adventure journal' })).toBeInTheDocument();
+    expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
   });
 });

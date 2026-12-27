@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 _TRAVEL = re.compile(
-    r"\b(travel|go|head|move|cestuj|jdi|vydej se)\b",
+    r"\b(travel|go|head|move|cestuj\w*|cestov\w*|jdi|vydej se)\b",
     re.IGNORECASE,
 )
 _TALK = re.compile(

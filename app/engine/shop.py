@@ -228,7 +228,7 @@ def _best_listing_match(
     verbs: tuple[str, ...],
     listings: tuple[ShopListing, ...],
 ) -> ShopListing | None:
-    if not any(verb in text for verb in verbs):
+    if not any(re.search(rf"\b{re.escape(verb)}\b", text) for verb in verbs):
         return None
     best: ShopListing | None = None
     best_len = 0

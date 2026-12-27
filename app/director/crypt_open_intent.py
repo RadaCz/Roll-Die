@@ -38,7 +38,7 @@ _REVISIT_CLAW_RE = re.compile(
 
 _REVISIT_SARC_RE = re.compile(
     r"(?:inspect|examine|prohléd|prohled|look|kouk).{0,40}"
-    r"(?:cracked|empty|spent).{0,24}(?:sarcophag|sarkof|coffin|rakev|niche|tomb)|"
+    r"(?:cracked|empty|spent|praskl\w*).{0,24}(?:sarcophag|sarkof|coffin|rakev|niche|tomb)|"
     r"(?:sarcophag|sarkof|coffin|rakev|niche).{0,32}(?:again|znovu|still|empty|spent)|"
     r"(?:confirm|check).{0,24}(?:empty\s+niche|cracked\s+sarcophagus)|"
     r"(?:look|kouk|podí[vě]\w*|podiv\w*).{0,24}(?:at|na|se\s+na).{0,24}"

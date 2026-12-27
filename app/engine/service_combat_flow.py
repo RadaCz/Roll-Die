@@ -134,7 +134,13 @@ class CombatFlowSurface:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         if not character.in_combat or monster is None:
-            return TurnResult(action, ["You are not in an active fight."], False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                ["You are not in an active fight."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         blocked = self.require_player_combat_turn(character, action)
         if blocked:
             return blocked, monster
@@ -220,7 +226,13 @@ class CombatFlowSurface:
         defeated_key = monster_template_key(monster)
         character.exploration_cooldown = 1
         level_events, level_up_facts = game._grant_xp(character, monster.reward_xp)
-        events.append(f"{monster.name} is defeated. You gain {monster.reward_xp} XP.")
+        from .ruleset_v1 import MAX_MVP_LEVEL
+
+        if character.level >= MAX_MVP_LEVEL:
+            events.append(f"{monster.name} is defeated.")
+            events.append("You are already at the playable level cap.")
+        else:
+            events.append(f"{monster.name} is defeated. You gain {monster.reward_xp} XP.")
         events.extend(game._chapter_one_boss_rewards(character, defeated_key))
         from .skill_challenges import bandit_captain_defeat_rewards, road_bandit_spare_crossbow
 

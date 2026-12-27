@@ -1,6 +1,6 @@
 import { spellEconomySlot } from '../combat/combatEconomy';
 import type { Character, Spell } from '../types';
-import { spellEffectModeledForPlay } from './spellbook';
+import { spellEffectModeledForPlay, spellSlotsRemainingAtOrAbove } from './spellbook';
 
 /** Section lead — same on mobile sheet and desktop character view. */
 export const SPELL_SECTION_LEAD =
@@ -8,6 +8,24 @@ export const SPELL_SECTION_LEAD =
 
 export const SPELLBOOK_SLOTS_NOTE =
   'Cantrips never use a spell slot. Each leveled spell spends one slot at that level or higher when you cast it.';
+
+/** Compact slot badge for Play composer picker rows (competitor matrix row 2). */
+export function spellPickerSlotBadge(
+  spell: Spell,
+  t: (key: string) => string,
+  character?: Character,
+): string | null {
+  if (spell.level === 0) return null;
+  if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
+    return null;
+  }
+  const level = String(spell.level);
+  if (character) {
+    const left = spellSlotsRemainingAtOrAbove(character, spell.level);
+    return t('Lv. {level} ({left})').replace('{level}', level).replace('{left}', String(left));
+  }
+  return t('Lv. {level}').replace('{level}', level);
+}
 
 export function spellCostLabel(spell: Spell, t: (key: string) => string, character?: Character): string {
   if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {

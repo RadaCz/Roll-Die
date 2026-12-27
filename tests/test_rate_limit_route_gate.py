@@ -3,6 +3,8 @@
 Fails when a required route loses its ``@limiter.limit``, when a new app route
 is neither required nor allowlisted, or when a required route's contract test
 name is missing from ``tests/test_api_rate_limits.py``.
+
+New ``__e2e/*`` hooks must be added to ``RATE_LIMIT_ALLOWLIST`` in ``rate_limit_policy.py``.
 """
 
 from __future__ import annotations

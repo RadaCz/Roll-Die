@@ -19,6 +19,46 @@ def _post_echo_hero(**extra):
     return game, hero
 
 
+def test_fought_echo_quell_hint_does_not_offer_stealth_hush():
+    _game, hero = _post_echo_hero(
+        echo_ward_fought=True,
+        silt_heart_echo_steel=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Quell the ferry silt breach"
+    hint = overlay["objective_hint"].casefold()
+    assert "hush" not in hint
+    assert "fight" in hint
+    assert "bargain" in hint
+
+
+def test_silenced_echo_quell_hint_does_not_offer_bargain():
+    _game, hero = _post_echo_hero(
+        echo_ward_silenced=True,
+        silt_heart_echo_quiet=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Quell the ferry silt breach"
+    hint = overlay["objective_hint"].casefold()
+    assert "bargain" not in hint
+    assert "hush" in hint
+    assert "fight" in hint
+
+
 def test_settled_silt_points_at_nib_when_ledger_hush_active():
     _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
     overlay = chapter_one_objective_overlay(hero)
@@ -54,6 +94,79 @@ def test_warden_coda_objective_deferred_while_silt_heart_open():
     hero.quest_flags[FLAG_FIGHT_ENGAGED] = True
     overlay = chapter_one_objective_overlay(hero)
     assert "Warden" not in overlay.get("objective_label", "")
+
+
+def test_silenced_echo_without_named_silt_points_at_mara():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_silenced=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
+    assert overlay["objective_location"] == "The Sunken Corridor"
+    assert "Sunken Corridor" in overlay["objective_hint"]
+    assert "Underground River" not in overlay["objective_hint"]
+
+
+def test_fought_echo_without_named_silt_points_at_mara():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_fought=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
+    assert overlay["objective_location"] == "The Sunken Corridor"
+    assert "Sunken Corridor" in overlay["objective_hint"]
+    assert "Underground River" not in overlay["objective_hint"]
+    ctx = build_quest_context(hero)
+    assert ctx.get("objective_label") == "Ask Mara about the deeper pulse"
+
+
+def test_fought_echo_silt_hints_do_not_ask_for_bound_memory():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_fought=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Answer the silt-heart pulse"
+    assert "steel" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+
+    hero.quest_flags["silt_heart_echo_attuned"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "listen again" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+    assert "echo charm" not in overlay["objective_hint"].casefold()
+
+    hero.quest_flags["silt_heart_echo_agitated"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "listen again" in overlay["objective_hint"].casefold()
+    assert "strike" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+
+
+def test_silenced_echo_silt_hints_keep_the_quiet_crossing():
+    _game, hero = _post_echo_hero(
+        chapter_one_complete=True,
+        echo_ward_silenced=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("silt_heart_echo_settled")
+    hero.quest_flags["silt_heart_echo_attuned"] = True
+    hero.quest_flags["silt_heart_echo_agitated"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert "quiet crossing" in overlay["objective_hint"].casefold()
+    assert "bound memory" not in overlay["objective_hint"].casefold()
+    assert "steel" not in overlay["objective_hint"].casefold()
 
 
 def test_quest_context_not_empty_after_full_campaign_and_silt():

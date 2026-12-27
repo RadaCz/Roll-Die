@@ -8,7 +8,7 @@
 | Rogue-only Dash | **Partially obsolete** — Rogue also has Cunning Dash (bonus); universal Sprint is separate |
 | Přidá pohyb = rychlost | **SPLNĚNO** via `grant_dash_movement_ft` |
 
-Re-run compliance row-by-row before the next Council review. Combat UX P0: [`COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md).
+Re-run compliance row-by-row before the next Council review. Historical combat UX P0: [`archive/historical/COMBAT_FEEL_P0_REPORT.md`](archive/historical/COMBAT_FEEL_P0_REPORT.md).
 
 ---
 

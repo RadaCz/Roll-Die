@@ -13,7 +13,7 @@
 6. **Master item 16 / Produktová fronta #5 (quality layers)** — done when:
    - [`docs/quality-gate-16-spine.json`](../quality-gate-16-spine.json) has `"status": "DONE"`.
    - § **Test & quality layers reference** in STATE is signed off (machine vs human explicit).
-   - Primary machine spine `frontend/e2e/chapter-one-spine-ui.spec.ts` is scheduled on CI job **`e2e (journey spine)`** (`journey-spine` harness suite).
+   - Primary machine spine `frontend/e2e/chapter-one-spine-ui.spec.ts` is scheduled on CI job **`e2e (chapter one spine)`** (`chapter-one-spine` harness suite).
    - `python tools/agent_gates.py quality-gate-16-contracts` exit **0**; `pytest tests/test_quality_gate_16_spine.py` exit **0**.
    - **Blocks items 17–30:** `clean-commit` → `queue-dod-require` refuses product-path commits matching queue **17–30** until item **16** registry is **DONE** (then still needs `.agent/dod-commit-stamp.json` per item).
 

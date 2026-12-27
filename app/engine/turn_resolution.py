@@ -40,6 +40,62 @@ def attack_outcome(*, natural: int, hit: bool) -> str:
     return "miss"
 
 
+_COMBAT_CHIP_BEAT_KINDS = frozenset(
+    {
+        "attack",
+        "spell_damage",
+        "spell_effect",
+        "healing",
+        "defend",
+        "flee",
+        "disengage",
+        "movement",
+        "dash_action",
+        "cunning_dash",
+        "hide",
+        "action_surge",
+        "preserve_life",
+        "turn_undead",
+        "arcane_recovery",
+        "saving_throw",
+        "damage",
+        "reaction",
+        "check",
+    }
+)
+
+
+def _pins_combat_beat_focus(beat: dict[str, Any]) -> bool:
+    """Whether this beat should update ``combat_beat_focus`` hero/enemy indices."""
+    if beat.get("kind") not in _COMBAT_CHIP_BEAT_KINDS:
+        return False
+    # OA preamble is recorded after the swing (hero) or before it (enemy step-back);
+    # CombatMoment must pin the attack/swing beat, not the label-only reaction row.
+    if beat.get("kind") == "reaction" and beat.get("name") == "opportunity_attack":
+        return False
+    return True
+
+
+def combat_beat_focus(beats: list[dict[str, Any]]) -> dict[str, int]:
+    """Pin hero/enemy beat indices for CombatMoment chip selection on combined turns."""
+    last_hero: int | None = None
+    last_enemy: int | None = None
+    for index, beat in enumerate(beats):
+        if not _pins_combat_beat_focus(beat):
+            continue
+        actor = beat.get("actor")
+        if actor == "hero":
+            last_hero = index
+        elif actor == "enemy":
+            last_enemy = index
+    focus: dict[str, int] = {}
+    if last_hero is not None:
+        focus["last_hero_beat_index"] = last_hero
+    if last_enemy is not None:
+        focus["last_enemy_beat_index"] = last_enemy
+    return focus
+
+
 def attach_participant_hp(
     beat: dict[str, Any],
     *,
@@ -442,6 +498,118 @@ def beat_disengage(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_movement_granted(
+    *,
+    variant: str,
+    movement_granted_ft: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Combat Dash / Cunning Action Dash — movement budget, not distance_ft change."""
+    beat: dict[str, Any] = {
+        "kind": variant,
+        "actor": "hero",
+        "movement_granted_ft": int(movement_granted_ft),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+HIDE_IN_COMBAT_STEALTH_DC = 12
+
+
+def beat_combat_hide(
+    *,
+    stealth_total: int,
+    success: bool,
+    cunning_action: bool = False,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Rogue Hide bonus action — Stealth vs fixed DC (Ch1 house rule)."""
+    beat: dict[str, Any] = {
+        "kind": "hide",
+        "actor": "hero",
+        "stealth_total": int(stealth_total),
+        "dc": HIDE_IN_COMBAT_STEALTH_DC,
+        "success": bool(success),
+        "cunning_action": bool(cunning_action),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_action_surge(
+    *,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Fighter Action Surge — restores main action budget this turn."""
+    beat: dict[str, Any] = {
+        "kind": "action_surge",
+        "actor": "hero",
+        "extra_action": True,
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_preserve_life(
+    *,
+    healing: int,
+    pool_hp: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "preserve_life",
+        "actor": "hero",
+        "healing": int(healing),
+        "pool_hp": int(pool_hp),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_turn_undead(
+    *,
+    dc: int,
+    roll_total: int,
+    save_succeeded: bool,
+    target: str,
+    turned: bool = False,
+    destroyed: bool = False,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "turn_undead",
+        "actor": "hero",
+        "ability": "wisdom",
+        "dc": int(dc),
+        "roll_total": int(roll_total),
+        "save_succeeded": bool(save_succeeded),
+        "target": target,
+    }
+    if turned:
+        beat["turned"] = True
+    if destroyed:
+        beat["destroyed"] = True
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_arcane_recovery(
+    *,
+    slots_restored: dict[int, int],
+    slot_levels_total: int,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "arcane_recovery",
+        "actor": "hero",
+        "slots_restored": dict(slots_restored),
+        "slot_levels_total": int(slot_levels_total),
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_flee(
     *,
     success: bool,
@@ -690,10 +858,79 @@ def finalize_turn_resolution(
                     monster=monster,
                 )
             )
+    dash_kind = result.class_facts.get("kind")
+    if dash_kind in ("dash_action", "cunning_dash"):
+        granted = result.class_facts.get("movement_granted_ft")
+        if granted is not None:
+            beats.append(
+                beat_movement_granted(
+                    variant=str(dash_kind),
+                    movement_granted_ft=int(granted),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    if result.class_facts.get("kind") == "hide":
+        hide_facts = result.class_facts
+        stealth_total = hide_facts.get("stealth_total")
+        if stealth_total is not None:
+            beats.append(
+                beat_combat_hide(
+                    stealth_total=int(stealth_total),
+                    success=bool(hide_facts.get("success")),
+                    cunning_action=bool(hide_facts.get("cunning_action")),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    if result.class_facts.get("kind") == "action_surge":
+        beats.append(
+            beat_action_surge(character=character, monster=monster),
+        )
+    cf_kind = result.class_facts.get("kind")
+    if cf_kind == "preserve_life" and result.class_facts.get("healing") is not None:
+        beats.append(
+            beat_preserve_life(
+                healing=int(result.class_facts["healing"]),
+                pool_hp=int(result.class_facts.get("pool_hp") or 0),
+                character=character,
+                monster=monster,
+            )
+        )
+    elif cf_kind == "turn_undead":
+        facts = result.class_facts
+        if facts.get("dc") is not None and facts.get("roll_total") is not None:
+            beats.append(
+                beat_turn_undead(
+                    dc=int(facts["dc"]),
+                    roll_total=int(facts["roll_total"]),
+                    save_succeeded=bool(facts.get("save_succeeded")),
+                    target=str(facts.get("target") or ""),
+                    turned=bool(facts.get("turned")),
+                    destroyed=bool(facts.get("destroyed")),
+                    character=character,
+                    monster=monster,
+                )
+            )
+    elif cf_kind == "arcane_recovery":
+        restored = result.class_facts.get("slots_restored")
+        total = result.class_facts.get("slot_levels_total")
+        if isinstance(restored, dict) and restored and total is not None:
+            beats.append(
+                beat_arcane_recovery(
+                    slots_restored={int(k): int(v) for k, v in restored.items()},
+                    slot_levels_total=int(total),
+                    character=character,
+                    monster=monster,
+                )
+            )
     # Always attach the versioned outcome envelope — including empty-beat rejections
     # such as range denial — so clients never receive a void resolution.
     if beats:
         existing = dict(result.resolution or {})
         existing["beats"] = beats
+        beat_focus = combat_beat_focus(beats)
+        if beat_focus:
+            existing["combat_beat_focus"] = beat_focus
         result.resolution = existing
     return attach_action_outcome(result, beats=beats or None)

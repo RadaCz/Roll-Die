@@ -11,6 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   completeWizardFighter,
   HOME_HEADING,
+  HOME_NAV,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -42,7 +43,7 @@ for (const [index, width] of WIDTHS.entries()) {
 
     // Wizard continues into Adventure — open Overview for the campaign hub shot.
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await nav.getByRole('button', { name: /^Overview$/i }).click();
+    await nav.getByRole('button', { name: HOME_NAV }).click();
     const overview = page.getByTestId('overview-fantasy-screen');
     await expect(overview).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('overview-location')).toBeVisible();
@@ -54,7 +55,7 @@ for (const [index, width] of WIDTHS.entries()) {
     await pack.scrollIntoViewIfNeeded();
     await expect(pack.getByText(/YOUR PACK|TVŮJ BATOH/i)).toBeVisible();
 
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await page.getByTestId('bottom-nav-campaign').click();
     await waitForAdventureComposerReady(page);
     const illustration = page.getByTestId('play-scene-illustration');
     await expect(illustration).toBeVisible();
@@ -74,13 +75,13 @@ for (const [index, width] of WIDTHS.entries()) {
     // Minimal visual keep: scene-first Play + chips (not Overview/Inventory/Map dump).
     await shot(page, 'play-chips', width);
 
-    await nav.getByRole('button', { name: /^Overview$/i }).click();
+    await nav.getByRole('button', { name: HOME_NAV }).click();
     await page.getByRole('button', { name: /^Map$/i }).click();
     const map = page.getByTestId('map-fantasy-screen');
     await expect(map).toBeVisible({ timeout: 15_000 });
     await expect(map.locator('.map-fantasy-current')).toBeVisible();
 
-    await nav.getByRole('button', { name: /^More$/i }).click();
+    await page.getByTestId('bottom-nav-tools').click();
     await page.getByRole('button', { name: /^Settings\b/i }).click();
     const settings = page.locator('.settings-screen');
     await expect(settings).toBeVisible();

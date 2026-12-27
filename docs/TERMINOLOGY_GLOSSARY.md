@@ -133,10 +133,27 @@
 
 ---
 
+## Campaign codenames (player-facing rename)
+
+| Internal / shorthand | Player-visible (EN) | Persistence |
+|----------------------|----------------------|-------------|
+| `Ch1` | **Chapter One** | — (docs only) |
+| `GH` | **Green Hand** | — (docs only) |
+| `green_hand_*` flags / modules | **Green Hand** | **Stable keys** in saves |
+| `echo_ward_*` | **Echo Ward** | **Stable keys** |
+| `silt_heart_*` | **silt-heart** (journal hyphen) | **Stable keys** |
+| `broken_moon_*` | **The Broken Moon Wharf** | **Stable keys** |
+| Rada `#6a` / `#6b` / `#6c` | green-hand-handoff / echo-ward-continuity / chapter-one-spine-e2e | Queue ids unchanged |
+
+**Map authority:** [`RENAME_MAP_PLAYER_FACING.md`](RENAME_MAP_PLAYER_FACING.md). Engine registry: `app/campaign_display_names.py`.
+
+---
+
 ## Changelog
 
 | Date | Change |
 |------|--------|
+| 2025-12-24 | Campaign codename table; pointer to RENAME_MAP_PLAYER_FACING. |
 | 2025-12-12 | SRD tranche **2–10** definitions; 4=monsters head; billing after block. |
 | 2025-12-12 | EXECUTION_SEQUENCE supersedes parallel queue numbering for order. |
 | 2025-12-12 | Initial glossary — queue consolidation, layer disambiguation, SRD tranche naming (owner docs rebuild). |

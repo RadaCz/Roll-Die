@@ -5,6 +5,7 @@ import {
   localizeEmbeddedSceneNames,
   presentEngineEventLine,
   presentKnownNarrationLine,
+  rewriteLeftoverCzechSkillProse,
 } from './gameDisplay';
 
 /** Engine cooldown lines that must never appear as player-facing prose in CS. */
@@ -21,6 +22,7 @@ const ENGLISH_NPC_SENTENCE =
   /^(?:Caldus|Mara|Nib)(?:'s)?\s+(?:has|have|had|is|are|was|were|glances|nods|watches|looks|offers|says|smiles|already|still)\b/i;
 
 function isEnglishProseLine(line: string): boolean {
+  if (/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(line)) return false;
   if (EN_PROSE_LINE.test(line) || ENGLISH_NPC_SENTENCE.test(line)) return true;
   return (line.match(ENGLISH_NARRATION_MARKERS) ?? []).length >= 2;
 }
@@ -46,7 +48,11 @@ export function presentNarrationProse(text: string, locale: Locale): string {
       return isEnglishProseLine(discovery) ? [] : [discovery];
     }
     const localized = presentKnownNarrationLine(trimmed, locale);
-    if (localized !== trimmed) return isEnglishProseLine(localized) ? [] : [localized];
+    const leftover = rewriteLeftoverCzechSkillProse(localized);
+    if (localized !== trimmed || leftover !== localized) {
+      const shown = leftover !== localized ? leftover : localized;
+      return isEnglishProseLine(shown) ? [] : [shown];
+    }
     if (ENGINE_LINES_IN_PROSE.test(trimmed) || isEnglishProseLine(trimmed)) return [];
     return [line];
   });

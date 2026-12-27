@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Optional local SRD queue helper
 
-**Canonical framework:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §4–§6. The current player stage and [`docs/EXECUTION_SEQUENCE.md`](../../docs/EXECUTION_SEQUENCE.md) remain authoritative. Do not run this helper automatically after every CI success.
+**Canonical framework:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §4–§6. Product queue: [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md). This helper applies only to archived EXECUTION_SEQUENCE §2 SRD rows **5–9**. Do not run automatically after every CI success.
 
 Run the local helper only when one of the legacy SRD rows 5–9 is explicitly the current actionable queue item and exact-tip CI eligibility is needed:
 

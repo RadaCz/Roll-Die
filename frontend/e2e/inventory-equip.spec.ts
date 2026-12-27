@@ -29,8 +29,7 @@ test('character inventory shows wielded weapon without redundant equip action', 
 
   const acVital = characterDefenseValue(page);
   await expect(acVital).toHaveText('18');
-  await page.getByRole('button', { name: /shield/i }).first().click();
-  await page.getByRole('button', { name: /^Unequip shield$/i }).click();
+  await page.getByTestId('inventory-unequip-shield').click();
   await waitForCharacterInventoryIdle(page);
   await expect(acVital).toHaveText('16', { timeout: 20_000 });
 
@@ -39,6 +38,6 @@ test('character inventory shows wielded weapon without redundant equip action', 
   await expect(page.getByText('This weapon is currently wielded.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Equip$/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Adventure$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await expect(page.getByRole('heading', { name: /Whispering|Šeptající/i })).toBeVisible({ timeout: 20_000 });
 });

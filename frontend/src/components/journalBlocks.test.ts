@@ -174,16 +174,36 @@ describe('journalBlocks', () => {
     expect(blocks.some(block => block.kind === 'mechanic' && block.text.startsWith('Průzkum:'))).toBe(true);
   });
 
+  it('keeps Green Hand gold and crate facts visible in the Czech journal', () => {
+    const blocks = splitJournalResult(
+      'Ruce i pohled patří okamžiku.\n\nYou count out 10 gp. Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.\nCustomer rates from the Soft Ledger kept the pier price honest.\nYou gain 50 XP for closing the Broken Moon Wharf crate (bought).',
+      'cs',
+    );
+    const visible = blocks.map(block => block.text).join('\n');
+    expect(visible).toMatch(/10 zl/);
+    expect(visible).toMatch(/bednu zlomeného měsíce/);
+    expect(visible).not.toMatch(/You count out|pockets the hush/i);
+  });
+
   it('does not reintroduce unknown English narration in the Czech journal', () => {
     const knownCaldusLine =
       "Caldus glances at the damp prints you tracked from the flooded corridor — Mara's lantern already marked that same trail under these doors.";
     const unknownCaldusLine =
       'He somehow already sees you mapped a floor in vaulted bells. Spend that echo inside on your first strike.';
-    const result = splitJournalResult(`${knownCaldusLine}\n\n${unknownCaldusLine}`, 'cs');
+    const result = splitJournalResult(`${knownCaldusLine}\n${unknownCaldusLine}`, 'cs');
     const visibleText = result.map(block => block.text).join('\n');
 
     expect(visibleText).toContain('Caldus se podívá na mokré stopy');
     expect(visibleText).not.toMatch(/He somehow|Spend that echo/i);
+  });
+
+  it('keeps unmatched English engine facts visible after Czech narration', () => {
+    const blocks = splitJournalResult(
+      'Pokus o dohodu selže.\n\nThe captain\'s second keeps a hand on their purse. Coin or steel may still settle it.',
+      'cs',
+    );
+    const visible = blocks.map(block => block.text).join('\n');
+    expect(visible).toMatch(/Zástupce kapitána drží ruku na měšci/);
   });
 
   it('preserves Czech prose and English narration in their own locales', () => {

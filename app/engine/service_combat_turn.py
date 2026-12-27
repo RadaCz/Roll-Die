@@ -264,7 +264,13 @@ class CombatEnemyTurn:
         game = self._engine
         if not has_pending_reaction(character) or monster is None:
             return (
-                TurnResult(action, ["There is no reaction window open."], False, costs_adventure_mana=False),
+                TurnResult(
+                    action,
+                    ["There is no reaction window open."],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ),
                 monster,
             )
         pending = dict(character.combat_reaction_pending)
@@ -340,6 +346,7 @@ class CombatEnemyTurn:
                     ["Uncanny Dodge can only be used as a reaction when an attack hits you."],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ),
                 monster,
             )
@@ -350,6 +357,7 @@ class CombatEnemyTurn:
                     ["You cannot use Uncanny Dodge right now."],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ),
                 monster,
             )
@@ -411,6 +419,7 @@ class CombatEnemyTurn:
                     ["Shield can only be cast as a reaction when an attack triggers the window."],
                     False,
                     costs_adventure_mana=False,
+                    action_rejected=True,
                 ),
                 monster,
             )
@@ -419,7 +428,13 @@ class CombatEnemyTurn:
             return combat_action_denied(action, validation_error), monster
         slot_level, slot_lines = spend_shield_slot(character)
         if slot_level is None:
-            return TurnResult(action, slot_lines, False, costs_adventure_mana=False), monster
+            return TurnResult(
+                action,
+                slot_lines,
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
         ok, reason = spend_reaction(character)
         if not ok:
             character.spell_slots[slot_level] = character.spell_slots.get(slot_level, 0) + 1

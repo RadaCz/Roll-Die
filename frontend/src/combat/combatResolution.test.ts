@@ -196,6 +196,135 @@ describe('AC16-4 resolution chips', () => {
     expect(cs.some(c => c.label.includes('Odolnost'))).toBe(true);
   });
 
+  it('surfaces half damage roll on successful Dexterity save spells', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Burning Hands',
+      success: true,
+      damage: 7,
+      damage_rolled: 14,
+      half_damage_on_success: true,
+      dc: 13,
+      ability: 'dexterity',
+    };
+    const en = beatToChips(beat, 'en');
+    const saveChip = en.find(c => c.id === 'spell-save');
+    expect(saveChip?.label).toContain('half damage (14 → 7)');
+    const cs = beatToChips(beat, 'cs');
+    const csSave = cs.find(c => c.id === 'spell-save');
+    expect(csSave?.label).toContain('polovina poškození (14 → 7)');
+  });
+
+  it('surfaces foe HP chip when lethal Inflict Wounds spell attack pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Inflict Wounds',
+      outcome: 'hit',
+      damage: { total: 18 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
+  it('surfaces foe HP chip when lethal Poison Spray pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 12,
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
+  it('surfaces foe HP chip when lethal Scorching Ray multi-attack pins 0 HP on the beat', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Scorching Ray',
+      outcome: 'critical_hit',
+      beam_index: 3,
+      beam_total: 3,
+      damage: { total: 12 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
+  it('keeps earlier Scorching Ray beam chips when combat_beat_focus pins the last ray', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 1,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 14, hp_max: 20 },
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 2,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 8, hp_max: 20 },
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          spell_name: 'Scorching Ray',
+          outcome: 'hit',
+          beam_index: 3,
+          beam_total: 3,
+          damage: { total: 6 },
+          enemy: { name: 'Goblin scout', hp_current: 2, hp_max: 20 },
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 2 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.includes('beam 1/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('beam 2/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('beam 3/3'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('14/20'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('2/20'))).toBe(true);
+  });
+
+  it('surfaces foe HP chip on lethal Eldritch Blast beam beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      spell_name: 'Eldritch Blast',
+      outcome: 'hit',
+      beam_index: 1,
+      beam_total: 2,
+      damage: { total: 7 },
+      enemy: { name: 'Goblin scout', hp_current: 0, hp_max: 7 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'attack-eldritch-beam')).toBe(true);
+    expect(en.some(c => c.id === 'enemy-hp')).toBe(true);
+    expect(en.some(c => c.label.includes('0/7'))).toBe(true);
+  });
+
   it('surfaces Shocking Grasp metal-armor advantage on the attack chip', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',
@@ -322,8 +451,13 @@ describe('AC16-4 resolution chips', () => {
       healing: 7,
     }, 'en');
     expect(cure[0]?.label).toBe('Cure Wounds: +7 HP');
-    const potion = beatToChips({ kind: 'healing', healing: 4 }, 'en');
+    const potion = beatToChips({
+      kind: 'healing',
+      healing: 4,
+      hero: { hp_current: 9, hp_max: 12 },
+    }, 'en');
     expect(potion[0]?.label).toBe('Healing +4');
+    expect(potion.some(chip => chip.label === 'Hero: 9/12 HP')).toBe(true);
   });
 
   it('shows the source, rolled formula, and applied amount for shared bonus-damage beats', () => {
@@ -414,6 +548,94 @@ describe('AC16-4 resolution chips', () => {
       enemy: { name: 'Goblin scout', hp_current: 7, hp_max: 7 },
     }, 'en');
     expect(short[0]?.label).toBe('Sleep: 6 HP pool is not enough for Goblin scout');
+  });
+
+  it('keeps Acid Splash adjacent rider when combat_beat_focus pins the primary save beat', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'spell_damage',
+          subtype: 'saving_throw',
+          actor: 'hero',
+          spell_name: 'Acid Splash',
+          splash_secondary: true,
+          success: false,
+          damage: 2,
+          dc: 14,
+          enemy: { name: 'Goblin scout', hp_current: 5, hp_max: 7 },
+        },
+        {
+          kind: 'spell_damage',
+          subtype: 'saving_throw',
+          actor: 'hero',
+          spell_name: 'Acid Splash',
+          success: false,
+          damage: 3,
+          dc: 14,
+          enemy: { name: 'Hobgoblin soldier', hp_current: 8, hp_max: 11 },
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 1 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.includes('Hobgoblin soldier'))).toBe(true);
+    expect(heroChips.some(c => c.label.includes('Acid splashes an adjacent foe'))).toBe(true);
+    expect(heroChips.filter(c => c.label.includes('Acid Splash: save')).length).toBe(1);
+  });
+
+  it('shows hero OA swing chips when focus pins the attack beat (not preamble)', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'longsword',
+          opportunity_attack: true,
+          attack_roll: { natural: 15, modifier: 5, total: 20 },
+          target_ac: 13,
+          outcome: 'hit',
+          damage: { total: 7 },
+        },
+        { kind: 'reaction', actor: 'hero', name: 'opportunity_attack' },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(true);
+    expect(heroChips.some(c => c.label === 'Opportunity attack')).toBe(false);
+  });
+
+  it('pins hero chips when combat_beat_focus is set on a combined turn', () => {
+    const resolution: TurnResolution = {
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'longsword',
+          attack_roll: { natural: 18, modifier: 5, total: 23 },
+          target_ac: 13,
+          outcome: 'hit',
+          damage: { total: 9 },
+        },
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          weapon: 'scimitar',
+          attack_roll: { natural: 5, modifier: 4, total: 9 },
+          target_ac: 16,
+          outcome: 'miss',
+        },
+      ],
+      combat_beat_focus: { last_hero_beat_index: 0, last_enemy_beat_index: 1 },
+    };
+    const heroChips = chipsFromResolution(resolution, 'en', { chipActor: 'hero' });
+    expect(heroChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(true);
+    expect(heroChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(false);
+    const foeChips = chipsFromResolution(resolution, 'en', { chipActor: 'enemy' });
+    expect(foeChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(true);
+    expect(foeChips.some(c => c.label.toLowerCase().includes('longsword'))).toBe(false);
+    const allChips = chipsFromResolution(resolution, 'en');
+    expect(allChips.some(c => c.label.toLowerCase().includes('scimitar'))).toBe(true);
   });
 
   it('includes movement and shield reaction chips', () => {
@@ -554,6 +776,15 @@ describe('AC16-4 resolution chips', () => {
         beat: { kind: 'spell_effect', spell_name: 'Detect Magic', utility_effect: 'not_modeled' },
         label: 'Detect Magic: effect not yet modeled',
       },
+      {
+        beat: {
+          kind: 'spell_effect',
+          spell_name: 'Charm Person',
+          target: 'Mara',
+          social_advantage: true,
+        },
+        label: 'Charm Person: advantage on your next Persuasion, Deception, or Intimidation check with Mara',
+      },
     ];
     for (const row of cases) {
       expect(beatToChips(row.beat, 'en')[0]?.label).toBe(row.label);
@@ -599,7 +830,7 @@ describe('AC16-4 resolution chips', () => {
       'wisdom save: 16 (other 8; advantage) +2 wisdom +2 proficiency +2 Bless = 22 vs DC 20 — success',
     );
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('16 (druhý 8; výhoda)');
-    expect(beatToChips(beat, 'cs')[0]?.label).toContain('+2 Požehnání = 22 vs OČ 20 — úspěch');
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('+2 Požehnání = 22 vs ST 20 — úspěch');
   });
 
   it('shows disadvantage without inventing a Bless bonus', () => {
@@ -624,6 +855,38 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(beat, 'en')[0]?.label).not.toMatch(/Bless/i);
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('4 (druhý 17; nevýhoda)');
     expect(beatToChips(beat, 'cs')[0]?.label).not.toMatch(/Požehnání/i);
+  });
+
+  it('surfaces hero HP chip on standalone saving_throw beats', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'saving_throw',
+      source_id: 'bell_warden_bell_chorus',
+      ability: 'wisdom',
+      dc: 13,
+      success: false,
+      roll: { natural: 6, modifier: 1, total: 7 },
+      hero: { hp_current: 4, hp_max: 22 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'save')).toBe(true);
+    expect(en.some(c => c.id === 'hero-hp' && c.label === 'Hero: 4/22 HP')).toBe(true);
+  });
+
+  it('surfaces hero HP chip when spell save damage pins post-roll vitals', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      actor: 'hero',
+      spell_name: 'Poison Spray',
+      poison_spray: true,
+      success: false,
+      damage: 8,
+      dc: 13,
+      hero: { hp_current: 0, hp_max: 18 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en.some(c => c.id === 'spell-save')).toBe(true);
+    expect(en.some(c => c.id === 'hero-hp' && c.label === 'Hero: 0/18 HP')).toBe(true);
   });
 
   it('surfaces forced movement without opportunity attack on movement beats', () => {
@@ -651,5 +914,171 @@ describe('AC16-4 resolution chips', () => {
     expect(en.some(c => c.label === 'Teleport — no opportunity attack')).toBe(true);
     const cs = beatToChips(beat, 'cs');
     expect(cs.some(c => c.label === 'Teleport — bez OA')).toBe(true);
+  });
+
+  it('renders combat hide stealth check beats', () => {
+    const success = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      dc: 12,
+      success: true,
+      cunning_action: true,
+    }, 'en');
+    expect(success[0]?.label).toContain('Cunning Action: Hide');
+    expect(success[0]?.label).toContain('Stealth 14 vs DC 12');
+
+    const fail = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 9,
+      dc: 12,
+      success: false,
+      cunning_action: false,
+    }, 'cs');
+    expect(fail[0]?.label).toContain('Skrýt');
+    expect(fail[0]?.label).toContain('odhalen');
+  });
+
+  it('does not invent Hide DC when beat omits dc', () => {
+    const chips = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      success: true,
+      cunning_action: true,
+    }, 'en');
+    expect(chips[0]?.label).toContain('Stealth 14');
+    expect(chips[0]?.label).not.toMatch(/vs DC|vs ST/i);
+  });
+
+  it('appends engine post-effect HP on hide beats', () => {
+    const chips = beatToChips({
+      kind: 'hide',
+      actor: 'hero',
+      stealth_total: 14,
+      dc: 12,
+      success: true,
+      enemy: { name: 'Goblin scout', hp_current: 4, hp_max: 7 },
+      hero: { hp_current: 18, hp_max: 22 },
+    }, 'en');
+    expect(chips.some(c => c.id === 'enemy-hp' && c.label.includes('4/7'))).toBe(true);
+    expect(chips.some(c => c.id === 'hero-hp' && c.label.includes('18/22'))).toBe(true);
+  });
+
+  it('maps Detect Magic scene chips from engine scene field', () => {
+    const bells = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Detect Magic',
+      utility_effect: 'detect_magic',
+      scene: 'vault_bells',
+    }, 'en');
+    expect(bells[0]?.label).toMatch(/maps the bell rhythm/i);
+
+    const redundant = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Detect Magic',
+      utility_effect: 'detect_magic',
+      scene: 'vault_redundant',
+    }, 'cs');
+    expect(redundant[0]?.label).toMatch(/rytmus zvonů už znáš/i);
+  });
+
+  it('renders dash_action and cunning_dash movement-grant beats', () => {
+    const sprint: TurnResolutionBeat = {
+      kind: 'dash_action',
+      actor: 'hero',
+      movement_granted_ft: 30,
+    };
+    expect(beatToChips(sprint, 'en')[0]?.label).toBe('Sprint — +30 ft. movement this turn');
+    expect(beatToChips(sprint, 'cs')[0]?.label).toContain('Sprint');
+    const cunning: TurnResolutionBeat = {
+      kind: 'cunning_dash',
+      actor: 'hero',
+      movement_granted_ft: 30,
+    };
+    expect(beatToChips(cunning, 'en')[0]?.label).toContain('Cunning Action: Dash');
+    expect(beatToChips(cunning, 'cs')[0]?.label).toContain('Lstivá akce: Sprint');
+  });
+
+  it('renders action_surge beat for CombatMoment', () => {
+    const chips = beatToChips({ kind: 'action_surge', actor: 'hero', extra_action: true }, 'cs');
+    expect(chips[0]?.label).toBe('Příval akce — další akce v tomto kole');
+  });
+
+  it('renders preserve_life and turn_undead class beats', () => {
+    const heal = beatToChips({
+      kind: 'preserve_life',
+      actor: 'hero',
+      healing: 5,
+      pool_hp: 10,
+      hero: { hp_current: 10, hp_max: 20 },
+    }, 'cs');
+    expect(heal[0]?.label).toContain('Zachovat život: +5 ŽP');
+    expect(heal.some(c => c.id === 'hero-hp')).toBe(true);
+
+    const turn = beatToChips({
+      kind: 'turn_undead',
+      actor: 'hero',
+      dc: 13,
+      roll_total: 8,
+      save_succeeded: false,
+      turned: true,
+      target: 'Skeleton',
+      enemy: { name: 'Skeleton', hp_current: 12, hp_max: 12 },
+    }, 'cs');
+    expect(turn[0]?.label).toContain('vs ST 13');
+    expect(turn[0]?.label).toContain('obrácen');
+  });
+
+  it('renders Detect Magic sense_magic without perception fallback', () => {
+    const chips = beatToChips({
+      kind: 'spell_effect',
+      spell_name: 'Detect Magic',
+      utility_effect: 'sense_magic',
+      range_ft: 30,
+    }, 'cs');
+    expect(chips[0]?.label).toContain('magické aury');
+    expect(chips[0]?.label).not.toMatch(/vnímání/i);
+  });
+
+  it('never returns empty chips for pinned combat beat kinds', () => {
+    const fixtures: TurnResolutionBeat[] = [
+      { kind: 'attack', actor: 'hero', attack_roll: { total: 15, modifier: 5 }, target_ac: 14, outcome: 'hit', damage: { total: 4, applied: 4 } },
+      { kind: 'saving_throw', actor: 'hero', ability: 'dexterity', dc: 12, success: false, roll: { total: 9, modifier: 2 } },
+      { kind: 'check', actor: 'hero', skill: 'Stealth', dc: 12, success: true, roll: { total: 14, modifier: 4 } },
+      { kind: 'healing', actor: 'hero', healing: 5, source: 'second_wind', hero: { hp_current: 10, hp_max: 20 } },
+      { kind: 'dash_action', actor: 'hero', movement_granted_ft: 30 },
+      { kind: 'hide', actor: 'hero', stealth_total: 12, dc: 12, success: true },
+      { kind: 'action_surge', actor: 'hero', extra_action: true },
+      { kind: 'disengage', actor: 'hero' },
+      { kind: 'defend', actor: 'hero' },
+      { kind: 'flee', actor: 'hero', success: true, roll: { total: 14, modifier: 0 }, dc: 10 },
+      { kind: 'reaction', actor: 'hero', name: 'opportunity_attack' },
+      { kind: 'spell_damage', actor: 'hero', subtype: 'auto_hit', spell_name: 'Fire Bolt', damage: 3 },
+      { kind: 'spell_effect', actor: 'hero', spell_name: 'Detect Magic', sense_magic: true },
+    ];
+    for (const beat of fixtures) {
+      for (const locale of ['en', 'cs'] as const) {
+        expect(beatToChips(beat, locale).length, `${beat.kind} ${locale}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('renders skill check beats for CombatMoment (matches TurnDelta stakes)', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'check',
+      actor: 'hero',
+      skill: 'Athletics',
+      roll: { natural: 12, modifier: 2, total: 14 },
+      dc: 12,
+      success: true,
+    };
+    expect(beatToChips(beat, 'en')[0]).toMatchObject({
+      id: 'check',
+      label: 'Athletics 14 vs DC 12 — success',
+      tone: 'hit',
+    });
+    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Athletics 14 proti ST 12 — úspěch');
   });
 });

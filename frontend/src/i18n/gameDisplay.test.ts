@@ -3,8 +3,10 @@ import {
   displayCreature,
   displayInventoryLabel,
   displayLocation,
+  displayLocationGen,
   displayLocationShort,
   displaySceneApproachesHeading,
+  localizeEmbeddedSceneNames,
   localizeMechanicsLine,
   presentEngineEventLine,
   presentKnownNarrationLine,
@@ -27,6 +29,13 @@ describe('gameDisplay', () => {
     expect(presentKnownNarrationLine(line, 'cs')).toContain('Nejdřív naslouchej');
   });
 
+  it('localizes North Brass Yard atmosphere inside a travel beat', () => {
+    const line = 'Cestuješ do místa Severní mosazný dvůr. Wagon ruts pack green-hand chalk around stacked shrine brass. Vex watches alarms and manifests — disable, deal, investigate, or fight.';
+    expect(presentKnownNarrationLine(line, 'cs')).toContain('Cestuješ do Severního mosazného dvora');
+    expect(presentKnownNarrationLine(line, 'cs')).toContain('Vex hlídá poplachy');
+    expect(presentKnownNarrationLine(line, 'cs')).not.toMatch(/Wagon ruts|disable, deal/);
+  });
+
   it('keeps prose, locations and translated names intact when resolving creature aliases', () => {
     expect(localizeMechanicsLine('force the torch free', 'cs')).toBe('force the torch free');
     expect(localizeMechanicsLine('The Goblin Market', 'cs')).toBe(displayLocation('The Goblin Market', 'cs'));
@@ -39,6 +48,8 @@ describe('gameDisplay', () => {
   it('localizes canonical locations for CS UI', () => {
     expect(displayLocation('The Sunken Corridor', 'cs')).toBe('Potopená chodba');
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');
+    expect(displayLocationGen('The Underground River', 'cs')).toBe('Podzemní řeky');
+    expect(displayLocationGen('The Sunken Corridor', 'cs')).toBe('Potopené chodby');
   });
 
   it('uses compact map names while preserving each full place name elsewhere', () => {
@@ -104,6 +115,20 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine(english, 'en')).toBe(english);
   });
 
+  it('localizes Nib pier gossip after the Broken Moon crate closes', () => {
+    expect(presentKnownNarrationLine(
+      'Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass stopped walking his fences.',
+      'cs',
+    )).toMatch(/Nib prodává amulety/);
+  });
+
+  it('localizes shrine atmosphere after the Broken Moon Wharf goes quiet', () => {
+    expect(presentKnownNarrationLine(
+      'Caldus tends the shrine knowing the Broken Moon Wharf went dark — the north brass road broke at the pier before the river mud stirred.',
+      'cs',
+    )).toMatch(/Caldus hlídá svatyni/);
+  });
+
   it('localizes every repeated known clause in a compound NPC report', () => {
     const clause = 'He somehow already senses you mapped a flaw in the Vault bells — spend that Echo insight on your first strike.';
     const czech = 'Už vycítil, že jsi odhalil slabinu zvonů v Komnatě ozvěn. Využij toto poznání při prvním útoku.';
@@ -114,6 +139,9 @@ describe('gameDisplay', () => {
   it('localizes inventory labels', () => {
     expect(displayInventoryLabel('shortsword', 'cs')).toBe('krátký meč');
     expect(displayInventoryLabel('shortbow', 'cs')).toBe('krátký luk');
+    expect(displayInventoryLabel('Muted brass dust', 'cs')).toBe('ztlumený mosazný prach');
+    expect(displayInventoryLabel('spark residue', 'cs')).toBe('jiskrový zbytek');
+    expect(displayInventoryLabel('Shrine goods ledger', 'cs')).toBe('účetní kniha svatynního zboží');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');
   });
 
@@ -135,6 +163,8 @@ describe('gameDisplay', () => {
     expect(cs).toMatch(/Poškození 6/);
     expect(cs).toMatch(/1\/7 životů/);
     expect(cs.toLowerCase()).not.toContain('modifier');
+    expect(cs.toLowerCase()).not.toContain('mokifier');
+    expect(cs).toMatch(/1k6 \+ úprava/);
     expect(cs.toLowerCase()).not.toContain(' has ');
   });
 
@@ -181,6 +211,12 @@ describe('gameDisplay', () => {
     );
     expect(presentEngineEventLine(levelUp, 'en')).toBe(levelUp);
     expect(presentEngineEventLine(feature, 'en')).toBe(feature);
+    const asiPrompt =
+      'Choose how to use your two ability points: +2 to one ability or +1 to each of two different abilities (maximum 20).';
+    expect(presentEngineEventLine(asiPrompt, 'cs')).toMatch(/2 body vlastností/);
+    expect(
+      presentEngineEventLine('New spells learned or prepared: Magic Missile, Shield.', 'cs'),
+    ).toMatch(/Nová kouzla/);
   });
 
   it('localizes exploration gold and rest facts', () => {
@@ -263,9 +299,33 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/prošlá cesta/i);
-    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toMatch(
-      /Cestuješ do místa Potopená chodba/i,
+    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toBe(
+      'Cestuješ do Potopené chodby.',
     );
+    expect(presentEngineEventLine('You travel to The Underground River.', 'cs')).toBe(
+      'Cestuješ do Podzemní řeky.',
+    );
+    expect(
+      presentEngineEventLine(
+        'A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.',
+        'cs',
+      ),
+    ).toMatch(/zneškodněný tlakový glyf/i);
+    expect(
+      presentEngineEventLine('You gain 75 XP for closing the Green Hand campaign.', 'cs'),
+    ).toMatch(/ukončení tažení Zelené ruky/i);
+    expect(
+      presentEngineEventLine(
+        'You count out 10 gp. The scavengers melt into the tunnels and leave the silt crate.',
+        'cs',
+      ),
+    ).toContain('Sběrači zmizí v tunelech');
+    expect(
+      presentKnownNarrationLine(
+        'Kroky odnesou dál od Podzemní řeka; cesta voní prachem a chladným vzduchem.',
+        'cs',
+      ),
+    ).toContain('od Podzemní řeky');
     expect(
       presentEngineEventLine('Strength Drain: your Strength drops by 2 (now 10).', 'cs'),
     ).toMatch(/Vysátí Síly: Síla klesá o 2 \(teď 10\)/i);
@@ -570,5 +630,324 @@ describe('cellar approach failure Czech presentation', () => {
       'Ask Mara about the brass token, or follow the mark toward the Goblin Market.';
     expect(presentEngineEventLine(next, 'cs')).toMatch(/mosazný žeton/);
     expect(presentEngineEventLine(next, 'cs')).not.toMatch(/\bfollow the mark\b/i);
+  });
+
+  it('localizes fought silt-heart naming, listen, and steel aftermath for CS', () => {
+    const named =
+      'Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.';
+    expect(presentEngineEventLine(named, 'cs')).toMatch(/bahenní srdce/);
+    expect(presentEngineEventLine(named, 'cs')).not.toMatch(/silt-heart|ferry stones/i);
+    const slipped =
+      'Listen again while the rhythm is named, or strike before the remnant climbs. Nib\'s Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.';
+    expect(presentEngineEventLine(slipped, 'cs')).toMatch(/Znovu poslouchej/);
+    expect(presentEngineEventLine(slipped, 'cs')).not.toMatch(/Listen again|bound memory/i);
+    const steel = 'You gain 40 XP for answering the silt-heart echo (steel).';
+    expect(presentEngineEventLine(steel, 'cs')).toMatch(/bahenního srdce/);
+    expect(presentEngineEventLine(steel, 'en')).toBe(steel);
+    const studyFail = 'Investigation check: 4 vs DC 12 — failure.';
+    expect(presentEngineEventLine(studyFail, 'cs')).toMatch(/Test Pátrání/);
+    expect(presentEngineEventLine(studyFail, 'cs')).not.toMatch(/Investigation check/i);
+  });
+
+  it('localizes Caldus river-ledger close, pilgrim watch, and max-level combat aftermath for CS', () => {
+    const close =
+      'Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.';
+    expect(presentEngineEventLine(close, 'cs')).toMatch(/říční|knihu|mosaz/i);
+    expect(presentEngineEventLine(close, 'cs')).not.toMatch(/Steel ended|wet brass/i);
+    const watch =
+      'You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war\'s end.';
+    expect(presentEngineEventLine(watch, 'cs')).toMatch(/mokrou křídu/);
+    expect(presentEngineEventLine(watch, 'cs')).not.toMatch(/wet chalk|runner gossip/i);
+    expect(presentEngineEventLine('Kobold skirmisher is defeated.', 'cs')).toMatch(/poražen/);
+    expect(presentEngineEventLine('You are already at the playable level cap.', 'cs')).toMatch(
+      /hratelném stropu/,
+    );
+    const steelRiver =
+      'Brass foam stains the slick stones where steel ended the echo-touched remnant — the silt-heart is still, and Green Hand gossip drifts back toward Nib\'s stall.';
+    expect(presentEngineEventLine(steelRiver, 'cs')).toMatch(/bahenní srdce/i);
+    expect(presentEngineEventLine(steelRiver, 'cs')).not.toMatch(/silt-heart|Green Hand gossip/i);
+    const fence =
+      'Nib leans close over the stall — pilgrim-watch gossip still rides the market air.';
+    expect(presentEngineEventLine(fence, 'cs')).toMatch(/Nib/);
+    expect(presentEngineEventLine(fence, 'cs')).not.toMatch(/pilgrim-watch gossip/i);
+    const chalk =
+      "Behind Nib's stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.";
+    expect(presentEngineEventLine(chalk, 'cs')).toMatch(/mokré mosazné křídy/i);
+    expect(presentEngineEventLine(chalk, 'cs')).not.toMatch(/wet brass chalk|Green Hand river/i);
+    const gossip =
+      'Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.';
+    expect(presentEngineEventLine(gossip, 'cs')).toMatch(/mokrou mosaznou křídu/i);
+    expect(presentEngineEventLine(gossip, 'cs')).not.toMatch(/wet brass chalk/i);
+    expect(displayInventoryLabel('Wet brass chalk scrap', 'cs')).toBe(
+      'útržek mokré mosazné křídy',
+    );
+    const mara =
+      'Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.';
+    expect(presentEngineEventLine(mara, 'cs')).toMatch(/Mara/);
+    expect(presentEngineEventLine(mara, 'cs')).not.toMatch(/gossip board|fence chalk/i);
+    const scout =
+      'Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.';
+    expect(presentEngineEventLine(scout, 'cs')).toMatch(/bahenní tunel/i);
+    expect(presentEngineEventLine(scout, 'cs')).not.toMatch(/silt tunnel|market gossip/i);
+    const nest = 'The kobold nest breaks — stolen shrine chalk spills into the black water.';
+    expect(presentEngineEventLine(nest, 'cs')).toMatch(/koboldí hnízdo/i);
+    expect(presentEngineEventLine(nest, 'cs')).not.toMatch(/kobold nest breaks/i);
+    const report =
+      'Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.';
+    expect(presentEngineEventLine(report, 'cs')).toMatch(/kameny přívozu/i);
+    expect(presentEngineEventLine(report, 'cs')).not.toMatch(/gossip chalk/i);
+    const ferryWatch =
+      'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.';
+    expect(presentEngineEventLine(ferryWatch, 'cs')).toMatch(/poutníci/i);
+    expect(presentEngineEventLine(ferryWatch, 'cs')).not.toMatch(/guard is visible/i);
+    const open =
+      'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.';
+    expect(presentEngineEventLine(open, 'cs')).toMatch(/Kampaň zůstává otevřená/);
+    expect(presentEngineEventLine(open, 'cs')).not.toMatch(/Chapter One|road ended/i);
+    const closedRoad =
+      'The brass road is closed — Lite and Normal both resolve free text through the engine.';
+    expect(presentEngineEventLine(closedRoad, 'cs')).toMatch(/Lite i Normal řeší volný text přes engine/);
+    expect(presentEngineEventLine(closedRoad, 'cs')).not.toMatch(/prepared chips|připravených čipů/i);
+    const crossing =
+      'Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.';
+    expect(presentEngineEventLine(crossing, 'cs')).toMatch(/Lite i Normal vyhodnotí test dovednosti/);
+    expect(presentEngineEventLine(crossing, 'cs')).not.toMatch(/prepared chips|připravených čipů/i);
+    const cellarQuestion =
+      'Zkoušíš: co je v tomhle sklepě?. V The Whispering Cellar si všímáš kontextu scény — A cold draft curls around the old stone stairs. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.';
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).toMatch(/Šeptajícím sklepě/);
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).toMatch(/Studený průvan/);
+    expect(presentEngineEventLine(cellarQuestion, 'cs')).not.toMatch(/The Whispering Cellar|cold draft/i);
+    const sting =
+      'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.';
+    expect(presentEngineEventLine(sting, 'cs')).toMatch(/18 zl/);
+    expect(presentEngineEventLine(sting, 'cs')).not.toMatch(/chalk tray|claw talk/i);
+    const invent =
+      'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.';
+    expect(presentEngineEventLine(invent, 'cs')).toMatch(/12 zl/);
+    expect(presentEngineEventLine(invent, 'cs')).not.toMatch(/brass chalk smear|lantern path/i);
+    const shrineClosed =
+      'Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.';
+    expect(presentEngineEventLine(shrineClosed, 'cs')).toMatch(/mosaznou cestu uzavřenou/);
+    expect(presentEngineEventLine(shrineClosed, 'cs')).not.toMatch(/brass road closed|buyer search/i);
+    const leftoverDone =
+      'Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.';
+    expect(presentEngineEventLine(leftoverDone, 'cs')).toMatch(/neukázala žádné kupce/);
+    expect(presentEngineEventLine(leftoverDone, 'cs')).not.toMatch(/showed no buyers|brass road closed/i);
+    const lanternWait =
+      'Caldus keeps the brass road closed — leftover pilgrim fear is named and the snapped ferry lantern still waits on the river hook.';
+    expect(presentEngineEventLine(lanternWait, 'cs')).toMatch(/zlomená přívozní lucerna/);
+    expect(presentEngineEventLine(lanternWait, 'cs')).not.toMatch(/snapped ferry lantern|river hook/i);
+    const lanternHung =
+      'A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.';
+    expect(presentEngineEventLine(lanternHung, 'cs')).toMatch(/Tichá lucerna/);
+    expect(presentEngineEventLine(lanternHung, 'cs')).not.toMatch(/empty chains read/i);
+    expect(displayInventoryLabel('ferry lantern', 'cs')).toBe('přívozní lucerna');
+    const leftoverFence =
+      "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.";
+    expect(presentEngineEventLine(leftoverFence, 'cs')).toMatch(/Nibův plot/);
+    expect(presentEngineEventLine(leftoverFence, 'cs')).not.toMatch(/gossip case|Nib's fence/i);
+    const leftoverCrypt =
+      'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.';
+    expect(presentEngineEventLine(leftoverCrypt, 'cs')).toMatch(/mosazná cesta je uzavřená/);
+    expect(presentEngineEventLine(leftoverCrypt, 'cs')).not.toMatch(/brass road is closed|far bank/i);
+    const hungCorridor =
+      "The corridor still breathes under Mara's named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.";
+    expect(presentEngineEventLine(hungCorridor, 'cs')).toMatch(/tichá přívozní lucerna/);
+    expect(presentEngineEventLine(hungCorridor, 'cs')).not.toMatch(/quiet ferry lantern|river hook/i);
+    const hungCrypt =
+      'Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.';
+    expect(presentEngineEventLine(hungCrypt, 'cs')).toMatch(/protějšího břehu/);
+    expect(presentEngineEventLine(hungCrypt, 'cs')).not.toMatch(/far-bank hook|quiet ferry lantern/i);
+    const hungBuyersFail =
+      'Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.';
+    expect(presentEngineEventLine(hungBuyersFail, 'cs')).toMatch(/zavěšená přívozní lucerna/);
+    expect(presentEngineEventLine(hungBuyersFail, 'cs')).not.toMatch(/ask Mara|hung ferry lantern/i);
+    const caldusLantern =
+      'Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.';
+    expect(presentEngineEventLine(caldusLantern, 'cs')).toMatch(/tichá přívozní lucerna/);
+    expect(presentEngineEventLine(caldusLantern, 'cs')).not.toMatch(/quiet ferry lantern|snapped hook/i);
+    const refuseLantern =
+      'You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.';
+    expect(presentEngineEventLine(refuseLantern, 'cs')).toMatch(/bez lucerny/);
+    expect(presentEngineEventLine(refuseLantern, 'cs')).not.toMatch(/without a lantern|empty chains/i);
+    const holdBack = 'You hold back and do nothing — the game state is unchanged.';
+    expect(presentEngineEventLine(holdBack, 'cs')).toMatch(/stav hry se nemění/);
+    expect(presentEngineEventLine(holdBack, 'cs')).not.toMatch(/hold back|game state/i);
+    const maraFear =
+      'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.';
+    expect(presentEngineEventLine(maraFear, 'cs')).toMatch(/skutečnou hrozbu/);
+    expect(presentEngineEventLine(maraFear, 'cs')).not.toMatch(/real threat|empty hooks/i);
+    const corridorPulse =
+      'Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.';
+    expect(presentEngineEventLine(corridorPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(corridorPulse, 'cs')).not.toMatch(/deeper pulse|chapter's question/i);
+    const shrinePulse =
+      'Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(shrinePulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(shrinePulse, 'cs')).not.toMatch(/warning died|deeper pulse/i);
+    const marketPulse =
+      "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.";
+    expect(presentEngineEventLine(marketPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(marketPulse, 'cs')).not.toMatch(/deeper pulse|scavengers whisper/i);
+    const cryptPulse =
+      'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(cryptPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(cryptPulse, 'cs')).not.toMatch(/deeper pulse|binding rope/i);
+    const riverPulse =
+      'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.';
+    expect(presentEngineEventLine(riverPulse, 'cs')).toMatch(/hlubší tep/);
+    expect(presentEngineEventLine(riverPulse, 'cs')).not.toMatch(/deeper pulse|back toward Caldus/i);
+    const leftover =
+      'Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.';
+    expect(presentEngineEventLine(leftover, 'cs')).toMatch(/Podzemní řeky/);
+    expect(presentEngineEventLine(leftover, 'cs')).not.toMatch(/Leftover brass buyers/i);
+  });
+
+  it('localizes Light, Mage Hand, healing potion, and full-health engine lines for CS', () => {
+    const light =
+      'Light: an object you touch sheds bright light in a 20-foot radius. There is no darkness on this map, so your next Perception check has advantage.';
+    expect(presentEngineEventLine(light, 'cs')).toMatch(/Světlo/);
+    expect(presentEngineEventLine(light, 'cs')).not.toMatch(/bright light|Perception/i);
+    expect(presentEngineEventLine(light, 'en')).toBe(light);
+    const mageHand =
+      'Mage Hand: a spectral hand appears within 30 feet. It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage.';
+    expect(presentEngineEventLine(mageHand, 'cs')).toMatch(/Mágova ruka/);
+    expect(presentEngineEventLine(mageHand, 'cs')).not.toMatch(/spectral hand|Dexterity/i);
+    const potion = 'You drink a healing potion and recover 5 HP. Your HP: 10/10.';
+    expect(presentEngineEventLine(potion, 'cs')).toBe(
+      'Vypiješ léčivý lektvar a obnovíš 5 životů. Životy: 10/10.',
+    );
+    expect(presentEngineEventLine('You are already at full health.', 'cs')).toBe('Už máš plné zdraví.');
+    expect(presentEngineEventLine('You have no usable potion.', 'cs')).toBe('Nemáš použitelný lektvar.');
+    expect(presentEngineEventLine('There is no shop here.', 'cs')).toBe('Tady žádný obchod není.');
+    expect(
+      presentEngineEventLine(
+        'Hide — you melt into cover (Stealth 22). Your next strike has advantage.',
+        'cs',
+      ),
+    ).toMatch(/Schováš se/);
+    expect(
+      presentEngineEventLine(
+        'Hide — you fail to find cover (Stealth 9). You are exposed.',
+        'cs',
+      ),
+    ).toMatch(/Nedaří se ti schovat/);
+    expect(
+      presentEngineEventLine(
+        'Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage.',
+        'cs',
+      ),
+    ).toMatch(/nevýhodu/);
+    expect(
+      presentEngineEventLine(
+        'You advance 15 ft — now 0 ft from Bell Warden. Movement remaining: 15 ft.',
+        'cs',
+      ),
+    ).toMatch(/Přiblížíš se/);
+    expect(presentEngineEventLine("Bell Warden's attack misses.", 'cs')).toBe('Strážce zvonu mine.');
+    expect(presentEngineEventLine('Quest complete.', 'cs')).toBe('Úkol splněn.');
+    expect(
+      presentEngineEventLine(
+        "Chapter complete: the shrine's bells fall silent. You claim 25 gold from the vault and earn a clear route back to the surface.",
+        'cs',
+      ),
+    ).toMatch(/Kapitola dokončena/);
+    expect(
+      presentEngineEventLine("Bell Warden's attack hits you for 11. Your HP: 23/36.", 'cs'),
+    ).toBe('Strážce zvonu tě zasáhne za 11. Tvoje HP: 23/36.');
+    expect(
+      presentEngineEventLine(
+        "Combat shift — The Bell Chorus: the Bell Warden's shackled bells ring in a deafening chorus!",
+        'cs',
+      ),
+    ).toMatch(/Sbor zvonů/);
+    expect(presentEngineEventLine('Combat opens at 60 ft.', 'cs')).toBe('Boj začíná na 60 stop.');
+    expect(presentEngineEventLine("Kobold skirmisher's ranged attack misses.", 'cs')).toBe(
+      'Koboldí záškodník mine střelou.',
+    );
+    expect(presentEngineEventLine('Choose your next action.', 'cs')).toBe('Zvol další akci.');
+    expect(
+      presentEngineEventLine('Second Wind restores 8 HP (1d10+4). Your HP: 21/36.', 'cs'),
+    ).toMatch(/Druhý dech obnoví 8/);
+    expect(
+      presentEngineEventLine(
+        'The bandit captain falls. You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.',
+        'cs',
+      ),
+    ).toMatch(/Velitel loupežníků padne/);
+    expect(
+      presentEngineEventLine('You gain 50 XP for securing proof of the stolen shrine goods.', 'cs'),
+    ).toMatch(/zajištění důkazu o ukradeném chrámovém zboží/);
+    expect(
+      presentEngineEventLine(
+        'The shrine feels settled, yet Caldus watches the door — he still waits to hear how the Bell Warden fell.',
+        'cs',
+      ),
+    ).toMatch(/Caldus hlídá dveře/);
+    expect(
+      presentEngineEventLine(
+        "Caldus listens as you describe the Bell Warden's fall. Relief softens his face.",
+        'cs',
+      ),
+    ).toMatch(/pád Strážce zvonu/);
+    expect(
+      presentEngineEventLine(
+        'You count out 8 gp. Rell pockets the coin and drops the bell rope.',
+        'cs',
+      ),
+    ).toMatch(/Odpočítáš 8 zl/);
+    expect(presentEngineEventLine('Alerted bandit captain is defeated. You gain 80 XP.', 'cs')).toBe(
+      'Poplachovaný velitel loupežníků je poražen. Získáváš 80 XP.',
+    );
+    expect(presentEngineEventLine('Saving throw — Wisdom. DC 13.', 'cs')).toBe(
+      'Záchranný hod — Moudrost. ST 13.',
+    );
+    expect(presentEngineEventLine('New class features: Action Surge.', 'cs')).toBe(
+      'Nové schopnosti: Akční vlna.',
+    );
+    expect(presentEngineEventLine('New class features: Extra Attack.', 'cs')).toBe(
+      'Nové schopnosti: Extra útok.',
+    );
+    expect(
+      presentEngineEventLine(
+        'You advance 15 ft — now 0 ft from Alerted bandit captain. Movement remaining: 15 ft.',
+        'cs',
+      ),
+    ).toBe('Přiblížíš se o 15 stop — teď 0 stop od Poplachovaného velitele loupežníků. Zbývá pohyb: 15 stop.');
+    expect(
+      presentEngineEventLine(
+        'Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in the Forgotten Crypt, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.',
+        'cs',
+      ),
+    ).toMatch(/Ozvěnová stráž/);
+    expect(presentEngineEventLine('Pokus o persuade rell to drop the toll selže.', 'cs')).toBe(
+      'Pokus přesvědčit Rella, ať pustí mýto selže.',
+    );
+    expect(
+      presentEngineEventLine('Ustoupíš o 15 stop — teď 20 stop od Stínu. Zbývá pohyb: 15 stop.', 'cs'),
+    ).toBe('Ustoupíš o 15 stop — teď 20 stop od Stínu. Zbývá pohyb: 15 stop.');
+    expect(presentEngineEventLine('Zkoušíš bind the Ozvěnová stráž, ale pokus se nepovede.', 'cs')).toBe(
+      'Zkoušíš svázat Ozvěnovou stráž, ale pokus se nepovede.',
+    );
+    expect(
+      presentEngineEventLine('Opportunity attack — Shadow lashes out as you withdraw.', 'cs'),
+    ).toBe('Útok příležitosti — Stín udeří, když ustupuješ.');
+    expect(
+      presentEngineEventLine(
+        'Zkoušíš: cestovat do Tábora banditů. V The Goblin Market si všímáš kontextu scény — Nib minds his stall of mismatched charms. The stolen shrine bell is no longer his problem to hawk. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.',
+        'cs',
+      ),
+    ).toBe(
+      'Zkoušíš: cestu do Tábora loupežníků. Na Gobliním trhu si všímáš kontextu scény — Nib se stará o stánek s nesourodými amulety. Ukradený chrámový zvon už není jeho starost k přeprodání. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.',
+    );
+    expect(
+      presentEngineEventLine(
+        'Tábor banditů přestane lovit mosaz Zelené ruky — prozatím.',
+        'cs',
+      ),
+    ).toBe('Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.');
+    expect(
+      localizeEmbeddedSceneNames('Zbraň najde cíl a Alerted Bandita Captain sykne bolestí.', 'cs'),
+    ).toContain('Poplachovaný velitel loupežníků');
   });
 });

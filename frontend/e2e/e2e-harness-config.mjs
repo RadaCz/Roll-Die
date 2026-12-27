@@ -13,20 +13,20 @@ export const E2E_EXPECTED_LLM_PROVIDER = 'fallback';
 export const E2E_EXPECTED_RNG_SEED = '27';
 export const E2E_EXPECTED_APP_ENV = 'test';
 export const CI_E2E_MATRIX_SUITES = [
-  'critical',
-  'journey-spine',
-  'journey-rogue',
-  'journey-fighter',
-  'journey-cleric',
-  'journey-wizard',
-  'journey-alt',
-  'regression-combat',
+  'chapter-one-critical',
+  'chapter-one-spine',
+  'chapter-one-rogue',
+  'chapter-one-fighter',
+  'chapter-one-cleric',
+  'chapter-one-wizard',
+  'chapter-one-alternate',
+  'regression-combat-saves',
   'regression-open-intent',
-  'regression-class-slices',
-  'regression-coupling-smoke',
-  'responsive',
-  'visual',
-  'extended',
+  'regression-class-cellar',
+  'regression-resume-inventory',
+  'responsive-layout',
+  'visual-play-screen',
+  'extended-smoke',
 ];
 export const LONG_JOURNEY_SPEC_MS = 240_000;
 
@@ -36,31 +36,42 @@ export const DEDICATED_SPECS = {
   chapterOne: 'e2e/chapter-one-quest.spec.ts',
   chapterOneComplete: 'e2e/chapter-one-complete-ui.spec.ts',
   bellWarden: 'e2e/bell-warden-ui.spec.ts',
-  defeatRecovery: 'e2e/fallen.spec.ts',
+  defeatRecovery: 'e2e/defeat-recovery.spec.ts',
   combatReactions: 'e2e/combat-reactions.spec.ts',
+  /** Phase 1 #3 — combined-turn CombatMoment chips + foe counter survive reload. */
+  combatCombinedTurnChips: 'e2e/combat-combined-turn-chips.spec.ts',
+  /** Phase 1 #3 — lethal goblin scout: chips + journal on retain, composer after victory dismiss. */
+  combatLethalVictoryPlayerPath: 'e2e/combat-lethal-victory-player-path.spec.ts',
+  /** Phase 1 #3 — lethal goblin scout 7 HP: wizard Poison Spray save-fail chips before victory dismiss. */
+  combatLethalSpellSaveFailPlayerPath: 'e2e/combat-lethal-spell-save-fail-player-path.spec.ts',
+  combatClarityClassPlaypass: 'e2e/combat-clarity-class-playpass.spec.ts',
+  /** Phase 1 #4 — cs metres on battlefield track + tactics strip after Advance + reload. */
+  combatUnitsMetres: 'e2e/combat-units-metres.spec.ts',
+  /** Phase 1 #4 — 320px tactical rail layout (movement nowrap, deck denial). */
+  combatTiles320: 'e2e/combat-tiles-320.spec.ts',
   ghoul: 'e2e/ghoul-paralysis-combat.spec.ts',
   savingThrow: 'e2e/saving-throw-combat.spec.ts',
   spellSave: 'e2e/spell-save-combat.spec.ts',
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
-  adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
-  playFantasyVisualSlice: 'e2e/play-fantasy-visual-slice.spec.ts',
-  fantasyCombatCharacterVisualSlice: 'e2e/fantasy-combat-character-visual-slice.spec.ts',
+  adventureChronicleScreenshots: 'e2e/adventure-chronicle-visuals.spec.ts',
+  playFantasyVisualSlice: 'e2e/fantasy-play-visuals.spec.ts',
+  fantasyCombatCharacterVisualSlice: 'e2e/narrow-combat-character-visuals.spec.ts',
   fantasyHubFeel: 'e2e/fantasy-hub-feel.spec.ts',
   /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
-  openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
+  openIntentCellarUi: 'e2e/cellar-open-intent-ui.spec.ts',
   /** Phase 3 Mara composer UI — regression suite (wizard → corridor → talk). */
-  openIntentMaraUi: 'e2e/open-intent-npc-mara-ui-playpass.spec.ts',
+  openIntentMaraUi: 'e2e/mara-corridor-open-intent-ui.spec.ts',
   /** P1-4 combat ↔ exploration continuity (explore → fight → scene + reload). */
   combatExplorationContinuity: 'e2e/combat-exploration-continuity.spec.ts',
   /** P1-2c bandit mercy → Market/Shrine Nib+Caldus continuity. */
   banditMercyNibContinuity: 'e2e/bandit-mercy-nib-continuity.spec.ts',
   /** Bandit Camp help/refuse playable aftermath (UI chips + Scene Context). */
-  banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui-playpass.spec.ts',
+  banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui.spec.ts',
   /** Shrine altar respect/take → Market pilgrim favor / coin wash. */
-  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui-playpass.spec.ts',
+  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui.spec.ts',
   /** Vault captive free/abandon → distinct Pit Scene Context + reload. */
-  vaultCaptivePitUi: 'e2e/vault-captive-pit-ui-playpass.spec.ts',
+  vaultCaptivePitUi: 'e2e/vault-captive-pit-ui.spec.ts',
   /** One session: Crypt → captive clarify/free → Bell Warden → Caldus echo. */
   chapterOneSpine: 'e2e/chapter-one-spine-ui.spec.ts',
   /** Sunken Corridor Open Intent free text (CS listen / EN stalker). */
@@ -87,6 +98,8 @@ export const DEDICATED_SPECS = {
   wizardShockingGraspMetal: 'e2e/wizard-shocking-grasp-metal.spec.ts',
   /** Harness wizard: Acid Splash secondary target chip with adjacent goblin. */
   wizardAcidSplash: 'e2e/wizard-acid-splash.spec.ts',
+  /** Harness wizard: Poison Spray Constitution save rider chip. */
+  wizardPoisonSpray: 'e2e/wizard-poison-spray.spec.ts',
   /** Human rogue Mini App: cellar free text dismantles the spare dagger. */
   rogueDismantleDagger: 'e2e/rogue-dismantle-dagger.spec.ts',
   /** Human rogue: pack card dismantles the spare dagger into a white shard. */
@@ -101,40 +114,40 @@ export const DEDICATED_SPECS = {
   greenCraftedImbue: 'e2e/green-crafted-imbue.spec.ts',
   /** Human rogue: one green, the first shadow's spark, imbue the worn shortsword. */
   rogueSparkImbue: 'e2e/rogue-spark-imbue.spec.ts',
-  /** Phase 2 Fighter Vertical Finish: Dueling + Second Wind + Action Surge → chapter complete. */
+  /** Chapter One fighter vertical finish: Dueling + Second Wind + Action Surge → chapter complete. */
   fighterDuelingFinish: 'e2e/fighter-dueling-finish.spec.ts',
-  /** Phase 2 Cleric Vertical Finish: Channel Turn Undead + Sacred Flame → chapter complete. */
+  /** Chapter One cleric vertical finish: Channel Turn Undead + Sacred Flame → chapter complete. */
   clericChannelFinish: 'e2e/cleric-channel-finish.spec.ts',
-  /** Phase 2 Wizard Vertical Finish: Fire Bolt cantrip floor → chapter complete. */
+  /** Chapter One wizard vertical finish: Fire Bolt cantrip floor → chapter complete. */
   wizardCantripFinish: 'e2e/wizard-cantrip-finish.spec.ts',
   /** Phase 3A Bandit Open Intent: free-text camp → evidence → Caldus → reload. */
-  phase3aBanditOpenIntent: 'e2e/phase3a-bandit-open-intent.spec.ts',
+  phase3aBanditOpenIntent: 'e2e/bandit-camp-open-intent.spec.ts',
   /** Alternate Ch1: altar take → help bandit → abandon captive → Caldus → reload. */
   chapterOneAlternatePath: 'e2e/chapter-one-alternate-path.spec.ts',
   /** Optional Echo-shard vault spend → first Warden attack advantage in beats/chips. */
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
-  /** Main RC: one session UI Ch1 → GH → Echo bind → shrine continue (no story-seed). */
-  campaignContinuousSameHero: 'e2e/campaign-continuous-same-hero-ui.spec.ts',
-  /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
-  campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
-  /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1Silence: 'e2e/campaign-ch1-silence-ui.spec.ts',
-  /** Ch1 natural closure → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1Fight: 'e2e/campaign-ch1-fight-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo bind → shrine charm chain. */
-  campaignCh1ClericBind: 'e2e/campaign-ch1-cleric-bind-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1ClericSilence: 'e2e/campaign-ch1-cleric-silence-ui.spec.ts',
-  /** Ch1 natural closure (cleric) → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1ClericFight: 'e2e/campaign-ch1-cleric-fight-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo bind → shrine charm chain. */
-  campaignCh1WizardBind: 'e2e/campaign-ch1-wizard-bind-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo silence → Caldus recall + muted brass economy. */
-  campaignCh1WizardSilence: 'e2e/campaign-ch1-wizard-silence-ui.spec.ts',
-  /** Ch1 natural closure (wizard) → GH spine → Echo fight → Caldus recall + muted brass economy. */
-  campaignCh1WizardFight: 'e2e/campaign-ch1-wizard-fight-ui.spec.ts',
+  /** Main RC: one session UI Chapter One → Green Hand → Echo Ward bind → shrine continue (no story-seed). */
+  campaignContinuousSameHero: 'e2e/chapter-one-same-hero-ui.spec.ts',
+  /** Chapter One natural closure → Green Hand spine → Echo Ward accept → crypt bind. */
+  campaignCh1Entry: 'e2e/chapter-one-rogue-entry-ui.spec.ts',
+  /** Chapter One closure → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
+  campaignCh1Silence: 'e2e/chapter-one-rogue-silence-ui.spec.ts',
+  /** Chapter One closure → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
+  campaignCh1Fight: 'e2e/chapter-one-rogue-fight-ui.spec.ts',
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward bind → shrine charm chain. */
+  campaignCh1ClericBind: 'e2e/chapter-one-cleric-bind-ui.spec.ts',
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
+  campaignCh1ClericSilence: 'e2e/chapter-one-cleric-silence-ui.spec.ts',
+  /** Chapter One closure (cleric) → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
+  campaignCh1ClericFight: 'e2e/chapter-one-cleric-fight-ui.spec.ts',
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward bind → shrine charm chain. */
+  campaignCh1WizardBind: 'e2e/chapter-one-wizard-bind-ui.spec.ts',
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
+  campaignCh1WizardSilence: 'e2e/chapter-one-wizard-silence-ui.spec.ts',
+  /** Chapter One closure (wizard) → Green Hand spine → Echo Ward fight → Caldus recall + muted brass economy. */
+  campaignCh1WizardFight: 'e2e/chapter-one-wizard-fight-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   echoCharmConsequence: 'e2e/echo-charm-consequence-ui.spec.ts',
@@ -185,11 +198,11 @@ export const DEDICATED_SPECS = {
   vaultSageResearchFreeTextUi: 'e2e/vault-sage-research-free-text-ui.spec.ts',
   riverHermitDiscoveryFreeTextUi: 'e2e/river-hermit-discovery-free-text-ui.spec.ts',
   /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
-  alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
+  alphaChapterUiStageCellar: 'e2e/chapter-one-stage-cellar-ui.spec.ts',
   /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
-  alphaChapterUiStageMarket: 'e2e/alpha-chapter-ui-stage-market.spec.ts',
+  alphaChapterUiStageMarket: 'e2e/chapter-one-stage-market-ui.spec.ts',
   /** Alpha 1.0 Stage C — Vault → Bell Warden → chapter complete + Caldus ending. */
-  alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
+  alphaChapterUiStageFinale: 'e2e/chapter-one-stage-finale-ui.spec.ts',
   /** Mocked Telegram + storage resume (reload / kill); not physical WebView. */
   telegramWebviewResume: 'e2e/telegram-webview-resume.spec.ts',
   /** Continue / Map / Quests nav anchor — one phase per regression shard + extended. */
@@ -238,20 +251,26 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.chapterOneComplete]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
   [DEDICATED_SPECS.defeatRecovery]: 90_000,
   [DEDICATED_SPECS.combatReactions]: 120_000,
+  [DEDICATED_SPECS.combatCombinedTurnChips]: 180_000,
+  [DEDICATED_SPECS.combatLethalVictoryPlayerPath]: 180_000,
+  [DEDICATED_SPECS.combatLethalSpellSaveFailPlayerPath]: 180_000,
+  [DEDICATED_SPECS.combatClarityClassPlaypass]: 300_000,
+  [DEDICATED_SPECS.combatUnitsMetres]: 180_000,
+  [DEDICATED_SPECS.combatTiles320]: 180_000,
   [DEDICATED_SPECS.ghoul]: GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS,
   [DEDICATED_SPECS.savingThrow]: 120_000,
   [DEDICATED_SPECS.spellSave]: 120_000,
-  'e2e/playtest-5-screenshots.spec.ts': 720_000,
-  'e2e/playtest-5-mobile-ui.spec.ts': 300_000,
-  'e2e/playtest-6-screenshots.spec.ts': 720_000,
-  'e2e/playtest-6-mobile-spells.spec.ts': 360_000,
-  'e2e/playtest-7-screenshots.spec.ts': 720_000,
-  'e2e/combat-p0a-spell-range-screenshots.spec.ts': 720_000,
+  'e2e/wizard-creation-screenshots.spec.ts': 720_000,
+  'e2e/wizard-creation-mobile-layout.spec.ts': 300_000,
+  'e2e/character-spell-screenshots.spec.ts': 720_000,
+  'e2e/spell-picker-mobile-layout.spec.ts': 360_000,
+  'e2e/character-sheet-detail-screenshots.spec.ts': 720_000,
+  'e2e/combat-spell-range-screenshots.spec.ts': 720_000,
   'e2e/combat-units-metres-screenshots.spec.ts': 720_000,
   'e2e/combat-tiles-320-screenshots.spec.ts': 720_000,
   'e2e/combat-text-batch-2-screenshots.spec.ts': 720_000,
   'e2e/bandit-ledger-payoff.spec.ts': 300_000,
-  'e2e/adventure-chronicle-nib-discount.spec.ts': 300_000,
+  'e2e/nib-discount-chronicle.spec.ts': 300_000,
   'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
@@ -274,6 +293,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.wizardChillTouch]: 180_000,
   [DEDICATED_SPECS.wizardShockingGraspMetal]: 180_000,
   [DEDICATED_SPECS.wizardAcidSplash]: 180_000,
+  [DEDICATED_SPECS.wizardPoisonSpray]: 180_000,
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.rogueDismantlePack]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
@@ -328,17 +348,17 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.telegramWebviewResume]: 240_000,
   [DEDICATED_SPECS.continueMapQuestsNav]: 120_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 600_000,
-  'e2e/ac15-screenshots.spec.ts': 180_000,
+  'e2e/narrow-first-session-ui.spec.ts': 180_000,
   'e2e/class-identity.spec.ts': 240_000,
   'e2e/cleric-channel-divinity.spec.ts': 300_000,
   'e2e/combat-action-economy.spec.ts': 240_000,
   'e2e/combat-sprint.spec.ts': 240_000,
-  'e2e/first-session-living.spec.ts': 240_000,
+  'e2e/first-session-npc-chain.spec.ts': 240_000,
   'e2e/level-progression.spec.ts': 600_000,
   'e2e/market-sell-ui.spec.ts': 300_000,
   'e2e/rogue-cunning-action.spec.ts': 300_000,
   'e2e/inventory-gameplay.spec.ts': 300_000,
-  'e2e/playtest-4-action-retry.spec.ts': 180_000,
+  'e2e/action-retry-clarify.spec.ts': 180_000,
   'e2e/combat-paralyzed-screenshots.spec.ts': 120_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
@@ -408,8 +428,8 @@ export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
 /**
- * Five phases (same count as wizard): primary Ch1 finish + bind/silence/fight campaign
- * UI specs + narrow echo-ward bind. Wall-clock was dominated by GH spine skill polls on
+ * Five phases (same count as wizard): primary Chapter One finish + bind/silence/fight campaign
+ * UI specs + narrow echo-ward bind. Wall-clock was dominated by Green Hand spine skill polls on
  * cleric natural-closure seed 2 — not extra specs vs wizard (fighter/rogue shard fewer).
  */
 export const JOURNEY_CLERIC_PHASES = [
@@ -453,12 +473,24 @@ export const CONTINUE_MAP_QUESTS_NAV_PHASE = dedicatedSpecPhase(
 );
 
 /** Combat saves shard — expanded from whole combat-saves project. */
-const REGRESSION_COMBAT_BODY = expandCombatSavesPhases([['--project=combat-saves']]);
+const REGRESSION_COMBAT_BODY = [
+  ...expandCombatSavesPhases([['--project=combat-saves']]),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatCombinedTurnChips, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatLethalVictoryPlayerPath, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatLethalSpellSaveFailPlayerPath, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatClarityClassPlaypass, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatUnitsMetres, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatTiles320, '--retries=0'),
+];
 export const REGRESSION_COMBAT_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...REGRESSION_COMBAT_BODY];
 
 /** Open Intent + moral aftermath + travel corridors. */
 const REGRESSION_OPEN_INTENT_BODY = [
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
+  // The authored Cellar Open Intent playpass is a dedicated spec and must be
+  // scheduled here; keeping it only in DEDICATED_SPECS silently excluded it
+  // from every CI suite.
+  dedicatedSpecPhase(DEDICATED_SPECS.openIntentCellarUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'),
@@ -493,6 +525,7 @@ const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.wizardChillTouch, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardShockingGraspMetal, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardAcidSplash, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardPoisonSpray, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantlePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFuse, '--retries=0'),
@@ -522,12 +555,12 @@ const REGRESSION_COUPLING_SMOKE_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
-  ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/action-retry-clarify.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
   ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-paralyzed-screenshots.spec.ts'],
-  dedicatedSpecPhase('e2e/adventure-chronicle-screenshots.spec.ts'),
-  dedicatedSpecPhase('e2e/fantasy-combat-character-visual-slice.spec.ts'),
+  dedicatedSpecPhase('e2e/adventure-chronicle-visuals.spec.ts'),
+  dedicatedSpecPhase('e2e/narrow-combat-character-visuals.spec.ts'),
 ];
 export const REGRESSION_COUPLING_SMOKE_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
@@ -543,12 +576,13 @@ export const REGRESSION_PHASES = [
   ...REGRESSION_COUPLING_SMOKE_BODY,
 ];
 
-/** Job C — Responsive layout usability 320–430 (+ combat deck tap authority on narrow widths). */
+/** Job C — Responsive layout usability 320–430 (+ Rada #5a/#5b narrow combat/hub clearance). */
 export const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-play-ia-gaps.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
-  ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/narrow-first-session-ui.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/mobile-viewports.spec.ts'],
   ['--project=e2e-dedicated', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
 ];
 
@@ -558,20 +592,20 @@ export const RESPONSIVE_PHASES = [
  * (Continue resume screenshots live on ac15 in responsive.)
  */
 export const SCREENSHOT_ARCHIVE_SPECS = [
-  'ac18-before-snapshot.spec.ts',
-  'ac18-character-screenshots.spec.ts',
-  'ac18-pr-screenshots.spec.ts',
-  'combat-p0a-spell-range-screenshots.spec.ts',
-  'combat-pr3-screenshots.spec.ts',
+  'character-sheet-before-snapshot.spec.ts',
+  'character-sheet-screenshots.spec.ts',
+  'character-sheet-pr-screenshots.spec.ts',
+  'combat-spell-range-screenshots.spec.ts',
+  'combat-pr3-visuals.spec.ts',
   'combat-result-card-screenshots.spec.ts',
   'combat-sprint-screenshots.spec.ts',
   'combat-text-batch-2-screenshots.spec.ts',
-  'combat-v2-screenshots.spec.ts',
-  'loc-tvorba-screenshots.spec.ts',
-  'playtest-5-screenshots.spec.ts',
-  'playtest-6-screenshots.spec.ts',
-  'playtest-7-screenshots.spec.ts',
-  'text-batch-1-screenshots.spec.ts',
+  'combat-v2-visuals.spec.ts',
+  'location-creation-screenshots.spec.ts',
+  'wizard-creation-screenshots.spec.ts',
+  'character-spell-screenshots.spec.ts',
+  'character-sheet-detail-screenshots.spec.ts',
+  'ui-text-batch-screenshots.spec.ts',
 ];
 
 /** Job D — minimal visual proofs: scene-first Play + chips. */
@@ -582,18 +616,18 @@ export const VISUAL_PHASES = [
 
 /** Specs owned by other suites — excluded from extended smoke batch. */
 export const SMOKE_OWNED_ELSEWHERE = new Set([
-  'railway-live-smoke.spec.ts',
+  'deployed-app-health.spec.ts',
   'cellar-panel-puzzle.spec.ts',
   'inventory-gameplay.spec.ts',
-  'playtest-4-action-retry.spec.ts',
+  'action-retry-clarify.spec.ts',
   'combat-flee-failed-turn.spec.ts',
   'bandit-camp-skill.spec.ts',
   'play-layout.spec.ts',
   'mobile-text-first.spec.ts',
-  'ac15-screenshots.spec.ts',
+  'narrow-first-session-ui.spec.ts',
   'combat-paralyzed-screenshots.spec.ts',
-  'adventure-chronicle-screenshots.spec.ts',
-  'fantasy-combat-character-visual-slice.spec.ts',
+  'adventure-chronicle-visuals.spec.ts',
+  'narrow-combat-character-visuals.spec.ts',
   ...SCREENSHOT_ARCHIVE_SPECS,
 ]);
 
@@ -628,6 +662,26 @@ export function extendedSmokePhases() {
 export const EXTENDED_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...extendedSmokePhases()];
 
 export const SUITE_PHASES = {
+  'chapter-one-critical': CRITICAL_PHASES,
+  'chapter-one-spine': JOURNEY_SPINE_PHASES,
+  'chapter-one-rogue': JOURNEY_ROGUE_PHASES,
+  'chapter-one-fighter': JOURNEY_FIGHTER_PHASES,
+  'chapter-one-cleric': JOURNEY_CLERIC_PHASES,
+  'chapter-one-wizard': JOURNEY_WIZARD_PHASES,
+  'chapter-one-alternate': JOURNEY_ALT_PHASES,
+  // Local convenience — all chapter-one journey shards in one sequential run.
+  journeys: JOURNEY_PHASES,
+  'regression-combat-saves': REGRESSION_COMBAT_PHASES,
+  'regression-open-intent': REGRESSION_OPEN_INTENT_PHASES,
+  'regression-class-cellar': REGRESSION_CLASS_SLICES_PHASES,
+  'regression-resume-inventory': REGRESSION_COUPLING_SMOKE_PHASES,
+  // Local convenience — full regression in one sequential run.
+  regression: REGRESSION_PHASES,
+  'responsive-layout': RESPONSIVE_PHASES,
+  // `--visual` / `--suite=visual-play-screen` = minimal Play + chips proofs.
+  'visual-play-screen': VISUAL_PHASES,
+  'extended-smoke': EXTENDED_PHASES,
+  // Legacy matrix slugs (pre-48ad4d17) — local runners only; CI uses plain-language keys above.
   critical: CRITICAL_PHASES,
   'journey-spine': JOURNEY_SPINE_PHASES,
   'journey-rogue': JOURNEY_ROGUE_PHASES,
@@ -635,16 +689,10 @@ export const SUITE_PHASES = {
   'journey-cleric': JOURNEY_CLERIC_PHASES,
   'journey-wizard': JOURNEY_WIZARD_PHASES,
   'journey-alt': JOURNEY_ALT_PHASES,
-  // Local convenience — all journey shards in one sequential run.
-  journeys: JOURNEY_PHASES,
   'regression-combat': REGRESSION_COMBAT_PHASES,
-  'regression-open-intent': REGRESSION_OPEN_INTENT_PHASES,
   'regression-class-slices': REGRESSION_CLASS_SLICES_PHASES,
   'regression-coupling-smoke': REGRESSION_COUPLING_SMOKE_PHASES,
-  // Local convenience — full regression in one sequential run.
-  regression: REGRESSION_PHASES,
   responsive: RESPONSIVE_PHASES,
-  // `--visual` / `--suite=visual` = minimal Play + chips proofs (not whole-UI dump archive).
   visual: VISUAL_PHASES,
   extended: EXTENDED_PHASES,
   full: [

@@ -11,7 +11,7 @@ import {
 const E2E_API_BASE = 'http://127.0.0.1:8001';
 const MELEE_REACH_FT = 5;
 
-function combatDistanceFt(state: CharacterSnapshot): number {
+export function combatDistanceFt(state: CharacterSnapshot): number {
   return (
     state.combat_tactics?.distance_ft
     ?? state.combat_distance_ft
@@ -29,6 +29,11 @@ function movementRemainingFt(state: CharacterSnapshot): number {
 
 export function isCombatReactionPending(state: CharacterSnapshot): boolean {
   return Boolean(state.combat_reaction_pending && (state.combat_reaction_pending as { kind?: string }).kind);
+}
+
+/** Player-path clicks that must observe the reaction deck (coaching, decline, Shield, etc.). */
+export function isExplicitReactionCombatAction(actionId: string): boolean {
+  return actionId === 'decline_reaction' || actionId === 'cast_shield' || actionId === 'uncanny_dodge';
 }
 
 function reactionPending(state: CharacterSnapshot): boolean {
@@ -51,14 +56,94 @@ export async function resolvePendingReactionForE2E(
   expect(reactionPending(state)).toBeFalsy();
 }
 
+function hasPendingGrowthChoice(state: CharacterSnapshot): boolean {
+  return Boolean(state.pending_ability_score_improvement || state.pending_expertise_choice);
+}
+
+/**
+ * Engine-pending ASI/Expertise can hydrate after reload. Wait for the real
+ * overlay when the character payload still requires a growth choice.
+ */
+export async function resolvePendingGrowthFromCharacter(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!hasPendingGrowthChoice(state)) {
+    await resolveAbilityChoiceIfPresent(page);
+    return fetchCharacterState(request, token, characterId);
+  }
+  const growthCard = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  await expect(
+    growthCard,
+    'A pending Ability Score Improvement or Expertise choice must appear before Play continues',
+  ).toBeVisible({ timeout: 20_000 });
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    hasPendingGrowthChoice(state),
+    `Growth choice stayed pending after UI apply. level=${state.level} asi=${state.pending_ability_score_improvement} expertise=${state.pending_expertise_choice}`,
+  ).toBeFalsy();
+  return state;
+}
+
 /** Resolve the real L4 choice in UI journeys before another control click. */
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
-  // After reload, wait for account bootstrap before checking the modal. The main
-  // navigation is rendered with the restored character, including a pending L4 choice.
-  await expect(
-    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
-  ).toBeVisible({ timeout: 60_000 });
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  const growthOverlay = page.locator('.turn-moment-overlay').first();
+  const levelUpDialog = page.locator('.turn-moment-overlay[aria-labelledby="level-up-title"]');
+  const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
+  const applyExpertise = growthOverlay.getByRole('button', { name: /Apply expertise|Použít odbornost/i });
+
+  if (await applyExpertise.isVisible().catch(() => false)) {
+    await waitForGameScreenIdle(page);
+    const skillButtons = abilityChoice.locator('.ability-choice-option:not(:disabled)');
+    await expect(skillButtons.first()).toBeVisible({ timeout: 15_000 });
+    await skillButtons.nth(0).click();
+    await skillButtons.nth(1).click();
+    await applyExpertise.scrollIntoViewIfNeeded();
+    await expect(applyExpertise).toBeEnabled();
+    await applyExpertise.click();
+    await expect(applyExpertise).toHaveCount(0, { timeout: 60_000 });
+    return true;
+  }
+
+  // Level-ups without ASI (e.g. L5 features) show Continue on the overlay, not ability picks.
+  if (await levelUpDialog.isVisible().catch(() => false) && !(await abilityScoresGroup.isVisible().catch(() => false))) {
+    const simpleContinue = growthOverlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await simpleContinue.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      await simpleContinue.click();
+      await expect(levelUpDialog).toHaveCount(0, { timeout: 60_000 });
+      return true;
+    }
+    return false;
+  }
+
+  const asiHydrating =
+    (await abilityChoice.isVisible().catch(() => false))
+    || (await abilityScoresGroup.isVisible().catch(() => false))
+    || (await levelUpDialog.isVisible().catch(() => false));
+  if (!asiHydrating) {
+    return false;
+  }
+  // After reload, bootstrap may lag — but never block combat-only polls on nav when no choice shows.
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  await expect
+    .poll(async () => {
+      if (await abilityChoice.isVisible().catch(() => false)) return true;
+      if (await abilityScoresGroup.isVisible().catch(() => false)) return false;
+      if (await levelUpDialog.isVisible().catch(() => false)) return false;
+      if (await nav.isVisible().catch(() => false)) return true;
+      if (await combatDeck.isVisible().catch(() => false)) return true;
+      return false;
+    }, { timeout: 60_000, intervals: [200, 400, 800] })
+    .toBe(true);
   if (!(await abilityChoice.isVisible().catch(() => false))) return false;
 
   // A level-up can arrive in the same stream turn that ends combat. Wait for
@@ -82,6 +167,7 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
     'The required ability choice must be selected before applying level-up growth',
   ).toHaveAttribute('aria-pressed', 'true');
   const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
+  await applyGrowth.scrollIntoViewIfNeeded();
   await expect(applyGrowth).toBeEnabled();
   await applyGrowth.click();
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
@@ -114,6 +200,10 @@ export async function dismissCombatBasicsCoachIfPresent(page: Page) {
 
 /** Combat stream clicks require deck + scene idle — composer waits do not cover the fight surface. */
 export async function waitForCombatDeckReady(page: Page) {
+  const defeatHeading = page.getByRole('heading', { name: /You have been defeated|Byl jsi poren|Byl jsi poražen/i });
+  if (await defeatHeading.isVisible().catch(() => false)) {
+    return;
+  }
   await resolveAbilityChoiceIfPresent(page);
   await dismissCombatBasicsCoachIfPresent(page);
   const combatScreen = page.locator('section.combat-screen').first();
@@ -154,6 +244,7 @@ export async function dismissTurnMomentIfPresent(page: Page) {
       name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
     });
     if (await continueBtn.isVisible().catch(() => false)) {
+      await continueBtn.scrollIntoViewIfNeeded();
       await continueBtn.click();
     } else {
       await page.keyboard.press('Escape');
@@ -242,6 +333,13 @@ export type CharacterSnapshot = {
     distance_ft?: number;
     movement_remaining_ft?: number;
     speed_ft?: number;
+    foe_opportunity_attack_risk?: boolean;
+    economy?: {
+      player_turn?: boolean;
+      action_available?: boolean;
+      bonus_available?: boolean;
+      reaction_available?: boolean;
+    };
     weapon_range?: { allowed?: boolean; weapon_type?: string };
     spells?: Array<{
       name: string;
@@ -269,6 +367,7 @@ export type CharacterSnapshot = {
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
   pending_ability_score_improvement?: boolean;
+  pending_expertise_choice?: boolean;
   ability_drain?: Record<string, number>;
   /** Present when the character payload includes the live ScenePackage. */
   scene_package?: {
@@ -329,9 +428,11 @@ export async function reviveIfFallen(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options?: { mvpDefeatLongRest?: boolean },
 ) {
+  const mvpDefeatLongRest = options?.mvpDefeatLongRest !== false;
   let state = await fetchCharacterState(request, token, characterId);
-  if (isMvpCombatDefeatRecovery(state)) {
+  if (mvpDefeatLongRest && isMvpCombatDefeatRecovery(state)) {
     await postGameAction(request, token, characterId, 'long rest');
     return;
   }
@@ -394,7 +495,8 @@ export async function waitForPlayerCombatTurn(
     await resolvePendingReactionForE2E(request, token, characterId);
     const state = await fetchCharacterState(request, token, characterId);
     if (reactionPending(state)) return false;
-    return Boolean(state.in_combat) && state.combat_turn === 'player';
+    if (!state.in_combat) return true;
+    return state.combat_turn === 'player';
   }, { timeout: timeoutMs }).toBe(true);
 }
 
@@ -410,6 +512,64 @@ export async function seedCellarGoblinCombat(
   );
   expect(response.ok(), 'E2E cellar goblin combat seed failed').toBeTruthy();
   await waitForPlayerCombatTurn(request, token, characterId);
+}
+
+/** Engine-backed Shield reaction window (Phase 1 #4 — avoids SQLite grant scripts). */
+export async function seedOpenShieldReactionWindow(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/open-shield-reaction-window`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E open Shield reaction window failed').toBeTruthy();
+}
+
+/**
+ * Open a Shield reaction window through streamed `/actions` only (no __e2e hooks).
+ * Cycles Fire Bolt + end turn until the goblin lands a qualifying hit or times out.
+ */
+export async function awaitOrganicShieldReactionViaActions(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 14,
+) {
+  for (let round = 0; round < maxRounds; round += 1) {
+    const state = await fetchCharacterState(request, token, characterId);
+    if (isCombatReactionPending(state)) {
+      return state;
+    }
+    if (!state.in_combat) {
+      throw new Error('Combat ended before an organic Shield reaction window opened');
+    }
+    if (state.combat_turn === 'player') {
+      if (!state.combat_flags?.action_used) {
+        await postGameAction(request, token, characterId, 'cast Fire Bolt');
+      } else {
+        await postGameAction(request, token, characterId, 'end turn');
+      }
+    }
+  }
+  await expect.poll(async () => isCombatReactionPending(await fetchCharacterState(request, token, characterId)), {
+    timeout: 15_000,
+  }).toBe(true);
+  return fetchCharacterState(request, token, characterId);
+}
+
+/** Engine-backed spent reaction on enemy turn for reload playpass. */
+export async function seedSpentReactionEnemyTurn(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/spent-reaction-enemy-turn`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E spent reaction enemy turn failed').toBeTruthy();
 }
 
 /** Deterministic cellar animated armor fight for metal-armor Shocking Grasp E2E. */
@@ -505,6 +665,113 @@ export async function startCellarCombat(
   await waitForPlayerCombatTurn(request, token, characterId);
 }
 
+/** Player-visible recovery before cellar engage — revive/continue/long rest; API revive only as last resort. */
+export async function recoverBeforeCellarEngageViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await syncPlayScreen(page);
+  let state = await fetchCharacterState(request, token, characterId);
+  if ((state.hp ?? 1) <= 0) {
+    const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await revive.isVisible().catch(() => false)) {
+      await revive.click();
+      await waitForGameScreenIdle(page);
+    } else {
+      await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+    }
+    await expect.poll(
+      async () => (await fetchCharacterState(request, token, characterId)).hp ?? 0,
+      { timeout: 30_000 },
+    ).toBeGreaterThan(0);
+    await syncPlayScreen(page);
+    state = await fetchCharacterState(request, token, characterId);
+  }
+  if (isMvpCombatDefeatRecovery(state)) {
+    await dismissTurnMomentIfPresent(page);
+    const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueAdventure.isVisible().catch(() => false)) {
+      await continueAdventure.click();
+      await waitForGameScreenIdle(page);
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    const safeHub = /Whispering Cellar|Shrine|Market|Šeptající|Svatyn|Goblin/i;
+    // Only top off MVP defeat at 1 HP — never long-rest a deliberate partial wound (e.g. Preserve Life prep).
+    if (safeHub.test(state.location ?? '') && state.hp === 1) {
+      const stream = playStreamResponse(page);
+      await waitForAdventureComposerReady(page);
+      await page.getByRole('textbox').fill('take a long rest');
+      await page.getByRole('textbox').press('Enter');
+      await stream;
+      await waitForGameScreenIdle(page);
+    }
+  }
+}
+
+/** Same engine path as `startCellarCombat`, but typed intent through the live Play composer. */
+export async function startCellarCombatViaComposer(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  foePhrase = 'goblin scout',
+) {
+  await recoverBeforeCellarEngageViaUi(page, request, token, characterId);
+  let state = await fetchCharacterState(request, token, characterId);
+
+  if (state.in_combat) {
+    await syncPlayScreen(page);
+    if (!(await resolveCombatReactionViaUi(page))) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+    }
+    state = await clearStaleCombatViaUi(page, request, token, characterId, 48);
+  }
+
+  if (!/Cellar|sklep/i.test(state.location ?? '')) {
+    const travel = playStreamResponse(page);
+    await waitForAdventureComposerReady(page);
+    await page.getByRole('textbox').fill('travel to The Whispering Cellar');
+    await page.getByRole('textbox').press('Enter');
+    await travel;
+    await waitForGameScreenIdle(page);
+  }
+
+  const engagePhrase = /skeleton/i.test(foePhrase)
+    ? 'confront the skeleton'
+    : `confront the ${foePhrase}`;
+  for (let round = 0; round < 8; round += 1) {
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) break;
+    const stream = playStreamResponse(page);
+    await waitForAdventureComposerReady(page);
+    await page.getByRole('textbox').fill(engagePhrase);
+    await page.getByRole('textbox').press('Enter');
+    await stream;
+    await waitForGameScreenIdle(page);
+  }
+
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return Boolean(probe.in_combat);
+  }, { timeout: 45_000 }).toBe(true);
+
+  if (/skeleton/i.test(foePhrase)) {
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.combatant?.name ?? '').toMatch(/skeleton/i);
+  }
+
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    await syncPlayScreen(page);
+    if (isCombatReactionPending(state) && !(await resolveCombatReactionViaUi(page))) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+    }
+    await waitForPlayerCombatTurn(request, token, characterId);
+  }
+}
+
 export async function fetchCharacterState(
   request: APIRequestContext,
   token: string,
@@ -591,6 +858,19 @@ export const DEX_SAVING_THROW_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
 export const SECOND_WIND_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
   (beat.kind === 'healing' && beat.source === 'second_wind')
   || beat.kind === 'second_wind'
+);
+
+export const COMBAT_HIDE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'hide' && beat.actor === 'hero'
+);
+
+export const PRESERVE_LIFE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'preserve_life'
+);
+
+export const FIRE_BOLT_COMBAT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'spell_damage'
+  && String(beat.spell_name ?? '').toLowerCase() === 'fire bolt'
 );
 
 /** Hero disengage — no opportunity attack when movement is legal. */
@@ -1273,6 +1553,93 @@ export async function leaveCombatIfNeeded(
   return final;
 }
 
+/**
+ * Clear leftover combat through the live combat deck (no API attack loops).
+ * Falls back to `leaveCombatIfNeeded` only when the deck cannot advance.
+ */
+export async function clearStaleCombatViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 48,
+  options?: { exitStrategy?: 'win' | 'leave' },
+): Promise<CharacterSnapshot> {
+  const exitStrategy = options?.exitStrategy ?? 'win';
+  await syncPlayScreen(page);
+  let boot = await fetchCharacterState(request, token, characterId);
+  if (
+    boot.in_combat
+    && !(await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false))
+  ) {
+    await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
+  }
+  for (let round = 0; round < maxRounds; round += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) {
+      await dismissTurnMomentIfPresent(page);
+      return state;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+      await syncPlayScreen(page);
+      continue;
+    }
+    await dismissTurnMomentIfPresent(page);
+    if (await resolveCombatReactionViaUi(page)) {
+      continue;
+    }
+    if (isCombatReactionPending(state)) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      continue;
+    }
+    state = await settleCombatEconomyForMainAction(page, request, token, characterId);
+    if (!state.in_combat) {
+      await dismissTurnMomentIfPresent(page);
+      return state;
+    }
+    const enabled = await discoverEnabledCombatActionIds(page);
+    const attackId = enabled.find(id => id.startsWith('attack'));
+    const actionOrder =
+      exitStrategy === 'leave'
+        ? [
+            ...(enabled.includes('flee') ? (['flee'] as const) : []),
+            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+            ...(attackId ? [attackId] : []),
+            ...(enabled.includes('advance') ? (['advance'] as const) : []),
+          ]
+        : [
+            ...(attackId ? [attackId] : []),
+            ...(enabled.includes('advance') ? (['advance'] as const) : []),
+            ...(enabled.includes('flee') ? (['flee'] as const) : []),
+            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+          ];
+    let acted = false;
+    for (const actionId of actionOrder) {
+      await clickCombatActionIdAwaitState(page, actionId, {
+        request,
+        token,
+        characterId,
+        state,
+        label: actionId,
+      });
+      acted = true;
+      break;
+    }
+    if (acted) {
+      continue;
+    }
+    return leaveCombatIfNeeded(request, token, characterId, 12);
+  }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.in_combat, `clearStaleCombatViaUi exhausted ${maxRounds} rounds`).toBeFalsy();
+  return final;
+}
+
 /** Engine refuses potions at full HP — explore/defend until wounded (real combat rolls). */
 export async function ensureHpBelowMaxForPotionUse(
   request: APIRequestContext,
@@ -1300,6 +1667,78 @@ export async function ensureHpBelowMaxForPotionUse(
   state = await fetchCharacterState(request, token, characterId);
   expect((state.hp ?? 0), 'Expected damage from explore/combat before potion use').toBeLessThan(maxHp);
   return state;
+}
+
+/** Wound hero below half max through defend/end-turn on the live combat deck (Preserve Life prep). */
+export async function ensureHpBelowHalfMaxViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  maxRounds = 40,
+): Promise<CharacterSnapshot> {
+  for (let round = 0; round < maxRounds; round += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    const maxHp = state.max_hp ?? 12;
+    const halfCap = Math.max(1, Math.floor(maxHp / 2));
+    if ((state.hp ?? maxHp) < halfCap) {
+      return state;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverBeforeCellarEngageViaUi(page, request, token, characterId);
+      continue;
+    }
+    if (!state.in_combat) {
+      return ensureHpBelowHalfMax(request, token, characterId, 12);
+    }
+    await dismissTurnMomentIfPresent(page);
+    if (await resolveCombatReactionViaUi(page)) {
+      continue;
+    }
+    if (isCombatReactionPending(state)) {
+      await resolvePendingReactionForE2E(request, token, characterId);
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      continue;
+    }
+    await waitForCombatDeckReady(page);
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.combat_flags?.action_used) {
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await clickCombatActionIdAwaitState(page, 'end_turn', {
+          request,
+          token,
+          characterId,
+          state,
+          label: 'end_turn',
+        });
+      }
+      continue;
+    }
+    if (await combatActionIdEnabled(page, 'defend')) {
+      await clickCombatActionIdAwaitState(page, 'defend', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'defend',
+      });
+      continue;
+    }
+    if (await combatActionIdEnabled(page, 'end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn', {
+        request,
+        token,
+        characterId,
+        state,
+        label: 'end_turn',
+      });
+      continue;
+    }
+  }
+  return ensureHpBelowHalfMax(request, token, characterId, 8);
 }
 
 /** Damage until HP is strictly below half max (Preserve Life SRD cap requires room under half). */
@@ -1375,7 +1814,46 @@ export async function earnChapterOneShopGold(
 /** Matches EN label and CS `Dobrodružný deník` (also legacy no-diacritic / word-order variants). */
 // i18n may use ASCII "Dobrodruzny deník" or diacritic "Dobrodružný deník".
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-const ADVENTURE_TAB = /^Adventure$|^Hra$|^Dobrodružství$/i;
+export const ADVENTURE_TAB = /^Adventure$|^Campaign$|^Hra$|^Kampaň$|^Dobrodružství$/i;
+export const OVERVIEW_TAB = /^Home$|^Overview$|^Přehled$|^Úvod$/i;
+export const TOOLS_TAB = /^Tools$|^More$|^Nástroje$|^Více$/i;
+
+const OVERVIEW_RESUME_LOCATOR =
+  '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
+
+/** Home/Tools → Campaign play after reload; prefers hub resume over bottom-nav role churn. */
+async function openCampaignPlayFromAppShell(page: Page): Promise<void> {
+  await dismissTurnMomentIfPresent(page);
+  if (await adventurePlaySurfaceVisible(page)) {
+    return;
+  }
+  // Scope to Overview resume card — Map/Journal/Quests CTAs share data-action but stay off-screen.
+  const overviewResume = page
+    .locator('.home-resume-card, .home-fantasy-resume')
+    .locator(OVERVIEW_RESUME_LOCATOR)
+    .first();
+  if (await overviewResume.isVisible({ timeout: 8_000 }).catch(() => false)) {
+    try {
+      await overviewResume.click({ timeout: 15_000 });
+      return;
+    } catch {
+      // hub CTA never stabilized (overlay/layout) — fall through to campaign nav
+    }
+  }
+  const continueBtn = page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
+  });
+  if (await continueBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    try {
+      await continueBtn.click({ timeout: 15_000 });
+      return;
+    } catch {
+      // fall through
+    }
+  }
+  await dismissTurnMomentIfPresent(page);
+  await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
+}
 
 /**
  * Location title after Play redesign: world-stage h1 on adventure,
@@ -1564,8 +2042,7 @@ export async function openMap(page: Page) {
     }
     await expect(overlay).toHaveCount(0, { timeout: 15_000 });
   }
-  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-  await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
+  await page.getByTestId('bottom-nav-tools').click();
   await page.getByRole('button', { name: /Map|Mapa/i }).click();
   await expect(page.getByRole('heading', { name: /^Map$|^Mapa$/i })).toBeVisible({ timeout: 15_000 });
 }
@@ -1734,12 +2211,13 @@ export function combatActionRequiresMainAction(actionId: string): boolean {
 }
 
 export async function resolveCombatReactionViaUi(page: Page): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  if (!(await deck.isVisible().catch(() => false))) return false;
   await waitForCombatDeckReady(page);
   if (await combatActionIdVisibleEnabled(page, 'decline_reaction')) {
     await clickCombatActionIdAwaitState(page, 'decline_reaction');
     return true;
   }
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
   const decline = deck.getByRole('button', { name: DECLINE_REACTION });
   if (await decline.isEnabled().catch(() => false)) {
     const streamDone = playStreamResponse(page);
@@ -1895,7 +2373,15 @@ export async function clickCombatActionIdAwaitState(
   }
   let beforeSig: string | undefined;
   if (context?.request && context.token && context.characterId) {
-    await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
+    const snapBefore = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
+    if (
+      !isExplicitReactionCombatAction(actionId)
+      && isCombatReactionPending(snapBefore)
+    ) {
+      if (!(await resolveCombatReactionViaUi(page).catch(() => false))) {
+        await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
+      }
+    }
     const snap = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
     beforeSig = combatProgressSignature(snap);
     await requireEnabledCombatActionId(page, snap, actionId, context.label ?? actionId);
@@ -2166,8 +2652,8 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
   if (fighterShouldSecondWind && await bellWardenActionUsable(ctx.page, 'second_wind')) {
     await logBellWardenTurnChoice(ctx, state, 'second_wind_boss');
     state = await bwClickActionId(ctx, state, 'second_wind');
-    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
-    return 'acted';
+    combatFlags = state.combat_flags ?? {};
+    // Second Wind is a bonus action. Keep the remaining Attack / Action Surge.
   }
 
   if (
@@ -2362,6 +2848,13 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
     if (!combatFlags.action_used && await bellWardenActionUsable(ctx.page, 'attack')) {
       await logBellWardenTurnChoice(ctx, state, 'fighter_attack');
       state = await bwClickActionId(ctx, state, 'attack');
+      if (
+        state.in_combat
+        && state.combat_turn === 'player'
+        && state.action_surge_available
+      ) {
+        return 'acted';
+      }
       await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
       return 'acted';
     }
@@ -2425,6 +2918,14 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
   if (!combatFlags.action_used && await bellWardenActionUsable(ctx.page, 'attack')) {
     await logBellWardenTurnChoice(ctx, state, 'attack_fallback');
     state = await bwClickActionId(ctx, state, 'attack');
+    if (
+      state.character_class === 'fighter'
+      && state.in_combat
+      && state.combat_turn === 'player'
+      && state.action_surge_available
+    ) {
+      return 'acted';
+    }
     await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
     return 'acted';
   }
@@ -2802,13 +3303,19 @@ export async function completeBellWardenBossViaUI(
     const pendingAuth = beginCaptureTelegramAuth(page, initData);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
+    await dismissTurnMomentIfPresent(page);
     await resolveAbilityChoiceIfPresent(page);
+    await dismissTurnMomentIfPresent(page);
+    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
+    await resolveAbilityChoiceIfPresent(page);
+    await dismissTurnMomentIfPresent(page);
+    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
       await continueBtn.click();
     } else {
       const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+      await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
     }
     await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
     await waitForGameScreenIdle(page);
@@ -2969,6 +3476,8 @@ export async function refreshAdventureUiAfterFixtureMutation(
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
     if (options?.tokenRef) options.tokenRef.current = activeToken;
+    await dismissTurnMomentIfPresent(page);
+    await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
   } else {
     // Keep the existing API session. Switching away from and back to Adventure
     // invokes App's authoritative refreshCharacter without minting another
@@ -2976,21 +3485,18 @@ export async function refreshAdventureUiAfterFixtureMutation(
     // token held by the surrounding journey helper.
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
+    await dismissTurnMomentIfPresent(page);
+    // Fixture API mutations can grant ASI while the Mini App still shows the
+    // previous sheet. Character/Campaign tab switches hydrate that pending
+    // choice; waiting for the overlay before the refresh races a stale UI.
     const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
     if (await characterTab.isVisible().catch(() => false)) {
       await characterTab.click();
     }
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$|^Dobrodružství$/i }).click();
+    await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
   }
-  await resolveAbilityChoiceIfPresent(page);
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
-  }
+  await resolvePendingGrowthFromCharacter(page, request, activeToken, characterId);
+  await openCampaignPlayFromAppShell(page);
 
   // After fixture mutations there are events → DM peek + journal; empty world stage alone is not enough.
   await expect
@@ -3063,7 +3569,7 @@ export async function refreshCombatUiAfterFixtureMutation(
   } else {
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
 
   try {

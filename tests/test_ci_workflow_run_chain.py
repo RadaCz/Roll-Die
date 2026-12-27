@@ -6,8 +6,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CI_GATE = REPO / ".github" / "workflows" / "ci.yml"
-CI_VERIFY_STUB = REPO / ".github" / "workflows" / "ci-verify.yml"
 CI_AUTO = REPO / ".github" / "workflows" / "ci-autoadvance.yml"
+WORKFLOWS_DIR = REPO / ".github" / "workflows"
 AGENT_GATES = REPO / "tools" / "agent_gates.py"
 PRE_COMMIT = REPO / ".githooks" / "pre-commit"
 PRE_PUSH = REPO / ".githooks" / "pre-push"
@@ -19,10 +19,10 @@ def _text(path: Path) -> str:
 
 def test_gate_workflow_includes_light_and_heavy_jobs():
     text = _text(CI_GATE)
-    assert 'name: CI gate' in text
+    assert 'name: CI test gate' in text
     assert "workflow_run:" not in text
     assert "one-commit-per-push" not in text
-    assert "cancel-in-progress: false" in text
+    assert "cancel-in-progress: ${{ github.ref == 'refs/heads/agent/nightly-development' }}" in text
     assert "contracts:" in text
     assert "backend-postgres:" in text
     assert "needs.contracts.result" in text
@@ -39,12 +39,8 @@ def test_local_commit_and_push_gates_do_not_enforce_commit_count():
     assert "cost-push" not in _text(PRE_COMMIT)
 
 
-def test_verify_stub_is_manual_only_until_main_merge():
-    text = _text(CI_VERIFY_STUB)
-    assert 'name: CI verify' in text
-    assert "workflow_dispatch:" in text
-    assert "workflow_run:" not in text
-    assert "backend-postgres:" not in text
+def test_no_secondary_ci_verify_workflow_file():
+    assert not (WORKFLOWS_DIR / "ci-verify.yml").exists()
 
 
 def test_autoadvance_artifact_workflow_has_no_in_repo_consumer():
@@ -67,6 +63,18 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
         condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
         assert "needs.changes.result == 'success'" in condition
         assert "needs.contracts.result == 'success'" in condition
+        if job == "e2e-deps":
+            assert "needs.frontend.result == 'success'" in condition
         if job == "e2e":
             assert "needs.frontend.result == 'success'" in condition
             assert "needs.e2e-deps.result == 'success'" in condition
+
+    e2e_deps_needs = re.search(r"\n  e2e-deps:\n.*?needs: (\[[^\]]+\])", text, re.DOTALL)
+    assert e2e_deps_needs and "frontend" in e2e_deps_needs.group(1)
+
+    assert "needs.e2e.result == 'success'" in text
+    assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()
+    assert "agent/nightly-development" in text
+    assert "chapter-one-cleric" in text
+
+    assert not (WORKFLOWS_DIR / "post-ci-deploy.yml").exists()

@@ -1,6 +1,6 @@
 # CANONICAL.md — which document owns which topic
 
-**Updated:** 2026-12-07.  
+**Updated:** 2025-12-24 (docs consolidation — 23 files → `docs/archive/historical/`, 7 redirect stubs).  
 **Hierarchy:** code + CI, then [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) for the live tip. [`design/GDD.md`](design/GDD.md) owns vision, scope, the content map, and the development order. This file only names the canonical reference for each topic.
 
 ## 1) One source per topic
@@ -11,10 +11,15 @@
 | How to run and build | [`README.md`](README.md) |
 | Milestone timeline | [`ROADMAP.md`](ROADMAP.md) |
 | Orientation index | [`PROJECT_BRAIN.md`](PROJECT_BRAIN.md) |
-| Live tip, CI, current slice, single-writer | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) |
-| What to build next on that slice | [`docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`](docs/NIGHTLY_DEVELOPMENT_BACKLOG.md) |
+| 40k-foot orientation | [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) |
+| What runs **now** (queue SOT) | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) |
+| Live tip, CI, handoff (no duplicate queue order) | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) |
+| Rada blast-radius detail | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) appendix; archive [`docs/archive/historical/RADA_BUILD_QUEUE.md`](docs/archive/historical/RADA_BUILD_QUEUE.md) |
+| Process / ladder history | [`docs/archive/historical/EXECUTION_SEQUENCE.md`](docs/archive/historical/EXECUTION_SEQUENCE.md) (stub: `docs/EXECUTION_SEQUENCE.md`) |
+| MERGED 1–10 detail (historical) | [`docs/archive/historical/MERGED_WORK_QUEUE.md`](docs/archive/historical/MERGED_WORK_QUEUE.md) |
+| Player polish plan (not queue) | [`docs/POLISH_PLAN.md`](docs/POLISH_PLAN.md) |
 | Run log | [`docs/NIGHTLY_DEVELOPMENT_LOG.md`](docs/NIGHTLY_DEVELOPMENT_LOG.md) |
-| HEAD / milestone snapshot | [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md) |
+| Product bible (outside docs/) | [`design/GDD.md`](design/GDD.md) |
 | Agent operating rules | [`AGENTS.md`](AGENTS.md) |
 | Living vs historical docs | [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) |
 | Architecture and turn transaction | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
@@ -27,8 +32,9 @@
 | Decisions | [`DECISIONS.md`](DECISIONS.md) |
 | Chronology | [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md) |
 | Cloud agent safety | [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](docs/NIGHTLY_CLOUD_AGENT_SETUP.md) |
+| Deploy, staging, agent local test workflow | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 
-`docs/SPRINT_*`, old acceptance packs, and [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) are historical. Do not take a product order from them.
+`docs/SPRINT_*`, old acceptance packs, [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) (stub → `archive/historical/`), and bodies under [`docs/archive/historical/`](docs/archive/historical/) are **historical**. Do not take a product order from them.
 
 ## 2) Contested terms
 

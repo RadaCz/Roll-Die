@@ -88,6 +88,8 @@ def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
         ("Zkusím zjistit, co se ozývá za kamenem.", "listen"),
         ("Přiložím ucho blíž.", "listen"),
         ("Nastražím uši a poslouchám.", "listen"),
+        ("what is that dripping sound?", "listen"),
+        ("co je to za kapání?", "listen"),
         ("Zapřu se do kamene ramenem.", "force"),
         ("Zkusím desku odsunout silou.", "force"),
         ("Opřu se o ni a zatlačím.", "force"),
@@ -865,3 +867,38 @@ def test_api_czech_listen_and_force_roundtrip(auth):
     pkg = after.get("scene_package") or {}
     assert any(o.get("object_id") == "cellar_stone_panel" for o in (pkg.get("objects") or []))
     assert after.get("quest_flags", {}).get("cellar_panel_marked")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("if the door is locked I will search the walls", "en"),
+        ("když jsou dveře zamčené, prohledám zdi", "cs"),
+    ],
+)
+async def test_conditional_cellar_search_clarifies_without_discovering(phrase, language):
+    game, hero = _hero(marked=False)
+    before = dict(hero.quest_flags)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert interpreted.kind == "clarification"
+    assert hero.quest_flags == before
+    committed = await interpret_player_text(
+        "prohledám zdi" if language == "cs" else "search the walls",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert committed.kind in {"passthrough", "normalized"}
+    turn, _ = game.resolve_action(hero, committed.action_text, None)
+    assert turn.state_changed
+    hedge, _ = game.resolve_action(hero, phrase, None)
+    assert not hedge.state_changed
+    assert hedge.action_rejected

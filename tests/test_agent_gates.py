@@ -100,6 +100,63 @@ def test_reject_docs_rules_only_allows_with_product_ui():
     )
 
 
+def test_reject_docs_rules_only_allows_canonical_queue_standalone():
+    g = _load_gates()
+    g.reject_docs_rules_only_staging(
+        [
+            "docs/CANONICAL_PRIORITY.md",
+            ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+        ]
+    )
+
+
+def test_reject_docs_rules_only_blocks_standalone_rada_build_queue():
+    g = _load_gates()
+    with pytest.raises(SystemExit) as exc_info:
+        g.reject_docs_rules_only_staging(
+            [
+                "docs/RADA_BUILD_QUEUE.md",
+                ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+            ]
+        )
+    assert exc_info.value.code == 1
+
+
+def test_clean_commit_allows_canonical_queue_standalone_docs(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: [
+            "docs/CANONICAL_PRIORITY.md",
+            ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+        ],
+    )
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+
+
+def test_clean_commit_rejects_rada_queue_standalone_docs(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: [
+            "docs/RADA_BUILD_QUEUE.md",
+            ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+        ],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "docs-rules-only" in capsys.readouterr().err
+
+
 def test_clean_commit_allows_state_with_product_ui(monkeypatch):
     import argparse
 
@@ -318,8 +375,10 @@ def test_cost_push_blocks_local_repro_after_head_changes_and_stage_is_empty(monk
         encoding="utf-8",
     )
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
+    monkeypatch.setattr(g, "require_origin_tip_ci_green_for_push", lambda: None)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
     monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
+    monkeypatch.setattr(g, "_frontend_typecheck_before_push", lambda: 0)
     monkeypatch.setattr(g, "staged_paths", lambda: [])
     monkeypatch.setattr(
         g,
@@ -340,8 +399,10 @@ def test_cost_push_fails_closed_for_unreadable_local_repro_marker(monkeypatch, t
     marker = tmp_path / "agent-local-repro.json"
     marker.write_text("{broken", encoding="utf-8")
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
+    monkeypatch.setattr(g, "require_origin_tip_ci_green_for_push", lambda: None)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
     monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
+    monkeypatch.setattr(g, "_frontend_typecheck_before_push", lambda: 0)
 
     with pytest.raises(SystemExit) as exc_info:
         g.cmd_cost_push(argparse.Namespace())
@@ -381,9 +442,243 @@ def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypat
     marker.write_text("{}", encoding="utf-8")
     marker.unlink()
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
+    monkeypatch.setattr(g, "require_origin_tip_ci_green_for_push", lambda: None)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
     monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
+    monkeypatch.setattr(g, "_frontend_typecheck_before_push", lambda: 0)
     assert g.cmd_cost_push(argparse.Namespace()) == 0
+
+
+def test_blast_radius_gate_blocks_unstamped_frontend_src(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["frontend/src/combat/combatResolution.ts"],
+    )
+    if g.BLAST_RADIUS_STAMP_PATH.is_file():
+        g.BLAST_RADIUS_STAMP_PATH.unlink()
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_blast_radius_require(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "blast-radius GATE" in capsys.readouterr().err
+
+
+def test_blast_radius_gate_passes_with_matching_stamp(monkeypatch, tmp_path):
+    import argparse
+    import json
+
+    g = _load_gates()
+    paths = ["frontend/src/combat/combatResolution.ts"]
+    monkeypatch.setattr(g, "staged_paths", lambda: paths)
+    stamp = tmp_path / "blast.json"
+    stamp.write_text(
+        json.dumps({"paths": paths, "digest": "abc", "recorded_at": "now"}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(g, "BLAST_RADIUS_STAMP_PATH", stamp)
+    assert g.cmd_blast_radius_require(argparse.Namespace()) == 0
+
+
+def test_single_worker_lock_blocks_alien_holder(monkeypatch, tmp_path, capsys):
+    import argparse
+    import json
+
+    g = _load_gates()
+    lock = tmp_path / "branch_worker.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text(json.dumps({"holder": "other-worker", "since": "t"}), encoding="utf-8")
+    monkeypatch.setattr(g, "BRANCH_WORKER_LOCK_PATH", lock)
+    monkeypatch.delenv("AGENT_WORKER_HOLDER", raising=False)
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_single_worker_lock_check(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "single-worker-lock GATE" in capsys.readouterr().err
+
+
+def test_single_worker_lock_allows_matching_holder(monkeypatch, tmp_path):
+    import argparse
+    import json
+
+    g = _load_gates()
+    lock = tmp_path / "branch_worker.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text(json.dumps({"holder": "nightly-game-dev-1", "since": "t"}), encoding="utf-8")
+    monkeypatch.setattr(g, "BRANCH_WORKER_LOCK_PATH", lock)
+    monkeypatch.setenv("AGENT_WORKER_HOLDER", "nightly-game-dev-1")
+    assert g.cmd_single_worker_lock_check(argparse.Namespace()) == 0
+
+
+def test_green_ci_before_push_blocks_in_progress(monkeypatch, capsys):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "in_progress", "conclusion": None, "databaseId": 1},
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.require_origin_tip_ci_green_for_push()
+    assert exc_info.value.code == 1
+    assert "green-ci-before-push GATE" in capsys.readouterr().err
+
+
+def test_green_ci_before_push_allows_success(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "success", "databaseId": 1},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_green_ci_before_push_allows_e2e_contract_ui_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["frontend/src/components/TurnMoments.tsx"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_green_ci_before_push_allows_i18n_copy_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["frontend/src/i18n.tsx"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_red_tip_integration_bundle_matches_ci_fix_unpushed_stack(monkeypatch):
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "frontend/src/game/gameActions.ts",
+        "frontend/src/screens/sharedPlayUI.tsx",
+    ]
+    assert g._is_red_tip_integration_bundle(paths)
+
+
+def test_red_tip_integration_bundle_rejects_unrelated_engine_dump():
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "app/api.py",
+    ]
+    assert not g._is_red_tip_integration_bundle(paths)
+
+
+def test_play_scene_red_tip_bundle_allows_verified_play_scene_repair():
+    g = _load_gates()
+    paths = [
+        "frontend/src/i18n.tsx",
+        "frontend/src/screens/AdventureScreen.tsx",
+        "frontend/src/styles/play.css",
+        "app/director/chapter_one_catalog.py",
+        "app/ai/offline_prose.py",
+        "localization/chapter_one_display.json",
+        "tests/test_green_hand_arc.py",
+        "docs/frontend-layout-stacking.md",
+    ]
+    assert g._is_play_scene_red_tip_bundle(paths)
+    assert not g._is_play_scene_red_tip_bundle(["frontend/src/i18n.tsx", "app/api.py"])
+    assert g._is_play_scene_red_tip_bundle(
+        [
+            "frontend/src/screens/sharedPlayUI.tsx",
+            "app/engine/quests.py",
+            "app/engine/class_features.py",
+            "tests/test_level_progression.py",
+        ]
+    )
+    assert not g._is_play_scene_red_tip_bundle(
+        ["frontend/src/screens/sharedPlayUI.tsx", "app/engine/service.py"]
+    )
+    assert g._is_play_scene_red_tip_bundle(
+        [
+            "app/engine/spells.py",
+            "frontend/src/spells/spellbook.ts",
+            "tools/validate_ruleset_doc_sync.py",
+        ]
+    )
+    assert not g._is_play_scene_red_tip_bundle(
+        ["tools/validate_ruleset_doc_sync.py", "app/api.py"]
+    )
+
+
+def test_green_ci_before_push_allows_verified_play_scene_repair_on_red_tip(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: [
+            "frontend/src/screens/AdventureScreen.tsx",
+            "app/director/chapter_one_catalog.py",
+            "tests/test_green_hand_arc.py",
+        ],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    g.require_origin_tip_ci_green_for_push()
+
+
+def test_green_ci_before_push_blocks_unrelated_product_on_red_tip(monkeypatch, capsys):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_current_branch", lambda: "agent/nightly-development")
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "b" * 40)
+    monkeypatch.setattr(
+        g,
+        "_unpushed_paths_ahead_of_origin",
+        lambda: ["app/api.py"],
+    )
+    monkeypatch.setattr(
+        g,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"status": "completed", "conclusion": "failure", "databaseId": 2},
+    )
+    with pytest.raises(SystemExit):
+        g.require_origin_tip_ci_green_for_push()
+    assert "green-ci-before-push GATE" in capsys.readouterr().err
+
+
+def test_cost_push_enforces_green_ci_on_origin_tip(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "require_origin_tip_ci_green_for_push",
+        lambda: (_ for _ in ()).throw(SystemExit(1)),
+    )
+    with pytest.raises(SystemExit):
+        g.cmd_cost_push(argparse.Namespace())
 
 
 def test_coordinator_task_validate_gate_rejects_bad_payload():

@@ -64,7 +64,7 @@ for (const build of CLASS_BUILDS) {
       await expect(page.getByText(/Known/i).first()).toBeVisible();
     }
 
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await page.getByTestId('bottom-nav-campaign').click();
     await waitForAdventureComposerReady(page);
     const journal = page.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i });
     const streamDone = playStreamResponse(page);

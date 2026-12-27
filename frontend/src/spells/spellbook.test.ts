@@ -15,6 +15,8 @@ import {
   spellEffectModeledForPlay,
   spellEngineKind,
   spellPickerBlockReasonKey,
+  spellPickerDamageBadge,
+  spellSlotsRemainingAtOrAbove,
   spellsForPlayPicker,
 } from './spellbook';
 
@@ -195,6 +197,36 @@ describe('spellbook', () => {
     expect(healing.map(spell => spellEngineKind(spell))).toEqual(['healing', 'healing', 'utility']);
   });
 
+  it('keeps native 4th- and 5th-level modeled spells targetable in Play', () => {
+    const combatCaster = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Bell Warden', hp: 40, max_hp: 40, armor_class: 14 },
+      known_spells: ['Blight', 'Cone of Cold', 'Mass Cure Wounds'],
+      prepared_spells: ['Blight', 'Cone of Cold', 'Mass Cure Wounds'],
+      spell_slots: { 4: 1, 5: 1 },
+      max_spell_slots: { 4: 1, 5: 1 },
+    } as Character;
+    const offensive: Spell[] = [
+      { name: 'Blight', level: 4, school: 'necromancy', range: '30 feet', text: '', effect_modeled: true },
+      { name: 'Cone of Cold', level: 5, school: 'evocation', range: 'Self (60-foot cone)', text: '', effect_modeled: true },
+    ];
+    expect(offensive.map(spell => spellEngineKind(spell))).toEqual(['save', 'save']);
+    expect(offensive.map(spell => buildCastAction(combatCaster, spell.name))).toEqual([
+      'cast Blight at Bell Warden',
+      'cast Cone of Cold at Bell Warden',
+    ]);
+    expect(modeledCombatSpells(combatCaster, offensive).map(spell => spell.name)).toEqual(
+      offensive.map(spell => spell.name).sort(),
+    );
+    expect(spellEngineKind({ name: 'Mass Cure Wounds', level: 5, school: 'evocation', range: '60 feet', text: '', effect_modeled: true })).toBe('healing');
+    expect(spellEngineKind({ name: 'Death Ward', level: 4, school: 'abjuration', range: 'Touch', text: '', effect_modeled: true })).toBe('utility');
+    expect(spellEngineKind({ name: 'Greater Invisibility', level: 4, school: 'illusion', range: 'Touch', text: '', effect_modeled: true })).toBe('utility');
+    expect(buildCastAction(combatCaster, 'Death Ward')).toBe('cast Death Ward');
+    expect(buildCastAction(combatCaster, 'Greater Invisibility')).toBe('cast Greater Invisibility');
+  });
+
   it('blocks composer spell pick when main action is spent', () => {
     const inCombat: Character = {
       ...wizard,
@@ -209,6 +241,12 @@ describe('spellbook', () => {
   it('reports slot availability', () => {
     expect(slotAvailableForSpell({ ...wizard, spell_slots: { 1: 0 } }, 1)).toBe(false);
     expect(slotAvailableForSpell(wizard, 0)).toBe(true);
+  });
+
+  it('sums spell slots at or above the spell level', () => {
+    expect(spellSlotsRemainingAtOrAbove(wizard, 1)).toBe(2);
+    expect(spellSlotsRemainingAtOrAbove({ ...wizard, spell_slots: { 1: 1, 2: 1 } }, 1)).toBe(2);
+    expect(spellSlotsRemainingAtOrAbove(wizard, 0)).toBe(0);
   });
 
   it('keeps an active Call Lightning storm castable after its slot is spent', () => {
@@ -245,5 +283,17 @@ describe('spellbook', () => {
   it('splits modeled vs story-only spell rows', () => {
     expect(heroModeledSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile']);
     expect(heroStoryOnlySpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Shield']);
+  });
+
+  it('returns combat dice badges for modeled attack and save spells', () => {
+    expect(spellPickerDamageBadge(spells[0])).toBe('1d10');
+    expect(spellPickerDamageBadge(spells[0], wizard)).toBe('1d10');
+    expect(spellPickerDamageBadge(spells[0], { ...wizard, level: 5 })).toBe('2d10');
+    expect(spellPickerDamageBadge(
+      { name: 'Sacred Flame', level: 0, school: 'evocation', range: '60 feet', text: '', effect_modeled: true },
+      { ...wizard, character_class: 'cleric', level: 5 },
+    )).toBe('2d8');
+    expect(spellPickerDamageBadge(spells[2])).toBe('3d4+3');
+    expect(spellPickerDamageBadge(spells[1])).toBeNull();
   });
 });

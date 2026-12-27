@@ -243,7 +243,11 @@ def is_pay_consent(
     """Explicit pay/bribe consent — not price questions or refusals."""
     if is_price_inquiry(folded, subjects=subjects):
         return False
-    if re.search(r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b", folded):
+    if re.search(
+        r"\b(do\s+not|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
+        r"nechci|nezapla|odm[ií]t\w*)\b",
+        folded,
+    ):
         return False
     if not _PAY_COMMITMENT_RE.search(folded):
         return False

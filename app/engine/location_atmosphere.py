@@ -84,6 +84,148 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == SHRINE:
+        if flags.get("silt_heart_echo_settled"):
+            if not flags.get("waterway_river_ledger_closed"):
+                return (
+                    "Caldus keeps the river ledger open by the altar — the silt-heart is still, "
+                    "and the shrine pages still need the word of how your Echo rite ended in the mud."
+                )
+            if flags.get("waterway_pilgrim_watch_named") and not flags.get(
+                "waterway_pilgrim_watch_complete"
+            ):
+                return (
+                    "Caldus closed the river ledger — he named a quiet pilgrim watch in the "
+                    "Sunken Corridor before Nib's fence rumor hardens at market."
+                )
+            if flags.get("waterway_pilgrim_watch_complete") and not flags.get(
+                "waterway_market_gossip_sealed"
+            ):
+                return (
+                    "Caldus closed the Green Hand river — Nib's market fence still carries wet "
+                    "brass gossip from the silt, and the shrine will burn that line when you bring proof."
+                )
+            if flags.get("waterway_market_gossip_sealed"):
+                from .waterway_silt_breach import (
+                    FLAG_BREACH_COMPLETE,
+                    FLAG_BREACH_KNOWN,
+                    FLAG_BREACH_REPORTED,
+                    FLAG_BREACH_SCOUTED,
+                    silt_breach_eligible,
+                )
+
+                if silt_breach_eligible(flags) and not flags.get(FLAG_BREACH_KNOWN):
+                    return (
+                        "Caldus burned the rumor chalk — kobold claws still stir under the ferry "
+                        "stones, and pilgrims need the threat named."
+                    )
+                if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_KNOWN) and not flags.get(
+                    FLAG_BREACH_SCOUTED
+                ):
+                    return (
+                        "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under "
+                        "the ferry stones. Pilgrims need the river scouted before they cross blind."
+                    )
+                if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_SCOUTED):
+                    return (
+                        "Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, "
+                        "and the shrine waits on how you quiet the kobolds under the stones."
+                    )
+                if flags.get(FLAG_BREACH_COMPLETE) and not flags.get(FLAG_BREACH_REPORTED):
+                    return (
+                        "The ferry nest is quiet, but Caldus still needs the shrine word of how "
+                        "you quelled the silt breach."
+                    )
+                if flags.get(FLAG_BREACH_REPORTED):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_STANDING,
+                        FLAG_INVENT_SCHEME_DONE,
+                        FLAG_PILGRIM_FEAR_NAMED,
+                        FLAG_RUMORMONGER_STUNG,
+                    )
+
+                    if not flags.get(FLAG_FERRY_STANDING):
+                        return (
+                            "Caldus closed the claw rumor in the ferry ledger — he asked you to "
+                            "stand one honest watch at the quiet crossing."
+                        )
+                    if not flags.get(FLAG_RUMORMONGER_STUNG):
+                        return (
+                            "Caldus closed the quiet ferry watch — a hawker at Nib's stall still "
+                            "sells claw fright the nest already slept."
+                        )
+                    if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                        return (
+                            "Caldus closed the rumor tax — Nib's fence still wants one honest "
+                            "scheme against the brass chalk smugglers."
+                        )
+                    from .waterway_silt_breach import (
+                        FLAG_POST_BRASS_BUYERS_READ,
+                        FLAG_POST_BRASS_FENCE_CASED,
+                    )
+
+                    fear_named = bool(flags.get(FLAG_PILGRIM_FEAR_NAMED))
+                    buyers_read = bool(flags.get(FLAG_POST_BRASS_BUYERS_READ))
+                    fence_cased = bool(flags.get(FLAG_POST_BRASS_FENCE_CASED))
+                    if fear_named and buyers_read and fence_cased:
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "Caldus keeps the brass road closed — a quiet ferry lantern now "
+                                "hangs on the snapped hook, and empty chains read as empty."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "Caldus keeps the brass road closed — pilgrims still hesitate at "
+                                "empty ferry chains after you left the snapped lantern unlit."
+                            )
+                        return (
+                            "Caldus keeps the brass road closed — leftover pilgrim fear is named "
+                            "and the snapped ferry lantern still waits on the river hook."
+                        )
+                    if fear_named and buyers_read:
+                        return (
+                            "Caldus keeps the brass road closed — leftover fear is named and the "
+                            "river showed no buyers, but Nib's fence still wants a leftover gossip case."
+                        )
+                    if fear_named:
+                        return (
+                            "Caldus keeps the brass road closed — Mara already named leftover "
+                            "pilgrim fear, and the river still wants a buyer search."
+                        )
+                    if buyers_read:
+                        return (
+                            "Caldus keeps the brass road closed — the river already showed no "
+                            "buyers, and Mara in the corridor can still name leftover pilgrim fear."
+                        )
+                    return (
+                        "Caldus keeps the brass road closed — Mara in the corridor can still "
+                        "name leftover pilgrim fear, and the river still wants a buyer search."
+                    )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Caldus keeps the returned bell near the altar — a faint brass hum still warns "
+                    "pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark "
+                    "in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara "
+                    "in the corridor still hears a deeper pulse under the ferry stones."
+                )
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):
                 return (
@@ -182,6 +324,95 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == MARKET:
+        if flags.get("silt_heart_echo_settled") and flags.get("waterway_river_ledger_closed"):
+            from .waterway_silt_coda import (
+                waterway_fence_chalk_pending,
+                waterway_fence_line_pending,
+                waterway_gossip_seal_pending,
+            )
+
+            if waterway_fence_line_pending(flags):
+                return (
+                    "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — "
+                    "shrine brass stopped moving through the silt, and his fence still sells the leftover talk."
+                )
+            if waterway_fence_chalk_pending(flags):
+                return (
+                    "Nib taps the loose fence board behind his stall — post-war pilgrims still buy "
+                    "rumors written in wet brass chalk."
+                )
+            if waterway_gossip_seal_pending(flags):
+                return (
+                    "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor "
+                    "line before pilgrims pay Nib's fence tax again."
+                )
+            if flags.get("waterway_market_gossip_sealed"):
+                if flags.get("waterway_silt_breach_complete"):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_STANDING,
+                        FLAG_INVENT_SCHEME_DONE,
+                        FLAG_RUMORMONGER_STUNG,
+                    )
+
+                    if flags.get(FLAG_FERRY_STANDING) and not flags.get(FLAG_RUMORMONGER_STUNG):
+                        return (
+                            "Nib's fence still hides a hawker selling claw fright — Caldus sealed "
+                            "the real threat, but rumor tax still walks the stall."
+                        )
+                    if flags.get(FLAG_RUMORMONGER_STUNG) and not flags.get(FLAG_INVENT_SCHEME_DONE):
+                        return (
+                            "Nib's board still carries brass chalk ghosts — invent a scheme "
+                            "against the remaining smuggler path."
+                        )
+                    if flags.get(FLAG_INVENT_SCHEME_DONE):
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "Nib's board is quiet — the brass road is closed, and a quiet "
+                                "ferry lantern now hangs on the river hook."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "Nib's board still carries pilgrim fear — empty ferry chains "
+                                "after you left the snapped lantern unlit."
+                            )
+                        return (
+                            "Nib's board only carries pilgrim fear now — the brass road is closed, "
+                            "and leftover chalk ghosts are not fresh runners."
+                        )
+                    return (
+                        "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, "
+                        "but the claw rumor lost its heat."
+                    )
+                return (
+                    "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk "
+                    "no longer sells, but ferry pilgrims still fear claws in the silt."
+                )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Nib's stall still glitters — pilgrims still whisper about a bound warning charm, "
+                    "and Mara still hears a deeper pulse at the Underground River."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Nib's stall still glitters — muted brass from the hushed crypt haunt is not his "
+                    "price chalk, and Mara still hears a deeper pulse at the Underground River."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel "
+                    "is not his price chalk, and Mara still hears a deeper pulse at the Underground River."
+                )
         if flags.get("echo_ward_bound"):
             return (
                 "Nib's stall still glitters, but pilgrims whisper about a warning charm — "
@@ -360,6 +591,84 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CORRIDOR:
+        if flags.get("silt_heart_echo_settled"):
+            if flags.get("waterway_river_ledger_closed") and not flags.get(
+                "waterway_pilgrim_watch_complete"
+            ):
+                return (
+                    "Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here "
+                    "before market gossip hardens at the Goblin Market."
+                )
+            if flags.get("waterway_silt_breach_complete"):
+                if not flags.get("waterway_silt_breach_reported_caldus"):
+                    return (
+                        "The corridor still breathes toward a quiet ferry — Caldus at the shrine "
+                        "still needs the word of how the nest slept."
+                    )
+                if not flags.get("waterway_ferry_quiet_standing_acknowledged"):
+                    return (
+                        "The corridor still leads to a quiet ferry — Caldus asked you to stand "
+                        "one honest watch at the crossing."
+                    )
+                from .waterway_silt_breach import (
+                    FLAG_INVENT_SCHEME_DONE,
+                    FLAG_PILGRIM_FEAR_NAMED,
+                    FLAG_RUMORMONGER_STUNG,
+                )
+
+                if not flags.get(FLAG_RUMORMONGER_STUNG):
+                    return (
+                        "The corridor still leads toward the Goblin Market — a hawker at Nib's "
+                        "fence still sells ferry claw rumors."
+                    )
+                if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                    return (
+                        "The corridor still leads to Nib's market fence — the brass chalk trail "
+                        "wants one honest invent."
+                    )
+                if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_LANTERN_HUNG,
+                        FLAG_FERRY_LANTERN_REFUSED,
+                    )
+
+                    if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                        return (
+                            "The corridor still breathes under Mara's named fear — a quiet ferry "
+                            "lantern now hangs on the river hook, and empty chains read as empty."
+                        )
+                    if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                        return (
+                            "The corridor still breathes under Mara's named fear — empty ferry "
+                            "chains after you left the snapped lantern unlit."
+                        )
+                    return (
+                        "The corridor still breathes under Mara's named fear — empty ferry chains "
+                        "after the brass road closed, not living claws."
+                    )
+                return (
+                    "The corridor still breathes toward Mara — pilgrims still fear empty ferry "
+                    "chains after the brass road closed."
+                )
+            if flags.get("waterway_market_gossip_sealed"):
+                return (
+                    "The corridor still breathes toward the Underground River — kobold claws scratch "
+                    "under the ferry stones after the rumor chalk burned."
+                )
+            if flags.get("waterway_pilgrim_watch_complete"):
+                return (
+                    "The corridor still breathes under the closed river war — Nib's fence at the "
+                    "Goblin Market wants the runner gossip the chalk still remembers."
+                )
+            return (
+                "Black water still whispers past the stone. The silt-heart is still — Caldus at "
+                "the shrine still needs the river word before the ledger can close."
+            )
+        if flags.get("waterway_silt_heart_named"):
+            return (
+                "Black water still whispers past the stone. Mara named the silt-heart under the "
+                "ferry stones — the Underground River still wants an answer."
+            )
         if flags.get("mara_pilgrim_pier_tip"):
             return (
                 "Wet chalk marks downstream still echo Mara's pilgrim pier tip — "
@@ -369,6 +678,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "A spent Soft Ledger hush-sign still rides your palm — Mara waits downstream "
                 "if you mean to name the quieter chalk crossing."
+            )
+        if (
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not flags.get("silt_heart_echo_settled")
+        ):
+            return (
+                "Black water still whispers past the stone. Mara in this corridor can still name "
+                "the deeper pulse under the ferry stones, where Green Hand brass still washes."
             )
         if flags.get("chapter_one_complete"):
             return (
@@ -411,17 +730,58 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
 
     if location == CRYPT:
         if flags.get("echo_ward_complete"):
+            pre_silt_pulse = (
+                flags.get("green_hand_campaign_complete")
+                and not flags.get("waterway_silt_heart_named")
+                and not flags.get("silt_heart_echo_settled")
+            )
             if flags.get("echo_ward_bound"):
+                if pre_silt_pulse:
+                    return (
+                        "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, "
+                        "not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
                 return (
                     "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, "
                     "not a weapon. Bone dust settles where the haunt once pressed."
                 )
             if flags.get("echo_ward_silenced"):
+                if pre_silt_pulse:
+                    return (
+                        "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
                 return (
                     "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
                     "the warning memory is gone."
                 )
             if flags.get("echo_ward_fought"):
+                if flags.get("waterway_brass_invent_scheme_done"):
+                    from .waterway_silt_breach import (
+                        FLAG_FERRY_LANTERN_HUNG,
+                        FLAG_FERRY_LANTERN_REFUSED,
+                    )
+
+                    if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                        return (
+                            "Scraped brass dust still glints where the haunt fell — a quiet ferry "
+                            "lantern hangs on the far-bank hook, not in this crypt."
+                        )
+                    if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                        return (
+                            "Scraped brass dust still glints where the haunt fell — empty ferry "
+                            "chains still worry pilgrims after you left the lantern unlit."
+                        )
+                    return (
+                        "Scraped brass dust still glints where the haunt fell — the brass road is "
+                        "closed, and leftover pilgrim fear lives on the far bank, not in this crypt."
+                    )
+                if pre_silt_pulse:
+                    return (
+                        "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
+                        "not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse "
+                        "under the ferry stones."
+                    )
                 return (
                     "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
                     "not binding rope or hush-rite."
@@ -468,6 +828,64 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
     if location == RIVER:
         from .silt_heart_echo import silt_heart_echo_eligible
 
+        if flags.get("waterway_market_gossip_sealed"):
+            from .waterway_silt_breach import (
+                FLAG_BREACH_COMPLETE,
+                FLAG_BREACH_SCOUTED,
+                silt_breach_eligible,
+            )
+
+            if silt_breach_eligible(flags) and not flags.get(FLAG_BREACH_SCOUTED):
+                return (
+                    "The silt-heart is still, but kobold claws scratch under the ferry stones — "
+                    "the burned rumor chalk woke a nest pilgrims still cross above."
+                )
+            if silt_breach_eligible(flags) and flags.get(FLAG_BREACH_SCOUTED):
+                return (
+                    "The tunnel under the ferry chain is open — kobolds wait in the nest that "
+                    "rumor tax hid."
+                )
+            if flags.get(FLAG_BREACH_COMPLETE):
+                from .waterway_silt_breach import (
+                    FLAG_INVENT_SCHEME_DONE,
+                    FLAG_POST_BRASS_BUYERS_READ,
+                )
+
+                if flags.get(FLAG_INVENT_SCHEME_DONE):
+                    if flags.get(FLAG_POST_BRASS_BUYERS_READ):
+                        from .waterway_silt_breach import (
+                            FLAG_FERRY_LANTERN_HUNG,
+                            FLAG_FERRY_LANTERN_REFUSED,
+                            ferry_lantern_pending,
+                        )
+
+                        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                            return (
+                                "A quiet lantern hangs on the snapped ferry hook — empty chains "
+                                "read as empty, not hiding claws."
+                            )
+                        if flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                            return (
+                                "The snapped ferry hook stays dark — pilgrims still hesitate at "
+                                "empty chains after you left the lantern unlit."
+                            )
+                        if ferry_lantern_pending(flags):
+                            return (
+                                "The ferry stones stay quiet — leftover brass buyers already quit, "
+                                "and the snapped lantern hook still wants a quiet lamp."
+                            )
+                        return (
+                            "The ferry stones stay quiet — leftover brass buyers already quit, and "
+                            "the snapped lantern hook still marks where runners left."
+                        )
+                    return (
+                        "The ferry stones stay quiet — leftover brass buyers already quit, and a "
+                        "search still names the closed road."
+                    )
+                return (
+                    "The ferry stones are quiet again — the kobold nest slept after you quelled "
+                    "the silt breach."
+                )
         if flags.get("silt_heart_echo_settled"):
             if flags.get("soft_ledger_silt_crossing_hush"):
                 return (
@@ -495,9 +913,24 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             )
         if silt_heart_echo_eligible(flags):
             if flags.get("silt_heart_echo_attuned") and not flags.get("silt_heart_echo_agitated"):
+                if flags.get("echo_ward_bound"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for bound memory, your Echo charm, or steel."
+                    )
+                if flags.get("echo_ward_silenced"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for a quiet crossing or muted brass dust."
+                    )
+                if flags.get("echo_ward_fought"):
+                    return (
+                        "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                        "waits for another listen or steel."
+                    )
                 return (
                     "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
-                    "waits for memory, hush, or steel."
+                    "waits for another listen, or steel."
                 )
             if flags.get("silt_heart_echo_agitated"):
                 return (
@@ -524,6 +957,26 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             )
         # Echo Ward resolve echoes on the crypt crossing — same moral axes as shrine/Market.
         if flags.get("echo_ward_complete"):
+            if (
+                flags.get("green_hand_campaign_complete")
+                and not flags.get("waterway_silt_heart_named")
+                and not flags.get("silt_heart_echo_settled")
+            ):
+                if flags.get("echo_ward_bound"):
+                    return (
+                        "The current runs clearer — word already crossed that you bound the crypt haunt. "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
+                if flags.get("echo_ward_silenced"):
+                    return (
+                        "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. "
+                        "Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
+                if flags.get("echo_ward_fought"):
+                    return (
+                        "Scraped brass dust ghosts the slick stones — steel ended the haunt below, "
+                        "and Mara in the corridor still hears a deeper pulse under the ferry stones."
+                    )
             if flags.get("echo_ward_bound"):
                 return (
                     "The current runs clearer — word already crossed that you bound the crypt haunt. "

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  brokenMoonCrateReportPending,
   echoCharmPresentationPending,
   echoDeeperPulseNamingPending,
   echoPilgrimPierPending,
@@ -336,6 +337,8 @@ describe('playActionChips scene package slice', () => {
     const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
     expect(chips.some(c => c.key === 'prep.seek_crypt_relic_via_route')).toBe(true);
     expect(chips.some(c => c.key === 'prep.seek_bandit_camp_via_route')).toBe(true);
+    expect(chips.some(c => c.key === 'shrine.descend_to_vault')).toBe(true);
+    expect(chips.some(c => c.key === 'travel.to_goblin_market')).toBe(true);
   });
 
   it('keeps vault scene package chips when quest objective is already at the vault', () => {
@@ -1142,6 +1145,39 @@ describe('playActionChips quest priority contract', () => {
     ).toBe(true);
   });
 
+  it('promotes Show Caldus the broken-moon crate seals chip when pier proof is pending', () => {
+    const crowded: ScenePackage['ui_suggestions'] = [
+      {
+        interaction_id: 'shrine.report_crate_seals',
+        label_key: 'Show Caldus the broken-moon crate seals',
+        action: 'talk to Caldus about the crate seals',
+        priority: 95,
+      },
+      { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the shrine offering bowl', priority: 85 },
+      { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 80 },
+      { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 75 },
+      { interaction_id: 'travel.to_sunken_corridor', label_key: 'Travel to Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 70 },
+      { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Travel to Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 65 },
+      { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Shrine of the Forgotten', priority: 60 },
+      { interaction_id: 'rest.long', label_key: 'Take a long rest', action: 'take a long rest', priority: 55 },
+      { interaction_id: 'shrine.report_brass_manifests', label_key: 'Report brass manifests', action: 'report brass manifests to Caldus', priority: 50 },
+    ];
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        green_hand_adventure_complete: true,
+        broken_moon_sera_exposed: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', crowded),
+    });
+    expect(brokenMoonCrateReportPending(character)).toBe(true);
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'shrine.report_crate_seals')).toBe(true);
+    const idx = chips.findIndex(c => c.key === 'shrine.report_crate_seals');
+    const inspectIdx = chips.findIndex(c => c.key === 'shrine.inspect_bowl');
+    expect(idx).toBeLessThan(inspectIdx);
+  });
+
   it('promotes Tell Caldus the silt-heart stilled chip at the shrine on Lite', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',
@@ -1341,6 +1377,178 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
     expect(chips.findIndex(c => /talk to caldus about the shrine bell/i.test(c.action ?? ''))).toBeLessThan(
       chips.findIndex(c => c.key === 'explore.survey'),
+    );
+  });
+
+  it('keeps Goblin Market quest travel visible beside altar moral chips after Caldus accepts', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      background: 'folk hero',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        ...pkgFor('The Shrine of the Forgotten', [
+          {
+            interaction_id: 'shrine.altar_take',
+            label_key: 'Take the altar offering',
+            action: 'take the altar offering',
+            priority: 85,
+          },
+          {
+            interaction_id: 'shrine.altar_respect',
+            label_key: 'Respect the altar',
+            action: 'respect the altar',
+            priority: 84,
+          },
+          {
+            interaction_id: 'shrine.speak_caldus',
+            label_key: 'Speak with Caldus',
+            action: 'talk to Caldus',
+            priority: 70,
+          },
+          {
+            interaction_id: 'travel.to_goblin_market',
+            label_key: 'Travel to Goblin Market',
+            action: 'travel to The Goblin Market',
+            priority: 75,
+          },
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Shrine of the Forgotten',
+            priority: 10,
+          },
+        ]),
+        interactions: [
+          {
+            interaction_id: 'travel.to_goblin_market',
+            label: 'Travel to Goblin Market',
+            category: 'travel',
+            suggested_action_text: 'travel to The Goblin Market',
+          },
+        ],
+      },
+    });
+    expect(resolveQuestTravelAction(character, shrineGraph, t)?.action).toBe(
+      'travel to The Goblin Market',
+    );
+    expect(resolveQuestTravelAction(character, [], t)?.action).toBe(
+      'travel to The Goblin Market',
+    );
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(
+      chips.some(
+        c =>
+          (/goblin market/i.test(c.action ?? ''))
+          && (c.key.startsWith('quest-travel-') || c.key === 'travel.to_goblin_market'),
+      ),
+    ).toBe(true);
+    const chipsNoGraph = playActionChips(character, [], [], t, false, false);
+    expect(
+      chipsNoGraph.some(
+        c =>
+          (/goblin market/i.test(c.action ?? ''))
+          && (c.key.startsWith('quest-travel-') || c.key === 'travel.to_goblin_market'),
+      ),
+    ).toBe(true);
+  });
+
+  it('hops toward a river objective that sits three rooms away', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.river',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [],
+        quest_context: {
+          main_quest_step_id: 'river_brass_scavenge_complete',
+          objective_label: 'Clear the river brass silt',
+          objective_hint: 'Travel to The Underground River.',
+          objective_location: 'The Underground River',
+        },
+      },
+    });
+    expect(resolveQuestTravelAction(character, [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ], t)?.action).toBe(
+      'travel to The Shrine of the Forgotten',
+    );
+  });
+
+  const echoLiveGraph: LocationReference[] = [
+    { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+    { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+    { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+    { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', 'The Forgotten Crypt', 'The Shrine of the Forgotten'] },
+    { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+    { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+  ];
+
+  it('prefers the authored Echo Ward corridor hop over the shorter vault shortcut', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        vault_unlocked: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'travel.to_vault_of_echoes',
+          label_key: 'Travel to Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.travel_echo_ward_corridor',
+          label_key: 'Set out for the Echo Ward (corridor)',
+          action: 'travel to The Sunken Corridor',
+          priority: 60,
+        },
+      ]),
+    });
+    expect(resolveQuestTravelAction(character, echoLiveGraph, t)?.action).toBe(
+      'travel to The Sunken Corridor',
+    );
+  });
+
+  it('prefers the authored Echo Ward river hop from the corridor over the vault shortcut', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        chapter_one_complete: true,
+        vault_unlocked: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        river_brass_scavenge_complete: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'travel.to_vault_of_echoes',
+          label_key: 'Travel to Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 80,
+        },
+        {
+          interaction_id: 'corridor.travel_river_for_echo_ward',
+          label_key: 'Take the river route toward the Echo Ward',
+          action: 'travel to The Underground River',
+          priority: 70,
+        },
+      ]),
+    });
+    expect(resolveQuestTravelAction(character, echoLiveGraph, t)?.action).toBe(
+      'travel to The Underground River',
     );
   });
 
@@ -2681,6 +2889,10 @@ describe('playActionChips quest priority contract', () => {
       ]),
     });
     expect(explorationClassCapabilityHint(folkHeroFresh, t)).toMatch(/Rustic hospitality earns Mara/i);
+    expect(explorationClassCapabilityHint({
+      ...folkHeroFresh,
+      quest_flags: { chapter_one_complete: true },
+    }, t)).toBeNull();
 
     const folkHeroBond = stub({
       character_class: 'fighter',
@@ -2780,5 +2992,97 @@ describe('playActionChips quest priority contract', () => {
     };
     expect(scoreClassCapabilityChip(hermitRevealed, athleticsChip)).toBe(922);
     expect(scoreClassCapabilityChip(hermitRevealed, acrobaticsChip)).toBe(922);
+  });
+
+  it('keeps the Czech crypt hop to Mara on the river instead of the Vault', () => {
+    const cs = (value: string) => {
+      const labels: Record<string, string> = {
+        'Study the claw marks on the lid': 'Prozkoumat škrábance na víku',
+        'Inspect the cracked sarcophagus': 'Prohlédnout prasklý sarkofág',
+        'Use muted brass dust': 'Použít ztlumený mosazný prach',
+        'Travel to Vault of Echoes': 'Cesta do Komnaty ozvěn',
+        'Travel to Underground River': 'Cesta k Podzemní řece',
+        'Travel to The Underground River': 'Cesta k Podzemní řece',
+        'Survey the area': 'Prozkoumat',
+        Travel: 'Cestovat',
+      };
+      return labels[value] ?? value;
+    };
+    const character = stub({
+      location: 'The Forgotten Crypt',
+      level: 10,
+      hp: 69,
+      max_hp: 94,
+      quest_flags: {
+        vault_unlocked: true,
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        echo_ward_fought: true,
+        river_brass_scavenge_complete: true,
+      },
+      scene_package: {
+        ...pkgFor('The Forgotten Crypt', [
+          {
+            interaction_id: 'crypt.revisit_claw_marks_after_echo',
+            label_key: 'Study the claw marks on the lid',
+            action: 'inspect the claw marks on the sarcophagus lid',
+            priority: 82,
+          },
+          {
+            interaction_id: 'crypt.revisit_sarcophagus_after_echo',
+            label_key: 'Inspect the cracked sarcophagus',
+            action: 'inspect the cracked sarcophagus',
+            priority: 70,
+          },
+          {
+            interaction_id: 'echo.use_muted_brass_dust',
+            label_key: 'Use muted brass dust',
+            action: 'use muted brass dust',
+            priority: 60,
+          },
+          {
+            interaction_id: 'travel.to_vault_of_echoes',
+            label_key: 'Travel to Vault of Echoes',
+            action: 'travel to The Vault of Echoes',
+            priority: 40,
+          },
+          {
+            interaction_id: 'travel.to_underground_river',
+            label_key: 'Travel to Underground River',
+            action: 'travel to The Underground River',
+            priority: 40,
+          },
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Forgotten Crypt',
+            priority: 10,
+          },
+        ]),
+        quest_context: {
+          main_quest_step_id: 'chapter_two_pilgrim_epilogue',
+          objective_label: 'Ask Mara about the deeper pulse',
+          objective_hint:
+            'In the Sunken Corridor, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.',
+          objective_location: 'The Sunken Corridor',
+        },
+      },
+    });
+    const cryptGraph: LocationReference[] = [
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Whispering Cellar', 'The Vault of Echoes', 'The Underground River'] },
+      { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+      { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', 'The Forgotten Crypt', 'The Shrine of the Forgotten'] },
+      { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+      { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    ];
+    const chips = playActionChips(character, [], cryptGraph, cs, false, false, 'cs');
+    expect(chips.some(chip => chip.action === 'travel to The Underground River')).toBe(true);
+    expect(chips.some(chip => chip.key.startsWith('quest-travel-') && /underground river/i.test(chip.action ?? ''))).toBe(true);
+    expect(resolveQuestTravelAction(character, cryptGraph, cs)?.action).toBe(
+      'travel to The Underground River',
+    );
   });
 });

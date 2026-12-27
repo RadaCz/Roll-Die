@@ -42,6 +42,12 @@ FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
 FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
 FLAG_PILGRIM_FEAR_NAMED = "waterway_pilgrim_fear_named"
 FLAG_POST_BRASS_FENCE_CASED = "waterway_post_brass_fence_cased"
+FLAG_POST_BRASS_BUYERS_READ = "waterway_post_brass_buyers_read"
+FLAG_FERRY_LANTERN_ASKED = "waterway_ferry_lantern_asked"
+FLAG_FERRY_LANTERN_BOUGHT = "waterway_ferry_lantern_bought"
+FLAG_FERRY_LANTERN_HUNG = "waterway_ferry_lantern_hung"
+FLAG_FERRY_LANTERN_REFUSED = "waterway_ferry_lantern_refused"
+FLAG_STORY_XP_LANTERN = "story_xp_waterway_ferry_lantern_awarded"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 FLAG_BREACH_WARDED = "waterway_silt_breach_warded"
 
@@ -56,6 +62,9 @@ STING_XP = 45
 STING_GP = 18
 INVENT_SCHEME_XP = 20
 INVENT_SCHEME_GP = 12
+LANTERN_GP = 6
+LANTERN_XP = 25
+LANTERN_ITEM = "ferry lantern"
 
 
 def _folded(action: str) -> str:
@@ -451,7 +460,7 @@ def try_quiet_ferry_standing(
     ]
     if (character.level or 1) >= 4:
         events.append(
-            "Chapter One's road ended — keep playing with free text on Normal if you want the narrator "
+            "The campaign stays open — keep playing with free text on Normal if you want the narrator "
             "to braid class strengths into what you invent next."
         )
     return TurnResult(action, events, True, costs_adventure_mana=False)
@@ -537,8 +546,7 @@ def try_sting_ferry_rumormonger(
     )
     events.extend(xp_events)
     events.append(
-        "Chapter One's brass road is closed — on Normal billing, free text still resolves through the engine "
-        "if you invent schemes; Lite stays on prepared chips."
+        "The brass road is closed — Lite and Normal both resolve free text through the engine."
     )
     return TurnResult(
         action,
@@ -555,17 +563,25 @@ def _is_invent_scheme_action(folded: str) -> bool:
         return False
     has_verb = bool(
         re.search(
-            r"\b(invent|scheme|trace|track|case|tail|follow|map|sniff|read|study)\b",
+            r"\b(invent|scheme|trace|track|case|tail|follow|map|sniff|read|study|"
+            r"vymysl\w*|plán|plan|vystop\w*|sleduj)\b",
             folded,
         )
     )
     has_topic = bool(
         re.search(
-            r"\b(brass|chalk|smuggl|fence|grease|rumor|runner|ferry|hawker|board)\b",
+            r"\b(brass|chalk|smuggl|fence|grease|rumor|runner|ferry|hawker|board|"
+            r"mosaz\w*|kříd\w*|krid\w*|pašer\w*|paser\w*|plot\w*|nibov\w*)\b",
             folded,
         )
     )
-    return has_topic and (has_verb or re.search(r"\b(smuggl|runner|hawker|fence board)\b", folded))
+    return has_topic and (
+        has_verb
+        or re.search(
+            r"\b(smuggl|runner|hawker|fence board|pašer\w*|paser\w*)\b",
+            folded,
+        )
+    )
 
 
 def _pilgrim_fear_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
@@ -696,26 +712,31 @@ def try_invent_post_brass_scheme(
 def _is_post_brass_creative_market(folded: str) -> bool:
     if _is_invent_scheme_action(folded):
         return True
-    if re.search(r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper)\b", folded) and re.search(
-        r"\b(nib|fence|stall|market|runner|chalk|brass|board)\b",
+    if re.search(
+        r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper|naslouch\w*|poslouch\w*)\b",
+        folded,
+    ) and re.search(
+        r"\b(nib|niba|fence|stall|market|runner|chalk|brass|board|plot\w*|kříd\w*|krid\w*|mosaz\w*)\b",
         folded,
     ):
         return True
     return bool(
-        re.search(r"\b(case|tail|watch|shadow|lean|press)\b", folded)
-        and re.search(r"\b(nib|fence|runner|stall|board)\b", folded)
+        re.search(r"\b(case|tail|watch|shadow|lean|press|prohled\w*|prohléd\w*)\b", folded)
+        and re.search(r"\b(nib|niba|fence|runner|stall|board|plot\w*)\b", folded)
     )
 
 
 def _is_post_brass_creative_river(folded: str) -> bool:
     if not re.search(
-        r"\b(search|scout|listen|track|watch|study|investigate|probe|scan)\b",
+        r"\b(search|scout|listen|track|watch|study|investigate|probe|scan|"
+        r"prohled\w*|prohléd\w*|prozkoum\w*|naslouch\w*|poslouch\w*|sleduj)\b",
         folded,
     ):
         return False
     return bool(
         re.search(
-            r"\b(river|water|ferry|chain|silt|brass|buyer|runner|fence|smuggl|chalk|gossip|hawker)\b",
+            r"\b(river|water|ferry|chain|silt|brass|buyer|runner|fence|smuggl|chalk|gossip|hawker|"
+            r"řek\w*|rek\w*|přívoz\w*|privoz\w*|kup(?:ec|ci|ců|cu|cům|cum|ce)|mosaz\w*|běžc\w*|bezc\w*)\b",
             folded,
         )
     )
@@ -759,8 +780,15 @@ def try_post_brass_creative_intent(
 
     if character.location == RIVER and _is_post_brass_creative_river(folded):
         skill = "Investigation"
-        if re.search(r"\b(listen|watch|track|scout)\b", folded):
-            skill = "Perception" if re.search(r"\b(listen|watch)\b", folded) else "Survival"
+        if re.search(
+            r"\b(listen|watch|track|scout|naslouch\w*|poslouch\w*|sleduj)\b",
+            folded,
+        ):
+            skill = (
+                "Perception"
+                if re.search(r"\b(listen|watch|naslouch\w*|poslouch\w*)\b", folded)
+                else "Survival"
+            )
         dc = 12
         if flags.get(FLAG_INVENT_SCHEME_DONE):
             dc -= 1
@@ -779,11 +807,35 @@ def try_post_brass_creative_intent(
             "challenge_id": "waterway_post_brass_river_read",
         }
         if not success:
+            if flags.get(FLAG_POST_BRASS_BUYERS_READ):
+                if flags.get(FLAG_FERRY_LANTERN_HUNG):
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit, "
+                        "and the hung ferry lantern still holds."
+                    )
+                elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit, "
+                        "and the snapped ferry hook stays dark."
+                    )
+                else:
+                    fail_line = (
+                        "Black water stays quiet — leftover buyers already quit; "
+                        "the snapped lantern hook still marks where runners left."
+                    )
+            elif flags.get(FLAG_PILGRIM_FEAR_NAMED):
+                fail_line = (
+                    "Black water hides who still trades brass — try another angle at the crossing."
+                )
+            else:
+                fail_line = (
+                    "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear."
+                )
             return TurnResult(
                 action,
                 [
                     f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
-                    "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.",
+                    fail_line,
                 ],
                 True,
                 save_facts={"skill": skill_facts},
@@ -793,8 +845,26 @@ def try_post_brass_creative_intent(
             f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
             "No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after "
             "Caldus burned the gossip chalk.",
-            "Chapter One's brass road stays closed; you still own travel chips and every honest scheme in free text.",
+            "The brass road stays closed; you still own travel chips and every honest scheme in free text.",
         ]
+        if flags.get(FLAG_FERRY_LANTERN_HUNG):
+            events[1] = (
+                "No fresh buyers — a quiet lantern already hangs on the snapped ferry hook, "
+                "and empty chains read as empty."
+            )
+        elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
+            events[1] = (
+                "No fresh buyers — the snapped ferry hook stays dark after you left the lantern unlit."
+            )
+        if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
+            flags[FLAG_POST_BRASS_BUYERS_READ] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_POST_BRASS_BUYERS_READ)
+            events.append(
+                "You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern "
+                "hook still marks where runners left."
+            )
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location in {MARKET, SHRINE} and _is_post_brass_creative_market(folded):
@@ -896,13 +966,92 @@ def try_post_brass_creative_intent(
             [
                 f"Leftover brass buyers trade under the ferry chain at the Underground River — not at {where}.",
                 "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.",
-                "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.",
+                "Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.",
             ],
             False,
             costs_adventure_mana=False,
         )
 
     return None
+
+
+def post_brass_leftover_objective(flags: dict) -> dict[str, str]:
+    """Keep the closed-road overlay honest to leftover reads that already landed."""
+    remaining: list[str] = []
+    if not flags.get(FLAG_PILGRIM_FEAR_NAMED):
+        remaining.append("ask Mara what pilgrims still fear")
+    if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
+        remaining.append("search the river for leftover brass buyers")
+    if not flags.get(FLAG_POST_BRASS_FENCE_CASED):
+        remaining.append("case Nib's fence for leftover runner gossip")
+    if remaining:
+        if len(remaining) == 1:
+            joined = remaining[0]
+        else:
+            joined = ", ".join(remaining[:-1]) + ", or " + remaining[-1]
+        hint = (
+            f"The brass smuggler arc is done — {joined} in free text. "
+            "Lite and Normal both resolve free text through the engine."
+        )
+    elif ferry_lantern_pending(flags):
+        return ferry_lantern_objective(flags)
+    elif flags.get(FLAG_FERRY_LANTERN_REFUSED):
+        hint = (
+            "Empty ferry chains still worry pilgrims after you left the lantern unlit. "
+            "Travel chips stay honest; Lite and Normal both resolve free text through the engine."
+        )
+    else:
+        hint = (
+            "The ferry lantern holds. Travel chips stay honest; Lite and Normal both "
+            "resolve free text through the engine."
+        )
+    return {
+        "objective_label": "The brass road is closed",
+        "objective_hint": hint,
+    }
+
+
+def leftover_post_brass_complete(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_INVENT_SCHEME_DONE)
+        and flags.get(FLAG_PILGRIM_FEAR_NAMED)
+        and flags.get(FLAG_POST_BRASS_FENCE_CASED)
+        and flags.get(FLAG_POST_BRASS_BUYERS_READ)
+    )
+
+
+def ferry_lantern_pending(flags: dict) -> bool:
+    return bool(
+        leftover_post_brass_complete(flags)
+        and not flags.get(FLAG_FERRY_LANTERN_HUNG)
+        and not flags.get(FLAG_FERRY_LANTERN_REFUSED)
+    )
+
+
+def ferry_lantern_objective(flags: dict) -> dict[str, str]:
+    if not flags.get(FLAG_FERRY_LANTERN_ASKED):
+        hint = (
+            "At the Shrine of the Forgotten, ask Caldus about the snapped ferry lantern. "
+            "Then buy a lantern from Nib, or repair the hook with scrap at the river."
+        )
+        location = SHRINE
+    elif flags.get(FLAG_FERRY_LANTERN_BOUGHT):
+        hint = (
+            "At the Underground River, hang Nib's ferry lantern on the snapped hook. "
+            "Survival or Athletics can still repair scrap if the bought lamp is lost."
+        )
+        location = RIVER
+    else:
+        hint = (
+            "Buy a ferry lantern from Nib at the Goblin Market, or repair the snapped hook "
+            "with scrap at the Underground River. Refusing leaves pilgrims fearing empty chains."
+        )
+        location = MARKET
+    return {
+        "objective_label": "Hang a lantern on the quiet ferry",
+        "objective_hint": hint,
+        "objective_location": location,
+    }
 
 
 def breach_payoff_gp(flags: dict) -> int:
@@ -1330,7 +1479,11 @@ def note_breach_fight_fled(character: CharacterState) -> list[str]:
         return []
     character.quest_flags.pop(FLAG_BREACH_FIGHT_ENGAGED, None)
     return [
-        "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel."
+        (
+            "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel."
+            if not breach_hush_available(character.quest_flags)
+            else "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel."
+        )
     ]
 
 
@@ -1366,9 +1519,254 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
     return events
 
 
+_LANTERN_OBJECT = re.compile(
+    r"\b(lantern|lamp|lucern\w*|ferry hook|snapped hook|hák|hak)\b"
+)
+_LANTERN_BUY_VERBS = ("buy", "purchase", "pay", "koupit", "kup")
+_LANTERN_HANG_VERBS = (
+    "hang",
+    "lash",
+    "repair",
+    "fix",
+    "light",
+    "zavesit",
+    "zavěsit",
+    "opravit",
+)
+_LANTERN_ASK_VERBS = (
+    "ask",
+    "tell",
+    "speak",
+    "talk",
+    "zeptat",
+    "zeptej",
+    "ptát",
+    "ptat",
+    "říct",
+    "rict",
+    "řeknu",
+    "reknu",
+)
+
+
+def _mentions_lantern(folded: str) -> bool:
+    return bool(_LANTERN_OBJECT.search(folded))
+
+
+def _has_any_verb(folded: str, verbs: tuple[str, ...]) -> bool:
+    return any(re.search(rf"\b{re.escape(verb)}\w*\b", folded) for verb in verbs)
+
+
+def _lantern_hop_refused(folded: str) -> bool:
+    """True when the player refuses the lantern hop, not a single buy/hang verb."""
+    from .intent import _negated
+
+    if re.search(r"\b(without a lantern|walk without|leave the hook|bez lucerny)\b", folded):
+        return True
+    if not _mentions_lantern(folded):
+        return False
+    if _has_any_verb(folded, _LANTERN_BUY_VERBS) or _has_any_verb(folded, _LANTERN_HANG_VERBS):
+        return False
+    if re.search(r"\b(refuse|refuses|refused|refusing|odm[ií]t\w*)\b", folded):
+        return True
+    if _has_any_verb(folded, _LANTERN_ASK_VERBS):
+        return False
+    if re.search(r"\b(nechci|nechce|don't want|dont want|do not want)\b", folded):
+        return True
+    return _negated(folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny"))
+
+
+def try_ferry_lantern_arc(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """After leftover reads, pilgrims still fear empty chains until a lantern hangs."""
+    if character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not ferry_lantern_pending(flags):
+        return None
+    folded = _folded(action)
+    if re.search(r"^\s*(?:travel to|take a short rest|attack |cast )", folded):
+        return None
+
+    from .intent import _negated
+
+    if _lantern_hop_refused(folded):
+        flags[FLAG_FERRY_LANTERN_REFUSED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_FERRY_LANTERN_REFUSED)
+        return TurnResult(
+            action,
+            [
+                "You tell Caldus pilgrims can walk the ferry without a lantern. He nods, "
+                "but empty chains still make them hesitate after dark.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if character.location == SHRINE and re.search(
+        r"\b(caldus\w*|shrine)\b", folded
+    ) and re.search(r"\b(lantern|hook|snapped|empty chains|lucern\w*|hak|hák)\b", folded):
+        if _negated(folded, _LANTERN_ASK_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
+        if flags.get(FLAG_FERRY_LANTERN_ASKED):
+            return TurnResult(
+                action,
+                [
+                    "Caldus already named the snapped lantern — Nib can sell a lamp, "
+                    "or you can repair scrap on the ferry hook.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_FERRY_LANTERN_ASKED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_FERRY_LANTERN_ASKED)
+        return TurnResult(
+            action,
+            [
+                "Caldus names what leftover fear still is: empty ferry chains and a snapped "
+                "lantern hook. Buy a lamp from Nib, repair scrap at the river, or tell him "
+                "pilgrims can walk without it.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if character.location == MARKET and re.search(
+        r"\b(buy|purchase|pay|koupit|kup)\b", folded
+    ) and re.search(r"\b(lantern|lamp|lucern\w*)\b", folded):
+        if _negated(folded, _LANTERN_BUY_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
+        if flags.get(FLAG_FERRY_LANTERN_BOUGHT):
+            return TurnResult(
+                action,
+                ["Nib already sold you a ferry lantern — hang it on the river hook."],
+                False,
+                costs_adventure_mana=False,
+            )
+        gold = int(getattr(character, "gold", 0) or 0)
+        if gold < LANTERN_GP:
+            return TurnResult(
+                action,
+                [
+                    f"Nib wants {LANTERN_GP} gp for a ferry lantern. Repair the snapped hook "
+                    "with scrap at the river if you cannot pay.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        character.gold = gold - LANTERN_GP
+        from .equipment import add_carried_item
+
+        add_carried_item(character, LANTERN_ITEM)
+        flags[FLAG_FERRY_LANTERN_BOUGHT] = True
+        flags[FLAG_FERRY_LANTERN_ASKED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_FERRY_LANTERN_BOUGHT)
+        return TurnResult(
+            action,
+            [
+                f"Nib wraps a squat ferry lantern and takes {LANTERN_GP} gp. "
+                "Hang it on the snapped hook at the Underground River.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if character.location == RIVER and re.search(
+        r"\b(hang|lash|repair|fix|light|zavesit|zavěsit|opravit)\b", folded
+    ) and re.search(r"\b(lantern|lamp|hook|lucern\w*|hak|hák)\b", folded):
+        if _negated(folded, _LANTERN_HANG_VERBS) or _negated(
+            folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
+        ):
+            return TurnResult(
+                action,
+                ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+            )
+        bought = bool(flags.get(FLAG_FERRY_LANTERN_BOUGHT))
+        skill = "Survival" if not bought or re.search(r"\b(scrap|repair|fix)\b", folded) else "Athletics"
+        dc = 12 if bought and skill == "Athletics" else 14
+        if flags.get(FLAG_PILGRIM_FEAR_NAMED):
+            dc = max(10, dc - 1)
+        roll, success, detail = engine.skill_check(character, skill, dc)
+        skill_facts = {
+            "skill": skill,
+            "dc": dc,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "waterway_ferry_lantern_hang",
+        }
+        if not success:
+            return TurnResult(
+                action,
+                [
+                    f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
+                    "The snapped hook slips — try another angle, or buy Nib's lantern first.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_FERRY_LANTERN_HUNG] = True
+        flags[FLAG_FERRY_LANTERN_ASKED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+        from .chapter_one_progression import grant_idempotent_story_xp
+        from .equipment import remove_carried_item
+
+        record_fact_for_quest_flag(character, FLAG_FERRY_LANTERN_HUNG)
+        if bought:
+            remove_carried_item(character, LANTERN_ITEM)
+        events = [
+            f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
+            "A quiet lantern hangs on the snapped ferry hook — pilgrims can see the empty "
+            "chains are empty, not hiding claws.",
+        ]
+        xp_events, _, _ = grant_idempotent_story_xp(
+            character,
+            LANTERN_XP,
+            FLAG_STORY_XP_LANTERN,
+            engine._level_up,
+            f"You gain {LANTERN_XP} XP for hanging the quiet ferry lantern.",
+        )
+        events.extend(xp_events)
+        return TurnResult(
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+
+    return None
+
+
 def try_waterway_silt_breach_arc(
     engine: "GameEngine", character: CharacterState, action: str, monster
 ):
+    lantern = try_ferry_lantern_arc(engine, character, action)
+    if lantern is not None:
+        return lantern, monster
     invent = try_invent_post_brass_scheme(engine, character, action)
     if invent is not None:
         return invent, monster

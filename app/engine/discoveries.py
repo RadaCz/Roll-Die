@@ -410,12 +410,22 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
                     "closed the ferry stones; shrine or market loose ends remain if you want them."
                 )
         elif not flags.get(clue_flag(location_slug(loc))):
-            hint = " Inspect the broken ferry chain before you trust the crossing."
+            from .waterway_arc import river_chain_puzzle_closed
+
+            if river_chain_puzzle_closed(flags):
+                hint = " The crossing is open — the Forgotten Crypt or corridor await."
+            else:
+                hint = " Inspect the broken ferry chain before you trust the crossing."
         elif not river_crossing_complete(flags):
-            hint = (
-                " Secure the chain (Athletics), balance it (Acrobatics), "
-                "or spend an Echo shard if you carry one."
-            )
+            from .waterway_arc import river_chain_puzzle_closed
+
+            if river_chain_puzzle_closed(flags):
+                hint = " The crossing is open — the Forgotten Crypt or corridor await."
+            else:
+                hint = (
+                    " Secure the chain (Athletics), balance it (Acrobatics), "
+                    "or spend an Echo shard if you carry one."
+                )
         else:
             hint = " The crossing is open — the Forgotten Crypt or corridor await."
     return base + hint
@@ -513,7 +523,16 @@ _MARKET_JUNK_RE = re.compile(
     re.IGNORECASE,
 )
 _CRYPT_BIER_RE = re.compile(
-    r"\b(?:biers?|már(?:y|ách|ami)|mar(?:y|ach|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    r"\b(?:biers?|már(?:y|ách|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    re.IGNORECASE,
+)
+# Unaccented "mary" is Mara's Czech name. Treat it as the bier only with a search verb.
+_CRYPT_BIER_UNACCENTED_RE = re.compile(
+    r"\bmar(?:y|ach|ami)\b",
+    re.IGNORECASE,
+)
+_CRYPT_BIER_SEARCH_RE = re.compile(
+    r"\b(?:search|inspect|look|examine|prohledej|prohled\w*|prozkoum\w*|zkoum\w*)\b",
     re.IGNORECASE,
 )
 _CRYPT_WARHAMMER_RE = re.compile(
@@ -540,7 +559,11 @@ def try_chapter_spare_finds(character: CharacterState, action: str) -> TurnResul
             found="Behind the shuttered stalls, under a drift of copper scales, you find a handaxe. It is spare gear — dismantle it, or keep it.",
             again="You already took the junk handaxe from behind the stalls.",
         )
-    if character.location == _CRYPT and _CRYPT_BIER_RE.search(folded):
+    bier_named = bool(_CRYPT_BIER_RE.search(folded)) or (
+        bool(_CRYPT_BIER_UNACCENTED_RE.search(folded))
+        and bool(_CRYPT_BIER_SEARCH_RE.search(folded))
+    )
+    if character.location == _CRYPT and bier_named:
         return _take_spare_once(
             character,
             action,
@@ -911,6 +934,35 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     ):
         slug = location_slug(loc)
         key = clue_flag(slug)
+        from .waterway_arc import river_chain_puzzle_closed
+
+        if river_chain_puzzle_closed(flags):
+            first_log = not flags.get(key)
+            if first_log:
+                flags[key] = True
+            if flags.get("waterway_ferry_lantern_hung"):
+                lines = [
+                    "A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.",
+                    "The crypt side remains open to you.",
+                ]
+            elif flags.get("waterway_ferry_lantern_refused"):
+                lines = [
+                    "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.",
+                    "The crypt side remains open to you.",
+                ]
+            elif flags.get(FLAG_RIVER_CHAIN_SECURED) or flags.get("mc_river_chain_secured"):
+                lines = [
+                    "The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."
+                ]
+            elif flags.get("river_shard_parted"):
+                lines = [
+                    "The water still remembers the Echo shard's silence — the crypt side stays reachable."
+                ]
+            else:
+                lines = [
+                    "You already crossed these links — the crypt side remains open to you."
+                ]
+            return TurnResult(action, lines, first_log, costs_adventure_mana=False)
         if not flags.get(key):
             flags[key] = True
             location = LOCATIONS[loc]
@@ -923,16 +975,6 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 True,
                 costs_adventure_mana=False,
             )
-        from .waterway_arc import river_crossing_complete
-
-        if river_crossing_complete(flags):
-            if flags.get(FLAG_RIVER_CHAIN_SECURED):
-                line = "The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."
-            elif flags.get("river_shard_parted"):
-                line = "The water still remembers the Echo shard's silence — the crypt side stays reachable."
-            else:
-                line = "You already crossed these links — the crypt side remains open to you."
-            return TurnResult(action, [line], False, costs_adventure_mana=False)
         return TurnResult(
             action,
             [
@@ -1334,7 +1376,7 @@ def try_river_chain_secure(
     slug = location_slug("The Underground River")
     if not flags.get(clue_flag(slug)):
         return None
-    from .waterway_arc import river_crossing_complete
+    from .waterway_arc import river_chain_puzzle_closed
 
     if flags.get(FLAG_RIVER_CHAIN_SECURED):
         return TurnResult(
@@ -1343,7 +1385,7 @@ def try_river_chain_secure(
             False,
             costs_adventure_mana=False,
         )
-    if river_crossing_complete(flags):
+    if river_chain_puzzle_closed(flags):
         return TurnResult(
             action,
             ["The crossing is already open; lashing the ferry again will not change it."],

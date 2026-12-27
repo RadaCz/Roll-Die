@@ -37,11 +37,11 @@ def _ctx(**kwargs) -> NarrationContext:
 # --- a) hint_cs (Designer DOPLNĚK: všech 7 kroků z quests.py) ---
 
 _QUEST_HINT_CS_EXPECTED: dict[str, str] = {
-    "bell_quest_accepted": "Ve Svatyni zapomenutých si promluv s Caldem o zvonu.",
+    "bell_quest_accepted": "Ve Svatyni zapomenutých si promluv s Caldusem o zvonu.",
     "bell_acquired": "Vydej se na Gobliní trh a zeptej se Niba na chrámový zvon.",
-    "bell_quest_complete": "Vrať se do svatyně a odevzdej zvon Caldovi.",
+    "bell_quest_complete": "Vrať se do svatyně a odevzdej zvon Caldusovi.",
     "vault_hint_given": (
-        "Vrať se do Svatyně zapomenutých a znovu promluv s Caldem. "
+        "Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem. "
         "Teď, když má zvon zpátky, ti prozradí cestu do Komnaty ozvěn."
     ),
     "vault_first_descent": (
@@ -52,7 +52,7 @@ _QUEST_HINT_CS_EXPECTED: dict[str, str] = {
         "Až budeš mít alespoň 3. úroveň, vstup do Jámy strážce zvonu a postav se Strážci."
     ),
     "caldus_warden_victory_reported": (
-        "Vrať se do Svatyně zapomenutých a oznam Caldovi pád Strážce zvonu — tam čeká závěr kapitoly."
+        "Vrať se do Svatyně zapomenutých a oznam Caldusovi pád Strážce zvonu — tam čeká závěr kapitoly."
     ),
     "crypt_echo_relic": "Prohledej Zapomenutou kryptu. Za puklým sarkofágem je ukrytá relikvie.",
 }
@@ -81,7 +81,7 @@ def test_ac17_texts_quest_next_layer_uses_cs_catalog():
             }
         }
     )
-    assert quest_next_hint(ctx) == "Ve Svatyni zapomenutých si promluv s Caldem o zvonu."
+    assert quest_next_hint(ctx) == "Ve Svatyni zapomenutých si promluv s Caldusem o zvonu."
     layers = compose_narration_layers(ctx, "Příběh.")
     assert "At the Shrine" not in layers["next"]
 
@@ -126,6 +126,29 @@ def test_ac17_texts_npc_reply_format():
     line = npc_talk_prose_v2_cs(ctx)
     assert line
     assert re.match(r"^Caldus řekne: „.+“$", line)
+
+
+def test_courier_talk_does_not_borrow_nibs_voice():
+    ctx = _ctx(
+        scene_kind="talk",
+        action="ask about the green hand courier",
+        events=(
+            "A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — "
+            "customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.",
+        ),
+        location="The Goblin Market",
+        scene_dossier={
+            "location": {"name": "The Goblin Market", "first_visit_here": False},
+            "npcs_present": [
+                {
+                    "id": "nib",
+                    "name": "Nib",
+                    "relationship_to_hero": "Wary after the bell bargain.",
+                }
+            ],
+        },
+    )
+    assert npc_talk_prose_v2_cs(ctx) is None
 
 
 # --- d) in_cs / to_cs ---
@@ -429,3 +452,45 @@ def test_ac17_texts_ac17_5_two_consecutive_shrine_revisit_explore_variants():
     text2 = location_prose_v2_cs(ctx2, explore=True)
     assert text2
     assert text1 != text2
+
+
+def test_cs_skill_check_does_not_splice_english_green_hand_action():
+    from app.ai.offline_prose import skill_check_prose
+
+    ctx = _ctx(
+        events=("Persuasion check: 9 vs DC 13 — failure.",),
+        action="negotiate a deal about the Green Hand brass",
+        scene_kind="talk",
+        location="The Bandit Camp",
+    )
+    text = skill_check_prose(ctx, language="cs")
+    assert "negotiate" not in text.casefold()
+    assert "green hand" not in text.casefold()
+
+
+def test_cs_skill_check_does_not_splice_english_bind_action():
+    from app.ai.offline_prose import skill_check_prose
+
+    ctx = _ctx(
+        events=("History check: 4 vs DC 12 — failure.",),
+        action="bind the Echo Ward",
+        scene_kind="explore",
+        location="The Forgotten Crypt",
+    )
+    text = skill_check_prose(ctx, language="cs")
+    assert "bind the echo" not in text.casefold()
+
+
+def test_cs_travel_fallback_uses_genitive_place_name():
+    from app.ai.offline_variety import generic_scene_prose
+
+    ctx = _ctx(
+        action="travel to The Underground River",
+        scene_kind="travel",
+        location="The Underground River",
+        events=("You travel to The Underground River.",),
+    )
+    text = generic_scene_prose(ctx, language="cs")
+    assert "od Podzemní řeka" not in text
+    if "od " in text:
+        assert "Podzemní řeky" in text

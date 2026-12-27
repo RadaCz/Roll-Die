@@ -25,13 +25,13 @@
       "beat_id": "alternate_friend_spine",
       "machine_proofs": [
         "frontend/e2e/chapter-one-alternate-path.spec.ts",
-        "frontend/e2e/phase3a-bandit-open-intent.spec.ts"
+        "frontend/e2e/bandit-camp-open-intent.spec.ts"
       ]
     },
     {
       "beat_id": "bandit_moral_fork",
       "machine_proofs": [
-        "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+        "frontend/e2e/bandit-moral-aftermath-ui.spec.ts",
         "tests/test_world_continuity_bandit_mercy_nib.py",
         "tests/test_chapter_one_nib_economy_moral.py"
       ]
@@ -39,7 +39,7 @@
     {
       "beat_id": "captive_mercy_abandon",
       "machine_proofs": [
-        "frontend/e2e/vault-captive-pit-ui-playpass.spec.ts",
+        "frontend/e2e/vault-captive-pit-ui.spec.ts",
         "frontend/e2e/chapter-one-spine-ui.spec.ts",
         "tests/test_open_intent_vault.py"
       ]
@@ -58,7 +58,7 @@
       "machine_proofs": [
         "frontend/e2e/chapter-one-spine-ui.spec.ts",
         "frontend/e2e/telegram-webview-resume.spec.ts",
-        "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts"
+        "frontend/e2e/bandit-moral-aftermath-ui.spec.ts"
       ]
     },
     {
@@ -66,7 +66,7 @@
       "machine_proofs": [
         "frontend/e2e/telegram-webview-resume.spec.ts",
         "frontend/e2e/fantasy-hub-feel.spec.ts",
-        "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+        "frontend/e2e/fantasy-play-visuals.spec.ts",
         "frontend/e2e/play-layout.spec.ts",
         "tests/test_e2e_brittle_selector_gate.py"
       ]

@@ -44,7 +44,7 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 | **B** | **23–26** | **DONE** | Scene-first Play UI (**23**), plates (**24**), EN paths (**25**), `service.py` split (**26**) |
 | **C** | **27–30** | **QUEUED** (lead **27**) | Human playtest, triage, invite gate, friends vertical slice (owner) |
 
-**Architektura (technický odkaz):** [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md).
+**Architektura (technický odkaz):** [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`archive/historical/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](archive/historical/AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) (historical).
 
 ---
 

@@ -47,6 +47,7 @@ def _spent_approach_result(action: str, *, track_known: bool) -> TurnResult:
         [f"That approach is spent. {follow_up}"],
         False,
         costs_adventure_mana=False,
+        action_rejected=True,
     )
 
 
@@ -434,6 +435,7 @@ def try_cellar_panel_action(
                 ["The hidden passage behind the panel is already open."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         return None
 
@@ -450,6 +452,7 @@ def try_cellar_panel_action(
                 ["You need to study the cellar tracks before you can line up the hidden panel."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         return None
 
@@ -461,6 +464,7 @@ def try_cellar_panel_action(
                 ["You need to study the cellar tracks before you can line up the hidden panel."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         return _open_panel(character, action, level_up, quiet=True, noisy=False)
 
@@ -494,6 +498,7 @@ def try_cellar_panel_action(
                 ["You do not know Mage Hand — try force, the mechanism pins, or another approach."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         # Arm the existing Mage Hand advantage contract, then use the quiet Dexterity path.
         character.quest_flags["mage_hand_ready"] = True
@@ -506,6 +511,7 @@ def try_cellar_panel_action(
                 ["You do not know Guidance — try force, the mechanism pins, or another approach."],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         # Cast Guidance through the spell resolver so the normal spell facts,
         # concentration replacement and cantrip contract are preserved.
@@ -527,6 +533,7 @@ def try_cellar_panel_action(
                 ],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         approach = "dex"
         panel_skill = "Sleight of Hand"
@@ -547,6 +554,7 @@ def try_cellar_panel_action(
                 ],
                 False,
                 costs_adventure_mana=False,
+                action_rejected=True,
             )
         # Fall through to dexterity check with the tool noted in events.
         approach = "dex"

@@ -59,7 +59,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
   if (!isCasterClass(character.character_class)) {
     return (
       <div className="spellbook-empty">
-        <p>{t('This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.')}</p>
+        <p>{t('This class does not cast spells. Fighters and Rogues use weapons and skills instead.')}</p>
         <p className="spellbook-empty-hint">{t('Open the Rules tab for ability checks, armor class, and combat basics.')}</p>
       </div>
     );

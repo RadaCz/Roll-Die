@@ -134,34 +134,6 @@ export function HomeScreen({
         </div>
       </div>
 
-      {!character && (
-        <div className="home-stat-grid">
-          {isLiteOnlyNarration(economy) ? (
-            <article className="stat-card mana-card mana-card-lite-hint">
-              <span className="stat-icon" aria-hidden="true">✧</span>
-              <div>
-                <small>{t('Lite storyteller')}</small>
-                <p className="home-lite-hint">{t('Story turns use the free offline narrator. This closed beta build uses Lite only — paid narration cannot be enabled in Settings.')}</p>
-              </div>
-            </article>
-          ) : (
-            <article className="stat-card mana-card">
-              <span className="stat-icon" aria-hidden="true">✧</span>
-              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp economy={economy} /></div>
-              <small>
-                {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
-                {' '}{t('tier')}
-              </small>
-            </article>
-          )}
-          <article className="stat-card">
-            <span className="stat-icon" aria-hidden="true">◈</span>
-            <div><small>{t('YOUR ADVENTURERS')}</small><strong>{Math.max(characters.length, character ? 1 : 0)}</strong></div>
-            <small>{t('Ready when you are')}</small>
-          </article>
-        </div>
-      )}
-
       {character ? (
         <article className="active-hero-card active-hero-card-focus home-fantasy-hero">
           <div className="active-hero-top">
@@ -173,6 +145,25 @@ export function HomeScreen({
             </div>
             <span className="level-chip home-fantasy-level">{t('LV.')} {character.level}</span>
           </div>
+          {spineProgress && spineProgress.total > 0 && (
+            <div
+              className="home-campaign-spine-progress home-campaign-spine-progress-prominent"
+              data-testid="overview-campaign-progress"
+              role="group"
+              aria-label={t('Campaign spine')}
+            >
+              <p className="eyebrow home-campaign-spine-eyebrow">
+                <span className="home-campaign-spine-title">{t('Campaign')}</span>
+                <span className="home-campaign-spine-phase">{t(spineProgress.phaseKey)}</span>
+                <span className="home-campaign-spine-fraction" aria-hidden="true">
+                  {spineProgress.done}/{spineProgress.total}
+                </span>
+              </p>
+              <div className="home-campaign-spine-track" aria-hidden="true">
+                <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
+              </div>
+            </div>
+          )}
           <HpBar character={character} />
           {character.hp <= 0 && (
             <p className="home-fallen-banner" role="status" data-testid="overview-fallen-banner">
@@ -183,8 +174,8 @@ export function HomeScreen({
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
               {t(
                 freshCampaign && liteOnlyNarration
-                  ? 'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.'
-                  : 'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.',
+                  ? 'Lite storyteller is free for every turn. Adventure tab: pick a scene action or describe what you do — Czech or English.'
+                  : 'Adventure tab: pick a scene action or describe what you do — Czech or English.',
               )}
             </p>
           )}
@@ -228,23 +219,6 @@ export function HomeScreen({
                 </p>
               </div>
             ) : null}
-            {spineProgress && spineProgress.total > 0 && (
-              <div
-                className="home-campaign-spine-progress"
-                data-testid="overview-campaign-progress"
-                role="group"
-                aria-label={t('Campaign spine')}
-              >
-                <p className="eyebrow">
-                  {t(spineProgress.phaseKey)}
-                  {' · '}
-                  {spineProgress.done}/{spineProgress.total}
-                </p>
-                <div className="home-campaign-spine-track" aria-hidden="true">
-                  <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />
-                </div>
-              </div>
-            )}
             {questTimeline?.active && (
               <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
                 <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
@@ -313,16 +287,24 @@ export function HomeScreen({
           </div>
         </article>
       ) : (
-        <article className="empty-adventure-card">
-          <div className="empty-orbit" aria-hidden="true">✧</div>
+        <article
+          className="empty-adventure-card home-campaign-empty-panel"
+          data-testid="overview-campaign-empty"
+        >
+          <div className="home-campaign-empty-art" aria-hidden="true">
+            <span className="home-campaign-empty-glyph">⚔</span>
+          </div>
+          <p className="eyebrow">{t('CAMPAIGN')}</p>
           <h2>{t('Your story starts with a hero')}</h2>
-          <p>{t('Choose a ready-made adventurer or create one of your own.')}</p>
-          <button type="button" className="primary" onClick={onCreate}>{t('Create your character')} <span aria-hidden="true">→</span></button>
+          <p>{t('Chapter One begins in the Whispering Cellar — create a hero to enter the world.')}</p>
+          <button type="button" className="primary home-campaign-empty-cta" onClick={onCreate}>
+            {t('Create your character')} <span aria-hidden="true">→</span>
+          </button>
         </article>
       )}
 
       {!character && (
-      <section className="section-block">
+      <section className="section-block home-campaign-quick-start">
         <div className="section-heading">
           <div><p className="eyebrow">{t('QUICK START')}</p><h2>{t('Meet your first hero')}</h2></div>
           <button type="button" className="text-button" onClick={onCreate}>{t('Build your own')}</button>
@@ -372,6 +354,7 @@ export function GameScreen(props: {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onDismissActionFeedback?: () => void;
+  retainCombatSurface?: boolean;
 }) {
   return <GameScreenRouter {...props} turnPhase={props.turnPhase ?? 'idle'} />;
 }
@@ -560,7 +543,7 @@ export function JournalScreen({
   const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
-    <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
+    <section className="screen journal-screen journal-screen-v2 journal-fantasy-screen" data-testid="journal-fantasy-screen">
       <div className="page-title">
         <p className="eyebrow">{t('HISTORY')}</p>
         <h1>{t('Journal')}</h1>
@@ -733,7 +716,7 @@ export function SettingsScreen({
           ? t('Signed in with a browser account')
           : null;
   return (
-    <section className="screen settings-screen">
+    <section className="screen settings-screen settings-fantasy-screen" data-testid="settings-fantasy-screen">
       <div className="page-title"><p className="eyebrow">{t('YOUR PREFERENCES')}</p><h1>{t('Settings')}</h1><p>{t('Manage how each adventure turn is narrated.')}</p></div>
       {accountStatusLabel && (
         <section className="section-block account-status-block" aria-labelledby="account-status-heading">
@@ -1074,12 +1057,12 @@ export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigat
             : moreScreens.includes(screen)
               ? 'more'
               : screen;
-  const items: Array<{ key: AppScreen; label: string; glyph: string }> = [
-    { key: 'home', label: t('Overview'), glyph: '⌂' },
-    { key: 'game', label: t('Adventure'), glyph: '⚔' },
-    { key: 'character', label: t('Character'), glyph: '♙' },
-    { key: 'journal', label: t('Journal'), glyph: '▤' },
-    { key: 'more', label: t('More'), glyph: '⋯' },
+  const items: Array<{ key: AppScreen; label: string; glyph: string; testId?: string }> = [
+    { key: 'home', label: t('Home'), glyph: '⌂', testId: 'bottom-nav-home' },
+    { key: 'game', label: t('Campaign'), glyph: '⛨', testId: 'bottom-nav-campaign' },
+    { key: 'character', label: t('Character'), glyph: '♙', testId: 'bottom-nav-character' },
+    { key: 'journal', label: t('Journal'), glyph: '▤', testId: 'bottom-nav-journal' },
+    { key: 'more', label: t('Tools'), glyph: '⚙', testId: 'bottom-nav-tools' },
   ];
   return (
     <nav className="bottom-nav" aria-label={t('Main navigation')}>
@@ -1087,8 +1070,10 @@ export function BottomNav({ screen, onNavigate }: { screen: AppScreen; onNavigat
         <button
           type="button"
           className={active === item.key ? 'active' : ''}
+          aria-label={item.label}
           aria-current={active === item.key ? 'page' : undefined}
           key={item.key}
+          data-testid={item.testId}
           onClick={() => onNavigate(item.key)}
         >
           <span aria-hidden="true">{item.glyph}</span>

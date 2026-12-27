@@ -73,8 +73,21 @@ export function firstHopToward(
   if (!start || !goal || start === goal) return null;
   if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
 
-  const visible = (place: string) =>
-    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+  const visible = (place: string) => {
+    const routes = (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route =>
+      travelAllowedDestination(route, quests),
+    );
+    if (
+      place === 'The Forgotten Crypt'
+      && goal !== 'The Vault of Echoes'
+      && goal !== BELL_WARDEN_PIT
+    ) {
+      return [...routes].sort((left, right) =>
+        Number(left === 'The Vault of Echoes') - Number(right === 'The Vault of Echoes'),
+      );
+    }
+    return routes;
+  };
 
   const queue: string[] = [start];
   const parent = new Map<string, string | null>([[start, null]]);
@@ -92,6 +105,34 @@ export function firstHopToward(
         }
         return cursor;
       }
+      queue.push(nxt);
+    }
+  }
+  return null;
+}
+
+/** Open-route hop count; used to keep authored ScenePackage legs from walking backward. */
+export function hopDistance(
+  start: string,
+  goal: string,
+  quests: Record<string, boolean>,
+): number | null {
+  if (!start || !goal) return null;
+  if (start === goal) return 0;
+  if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
+
+  const visible = (place: string) =>
+    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+
+  const queue: string[] = [start];
+  const dist = new Map<string, number>([[start, 0]]);
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const currentDist = dist.get(current) ?? 0;
+    for (const nxt of visible(current)) {
+      if (dist.has(nxt)) continue;
+      dist.set(nxt, currentDist + 1);
+      if (nxt === goal) return currentDist + 1;
       queue.push(nxt);
     }
   }
@@ -226,7 +267,14 @@ export function travelAllowedDestination(
     return Boolean(quests.vault_unlocked);
   }
   if (route === 'The Moonbroken Landing') {
-    return Boolean(quests.caldus_warden_victory_reported);
+    if (!quests.caldus_warden_victory_reported) {
+      return false;
+    }
+    return Boolean(
+      quests.green_hand_quest_accepted
+      || quests.green_hand_quest_complete
+      || quests.moonbroken_landing_surveyed,
+    );
   }
   if (route === 'The Soft Ledger Cut') {
     return Boolean(quests.green_hand_courier_met);
@@ -266,9 +314,15 @@ export function mapLockReason(
     return 'Locked — complete the shrine bell quest first.';
   }
   if (route === 'The Moonbroken Landing') {
-    if (quests.caldus_warden_victory_reported) return null;
+    if (travelAllowedDestination(route, quests, character)) return null;
+    if (!quests.caldus_warden_victory_reported) {
+      return (
+        "Locked — report the Bell Warden's fall to Caldus at the shrine, " +
+        'then the Moonbroken Landing opens beyond the Goblin Market.'
+      );
+    }
     return (
-      "Locked — report the Bell Warden's fall to Caldus at the shrine, " +
+      'Locked — ask Caldus at the shrine about the Green Hand tolls, ' +
       'then the Moonbroken Landing opens beyond the Goblin Market.'
     );
   }

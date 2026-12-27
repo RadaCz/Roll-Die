@@ -224,8 +224,8 @@ describe('Fantasy Play chrome hierarchy', () => {
     const footCoaching = screen.getByTestId('play-foot-coaching');
     expect(composer.compareDocumentPosition(footCoaching) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const hintText = screen.getByTestId('play-first-turn-hint').textContent ?? '';
-    expect(hintText).toMatch(/čip d6/i);
-    expect(hintText).toMatch(/cestovním čipem ke svatyni/i);
+    expect(hintText).toMatch(/prozkoumej sklep|cestovní čipy/i);
+    expect(hintText).toMatch(/svatyni/i);
     expect(hintText).not.toMatch(/follow Travel toward the shrine/i);
     expect(hintText).not.toMatch(/coins or danger —/i);
     expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();

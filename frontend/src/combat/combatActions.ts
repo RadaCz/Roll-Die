@@ -11,7 +11,11 @@ import {
   spellEconomySlot,
   type EconomySlot,
 } from './combatEconomy';
-import { readCombatTactics } from './combatRange';
+import {
+  playerRetreatOpportunityAttackRisk,
+  rangeDisadvantageLabel,
+  readCombatTactics,
+} from './combatRange';
 import { formatSpellRangeDenial, spellRangeRow } from './combatSpellRange';
 import { formatWeaponRangeDenialShort } from './combatWeaponRange';
 
@@ -37,6 +41,10 @@ export interface CombatActionItem {
   disabledReason?: string;
   economySlot?: EconomySlot;
   panelTarget?: 'abilities' | 'items';
+  /** Optional DOM attrs on the card button (e.g. tactical rail parity). */
+  domData?: Record<string, string>;
+  /** Visible card chip (rail parity) — not `data-*` attrs. */
+  statusChip?: { label: string; tone: 'oa' | 'safe' | 'warn' };
 }
 
 export interface CombatActionDeckModel {
@@ -235,6 +243,24 @@ function buildClassFeatureActions(
       );
     }
   }
+  if (
+    character.character_class === 'cleric'
+    && (character.level ?? 1) >= 10
+    && character.divine_intervention_available
+    && playerTurn
+  ) {
+    featureActions.push(
+      wrap(character, playerTurn, economy, t, {
+        id: 'divine_intervention',
+        kind: 'class_feature',
+        label: t('Divine Intervention'),
+        description: t('Action: call for divine aid. Success restores you to full HP and turns a current undead foe.'),
+        icon: 'feature',
+        action: 'divine intervention',
+        economySlot: 'action',
+      }),
+    );
+  }
   if (character.character_class === 'fighter' && character.second_wind_available && playerTurn) {
     featureActions.push(
       wrap(character, playerTurn, economy, t, {
@@ -331,11 +357,17 @@ export function buildCombatActionDeck(
       ? formatWeaponRangeDenialShort(positioning.weapon_range, locale, positioning.distance_ft)
       : positioning?.weapon_range?.denial;
 
-  const extraAttackFighter = (
-    character.character_class === 'fighter'
-    && (character.level ?? 1) >= 5
-    && character.extra_attack_available !== false
-  );
+  const attackStrokes =
+    typeof positioning?.weapon_range?.attack_strokes === 'number'
+      ? positioning.weapon_range.attack_strokes
+      : (
+          character.character_class === 'fighter'
+          && (character.level ?? 1) >= 5
+          && character.extra_attack_available !== false
+            ? 2
+            : 1
+        );
+  const extraAttackFighter = attackStrokes >= 2;
   const attack = wrap(
     character,
     playerTurn,
@@ -351,6 +383,9 @@ export function buildCombatActionDeck(
       icon: 'attack',
       action: `attack ${enemy}`,
       economySlot: 'action',
+      statusChip: rangeBlocked
+        ? { label: t('Out of melee'), tone: 'warn' }
+        : undefined,
     },
     rangeBlocked || paralyzed,
     paralysisReason ?? rangeReason ?? t('Out of weapon reach.'),
@@ -414,16 +449,7 @@ export function buildCombatActionDeck(
     paralysisReason,
   );
 
-  const reachFt = positioning?.weapon_range?.normal_ft ?? 5;
-  const distanceFt = positioning?.distance_ft;
-  const oaRisk = Boolean(
-    positioning
-    && distanceFt != null
-    && distanceFt <= reachFt
-    && moveStep > 0
-    && !character.combat_flags?.disengaged
-    && !character.combat_flags?.enemy_reaction_used,
-  );
+  const oaRisk = playerRetreatOpportunityAttackRisk(character, positioning, moveStep);
 
   const tacticActions: CombatActionItem[] = [];
   if (character.in_combat && playerTurn) {
@@ -439,6 +465,10 @@ export function buildCombatActionDeck(
         description: t('Move closer to the enemy (uses movement, not your Action).'),
         icon: 'advance',
         action: moveStep > 0 ? `advance ${moveStep} ft` : undefined,
+        statusChip:
+          rangeBlocked && moveStep > 0
+            ? { label: t('Out of melee'), tone: 'warn' }
+            : undefined,
       },
       moveStep <= 0 || paralyzed,
       paralysisReason ?? t('No movement remaining this turn.'),
@@ -457,6 +487,7 @@ export function buildCombatActionDeck(
           : t('Increase distance (uses movement, not your Action).'),
         icon: 'retreat',
         action: moveStep > 0 ? `step back ${moveStep} ft` : undefined,
+        domData: { 'data-oa-risk': oaRisk ? 'true' : 'false' },
       },
       moveStep <= 0 || paralyzed,
       paralysisReason ?? t('No movement remaining this turn.'),
@@ -478,6 +509,7 @@ export function buildCombatActionDeck(
       paralyzed,
       paralysisReason,
     );
+    const disengagedActive = Boolean(character.combat_flags?.disengaged);
     const disengage = wrap(
       character,
       playerTurn,
@@ -490,14 +522,16 @@ export function buildCombatActionDeck(
           character.character_class === 'rogue' && (character.level ?? 1) >= 2
             ? t('Disengage (Cunning)')
             : t('Disengage'),
-        description:
-          character.character_class === 'rogue' && (character.level ?? 1) >= 2
+        description: disengagedActive
+          ? t('Combat hint: disengage active — retreat without provoking opportunity attacks.')
+          : character.character_class === 'rogue' && (character.level ?? 1) >= 2
             ? t('Bonus action: move without provoking opportunity attacks this turn.')
             : t('Action: move without provoking opportunity attacks this turn.'),
         icon: 'disengage',
         action: 'disengage',
         economySlot:
           character.character_class === 'rogue' && (character.level ?? 1) >= 2 ? 'bonus' : 'action',
+        domData: disengagedActive ? { 'data-disengage-active': 'true' } : undefined,
       },
       paralyzed,
       paralysisReason,
@@ -547,6 +581,11 @@ export function buildCombatActionDeck(
       } else if (noSlot) {
         denyReason = t('No spell slots remaining.');
       }
+      const spellDisadv = rangeDisadvantageLabel(rangeRow?.disadvantage_reason, t);
+      const spellDescription =
+        spellDisadv && rangeRow?.can_cast
+          ? `${t('Channel a prepared spell.')} ${spellDisadv}`
+          : t('Channel a prepared spell.');
       return wrap(
         character,
         playerTurn,
@@ -556,7 +595,7 @@ export function buildCombatActionDeck(
           id: `spell-${spell.name}`,
           kind: 'spell',
           label: displaySpellName(spell.name, locale, t),
-          description: t('Channel a prepared spell.'),
+          description: spellDescription,
           icon: 'spell',
           action: castSpellAction(spell.name, enemy),
           economySlot: spellEconomySlot(spell.name),
@@ -659,16 +698,40 @@ export function lastCombatBeat(events: JournalEvent[]): JournalEvent | null {
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     const blob = `${event.action} ${event.result}`.toLowerCase();
+    const beats = event.resolution?.beats;
+    const enemyCombatBeat = beats?.some(
+      beat =>
+        beat.actor === 'enemy'
+        && (beat.kind === 'attack' || beat.kind === 'spell_damage' || beat.kind === 'spell_utility'),
+    );
     // A new encounter is the fight she is in, even when an older swing is still in the log.
     if (blob.includes('an enemy appears:')) return event;
     if (
-      /^(attack|defend|flee|cast|use potion)/i.test(event.action)
+      enemyCombatBeat
+      || /^(attack|defend|flee|cast|use potion)/i.test(event.action)
+      || /\battacks\b/i.test(event.action)
       || /attack roll|damage|initiative|saving throw|hit\.|miss\./i.test(blob)
     ) {
       return event;
     }
   }
   return events[events.length - 1];
+}
+
+/** Keep player spell/attack resolution chips visible after a surviving foe swings back. */
+export function lastPlayerResolutionCombatBeat(events: JournalEvent[]): JournalEvent | null {
+  if (!events.length) return null;
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    const beats = event.resolution?.beats;
+    if (beats?.some(beat => beat.actor === 'hero')) {
+      return event;
+    }
+    if (/^cast /i.test(event.action) && beats?.length) {
+      return event;
+    }
+  }
+  return null;
 }
 
 /** @deprecated Combat V2 uses SVG silhouettes — returns icon key for tests only. */

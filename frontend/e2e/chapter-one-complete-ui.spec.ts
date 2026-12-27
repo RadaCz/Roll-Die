@@ -13,7 +13,7 @@ const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k
 /**
  * Continuous Mini App Chapter One journey — primary vertical-slice proof.
  *
- * For Ch1 → GH → Echo in one session see `campaign-continuous-same-hero-ui.spec.ts`.
+ * For Ch1 → GH → Echo in one session see `chapter-one-same-hero-ui.spec.ts`.
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);

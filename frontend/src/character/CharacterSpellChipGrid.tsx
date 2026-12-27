@@ -1,5 +1,6 @@
 import type { Character } from '../types';
 import type { Locale } from '../i18n';
+import { titleCase } from '../components/characterVitals';
 import { displaySpellName } from '../spells/spellDisplay';
 import { castBlockReasonKey, type HeroSpellRow } from '../spells/spellbook';
 import { spellCostLabel } from '../spells/spellPlayerCopy';
@@ -26,6 +27,10 @@ export function CharacterSpellChipGrid({ title, rows, character, locale, t }: Pr
           const ready = castBlockReasonKey(character, row.spell, false) === null;
           const cost = spellCostLabel(row.spell, t, character);
           const name = displaySpellName(row.spell.name, locale, t);
+          const levelLabel = row.spell.level === 0
+            ? t('Cantrip')
+            : `${t('Level')} ${row.spell.level}`;
+          const schoolLabel = t(titleCase(row.spell.school));
           return (
             <li key={row.spell.name}>
               <span
@@ -41,7 +46,10 @@ export function CharacterSpellChipGrid({ title, rows, character, locale, t }: Pr
                 <span className="char-v2-spell-chip-level" aria-hidden="true">
                   {row.spell.level === 0 ? 'C' : row.spell.level}
                 </span>
-                <span className="char-v2-spell-chip-name">{name}</span>
+                <span className="char-v2-spell-chip-copy">
+                  <span className="char-v2-spell-chip-name">{name}</span>
+                  <span className="char-v2-spell-chip-subtitle">{levelLabel} · {schoolLabel}</span>
+                </span>
                 <span className="char-v2-spell-chip-meta">
                   {row.prepared ? (
                     <span className="char-v2-spell-chip-badge prepared">{t('Prepared')}</span>

@@ -43,6 +43,23 @@ def test_conditional_pay_is_not_consent():
     assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
 
 
+def test_czech_refuse_pay_is_not_consent():
+    folded = fold_social_text("odmítám zaplatit mýto")
+    assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
+    game = GameEngine()
+    hero = game.create_character(0, "T", "human", "fighter")
+    hero.location = "The Moonbroken Landing"
+    hero.quest_flags = {
+        "green_hand_quest_accepted": True,
+        "moonbroken_landing_surveyed": True,
+    }
+    hero.gold = 40
+    result = try_inquire_or_pay_green_hand_toll(hero, "odmítám zaplatit mýto")
+    assert result is None or not result.state_changed
+    assert hero.gold == 40
+    assert not hero.quest_flags.get("green_hand_toll_paid")
+
+
 def test_shared_price_inquiry_wharf_phrases():
     for phrase in (
         "how much does Sera want for crate hush",
@@ -109,6 +126,22 @@ def _hero_at_landing():
     hero.quest_flags["green_hand_quest_accepted"] = True
     hero.quest_flags["moonbroken_landing_surveyed"] = True
     return game, hero
+
+
+def test_refusing_talk_is_not_refuse_pay():
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    for phrase in (
+        "don't talk to Rell",
+        "nechci mluvit s Reltem",
+        "don't talk to Caldus",
+    ):
+        folded = fold_social_text(phrase)
+        assert not is_refuse_pay_at_scene(folded, pkg)
+        proposal = interpret_deterministic_normal(phrase, pkg, language="en")
+        question = (proposal.clarification_question or "").casefold() if proposal else ""
+        assert "refuse to pay" not in question
+        assert "persuade, bluff, or intimidate" not in question
 
 
 def test_refuse_pay_at_landing_clarifies():

@@ -87,7 +87,7 @@ _LIB_LAYERS = (
 
 _SHARED_ONLY_SPECS = (
     "telegram-webview-resume.spec.ts",
-    "playtest-4-action-retry.spec.ts",
+    "action-retry-clarify.spec.ts",
 )
 
 
@@ -124,7 +124,7 @@ const NAV_ANCHORS = new Set([
   'continue-map-quests-nav.spec.ts',
   'telegram-webview-resume.spec.ts',
   'combat-exploration-continuity.spec.ts',
-  'player-journey-hub.spec.ts',
+  'home-hub-navigation.spec.ts',
   'first-session.spec.ts',
 ]);
 
@@ -144,7 +144,7 @@ function specsInSuite(suite) {
 }
 
 const failures = [];
-for (const suite of ['regression-combat', 'regression-open-intent', 'regression-class-slices', 'regression-coupling-smoke', 'extended']) {
+for (const suite of ['regression-combat-saves', 'regression-open-intent', 'regression-class-cellar', 'regression-resume-inventory', 'extended-smoke']) {
   const specs = specsInSuite(suite);
   const withNav = [...specs].filter(specUsesNav);
   if (withNav.length === 0) {

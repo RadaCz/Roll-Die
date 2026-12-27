@@ -126,6 +126,15 @@ class CharacterCreationSurface:
             rebuild_wizard_spellbook(character, choices.level_one_spells)
         if character.character_class == "cleric":
             apply_life_domain_prepared_spells(character)
+        from .character_creation import default_spell_picks
+        from .spells import fill_default_cleric_prepare_budget, reconcile_auto_prepared_spells
+
+        reconcile_auto_prepared_spells(character)
+        if (
+            character.character_class == "cleric"
+            and list(choices.level_one_spells) == default_spell_picks("cleric")[1]
+        ):
+            fill_default_cleric_prepare_budget(character)
         character.quest_flags["s21_class_identity_v1"] = True
         refresh_armor_class(character)
         from .race_features import hydrate_race_on_load

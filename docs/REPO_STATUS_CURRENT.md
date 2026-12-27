@@ -1,13 +1,13 @@
 # Repository status
 
-**Pointer:** Operational truth (tip, CI run #, product queue, blockers) lives in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Snapshot and § **Produktová fronta (SRD-first)**. This file is a **short mirror** — when values diverge, **STATE wins**.
+**Pointer-only.** Tip, CI run #, blockers: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Snapshot.
 
-**AUTONOMIE:** Every worker reads [`.cursor/rules/autonomy.mdc`](../.cursor/rules/autonomy.mdc) + [`.cursor/rules/subagent-model.mdc`](../.cursor/rules/subagent-model.mdc) at startup (`AGENTS.md` § Startup). Do not idle on pending CI; diagnose confirmed failures and repair or revert according to cause and evidence — mirror in `AGENTS.md` § Startup **AUTONOMIE**.
+**Queue now (single SOT):** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — blast detail: [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md). Process history: [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (not duplicated here).
 
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Coding tip (branch)** | `3ae99d0` — docs-rules ekonomika krok 1 paper catalog; full queue/CI in STATE § Snapshot. |
+| **Coding tip (branch)** | see STATE § Snapshot — this row is not updated per push |
 | **Working tree** | **Clean** expected at tip; verify with `git status`. |
 | **Last verified green (STATE)** | See STATE § Snapshot for run # + `head_sha`; this mirror updates only on material tip changes. |
 | **Chapter One acceptance** | Dvě vrstvy **(A) strojová** / **(B) lidský release** + poznámka validace bez přátel — detail v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § **Acceptance vrstvy (Chapter One)**. |

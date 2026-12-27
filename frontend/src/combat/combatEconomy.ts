@@ -12,8 +12,17 @@ function flag(character: Character, key: string): boolean {
 }
 
 export function readCombatEconomy(character: Character): CombatEconomyState {
+  const api = character.combat_tactics?.economy;
+  if (api) {
+    return {
+      inPlayerTurn: Boolean(api.player_turn),
+      actionAvailable: Boolean(api.action_available),
+      bonusAvailable: Boolean(api.bonus_available),
+      reactionAvailable: Boolean(api.reaction_available),
+    };
+  }
   const inCombat = Boolean(character.in_combat);
-  const inPlayerTurn = inCombat && character.combat_turn !== 'enemy';
+  const inPlayerTurn = inCombat && character.combat_turn === 'player';
   return {
     inPlayerTurn,
     actionAvailable: inPlayerTurn && !flag(character, 'action_used'),

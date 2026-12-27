@@ -134,7 +134,7 @@ def test_offline_post_brass_location_redirect_uses_engine_events():
     events = (
         "Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.",
         "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.",
-        "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.",
+        "Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.",
     )
     text = narrate_offline(_ctx(events=events))
     assert "Underground River" in text

@@ -75,7 +75,7 @@ test('Rogue: dismantle the spare dagger, one white shard cannot fuse, reload', a
   await expect(pack.getByRole('button', { name: /shortsword/i })).toBeVisible();
   await expect(pack.getByRole('button', { name: /dagger/i })).toHaveCount(0);
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await submitAdventureAction(page, 'fuse the white shards');
   const outcome = page.getByTestId('action-outcome-panel');

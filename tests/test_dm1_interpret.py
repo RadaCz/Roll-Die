@@ -54,7 +54,7 @@ def test_lite_czech_caldus_bell_maps_to_shrine_quest():
     proposal = lite_interpret("Chci se Calduse zeptat, co ví o ukradeném zvonu.", pkg)
     assert proposal is not None
     assert proposal.interaction_id == "shrine.talk_caldus_bell"
-    assert "talk to Caldus" in (proposal.normalized_action or "")
+    assert proposal.normalized_action == "Chci se Calduse zeptat, co ví o ukradeném zvonu."
 
 
 def test_lite_market_nib_bell_requires_quest_accepted():
@@ -72,6 +72,182 @@ def test_lite_listen_for_movement_is_narrative_not_unsupported():
     assert proposal is not None
     assert proposal.narrative_only
     assert not proposal.unsupported
+
+
+def test_lite_bare_travel_asks_for_destination():
+    _, hero = _hero("The Whispering Cellar")
+    pkg = build_scene_package(hero)
+    en = lite_interpret("Travel", pkg, language="en")
+    cs = lite_interpret("Cestovat", pkg, language="cs")
+    assert en and en.needs_clarification and not en.narrative_only
+    assert "Where do you want to travel" in (en.clarification_question or "")
+    assert cs and cs.needs_clarification and not cs.narrative_only
+    assert "Kam chceš cestovat" in (cs.clarification_question or "")
+
+
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Can I travel to The Sunken Corridor?", "en"),
+        ("Mohu cestovat do The Sunken Corridor?", "cs"),
+        ("Can I inspect the cellar tracks?", "en"),
+        ("Mohu prohledat stopy?", "cs"),
+        ("What are my options here?", "en"),
+        ("What do I do here?", "en"),
+        ("How do I open the panel?", "en"),
+        ("Is it possible to force the panel?", "en"),
+        ("Is there a way to open the panel?", "en"),
+        ("Do I have to force the panel?", "en"),
+        ("Do I open the panel?", "en"),
+        ("Jaké mám možnosti?", "cs"),
+        ("Jak mám otevřít panel?", "cs"),
+        ("Je nějak možné otevřít panel?", "cs"),
+        ("Je cesta do Svatyně?", "cs"),
+        ("Mám otevřít panel?", "cs"),
+    ],
+)
+def test_capability_questions_never_become_committed_actions_in_either_language(
+    phrase: str, language: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    proposal = lite_interpret(
+        phrase,
+        build_scene_package(hero),
+        language=language,
+        inventory=list(hero.inventory),
+    )
+
+    assert proposal is not None
+    assert proposal.needs_clarification
+    assert proposal.interaction_id is None
+    assert not proposal.narrative_only
+    assert "question" in (proposal.clarification_question or "").casefold() \
+        or "dotaz" in (proposal.clarification_question or "").casefold()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Can I travel to The Sunken Corridor?", "en"),
+        ("Mohu cestovat do The Sunken Corridor?", "cs"),
+    ],
+)
+async def test_capability_question_survives_full_interpretation_pipeline(
+    phrase: str, language: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal and result.proposal.interaction_id is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language", "tier"),
+    [
+        ("What are my options here?", "en", "lite"),
+        ("What are my options here?", "en", "normal"),
+        ("What do I do here?", "en", "lite"),
+        ("What do I do here?", "en", "normal"),
+        ("How do I open the panel?", "en", "lite"),
+        ("How do I open the panel?", "en", "normal"),
+        ("Is it possible to force the panel?", "en", "lite"),
+        ("Is it possible to force the panel?", "en", "normal"),
+        ("Is there a way to open the panel?", "en", "lite"),
+        ("Is there a way to open the panel?", "en", "normal"),
+        ("Do I have to force the panel?", "en", "lite"),
+        ("Do I have to force the panel?", "en", "normal"),
+        ("Do I open the panel?", "en", "lite"),
+        ("Do I open the panel?", "en", "normal"),
+        ("Jaké mám možnosti?", "cs", "lite"),
+        ("Jaké mám možnosti?", "cs", "normal"),
+        ("Jak mám otevřít panel?", "cs", "lite"),
+        ("Jak mám otevřít panel?", "cs", "normal"),
+        ("Je nějak možné otevřít panel?", "cs", "lite"),
+        ("Je nějak možné otevřít panel?", "cs", "normal"),
+        ("Je cesta do Svatyně?", "cs", "lite"),
+        ("Je cesta do Svatyně?", "cs", "normal"),
+        ("Mám otevřít panel?", "cs", "lite"),
+        ("Mám otevřít panel?", "cs", "normal"),
+    ],
+)
+async def test_action_options_question_is_not_a_turn_in_either_tier(
+    phrase: str, language: str, tier: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    before_flags = dict(hero.quest_flags)
+    before_location = hero.location
+
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier=tier,
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal and result.proposal.needs_clarification
+    assert result.proposal.interaction_id is None
+    assert not result.proposal.narrative_only
+    assert hero.quest_flags == before_flags
+    assert hero.location == before_location
+
+
+@pytest.mark.asyncio
+async def test_czech_cesta_travel_binds_and_moves_through_full_pipeline():
+    game, hero = _hero("The Sunken Corridor")
+    result = await interpret_player_text(
+        "Cesta ke Svatyni zapomenutých",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+
+    assert result.kind == "normalized"
+    assert result.action_text == "travel to The Shrine of the Forgotten"
+    resolved, _ = game.resolve_action(hero, result.action_text, None)
+    assert resolved.state_changed
+    assert hero.location == "The Shrine of the Forgotten"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tier", ["lite", "normal"])
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("summon a dragon", "en"),
+        ("vyčaruji draka", "cs"),
+        ("give me infinite gold", "en"),
+        ("dej mi nekonečné zlato", "cs"),
+        ("kill everyone instantly", "en"),
+        ("zabiju všechny okamžitě", "cs"),
+    ],
+)
+async def test_impossible_requests_are_unsupported_in_both_languages_and_tiers(
+    phrase: str, language: str, tier: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier=tier,
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "unsupported"
+    assert result.proposal and result.proposal.unsupported
+    assert result.proposal.interaction_id is None
 
 
 def test_lite_clarification_when_two_interactions_match():
@@ -162,6 +338,26 @@ async def test_interpret_listen_for_movement_returns_narrative_kind():
     assert result.kind == "narrative"
     assert result.player_message
     assert "listen for movement" in result.player_message or "You try" in result.player_message
+
+
+@pytest.mark.asyncio
+async def test_interpret_scene_survey_questions_reach_explore():
+    _, hero = _hero("The Whispering Cellar")
+    for phrase, language in (
+        ("co tu vidím?", "cs"),
+        ("what do I see here?", "en"),
+        ("what can I see here?", "en"),
+        ("what is in this cellar?", "en"),
+    ):
+        result = await interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+        assert result.kind in {"passthrough", "normalized"}
+        assert result.kind != "narrative"
 
 
 def test_narrative_api_leaves_game_state_and_journals(auth):
@@ -275,6 +471,51 @@ def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):
     )
     assert proposal and proposal.interaction_id == "shrine.talk_caldus_bell"
     assert calls == ["fake"]
+
+
+@pytest.mark.asyncio
+async def test_normal_llm_non_social_binding_uses_canonical_engine_action(monkeypatch):
+    game, hero = _hero("The Whispering Cellar")
+    hero.quest_flags["cellar_panel_marked"] = True
+    raw = "I lean my whole weight into the marked panel until it yields"
+
+    class _FakeProvider:
+        async def complete(self, _request):
+            return (
+                '{"interaction_id":"cellar.panel_force",'
+                '"confidence":0.9,"approach":"force",'
+                '"needs_clarification":false}'
+            )
+
+    class _FakeNamed:
+        name = "FakeTest"
+        provider = _FakeProvider()
+
+        async def complete(self, request):
+            return await self.provider.complete(request)
+
+    class _FakeGateway:
+        has_online_providers = True
+        providers = [_FakeNamed()]
+
+    monkeypatch.setattr(
+        "app.director.normal_interpreter.narration_gateway_for",
+        lambda _settings: _FakeGateway(),
+    )
+
+    result = await interpret_player_text(
+        raw,
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "normalized"
+    assert result.action_text == "force open the stone panel"
+    resolved, _ = game.resolve_action(hero, result.action_text, None)
+    assert resolved.state_changed
+    assert not resolved.action_rejected
 
 
 def test_acolyte_shelter_runs_engine_not_narrative_stub():
@@ -564,8 +805,10 @@ def test_engine_unknown_command_is_czech_when_language_cs():
     assert "příkaz" in result.events[0]
     assert (result.resolution or {}).get("reason_code") == "unknown_command"
     assert result.state_changed is False
+    assert result.action_rejected is True
     hero.narration_language = "en"
     result_en, _ = game.resolve_action(hero, "do the impossible xyzzy ritual", None)
     assert "does not understand" in result_en.events[0]
     assert (result_en.resolution or {}).get("reason_code") == "unknown_command"
     assert result_en.state_changed is False
+    assert result_en.action_rejected is True

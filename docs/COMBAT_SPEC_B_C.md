@@ -1,5 +1,5 @@
 # Specifikace boje – Fáze B (mechanika) a C (UX)
-Autor: DoupěDraka Designer · 27. 11. 2026 · vychází z `docs/COMBAT_COMPLETE_AUDIT.md` (main `227811b`) a ze zadání `COMBAT_OVERHAUL_ZADANI.md`.
+Autor: DoupěDraka Designer · 27. 11. 2026 · vychází z historického [`archive/historical/COMBAT_COMPLETE_AUDIT.md`](archive/historical/COMBAT_COMPLETE_AUDIT.md) (main `227811b`) a ze zadání `COMBAT_OVERHAUL_ZADANI.md` (archived alongside audit).
 
 Značky: **[ENGINE UMÍ]** = ověřeno auditem na HEAD, jen zachovat/otestovat. **[OPRAVA]** = chyba proti existujícímu pravidlu. **[SRD CHYBÍ]** = pravidlo SRD 5.1, které engine nemá – implementace až po schválení Rady. **[ROZHODNUTÍ RADY]** = herní volba mimo SRD. **[DEFERRED]** = mimo první sólo kampaň.
 

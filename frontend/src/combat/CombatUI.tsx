@@ -11,12 +11,14 @@ import {
   isPlayerCombatTurn,
   isReactionWindow,
   lastCombatBeat,
+  lastPlayerResolutionCombatBeat,
   playerParalyzed,
 } from './combatActions';
 import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { buildReactionWindowHint, buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
+  combatFirstFightClassTip,
   combatIntroProse,
   latestCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
@@ -28,15 +30,22 @@ import {
   chipsFromResolution,
   suggestNextCombatAction,
 } from './combatResolution';
+import { combatActionCostLabel } from './combatActionCost';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { playCombatAttackSwing } from '../audio/gameAudio';
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
+import { combatDecisionRangeStatus } from './combatDecisionRangeStatus';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionDeckModel, CombatActionItem } from './combatActions';
 import { sneakAttackCombatStatus } from './combatSneakAttack';
 import { combatTurnStatusLine } from './combatTurnStatus';
+
+/** Engine-owned post-effect HP on pinned beats — avoid duplicating live combatant vitals. */
+function resolutionChipsIncludeFoeHp(chipList: { id: string }[]): boolean {
+  return chipList.some(chip => chip.id.endsWith('-enemy-hp') || chip.id === 'enemy-hp');
+}
 
 type CombatDeckTab = 'weapons' | 'spells' | 'items' | 'abilities';
 
@@ -80,14 +89,78 @@ function combatDeckTabEnabledCounts(
   return { weapons, spells, items, abilities };
 }
 
+type CombatQuickHubEntry = { item: CombatActionItem; tab: CombatDeckTab };
+
+function buildCombatQuickHub(
+  deck: CombatActionDeckModel,
+  economy: ReturnType<typeof readCombatEconomy>,
+  t: (key: string) => string,
+  character: Character,
+  activeTab: CombatDeckTab,
+  maxPerTab = 2,
+): CombatQuickHubEntry[] {
+  const enabled = (item: CombatActionItem) => !item.disabled && Boolean(item.action);
+  const out: CombatQuickHubEntry[] = [];
+  const push = (item: CombatActionItem, tab: CombatDeckTab) => {
+    if (tab === activeTab) return;
+    if (!enabled(item)) return;
+    if (out.some(entry => entry.item.id === item.id)) return;
+    const tabCount = out.filter(entry => entry.tab === tab).length;
+    if (tabCount >= maxPerTab) return;
+    out.push({ item, tab });
+  };
+
+  for (const item of deck.classPowerActions) {
+    push(item, 'abilities');
+    if (out.some(entry => entry.tab === 'abilities')) break;
+  }
+  for (const item of deck.main) {
+    if (item.kind === 'attack' || item.kind === 'flee') push(item, 'weapons');
+  }
+  for (const item of deck.abilityActions) {
+    if (item.kind === 'spell' && !spellDeckItemEnabled(item, economy, t, character)) continue;
+    push(item, 'spells');
+  }
+  for (const item of deck.classPowerActions) push(item, 'abilities');
+  for (const item of deck.tactics) push(item, 'abilities');
+  for (const item of deck.itemActions) push(item, 'items');
+
+  return out;
+}
+
 function pickPreferredCombatDeckTab(
   enabled: Record<CombatDeckTab, number>,
   deck: CombatActionDeckModel,
+  character: Character,
 ): CombatDeckTab {
+  const classChar = character.character_class;
+  if (classChar === 'wizard' && enabled.spells > 0) {
+    return 'spells';
+  }
+  const classPowerReady = deck.classPowerActions.some(
+    item => !item.disabled && Boolean(item.action),
+  );
   const attackReady = deck.main.some(
     item => item.kind === 'attack' && !item.disabled && Boolean(item.action),
   );
+  if (
+    classPowerReady
+    && enabled.abilities > 0
+    && classChar !== 'wizard'
+    && classChar !== 'fighter'
+    && (!attackReady || classChar === 'cleric' || classChar === 'rogue')
+  ) {
+    return 'abilities';
+  }
   if (attackReady) return 'weapons';
+  const tactics = readCombatTactics(character);
+  const rangeBlocked = tactics?.weapon_range?.can_attack === false;
+  const rangedSpellReady = deck.abilityActions.some(
+    item => item.kind === 'spell' && !item.disabled && Boolean(item.action),
+  );
+  if (rangeBlocked && rangedSpellReady && enabled.spells > 0) {
+    return 'spells';
+  }
   for (const tab of COMBAT_DECK_TAB_PRIORITY) {
     if (enabled[tab] > 0) return tab;
   }
@@ -148,8 +221,23 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
     && isPlayerCombatTurn(character)
     && !playerParalyzed(character)
     && !isReactionWindow(character);
+  const showDodgeActive =
+    Boolean(character.dodging)
+    && isPlayerCombatTurn(character)
+    && !playerParalyzed(character)
+    && !isReactionWindow(character);
   return (
     <div className="combat-tactics-strip" role="status" aria-label={t('Movement and defense')}>
+      {showDodgeActive && (
+        <p
+          className="combat-tactics-line combat-tactics-dodge-active"
+          data-testid="combat-dodge-active-status"
+        >
+          {t(
+            'Combat status: Defend active — visible attackers have disadvantage until your next turn.',
+          )}
+        </p>
+      )}
       {showMovementLeft && (
         <p className="combat-tactics-line">
           {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
@@ -321,6 +409,7 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   const classLabel = t(classKey) !== classKey
     ? t(classKey)
     : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
+  const hasSpellSlots = Object.values(character.max_spell_slots ?? {}).some(count => count > 0);
 
   return (
     <div className="combat-hero-strip combat-fantasy-hero" role="group" aria-label={t('Your hero')}>
@@ -334,12 +423,17 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           >
             {character.name}
           </strong>
-          <span className="combat-hero-meta">
-            {classLabel} · {t('Level')} {character.level}
-          </span>
+          <span className="combat-hero-meta">{classLabel}</span>
         </div>
       </div>
       <div className="combat-hero-primary-stats" data-testid="combat-hero-vitals">
+        <span
+          className="combat-stat combat-stat-token combat-stat-lv"
+          aria-label={`${t('Level')} ${character.level}`}
+        >
+          <small>{t('Lv.')}</small>
+          <strong className="tabular-nums" data-testid="combat-hero-level">{character.level}</strong>
+        </span>
         <span
           className={[
             'combat-stat',
@@ -364,17 +458,22 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           <small>{t('AC')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-ac">{character.armor_class}</strong>
         </span>
+        {hasSpellSlots ? (
+          <span
+            className="combat-stat combat-stat-token combat-stat-slots"
+            aria-label={t('Spell slots')}
+            data-testid="combat-hero-spell-slots"
+          >
+            <small>{t('Slots')}</small>
+            <strong className="combat-stat-slots-value tabular-nums">
+              <SpellSlots character={character} t={t} />
+            </strong>
+          </span>
+        ) : null}
       </div>
-      {(character.known_spells?.length ?? 0) > 0
-        || character.invisible
+      {character.invisible
         || (character.conditions?.length ?? 0) > 0 ? (
         <div className="combat-hero-resources">
-          {(character.known_spells?.length ?? 0) > 0 && (
-            <span className="combat-stat combat-stat-slots">
-              <small>{t('Spell slots')}</small>
-              <SpellSlots character={character} t={t} />
-            </span>
-          )}
           {(character.invisible || (character.conditions?.length ?? 0) > 0) && (
             <div
               className="combat-hero-conditions"
@@ -418,20 +517,36 @@ export function CombatMoment({
 }) {
   const { t, locale } = useI18n();
   const beat = useMemo(() => lastCombatBeat(events), [events]);
+  const chipBeat = useMemo(
+    () => lastPlayerResolutionCombatBeat(events) ?? beat,
+    [events, beat],
+  );
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
   const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
   const encounterFromSurvey = useMemo(() => latestCombatWasTriggeredBySurveyRoll(events), [events]);
+  const firstFightClassTip = useMemo(
+    () => combatFirstFightClassTip(character, t),
+    [character, t],
+  );
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
-    () => chipsFromResolution(beat?.resolution, locale),
-    [beat?.resolution, locale],
+    () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'hero' }),
+    [chipBeat?.resolution, locale],
   );
+  const foeChips = useMemo(
+    () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'enemy' }),
+    [chipBeat?.resolution, locale],
+  );
+  const showFoeCounter = foeChips.length > 0
+    && chipBeat?.resolution?.combat_beat_focus?.last_enemy_beat_index != null;
   const nextHint = useMemo(
     () => suggestNextCombatAction(character, locale, t, spells),
     [character, locale, t, spells],
   );
+  const foe = character.combatant;
   const hasStructured = chips.length > 0;
+  const showLiveFoeVitals = Boolean(foe) && (!hasStructured || !resolutionChipsIncludeFoeHp(chips));
   const legacyFacts = useMemo(
     () => splitJournalResult(facts, locale)
       .filter(block => block.kind === 'mechanic' || block.kind === 'state')
@@ -450,7 +565,6 @@ export function CombatMoment({
       .find(row => /catches the bell-light\.$|on this survey,/i.test(row));
     return line ? presentEngineEventLine(line, locale) : '';
   }, [beat?.result, locale]);
-  const foe = character.combatant;
 
   return (
     <section
@@ -464,19 +578,30 @@ export function CombatMoment({
           <h2 className="combat-result-heading">{t('Story')}</h2>
           <p className="combat-story-prose combat-intro-prose">{combatIntroProse(character, locale)}</p>
           {firstEncounter && (
-            <p
-              className="combat-first-fight-guide"
-              role="note"
-              aria-label={t('First fight guide')}
-              data-testid="combat-first-fight-guide"
-            >
-              {encounterFromSurvey && (
-                <>
-                  {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
-                </>
-              )}
-              {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
-            </p>
+            <>
+              <p
+                className="combat-first-fight-guide"
+                role="note"
+                aria-label={t('First fight guide')}
+                data-testid="combat-first-fight-guide"
+              >
+                {encounterFromSurvey && (
+                  <>
+                    {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
+                  </>
+                )}
+                {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
+              </p>
+              {firstFightClassTip ? (
+                <p
+                  className="combat-first-fight-class-tip"
+                  role="note"
+                  data-testid="combat-first-fight-class-tip"
+                >
+                  {firstFightClassTip}
+                </p>
+              ) : null}
+            </>
           )}
           {!firstEncounter && encounterFromSurvey && (
             <p
@@ -497,7 +622,7 @@ export function CombatMoment({
             data-testid="combat-latest-outcome"
           >
             <h2 className="combat-result-heading">{t('Turn outcome')}</h2>
-            {foe && (
+            {showLiveFoeVitals && foe && (
               <p className="combat-outcome-vitals" data-testid="combat-outcome-enemy-hp">
                 <strong>{displayCreature(foe.name, locale)}</strong>
                 {' · '}
@@ -505,7 +630,7 @@ export function CombatMoment({
               </p>
             )}
             {hasStructured ? (
-              <ul className="combat-result-chips" role="list">
+              <ul className="combat-result-chips" role="list" data-testid="combat-hero-outcome-chips">
                 {chips.map(chip => (
                   <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
                 ))}
@@ -518,6 +643,16 @@ export function CombatMoment({
               </ul>
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
+            )}
+            {showFoeCounter && (
+              <div className="combat-result-foe-counter" data-testid="combat-foe-counter">
+                <h3 className="combat-result-heading combat-result-foe-heading">{t('Foe counter')}</h3>
+                <ul className="combat-result-chips" role="list">
+                  {foeChips.map(chip => (
+                    <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </article>
           <article className="combat-result-layer combat-result-story">
@@ -548,7 +683,7 @@ export function CombatMoment({
   );
 }
 
-function CombatActionButton({
+export function CombatActionButton({
   item,
   busy,
   pendingId,
@@ -556,6 +691,7 @@ function CombatActionButton({
   expanded,
   embedDenial,
   externalDenialId,
+  showEconomyCost,
   onPress,
 }: {
   item: CombatActionItem;
@@ -566,6 +702,8 @@ function CombatActionButton({
   /** When false, denial copy is shown in the deck strip below the main row (equal tile heights). */
   embedDenial?: boolean;
   externalDenialId?: string;
+  /** Economy cost chip — tactics grid only (COMBAT_SPEC C2). */
+  showEconomyCost?: boolean;
   onPress: () => void;
 }) {
   const cardClass = [
@@ -578,11 +716,26 @@ function CombatActionButton({
 
   const labelId = `combat-action-label-${item.id}`;
   const reasonId = `combat-action-reason-${item.id}`;
+  const { t } = useI18n();
+  const costLabel = showEconomyCost ? combatActionCostLabel(item, t) : undefined;
+  const tacticOaRisk = showEconomyCost && item.domData?.['data-oa-risk'] === 'true';
+  const tacticDisengageActive =
+    showEconomyCost && item.domData?.['data-disengage-active'] === 'true';
+  const statusChip = item.statusChip;
+  const statusChipClass =
+    statusChip?.tone === 'safe'
+      ? 'combat-action-tactic-flag-safe'
+      : statusChip?.tone === 'warn'
+        ? 'combat-action-tactic-flag-warn'
+        : 'combat-action-tactic-flag-oa';
 
   return (
     <button
       type="button"
-      className={cardClass}
+      className={[
+        cardClass,
+        statusChip?.tone === 'warn' ? 'combat-action-out-of-range' : '',
+      ].filter(Boolean).join(' ')}
       disabled={busy || item.disabled || (item.kind !== 'panel' && !item.action)}
       title={item.disabled && item.disabledReason ? item.description : (item.description ?? item.disabledReason)}
       aria-labelledby={labelId}
@@ -594,12 +747,40 @@ function CombatActionButton({
       aria-busy={pendingId === item.id && busy ? true : undefined}
       aria-expanded={item.kind === 'panel' ? Boolean(expanded) : undefined}
       data-combat-action-id={item.id}
+      {...(item.domData ?? {})}
       onClick={onPress}
     >
       <span className="combat-action-icon" aria-hidden="true">
         <CombatIcon name={item.icon} />
       </span>
       <span id={labelId} className="combat-action-label">{item.label}</span>
+      {tacticOaRisk ? (
+        <span
+          className="combat-action-tactic-flag combat-action-tactic-flag-oa"
+          data-testid="combat-tactic-oa-badge"
+        >
+          {t('Opportunity attack')}
+        </span>
+      ) : null}
+      {tacticDisengageActive ? (
+        <span
+          className="combat-action-tactic-flag combat-action-tactic-flag-safe"
+          data-testid="combat-tactic-disengage-badge"
+        >
+          {t('Disengage')}
+        </span>
+      ) : null}
+      {statusChip ? (
+        <span
+          className={`combat-action-tactic-flag ${statusChipClass}`}
+          data-testid="combat-tactic-range-badge"
+        >
+          {statusChip.label}
+        </span>
+      ) : null}
+      {costLabel ? (
+        <span className="combat-action-cost" aria-hidden="true">{costLabel}</span>
+      ) : null}
       {embedDenial !== false && item.disabled && item.disabledReason && (
         <span id={reasonId} className="combat-action-reason">{item.disabledReason}</span>
       )}
@@ -662,11 +843,11 @@ export function CombatActionDeck({
     const encounterChanged = encounterKey !== combatDeckEncounterRef.current;
     if (encounterChanged) {
       combatDeckEncounterRef.current = encounterKey;
-      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts, deck));
+      setDeckTab(pickPreferredCombatDeckTab(enabledTabCounts, deck, character));
       return;
     }
     setDeckTab(prev => (
-      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts, deck)
+      enabledTabCounts[prev] > 0 ? prev : pickPreferredCombatDeckTab(enabledTabCounts, deck, character)
     ));
   }, [
     character.combat_turn,
@@ -766,17 +947,46 @@ export function CombatActionDeck({
     );
   };
 
-  const deckTabDefs: Array<{ id: CombatDeckTab; label: string; count: number; enabledCount: number }> = [
-    { id: 'weapons', label: t('Weapons'), count: tabCounts.weapons, enabledCount: enabledTabCounts.weapons },
-    { id: 'spells', label: t('Spells'), count: tabCounts.spells, enabledCount: enabledTabCounts.spells },
-    { id: 'items', label: t('Items'), count: tabCounts.items, enabledCount: enabledTabCounts.items },
+  const deckTabDefs: Array<{
+    id: CombatDeckTab;
+    label: string;
+    shortLabel: string;
+    count: number;
+    enabledCount: number;
+  }> = [
+    {
+      id: 'weapons',
+      label: t('Weapons'),
+      shortLabel: t('Weapons (short)'),
+      count: tabCounts.weapons,
+      enabledCount: enabledTabCounts.weapons,
+    },
+    {
+      id: 'spells',
+      label: t('Spells'),
+      shortLabel: t('Spells (short)'),
+      count: tabCounts.spells,
+      enabledCount: enabledTabCounts.spells,
+    },
+    {
+      id: 'items',
+      label: t('Items'),
+      shortLabel: t('Items (short)'),
+      count: tabCounts.items,
+      enabledCount: enabledTabCounts.items,
+    },
     {
       id: 'abilities',
-      label: t('Class abilities'),
+      label: t('Abilities tab'),
+      shortLabel: t('Abilities tab (short)'),
       count: tabCounts.abilities,
       enabledCount: enabledTabCounts.abilities,
     },
   ];
+  const quickHub = useMemo(
+    () => buildCombatQuickHub(deck, economy, t, character, deckTab),
+    [deck, economy, character, deckTab, t],
+  );
   const mainDenialLine = useMemo(() => {
     const unique = new Set<string>();
     for (const item of deck.main) {
@@ -816,6 +1026,11 @@ export function CombatActionDeck({
     && positioning?.weapon_range?.can_attack === false
     && isPlayerCombatTurn(character);
 
+  const decisionRangeStatus = useMemo(
+    () => combatDecisionRangeStatus(character, deckTab, deck, locale, t),
+    [character, deckTab, deck, locale, t],
+  );
+
   const renderDeck = reactionActions.length > 0;
   const enemyActing = character.in_combat && !renderDeck && !isPlayerCombatTurn(character);
 
@@ -823,7 +1038,7 @@ export function CombatActionDeck({
     const cont = deck.paralyzedTurn.continue;
     return (
       <div
-        className="combat-action-deck combat-action-deck-paralyzed"
+        className="combat-action-deck combat-action-deck-paralyzed combat-action-deck-webview-safe"
         role="group"
         aria-label={t('Combat actions')}
       >
@@ -870,7 +1085,7 @@ export function CombatActionDeck({
     const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
     return (
       <div
-        className="combat-action-deck combat-action-deck-enemy-wait"
+        className="combat-action-deck combat-action-deck-enemy-wait combat-action-deck-webview-safe"
         role="group"
         aria-label={t('Combat actions')}
         data-busy={busy || undefined}
@@ -907,7 +1122,7 @@ export function CombatActionDeck({
 
   return (
     <div
-      className="combat-action-deck"
+      className="combat-action-deck combat-action-deck-webview-safe"
       role="group"
       aria-label={t('Combat actions')}
       data-busy={busy || undefined}
@@ -931,6 +1146,15 @@ export function CombatActionDeck({
               )}
             </p>
           )}
+          {decisionRangeStatus ? (
+            <p
+              className="combat-decision-range-status"
+              role="status"
+              data-testid="combat-decision-range-status"
+            >
+              {decisionRangeStatus}
+            </p>
+          ) : null}
           <CombatTacticsStrip character={character} />
           <details className="combat-economy-fold">
             <summary>{t('Action economy')}</summary>
@@ -994,13 +1218,49 @@ export function CombatActionDeck({
         </div>
       ) : (
         <>
+          <div className="combat-deck-body">
+          {quickHub.length > 0 ? (
+            <div
+              className="combat-deck-quick-hub"
+              role="group"
+              aria-label={t('Ready this turn')}
+              data-testid="combat-deck-quick-hub"
+            >
+              <p className="combat-deck-quick-eyebrow">{t('Ready this turn')}</p>
+              <div className="combat-deck-quick-scroll">
+                {quickHub.map(({ item, tab }) => {
+                  const spellBlocked = item.kind === 'spell' && item.action
+                    ? economyDenialReason(economy, spellEconomySlot(item.label), t, character)
+                    : undefined;
+                  const merged: CombatActionItem = spellBlocked
+                    ? { ...item, disabled: true, disabledReason: spellBlocked }
+                    : item;
+                  return (
+                    <CombatActionButton
+                      key={`quick-${item.id}`}
+                      item={merged}
+                      busy={busy}
+                      pendingId={pendingId}
+                      primary={item.kind === 'attack'}
+                      onPress={() => {
+                        if (merged.action && !merged.disabled) fire(merged.action, merged.id);
+                        else setDeckTab(tab);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <div
             className="combat-deck-tabs"
             role="tablist"
             aria-label={t('Combat actions')}
             data-testid="combat-deck-tabs"
           >
-            {deckTabDefs.map(tab => (
+            {deckTabDefs.map(tab => {
+              const countLabel = tab.enabledCount > 0 ? tab.enabledCount : tab.count > 0 ? 0 : null;
+              return (
               <button
                 key={tab.id}
                 type="button"
@@ -1012,18 +1272,30 @@ export function CombatActionDeck({
                 ].filter(Boolean).join(' ')}
                 aria-selected={deckTab === tab.id}
                 aria-controls={`combat-deck-panel-${tab.id}`}
+                aria-label={
+                  countLabel != null && countLabel > 0
+                    ? `${tab.label} (${countLabel})`
+                    : tab.label
+                }
                 data-testid={`combat-deck-tab-${tab.id}`}
                 disabled={busy}
                 onClick={() => setDeckTab(tab.id)}
               >
-                <span className="combat-deck-tab-label">{tab.label}</span>
-                {tab.enabledCount > 0 ? (
-                  <span className="combat-deck-tab-count" aria-hidden="true">{tab.enabledCount}</span>
-                ) : tab.count > 0 ? (
-                  <span className="combat-deck-tab-count combat-deck-tab-count-muted" aria-hidden="true">0</span>
-                ) : null}
+                <span className="combat-deck-tab-label combat-deck-tab-label-full">
+                  {tab.label}
+                  {countLabel != null ? (
+                    <span className="combat-deck-tab-count" aria-hidden="true">{countLabel}</span>
+                  ) : null}
+                </span>
+                <span className="combat-deck-tab-label combat-deck-tab-label-short" aria-hidden="true">
+                  {tab.shortLabel}
+                  {countLabel != null ? (
+                    <span className="combat-deck-tab-count" aria-hidden="true">{countLabel}</span>
+                  ) : null}
+                </span>
               </button>
-            ))}
+            );
+            })}
           </div>
           <div
             className="combat-deck-tab-panel-wrap"
@@ -1081,6 +1353,7 @@ export function CombatActionDeck({
                           item={item}
                           busy={busy}
                           pendingId={pendingId}
+                          showEconomyCost
                           onPress={() => item.action && fire(item.action, item.id)}
                         />
                       ))}
@@ -1113,20 +1386,25 @@ export function CombatActionDeck({
               ) : null}
             </div>
           ) : null}
+          </div>
           {deck.endTurn && (
-            <button
-              type="button"
-              className={[
-                'combat-end-turn',
-                pendingId === deck.endTurn.id && busy ? 'combat-end-turn-pending' : '',
-              ].filter(Boolean).join(' ')}
-              disabled={busy}
-              data-combat-action-id={deck.endTurn.id}
-              aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
-              onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
-            >
-              {deck.endTurn.label}
-            </button>
+            <div className="combat-deck-footer" data-testid="combat-deck-footer">
+              <button
+                type="button"
+                className={[
+                  'combat-end-turn',
+                  pendingId === deck.endTurn.id && busy ? 'combat-end-turn-pending' : '',
+                ].filter(Boolean).join(' ')}
+                disabled={busy}
+                data-combat-action-id={deck.endTurn.id}
+                data-testid="combat-end-turn"
+                aria-label={deck.endTurn.label}
+                aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
+                onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
+              >
+                {deck.endTurn.label}
+              </button>
+            </div>
           )}
         </>
       )}

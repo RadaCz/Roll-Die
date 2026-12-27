@@ -168,6 +168,15 @@ CLERIC_DEFAULT_CANTRIPS = (
     "Spare the Dying",
 )
 
+# Domain spells stay free. Detect Magic is the fifth honest Chapter One option
+# so a cleric can swap one of the four budgeted prepares.
+CLERIC_DEFAULT_LEVEL_ONE = (
+    "Healing Word",
+    "Guiding Bolt",
+    "Shield of Faith",
+    "Detect Magic",
+)
+
 EXPLORE_SKILL_CUES: dict[str, tuple[str, ...]] = {
     "Perception": ("look around", "listen", "spot", "notice", "rozhléd", "poslouch"),
     "Investigation": ("search", "investigate", "inspect", "examine", "prohledej", "prozkoumej"),
@@ -232,7 +241,7 @@ def validate_equipment_package(character_class: str, package: str) -> list[str]:
 
 
 def _spell_options(character_class: str, level: int) -> tuple[str, ...]:
-    from .spells import MODELED_SPELL_EFFECTS
+    from .spells import LIFE_DOMAIN_ALWAYS_PREPARED, MODELED_SPELL_EFFECTS, SCENE_PLAYABLE_SPELLS
 
     pool = CLASS_SPELL_LISTS.get(character_class, {}).get(level, ())
     if level == 0:
@@ -241,8 +250,39 @@ def _spell_options(character_class: str, level: int) -> tuple[str, ...]:
             for name in pool
             if name in MODELED_SPELL_EFFECTS or name in UTILITY_SHEET_CANTRIPS
         )
-    # Level 1+: only engine-modeled picks so creation cannot promise unimplemented combat spells.
-    return tuple(name for name in pool if name in MODELED_SPELL_EFFECTS)
+    # Level 1+: only playable picks so creation cannot promise unimplemented combat spells.
+    # Cleric Detect Magic is scene-playable in Chapter One even without a global modeled tuple.
+    options = tuple(
+        name
+        for name in pool
+        if name in MODELED_SPELL_EFFECTS
+        or (character_class == "cleric" and name in SCENE_PLAYABLE_SPELLS)
+    )
+    if character_class == "cleric" and level == 1:
+        return tuple(name for name in options if name not in LIFE_DOMAIN_ALWAYS_PREPARED)
+    return options
+
+
+def _normalize_cleric_level_one_picks(level_one: list[str], pool: frozenset[str]) -> list[str]:
+    """Accept four budgeted prepares. Legacy lists may still name free domain spells."""
+    from .spells import LIFE_DOMAIN_ALWAYS_PREPARED
+
+    unique = list(dict.fromkeys(level_one))
+    legacy_domain = any(spell in LIFE_DOMAIN_ALWAYS_PREPARED for spell in unique)
+    kept = [spell for spell in unique if spell not in LIFE_DOMAIN_ALWAYS_PREPARED]
+    if any(spell not in pool for spell in kept):
+        raise ValueError("Invalid level-1 spell choice")
+    if not legacy_domain:
+        return kept
+    picks = list(kept)
+    for spell in (*CLERIC_DEFAULT_LEVEL_ONE, *sorted(pool)):
+        if len(picks) >= 4:
+            break
+        if spell in pool and spell not in picks:
+            picks.append(spell)
+    if len(picks) != 4:
+        raise ValueError("Choose exactly 4 level-1 spells to prepare")
+    return picks
 
 
 def validate_spell_picks(
@@ -270,6 +310,8 @@ def validate_spell_picks(
             raise ValueError(f"Wizard must choose exactly {need} level-1 spells to know")
     else:
         need = limits.get("level_one_prepared", 0)
+        if character_class == "cleric":
+            level_one = _normalize_cleric_level_one_picks(list(level_one), level_one_pool)
         if len(level_one) != need:
             raise ValueError(f"Choose exactly {need} level-1 spells to prepare")
 
@@ -329,7 +371,9 @@ def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
     level_one_pool = _spell_options(character_class, 1)
     if character_class == "cleric":
         cantrips = _pick_spells_from_pool(CLERIC_DEFAULT_CANTRIPS, cantrip_pool, limits["cantrips"])
-        level_one = _pick_spells_from_pool(level_one_pool, level_one_pool, limits["level_one_prepared"])
+        level_one = _pick_spells_from_pool(
+            CLERIC_DEFAULT_LEVEL_ONE, level_one_pool, limits["level_one_prepared"]
+        )
     elif character_class == "wizard":
         cantrips = _pick_spells_from_pool(WIZARD_DEFAULT_CANTRIPS, cantrip_pool, limits["cantrips"])
         level_one = _pick_spells_from_pool(WIZARD_DEFAULT_SPELLBOOK, level_one_pool, limits["level_one_known"])

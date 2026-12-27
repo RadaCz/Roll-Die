@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Character, Spell } from '../types';
-import { spellCostLabel, spellEffectSupportLine, spellWorksInPlayLabel } from './spellPlayerCopy';
+import {
+  spellCombatTimingHint,
+  spellCostLabel,
+  spellEffectSupportLine,
+  spellPickerSlotBadge,
+  spellWorksInPlayLabel,
+} from './spellPlayerCopy';
 
 const t = (key: string) => key;
 
@@ -41,5 +47,20 @@ describe('spellPlayerCopy', () => {
     expect(spellCostLabel(detectMagic, t, cryptWizard)).toBe('Uses a level 1 spell slot');
     expect(spellWorksInPlayLabel(detectMagic, cryptWizard, t)).toBeNull();
     expect(spellEffectSupportLine(detectMagic, t, cryptWizard)).toBe('Resolves in play — spends a spell slot when cast.');
+  });
+
+  it('shows compact slot badges with remaining count on the play picker', () => {
+    expect(spellPickerSlotBadge(cantrip, t)).toBeNull();
+    const wizard = {
+      spell_slots: { 1: 2 },
+      known_spells: ['Cure Wounds'],
+    } as unknown as Character;
+    expect(spellPickerSlotBadge(leveled, t, wizard)).toBe('Lv. 1 (2)');
+    expect(spellPickerSlotBadge(catalog, t, wizard)).toBeNull();
+  });
+
+  it('surfaces bonus-action timing on healing word', () => {
+    const healingWord = { ...leveled, name: 'Healing Word' };
+    expect(spellCombatTimingHint(healingWord, t)).toBe('Bonus action to cast');
   });
 });

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 RULESET_EDITION = "SRD 5.1"
 RULESET_LABEL = "DoupěDraka Ruleset v1"
-# Chapter 1 expanded: L1–L5 (ASI at 4, Extra Attack / L3+ spells at 5).
+# MVP play reaches levels 1–10. Subclass features stay flavor-only.
 MAX_MVP_LEVEL = 10
 
 MVP_RACES: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
@@ -55,10 +55,34 @@ def public_summary() -> dict:
         "mvp_classes": sorted(MVP_CLASSES),
         "notes": (
             "Reference catalogs may list additional SRD entries; only mvp_* options "
-            "are fully supported in chapter 1. Subclass and lineage picks are flavor text. "
-            "L4: player assigns two Ability Score Improvement points (+2 one ability or +1 two; max 20). "
+            "are fully supported in play. Subclass and lineage picks are flavor text; "
+            "feats are unsupported. Levels 1–10 are playable. Experience no longer advances past level 10. "
+            "ASI: all classes at 4 and 8; Fighter also at 6; Rogue also at 10 "
+            "(+2 one ability or +1 two; max 20). "
             "L5: Extra Attack (Fighter), Uncanny Dodge (Rogue), "
-            "Destroy Undead / 3rd-level spells (Cleric/Wizard). "
-            "Levels above 5 are locked."
+            "Destroy Undead / 3rd-level slots (Cleric/Wizard). "
+            "L7: Rogue Evasion; full casters gain 4th-level slots. "
+            "L8: Cleric Destroy Undead improves to CR 1. "
+            "L9: Fighter Indomitable (house rule: a failed save automatically rerolls "
+            "and the second result stands). Full casters gain 5th-level slots. "
+            "L10: Cleric Divine Intervention (house rule: d100 ≤ level restores full HP "
+            "and turns a current undead foe; success locks the feature for seven long rests). "
+            "Full casters gain SRD slot tables through level 10. Modeled native spells "
+            "include Blight, Death Ward, and Greater Invisibility at 4th level and "
+            "Cone of Cold / Mass Cure Wounds at 5th; "
+            "other 4th–5th names stay catalog-only. Higher slots also upcast modeled spells. "
+            "Level-up auto-learn and auto-prepare grant only spells with modeled effects, "
+            "plus Detect Magic for Chapter One scene utility. "
+            "Wizard creation HP is 6 + CON + 2 (Chapter One house rule). "
+            "Cleric Channel Divinity: 1 use at L2, 2 uses at L6, restored on a short rest. "
+            "Life Domain Disciple of Life adds 2 + slot level whenever a modeled healing spell restores HP. "
+            "Life Domain spells Bless and Cure Wounds stay always prepared and do not consume the cleric prepare budget. "
+            "Cleric creation prepares four other 1st-level spells from the modeled list plus Detect Magic. "
+            "Cleric and wizard cantrips known: 3 at L1, 4 at L4, 5 at L10, granting only modeled cantrips. "
+            "Cleric level 10 grants Resistance as the fifth modeled cantrip. "
+            "Damage cantrips scale with character level (2 dice at L5 within the L10 cap). "
+            "Rogue Expertise: two proficient skills at creation, two more at level 6. "
+            "Unsupported in this MVP: Martial Archetype, Roguish Archetype, "
+            "Arcane Tradition, feats, and most native 4th–5th level spell effects."
         ),
     }

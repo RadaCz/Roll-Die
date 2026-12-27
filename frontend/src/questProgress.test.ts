@@ -127,6 +127,39 @@ describe('visibleQuestTimeline', () => {
     expect(active?.label).not.toMatch(/Warden fell/i);
   });
 
+  it('prefers Mara silt-heart overlay over the generic pilgrim epilogue after Echo is fought', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_complete: true,
+        green_hand_coda_ready: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_complete: true,
+        echo_ward_fought: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'chapter_two_pilgrim_epilogue',
+        objective_label: 'Ask Mara about the deeper pulse',
+        objective_hint:
+          'In the Sunken Corridor, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.',
+        objective_location: 'The Sunken Corridor',
+      },
+    );
+    expect(active?.label).toMatch(/Ask Mara about the deeper pulse/i);
+    expect(active?.location).toBe('The Sunken Corridor');
+    expect(active?.label).not.toMatch(/pilgrim river epilogue/i);
+  });
+
   it('shows packaged objective after continuation spine is complete', () => {
     const { active } = visibleQuestTimeline(
       {
@@ -275,6 +308,28 @@ describe('visibleQuestTimeline', () => {
     });
     expect(active?.label).toMatch(/Green Hand brass war closed/i);
     expect(active?.hint).toMatch(/Echo Ward/i);
+  });
+
+  it('does not reopen the Green Hand toll quest after the brass war is closed', () => {
+    const { next, active } = {
+      ...chapterOneQuestProgress({
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      }),
+      ...visibleQuestTimeline({
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      }),
+    };
+    expect(next?.id).toBe('echo_ward_complete');
+    expect(active?.label).toMatch(/Face the Echo Ward/i);
+    expect(active?.location).toBe('The Forgotten Crypt');
   });
 
   it('names Echo Ward offer on Play after GH complete', () => {

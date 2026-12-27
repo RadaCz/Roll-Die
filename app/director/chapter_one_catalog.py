@@ -30,6 +30,7 @@ from app.engine.discoveries import (
 )
 from app.engine.waterway_arc import (
     FLAG_STALKER_TRAIL_FOUND,
+    river_chain_puzzle_closed,
     river_crossing_complete,
     stalker_challenge_resolved,
 )
@@ -501,6 +502,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and flags.get("bell_quest_complete")
             and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
             and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get("chapter_one_complete")
         ):
             out.append(
                 interaction_to_dict(
@@ -511,7 +513,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     preconditions={
                         "quest_flags_required": ["bandit_shrine_evidence", "bell_quest_complete"],
                         "quest_flags_any": ["vault_hint_given", "vault_unlocked"],
-                        "quest_flags_absent": [FLAG_VAULT_BRIEFED_BANDITS],
+                        "quest_flags_absent": [FLAG_VAULT_BRIEFED_BANDITS, "chapter_one_complete"],
                         "not_in_combat": True,
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
@@ -1325,6 +1327,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     )
             if flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
                 from app.engine.cellar_passage import knows_guidance
+                bind_open = not flags.get("echo_ward_bind_failed")
+                silence_open = not flags.get("echo_ward_silence_failed")
 
                 bind_action = (
                     "bind the Echo Ward with Guidance"
@@ -1336,74 +1340,80 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     if knows_guidance(character)
                     else "silence the Echo Ward"
                 )
-                out.append(
-                    interaction_to_dict(
-                        interaction_id="crypt.bind_echo_ward",
-                        label="Bind the echo (keep the warning)",
-                        category="talk",
-                        suggested_action_text=bind_action,
-                        preconditions={"not_in_combat": True},
-                        resolution={"type": "engine_intent", "intent_kind": "talk"},
-                        outcomes_summary=(
-                            "Legacy default uses History; choose Religion explicitly when that is your method. "
-                            "Cast Guidance first (concentration d4) — skill_check consumes it."
-                        ),
-                    )
-                )
-                for skill, label in (("Religion", "Bind the echo with Religion"), ("History", "Bind the echo with History")):
+                if bind_open:
                     out.append(
                         interaction_to_dict(
-                            interaction_id=f"crypt.bind_echo_{skill.casefold()}",
-                            label=label,
-                            category="talk",
-                            suggested_action_text=f"bind the Echo Ward with {skill}",
+                            interaction_id="crypt.bind_echo_ward",
+                            label="Bind the echo (keep the warning)",
+                            category="skill",
+                            suggested_action_text=bind_action,
                             preconditions={"not_in_combat": True},
                             resolution={"type": "engine_intent", "intent_kind": "talk"},
                             outcomes_summary=(
-                                f"Use {skill} to preserve the painful memory as a pilgrim warning. "
-                                "The chosen method stays explicit in the engine."
+                                "Legacy default uses History; choose Religion explicitly when that is your method. "
+                                "Cast Guidance first (concentration d4) — skill_check consumes it."
                             ),
                         )
                     )
-                out.append(
-                    interaction_to_dict(
-                        interaction_id="crypt.silence_echo_ward",
-                        label="Silence the echo (erase the memory)",
-                        category="talk",
-                        suggested_action_text=silence_action,
-                        preconditions={"not_in_combat": True},
-                        resolution={"type": "engine_intent", "intent_kind": "talk"},
-                        outcomes_summary=(
-                            "Legacy default uses Intimidation; choose Arcana explicitly when that is your method. "
-                            "Cast Guidance first (concentration d4) — skill_check consumes it."
-                        ),
-                    )
-                )
-                for skill, label in (("Arcana", "Silence the echo with Arcana"), ("Intimidation", "Silence the echo with Intimidation")):
+                    for skill, label in (("Religion", "Bind the echo with Religion"), ("History", "Bind the echo with History")):
+                        out.append(
+                            interaction_to_dict(
+                                interaction_id=f"crypt.bind_echo_{skill.casefold()}",
+                                label=label,
+                                category="skill",
+                                suggested_action_text=f"bind the Echo Ward with {skill}",
+                                preconditions={"not_in_combat": True},
+                                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                                outcomes_summary=(
+                                    f"Use {skill} to preserve the painful memory as a pilgrim warning. "
+                                    "The chosen method stays explicit in the engine."
+                                ),
+                            )
+                        )
+                if silence_open:
                     out.append(
                         interaction_to_dict(
-                            interaction_id=f"crypt.silence_echo_{skill.casefold()}",
-                            label=label,
-                            category="talk",
-                            suggested_action_text=f"silence the Echo Ward with {skill}",
+                            interaction_id="crypt.silence_echo_ward",
+                            label="Silence the echo (erase the memory)",
+                            category="skill",
+                            suggested_action_text=silence_action,
                             preconditions={"not_in_combat": True},
                             resolution={"type": "engine_intent", "intent_kind": "talk"},
                             outcomes_summary=(
-                                f"Use {skill} to erase the brass haunt. "
-                                "The chosen method stays explicit in the engine."
+                                "Legacy default uses Intimidation; choose Arcana explicitly when that is your method. "
+                                "Cast Guidance first (concentration d4) — skill_check consumes it."
                             ),
                         )
                     )
+                    for skill, label in (("Arcana", "Silence the echo with Arcana"), ("Intimidation", "Silence the echo with Intimidation")):
+                        out.append(
+                            interaction_to_dict(
+                                interaction_id=f"crypt.silence_echo_{skill.casefold()}",
+                                label=label,
+                                category="skill",
+                                suggested_action_text=f"silence the Echo Ward with {skill}",
+                                preconditions={"not_in_combat": True},
+                                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                                outcomes_summary=(
+                                    f"Use {skill} to erase the brass haunt. "
+                                    "The chosen method stays explicit in the engine."
+                                ),
+                            )
+                        )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.fight_echo_ward",
-                    label="Attack the brass echo",
-                    category="combat",
-                    suggested_action_text="attack the Echo Ward",
-                    preconditions={"not_in_combat": True},
-                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                        label="Attack the brass echo",
+                        category="combat",
+                        suggested_action_text="attack the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "attack"},
+                        outcomes_summary=(
+                            "Steel ends the haunt — muted brass dust and story XP when it falls; "
+                            "Caldus loses the warning bind would have preserved."
+                        ),
+                    )
                 )
-            )
         if (
             flags.get("echo_ward_complete")
             and not flags.get("crypt_relic_claimed")
@@ -1738,6 +1748,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+        if ferry_lantern_pending(flags) and not flags.get("waterway_ferry_lantern_bought"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.buy_ferry_lantern",
+                    label="Buy a ferry lantern from Nib",
+                    category="talk",
+                    suggested_action_text="buy a ferry lantern from Nib",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                        "quest_flags_absent": [
+                            "waterway_ferry_lantern_bought",
+                            "waterway_ferry_lantern_hung",
+                            "waterway_ferry_lantern_refused",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="Nib sells a squat ferry lantern for 6 gp — hang it on the river hook.",
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")
@@ -1811,6 +1843,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and flags.get("bell_quest_complete")
             and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
             and any(item.casefold() == "shrine goods ledger" for item in character.inventory)
+            and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
             out.append(
@@ -2489,17 +2522,18 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         ),
                     )
                 )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="bandit.return_with_ledger",
-                    label="Return to the Goblin Market with the ledger",
-                    category="travel",
-                    suggested_action_text="travel to The Goblin Market",
-                    preconditions={"not_in_combat": True, "quest_flags_required": ["bandit_shrine_evidence"]},
-                    resolution={"type": "engine_intent", "intent_kind": "travel"},
-                    outcomes_summary="Take the shrine goods ledger to Nib or onward to Caldus.",
+            if not flags.get("chapter_one_complete"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="bandit.return_with_ledger",
+                        label="Return to the Goblin Market with the ledger",
+                        category="travel",
+                        suggested_action_text="travel to The Goblin Market",
+                        preconditions={"not_in_combat": True, "quest_flags_required": ["bandit_shrine_evidence"]},
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary="Take the shrine goods ledger to Nib or onward to Caldus.",
+                    )
                 )
-            )
         out.append(_survey_ix(loc))
 
     elif loc == CORRIDOR:
@@ -3092,7 +3126,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.extend(river_brass_interactions(character, survey_ix=_survey_ix))
         river_slug = location_slug(RIVER)
         clue_key = clue_flag(river_slug)
-        if not flags.get(clue_key):
+        if not flags.get(clue_key) and not river_chain_puzzle_closed(flags):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.inspect_chain",
@@ -3103,7 +3137,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        elif not river_crossing_complete(flags):
+        elif not river_chain_puzzle_closed(flags):
             from app.engine.cellar_passage import knows_guidance
             from app.engine.concentration import EFFECT_GUIDANCE
 
@@ -4644,7 +4678,35 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "crypt relic, bandit camp, or vault fights still harden you."
             )
     elif character.location == CRYPT:
-        if flags.get("crypt_relic_claimed"):
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if echo_resolved := (
+                flags.get("echo_ward_bound")
+                or flags.get("echo_ward_silenced")
+                or flags.get("echo_ward_fought")
+            ):
+                facts.append(
+                    "The Echo Ward haunt is settling — return to Caldus at the shrine with what you chose."
+                )
+            elif flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
+                facts.append(
+                    "The glyph scar is cold — bind the Echo Ward to keep its warning for pilgrims, "
+                    "silence it to erase the pain, or meet the haunt in steel."
+                )
+            elif flags.get("echo_ward_studied"):
+                facts.append(
+                    "You mapped the brass-fed memory haunt — disarm the floor glyph before bind, silence, or steel."
+                )
+            elif flags.get("echo_ward_study_failed"):
+                facts.append(
+                    "The ward still cloaks its glyph — cast Detect Magic if you know it, "
+                    "or study again with Investigation or Arcana."
+                )
+            else:
+                facts.append(
+                    "Caldus named the Echo Ward: desecrated shrine brass woke a memory-haunt behind the sarcophagus. "
+                    "Study the haunt, reveal it with Detect Magic if you know the spell, then tame the glyph trap."
+                )
+        elif flags.get("crypt_relic_claimed"):
             if (
                 any(i.casefold() == "echo shard" for i in character.inventory)
                 and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
@@ -4844,7 +4906,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             )
     elif loc == RIVER:
         # Always visible once the player reaches the river — inspect logs the chain clue.
-        if river_crossing_complete(flags) or flags.get("river_chain_secured"):
+        if river_chain_puzzle_closed(flags) or flags.get("river_chain_secured"):
             chain_state = "secured"
         elif flags.get(clue_flag(location_slug(RIVER))) or flags.get("river_chain_slipped"):
             chain_state = "broken"
@@ -4854,7 +4916,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             {
                 "object_id": "river_ferry_chain",
                 "label": "Broken ferry chain",
-                "inspectable": not river_crossing_complete(flags),
+                "inspectable": not river_chain_puzzle_closed(flags),
                 "state": chain_state,
             }
         )
@@ -4913,6 +4975,27 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == CRYPT:
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                ward_state = "bound"
+            elif flags.get("echo_ward_silenced"):
+                ward_state = "silenced"
+            elif flags.get("echo_ward_fought"):
+                ward_state = "spent"
+            elif flags.get("echo_ward_trap_disarmed"):
+                ward_state = "tamed"
+            elif flags.get("echo_ward_studied"):
+                ward_state = "mapped"
+            else:
+                ward_state = "warded"
+            objects.append(
+                {
+                    "object_id": "crypt_echo_ward",
+                    "label": "Echo Ward haunt",
+                    "inspectable": not flags.get("echo_ward_studied"),
+                    "state": ward_state,
+                }
+            )
         if flags.get("crypt_relic_claimed"):
             sarcophagus_state = "claimed"
         elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
@@ -4983,6 +5066,28 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "cut" if rope_open else "barring the pier",
             }
         )
+    elif loc == SOFT_LEDGER:
+        flags = character.quest_flags
+        from app.engine.green_hand_arc import FLAG_COURIER_MET, FLAG_SOFT_LEDGER_HEAT, FLAG_SOFT_LEDGER_READ
+
+        if flags.get(FLAG_COURIER_MET) and not flags.get("green_hand_campaign_complete"):
+            ledger_state = (
+                "heat"
+                if flags.get(FLAG_SOFT_LEDGER_HEAT)
+                else "read"
+                if flags.get(FLAG_SOFT_LEDGER_READ)
+                else "wet ink"
+            )
+            objects.append(
+                {
+                    "object_id": "soft_ledger_book",
+                    "label": "Soft-bound Green Hand ledger",
+                    "inspectable": not (
+                        flags.get(FLAG_SOFT_LEDGER_READ) or flags.get(FLAG_SOFT_LEDGER_HEAT)
+                    ),
+                    "state": ledger_state,
+                }
+            )
     elif loc == WHARF and character.quest_flags.get("broken_moon_wharf_known"):
         objects.append(
             {
@@ -5033,7 +5138,7 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                         ),
                     }
                 )
-    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
+    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_chain_puzzle_closed(
         flags
     ):
         from app.engine.cellar_passage import knows_guidance
@@ -5199,6 +5304,22 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                 ),
             }
         )
+    if (
+        loc == CRYPT
+        and flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not flags.get("echo_ward_trap_disarmed")
+        and not flags.get("echo_ward_trap_triggered")
+    ):
+        risks.append(
+            {
+                "risk_id": "crypt_echo_glyph_trap",
+                "summary": (
+                    "A brass-fed glyph trap rings under the ward. Disarm it with thieves' tools, "
+                    "Mage Hand, or careful hands before you bind, silence, or fight the haunt."
+                ),
+            }
+        )
     return risks
 
 
@@ -5237,6 +5358,7 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
         and flags.get("bell_quest_complete")
         and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
         and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        and not flags.get("chapter_one_complete")
     ):
         return "talk to Caldus about the bandit ledger"
     if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
@@ -5499,6 +5621,10 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     sole highest chip when forward actions exist.
     """
     interactions = build_available_interactions(character)
+    category_by_id = {
+        str(row.get("interaction_id") or ""): str(row.get("category") or "") or None
+        for row in interactions
+    }
     suggestions: list[UiSuggestion] = []
     seen_suggestion_keys: set[str] = set()
     seen_ids: set[str] = set()
@@ -5513,6 +5639,16 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         for chip in build_ui_suggestions(character):
             if chip.interaction_id == "explore.survey":
                 continue
+            if chip.category is None and category_by_id.get(chip.interaction_id):
+                chip = UiSuggestion(
+                    interaction_id=chip.interaction_id,
+                    label_key=chip.label_key,
+                    action=chip.action,
+                    priority=chip.priority,
+                    price_gp=chip.price_gp,
+                    afford=chip.afford,
+                    category=category_by_id.get(chip.interaction_id),
+                )
             suggestions.append(chip)
             seen_ids.add(chip.interaction_id)
             seen_suggestion_keys.add(
@@ -5552,6 +5688,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 label_key=row["label"],
                 action=action,
                 priority=row_priority,
+                category=str(row.get("category") or "") or None,
             )
         )
         seen_ids.add(iid)
@@ -5569,6 +5706,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 label_key=survey.get("label") or "Survey the area",
                 action=survey["suggested_action_text"],
                 priority=1 if (exhausted and has_forward) else (5 if has_forward else 10),
+                category=str(survey.get("category") or "") or None,
             )
         )
     return sorted(

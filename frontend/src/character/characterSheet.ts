@@ -227,6 +227,34 @@ export function itemEquippedSlot(
   return slotForEntry(entry);
 }
 
+/** Competitor inventory row — explicit slot badge (matrix row 8). */
+export function inventoryEquippedSlotLabel(
+  slot: 'weapon' | 'armor' | 'shield',
+  t: (key: string) => string,
+): string {
+  if (slot === 'weapon') return t('Main hand');
+  if (slot === 'armor') return t('Worn armor');
+  return t('Shield ready');
+}
+
+export function inventoryUnequipAction(
+  slot: 'weapon' | 'armor' | 'shield',
+  itemLabel: string,
+): string {
+  if (slot === 'weapon') return `unequip ${itemLabel}`;
+  if (slot === 'armor') return 'unequip armor';
+  return 'unequip shield';
+}
+
+export function inventoryUnequipButtonLabel(
+  slot: 'weapon' | 'armor' | 'shield',
+  t: (key: string) => string,
+): string {
+  if (slot === 'weapon') return t('Sheathe weapon');
+  if (slot === 'armor') return t('Unequip armor');
+  return t('Unequip shield');
+}
+
 export function itemEquipped(instances: ItemInstance[] | undefined, label: string): boolean {
   return itemEquippedSlot(instances, label) !== null;
 }

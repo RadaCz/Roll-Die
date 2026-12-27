@@ -32,6 +32,20 @@ def test_quest_context_opens_green_hand_after_report():
     assert ctx.get("main_quest_step_id") == "green_hand_quest_accepted"
 
 
+def test_closed_green_hand_war_does_not_reopen_the_toll_quest():
+    _game, hero = _hero_after_warden(
+        caldus_warden_victory_reported=True,
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+        echo_ward_quest_accepted=True,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    ctx = build_quest_context(hero)
+    assert ctx.get("main_quest_step_id") == "echo_ward_complete"
+    assert ctx.get("objective_label") == "Face the Echo Ward"
+    assert ctx.get("objective_location") == "The Forgotten Crypt"
+
+
 def test_non_shrine_offers_coda_travel_chip():
     _game, hero = _hero_after_warden()
     hero.location = "The Vault of Echoes"

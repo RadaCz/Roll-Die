@@ -35,6 +35,29 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci koupit lektvar",
         "nechci vrátit zvon",
         "nechci mluvit s Caldus o zvonu",
+        "I refuse to buy a potion",
+        "odmítám koupit lektvar",
+        "nechci se ptát Mary",
+        "don't ask Mara",
+        "don't talk to Caldus",
+        "nechci promluvit s Caldusem",
+        "nechci promluvit s Caldusem o ukradeném zvonu",
+        "I don't hide",
+        "nechci se schovat",
+        "I don't dodge",
+        "nechci seslat světlo",
+        "nechci sesílat světlo",
+        "nechci kouzlit",
+        "I will not cast Light",
+        "nechci útočit",
+        "nechci akční vlnu",
+        "nechci akční vlna",
+        "nechci prozkoumat",
+        "nechci prohledat",
+        "nechci hledat stopy",
+        "nechci použít lektvar",
+        "nechci cestovat do The Sunken Corridor",
+        "nechci obranu",
     ],
 )
 def test_negated_commands_are_rejected_intent(action):
@@ -73,6 +96,26 @@ def test_negated_use_potion_does_not_consume_inventory():
     result, _ = game.resolve_action(hero, "don't use a potion", None)
     assert not result.state_changed
     assert _snapshot(hero) == before
+
+
+def test_czech_mara_refusal_does_not_loot_crypt_spear():
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+
+    game = GameEngine()
+    hero = _hero()
+    hero.location = "The Forgotten Crypt"
+    before = _snapshot(hero)
+    result, _ = game.resolve_action(hero, "nechci se ptát Mary", None)
+    assert not result.state_changed
+    assert "spear" not in hero.inventory
+    assert _snapshot(hero) == before
+    reloaded = load_character_state(asdict(hero))
+    assert "spear" not in reloaded.inventory
+    bier, _ = game.resolve_action(hero, "prohledej máry", None)
+    assert bier.state_changed
+    assert hero.inventory.count("spear") == 1
 
 
 def test_negated_caldus_talk_does_not_accept_quest():
@@ -159,6 +202,46 @@ def test_narrative_mentions_do_not_change_quest_state(action, location, flags):
     assert [i for i in hero.inventory if "bell" in i.casefold()] == [
         i for i in before_inventory if "bell" in i.casefold()
     ]
+
+
+def test_combat_hide_refusal_does_not_spend_bonus_action():
+    from app.engine.models import MonsterState
+
+    game = GameEngine()
+    hero = game.create_character(7, "HideRefuse", "human", "rogue")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    foe = MonsterState(name="Goblin scout", hp=7, max_hp=7, armor_class=12)
+    before_hidden = bool((hero.combat_flags or {}).get("hidden"))
+    before_bonus = bool((hero.combat_flags or {}).get("bonus_action_used"))
+    for action in ("I don't hide", "nechci se schovat"):
+        result, _ = game.resolve_action(hero, action, foe)
+        assert result.state_changed is False
+        assert result.action_rejected is True
+        assert bool((hero.combat_flags or {}).get("hidden")) is before_hidden
+        assert bool((hero.combat_flags or {}).get("bonus_action_used")) is before_bonus
+    hide, _ = game.resolve_action(hero, "Schovat se", foe)
+    assert hide.state_changed
+    assert any("Hide" in line or "cover" in line for line in hide.events)
+
+
+def test_czech_promluvit_refusal_does_not_accept_bell_quest():
+    game = GameEngine()
+    hero = game.create_character(7, "RefuseTalk", "human", "cleric")
+    hero.location = "The Shrine of the Forgotten"
+    before = _snapshot(hero)
+    for action in (
+        "nechci promluvit s Caldusem",
+        "nechci promluvit s Caldusem o ukradeném zvonu",
+    ):
+        result, _ = game.resolve_action(hero, action, None)
+        assert result.state_changed is False
+        assert result.action_rejected is True
+        assert _snapshot(hero) == before
+        assert not hero.quest_flags.get("bell_quest_accepted")
+    accept, _ = game.resolve_action(hero, "promluvím s Caldusem o ukradeném zvonu", None)
+    assert accept.state_changed
+    assert hero.quest_flags.get("bell_quest_accepted")
 
 
 def test_valid_quest_chain_still_works():

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 import re
 
+from app.display_localization import canonical_location_from_player_label
+
 
 @dataclass(frozen=True)
 class Location:
@@ -157,7 +159,13 @@ def travel_allowed(destination: str, quest_flags: dict) -> bool:
     if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
     if destination == "The Moonbroken Landing":
-        return bool(quest_flags.get("caldus_warden_victory_reported"))
+        if not quest_flags.get("caldus_warden_victory_reported"):
+            return False
+        if quest_flags.get("green_hand_quest_complete") or quest_flags.get(
+            "moonbroken_landing_surveyed"
+        ):
+            return True
+        return bool(quest_flags.get("green_hand_quest_accepted"))
     if destination == "The Soft Ledger Cut":
         return bool(quest_flags.get("green_hand_courier_met"))
     if destination == "The North Brass Yard":
@@ -172,8 +180,13 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
     if destination == "The Moonbroken Landing":
         if travel_allowed(destination, quest_flags):
             return None
+        if not quest_flags.get("caldus_warden_victory_reported"):
+            return (
+                "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+                "then the Moonbroken Landing opens beyond the Goblin Market."
+            )
         return (
-            "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+            "Locked — ask Caldus at the shrine about the Green Hand tolls, "
             "then the Moonbroken Landing opens beyond the Goblin Market."
         )
     if destination == "The Soft Ledger Cut":
@@ -228,6 +241,19 @@ def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, 
     return tuple(route for route in location.connections if travel_allowed(route, quest_flags))
 
 
+_VAULT_OF_ECHOES = "The Vault of Echoes"
+_BELL_WARDEN_PIT = "The Bell Warden's Pit"
+_FORGOTTEN_CRYPT = "The Forgotten Crypt"
+
+
+def _ordered_visible_connections(current: str, goal: str, quest_flags: dict) -> tuple[str, ...]:
+    """Keep crypt exits honest: equal corridor routes should not bounce through the Vault."""
+    routes = visible_connections(current, quest_flags)
+    if current != _FORGOTTEN_CRYPT or goal in {_VAULT_OF_ECHOES, _BELL_WARDEN_PIT}:
+        return routes
+    return tuple(sorted(routes, key=lambda route: route == _VAULT_OF_ECHOES))
+
+
 def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
     """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
     if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
@@ -238,7 +264,7 @@ def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
     parent: dict[str, str | None] = {start: None}
     while queue:
         current = queue.popleft()
-        for nxt in visible_connections(current, quest_flags):
+        for nxt in _ordered_visible_connections(current, goal, quest_flags):
             if nxt in parent:
                 continue
             parent[nxt] = current
@@ -263,8 +289,13 @@ def _travel_location_key(name: str) -> str:
 
 
 def _travel_phrase_tail(action: str) -> str | None:
+    travel_verbs = (
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cesta|cestuj\w*|cestov\w*|"
+        r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+        r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií](?:ř|r)[ií]m(?:\s+se)?|zam[ií](?:ř|r)it)"
+    )
     match = re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
+        rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|ke|na)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
         action,
         re.IGNORECASE,
     )
@@ -279,6 +310,9 @@ def resolve_travel_goal_name(requested: str) -> str | None:
     matches = [name for name in LOCATIONS if _travel_location_key(name) == key]
     if len(matches) == 1:
         return matches[0]
+    canonical = canonical_location_from_player_label(requested)
+    if canonical in LOCATIONS:
+        return canonical
     return None
 
 
@@ -291,7 +325,8 @@ def travel_destination(current_location: str, action: str) -> str | None:
     current = LOCATIONS.get(current_location)
     if current is None:
         return None
-    requested_key = _travel_location_key(requested)
+    canonical = resolve_travel_goal_name(requested) or requested
+    requested_key = _travel_location_key(canonical)
     matches = [dest for dest in current.connections if _travel_location_key(dest) == requested_key]
     if len(matches) == 1:
         return matches[0]
@@ -315,8 +350,13 @@ def travel_destination_or_first_hop(
 
 
 def is_travel_action(action: str) -> bool:
+    travel_verbs = (
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cesta|cestuj\w*|cestov\w*|"
+        r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+        r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií](?:ř|r)[ií]m(?:\s+se)?|zam[ií](?:ř|r)it)"
+    )
     return re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+.+",
+        rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|ke|na)|leave\s+for)\s+.+",
         action,
         re.IGNORECASE,
     ) is not None

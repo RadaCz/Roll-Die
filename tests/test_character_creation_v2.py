@@ -251,3 +251,29 @@ def test_default_spell_picks_never_emit_missing_ids_and_meet_cantrip_count():
     for name in WIZARD_DEFAULT_CANTRIPS:
         if name in set(_spell_options("wizard", 0)):
             assert name in wizard_cantrips
+
+    cleric_pool = set(_spell_options("cleric", 1))
+    assert "Bless" not in cleric_pool
+    assert "Cure Wounds" not in cleric_pool
+    assert {"Healing Word", "Guiding Bolt", "Shield of Faith", "Inflict Wounds", "Detect Magic"} <= cleric_pool
+    _, cleric_defaults = default_spell_picks("cleric")
+    assert cleric_defaults == ["Healing Word", "Guiding Bolt", "Shield of Faith", "Detect Magic"]
+
+
+def test_legacy_cleric_creation_list_with_domain_spells_still_prepares_four():
+    from app.engine.spells import prepared_budget_count
+
+    game = GameEngine(random.Random(3))
+    hero = game.create_character(
+        1,
+        "Sera",
+        "human",
+        "cleric",
+        cantrips=["Guidance", "Sacred Flame", "Spare the Dying"],
+        level_one_spells=["Cure Wounds", "Healing Word", "Shield of Faith", "Bless"],
+    )
+    assert "Bless" in hero.prepared_spells
+    assert "Cure Wounds" in hero.prepared_spells
+    assert "Healing Word" in hero.prepared_spells
+    assert "Shield of Faith" in hero.prepared_spells
+    assert prepared_budget_count(hero) == 4

@@ -88,8 +88,8 @@ _FIGHT_RE = re.compile(
 )
 
 _NEGATE_RE = re.compile(
-    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:attack|fight|pay|persuade|survey|toll|rell)",
+    r"(?:nechci|nebudu|don't|dont|do not|never|not|refuse|refuses|won't|wont|odm[ií]t\w*).{0,40}"
+    r"(?:attack|fight|pay|zaplat|persuade|survey|toll|mýt|myt|rell)",
     re.I,
 )
 
@@ -118,7 +118,10 @@ def classify_landing_approach(text: str) -> str | None:
         hits.append("inspect_rope")
     elif _SURVEY_RE.search(folded):
         hits.append("survey")
-    if _PAY_RE.search(folded):
+    if _PAY_RE.search(folded) or (
+        is_conditional_intent(folded)
+        and re.search(r"\b(pay|bribe|zapla[tťí]\w*|podplat\w*)\b", folded)
+    ):
         hits.append("pay")
     if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
         hits.append("ask_price")

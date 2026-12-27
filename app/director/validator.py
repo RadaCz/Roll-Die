@@ -13,6 +13,19 @@ _LISTEN_SCOUT_RE = re.compile(
     r"\b(listen|hear|heartbeat|pulse|commune|naslouchej|poslouchej)\b",
     re.I,
 )
+_GENERIC_NPC_TALK_RE = re.compile(
+    r"^(?:"
+    r"(?:talk|speak)(?:ing)?(?:\s+(?:to|with))?"
+    r"|promluv(?:ím|im|it)?"
+    r"|mluv(?:ím|im)?"
+    r"|chci\s+si\s+(?:promluvit|mluvit)"
+    r"|i(?:'|’)d\s+like\s+to\s+(?:talk|speak)"
+    r")"
+    r"(?:\s+(?:to|with|s|se))?"
+    r"\s+(?:mara|mary|marou|mare|maru|maro|caldus(?:e|em|a|ovi)?|nib(?:a|em|ovi|e)?)"
+    r"[.!?]*$",
+    re.I,
+)
 
 
 def _canonical_chip_action(
@@ -226,7 +239,12 @@ def validate_proposal(
         if proposal.intent_kind == "talk" and target_refs:
             canonical = row.get("suggested_action_text") or ""
             player_question = proposal.normalized_action.strip()
-            if player_question and player_question.casefold() not in canonical.casefold():
+            suggested = canonical.casefold()
+            player_folded = player_question.casefold()
+            if player_question and _GENERIC_NPC_TALK_RE.match(player_question):
+                # Generic talk must not silently accept, return, brief, or sanction.
+                canonical = player_question
+            elif player_question and player_folded not in suggested:
                 canonical = f"{canonical}; Player's question: {player_question}"
         elif ability:
             canonical = proposal.normalized_action or row.get("suggested_action_text") or ""

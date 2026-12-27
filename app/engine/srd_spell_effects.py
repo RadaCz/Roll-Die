@@ -53,6 +53,7 @@ _ABILITY_INDEX_TO_NAME: dict[str, str] = {
 # Index → engine kind + dice/buff key (pin fields alone are insufficient).
 _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "guidance": ("guidance", "1d4", None, None),
+    "resistance": ("resistance", "1d4", None, None),
     "spare-the-dying": ("spare_dying", "", None, None),
     "light": ("light", "", None, None),
     "mage-hand": ("mage_hand", "", None, None),
@@ -62,12 +63,14 @@ _INDEX_UTILITY_KIND: dict[str, ModeledTuple] = {
     "misty-step": ("teleport", "30", None, None),
     "faerie-fire": ("faerie_fire", "", "dexterity", "none"),
     "charm-person": ("charm_person", "", "wisdom", "none"),
+    "death-ward": ("death_ward", "", None, None),
 }
 
 _CONCENTRATION_BUFF_INDEX: dict[str, str] = {
     "bless": "bless",
     "shield-of-faith": "shield_of_faith",
     "invisibility": "invisible",
+    "greater-invisibility": "greater_invisible",
 }
 
 # Pin gap: warlock L3 — not in pinned ``srd51_spells.json`` (reference-only class).
@@ -104,6 +107,7 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Thunderwave",
     "Sleep",
     "Guidance",
+    "Resistance",
     "Spare the Dying",
     "Light",
     "Mage Hand",
@@ -115,6 +119,11 @@ ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
     "Ray of Frost",
     "Shocking Grasp",
     "True Strike",
+    "Blight",
+    "Cone of Cold",
+    "Mass Cure Wounds",
+    "Death Ward",
+    "Greater Invisibility",
 )
 
 

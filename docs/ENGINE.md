@@ -65,25 +65,24 @@ damage dice, finesse, and initiative (1d20 + Dexterity) when a fight begins.
 auto-pass or auto-fail ability checks (attack rolls still use crit miss on 1).
 
 The engine applies easy/normal/hard scaling to monster stats and XP. A character
-advances at most one level per resolved turn. **MVP level cap is 5**
+advances at most one level per resolved turn. **MVP level cap is 10**
 (`MAX_MVP_LEVEL` in `ruleset_v1.py`).
 
 **Combat stack (boundaries):** positioning/range (`combat_positioning.py`,
 `combat_range.py`), action economy (`combat_action_economy.py`), reactions/OA
 (`combat_reactions.py`), class features (`class_features.py`). Race traits include
 a Darkvision **60 ft data contract** for Elf/Dwarf — **no** full lighting exploration
-mechanic. **Uncanny Dodge** is granted as a flag and exposed in the combat UI, but
-`intent.py` / `_resolve_class_feature` currently lack a matching resolver (**UI/engine
-mismatch** — do not document as working).
+mechanic. **Uncanny Dodge** is a Rogue L5+ reaction: when an attack hits, the
+engine opens a reaction window and halves the damage on accept
+(`reactive_spells.py`, `service_combat_turn.py`).
 
 ## Spellcasting
 
 The engine has class-specific spell lists and current/maximum slots. Cantrips use no
-slot. Modeled effects include (non-exhaustive): Fire Bolt, Eldritch Blast, Sacred Flame,
-Vicious Mockery (next-attack disadvantage flagged only), Magic Missile, Burning Hands,
-Shield (reaction), Cure Wounds, Healing Word (main action in this MVP), Bless, Shield of
-Faith, Mage Armor, Scorching Ray, Fireball, combat-escape Misty Step, and Invisibility
-(flag only; no attack modifier). See `MODELED_SPELL_EFFECTS` in `spells.py`.
+slot. Modeled effects are the 44-entry `MODELED_SPELL_EFFECTS` table, including
+Resistance, Death Ward, Greater Invisibility, Blight, Cone of Cold, and Mass Cure
+Wounds. Remaining 4th–5th catalog names such as Ice Storm, Flame Strike, and
+Guardian of Faith stay unmodeled. See `MODELED_SPELL_EFFECTS` in `spells.py`.
 
 Casting is routed only through `intent.kind == cast_spell`. Other recognized spells are
 honest no-ops: the engine reports that the effect is not modeled and does not consume

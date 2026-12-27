@@ -1,3 +1,4 @@
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import type { Locale } from '../i18n';
 import { presentEngineEventLine } from '../i18n/gameDisplay';
 import type { TurnResolution, TurnResolutionBeat } from '../types';
@@ -28,7 +29,7 @@ function toneWord(success: boolean | undefined, outcome: string | undefined, loc
   return '';
 }
 
-function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+export function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
   const roll = beat.roll ?? beat.attack_roll;
   const total = roll?.total;
   const dc = beat.dc ?? beat.target_ac;
@@ -82,6 +83,53 @@ function formatAttackBeat(beat: TurnResolutionBeat, locale: Locale): string | nu
   return `${head} ${total}${bonusNote}${vs}${hit ? ` — ${hit}` : ''}`;
 }
 
+function formatMovementStakesBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const distance = beat.distance_ft;
+  if (!distance) return null;
+  const { from, to } = distance;
+  if (locale === 'cs') {
+    return `Vzdálenost ${formatWizardSpeedFt(from, locale)} → ${formatWizardSpeedFt(to, locale)}`;
+  }
+  return `Distance ${from} → ${to} ft`;
+}
+
+function formatHeroTacticStakesBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const kind = String(beat.kind || '');
+  if (kind === 'movement') return formatMovementStakesBeat(beat, locale);
+  if (kind === 'disengage') return locale === 'cs' ? 'Odpoutání' : 'Disengage';
+  if (kind === 'defend') return locale === 'cs' ? 'Obranný postoj' : 'Defensive stance';
+  if (kind === 'flee') {
+    if (beat.success === true) return locale === 'cs' ? 'Útěk — povedlo se' : 'Fled — success';
+    if (beat.success === false) return locale === 'cs' ? 'Útěk — neúspěch' : 'Fled — failed';
+    return locale === 'cs' ? 'Útěk' : 'Flee';
+  }
+  return null;
+}
+
+function isPinnedHeroTacticBeat(beat: TurnResolutionBeat): boolean {
+  if (beat.actor === 'enemy') return false;
+  return ['movement', 'disengage', 'defend', 'flee'].includes(String(beat.kind || ''));
+}
+
+function stakesLineFromBeat(beat: TurnResolutionBeat, locale: Locale): string | null {
+  const kind = String(beat.kind || '');
+  if (kind === 'check' || kind === 'saving_throw') {
+    return formatCheckBeat(beat, locale);
+  }
+  if (kind === 'attack') {
+    return formatAttackBeat(beat, locale);
+  }
+  if (kind === 'movement' || kind === 'disengage' || kind === 'defend' || kind === 'flee') {
+    return formatHeroTacticStakesBeat(beat, locale);
+  }
+  if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
+    const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
+    if (dmg == null) return null;
+    return locale === 'cs' ? `Zásah ${dmg} zranění` : `Damage ${dmg}`;
+  }
+  return null;
+}
+
 /**
  * Compact dice/stakes line for Play TurnDelta — table tension without prose-only resolution.
  */
@@ -92,6 +140,16 @@ export function formatResolutionStakes(
   const beats = resolution?.beats;
   if (!beats?.length) return null;
 
+  const heroIndex = resolution?.combat_beat_focus?.last_hero_beat_index;
+  if (heroIndex != null && beats[heroIndex]) {
+    const heroBeat = beats[heroIndex];
+    const pinned = stakesLineFromBeat(heroBeat, locale);
+    if (pinned) return pinned;
+    if (isPinnedHeroTacticBeat(heroBeat)) {
+      return formatHeroTacticStakesBeat(heroBeat, locale);
+    }
+  }
+
   for (const beat of beats) {
     const kind = String(beat.kind || '');
     if (kind === 'check' || kind === 'saving_throw') {
@@ -99,6 +157,7 @@ export function formatResolutionStakes(
       if (line) return line;
     }
   }
+  let firstHeroAttack: string | null = null;
   let firstAttack: string | null = null;
   let enchanted: string | null = null;
   for (const beat of beats) {
@@ -106,19 +165,47 @@ export function formatResolutionStakes(
     const line = formatAttackBeat(beat, locale);
     if (!line) continue;
     if (!firstAttack) firstAttack = line;
+    if (beat.actor !== 'enemy' && !firstHeroAttack) firstHeroAttack = line;
     const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
     if (item > 0 && beat.actor !== 'enemy') enchanted = line;
   }
   if (enchanted) return enchanted;
+  if (firstHeroAttack) return firstHeroAttack;
   if (firstAttack) return firstAttack;
   for (const beat of beats) {
-    if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
-      const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
-      if (dmg == null) continue;
-      return locale === 'cs' ? `Zásah ${dmg} zranění` : `Damage ${dmg}`;
-    }
+    const line = stakesLineFromBeat(beat, locale);
+    if (line) return line;
   }
   return null;
+}
+
+/** Pinned foe swing on combined combat turns — pairs with CombatMoment foe counter. */
+export function formatResolutionFoeStakes(
+  resolution: TurnResolution | null | undefined,
+  locale: Locale = 'en',
+): string | null {
+  const beats = resolution?.beats;
+  const enemyIndex = resolution?.combat_beat_focus?.last_enemy_beat_index;
+  if (!beats?.length || enemyIndex == null) return null;
+  const beat = beats[enemyIndex];
+  if (!beat || beat.actor !== 'enemy') return null;
+  const line = stakesLineFromBeat(beat, locale);
+  if (!line) return null;
+  return locale === 'cs' ? `Protivník: ${line}` : `Foe: ${line}`;
+}
+
+/** Hero + foe stakes lines, then HP/gold delta — Play/combat TurnDelta strip. */
+export function mergeTurnDeltaWithCombatStakes(
+  delta: string | null,
+  resolution: TurnResolution | null | undefined,
+  locale: Locale = 'en',
+): string | null {
+  const hero = formatResolutionStakes(resolution, locale);
+  const foe = formatResolutionFoeStakes(resolution, locale);
+  let stakes: string | null = hero;
+  if (hero && foe) stakes = `${hero} · ${foe}`;
+  else if (!hero && foe) stakes = foe;
+  return mergeTurnDeltaWithStakes(delta, stakes);
 }
 
 function kindIsDamage(beat: TurnResolutionBeat): boolean {

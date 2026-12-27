@@ -132,7 +132,10 @@ export function QuestChronicle({
           data-still-open="true"
           data-what-next="true"
         >
-          <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+          <div className="quest-active-card-head">
+            <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+            <span className="quest-active-badge" data-testid="quest-active-badge">{t('Active')}</span>
+          </div>
           <h2>{t(active.label)}</h2>
           <p>{t(active.hint)}</p>
           {levelGateNotice ? (

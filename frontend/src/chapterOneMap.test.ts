@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   firstHopToward,
   levelGateXpQuestTarget,
+  mapLockReason,
   mapNodeState,
   routeOpen,
 } from './chapterOneMap';
@@ -21,6 +22,15 @@ const hero = {
 } as Character;
 
 describe('chapterOneMap', () => {
+  it('opens Moonbroken Landing only after Green Hand quest or survey', () => {
+    const reported = { caldus_warden_victory_reported: true };
+    expect(routeOpen('The Moonbroken Landing', reported)).toBe(false);
+    const reason = mapLockReason('The Moonbroken Landing', reported);
+    expect(reason).toContain('Green Hand tolls');
+    expect(routeOpen('The Moonbroken Landing', { ...reported, green_hand_quest_accepted: true })).toBe(true);
+    expect(routeOpen('The Moonbroken Landing', { ...reported, moonbroken_landing_surveyed: true })).toBe(true);
+  });
+
   it('locks the vault until Caldus reveals the route', () => {
     expect(routeOpen('The Vault of Echoes', {})).toBe(false);
     expect(routeOpen('The Vault of Echoes', { vault_hint_given: true })).toBe(false);
@@ -80,6 +90,16 @@ describe('chapterOneMap', () => {
     );
     expect(firstHopToward('The Vault of Echoes', 'The Forgotten Crypt', flags)).toBe(
       'The Forgotten Crypt',
+    );
+  });
+
+  it('leaves the crypt toward the corridor by the river instead of the Vault', () => {
+    const flags = { vault_unlocked: true, chapter_one_complete: true };
+    expect(firstHopToward('The Forgotten Crypt', 'The Sunken Corridor', flags)).toBe(
+      'The Underground River',
+    );
+    expect(firstHopToward('The Forgotten Crypt', 'The Vault of Echoes', flags)).toBe(
+      'The Vault of Echoes',
     );
   });
 

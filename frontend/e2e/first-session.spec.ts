@@ -46,7 +46,7 @@ test('first session: create → overview → travel chip → Caldus → explore'
   await waitForAdventureComposerReady(page);
 
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-  await nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i }).click();
+  await page.getByTestId('bottom-nav-home').click();
   // Campaign-home contract (not the old MAIN QUEST dashboard eyebrow).
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: /^First Session$/i })).toBeVisible();

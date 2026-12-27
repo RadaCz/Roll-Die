@@ -50,6 +50,27 @@ def effective_attack_ranges(weapon: WeaponDefinition, *, thrown: bool = False) -
     return MELEE_REACH_FT, MELEE_REACH_FT, "melee"
 
 
+def player_attack_range_context(
+    character: CharacterState,
+    weapon: WeaponDefinition,
+    *,
+    action: str = "",
+    opportunity: bool = False,
+) -> tuple[AttackRangeContext, bool]:
+    """Resolve-time + API preview: melee/ranged default, else infer thrown when in range."""
+    thrown = attack_is_thrown(action, weapon)
+    if thrown:
+        return evaluate_player_attack_range(character, weapon, thrown=True), True
+    if not opportunity and weapon.thrown_normal_ft > 0:
+        melee_ctx = evaluate_player_attack_range(character, weapon, thrown=False)
+        if not melee_ctx.allowed:
+            throw_ctx = evaluate_player_attack_range(character, weapon, thrown=True)
+            if throw_ctx.allowed:
+                return throw_ctx, True
+        return melee_ctx, False
+    return evaluate_player_attack_range(character, weapon, thrown=False), False
+
+
 def evaluate_player_attack_range(
     character: CharacterState,
     weapon: WeaponDefinition,
@@ -147,6 +168,22 @@ def consume_ammunition(character: CharacterState, weapon: WeaponDefinition) -> t
     return False, ""
 
 
+def weapon_is_loading(weapon: WeaponDefinition) -> bool:
+    return "loading" in {str(prop).casefold() for prop in weapon.properties}
+
+
+def player_attack_strokes(character: CharacterState, weapon: WeaponDefinition) -> int:
+    """Attack rolls resolved from one Attack action (loading weapons forbid Extra Attack)."""
+    if (
+        character.character_class == "fighter"
+        and int(getattr(character, "level", 1) or 1) >= 5
+        and getattr(character, "extra_attack_available", False)
+        and not weapon_is_loading(weapon)
+    ):
+        return 2
+    return 1
+
+
 def weapon_range_display(weapon: WeaponDefinition) -> dict:
     normal, long_max, mode = effective_attack_ranges(weapon)
     return {
@@ -203,17 +240,57 @@ def spell_ranged_disadvantage(
 
 
 def combat_range_facts(character: CharacterState, weapon: WeaponDefinition | None = None) -> dict:
-    from .equipment import equipped_weapon
+    from .equipment import (
+        equipped_weapon,
+        heavy_weapon_disadvantage,
+        weapon_shield_conflict,
+    )
 
     w = weapon or equipped_weapon(character)
     distance = _distance_ft(character)
-    ctx = evaluate_player_attack_range(character, w)
+    ctx, using_thrown = player_attack_range_context(character, w)
+    allowed = ctx.allowed
+    denial = ctx.denial if not allowed else ""
+    disadvantage_reason = ctx.reason or None
+
+    if allowed and weapon_shield_conflict(character, w):
+        allowed = False
+        denial = (
+            f"You cannot attack with the two-handed {w.name} while using a shield. "
+            "Stow the shield first."
+        )
+    elif allowed and w.weapon_type == "ranged" and not has_ammunition(character, w):
+        allowed = False
+        denial = f"You have no ammunition for {w.name}."
+    elif (
+        allowed
+        and using_thrown
+        and w.ammunition
+        and not has_ammunition(character, w)
+    ):
+        allowed = False
+        denial = f"You have no ammunition for {w.name}."
+
+    if allowed and not disadvantage_reason and heavy_weapon_disadvantage(character, w):
+        disadvantage_reason = "heavy weapon"
+
+    display = weapon_range_display(w)
+    if using_thrown:
+        normal, long_max, mode = effective_attack_ranges(w, thrown=True)
+        display = {
+            **display,
+            "attack_mode": mode,
+            "normal_ft": normal,
+            "long_ft": long_max if long_max != normal else None,
+        }
+
     payload = {
         "distance_ft": distance,
-        "can_attack": ctx.allowed,
-        "disadvantage_reason": ctx.reason or None,
-        **weapon_range_display(w),
+        "can_attack": allowed,
+        "disadvantage_reason": disadvantage_reason,
+        "attack_strokes": player_attack_strokes(character, w),
+        **display,
     }
-    if not ctx.allowed:
-        payload["denial"] = ctx.denial
+    if not allowed and denial:
+        payload["denial"] = denial
     return payload

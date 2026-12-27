@@ -92,6 +92,38 @@ def _attune_skill_and_dc(flags: dict) -> tuple[str, int]:
     return "Perception", 11
 
 
+def _attune_success_followup(flags: dict) -> str:
+    if flags.get("echo_ward_bound"):
+        return (
+            "An echo-touched remnant turns below; answer it with bound memory, "
+            "your Echo charm, or steel."
+        )
+    if flags.get("echo_ward_silenced"):
+        return (
+            "An echo-touched remnant turns below; answer it with a quiet crossing "
+            "or muted brass dust."
+        )
+    if flags.get("echo_ward_fought"):
+        return (
+            "An echo-touched remnant turns below; listen again to name what the crypt "
+            "steel changed, or strike before it climbs."
+        )
+    return (
+        "An echo-touched remnant turns below; listen again, or strike what rises from the mud."
+    )
+
+
+def _attune_failure_followup(flags: dict) -> str:
+    if flags.get("echo_ward_silenced"):
+        return (
+            "Listen again while the rhythm is named, or spend muted brass dust "
+            "before the quiet crossing."
+        )
+    if flags.get("echo_ward_bound"):
+        return "Listen again while the rhythm is named, or answer with bound memory or steel."
+    return "Listen again while the rhythm is named, or strike before the remnant climbs."
+
+
 def _try_attunement(
     engine: "GameEngine", character: CharacterState, action: str, monster
 ):
@@ -121,16 +153,14 @@ def _try_attunement(
             f"{skill} check: {check.total} vs DC {dc} — success.{lucky}",
             "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt "
             "your crypt rite left jealous in the mud.",
-            "An echo-touched remnant turns below; answer it with bound memory, muted steps, or steel."
-            + ledger_tail,
+            _attune_success_followup(flags) + ledger_tail,
         ]
     else:
         events = [
             f"{skill} check: {check.total} vs DC {dc} — failure.{lucky}",
             "The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed "
             "tests whether you still hear your own warning.",
-            "Listen again while the rhythm is named, or strike before the remnant climbs."
-            + ledger_tail,
+            _attune_failure_followup(flags) + ledger_tail,
         ]
     return (
         TurnResult(
@@ -308,7 +338,7 @@ def try_silt_heart_echo(
         flags[FLAG_AGITATED] = True
         events = [
             f"Stealth check: {check.total} vs DC {dc} — failure.{lucky}",
-            "The pulse ripples anyway — try memory with the charm you bound, or meet what rises with steel.",
+            "The pulse ripples anyway — try the quiet crossing again, or spend muted brass dust if you still carry it.",
         ]
         return (
             TurnResult(

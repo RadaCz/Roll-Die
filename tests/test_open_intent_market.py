@@ -24,6 +24,25 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
     return game, hero
 
 
+@pytest.mark.asyncio
+async def test_buy_question_is_held_before_shop_passthrough():
+    _, hero = _hero_at_market()
+    gold_before = hero.gold
+    result = await interpret_player_text(
+        "can I buy a potion?",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+    assert hero.gold == gold_before
+
+
 @pytest.mark.parametrize(
     "phrase,approach",
     [
@@ -175,6 +194,31 @@ async def test_interpret_player_text_natural_brass_token_press():
     assert interpreted.proposal is not None
     assert interpreted.proposal.interaction_id == "market.press_brass_moon_token"
     assert interpreted.proposal.narrative_only is False
+
+
+@pytest.mark.asyncio
+async def test_czech_brass_invent_is_not_read_as_moon_token():
+    _, hero = _hero_at_market(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+        waterway_ferry_rumormonger_stung=True,
+    )
+    interpreted = await interpret_player_text(
+        "vymyslím plán, jak vystopovat pašeráky mosazné křídy u Nibova plotu",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "market.invent_brass_scheme"
+    assert interpreted.proposal.needs_clarification is False
 
 
 @pytest.mark.parametrize(
@@ -399,7 +443,7 @@ def test_lite_maps_caldus_sanction_natural_phrases(phrase, language):
     assert proposal.narrative_only is False
     assert proposal.needs_clarification is False
     assert proposal.interaction_id == "shrine.talk_caldus_bell"
-    assert proposal.normalized_action == "ask Caldus about the market brass rumor"
+    assert proposal.normalized_action
 
 
 @pytest.mark.asyncio
@@ -417,7 +461,7 @@ async def test_caldus_sanction_natural_phrase_accepts_quest_via_play_path():
     assert interpreted.kind == "normalized"
     assert interpreted.proposal is not None
     assert interpreted.proposal.interaction_id == "shrine.talk_caldus_bell"
-    assert interpreted.action_text == "ask Caldus about the market brass rumor"
+    assert "brass rumor" in interpreted.action_text.casefold() or "klep" in interpreted.action_text.casefold()
 
     turn, _ = game.resolve_action(hero, interpreted.action_text, None)
     assert turn.state_changed

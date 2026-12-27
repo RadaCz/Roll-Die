@@ -104,3 +104,37 @@ export function combatIntroProse(character: Character, locale: Locale): string {
   }
   return `${foe} emerges to face you. As you meet its gaze, the fight is ready to begin.`;
 }
+
+/** One class-shaped line on the debut fight intro — points to the live combat deck tabs. */
+export function combatFirstFightClassTip(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  const klass = String(character.character_class || '').toLowerCase();
+  const level = character.level ?? 1;
+  switch (klass) {
+    case 'fighter':
+      return t(
+        'As a Fighter, strike from Weapons and open Abilities for Second Wind when you are wounded.',
+      );
+    case 'rogue':
+      if (level >= 2) {
+        return t(
+          'As a Rogue, strike from Weapons and use Abilities for Hide when you need cover.',
+        );
+      }
+      return t(
+        'As a Rogue, strike from Weapons — Hide on Abilities unlocks at 2nd level.',
+      );
+    case 'cleric':
+      return t(
+        'As a Cleric, cast from Spells — Sacred Flame and other cantrips cost no slot.',
+      );
+    case 'wizard':
+      return t(
+        'As a Wizard, cast cantrips from Spells — Fire Bolt and similar tricks cost no slot.',
+      );
+    default:
+      return null;
+  }
+}

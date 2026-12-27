@@ -337,6 +337,41 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 outcomes_summary="Reach the silt crate via corridor or crypt routes.",
             )
         )
+    if (
+        flags.get(FLAG_QUEST_ACCEPTED)
+        and not flags.get(FLAG_QUEST_COMPLETE)
+        and not character.in_combat
+    ):
+        hop = first_hop_toward(character.location, LANDING, flags)
+        if hop and hop != character.location:
+            short = hop[4:] if hop.startswith("The ") else hop
+            label = (
+                "Travel to the Moonbroken Landing"
+                if hop == LANDING
+                else f"Travel toward Moonbroken Landing via {short}"
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.travel_moonbroken_landing",
+                    label=label,
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "caldus_warden_victory_reported",
+                            FLAG_QUEST_ACCEPTED,
+                        ],
+                        "quest_flags_absent": [FLAG_QUEST_COMPLETE],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Reach Rell's false toll pier."
+                        if hop == LANDING
+                        else "Follow the Green Hand road past the market to silence false tolls."
+                    ),
+                )
+            )
     if not flags.get("caldus_warden_victory_reported"):
         return out
     if flags.get(FLAG_QUEST_ACCEPTED) or flags.get(FLAG_QUEST_COMPLETE):
@@ -750,6 +785,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         return out
     from app.engine.waterway_silt_breach import (
         FLAG_INVENT_SCHEME_DONE,
+        FLAG_POST_BRASS_BUYERS_READ,
         breach_report_pending,
         ferry_standing_pending,
         silt_breach_eligible,
@@ -1110,7 +1146,31 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         )
     else:
         out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
-    if post_brass_river_reads:
+    from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+    if ferry_lantern_pending(flags):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.hang_ferry_lantern",
+                label="Hang a lantern on the snapped ferry hook",
+                category="explore",
+                suggested_action_text="hang a lantern on the snapped ferry hook",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "skill"},
+                requires_roll=True,
+                outcomes_summary=(
+                    "Athletics if you bought Nib's lantern; Survival scrap repair if you did not."
+                ),
+            )
+        )
+    if post_brass_river_reads and not flags.get(FLAG_POST_BRASS_BUYERS_READ):
         out.append(
             interaction_to_dict(
                 interaction_id="river.post_brass_buyer_read",
@@ -1186,6 +1246,47 @@ def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str,
                     "Class skill at shrine or market — trace brass chalk runners; "
                     "success pays hush coin and closes the one-shot beat."
                 ),
+            )
+        )
+    from app.engine.waterway_silt_breach import ferry_lantern_pending
+
+    if ferry_lantern_pending(flags):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.ask_ferry_lantern",
+                label="Ask Caldus about the snapped ferry lantern",
+                category="talk",
+                suggested_action_text="ask Caldus about the snapped ferry lantern",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Caldus names leftover pilgrim fear — buy Nib's lantern, repair scrap, or refuse."
+                ),
+            )
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.refuse_ferry_lantern",
+                label="Tell Caldus pilgrims can walk without a lantern",
+                category="talk",
+                suggested_action_text="tell Caldus pilgrims can walk without a lantern",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_post_brass_buyers_read"],
+                    "quest_flags_absent": [
+                        "waterway_ferry_lantern_hung",
+                        "waterway_ferry_lantern_refused",
+                    ],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Refuse the lantern — empty chains still make pilgrims hesitate after dark.",
             )
         )
     if not breach_needs_caldus_naming(flags):

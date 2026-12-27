@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.engine.intent import ABILITY_SCORE_IMPROVEMENT, AMBIGUOUS, UNKNOWN, parse_action_intent
+from app.engine.social_inquiry import fold_social_text, is_conditional_intent
 
 # UI chips / combat deck / inventory verbs must reach engine resolvers — not soft narrative ack.
 _MECHANICAL_PASSTHROUGH = frozenset(
@@ -47,6 +48,8 @@ _UNSUPPORTED_CS = (
 _UNSUPPORTED_EN = "That action is not available in this scene right now."
 _CLARIFY_FALLBACK_CS = "Co přesně chceš udělat?"
 _CLARIFY_FALLBACK_EN = "What do you want to do?"
+_CONDITIONAL_CS = "To zní jako podmínka — co chceš udělat teď, bez odkladu?"
+_CONDITIONAL_EN = "That sounds conditional — what do you want to do now, without waiting?"
 
 
 def _narrative_result(
@@ -68,6 +71,29 @@ def _narrative_result(
             narrative_hint=hint,
         ),
     )
+
+
+def _conditional_clarification(text: str, *, language: str) -> InterpretResult:
+    """A hedge is not a committed engine action."""
+    question = _CONDITIONAL_CS if language == "cs" else _CONDITIONAL_EN
+    return InterpretResult(
+        kind="clarification",
+        action_text=text,
+        player_message=question,
+        proposal=StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text,
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.6,
+        ),
+    )
+
+
+def _hold_conditional_action(result: InterpretResult, text: str, *, language: str) -> InterpretResult:
+    if result.kind in {"passthrough", "normalized"} and is_conditional_intent(fold_social_text(text)):
+        return _conditional_clarification(text, language=language)
+    return result
 
 
 def _proposal_is_scene_bound(proposal: StructuredActionProposal) -> bool:
@@ -158,9 +184,13 @@ async def interpret_player_text(
         if proposal.narrative_only:
             mechanical = proposal.intent_kind or intent.kind
             if mechanical in _MECHANICAL_PASSTHROUGH and not intent.needs_clarification:
-                return InterpretResult(
-                    kind="passthrough",
-                    action_text=proposal.normalized_action or stripped,
+                return _hold_conditional_action(
+                    InterpretResult(
+                        kind="passthrough",
+                        action_text=proposal.normalized_action or stripped,
+                    ),
+                    stripped,
+                    language=language,
                 )
             return _narrative_result(
                 stripped,
@@ -172,15 +202,23 @@ async def interpret_player_text(
         if proposal.intent_kind == "talk" and proposal.target_refs:
             target_id = proposal.target_refs[0].casefold()
             action_text = f"talk to {target_id}: {action_text}"
-        return InterpretResult(
-            kind="normalized",
-            action_text=action_text,
-            proposal=proposal,
+        return _hold_conditional_action(
+            InterpretResult(
+                kind="normalized",
+                action_text=action_text,
+                proposal=proposal,
+            ),
+            stripped,
+            language=language,
         )
 
     # No scene-bound proposal: known mechanical intents still go straight to the engine.
     if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
-        return InterpretResult(kind="passthrough", action_text=stripped)
+        return _hold_conditional_action(
+            InterpretResult(kind="passthrough", action_text=stripped),
+            stripped,
+            language=language,
+        )
 
     if is_clearly_impossible(stripped):
         msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN

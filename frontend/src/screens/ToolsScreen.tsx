@@ -64,7 +64,7 @@ export function ToolsScreen({
   };
 
   return (
-    <section className="screen tools-screen tools-v2" aria-busy={busy || undefined}>
+    <section className="screen tools-screen tools-v2 tools-fantasy-screen" data-testid="tools-fantasy-screen" aria-busy={busy || undefined}>
       <div className="page-title">
         <p className="eyebrow">{t('FIELD GUIDE')}</p>
         <h1>{t("Adventurer's tools")}</h1>

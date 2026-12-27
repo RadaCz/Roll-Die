@@ -101,6 +101,23 @@ def test_lite_maps_corridor_listen_and_tracks_before_warning():
     assert natural_cs.interaction_id == "corridor.inspect_tracks"
 
 
+@pytest.mark.asyncio
+async def test_corridor_capability_question_does_not_execute_listen_chip():
+    _, hero = _hero_at_corridor()
+    result = await interpret_player_text(
+        "can I listen to the water?",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+
+
 def test_lite_maps_stalker_and_waterway_after_mara_warning():
     _, hero = _hero_at_corridor(mara_warned=True)
     pkg = build_scene_package(hero)

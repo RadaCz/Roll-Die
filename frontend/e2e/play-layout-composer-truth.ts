@@ -95,11 +95,17 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
   expect(truth.chipCount).toBe(3);
   expect(truth.moreActionsVisible).toBe(true);
   expect(truth.moreActionCount).toBe(2);
-  expect(truth.prominent.sort()).toEqual([
+  const cellarTravelIds = new Set([
+    'travel.to_sunken_corridor',
+    'quest-travel-travel to The Sunken Corridor',
+  ]);
+  const prominent = [...truth.prominent].sort();
+  expect(prominent.filter(id => id === 'cellar.inspect_panel' || id === 'cellar.panel_force')).toEqual([
     'cellar.inspect_panel',
     'cellar.panel_force',
-    'travel.to_sunken_corridor',
   ]);
+  expect(prominent.some(id => cellarTravelIds.has(id))).toBe(true);
+  expect(prominent).toHaveLength(3);
   expect(truth.chipsWrap).toBe(true);
   expect(truth.distinctChipRows).toBe(1);
   expect(truth.scrollerOverflowX).toBe('hidden');

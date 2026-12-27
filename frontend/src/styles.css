@@ -1728,6 +1728,22 @@ summary:focus-visible {
 }
 
 /* Mobile adventure has one scroll owner. Keep the latest full reply in it. */
+/* After a beat on tall phones, the later plate rule above must yield so the
+   latest outcome and collapsed situation stack instead of clipping each other. */
+@media (max-width: 430px) {
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-illustration {
+    flex: 0 0 auto;
+    min-height: 96px;
+    height: min(18vh, 128px);
+    max-height: min(18vh, 128px);
+  }
+
+  .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 @media (max-width: 430px) {
   .game-screen.text-first.adventure-screen.play-scene-dominant .game-play-story.game-play-story-peek {
     flex: none;

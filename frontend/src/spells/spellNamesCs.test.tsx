@@ -48,9 +48,14 @@ const EXPECTED_CS: Record<string, string> = {
   'Call Lightning': 'Přivolání blesku',
   'Hunger of Hadar': 'Hadarův hlad',
   'Mass Healing Word': 'Hromadné léčivé slovo',
+  Blight: 'Sněť',
+  'Cone of Cold': 'Kužel chladu',
+  'Mass Cure Wounds': 'Hromadné léčení ran',
   'Prayer of Healing': 'Modlitba léčení',
   Aid: 'Pomoc',
   Invisibility: 'Neviditelnost',
+  'Death Ward': 'Ochrana před smrtí',
+  'Greater Invisibility': 'Větší neviditelnost',
   'Vicious Mockery': 'Kruté posměšky',
 };
 
@@ -73,7 +78,7 @@ describe('Czech spell display names (playtest-6)', () => {
   it('localizes all playtest spell names in cs', () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
     const { t, locale } = result.current;
-    expect(SPELL_NAMES_CS_KEYS).toHaveLength(45);
+    expect(SPELL_NAMES_CS_KEYS).toHaveLength(50);
     for (const en of SPELL_NAMES_CS_KEYS) {
       expect(displaySpellName(en, locale, t)).toBe(EXPECTED_CS[en]);
     }

@@ -30,6 +30,7 @@ class UiSuggestion:
     priority: int
     price_gp: int | None = None
     afford: bool | None = None
+    category: str | None = None
 
     def as_dict(self) -> dict:
         row = {
@@ -42,6 +43,8 @@ class UiSuggestion:
             row["price_gp"] = self.price_gp
         if self.afford is not None:
             row["afford"] = self.afford
+        if self.category:
+            row["category"] = self.category
         return row
 
 
@@ -94,7 +97,11 @@ def _shrine_bandit_ledger_chip(character: CharacterState) -> UiSuggestion | None
         return None
     if not (flags.get("vault_hint_given") or flags.get("vault_unlocked")):
         return None
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) or flags.get("chapter_one_complete"):
+        return None
+    # Active Green Hand toll leg owns the shrine row — ledger prep stays in the catalog, not
+    # above the named Moonbroken continuation chip.
+    if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
         return None
     return UiSuggestion(
         interaction_id="shrine.present_bandit_ledger",
@@ -109,6 +116,35 @@ def _shrine_npc_talk(character: CharacterState) -> UiSuggestion | None:
     from app.director.chapter_one_catalog import caldus_priority_talk_suggestion
 
     return caldus_priority_talk_suggestion(character)
+
+
+def _shrine_green_hand_travel_chip(character: CharacterState) -> UiSuggestion | None:
+    """Named continuation route while false tolls are the active adventure (mirrors market chip)."""
+    if character.in_combat or character.location != SHRINE:
+        return None
+    flags = character.quest_flags
+    if not flags.get("caldus_warden_victory_reported"):
+        return None
+    if not flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"):
+        return None
+    from app.engine.green_hand_arc import LANDING as MOONBROKEN
+    from app.engine.locations import first_hop_toward
+
+    hop = first_hop_toward(SHRINE, MOONBROKEN, flags)
+    if not hop or hop == SHRINE:
+        return None
+    short = hop[4:] if hop.startswith("The ") else hop
+    label_key = (
+        "Travel to the Moonbroken Landing"
+        if hop == MOONBROKEN
+        else f"Travel toward Moonbroken Landing via {short}"
+    )
+    return UiSuggestion(
+        interaction_id="shrine.travel_moonbroken_landing",
+        label_key=label_key,
+        action=f"travel to {hop}",
+        priority=78,
+    )
 
 
 def suggestions_for_vault(character: CharacterState) -> list[UiSuggestion]:
@@ -202,6 +238,9 @@ def suggestions_for_shrine(character: CharacterState) -> list[UiSuggestion]:
     talk = _shrine_npc_talk(character)
     if talk:
         out.append(talk)
+    gh_travel = _shrine_green_hand_travel_chip(character)
+    if gh_travel:
+        out.append(gh_travel)
     ledger = _shrine_bandit_ledger_chip(character)
     if ledger:
         out.append(ledger)

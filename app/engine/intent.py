@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 ATTACK = "attack"
+ENGAGE = "engage"
 CAST = "cast_spell"
 REST = "rest"
 EXPLORE = "explore"
@@ -28,6 +29,7 @@ COMBAT_MOVE = "combat_move"
 DISENGAGE = "disengage"
 DECLINE_REACTION = "decline_reaction"
 ABILITY_SCORE_IMPROVEMENT = "ability_score_improvement"
+EXPERTISE_CHOICE = "expertise_choice"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
@@ -35,9 +37,15 @@ END_TURN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 ARCANE_RECOVERY_PATTERN = re.compile(r"\b(?:arcane recovery|arcan\w*\s+obnov)\b", re.IGNORECASE)
-HIDE_COMBAT_PATTERN = re.compile(r"\b(?:hide|schovej|ukry)\b", re.IGNORECASE)
-DASH_COMBAT_PATTERN = re.compile(r"\b(?:\bdash\b|cunning action dash)\b", re.IGNORECASE)
-SPRINT_COMBAT_PATTERN = re.compile(r"\b(?:sprint|výpad)\b", re.IGNORECASE)
+HIDE_COMBAT_PATTERN = re.compile(
+    r"\b(?:hide|hiding|schov\w*|skr[yý]\w*|ukry\w*|ukrý\w*)\b",
+    re.IGNORECASE,
+)
+DASH_COMBAT_PATTERN = re.compile(
+    r"\b(?:dash|cunning action dash|poběž\w*|pobez\w*)\b",
+    re.IGNORECASE,
+)
+SPRINT_COMBAT_PATTERN = re.compile(r"\b(?:sprint|výpad|vypad)\b", re.IGNORECASE)
 PRESERVE_LIFE_PATTERN = re.compile(
     r"\b(?:preserve life|channel divinity preserve|channel divinity)\b",
     re.IGNORECASE,
@@ -47,9 +55,16 @@ SPARE_THE_DYING_PATTERN = re.compile(
     r"\b(?:spare\s+the\s+dying|ušetř\w*\s+umíraj\w*|usetr\w*\s+umiraj\w*)\b",
     re.IGNORECASE,
 )
-ACTION_SURGE_PATTERN = re.compile(r"\b(?:action surge|p?ř?íval akce)\b", re.IGNORECASE)
+ACTION_SURGE_PATTERN = re.compile(
+    r"\b(?:action surge|příval akce|prival akce|akčn[ií]\s+vln\w*|akcn[ií]\s+vln\w*)\b",
+    re.IGNORECASE,
+)
+DIVINE_INTERVENTION_PATTERN = re.compile(
+    r"\b(?:divine intervention|bo[zž]sk[yý]\s+z[aá]sah)\b",
+    re.IGNORECASE,
+)
 DISENGAGE_PATTERN = re.compile(
-    r"\b(?:disengage|disengaging|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
+    r"\b(?:disengage|disengaging|odpoj\w*|vykroč\s+bez\s+útoku|odstup\s+bez\s+útoku)\b",
     re.IGNORECASE,
 )
 DECLINE_REACTION_PATTERN = re.compile(
@@ -67,31 +82,79 @@ CAST_PATTERN = re.compile(
     r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
     re.IGNORECASE,
 )
-ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
+ATTACK_PATTERN = re.compile(
+    r"\b(attack|attacks|attacking|strike|hit|útok\w*|utok\w*|útoč\w*|utoc\w*|zaútoč\w*|zautoc\w*)\b",
+    re.IGNORECASE,
+)
+# Combat entry uses "confront the <foe>" — not social chips like "confront Nib with the …".
+ENGAGE_PATTERN = re.compile(
+    r"\b(?:"
+    r"(?:confront|face|engage|challenge|fight)\s+the\b"
+    r"|(?:bojuj|vyzvi|postav\s+se)\b"
+    r")",
+    re.IGNORECASE,
+)
+# Social Market NPCs must not steal confront/bojuj/postav se routing from Nib resolvers.
+_SOCIAL_NPC_ENGAGE_BLOCK = re.compile(
+    r"\b(?:nib\w*|mara\w*|caldus\w*)\b",
+    re.IGNORECASE,
+)
 REST_PATTERN = re.compile(
-    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
+    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|"
+    r"odpočin\w*|odpocin\w*|odpočí\w*|odpocí\w*|odpočinek|odpocinek|"
+    r"krátk[ýy]\s+odpočinek|kratky\s+odpocinek|"
+    r"krátk[ýy]\s+oddech|kratky\s+oddech|"
+    r"hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
 EXPLORE_PATTERN = re.compile(
-    r"\b(look around|explore|search|investigate|prozkoumej|prohledej|rozhléd)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|hled\w*|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
-TRAVEL_EXPLORE_PATTERN = re.compile(
-    r"\btravel\b(?!\s+(?:to|do|k)\s)",
+# Scene-survey questions are look-arounds, not NPC talk or price asks.
+SCENE_SURVEY_PATTERN = re.compile(
+    r"(?:"
+    r"\bwhat(?:'s| is| do i see| can i see)\s+(?:here|around(?: me)?|in (?:this|the) [\w'-]+)"
+    r"|\bwhat do i see\b"
+    r"|\bwhat can i see\b"
+    r"|\bco (?:tu|tady|zde) vid[ií]m\b"
+    r"|\bco vid[ií]m(?: tu| tady| zde)?\b"
+    r"|\bco je (?:tu|tady|zde)\b"
+    r"|\bco je v (?:tomhle|této|tomto|téhle|teto|tomhle) [\wáčďéěíňóřšťúůýž'-]+"
+    r")",
     re.IGNORECASE,
+)
+BARE_TRAVEL_PATTERN = re.compile(
+    r"^\s*(?:travel|cesta|cestovat|cestuji|cestuju|cestuj)\s*[.!?]*\s*$",
+    re.IGNORECASE,
+)
+# Movement with a continuation but without a destination is an exploration
+# request (for example, ``travel deeper``).  Keep this deliberately narrow:
+# generic Czech ``jdi dál`` is often a narrative/moral phrase, not permission
+# to roll exploration.  Destination travel remains authoritative graph travel.
+TRAVEL_EXPLORE_PATTERN = re.compile(
+    r"\btravel\s+"
+    r"(?!(?:to|do|k|na)\b)\S+",
+    re.IGNORECASE,
+)
+_TRAVEL_VERB_PREFIX = (
+    r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cesta|cestuj\w*|cestov\w*|"
+    r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
+    r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií](?:ř|r)[ií]m(?:\s+se)?|zam[ií](?:ř|r)it)"
 )
 TRAVEL_PATTERN = re.compile(
-    r"\b(?:(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+",
+    rf"\b(?:{_TRAVEL_VERB_PREFIX}\s+(?:to|do|k|ke|na)|leave\s+for)\s+",
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
-    r"\b(talk|speak|ask|show|explain|tell|present|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
+    r"\b(talk|speak|ask|show|explain|tell|present|mluv\w*|zeptej|zeptám|zeptam|zeptat|"
+    r"ptám|ptam|ptát|ptat|promluv\w*|předlož|predloz)\b",
     re.IGNORECASE,
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
 DEFEND_PATTERN = re.compile(
-    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhni|bran)\b",
+    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|obran\w*|bran)\b",
     re.IGNORECASE,
 )
 
@@ -108,12 +171,15 @@ KEYWORD_INTENT_FAMILIES: dict[str, tuple[str, ...]] = {
     "bluff": ("bluff", "persuade", "intimidate", "přesvědč", "presvedc"),
 }
 SHOP_PATTERN = re.compile(
-    r"\b(buy|purchase|kup|nakup|koupit|koup|sell|prodej|prodat|odprodat)\w*\b",
+    r"\b(?:buy|buys|buying|purchase|purchases|purchasing|"
+    r"kup(?:uju|uji|uješ|ujes|ujeme|ujete|me|te)?|"
+    r"nakup\w*|koup(?:it|ím|im|íš|is|í|i|íme|ime|íte|ite)?|"
+    r"sell|sells|selling|prodej\w*|prodat|odprodat)\b",
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
-    r"(?:healing\s+)?(?:potion|item|lektvar)|"
+    r"\b(?:use|drink|pouzij|použij|pouzit|použít|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
+    r"(?:(?:healing|léčiv\w*|leciv\w*)\s+)?(?:potion|item|lektvar)|"
     r"echo\s+warning\s+charm|warning\s+charm|"
     r"muted\s+brass\s+dust|brass\s+dust"
     r")\b",
@@ -149,22 +215,25 @@ QUEST_RETURN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _QUEST_ADDRESS_VERB = (
-    r"(?:talk|speak|ask|accept|help|mluv\w*|zeptej|promluv)"
+    r"(?:talk|speak|ask|accept|help|mluv\w*|zeptej|zeptám|zeptam|zeptat|"
+    r"ptám|ptam|ptát|ptat|promluv\w*)"
 )
+_CALDUS_NAME = r"caldus(?:e|em|a|ovi)?"
+_NIB_NAME = r"nib(?:a|em|ovi|e)?"
 QUEST_CALDUS_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+)?caldus\b"
-    rf".+?\b(?:about\s+)?(?:the\s+)?"
-    rf"(?:shrine\s+bell|stolen\s+bell|zvon|market\s+brass\s+rumor|brass\s+rumor|"
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_CALDUS_NAME}\b"
+    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?"
+    rf"(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon\w*|zvon\w*|market\s+brass\s+rumor|brass\s+rumor|"
     rf"sanction(?:\s+the\s+market)?|mosazn\w*\s+klep)\b",
     re.IGNORECASE,
 )
 QUEST_NIB_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+)?nib\b"
-    rf".+?\b(?:about\s+)?(?:the\s+)?(?:shrine\s+bell|bell|zvon)\b",
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_NIB_NAME}\b"
+    rf".+?\b(?:about\s+|na\s+)?(?:the\s+)?(?:shrine\s+bell|stolen\s+bell|ukraden\w*\s+zvon\w*|bell|zvon\w*)\b",
     re.IGNORECASE,
 )
 QUEST_CALDUS_VAULT_PATTERN = re.compile(
-    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+)?caldus\b"
+    rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+|se\s+)?{_CALDUS_NAME}\b"
     rf".+\b(?:vault of echoes|vault|treasury|temple crypt)\b",
     re.IGNORECASE,
 )
@@ -188,11 +257,13 @@ _KIND_ORDER = (
     TRAVEL,
     EXPLORE,
     TALK,
+    ENGAGE,
     ATTACK,
 )
 
 _PATTERNS: dict[str, re.Pattern[str]] = {
     CAST: CAST_PATTERN,
+    ENGAGE: ENGAGE_PATTERN,
     ATTACK: ATTACK_PATTERN,
     FLEE: FLEE_PATTERN,
     REST: REST_PATTERN,
@@ -208,8 +279,40 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
-    ATTACK: ("attack", "strike", "hit", "útok", "zaútoč", "zaútočit"),
-    CAST: ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl"),
+    ENGAGE: ("confront", "face", "engage", "challenge", "fight", "bojuj", "vyzvi", "postav se"),
+    ATTACK: (
+        "attack",
+        "strike",
+        "hit",
+        "útok",
+        "utok",
+        "zaútoč",
+        "zautoc",
+        "zaútočit",
+        "zaútočím",
+        "zautocim",
+        "útočit",
+        "utocit",
+        "útočím",
+        "utocim",
+    ),
+    CAST: (
+        "cast",
+        "kouzl",
+        "kouzlit",
+        "kouzlím",
+        "kouzlim",
+        "sesl",
+        "seslat",
+        "sesíl",
+        "sesil",
+        "sesílat",
+        "sesilat",
+        "sesílám",
+        "sesilam",
+        "zakl",
+        "zakouzlit",
+    ),
     FLEE: ("flee", "retreat", "utek", "útěk"),
     REST: (
         "rest",
@@ -217,27 +320,155 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "odpočí",
         "odpocin",
         "odpočin",
+        "odpočinek",
+        "odpocinek",
+        "odpočívat",
+        "odpocivat",
+        "odpočinu",
+        "odpocinu",
         "breather",
         "brief rest",
         "short rest",
         "kratky odpocinek",
+        "krátký odpočinek",
         "kratky oddech",
+        "krátký oddech",
     ),
-    DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
-    TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
-    TALK: ("talk", "speak", "ask", "show", "tell", "present", "mluv", "mluvit", "zeptej", "promluv"),
+    DEFEND: (
+        "dodge",
+        "defend",
+        "brace",
+        "uhni",
+        "uhnu",
+        "uhnout",
+        "uhýbám",
+        "uhybam",
+        "bran",
+        "obrana",
+        "obranu",
+        "obrany",
+    ),
+    CLASS_FEATURE: (
+        "hide",
+        "hiding",
+        "schovat",
+        "schovám",
+        "schovej",
+        "schovam",
+        "skrýt",
+        "skryt",
+        "ukryju",
+        "ukryj",
+        "dash",
+        "sprint",
+        "poběžím",
+        "pobezim",
+        "second wind",
+        "druhý dech",
+        "druhy dech",
+        "action surge",
+        "příval akce",
+        "prival akce",
+        "akční vlna",
+        "akcni vlna",
+        "akční vlnu",
+        "akcni vlnu",
+    ),
+    DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
+    TRAVEL: (
+        "travel", "cesta", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "jdu", "jít", "jit",
+        "půjdu", "pujdu", "vydej", "vydám", "vydam", "vydat", "vyrazím", "vyrazim", "vyrazit",
+        "zamířím", "zamirim", "zamířit", "zamirit",
+    ),
+    TALK: (
+        "talk",
+        "speak",
+        "ask",
+        "show",
+        "tell",
+        "present",
+        "mluv",
+        "mluvit",
+        "mluvím",
+        "mluvim",
+        "zeptej",
+        "zeptám",
+        "zeptam",
+        "zeptat",
+        "ptám",
+        "ptam",
+        "ptát",
+        "ptat",
+        "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
+    ),
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
-    USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
+    USE_ITEM: ("use", "drink", "pouzij", "pouzit", "použít", "použiju", "pouziju", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
     CRAFT: ("fuse", "recombine", "combine", "smelt", "craft", "dismantle", "break down", "rozeber", "rozloz", "rozlož", "sloučit", "sloucit", "slož", "sloz", "spojit", "překov", "prekov", "shards", "střepy", "strepy"),
     IMBUE: ("imbue", "enchant", "očar", "ocar", "napusť", "napust", "zaklej", "zakli"),
-    EXPLORE: ("explore", "search", "investigate", "prozkoumej", "prohledej"),
+    EXPLORE: (
+        "explore",
+        "search",
+        "investigate",
+        "prozkoumej",
+        "prozkoumat",
+        "prozkoumám",
+        "prozkoumam",
+        "prohledej",
+        "prohledat",
+        "prohledám",
+        "prohledam",
+        "hledat",
+        "hledej",
+        "hledám",
+        "hledam",
+        "rozhlédnout",
+        "rozhlednout",
+    ),
 }
 
 _QUEST_NEGATION: dict[str, tuple[str, ...]] = {
     "return_bell": ("return", "give", "deliver", "vratit", "vrátit", "vrat", "vrát", "odevzdat", "predat", "předat", "zvon", "bell"),
-    "accept_caldus": ("talk", "speak", "ask", "mluv", "mluvit", "zeptej", "accept", "caldus"),
-    "ask_nib": ("ask", "talk", "speak", "mluv", "zeptej", "nib"),
+    "accept_caldus": (
+        "talk",
+        "speak",
+        "ask",
+        "mluv",
+        "mluvit",
+        "mluvím",
+        "mluvim",
+        "zeptej",
+        "zeptám",
+        "ptám",
+        "ptat",
+        "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
+        "accept",
+        "caldus",
+    ),
+    "ask_nib": (
+        "ask",
+        "talk",
+        "speak",
+        "mluv",
+        "mluvit",
+        "mluvím",
+        "mluvim",
+        "zeptej",
+        "zeptám",
+        "ptám",
+        "ptat",
+        "promluv",
+        "promluvit",
+        "promluvím",
+        "promluvim",
+        "nib",
+    ),
 }
 
 
@@ -253,6 +484,7 @@ class ActionIntent:
     class_feature: str = ""
     move_delta_ft: int = 0
     ability_changes: tuple[tuple[str, int], ...] = ()
+    expertise_skills: tuple[str, ...] = ()
 
 
 _ABILITY_NAME_ALIASES = {
@@ -273,6 +505,26 @@ _ABILITY_SCORE_IMPROVEMENT_PATTERN = re.compile(
     r"^(?:improve|increase|raise|boost|zvys\w*|zleps\w*)\s+"
     r"([a-z]+)(?:\s+(?:and|a)\s+([a-z]+))?\s+(?:by|o)\s+([12])$"
 )
+
+
+_EXPERTISE_CHOICE_PATTERN = re.compile(
+    r"^(?:gain expertise in|ziskej odbornost v|ziskej odbornost ve)\s+"
+    r"(.+?)\s+(?:and|a)\s+(.+)$"
+)
+
+
+def _parse_expertise_choice(text: str) -> tuple[str, ...] | None:
+    """Parse the bounded English/Czech action strings emitted by the rogue 6 choice UI."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    folded = "".join(char for char in normalized if not unicodedata.combining(char))
+    folded = re.sub(r"\s+", " ", folded.strip())
+    match = _EXPERTISE_CHOICE_PATTERN.fullmatch(folded)
+    if not match:
+        return None
+    skills = tuple(part.strip() for part in match.groups() if part and part.strip())
+    if len(skills) != 2 or skills[0] == skills[1]:
+        return None
+    return skills
 
 
 def _parse_ability_score_improvements(text: str) -> tuple[tuple[str, int], ...] | None:
@@ -306,10 +558,14 @@ _ANAPHORIC_POSITIVE = re.compile(
 )
 
 
+_REFUSAL_CUE = (
+    r"(?:no|not|never|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
+    r"nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu|odm[ií]t\w*)"
+)
+
+
 def _clause_negates(clause: str, escaped_term: str) -> bool:
-    if re.search(rf"\b(?:no|not|never|don't|dont)\b.{{0,32}}{escaped_term}\b", clause):
-        return True
-    if re.search(rf"\b(?:nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu)\b.{{0,32}}{escaped_term}\b", clause):
+    if re.search(rf"\b{_REFUSAL_CUE}\b.{{0,32}}{escaped_term}\b", clause):
         return True
     if re.search(rf"\bne\s+\w+(?:\s+\w+){{0,4}}\s+{escaped_term}\b", clause):
         return True
@@ -365,12 +621,14 @@ def keyword_family_refused(folded: str, family: str) -> bool:
 
 
 def _clause_has_refusal_cue(clause: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(?:no|not|never|don't|dont|nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu)\b",
-            clause,
-        )
-    )
+    return bool(re.search(rf"\b{_REFUSAL_CUE}\b", clause))
+
+
+def utterance_has_refusal_cue(text: str) -> bool:
+    folded = re.sub(r"\s+", " ", (text or "").casefold()).strip()
+    if not folded:
+        return False
+    return any(_clause_has_refusal_cue(clause) for clause in _split_intent_clauses(folded))
 
 
 def classify_keyword_handler_intents(
@@ -460,10 +718,21 @@ def _matched_kinds(text: str) -> set[str]:
     for kind, pattern in _PATTERNS.items():
         if pattern.search(text):
             found.add(kind)
+    if ENGAGE in found and _SOCIAL_NPC_ENGAGE_BLOCK.search(text):
+        found.discard(ENGAGE)
+    # Open Intent may preserve the player's approach wording after a canonical
+    # ``talk to <npc>`` prefix.  Do not let an embedded travel phrase (e.g.
+    # Czech ``jít k Maře``) steal the already-bound NPC conversation.
+    if TRAVEL in found and TALK in found and _SOCIAL_NPC_ENGAGE_BLOCK.search(text):
+        found.discard(TRAVEL)
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
+    if SCENE_SURVEY_PATTERN.search(text):
+        found.add(EXPLORE)
     if TRAVEL_EXPLORE_PATTERN.search(text):
         found.add(EXPLORE)
+    if BARE_TRAVEL_PATTERN.search(text):
+        found.add(TRAVEL)
     if (
         SECOND_WIND_PATTERN.search(text)
         or ARCANE_RECOVERY_PATTERN.search(text)
@@ -474,6 +743,7 @@ def _matched_kinds(text: str) -> set[str]:
         or TURN_UNDEAD_PATTERN.search(text)
         or ACTION_SURGE_PATTERN.search(text)
         or UNCANNY_DODGE_PATTERN.search(text)
+        or DIVINE_INTERVENTION_PATTERN.search(text)
     ):
         found.add(CLASS_FEATURE)
     if END_TURN_PATTERN.search(text):
@@ -522,6 +792,15 @@ def parse_action_intent(action: str) -> ActionIntent:
             ability_changes=ability_changes,
         )
 
+    expertise_skills = _parse_expertise_choice(text)
+    if expertise_skills is not None:
+        return ActionIntent(
+            EXPERTISE_CHOICE,
+            text,
+            confidence=1.0,
+            expertise_skills=expertise_skills,
+        )
+
     raw_kinds = _matched_kinds(text)
     quest_step, quest_negated = _detect_quest_step(text, folded)
     if quest_step:
@@ -546,12 +825,18 @@ def parse_action_intent(action: str) -> ActionIntent:
     if raw_kinds - kinds and not kinds:
         return ActionIntent(REJECTED, text, confidence=0.85, needs_clarification=True)
 
+    if ENGAGE in kinds and ATTACK in kinds:
+        return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
+    if ENGAGE in kinds and CAST in kinds:
+        return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
     if ATTACK in kinds and TALK in kinds:
         return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
     if CAST in kinds and TALK in kinds:
         return ActionIntent(AMBIGUOUS, text, confidence=0.45, needs_clarification=True)
 
     conflict_pairs = (
+        {ENGAGE, CAST},
+        {ENGAGE, FLEE},
         {ATTACK, CAST},
         {ATTACK, FLEE},
         {CAST, FLEE},
@@ -573,7 +858,7 @@ def parse_action_intent(action: str) -> ActionIntent:
 
     for kind in _KIND_ORDER:
         if kind in kinds:
-            confidence = 0.9 if kind in (CAST, ATTACK, TRAVEL, QUEST) else 0.8
+            confidence = 0.9 if kind in (CAST, ATTACK, ENGAGE, TRAVEL, QUEST) else 0.8
             step = quest_step if kind == QUEST else ""
             feature = ""
             move_delta = 0
@@ -594,6 +879,8 @@ def parse_action_intent(action: str) -> ActionIntent:
                     feature = "preserve_life"
                 elif UNCANNY_DODGE_PATTERN.search(text):
                     feature = "uncanny_dodge"
+                elif DIVINE_INTERVENTION_PATTERN.search(text):
+                    feature = "divine_intervention"
                 else:
                     feature = "hide"
             if kind == COMBAT_MOVE:
@@ -605,8 +892,15 @@ def parse_action_intent(action: str) -> ActionIntent:
                 if parsed == 0:
                     return ActionIntent(REJECTED, text, confidence=0.9, needs_clarification=True)
                 move_delta = parsed
+            clarify = kind == TRAVEL and not TRAVEL_PATTERN.search(text)
             return ActionIntent(
-                kind, text, confidence=confidence, quest_step=step, class_feature=feature, move_delta_ft=move_delta
+                kind,
+                text,
+                confidence=confidence,
+                needs_clarification=clarify,
+                quest_step=step,
+                class_feature=feature,
+                move_delta_ft=move_delta,
             )
 
     if quest_negated:

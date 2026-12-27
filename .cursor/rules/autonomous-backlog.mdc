@@ -5,7 +5,7 @@ alwaysApply: false
 
 # Autonomous backlog (mandatory)
 
-- **Ordered execution:** `docs/EXECUTION_SEQUENCE.md` (teď / pak). **Row detail:** `docs/MERGED_WORK_QUEUE.md` (active id only). **Snapshot:** `docs/NIGHTLY_DEVELOPMENT_STATE.md`. Auto-advance: `queue-auto-advance.mdc`.
+- **Ordered execution:** `docs/CANONICAL_PRIORITY.md` (teď / pak; **Phase 0** blocking, then four product phases, each **#1…#n**, cite **`Phase N #k`**). Historical ladder: `docs/EXECUTION_SEQUENCE.md` (redirect only — not queue order). **Blast detail:** `docs/RADA_BUILD_QUEUE.md`. **Snapshot:** `docs/AGENT_CONTEXT.md` + `docs/NIGHTLY_DEVELOPMENT_STATE.md`. Auto-advance: `queue-auto-advance.mdc`.
 - When idle or after an instructed slice completes, pick the **next actionable queue item** without waiting for assignment.
 - Pause only for product decisions, standing locks, or explicit owner override.
 - New inventory gaps → amend STATE queue; do not invent parallel leads.

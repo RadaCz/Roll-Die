@@ -17,6 +17,7 @@ Do **not** treat this file as a backlog. Append rows when a milestone ships; do 
 | Decision “why” | [`../DECISIONS.md`](../DECISIONS.md) |
 | Session changelog | [`../CHANGELOG.md`](../CHANGELOG.md) |
 | Old sprint acceptance | `docs/archive/sprints/SPRINT_*` (**HISTORICAL** — link only) |
+| Pre-Alpha audits / Closed Beta / staging V1 | `docs/archive/historical/` (**HISTORICAL** — 2025-12-24 consolidation) |
 | PR to `main` (Alpha 1.0) | [#49](https://github.com/RadaCz/DoupeDraka/pull/49) → merge `48bfe37` |
 
 ---
@@ -25,6 +26,8 @@ Do **not** treat this file as a backlog. Append rows when a milestone ships; do 
 
 | Period | What happened (1–2 sentences) | Evidence |
 |--------|-------------------------------|----------|
+| **2025-12-24 — Queue doc dedup (local)** | Removed NORTH_STAR, RADA_BUILD_QUEUE, REPO_STATUS, BACKLOG; CANONICAL sole now SOT; EXECUTION_SEQUENCE/MERGED → stub + `archive/historical/`. | no commit per owner; STATE § Docs consolidation |
+| **2025-12-24 — Docs consolidation** | 23 duplicate audits/runbooks → `docs/archive/historical/`; 7 redirect stubs; living minimal set in CANONICAL + DOC_TRUTH_MAP. | commit TBD on `agent/nightly-development`; [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) § historical |
 | **2026-12-06 — Core loop feel + CI** | Fantasy hub feel (Play/Overview/Map/Inventory); CORE_LOOP: visible “What next?”, Survey demoted; chip uncap repair so Chapter One verbs stay visible. | `034c86d`→`c3fc267`→`bd78fba`→**`757988f`** green [#47651108207](https://github.com/RadaCz/DoupeDraka/actions/runs/47651108207); docs tip `e1fce18`; [`CORE_LOOP.md`](CORE_LOOP.md) |
 | **2026-12-06 — Docs truth + fun thesis** | Living vs historical map; friends invite guide; product fun thesis. Sole lead = friends-ready Closed Alpha RC. | `e1cfb9e`, `6f483a2`, `d9f5a86`; [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md), [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md), [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) |
 | **2026-12-06 — Closed Alpha RC UX** | Merge-commit honesty + Play Scene/composer mobile caps after tip red. | `89e4d33`→**`091afaa`** green [#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147); screenshots `docs/pr-screenshots/rc-responsive/` |

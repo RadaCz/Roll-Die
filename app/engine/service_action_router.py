@@ -7,7 +7,9 @@ from typing import TYPE_CHECKING
 from .intent import (
     AMBIGUOUS,
     ABILITY_SCORE_IMPROVEMENT,
+    EXPERTISE_CHOICE,
     ATTACK,
+    ENGAGE,
     CAST,
     CLASS_FEATURE,
     COMBAT_MOVE,
@@ -35,6 +37,7 @@ from .intent import (
 )
 from .locations import is_travel_action
 from .models import CharacterState, MonsterState, TurnResult, combat_action_denied
+from .social_inquiry import fold_social_text, is_conditional_intent
 from .service_player_text import (
     player_lang,
     unknown_command_message,
@@ -87,6 +90,17 @@ class ActionRouter:
                 action_rejected=True,
                 costs_adventure_mana=False,
             ), monster
+        if (
+            character.pending_expertise_choice
+            and intent.kind != EXPERTISE_CHOICE
+        ):
+            return TurnResult(
+                action,
+                ["Choose two more Expertise skills before taking another turn."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         from .reactive_spells import pending_blocks_unrelated_action
 
         uncanny_reaction = intent.kind == CLASS_FEATURE and intent.class_feature == "uncanny_dodge"
@@ -105,6 +119,13 @@ class ActionRouter:
                 intent.ability_changes,
             ), monster
 
+        if intent.kind == EXPERTISE_CHOICE:
+            return self._engine._progression.choose_expertise_skills(
+                character,
+                action,
+                intent.expertise_skills,
+            ), monster
+
         if intent.kind == AMBIGUOUS:
             return TurnResult(
                 action,
@@ -117,6 +138,25 @@ class ActionRouter:
             return TurnResult(
                 action,
                 ["You hold back and do nothing — the game state is unchanged."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
+        if is_conditional_intent(fold_social_text(action)) and intent.kind in {
+            EXPLORE,
+            SHOP,
+            USE_ITEM,
+            QUEST,
+            TRAVEL,
+        }:
+            cs = player_lang(character) == "cs"
+            return TurnResult(
+                action,
+                [
+                    "To zní jako podmínka — nic se nemění, dokud neřekneš, co uděláš teď."
+                    if cs
+                    else "That is not yet a committed action. Say what you will do now."
+                ],
                 False,
                 costs_adventure_mana=False,
                 action_rejected=True,
@@ -214,7 +254,14 @@ class ActionRouter:
             if shard_use is not None:
                 return shard_use, None
 
-            from .waterway_silt_breach import try_post_brass_creative_intent
+            from .waterway_silt_breach import (
+                try_ferry_lantern_arc,
+                try_post_brass_creative_intent,
+            )
+
+            lantern = try_ferry_lantern_arc(self._engine, character, action)
+            if lantern is not None:
+                return lantern, None
 
             post_brass = try_post_brass_creative_intent(self._engine, character, action)
             if post_brass is not None:
@@ -610,6 +657,9 @@ class ActionRouter:
                 ) = original_spell_state
             return result, monster
 
+        if intent.kind == ENGAGE:
+            return self._engine._player_combat.resolve_engage_turn(character, action, monster)
+
         if intent.kind == ATTACK:
             from .silt_heart_echo import try_silt_heart_echo
 
@@ -688,6 +738,18 @@ class ActionRouter:
             flee_events.extend(note_all_story_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
+
+        # Authored Green Hand exploration phrases must resolve before the
+        # generic d6 exploration fallback.  Otherwise a harmless vocabulary
+        # expansion such as Czech ``hledej`` can steal a location-specific
+        # payoff (landing survey, river clue, etc.).  Travel stays on the
+        # existing graph path below.
+        if intent.kind == EXPLORE:
+            from .green_hand_arc import try_green_hand_arc
+
+            green_hand_early = try_green_hand_arc(self._engine, character, action, monster)
+            if green_hand_early is not None:
+                return green_hand_early
 
         if intent.kind in (TRAVEL, EXPLORE):
             if monster is not None or character.in_combat:
@@ -860,6 +922,7 @@ class ActionRouter:
                 action,
                 [unknown_msg],
                 False,
+                action_rejected=True,
                 costs_adventure_mana=False,
                 resolution={
                     "reason_code": "unknown_command",
@@ -873,6 +936,7 @@ class ActionRouter:
             action,
             [unresolved_msg],
             False,
+            action_rejected=True,
             costs_adventure_mana=False,
             resolution={
                 "reason_code": "unresolved_action",

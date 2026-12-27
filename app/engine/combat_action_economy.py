@@ -55,9 +55,13 @@ def reset_player_turn_economy(character: CharacterState) -> None:
 
 def economy_snapshot(character: CharacterState) -> dict[str, bool | int]:
     player_turn = character.in_combat and character.combat_turn == "player"
+    reaction_turn = character.in_combat and character.combat_turn == "reaction"
+    reaction_prompt = bool((character.combat_reaction_pending or {}).get("kind"))
     return {
         "round": character.combat_round,
         "player_turn": player_turn,
+        "reaction_turn": reaction_turn,
+        "reaction_prompt": reaction_prompt,
         "action_available": player_turn and not _flag(character, FLAG_ACTION_USED),
         "bonus_available": player_turn and not _flag(character, FLAG_BONUS_USED),
         "reaction_available": reaction_available(character),

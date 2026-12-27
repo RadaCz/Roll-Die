@@ -155,3 +155,24 @@ describe('noticeFromLevelUp', () => {
     expect(noticeFromLevelUp(hero, hero)).toBeNull();
   });
 });
+
+describe('LevelUpModal rogue expertise', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('submits two remaining proficient skills through the action pipeline', () => {
+    const { onChoose } = renderChoice(character({
+      character_class: 'rogue',
+      level: 6,
+      pending_ability_score_improvement: false,
+      pending_expertise_choice: true,
+      skill_proficiencies: ['Stealth', 'Sleight of Hand', 'Perception', 'Investigation'],
+      expertise_skills: ['Stealth', 'Sleight of Hand'],
+    }));
+
+    expect(screen.getByRole('button', { name: 'Apply expertise' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Perception' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Investigation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply expertise' }));
+    expect(onChoose).toHaveBeenCalledWith('Gain expertise in Perception and Investigation');
+  });
+});

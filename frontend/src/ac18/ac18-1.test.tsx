@@ -46,7 +46,7 @@ describe('AC18-1 Character sheet (cs)', () => {
     cleanup();
   });
 
-  it('at chapter level cap shows bare xp in vitals and no progress bar', () => {
+  it('at playable level cap shows bare xp in vitals and no progress bar', () => {
     const hero = characterStub({
       id: '1',
       name: 'Mira',
@@ -71,16 +71,16 @@ describe('AC18-1 Character sheet (cs)', () => {
     expect(screen.getByText('99 ZK')).toBeInTheDocument();
     expect(screen.queryByText(/99 \/ 100/)).not.toBeInTheDocument();
     expect(document.querySelector('.char-v2-xp-track')).not.toBeInTheDocument();
-    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('V 1. kapitole je nejvyšší 3. úroveň.');
+    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('Nejvyšší hratelná úroveň je 3.');
     cleanup();
   });
 
-  it('shows chapter cap sentence when maxLevel prop omitted (ruleset fallback)', () => {
+  it('shows playable cap sentence when maxLevel prop omitted (ruleset fallback)', () => {
     const hero = characterStub({
       id: '1',
       name: 'Mira',
       character_class: 'fighter',
-      level: 5,
+      level: 10,
       xp: 200,
       location: 'The Whispering Cellar',
     });
@@ -93,7 +93,7 @@ describe('AC18-1 Character sheet (cs)', () => {
         onCreate={() => undefined}
       />,
     );
-    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('V 1. kapitole je nejvyšší 5. úroveň.');
+    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('Nejvyšší hratelná úroveň je 10.');
     expect(screen.getByText('200 ZK')).toBeInTheDocument();
     expect(document.querySelector('.char-v2-xp-track')).not.toBeInTheDocument();
     cleanup();

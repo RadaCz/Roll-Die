@@ -241,7 +241,7 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect((secondWindBeat.hero as Record<string, unknown>)?.hp_current).toBeGreaterThan(0);
     expect(secondWindEntry!.event.result).toContain(`Second Wind restores ${secondWindBeat.healing} HP`);
 
-    await nav.getByRole('button', { name: /Adventure|Hra|Dobrodružství/i }).click();
+    await page.getByTestId('bottom-nav-campaign').click();
     await expect(page.getByRole('log', { name: /Adventure journal|Deník dobrodružství/i })).toBeVisible();
 
     expect(

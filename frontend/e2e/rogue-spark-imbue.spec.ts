@@ -242,7 +242,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(state)?.enchantment?.damage_bonus).toBe(1);
   expect(shortsword(state)?.crafted_from_green).toBeFalsy();
 
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await waitForAdventureComposerReady(page);
   await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
@@ -571,7 +571,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   // The play screen intentionally shows only its newest beat. Verify older mechanics
   // through the full saved Journal screen instead of hidden feed DOM.
   const chorusRollLine = new RegExp(
-    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs (?:DC|ST) 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
   );
   await nav.getByRole('button', { name: /^Journal$|^Deník$/i }).click();
@@ -588,7 +588,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(chorusRollDisclosure).toBeVisible();
   await chorusRollDisclosure.locator('summary').click();
   await expect(historyJournal).toContainText(chorusRollLine);
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await page.getByTestId('bottom-nav-campaign').click();
   await expect(journal).toBeVisible();
   expect(
     wardenBeats.some(beat =>
@@ -670,7 +670,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(Number(persistedChorusRoll!.total)).toBe(chorusTotal);
   expect(Number(persistedChorusRoll!.modifier)).toBe(Number(chorusRoll!.modifier));
   await expect(journal).toContainText(new RegExp(
-    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11)`,
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs (?:DC|ST) 11)`,
     'i',
   ));
   expect(finished.hp).toBe(beforeHp);

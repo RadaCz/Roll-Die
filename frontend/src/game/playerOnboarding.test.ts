@@ -31,6 +31,11 @@ describe('explore dice onboarding coach', () => {
     const events = [{ result: 'Exploration roll: 4 on a six-sided die.' }];
     expect(shouldShowExploreDiceCoach(hero, events)).toBe(false);
   });
+
+  it('hides for a returning campaign hero after Chapter One', () => {
+    const returning = { ...hero, quest_flags: { chapter_one_complete: true } } as Character;
+    expect(shouldShowExploreDiceCoach(returning, [])).toBe(false);
+  });
 });
 
 describe('combat basics onboarding coach', () => {

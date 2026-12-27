@@ -17,11 +17,11 @@
 }
 
 .map-current-card {
-  margin-bottom: 14px;
-  padding: 14px 16px;
+  margin-bottom: var(--rd-space-4, 14px);
+  padding: var(--rd-space-4, 14px) var(--rd-space-4, 16px);
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--accent-verb) 35%, var(--border-subtle));
-  background: var(--surface-deep);
+  border: 1px solid var(--fantasy-card-border, color-mix(in srgb, var(--accent-verb) 35%, var(--border-subtle)));
+  background: var(--fantasy-card-surface, var(--surface-deep));
 }
 
 .map-resume-card > .eyebrow {

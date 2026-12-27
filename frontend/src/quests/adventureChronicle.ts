@@ -308,8 +308,11 @@ function echoMutedBrassLead(character: Character, flags: Record<string, boolean>
 function greenHandTollCleared(flags: Record<string, boolean>): boolean {
   return Boolean(
     flags.green_hand_toll_persuaded
+      || flags.green_hand_toll_intimidated
+      || flags.green_hand_toll_deceived
       || flags.green_hand_toll_paid
-      || flags.green_hand_toll_fought,
+      || flags.green_hand_toll_fought
+      || flags.green_hand_quest_complete,
   );
 }
 
@@ -477,7 +480,7 @@ function echoWaterwayAftermathLead(flags: Record<string, boolean>): ChronicleCar
     id: 'lead.echo_waterway_silt',
     titleKey: 'River silt still turns',
     bodyKey:
-      'The Echo Ward is answered — in the Sunken Corridor or Underground River, ask Mara about the deeper pulse where Green Hand brass still washes.',
+      'The Echo Ward is answered — in the Sunken Corridor, ask Mara about the deeper pulse where Green Hand brass still washes.',
     status: 'actionable',
     statusLabelKey: STATUS_LABEL.actionable,
   };
@@ -566,11 +569,17 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
             statusLabelKey: STATUS_LABEL.actionable,
           };
         }
+        const hushOff = Boolean(flags.echo_ward_fought || flags.silt_heart_echo_steel);
+        const bargainOff = Boolean(flags.echo_ward_silenced || flags.silt_heart_echo_quiet);
+        const bodyKey = hushOff
+          ? 'The ferry chain hides a kobold nest — bargain, pay, or fight; stealth hush is off the table after crypt steel, and Mara\'s chalk map softens the read.'
+          : bargainOff
+            ? 'The ferry chain hides a kobold nest — pay, hush with stealth, or fight; crypt silence closed the bargain, and Mara\'s chalk map softens the read.'
+            : 'The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara\'s chalk map softens the read.';
         return {
           id: 'lead.waterway_silt_breach_active',
           titleKey: 'Quell the silt breach',
-          bodyKey:
-            'The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara\'s chalk map softens the read.',
+          bodyKey,
           status: 'actionable',
           statusLabelKey: STATUS_LABEL.actionable,
         };
@@ -667,8 +676,20 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
   const agitated = Boolean(flags.silt_heart_echo_agitated);
   const bodyKey = attuned
     ? agitated
-      ? 'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.'
-      : 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.'
+      ? flags.echo_ward_bound
+        ? 'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.'
+        : flags.echo_ward_silenced
+          ? 'The silt-heart doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.'
+          : flags.echo_ward_fought
+            ? 'The silt-heart doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.'
+            : 'The silt-heart doubled when your first listen slipped — listen again, or strike before the remnant climbs.'
+      : flags.echo_ward_bound
+        ? 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.'
+        : flags.echo_ward_silenced
+          ? 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with a quiet crossing or muted brass dust.'
+          : flags.echo_ward_fought
+            ? 'You caught the rhythm under the ferry stones — listen again to name what the crypt steel changed, or strike what rises from the mud.'
+            : 'You caught the rhythm under the ferry stones — listen again and study how your Echo rite changed the black water.'
     : flags.echo_ward_bound
       ? 'The crate is gone but the silt-heart churns — listen once to name the pulse, then bound warning memory or your Echo charm may calm it.'
       : flags.echo_ward_silenced

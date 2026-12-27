@@ -173,3 +173,140 @@ def test_light_weapons_have_pinned_physical_damage_types():
     assert WEAPONS["shortsword"].damage_type == "piercing"
     assert WEAPONS["rapier"].damage_type == "piercing"
     assert WEAPONS["dagger"].damage_type == "piercing"
+
+
+def test_combat_tactics_weapon_heavy_disadvantage_in_payload():
+    """Phase 1 #2 — heavy-weapon disadvantage on attacks must surface on combat_tactics.weapon_range."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Small", "halfling", "fighter")
+    hero.inventory = ["longbow", "20 arrows"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longbow")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 60
+    hero.combatant = {"name": "Goblin", "hp": 10, "max_hp": 10, "armor_class": 12}
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr.get("disadvantage_reason") == "heavy weapon"
+
+
+def test_combat_tactics_weapon_no_ammunition_denial_in_payload():
+    """Phase 1 #2 — ranged attack ammo check must mirror resolve denials on combat_tactics."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(8))
+    hero, _ = _combatant(game)
+    hero.inventory = ["light crossbow"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False
+    assert "no ammunition" in wr.get("denial", "").casefold()
+
+
+def test_combat_tactics_weapon_shield_conflict_denial_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(9))
+    hero, _ = _combatant(game)
+    hero.inventory = ["light crossbow", "shield", "20 bolts"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False
+    assert "shield" in wr.get("denial", "").casefold()
+
+
+def test_combat_tactics_thrown_weapon_in_range_in_payload():
+    """Phase 1 #2 — thrown range must surface when melee cannot reach."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+    from app.engine.models import MonsterState
+
+    game = GameEngine(random.Random(10))
+    hero, _ = _combatant(game)
+    hero.inventory = ["handaxe"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "handaxe")
+    hero.combat_distance_ft = 15
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr.get("attack_mode") == "thrown"
+    assert wr.get("normal_ft") == 20
+
+    monster = MonsterState(
+        name="Goblin",
+        hp=10,
+        max_hp=10,
+        armor_class=12,
+        attack_bonus=3,
+        damage="1d6+1",
+        template_key="goblin",
+    )
+    result, _ = game.resolve_action(hero, "attack Goblin", monster)
+    assert result.state_changed
+    assert any("thrown" in line.casefold() for line in result.events)
+
+
+def test_combat_tactics_loading_weapon_single_attack_stroke_in_payload():
+    """Phase 1 #2 — loading property must cap attack_strokes on weapon_range preview."""
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(12))
+    hero, _ = _combatant(game)
+    hero.level = 5
+    hero.extra_attack_available = True
+    hero.inventory = ["light crossbow", "20 bolts"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "light crossbow")
+    hero.combat_distance_ft = 30
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is True
+    assert wr["attack_strokes"] == 1
+    assert "loading" in {p.casefold() for p in wr.get("properties", [])}
+
+
+def test_combat_tactics_melee_fighter_extra_attack_strokes_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(13))
+    hero, _ = _combatant(game)
+    hero.level = 5
+    hero.extra_attack_available = True
+    hero.inventory = ["longsword"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longsword")
+    hero.combat_distance_ft = 5
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["attack_strokes"] == 2
+
+
+def test_melee_only_weapon_still_denied_beyond_reach_in_payload():
+    from app.api import character_api_payload
+    from app.engine.equipment import set_equipped_weapon
+
+    game = GameEngine(random.Random(11))
+    hero, _ = _combatant(game)
+    hero.inventory = ["longsword"]
+    sync_item_instances(hero)
+    set_equipped_weapon(hero, "longsword")
+    hero.combat_distance_ft = 15
+
+    wr = character_api_payload(hero)["combat_tactics"]["weapon_range"]
+    assert wr["can_attack"] is False

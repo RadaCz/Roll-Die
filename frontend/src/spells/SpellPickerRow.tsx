@@ -1,12 +1,15 @@
 import type { Locale } from '../i18n';
-import type { Spell } from '../types';
+import type { Character, Spell } from '../types';
 import { titleCase } from '../components/characterVitals';
 import { displaySpellName } from './spellDisplay';
+import { spellPickerDamageBadge } from './spellbook';
+import { spellCombatTimingHint, spellPickerSlotBadge } from './spellPlayerCopy';
 
 type Translate = (key: string) => string;
 
 type Props = {
   spell: Spell;
+  character?: Character;
   locale: Locale;
   t: Translate;
   selected?: boolean;
@@ -18,6 +21,7 @@ type Props = {
 /** Play composer spell sheet row — monogram, subtitle, block reason, chevron. */
 export function SpellPickerRow({
   spell,
+  character,
   locale,
   t,
   selected = false,
@@ -26,7 +30,13 @@ export function SpellPickerRow({
   onPick,
 }: Props) {
   const levelLabel = spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`);
-  const subtitle = `${levelLabel} · ${t(titleCase(spell.school))}`;
+  const schoolLabel = t(titleCase(spell.school));
+  const timingHint = spellCombatTimingHint(spell, t);
+  const subtitle = timingHint
+    ? `${levelLabel} · ${schoolLabel} · ${timingHint}`
+    : `${levelLabel} · ${schoolLabel}`;
+  const slotBadge = spellPickerSlotBadge(spell, t, character);
+  const damageBadge = spellPickerDamageBadge(spell, character);
 
   return (
     <button
@@ -49,8 +59,14 @@ export function SpellPickerRow({
         <small>{subtitle}</small>
         {blockMessage ? <span className="composer-spell-picker-block">{blockMessage}</span> : null}
       </span>
+      {slotBadge || damageBadge ? (
+        <span className="composer-spell-picker-meta" aria-hidden="true">
+          {slotBadge ? <span className="composer-spell-picker-slot">{slotBadge}</span> : null}
+          {damageBadge ? <span className="composer-spell-picker-damage">{damageBadge}</span> : null}
+        </span>
+      ) : null}
       <span className="composer-spell-picker-chevron" aria-hidden="true">
-        ›
+        {selected ? '✓' : '›'}
       </span>
     </button>
   );

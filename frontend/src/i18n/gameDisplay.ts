@@ -2,7 +2,16 @@ import type { Locale } from '../i18n';
 import { localizeCombatRangeDenialLine } from '../combat/combatRangeDenialJournal';
 import chapterCatalog from '../../../localization/chapter_one_display.json';
 
-type LocationEntry = string | { nom: string; gen?: string; loc?: string; acc?: string; ins?: string; dat?: string };
+type LocationEntry = string | {
+  nom: string;
+  gen?: string;
+  gen_cs?: string;
+  loc?: string;
+  acc?: string;
+  ins?: string;
+  dat?: string;
+  in_cs?: string;
+};
 
 function locationNom(key: string): string {
   const entry = (chapterCatalog.locations as Record<string, LocationEntry>)[key];
@@ -34,6 +43,20 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */
 export const CREATURE_CS: Record<string, string> = {
   ...(chapterCatalog.creatures as Record<string, string>),
+  'bandit captain': 'Velitel loupežníků',
+  'Bandit captain': 'Velitel loupežníků',
+  'Alerted bandit captain': 'Poplachovaný velitel loupežníků',
+  Shadow: 'Stín',
+  'Echo Ward': 'Ozvěnová stráž',
+};
+
+const CREATURE_GEN_CS: Record<string, string> = {
+  'Koboldí záškodník': 'Koboldího záškodníka',
+  'Poplachovaný velitel loupežníků': 'Poplachovaného velitele loupežníků',
+  'Velitel loupežníků': 'Velitele loupežníků',
+  Stín: 'Stínu',
+  'Strážce zvonu': 'Strážce zvonu',
+  'Ozvěnová stráž': 'Ozvěnové stráže',
 };
 
 // Match a complete creature name once. In particular, "orc" is not a part
@@ -102,6 +125,60 @@ export function displayLocation(canonical: string, locale: Locale): string {
   return LOCATION_CS[canonical] ?? canonical;
 }
 
+function locationCatalogEntry(canonical: string): LocationEntry | undefined {
+  const locations = chapterCatalog.locations as Record<string, LocationEntry>;
+  return locations[canonical] ?? locations[`The ${canonical}`];
+}
+
+export function displayLocationGen(canonical: string, locale: Locale): string {
+  if (locale !== 'cs') return canonical;
+  const entry = locationCatalogEntry(canonical.trim());
+  if (!entry) return displayLocation(canonical, locale);
+  if (typeof entry === 'string') return entry;
+  if (entry.gen_cs) return entry.gen_cs;
+  const gen = entry.gen?.trim();
+  if (!gen) return entry.nom;
+  return gen[0].toUpperCase() + gen.slice(1);
+}
+
+function rewriteCsStoredPlaceCases(line: string): string {
+  const locations = chapterCatalog.locations as Record<string, LocationEntry>;
+  let output = line;
+  const entries = Object.entries(locations)
+    .map(([canonical, entry]) => {
+      const nom = typeof entry === 'string' ? entry : entry.nom;
+      return { canonical, nom, gen: displayLocationGen(canonical, 'cs') };
+    })
+    .filter(entry => entry.nom && entry.gen && entry.nom !== entry.gen)
+    .sort((left, right) => right.nom.length - left.nom.length);
+  for (const entry of entries) {
+    output = output.split(`Cestuješ do místa ${entry.nom}`).join(`Cestuješ do ${entry.gen}`);
+    output = output.split(`od ${entry.nom}`).join(`od ${entry.gen}`);
+  }
+  for (const [nom, gen] of Object.entries(CREATURE_GEN_CS).sort((left, right) => right[0].length - left[0].length)) {
+    output = output.replace(new RegExp(`od ${nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), `od ${gen}`);
+  }
+  const placeIns = Object.entries(locations)
+    .map(([canonical, entry]) => {
+      if (typeof entry === 'string' || !entry.in_cs) return null;
+      return { canonical, nom: entry.nom, inCs: entry.in_cs };
+    })
+    .filter((entry): entry is { canonical: string; nom: string; inCs: string } => Boolean(entry))
+    .sort((left, right) => right.canonical.length - left.canonical.length);
+  for (const entry of placeIns) {
+    const headed = entry.inCs[0].toUpperCase() + entry.inCs.slice(1);
+    output = output.split(`V ${entry.canonical}`).join(headed);
+    output = output.split(`v ${entry.canonical}`).join(entry.inCs);
+    output = output.split(`V ${entry.nom}`).join(headed);
+    output = output.split(`v ${entry.nom}`).join(entry.inCs);
+  }
+  return output
+    .replace(/Táboře banditů/g, 'Táboře loupežníků')
+    .replace(/Táborem banditů/g, 'Táborem loupežníků')
+    .replace(/Tábora banditů/g, 'Tábora loupežníků')
+    .replace(/Tábor banditů/g, 'Tábor loupežníků');
+}
+
 export function displayLocationShort(canonical: string, locale: Locale): string {
   const short = LOCATION_SHORT[canonical];
   if (short) return short[locale];
@@ -113,7 +190,8 @@ export function displayLocationShort(canonical: string, locale: Locale): string 
 export function displayArrivalBeat(beat: string, locale: Locale): string {
   if (locale !== 'cs' || !beat.trim()) return beat;
   const mapped = (chapterCatalog as { arrival_beats_cs?: Record<string, string> }).arrival_beats_cs?.[beat.trim()];
-  return mapped ?? beat;
+  if (mapped) return mapped;
+  return presentKnownNarrationLine(beat, locale);
 }
 
 /** Localized label for the read-only, engine-authored choice summaries in scene context. */
@@ -124,6 +202,35 @@ export function displaySceneApproachesHeading(locale: Locale): string {
 export function displayCreature(name: string, locale: Locale): string {
   if (locale !== 'cs') return name;
   return CREATURE_CS[name] ?? CREATURE_CS[name.trim()] ?? name;
+}
+
+function creatureGenitive(name: string): string {
+  return CREATURE_GEN_CS[name] ?? name;
+}
+
+function localizeClassFeatureNames(features: string): string {
+  return features
+    .split(/\s*,\s*/)
+    .map(name => {
+      const mapped = {
+        'action surge': 'Akční vlna',
+        'extra attack': 'Extra útok',
+        'second wind': 'Druhý dech',
+      }[name.trim().toLowerCase()];
+      return mapped ?? localizeMechanicsLine(name.trim(), 'cs');
+    })
+    .join(', ');
+}
+
+function localizeAbilityName(ability: string): string {
+  return {
+    strength: 'Sílu',
+    dexterity: 'Obratnost',
+    constitution: 'Odolnost',
+    intelligence: 'Inteligenci',
+    wisdom: 'Moudrost',
+    charisma: 'Charisma',
+  }[ability.toLowerCase()] ?? ability;
 }
 
 /** SRD encounter planner monster id — generic Czech labels, not campaign combat names. */
@@ -326,6 +433,454 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Kouř z ohniště kazí obzor nad skrytými stany.',
   'Cold water trails toward a tunnel mouth slick with moss.':
     'Studená voda stéká k ústí chodby pokryté mechem.',
+  'Caldus waits by the cracked altar — the brass road from landing to river is broken, and he will close the Green Hand war when you report.':
+    'Caldus čeká u popraskaného oltáře — mosazná cesta od přístaviště k řece je zlomená a válku Zelené ruky uzavře, až podáš hlášení.',
+  'Caldus keeps the returned bell steady — he named you a quiet hand after the brass war closed, and the shrine favors word and coin over blood.':
+    'Caldus drží vrácený zvon pevně — po uzavření mosazné války tě nazval tichou rukou a svatyně dává přednost slovu a minci před krví.',
+  'The shrine feels settled after Caldus closed the Green Hand brass war — false tolls and fenced shrine metal are done.':
+    'Svatyně působí uklidněně, když Caldus uzavřel mosaznou válku Zelené ruky — falešné mýto i překupnictví chrámového kovu skončily.',
+  'Brass-fed memory hums through the niches. An Echo Ward stirs here — study it, reveal it with Detect Magic if you know the spell, or risk the floor glyph blind.':
+    'Nikami hučí mosazí živená paměť. Ozvěnová stráž se tu probouzí — prostuduj ji, odhal kouzlem Detekce magie, pokud ho znáš, nebo riskuj glyf na podlaze naslepo.',
+  'A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.':
+    'Pod mosazným prachem čeká zneškodněný tlakový glyf. Ozvěnová stráž stále hučí — svaž bolest jako varování, umlč ji, nebo povolej přízrak k oceli.',
+  'You already mapped the brass-fed haunt: a pressure glyph mid-floor feeds the Echo Ward. Disarm carefully, or the shadow will tear free.':
+    'Mosazí živený přízrak už máš zmapovaný: tlakový glyf uprostřed podlahy živí Ozvěnovou stráž. Zneškodni ho opatrně, jinak se stín utrhne.',
+  'Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — study the brass-fed haunt before you bind, silence, or call it out in steel.':
+    'Černá voda táhne k cestě do krypty. Caldus ti svěřil Ozvěnovou stráž — nejdřív prostuduj mosazí živený přízrak, než ho svážeš, umlčíš, nebo vyzveš ocelí.',
+  'Caldus listens to the whole brass road — landing, ledger, yard, pier, camp, and river.':
+    'Caldus vyslechne celou mosaznou cestu — přístaviště, účetní knihu, dvůr, molo, tábor i řeku.',
+  'The Green Hand war ends here. No more false tolls, no more shrine brass under broken moons.':
+    'Válka Zelené ruky tu končí. Žádné další falešné mýto, žádná chrámová mosaz pod zlomenými měsíci.',
+  'Caldus breathes easier — words and coin broke the brass road more often than steel. Nib softens; the shrine names you a quiet hand.':
+    'Caldusovi se uleví — slova a mince zlomily mosaznou cestu častěji než ocel. Nib změkne; svatyně tě nazývá tichou rukou.',
+  'Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.':
+    'Caldus pojmenuje Ozvěnovou stráž: znesvěcená chrámová mosaz probudila paměťový přízrak v Zapomenuté kryptě.',
+  'Study the ward (Investigation or Arcana), cast Detect Magic if you know it, disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) or silence it (erase the memory). Magic and careful hands matter — not hush gold.':
+    'Prostuduj ochranu (Pátrání nebo Mystika), sesli Detekci magie, pokud ji znáš, opatrně nebo Mágovou rukou zneškodni glyfovou past a pak ozvěnu svaž (bolest zůstane varováním), nebo ji umlč (vzpomínka zmizí). Rozhoduje magie a opatrné ruce — ne úplatek za ticho.',
+  'Travel to The Forgotten Crypt when ready.':
+    'Až budeš připraven, vydej se do Zapomenuté krypty.',
+  'The haunt slips your rite. Silence or steel may still end it.':
+    'Přízrak ti z rituálu vyklouzne. Umlčení nebo ocel ho ještě mohou ukončit.',
+  'The echo already refused your binding — silence it or fight.':
+    'Ozvěna tvé svázání už odmítla — umlč ji, nebo bojuj.',
+  'The brass-fed shadow tears apart. The Echo Ward falls silent under steel.':
+    'Mosazí živený stín se roztrhne. Ozvěnová stráž pod ocelí utichne.',
+  'Scraped Muted brass dust clings to your blade — the haunt ended in steel, not rite.':
+    'Na čepeli ulpí setřený němý mosazný prach — přízrak skončil ocelí, ne rituálem.',
+  'The Forgotten Crypt settles. The Green Hand brass war\'s magical wake is answered.':
+    'Zapomenutá krypta se uklidní. Magická dohra války Zelené ruky je zodpovězena.',
+  'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite.':
+    'Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha.',
+  'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and the river carries that blade-work back toward Caldus.':
+    'Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a řeka nese tu práci čepele zpět ke Caldusovi.',
+  'The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — the warning memory is gone.':
+    'Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — varovná vzpomínka je pryč.',
+  "Mara's lantern steadies. She already heard the shrine bells quiet — Caldus knows the Bell Warden fell.":
+    'Mařina lucerna se ustálí. Už slyšela, že zvony svatyně ztichly — Caldus ví, že Strážce zvonu padl.',
+  'Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.':
+    'Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — pomalejší teď, když kryptové varování zmizelo.',
+  'Walk the corridor to the Underground River if you want the water to remember what you did in the crypt.':
+    'Projdi chodbou k Podzemní řece, pokud chceš, aby si voda pamatovala, co jsi udělal v kryptě.',
+  'Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart tests whether blade-work is your only tongue here.':
+    'U kotvy řetězu se sbírá mosazná pěna — ocel už ukončila jeden přízrak a bahenní srdce zkouší, jestli je tu tvým jediným jazykem práce čepele.',
+  "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt your crypt rite left jealous in the mud.":
+    'Zachytíš rytmus bahenního srdce — tentokrát to není mince sběračů, ale přízrak, který tvůj kryptový obřad nechal v bahně žárlit.',
+  'An echo-touched remnant turns below; listen again to name what the crypt steel changed, or strike before it climbs.':
+    'Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než vyleze.',
+  'The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed tests whether you still hear your own warning.':
+    'Tep jednou ujede a pak se zdvojnásobí — u kotvy řetězu se sbírá pěna a něco s mosaznýma očima zkouší, jestli ještě slyšíš vlastní varování.',
+  'Listen again while the rhythm is named, or strike before the remnant climbs.':
+    'Znovu poslouchej, dokud je rytmus pojmenovaný, nebo udeř, než zbytek vyleze.',
+  "Nib's Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.":
+    'Nibův výřez měkké účetní knihy taky naslouchá — kameny přívozu ještě neskončily s počítáním tvého obřadu ozvěny.',
+  'Caldus still wants river proof sealed before pilgrims lose the bell\'s hum.':
+    'Caldus pořád chce zapečetěný říční důkaz, než poutníci přijdou o bzukot zvonu.',
+  'Brass foam boils up — an echo-touched scavenger remnant claws out of the silt-heart, angry that steel already ended the crypt warning.':
+    'Mosazná pěna vře — z bahenního srdce se vydrápe zbytek sběrače zasažený ozvěnou, rozzlobený, že ocel už ukončila kryptové varování.',
+  'You strike the churning silt — something small and brass-eyed surges up to meet the blade.':
+    'Udeříš do vířícího bahna — něco malého s mosaznýma očima vyrazí vstříc čepeli.',
+  'You map how the silt-heart borrows your crypt outcome — the current eases when you name what changed.':
+    'Zmapuješ, jak si bahenní srdce půjčuje výsledek z krypty — proud povolí, když pojmenuješ, co se změnilo.',
+  'The pulse keeps turning — steel may be the only language it answers now.':
+    'Tep se pořád točí — ocel může být jediný jazyk, kterému teď odpoví.',
+  'Steel ends the echo-touched scavenger — the silt-heart foams once, then stills.':
+    'Ocel ukončí sběrače zasaženého ozvěnou — bahenní srdce jednou zpění a pak ztichne.',
+  'Washed shrine brass yields 10 gp from the settling silt.':
+    'Smytá chrámová mosaz vydá 10 zl z usazujícího se bahna.',
+  'Caldus listens to how the Underground River finally matched your crypt rite.':
+    'Caldus vyslechne, jak Podzemní řeka konečně sladila tvůj kryptový obřad.',
+  'Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.':
+    'Ocel ukončila zbytek zasažený ozvěnou — uzavře knihu, aniž by se ptal, čí čepel zahřála pěnu, a varuje, že tržní klepy ještě chvíli budou chutnat mokrou mosazí.',
+  'Bound warning memory matched the ferry stones — he marks the pilgrim bell hum in the shrine ledger and refuses another scavenger brawl.':
+    'Svázaná varovná vzpomínka sladila kameny přívozu — zapíše poutnický zvon do svatynní knihy a odmítne další rvačku se sběrači.',
+  "Crypt hush bought the crossing — he closes the river ledger knowing Nib's cut went cold when the silt-heart slept under your muted steps.":
+    'Kryptové ticho koupilo přechod — uzavře říční knihu s vědomím, že Nibův výřez vychladl, když bahenní srdce usnulo pod tvými ztlumenými kroky.',
+  'The named silt-heart went still after your Echo Ward — he scratches the last Green Hand brass trail from the river pages.':
+    'Pojmenované bahenní srdce utichlo po tvé Ozvěnové stráži — vyškrtne z říčních stránek poslední mosaznou stopu Zelené ruky.',
+  'Caldus pays 10 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 10 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  'Caldus pays 15 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 15 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  'Caldus pays 14 gp for closing the river ledger at the shrine coffer.':
+    'Caldus vyplatí 14 zl za uzavření říční účetní knihy ze svatynní pokladny.',
+  "Smugglers are not the only pilgrims' worry now — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens. Mara will read wet chalk if you ask about the pier.":
+    'Pašeráci už nejsou jedinou starostí poutníků — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma zatvrdí. Mara přečte mokrou křídu, pokud se zeptáš na molo.',
+  'You gain 60 XP for closing the river ledger with Caldus.':
+    'Získáváš 60 XP za uzavření říční účetní knihy s Caldusem.',
+  'You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war\'s end.':
+    'Sleduješ čerstvou mokrou křídu tam, kde poutníci křižují povodeň — útržek poctivé mosazi a klepy běžců (8 zl) dokazují, že chodba pod koncem války pořád dýchá.',
+  "Nib's fence will want this rumor at the Goblin Market when you are ready for coin, not steel.":
+    'Nibův plot bude chtít tuto fámu na Gobliním trhu, až budeš připraven na mince, ne na ocel.',
+  "Mara's lantern catches your eye — ask her about the pilgrim pier while the chalk is still wet.":
+    'Mařina lucerna ti zachytí pohled — zeptej se jí na poutní molo, dokud je křída ještě mokrá.',
+  'The flood hides who\'s still using the corridor — you mark the risk, but the chalk stays unread. Try the market fence line or ask Mara before the watch hardens.':
+    'Povodeň skrývá, kdo chodbu pořád užívá — označíš riziko, ale křída zůstane nepřečtená. Zkus tržní plotovou linii, nebo se zeptej Mary, než se hlídka zatvrdí.',
+  "You gain 45 XP for walking Caldus's pilgrim watch.":
+    'Získáváš 45 XP za projití Caldusovy poutnické hlídky.',
+  'You are already at the playable level cap.':
+    'Už jsi na hratelném stropu úrovně.',
+  "Nib's stall still glitters, but post-war pilgrims buy wet brass rumors — shrine brass stopped moving through the silt, and his fence still sells the leftover talk.":
+    'Nibův stánek pořád třpytí, ale pováleční poutníci kupují mokré mosazné fámy — chrámová mosaz přestala putovat bahnem a jeho plot pořád prodává zbylé klepy.',
+  'Nib taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.':
+    'Nib poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.',
+  "Wet brass chalk still rides your pack — Caldus at the shrine must burn the rumor line before pilgrims pay Nib's fence tax again.":
+    'Mokrá mosazná křída pořád jede v batohu — Caldus ve svatyni musí spálit řádek fámy, než poutníci znovu zaplatí Nibovu plotovou daň.',
+  'Nib leans close over the stall — pilgrim-watch gossip still rides the market air.':
+    'Nib se nakloní blíž nad stánek — klepy z poutnické hlídky pořád visí ve vzduchu trhu.',
+  'Runners whisper that shrine brass stopped moving through the silt, but loose fence chalk behind his boards still sells rumors to anyone with coin.':
+    'Běžci šeptají, že chrámová mosaz přestala putovat bahnem, ale uvolněná plotová křída za jeho prkny pořád prodává fámy každému s mincí.',
+  "He heard you walked Caldus's corridor watch — his claws still, but not surprised you traced wet chalk before asking him.":
+    'Slyšel, že jsi prošel Caldusovu hlídku v chodbě — drápy má klidné, ale nepřekvapí ho, že jsi sledoval mokrou křídu, než ses ho zeptal.',
+  'He taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.':
+    'Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.',
+  "You gain 25 XP for hearing Nib's market fence line.":
+    'Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.',
+  'Behind Nib\'s stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.':
+    'Za Nibovým stánkem sloupneš úlomek mokré mosazné křídy — pořád teplý poutnickými klepy, že chrámová mosaz zemřela v bahně, i když je řeka Zelené ruky uzavřená.',
+  'Rust flakes on the chalk smell like the steel that ended your Echo Ward.':
+    'Rezavé vločky na křídě voní ocelí, která ukončila tvou Ozvěnovou stráž.',
+  'Bound warning memory makes the chalk hum faintly — Caldus should read it before market runners copy it.':
+    'Svázaná varovná vzpomínka nechá křídu slabě bzučet — Caldus by ji měl přečíst, než ji tržní běžci opíšou.',
+  'Crypt-quiet steps let you lift the chalk without a nail snag — pilgrims will not hear you prying.':
+    'Kryptově tiché kroky ti dovolí zvednout křídu bez zachycení o hřebík — poutníci tě při páčení neuslyší.',
+  'Honest brass dust in the groove is worth 12 gp to a shrine clerk.':
+    'Poctivý mosazný prach v drážce má pro svatynního písaře cenu 12 zl.',
+  'A rusted nail bites your glove (−1 HP) — the chalk smears unread, but you know it is still there.':
+    'Rezavý hřebík kousne do rukavice (−1 život) — křída se rozmaže nepřečtená, ale víš, že tam pořád je.',
+  'The pick slips — the chalk stays hidden until you try again with a steadier hand.':
+    'Paklíč sklouzne — křída zůstane skrytá, dokud to nezkusíš znovu jistější rukou.',
+  'You have no Green Hand courier mark to show. Nib\'s fence runners want a real brand, tools, or a careful search — not an empty claim.':
+    'Nemáš kurýrský znak Zelené ruky, který bys mohl ukázat. Nibovi plotoví běžci chtějí skutečnou značku, nářadí nebo opatrné hledání — ne prázdné tvrzení.',
+  'You do not know Guidance — search the board with plain care or another approach.':
+    'Neznáš Vedení — prohledej prkno obyčejnou opatrností nebo jiným přístupem.',
+  'The real courier mark eases the fence runners.':
+    'Skutečný kurýrský znak uklidní plotové běžce.',
+  'Fence runners still flinch from the landing steel — the board is harder to lift.':
+    'Plotoví běžci se pořád trhnou před ocelí z přistání — prkno se zvedá hůř.',
+  "The courier lie is still being tested — Nib's fence does not loosen for a bluff.":
+    'Kurýrská lež se pořád zkouší — Nibův plot se kvůli blafu neuvolní.',
+  "Quiet landing trust loosens Nib's fence a notch.":
+    'Tichá důvěra z přistání uvolní Nibův plot o kousek.',
+  'You gain 30 XP for securing Nib\'s wet brass chalk.':
+    'Získáváš 30 XP za zajištění Nibovy mokré mosazné křídy.',
+  'Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.':
+    'Caldus seškrábne mokrou mosaznou křídu do svatynní knihy a spálí řádek fámy, který poutníci opisovali.',
+  'Bound warning memory matches the chalk scrape — he notes your Echo mercy kept the fence board from waking kobold claws twice.':
+    'Svázaná varovná vzpomínka sladí škrábanec křídy — zapíše, že tvá ozvěnová milost nenechala prkno plotu dvakrát probudit koboldí drápy.',
+  'He hears how crypt silence let you lift the chalk without market steel — Nib\'s runners lose their headline by morning.':
+    'Slyší, jak ti kryptové ticho dovolilo zvednout křídu bez tržní oceli — Nibovi běžci přijdou o titulek do rána.',
+  'Steel that ended the Echo Ward still tastes in the chalk — Caldus pays the gossip bounty without asking whose blade warmed the foam.':
+    'Ocel, která ukončila Ozvěnovou stráž, je v křídě pořád cítit — Caldus vyplatí odměnu za klepy, aniž by se ptal, čí čepel zahřála pěnu.',
+  'The Green Hand river is closed; the last fence chalk dies here so honest pilgrims stop paying rumor tax.':
+    'Řeka Zelené ruky je uzavřená; poslední plotová křída tu umírá, aby poctiví poutníci přestali platit daň z fám.',
+  'Caldus pays 18 gp from the coffer and tells you the shrine road is yours until a real threat names itself — not another brass ledger.':
+    'Caldus vyplatí 18 zl z pokladny a řekne ti, že svatynní cesta je tvoje, dokud se nepojmenuje skutečná hrozba — ne další mosazná kniha.',
+  'You gain 45 XP for sealing the market gossip with Caldus.':
+    'Získáváš 45 XP za zapečetění tržních klepů s Caldusem.',
+  'Ash from the burned chalk drifts toward the ferry stones — Caldus hears kobold claws scratching silt under the crossing where rumor tax hid their nest.':
+    'Popel ze spálené křídy vane ke kamenům přívozu — Caldus slyší koboldí drápy škrábat bahno pod přechodem, kde daň z fám skrývala jejich hnízdo.',
+  'Objective: travel to the Underground River and scout the breach before pilgrims cross blind.':
+    'Cíl: dojdi k Podzemní řece a prozkoumej průlom, než poutníci přejdou naslepo.',
+  "Caldus burned the rumor chalk — kobold claws still stir under the ferry stones, and pilgrims need the threat named.":
+    'Caldus spálil fámovou křídu — koboldí drápy se pořád hýbou pod kameny přívozu a poutníci potřebují hrozbu pojmenovat.',
+  "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under the ferry stones. Pilgrims need the river scouted before they cross blind.":
+    'Caldus spálil Nibovu fámovou křídu — koboldí drápy pořád škrábou bahno pod kameny přívozu. Poutníci potřebují řeku prozkoumat, než přejdou naslepo.',
+  'Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, and the shrine waits on how you quiet the kobolds under the stones.':
+    'Caldus drží popel ze spálené křídy u knihy — přívozní hnízdo je otevřené a svatyně čeká, jak utišíš koboldy pod kameny.',
+  'The ferry nest is quiet, but Caldus still needs the shrine word of how you quelled the silt breach.':
+    'Přívozní hnízdo utichlo, ale Caldus pořád potřebuje svatynní slovo o tom, jak jsi bahenní průlom utišil.',
+  "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk no longer sells, but ferry pilgrims still fear claws in the silt.":
+    'Nibův plot ztichl, když Caldus spálil fámovou křídu — řeči o chrámové mosazi už nejdou na odbyt, ale přívozní poutníci se pořád bojí drápů v bahně.',
+  'The corridor still breathes toward the Underground River — kobold claws scratch under the ferry stones after the rumor chalk burned.':
+    'Chodba pořád dýchá k Podzemní řece — koboldí drápy škrábou pod kameny přívozu, když fámová křída shořela.',
+  'The silt-heart is still, but kobold claws scratch under the ferry stones — the burned rumor chalk woke a nest pilgrims still cross above.':
+    'Bahenní srdce utichlo, ale koboldí drápy škrábou pod kameny přívozu — spálená fámová křída probudila hnízdo, nad nímž poutníci pořád přecházejí.',
+  'The tunnel under the ferry chain is open — kobolds wait in the nest that rumor tax hid.':
+    'Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.',
+  'The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.':
+    'Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.',
+  'Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.':
+    'Mara sleduje mokré stopy drápů podél kamenů řetězu — koboldi kopali za fámovým prknem, zatímco Nib prodával plotovou křídu.',
+  'She marks which ferry link still hides their tunnel mouth; your next river scout should read easier.':
+    'Označí, který přívozní článek pořád skrývá ústí jejich tunelu; příští říční průzkum by se měl číst snáz.',
+  'Your pilgrim watch already logged runner gossip — she folds that into her chalk map.':
+    'Tvá poutnická hlídka už zapsala klepy běžců — ona je zanese do své křídové mapy.',
+  'Silt clouds the tunnel mouth — try again when Mara or Caldus briefed you better.':
+    'Bahno zakrývá ústí tunelu — zkus to znovu, až tě Mara nebo Caldus lépe poučí.',
+  'Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.':
+    'Pod přívozním řetězem najdeš bahenní tunel — koboldi syčí nad chrámovou křídou, kterou ukradli, když tržní klepy maskovaly jejich kopání.',
+  'Deal, buy them off, or fight before pilgrims cross.':
+    'Smlouvej, vyplať je, nebo bojuj, než poutníci přejdou.',
+  'Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.':
+    'Ocel tohle bahno už jednou probudila — drápy zůstávají neklidné; samotná nenápadnost je neusne.',
+  'The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.':
+    'Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.',
+  'Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.':
+    'Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.',
+  'Kobolds rake the tunnel mouth with rusted picks over stolen shrine chalk.':
+    'Koboldi hrabou ústí tunelu rezavými krumpáči nad ukradenou chrámovou křídou.',
+  'The kobold nest breaks — stolen shrine chalk spills into the black water.':
+    'Koboldí hnízdo se láme — ukradená chrámová křída se sype do černé vody.',
+  'You gain 15 gp from their silt cache.':
+    'Získáváš 15 zl z jejich bahenní skrýše.',
+  'You gain 55 XP for quelling the ferry silt breach (fought).':
+    'Získáváš 55 XP za utišení bahenního průlomu u přívozu (bojem).',
+  'The Underground River ferry stones go still — Caldus can tell pilgrims the real threat slept.':
+    'Kameny přívozu na Podzemní řece ztichnou — Caldus může poutníkům říct, že skutečná hrozba usnula.',
+  'You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel.':
+    'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.',
+  'You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.':
+    'Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.',
+  'Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.':
+    'Caldus zapíše, jak skutečné drápy pod kameny přívozu usnuly, když klepová křída shořela.',
+  'You name the steel that broke the nest — he thanks you while remarking how loud claws echoed.':
+    'Pojmenuješ ocel, která hnízdo zlomila — poděkuje ti a poznamená, jak hlasitě drápy duněly.',
+  'You bargained the nest into silence — he marks the deal in the shrine book without sermon.':
+    'Smlouváním jsi hnízdo utišil — zapíše dohodu do svatynní knihy bez kázání.',
+  'You admit the kobolds took coin to drag chalk deeper — he sighs but accepts a quiet chain.':
+    'Přiznáš, že koboldi vzali mince, aby křídu zatáhli hlouběji — povzdechne si, ale přijme tichý řetěz.',
+  'You describe hushing the nest without a claw finding stone — he bows because pilgrims cross without hearing a fight.':
+    'Popíšeš, jak jsi hnízdo utišil, aniž by dráp našel kámen — ukloní se, protože poutníci přejdou bez boje.',
+  'You show him the bound echo ward still humming on the chain link — he marks the tunnel sealed without sermon or shouted steel.':
+    'Ukážeš mu svázanou ozvěnovou ochranu, která pořád bzučí na článku řetězu — označí tunel jako zapečetěný bez kázání a bez křičené oceli.',
+  'You tell him the tunnel sleeps — he closes the claw rumor in the pilgrim ferry ledger.':
+    'Řekneš mu, že tunel spí — uzavře klepy o drápech v poutnické přívozní knize.',
+  'He asks you to stand one honest watch at the crossing — pilgrims read fear in empty chains.':
+    'Požádá tě, ať jednou poctivě hlídáš přechod — poutníci čtou strach v prázdných řetězech.',
+  'You gain 30 XP for telling Caldus the ferry is quiet.':
+    'Získáváš 30 XP za to, že jsi Caldusovi řekl, že přívoz ztichl.',
+  'Caldus closed the claw rumor in the ferry ledger — he asked you to stand one honest watch at the quiet crossing.':
+    'Caldus uzavřel klepy o drápech v přívozní knize — požádal tě, ať jednou poctivě hlídáš tichý přechod.',
+  'The corridor still breathes toward a quiet ferry — Caldus at the shrine still needs the word of how the nest slept.':
+    'Chodba pořád dýchá k tichému přívozu — Caldus ve svatyni pořád potřebuje slovo o tom, jak hnízdo usnulo.',
+  'The corridor still leads to a quiet ferry — Caldus asked you to stand one honest watch at the crossing.':
+    'Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.',
+  "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
+    'Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.',
+  'Caldus closed the quiet ferry watch — a hawker at Nib\'s stall still sells claw fright the nest already slept.':
+    'Caldus uzavřel tichou přívozní hlídku — šiřitel u Nibova stánku pořád prodává strach z drápů, i když hnízdo už usnulo.',
+  'Caldus closed the rumor tax — Nib\'s fence still wants one honest scheme against the brass chalk smugglers.':
+    'Caldus uzavřel daň z fám — Nibův plot pořád chce jeden poctivý plán proti pašerákům mosazné křídy.',
+  'Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.':
+    'Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.',
+  'Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.':
+    'Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.',
+  'Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.':
+    'Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.',
+  "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.":
+    'Caldus drží mosaznou cestu uzavřenou — zbylý strach je pojmenovaný a řeka neukázala žádné kupce, ale Nibův plot pořád chce případ zbylých klepů.',
+  'Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.':
+    'Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.',
+  'Nib\'s fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.':
+    'Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.',
+  'Nib\'s board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.':
+    'Nibova tabule pořád nese duchy mosazné křídy — vymysli plán proti zbývající pašerácké stezce.',
+  'Nib\'s board only carries pilgrim fear now — the brass road is closed, and leftover chalk ghosts are not fresh runners.':
+    'Nibova tabule teď nese jen poutnický strach — mosazná cesta je uzavřená a zbylí duchové křídy nejsou noví běžci.',
+  'The corridor still leads toward the Goblin Market — a hawker at Nib\'s fence still sells ferry claw rumors.':
+    'Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.',
+  'The corridor still leads to Nib\'s market fence — the brass chalk trail wants one honest invent.':
+    'Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.',
+  'Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.':
+    'Černá voda pořád šeptá kolem kamene. Mara v této chodbě pořád může pojmenovat hlubší tep pod kameny přívozu, kde se pořád smývá mosaz Zelené ruky.',
+  'Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus drží vrácený zvon u oltáře — slabé mosazné hučení pořád varuje poutníky. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus pečuje o svatyni v tichu, které ho znepokojuje — Ozvěnová stráž v kryptě zhasla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Caldus tře vryp na vráceném zvonu — ocel ukončila Ozvěnovou stráž a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Nib\'s stall still glitters — pilgrims still whisper about a bound warning charm, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — poutníci pořád šeptají o svázaném varovném amuletu a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'Nib\'s stall still glitters — muted brass from the hushed crypt haunt is not his price chalk, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'Nib\'s stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.':
+    'Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.',
+  'The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Kryptový podlahový glyf je tichý pod svázaným mosazným hučením — poutnické varování, ne zbraň. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'The current runs clearer — word already crossed that you bound the crypt haunt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Proud teče čistěji — slovo už přešlo, že jsi svázal kryptové strašidlo. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Černá voda pleská o kameny v podivném tichu — Ozvěnová stráž v kryptě zmlkla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.':
+    'Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.',
+  'The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.':
+    'Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.',
+  'The corridor still breathes under Mara\'s named fear — empty ferry chains after the brass road closed, not living claws.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.',
+  'Caldus keeps the brass road closed — leftover pilgrim fear is named and the snapped ferry lantern still waits on the river hook.':
+    'Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a zlomená přívozní lucerna pořád čeká na říčním háku.',
+  'Caldus keeps the brass road closed — a quiet ferry lantern now hangs on the snapped hook, and empty chains read as empty.':
+    'Caldus drží mosaznou cestu uzavřenou — tichá přívozní lucerna teď visí na zlomeném háku a prázdné řetězy se čtou jako prázdné.',
+  'Caldus keeps the brass road closed — pilgrims still hesitate at empty ferry chains after you left the snapped lantern unlit.':
+    'Caldus drží mosaznou cestu uzavřenou — poutníci pořád váhají u prázdných přívozních řetězů, když jsi nechal zlomenou lucernu nezapálenou.',
+  'The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still wants a quiet lamp.':
+    'Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád chce tichou lampu.',
+  'A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.':
+    'Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.',
+  'The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.':
+    'Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.',
+  'The corridor still breathes under Mara\'s named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — tichá přívozní lucerna teď visí na říčním háku a prázdné řetězy se čtou jako prázdné.',
+  'The corridor still breathes under Mara\'s named fear — empty ferry chains after you left the snapped lantern unlit.':
+    'Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.',
+  'Nib\'s board is quiet — the brass road is closed, and a quiet ferry lantern now hangs on the river hook.':
+    'Nibova tabule je tichá — mosazná cesta je uzavřená a tichá přívozní lucerna teď visí na říčním háku.',
+  'Nib\'s board still carries pilgrim fear — empty ferry chains after you left the snapped lantern unlit.':
+    'Nibova tabule pořád nese poutnický strach — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.',
+  'Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — tichá přívozní lucerna visí na háku protějšího břehu, ne v této kryptě.',
+  'Scraped brass dust still glints where the haunt fell — empty ferry chains still worry pilgrims after you left the lantern unlit.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou.',
+  'Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.':
+    'Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.',
+  'You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.':
+    'Tichý přívozní řetěz jsi už prohledal — zbylí kupci skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.',
+  'You hold the ferry stones until a pilgrim bell passes without clutching the rail.':
+    'Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.',
+  'You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.':
+    'Opřeš se o zahřátý kámen, kde už ocel zvonila — poutníci věří přechodu, protože tvá hlídka je vidět, ne schovaná.',
+  'Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger.':
+    'Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám.',
+  'You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon.':
+    'Zamumláš poutnické požehnání nad mokrou křídou — povinnost zpevní řetěz víc než další kázání.',
+  'You chalk three runes under the ferry lip — proof for yourself that the nest\'s echo stayed asleep.':
+    'Nakreslíš tři runy pod okraj přívozu — důkaz pro sebe, že ozvěna hnízda zůstala spát.',
+  'You pace the stones once — the crossing holds because someone living still cares to watch it.':
+    'Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.',
+  'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.':
+    'Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.',
+  'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.':
+    'Ocel v hlase mu vyprázdní křídový tác — Nib ti vyplatí zabavené fámové mince (18 zl) a plot ztichne od řečí o drápech.',
+  'The hawker ducks behind Nib\'s boards — you still know the grease scrape from the ferry watch; try again.':
+    'Šiřitel se schová za Nibova prkna — mastnou škrábanici z přívozní hlídky pořád znáš; zkus to znovu.',
+  'You gain 45 XP for stinging the ferry rumormonger.':
+    'Získáváš 45 XP za úder na přívozního šiřitele fám.',
+  'The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.':
+    'Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.',
+  'The brass road is closed — Lite and Normal both resolve free text through the engine.':
+    'Mosazná cesta je uzavřená — Lite i Normal řeší volný text přes engine.',
+  'You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.':
+    'Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.',
+  'Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.':
+    'Tvé čtení mastnoty zmapuje skrýš běžců pod třetím hřebíkem plotu — Nib ti podá 12 zl za ticho a jmenuje lucernovou stezku, kterou po setmění užívají.',
+  'The wet chalk trail frays behind Nib\'s boards — your ferry read still matters; try another angle.':
+    'Mokrá křídová stopa se za Nibovými prkny třepí — tvé čtení přívozu pořád platí; zkus jiný úhel.',
+  'You gain 20 XP for casing the brass chalk trail.':
+    'Získáváš 20 XP za prověření stopy mosazné křídy.',
+  'Invent your next move still holds — travel chips stay honest, or keep describing schemes in free text.':
+    'Vymysli další tah pořád platí — cestovní čipy zůstávají poctivé, nebo dál popisuj plány volným textem.',
+  'Nib\'s board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.':
+    'Nibova tabule teď nese jen poutnický strach — žádná mosaz se nehýbe, jen duchové mokré křídy a poctivá přívozní hlídka.',
+  'You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River and scout or listen; that read eases by one step while runners remember you cased the fence.':
+    'Připneš lucernový hák a stopu kopyt, které Nib pořád účtuje — stůj u Podzemní řeky a prozkoumej nebo naslouchej; to čtení se uvolní o krok, dokud si běžci pamatují, že jsi plot prověřil.',
+  'The brass road stays closed; you still own travel chips and every honest scheme in free text.':
+    'Mosazná cesta zůstává uzavřená; pořád máš cestovní čipy a každý poctivý plán ve volném textu.',
+  'No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after Caldus burned the gossip chalk.':
+    'Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.',
+  'Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.':
+    'Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.',
+  'She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.':
+    'Říká, že Caldus zapečetil skutečnou hrozbu — u přívozního řetězu se testy průzkumu a naslouchání uvolní o krok, dokud poutníci pořád věří prázdným hákům.',
+  'Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.':
+    'Mara už pojmenovala poutnický strach — prázdné přívozní řetězy a plotová křída, která předstírá, že drápy zůstaly.',
+  'Stand at the Underground River and scout or listen; her worry eases those reads by one step.':
+    'Stůj u Podzemní řeky a prozkoumej nebo naslouchej; její starost ty čtení uvolní o krok.',
+  'Mara withholds the pilgrim worry — try asking what still frightens them on the shrine road.':
+    'Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.',
+  'Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.':
+    'Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.',
+  'Black water hides who still trades brass — try another angle at the crossing.':
+    'Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel na přechodu.',
+  'Black water stays quiet — leftover buyers already quit; the snapped lantern hook still marks where runners left.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili; zlomený hák lucerny pořád značí, kudy běžci odešli.',
+  'Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili a zavěšená přívozní lucerna pořád drží.',
+  'Black water stays quiet — leftover buyers already quit, and the snapped ferry hook stays dark.':
+    'Černá voda zůstává tichá — zbylí kupci už skončili a zlomený přívozní hák zůstává temný.',
+  'Runners still duck when you lean too obvious — invent a quieter read on Nib\'s fence.':
+    'Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.',
+  'You already cased the runner cache; today\'s read still lands — travel chips stay honest, or keep inventing in free text.':
+    'Skrýš běžců už jsi prověřil; dnešní čtení pořád sedí — cestovní čipy zůstávají poctivé, nebo dál vymýšlej volným textem.',
+  'Trace a tighter scheme if you want Nib\'s hush coin to name a lantern path.':
+    'Sleduj těsnější plán, pokud chceš, aby Nibovo úplatné zlato jmenovalo lucernovou stezku.',
+  'Leftover brass buyers trade under the ferry chain at the Underground River':
+    'Zbylí mosazní kupci obchodují pod přívozním řetězem u Podzemní řeky',
+  'Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.':
+    'Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.',
+  'Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.':
+    'Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.',
+  'Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.':
+    'Vymysli další tah pořád platí; Lite i Normal vyhodnotí test dovednosti, až budeš stát na přechodu.',
+  'Caldus keeps the river ledger open by the altar — the silt-heart is still, and the shrine pages still need the word of how your Echo rite ended in the mud.':
+    'Caldus drží říční účetní knihu otevřenou u oltáře — bahenní srdce utichlo a svatynní stránky pořád potřebují slovo o tom, jak tvůj obřad ozvěny skončil v bahně.',
+  "Caldus closed the river ledger — he named a quiet pilgrim watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
+    'Caldus uzavřel říční účetní knihu — jmenoval tichou poutnickou hlídku v Potopené chodbě, než se Nibova plotová fáma na trhu zatvrdí.',
+  'Caldus closed the Green Hand river — Nib\'s market fence still carries wet brass gossip from the silt, and the shrine will burn that line when you bring proof.':
+    'Caldus uzavřel řeku Zelené ruky — Nibův tržní plot pořád nese mokré mosazné klepy z bahna a svatyně ten řádek spálí, až přineseš důkaz.',
+  'Wet chalk still streaks the flood stones. Caldus named a pilgrim watch here before market gossip hardens at the Goblin Market.':
+    'Mokrá křída pořád pruhuje kameny povodně. Caldus tu jmenoval poutnickou hlídku, než se tržní klepy na Gobliním trhu zatvrdí.',
+  "The corridor still breathes under the closed river war — Nib's fence at the Goblin Market wants the runner gossip the chalk still remembers.":
+    'Chodba pod uzavřenou říční válkou pořád dýchá — Nibův plot na Gobliním trhu chce klepy běžců, které si křída pořád pamatuje.',
+  'Black water still whispers past the stone. The silt-heart is still — Caldus at the shrine still needs the river word before the ledger can close.':
+    'Černá voda pořád šeptá kolem kamene. Bahenní srdce utichlo — Caldus ve svatyni pořád potřebuje říční slovo, než se kniha může uzavřít.',
+  'Black water still whispers past the stone. Mara named the silt-heart under the ferry stones — the Underground River still wants an answer.':
+    'Černá voda pořád šeptá kolem kamene. Mara pojmenovala bahenní srdce pod kameny přívozu — Podzemní řeka pořád chce odpověď.',
+  "The silt-heart lies still under the chain anchor — your crypt hush crossed Nib's Soft Ledger cut, and even the black water stopped counting pilgrims aloud.":
+    'Bahenní srdce leží tiše pod kotvou řetězu — tvé kryptové ticho přešlo Nibův výřez měkké účetní knihy a i černá voda přestala nahlas počítat poutníky.',
+  "The ferry stones carry a faint bell hum — bound warning memory sealed the silt-heart, and Caldus's pilgrims already whisper about the current that listens back.":
+    'Kameny přívozu nesou slabý zvonový bzukot — svázaná varovná vzpomínka uzavřela bahenní srdce a Caldusovi poutníci už šeptají o proudu, který naslouchá zpět.',
+  'Brass foam stains the slick stones where steel ended the echo-touched remnant — the silt-heart is still, and Green Hand gossip drifts back toward Nib\'s stall.':
+    'Mosazná pěna barví kluzké kameny tam, kde ocel ukončila zbytek zasažený ozvěnou — bahenní srdce utichlo a klepy Zelené ruky se vrací k Nibovu stánku.',
+  'Black water slaps the stones without waking another haunt — the silt-heart matched the silence you bought in the crypt.':
+    'Černá voda plácá o kameny, aniž by probudila další přízrak — bahenní srdce sladilo ticho, které jsi koupil v kryptě.',
+  'The named silt-heart no longer turns below the crossing — only the open crypt route and shrine roads still pull travelers onward.':
+    'Pojmenované bahenní srdce se pod přechodem už netočí — dál táhnou poutníky jen otevřená kryptová cesta a svatynní silnice.',
+  'You gain 40 XP for answering the silt-heart echo (steel).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (ocelí).',
+  'You gain 40 XP for answering the silt-heart echo (study).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (studiem).',
+  'You gain 40 XP for answering the silt-heart echo (memory).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (vzpomínkou).',
+  'You gain 40 XP for answering the silt-heart echo (quiet).':
+    'Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (tichem).',
+  'The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for another listen or steel.':
+    'Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na další naslouchání nebo ocel.',
+  'Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, and something brass-eyed may climb if you hesitate.':
+    'U kotvy řetězu vře mosazná pěna — bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo, a něco s mosaznýma očima může vylézt, pokud zaváháš.',
+  'The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite.':
+    'Pojmenované bahenní srdce se pod přechodem pořád točí — něco v bahně si pamatuje tvůj obřad ozvěny.',
+  'The shadow leaves a pinch of spark residue. Together with one green shard, it can imbue a weapon you already carry.':
+    'Stín po sobě zanechá špetku jiskrového zbytku. Spolu s jedním zeleným střepem jím lze očarovat zbraň, kterou už neseš.',
+  'Dueling (+2 damage).':
+    'Souboj (+2 poškození).',
   "Scratches around a stone panel mark the cellar's hidden passage.":
     'Škrábance kolem kamenného panelu označují skrytý průchod sklepa.',
   'A brass token stamped with a broken moon lies in the silt.':
@@ -439,12 +994,47 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Nová schopnost: můžeš rozdělit 2 body vlastností (+2 k jedné, nebo +1 ke dvěma).',
   ],
   [
+    /^New class features: (.+)\.$/i,
+    (_features) => `Nové schopnosti: ${localizeClassFeatureNames(_features)}.`,
+  ],
+  [/^Action Surge$/i, 'Akční vlna'],
+  [/^Extra Attack$/i, 'Extra útok'],
+  [/^Second Wind$/i, 'Druhý dech'],
+  [
+    /^Choose how to use your two ability points: \+2 to one ability or \+1 to each of two different abilities \(maximum 20\)\.$/i,
+    'Rozděl 2 body vlastností: +2 k jedné schopnosti, nebo +1 ke dvěma různým (maximum 20).',
+  ],
+  [
+    /^Choose how to use your two ability points before taking another turn\.$/i,
+    'Nejdřív rozděl 2 body vlastností — pak můžeš pokračovat v dalším tahu.',
+  ],
+  [
+    /^New spells learned or prepared: (.+)\.$/i,
+    (spells) => `Nová kouzla: ${spells}.`,
+  ],
+  [
+    /^Future progression \(not yet available in combat\): (.+)\.$/i,
+    (deferred) => `Budoucí postup (zatím ne v boji): ${deferred}.`,
+  ],
+  [
+    /^Quest accepted: silence the false tolls at the Moonbroken Landing\.$/i,
+    'Úkol přijat: utiš falešné mýto u Přístaviště zlomeného měsíce.',
+  ],
+  [
     /^You travel to (.+)\.$/i,
-    (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+    (place) => `Cestuješ do ${displayLocationGen(place, 'cs')}.`,
   ],
   [
     /^(.+?) is defeated\. You gain (\d+) XP\.?$/i,
     (name, amount) => `${displayCreature(name.trim(), 'cs')} je poražen. Získáváš ${amount} XP.`,
+  ],
+  [
+    /^(.+?) is defeated\.?$/i,
+    (name) => `${displayCreature(name.trim(), 'cs')} je poražen.`,
+  ],
+  [
+    /^You are already at the playable level cap\.?$/i,
+    'Už jsi na hratelném stropu úrovně.',
   ],
   [
     /^You gain (\d+) XP(?: for (.+?))?\.?$/i,
@@ -696,8 +1286,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Už jsi měl krátký odpočinek. Dopřej si dlouhý odpočinek ve sklepě, svatyni či na trhu, než znovu krátce odpočineš.',
   ],
   [
+    /^(.+)'s (.+) hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (name, _label, dmg, hp, max) =>
+      `${displayCreature(name, 'cs')} tě zasáhne za ${dmg}. Tvoje HP: ${hp}/${max}.`,
+  ],
+  [
     /^(.+) hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
     (name, dmg, hp, max) => `${displayCreature(name, 'cs')} tě zasáhne za ${dmg}. Tvoje HP: ${hp}/${max}.`,
+  ],
+  [
+    /^Combat shift — The Bell Chorus: the (?:Bell Warden|Strážce zvonu)'s shackled bells ring in a deafening chorus!?$/i,
+    'Změna boje — Sbor zvonů: spoutané zvony Strážce zvonu zazní ohlušujícím sborem!',
+  ],
+  [
+    /^The Silent Guardian gives way to a resonant assault — cover your ears and brace your will\.?$/i,
+    'Tichý strážce ustoupí zvučnému útoku — zakryj si uši a seber vůli.',
   ],
   [
     /^You take a long rest and recover (\d+) HP\.?$/i,
@@ -726,6 +1329,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^You take a short rest and recover (\d+) HP\. Your HP: (\d+)\/(\d+)\.?$/i,
     'Krátký odpočinek: obnovíš $1 životů. Životy: $2/$3.',
+  ],
+  [
+    /^You drink a healing potion and recover (\d+) HP\. Your HP: (\d+)\/(\d+)\.?$/i,
+    'Vypiješ léčivý lektvar a obnovíš $1 životů. Životy: $2/$3.',
   ],
   [
     /^Hit die: 1d(\d+) \+ Constitution\.?$/i,
@@ -774,11 +1381,41 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
+    /^(Investigation|Athletics|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    (skill, total, dc, outcome, detail) => {
+      const skillName = {
+        investigation: 'Pátrání',
+        athletics: 'Atletika',
+        stealth: 'Nenápadnost',
+        religion: 'Náboženství',
+        history: 'Historie',
+        nature: 'Příroda',
+        medicine: 'Lékařství',
+        survival: 'Přežití',
+        'animal handling': 'Zacházení se zvířaty',
+        insight: 'Vhled',
+        'sleight of hand': 'Šikovnost',
+        arcana: 'Mystika',
+      }[skill.toLowerCase()] ?? skill;
+      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const localizedDetail = detail
+        .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
+        .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).');
+      return `Test ${skillName}: ${total} proti ST ${dc} — ${verdict}.${localizedDetail}`;
+    },
+  ],
+  [
     /^You slip into the current and slam against the stones\. You take (\d+) damage\. Your HP: (\d+)\/(\d+)\.?$/i,
     (damage, hp, maxHp) => `Proud tě strhne a udeříš o kameny. Utrpíš ${damage} poškození. Životy: ${hp}/${maxHp}.`,
   ],
-  [/Saving throw — (\w+)\. DC (\d+)/i, 'Záchranný hod — $1. ST $2.'],
-  [/(.+) saving throw — (\w+)\. DC (\d+)/i, '$1 — záchranný hod na $2. ST $3.'],
+  [
+    /Saving throw — (\w+)\. DC (\d+)\.?/i,
+    (ability, dc) => `Záchranný hod — ${localizeAbilityName(ability)}. ST ${dc}.`,
+  ],
+  [
+    /(.+) saving throw — (\w+)\. DC (\d+)/i,
+    (label, ability, dc) => `${label} — záchranný hod na ${localizeAbilityName(ability)}. ST ${dc}.`,
+  ],
   [
     /Roll (\d+)(?:\/(\d+) \((advantage|disadvantage)\))? ([+\-]?\d+) total save modifier = (\d+) — (success|failure)/i,
     (natural, second, mode, modifier, total, outcome) => {
@@ -801,7 +1438,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     (amount, dice, name, hp, maxHp) => {
       const foe = displayCreature(name, 'cs');
       const dicePart = dice
-        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        ? ` (${dice.replace(/(\d+)d(\d+)/gi, '$1k$2').replace(/\bmodifier\b/gi, 'úprava')})`
         : '';
       return `Poškození ${amount}${dicePart}; ${foe} má ${hp}/${maxHp} životů.`;
     },
@@ -811,7 +1448,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     (amount, dice, name, hp, maxHp) => {
       const foe = displayCreature(name, 'cs');
       const dicePart = dice
-        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        ? ` (${dice.replace(/(\d+)d(\d+)/gi, '$1k$2').replace(/\bmodifier\b/gi, 'úprava')})`
         : '';
       const hpPart = maxHp ? `${hp}/${maxHp}` : hp;
       return `Poškození ${amount}${dicePart}; ${foe} má ${hpPart} životů.`;
@@ -819,8 +1456,110 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   ],
   [/^Damage (\d+)(.*)$/i, 'Poškození: $1$2'],
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
-  [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
+  [/^An enemy appears: (.+?)\.?$/i, (foe) => `Objevuje se nepřítel: ${displayCreature(foe, 'cs')}.`],
+  [
+    /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. You act first\.?$/i,
+    (you, foe, foeRoll) =>
+      `Iniciativa: ty ${you} (OBR), ${displayCreature(foe, 'cs')} ${foeRoll} (OBR). Hraješ první.`,
+  ],
+  [
+    /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. (.+) acts first\.?$/i,
+    (you, foe, foeRoll, actor) =>
+      `Iniciativa: ty ${you} (OBR), ${displayCreature(foe, 'cs')} ${foeRoll} (OBR). ${displayCreature(actor, 'cs')} jedná první.`,
+  ],
   [/^Initiative: (.*)$/i, 'Iniciativa: $1'],
+  [
+    /^You (advance|retreat) (\d+) ft — now (\d+) ft from (.+)\. Movement remaining: (\d+) ft\.?$/i,
+    (verb, steps, distance, foe, remaining) => {
+      const move = verb.toLowerCase() === 'retreat' ? 'Ustoupíš' : 'Přiblížíš se';
+      return `${move} o ${steps} stop — teď ${distance} stop od ${creatureGenitive(displayCreature(foe, 'cs'))}. Zbývá pohyb: ${remaining} stop.`;
+    },
+  ],
+  [
+    /^(.+)'s ranged attack misses\.?$/i,
+    (foe) => `${displayCreature(foe, 'cs')} mine střelou.`,
+  ],
+  [
+    /^(.+)'s ranged attack hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (foe, dmg, hp, maxHp) =>
+      `${displayCreature(foe, 'cs')} tě zasáhne střelou za ${dmg}. Tvoje HP: ${hp}/${maxHp}.`,
+  ],
+  [
+    /^(.+)'s attack misses\.?$/i,
+    (foe) => `${displayCreature(foe, 'cs')} mine.`,
+  ],
+  [
+    /^(.+)'s disadvantaged attack misses\. You keep your guard\.?$/i,
+    (foe) => `${foe} mine i s nevýhodou. Držíš kryt.`,
+  ],
+  [
+    /^(.+)'s attack misses despite advantage against you\.?$/i,
+    (foe) => `${foe} mine i přes výhodu proti tobě.`,
+  ],
+  [/^Quest complete\.?$/i, 'Úkol splněn.'],
+  [
+    /^Chapter complete: the shrine's bells fall silent\. You claim (\d+) gold from the vault and earn a clear route back to the surface\.?$/i,
+    (gold) =>
+      `Kapitola dokončena: zvony svatyně utichnou. Získáš ${gold} zlata z krypty a volnou cestu zpět na povrch.`,
+  ],
+  [
+    /^Return to Caldus at (?:the Shrine of the Forgotten|Svatyně zapomenutých) — he will want to hear how the Warden fell, and what still stirs beneath the quiet\.?$/i,
+    'Vrať se ke Caldusovi do Svatyně zapomenutých — bude chtít slyšet, jak Strážce padl a co se ještě hýbe pod tichem.',
+  ],
+  [
+    /^Caldus pays a shrine bounty of (\d+) gp for ending the Green Hand brass war\.?$/i,
+    (gp) => `Caldus vyplatí odměnu svatyně ${gp} zl za ukončení mosazné války Zelené ruky.`,
+  ],
+  [
+    /^(Hide|Cunning Action: Hide) — you melt into cover \(Stealth (\d+)\)\. Your next strike has advantage\.(.*)$/i,
+    (_label, total, note) =>
+      `Schováš se (Nenápadnost ${total}). Příští útok máš s výhodou.${note}`,
+  ],
+  [
+    /^(Hide|Cunning Action: Hide) — you fail to find cover \(Stealth (\d+)\)\. You are exposed\.(.*)$/i,
+    (_label, total, note) =>
+      `Nedaří se ti schovat (Nenápadnost ${total}). Jsi odhalený.${note}`,
+  ],
+  [
+    /^Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage\.?$/i,
+    'Do začátku tvého dalšího tahu mají útoky nepřátel, které vidíš, nevýhodu a tvé záchranné hody na Obratnost mají výhodu.',
+  ],
+  [/^There is no shop here\.?$/i, 'Tady žádný obchod není.'],
+  [/^closing the Green Hand campaign$/i, 'ukončení tažení Zelené ruky'],
+  [/^resolving the Echo Ward \((bound|silenced|fought)\)$/i, (_path) => 'vyřešení Ozvěnové stráže'],
+  [/^securing proof of the stolen shrine goods$/i, 'zajištění důkazu o ukradeném chrámovém zboží'],
+  [/^Combat opens at (\d+) ft\.?$/i, (distance) => `Boj začíná na ${distance} stop.`],
+  [/^Choose your next action\.?$/i, 'Zvol další akci.'],
+  [/^You end your turn\.?$/i, 'Ukončíš tah.'],
+  [
+    /^Second Wind restores (\d+) HP \(([^)]+)\)\. Your HP: (\d+)\/(\d+)\.?$/i,
+    (gained, dice, hp, maxHp) =>
+      `Druhý dech obnoví ${gained} životů (${dice.replace(/d/gi, 'k')}). Tvoje HP: ${hp}/${maxHp}.`,
+  ],
+  [/^Second Wind is available again\.?$/i, 'Druhý dech je znovu k dispozici.'],
+  [/^Action Surge! You can take another action this turn\.?$/i, 'Akční vlna! V tomto tahu můžeš provést další akci.'],
+  [/^Hit Dice left: (\d+) of (\d+)\.?$/i, 'Zbývá kostek životů: $1 z $2.'],
+  [
+    /^Defeated in combat\. You black out and wake at (.+) with 1 HP \((\d+)\/(\d+)\)\.?$/i,
+    (place, hp, maxHp) =>
+      `Porážka v boji. Omdlíš a probudíš se v ${displayLocation(place, 'cs')} s 1 životem (${hp}/${maxHp}).`,
+  ],
+  [
+    /^A wall of sound rolls from the pit — Wisdom save \(DC (\d+)\) to keep your footing as the chorus hits\.?$/i,
+    (dc) => `Z jámy se valí stěna zvuku — záchranný hod na Moudrost (ST ${dc}), abys udržel rovnováhu, když sbor udeří.`,
+  ],
+  [/^Bell Chorus — Wisdom saving throw!?$/i, 'Sbor zvonů — záchranný hod na Moudrost!'],
+  [
+    /^You grit through the reverberation; your mind stays sharp\.?$/i,
+    'Vydržíš doznívání; mysl ti zůstane ostrá.',
+  ],
+  [/^The kobold spits alchemical froth — dodge or burn!?$/i, 'Kobold plivne alchymistickou pěnu — uhni, nebo shoříš!'],
+  [/^You avoid the worst of the spittle\. You take no damage\.?$/i, 'Vyhneš se nejhoršímu z plivance. Neutrpíš žádné poškození.'],
+  [/^You avoid the worst of the spittle\.?$/i, 'Vyhneš se nejhoršímu z plivance.'],
+  [
+    /^Opportunity attack — (.+) lashes out as you withdraw\.?$/i,
+    (foe) => `Útok příležitosti — ${displayCreature(foe, 'cs')} udeří, když ustupuješ.`,
+  ],
 ];
 
 function localizeDiscoveryLine(line: string): string {
@@ -841,13 +1580,611 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
   if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
   const knownNarration = presentKnownNarrationLine(trimmed, locale);
-  if (knownNarration !== trimmed) return knownNarration;
+  if (knownNarration !== trimmed) {
+    return rewriteLeftoverCzechSkillProse(localizeEmbeddedSceneNames(knownNarration, locale));
+  }
   const arrival = displayArrivalBeat(trimmed, locale);
   if (arrival !== trimmed) return arrival;
-  return localizeMechanicsLine(line, locale);
+  const leftover = rewriteLeftoverCzechSkillProse(trimmed);
+  if (leftover !== trimmed) return leftover;
+  return rewriteLeftoverCzechSkillProse(localizeMechanicsLine(line, locale));
+}
+
+export function rewriteLeftoverCzechSkillProse(line: string): string {
+  const attempt = line.match(/^Pokus o (.+) selže\.?$/i);
+  if (attempt) {
+    const action = leftoverActionCs(attempt[1]);
+    return action ? `Pokus ${action} selže.` : line;
+  }
+  const careful = line.match(/^Pozorně (.+) — okamžik ti přeje\.?$/i);
+  if (careful) {
+    const action = leftoverActionCs(careful[1]);
+    return action ? `Pozorně ${action} — okamžik ti přeje.` : line;
+  }
+  const trying = line.match(/^Zkoušíš (.+), ale pokus se nepovede\.?$/i);
+  if (trying) {
+    const action = leftoverActionCs(trying[1]);
+    return action ? `Zkoušíš ${action}, ale pokus se nepovede.` : line;
+  }
+  const unknown = line.match(/^Zkoušíš: ([^.]+)\./);
+  if (unknown) {
+    const foldedUnknown = unknown[1].toLowerCase();
+    const action = leftoverActionCs(unknown[1])
+      ?? (
+        foldedUnknown.includes('tábora banditů') || foldedUnknown.includes('tábora loupežníků')
+          ? 'cestu do Tábora loupežníků'
+          : null
+      );
+    if (action) return line.replace(`Zkoušíš: ${unknown[1]}.`, `Zkoušíš: ${action}.`);
+  }
+  return line;
+}
+
+function leftoverActionCs(action: string): string | null {
+  const folded = action.trim().toLowerCase();
+  const mapped: Record<string, string> = {
+    'persuade rell to drop the toll': 'přesvědčit Rella, ať pustí mýto',
+    'negotiate a deal about the green hand brass': 'domluvit obchod o mosazi Zelené ruky',
+    'disarm the glyph trap': 'zneškodnit glyfovou past',
+    'bind the echo ward': 'svázat Ozvěnovou stráž',
+    'bind the ozvěnová stráž': 'svázat Ozvěnovou stráž',
+    'silence the echo ward with intimidation': 'umlčet Ozvěnovou stráž zastrašením',
+    'pay the scavengers off': 'vyplatit sběrače',
+  };
+  return mapped[folded] ?? null;
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "Mara's lantern steadies. She already heard the shrine bells quiet — Caldus knows the Bell Warden fell.":
+    "Mařina lucerna se ustálí. Už slyšela, že zvony svatyně ztichly — Caldus ví, že Strážce zvonu padl.",
+  "Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.":
+    "Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — pomalejší teď, když kryptové varování zmizelo.",
+  "Mara names the pulse at last: a silt-heart under the ferry stones — jealous of the warning you silenced in the crypt.":
+    "Mara konečně pojmenuje tep: bahenní srdce pod kameny přívozu — žárlí na varování, které jsi v kryptě umlčel.",
+  "Walk the corridor to the Underground River if you want the water to remember what you did in the crypt.":
+    "Projdi chodbou k Podzemní řece, pokud chceš, aby si voda pamatovala, co jsi udělal v kryptě.",
+  "Spend muted brass dust on Play before the next Stealth beat that cannot echo, or walk the waterway if something still stirs in the silt.":
+    "Utrať ztlumený mosazný prach na Hře před dalším krokem Nenápadnosti, který nesmí ozvěnu, nebo projdi vodní cestu, pokud se v bahně ještě něco hýbe.",
+  "Scraped brass dust ghosts the slick stones — steel ended the haunt below, and the river carries that blade-work back toward Caldus.":
+    "Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a řeka nese tu práci čepele zpět ke Caldusovi.",
+  "Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart tests whether blade-work is your only tongue here.":
+    "U kotvy řetězu se sbírá mosazná pěna — ocel už ukončila jeden přízrak a bahenní srdce zkouší, jestli je tu tvým jediným jazykem práce čepele.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for another listen or steel.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na další naslouchání nebo ocel.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for bound memory, your Echo charm, or steel.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na svázanou vzpomínku, amulet ozvěny, nebo ocel.",
+  "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant waits for a quiet crossing or muted brass dust.":
+    "Bahenní srdce drží rytmus, který jsi zachytil — sbírá se pěna a zbytek zasažený ozvěnou čeká na tichý přechod nebo ztlumený mosazný prach.",
+  "The silt-heart drums under the ferry stones — bound crypt memory still rides the current, and the pulse asks whether pilgrims hear it again.":
+    "Bahenní srdce bubnuje pod kameny přívozu — svázaná kryptová vzpomínka pořád jede s proudem a tep se ptá, jestli ho poutníci znovu uslyší.",
+  "Black water slaps the stones in a jealous hush — the silt-heart turns where you erased the crypt warning, hungry for a quiet answer.":
+    "Černá voda plácá o kameny v žárlivém tichu — bahenní srdce se otáčí tam, kde jsi smazal kryptové varování, a hladoví po tiché odpovědi.",
+  "Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, and something brass-eyed may climb if you hesitate.":
+    "U kotvy řetězu vře mosazná pěna — bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo, a něco s mosaznýma očima může vylézt, pokud zaváháš.",
+  "The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite.":
+    "Pojmenované bahenní srdce se pod přechodem pořád točí — něco v bahně si pamatuje tvůj obřad ozvěny.",
+  "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt your crypt rite left jealous in the mud.":
+    "Zachytíš rytmus bahenního srdce — tentokrát to není mince sběračů, ale přízrak, který tvůj kryptový obřad nechal v bahně žárlit.",
+  "An echo-touched remnant turns below; listen again to name what the crypt steel changed, or strike before it climbs.":
+    "Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než vyleze.",
+  "An echo-touched remnant turns below; answer it with bound memory, your Echo charm, or steel.":
+    "Dole se otáčí zbytek zasažený ozvěnou; odpověz svázanou vzpomínkou, amuletem ozvěny, nebo ocelí.",
+  "An echo-touched remnant turns below; answer it with a quiet crossing or muted brass dust.":
+    "Dole se otáčí zbytek zasažený ozvěnou; odpověz tichým přechodem nebo ztlumeným mosazným prachem.",
+  "An echo-touched remnant turns below; listen again, or strike what rises from the mud.":
+    "Dole se otáčí zbytek zasažený ozvěnou; znovu poslouchej, nebo udeř na to, co stoupá z bahna.",
+  "The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed tests whether you still hear your own warning.":
+    "Tep jednou ujede a pak se zdvojnásobí — u kotvy řetězu se sbírá pěna a něco s mosaznýma očima zkouší, jestli ještě slyšíš vlastní varování.",
+  "Listen again while the rhythm is named, or strike before the remnant climbs.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo udeř, než zbytek vyleze.",
+  "Listen again while the rhythm is named, or answer with bound memory or steel.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo odpověz svázanou vzpomínkou či ocelí.",
+  "Listen again while the rhythm is named, or spend muted brass dust before the quiet crossing.":
+    "Znovu poslouchej, dokud je rytmus pojmenovaný, nebo utrať ztlumený mosazný prach před tichým přechodem.",
+  "Nib's Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite.":
+    "Nibův výřez měkké účetní knihy taky naslouchá — kameny přívozu ještě neskončily s počítáním tvého obřadu ozvěny.",
+  "Caldus still wants river proof sealed before pilgrims lose the bell's hum.":
+    "Caldus pořád chce zapečetěný říční důkaz, než poutníci přijdou o bzukot zvonu.",
+  "Brass foam boils up — an echo-touched scavenger remnant claws out of the silt-heart, angry that steel already ended the crypt warning.":
+    "Mosazná pěna vře — z bahenního srdce se vydrápe zbytek sběrače zasažený ozvěnou, rozzlobený, že ocel už ukončila kryptové varování.",
+  "You strike the churning silt — something small and brass-eyed surges up to meet the blade.":
+    "Udeříš do vířícího bahna — něco malého s mosaznýma očima vyrazí vstříc čepeli.",
+  "You map how the silt-heart borrows your crypt outcome — the current eases when you name what changed.":
+    "Zmapuješ, jak si bahenní srdce půjčuje výsledek z krypty — proud povolí, když pojmenuješ, co se změnilo.",
+  "The pulse keeps turning — steel may be the only language it answers now.":
+    "Tep se pořád točí — ocel může být jediný jazyk, kterému teď odpoví.",
+  "The silt-heart answers your bound warning — memory rides the black water like a pilgrim bell.":
+    "Bahenní srdce odpoví na tvé svázané varování — vzpomínka jede po černé vodě jako poutnický zvon.",
+  "It settles without kobold claws; Caldus will feel the hum you kept.":
+    "Uklidní se bez koboldích drápů; Caldus ucítí bzukot, který jsi udržel.",
+  "The pulse slips your grasp — steel or a hushed step may still calm it.":
+    "Tep ti vyklouzne — ocel nebo tichý krok ho ještě mohou uklidnit.",
+  "You slip through the silt-heart's rhythm without waking another haunt — the silence you bought in the crypt buys this crossing too.":
+    "Proklouzneš rytmem bahenního srdce, aniž bys probudil další přízrak — ticho, které jsi koupil v kryptě, koupí i tento přechod.",
+  "The pulse ripples anyway — try the quiet crossing again, or spend muted brass dust if you still carry it.":
+    "Tep se přesto zavlní — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, pokud ho ještě neseš.",
+  "The crossing hush crosses Nib's cut on the ledger — market heat eases a finger-width.":
+    "Ticho přechodu přejde Nibův výřez v knize — tržní napětí povolí o šířku prstu.",
+  "Steel ends the echo-touched scavenger — the silt-heart foams once, then stills.":
+    "Ocel ukončí sběrače zasaženého ozvěnou — bahenní srdce jednou zpění a pak ztichne.",
+  "Washed shrine brass yields 10 gp from the settling silt.":
+    "Smytá chrámová mosaz vydá 10 zl z usazujícího se bahna.",
+  "You gain 40 XP for answering the silt-heart echo (steel).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (ocelí).",
+  "You gain 40 XP for answering the silt-heart echo (study).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (studiem).",
+  "You gain 40 XP for answering the silt-heart echo (memory).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (vzpomínkou).",
+  "You gain 40 XP for answering the silt-heart echo (quiet).":
+    "Získáváš 40 XP za zodpovězení ozvěny bahenního srdce (tichem).",
+  "Caldus listens to how the Underground River finally matched your crypt rite.":
+    "Caldus vyslechne, jak Podzemní řeka konečně sladila tvůj kryptový obřad.",
+  "Steel ended the echo-touched remnant — he closes the ledger without asking whose blade warmed the foam, and warns that market gossip will taste of wet brass awhile.":
+    "Ocel ukončila zbytek zasažený ozvěnou — uzavře knihu, aniž by se ptal, čí čepel zahřála pěnu, a varuje, že tržní klepy ještě chvíli budou chutnat mokrou mosazí.",
+  "Bound warning memory matched the ferry stones — he marks the pilgrim bell hum in the shrine ledger and refuses another scavenger brawl.":
+    "Svázaná varovná vzpomínka sladila kameny přívozu — zapíše poutnický zvon do svatynní knihy a odmítne další rvačku se sběrači.",
+  "Crypt hush bought the crossing — he closes the river ledger knowing Nib's cut went cold when the silt-heart slept under your muted steps.":
+    "Kryptové ticho koupilo přechod — uzavře říční knihu s vědomím, že Nibův výřez vychladl, když bahenní srdce usnulo pod tvými ztlumenými kroky.",
+  "The named silt-heart went still after your Echo Ward — he scratches the last Green Hand brass trail from the river pages.":
+    "Pojmenované bahenní srdce utichlo po tvé Ozvěnové stráži — vyškrtne z říčních stránek poslední mosaznou stopu Zelené ruky.",
+  "Caldus pays 10 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 10 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Caldus pays 15 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 15 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Caldus pays 14 gp for closing the river ledger at the shrine coffer.":
+    "Caldus vyplatí 14 zl za uzavření říční účetní knihy ze svatynní pokladny.",
+  "Smugglers are not the only pilgrims' worry now — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens. Mara will read wet chalk if you ask about the pier.":
+    "Pašeráci už nejsou jedinou starostí poutníků — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma zatvrdí. Mara přečte mokrou křídu, pokud se zeptáš na molo.",
+  "You gain 60 XP for closing the river ledger with Caldus.":
+    "Získáváš 60 XP za uzavření říční účetní knihy s Caldusem.",
+  "You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass and runner gossip (8 gp) proves the corridor still breathes under the war's end.":
+    "Sleduješ čerstvou mokrou křídu tam, kde poutníci křižují povodeň — útržek poctivé mosazi a klepy běžců (8 zl) dokazují, že chodba pod koncem války pořád dýchá.",
+  "Nib's fence will want this rumor at the Goblin Market when you are ready for coin, not steel.":
+    "Nibův plot bude chtít tuto fámu na Gobliním trhu, až budeš připraven na mince, ne na ocel.",
+  "Mara's lantern catches your eye — ask her about the pilgrim pier while the chalk is still wet.":
+    "Mařina lucerna ti zachytí pohled — zeptej se jí na poutní molo, dokud je křída ještě mokrá.",
+  "The flood hides who's still using the corridor — you mark the risk, but the chalk stays unread. Try the market fence line or ask Mara before the watch hardens.":
+    "Povodeň skrývá, kdo chodbu pořád užívá — označíš riziko, ale křída zůstane nepřečtená. Zkus tržní plotovou linii, nebo se zeptej Mary, než se hlídka zatvrdí.",
+  "You gain 45 XP for walking Caldus's pilgrim watch.":
+    "Získáváš 45 XP za projití Caldusovy poutnické hlídky.",
+  "You are already at the playable level cap.":
+    "Už jsi na hratelném stropu úrovně.",
+  "Nib leans close over the stall — pilgrim-watch gossip still rides the market air.":
+    "Nib se nakloní blíž nad stánek — klepy z poutnické hlídky pořád visí ve vzduchu trhu.",
+  "Runners whisper that shrine brass stopped moving through the silt, but loose fence chalk behind his boards still sells rumors to anyone with coin.":
+    "Běžci šeptají, že chrámová mosaz přestala putovat bahnem, ale uvolněná plotová křída za jeho prkny pořád prodává fámy každému s mincí.",
+  "He heard you walked Caldus's corridor watch — his claws still, but not surprised you traced wet chalk before asking him.":
+    "Slyšel, že jsi prošel Caldusovu hlídku v chodbě — drápy má klidné, ale nepřekvapí ho, že jsi sledoval mokrou křídu, než ses ho zeptal.",
+  "He taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk.":
+    "Poklepe na uvolněné prkno plotu za stánkem — pováleční poutníci pořád kupují fámy psané mokrou mosaznou křídou.",
+  "You gain 25 XP for hearing Nib's market fence line.":
+    "Získáváš 25 XP za vyslechnutí Nibovy tržní plotové linie.",
+  "Behind Nib's stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip that shrine brass died in the silt, even though the Green Hand river is closed.":
+    "Za Nibovým stánkem sloupneš úlomek mokré mosazné křídy — pořád teplý poutnickými klepy, že chrámová mosaz zemřela v bahně, i když je řeka Zelené ruky uzavřená.",
+  "Rust flakes on the chalk smell like the steel that ended your Echo Ward.":
+    "Rezavé vločky na křídě voní ocelí, která ukončila tvou Ozvěnovou stráž.",
+  "Bound warning memory makes the chalk hum faintly — Caldus should read it before market runners copy it.":
+    "Svázaná varovná vzpomínka nechá křídu slabě bzučet — Caldus by ji měl přečíst, než ji tržní běžci opíšou.",
+  "Crypt-quiet steps let you lift the chalk without a nail snag — pilgrims will not hear you prying.":
+    "Kryptově tiché kroky ti dovolí zvednout křídu bez zachycení o hřebík — poutníci tě při páčení neuslyší.",
+  "Honest brass dust in the groove is worth 12 gp to a shrine clerk.":
+    "Poctivý mosazný prach v drážce má pro svatynního písaře cenu 12 zl.",
+  "A rusted nail bites your glove (−1 HP) — the chalk smears unread, but you know it is still there.":
+    "Rezavý hřebík kousne do rukavice (−1 život) — křída se rozmaže nepřečtená, ale víš, že tam pořád je.",
+  "The pick slips — the chalk stays hidden until you try again with a steadier hand.":
+    "Paklíč sklouzne — křída zůstane skrytá, dokud to nezkusíš znovu jistější rukou.",
+  "You have no Green Hand courier mark to show. Nib's fence runners want a real brand, tools, or a careful search — not an empty claim.":
+    "Nemáš kurýrský znak Zelené ruky, který bys mohl ukázat. Nibovi plotoví běžci chtějí skutečnou značku, nářadí nebo opatrné hledání — ne prázdné tvrzení.",
+  "You do not know Guidance — search the board with plain care or another approach.":
+    "Neznáš Vedení — prohledej prkno obyčejnou opatrností nebo jiným přístupem.",
+  "The real courier mark eases the fence runners.":
+    "Skutečný kurýrský znak uklidní plotové běžce.",
+  "Fence runners still flinch from the landing steel — the board is harder to lift.":
+    "Plotoví běžci se pořád trhnou před ocelí z přistání — prkno se zvedá hůř.",
+  "The courier lie is still being tested — Nib's fence does not loosen for a bluff.":
+    "Kurýrská lež se pořád zkouší — Nibův plot se kvůli blafu neuvolní.",
+  "Quiet landing trust loosens Nib's fence a notch.":
+    "Tichá důvěra z přistání uvolní Nibův plot o kousek.",
+  "You gain 30 XP for securing Nib's wet brass chalk.":
+    "Získáváš 30 XP za zajištění Nibovy mokré mosazné křídy.",
+  "Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.":
+    "Caldus seškrábne mokrou mosaznou křídu do svatynní knihy a spálí řádek fámy, který poutníci opisovali.",
+  "Bound warning memory matches the chalk scrape — he notes your Echo mercy kept the fence board from waking kobold claws twice.":
+    "Svázaná varovná vzpomínka sladí škrábanec křídy — zapíše, že tvá ozvěnová milost nenechala prkno plotu dvakrát probudit koboldí drápy.",
+  "He hears how crypt silence let you lift the chalk without market steel — Nib's runners lose their headline by morning.":
+    "Slyší, jak ti kryptové ticho dovolilo zvednout křídu bez tržní oceli — Nibovi běžci přijdou o titulek do rána.",
+  "Steel that ended the Echo Ward still tastes in the chalk — Caldus pays the gossip bounty without asking whose blade warmed the foam.":
+    "Ocel, která ukončila Ozvěnovou stráž, je v křídě pořád cítit — Caldus vyplatí odměnu za klepy, aniž by se ptal, čí čepel zahřála pěnu.",
+  "The Green Hand river is closed; the last fence chalk dies here so honest pilgrims stop paying rumor tax.":
+    "Řeka Zelené ruky je uzavřená; poslední plotová křída tu umírá, aby poctiví poutníci přestali platit daň z fám.",
+  "Caldus pays 18 gp from the coffer and tells you the shrine road is yours until a real threat names itself — not another brass ledger.":
+    "Caldus vyplatí 18 zl z pokladny a řekne ti, že svatynní cesta je tvoje, dokud se nepojmenuje skutečná hrozba — ne další mosazná kniha.",
+  "You gain 45 XP for sealing the market gossip with Caldus.":
+    "Získáváš 45 XP za zapečetění tržních klepů s Caldusem.",
+  "Ash from the burned chalk drifts toward the ferry stones — Caldus hears kobold claws scratching silt under the crossing where rumor tax hid their nest.":
+    "Popel ze spálené křídy vane ke kamenům přívozu — Caldus slyší koboldí drápy škrábat bahno pod přechodem, kde daň z fám skrývala jejich hnízdo.",
+  "Objective: travel to the Underground River and scout the breach before pilgrims cross blind.":
+    "Cíl: dojdi k Podzemní řece a prozkoumej průlom, než poutníci přejdou naslepo.",
+  "Caldus burned the rumor chalk — kobold claws still stir under the ferry stones, and pilgrims need the threat named.":
+    "Caldus spálil fámovou křídu — koboldí drápy se pořád hýbou pod kameny přívozu a poutníci potřebují hrozbu pojmenovat.",
+  "Caldus burned Nib's rumor chalk — kobold claws still scratch silt under the ferry stones. Pilgrims need the river scouted before they cross blind.":
+    "Caldus spálil Nibovu fámovou křídu — koboldí drápy pořád škrábou bahno pod kameny přívozu. Poutníci potřebují řeku prozkoumat, než přejdou naslepo.",
+  "Caldus keeps the burned chalk ash by the ledger — the ferry nest is open, and the shrine waits on how you quiet the kobolds under the stones.":
+    "Caldus drží popel ze spálené křídy u knihy — přívozní hnízdo je otevřené a svatyně čeká, jak utišíš koboldy pod kameny.",
+  "The ferry nest is quiet, but Caldus still needs the shrine word of how you quelled the silt breach.":
+    "Přívozní hnízdo utichlo, ale Caldus pořád potřebuje svatynní slovo o tom, jak jsi bahenní průlom utišil.",
+  "Nib's fence went quiet after Caldus burned the rumor chalk — shrine brass talk no longer sells, but ferry pilgrims still fear claws in the silt.":
+    "Nibův plot ztichl, když Caldus spálil fámovou křídu — řeči o chrámové mosazi už nejdou na odbyt, ale přívozní poutníci se pořád bojí drápů v bahně.",
+  "The corridor still breathes toward the Underground River — kobold claws scratch under the ferry stones after the rumor chalk burned.":
+    "Chodba pořád dýchá k Podzemní řece — koboldí drápy škrábou pod kameny přívozu, když fámová křída shořela.",
+  "The silt-heart is still, but kobold claws scratch under the ferry stones — the burned rumor chalk woke a nest pilgrims still cross above.":
+    "Bahenní srdce utichlo, ale koboldí drápy škrábou pod kameny přívozu — spálená fámová křída probudila hnízdo, nad nímž poutníci pořád přecházejí.",
+  "The tunnel under the ferry chain is open — kobolds wait in the nest that rumor tax hid.":
+    "Tunel pod přívozním řetězem je otevřený — koboldi čekají v hnízdě, které daň z fám skrývala.",
+  "The ferry stones are quiet again — the kobold nest slept after you quelled the silt breach.":
+    "Kameny přívozu znovu ztichly — koboldí hnízdo usnulo, když jsi bahenní průlom utišil.",
+  "Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board while Nib sold fence chalk.":
+    "Mara sleduje mokré stopy drápů podél kamenů řetězu — koboldi kopali za fámovým prknem, zatímco Nib prodával plotovou křídu.",
+  "She marks which ferry link still hides their tunnel mouth; your next river scout should read easier.":
+    "Označí, který přívozní článek pořád skrývá ústí jejich tunelu; příští říční průzkum by se měl číst snáz.",
+  "Your pilgrim watch already logged runner gossip — she folds that into her chalk map.":
+    "Tvá poutnická hlídka už zapsala klepy běžců — ona je zanese do své křídové mapy.",
+  "Silt clouds the tunnel mouth — try again when Mara or Caldus briefed you better.":
+    "Bahno zakrývá ústí tunelu — zkus to znovu, až tě Mara nebo Caldus lépe poučí.",
+  "Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole when market gossip masked their digging.":
+    "Pod přívozním řetězem najdeš bahenní tunel — koboldi syčí nad chrámovou křídou, kterou ukradli, když tržní klepy maskovaly jejich kopání.",
+  "Deal, buy them off, or fight before pilgrims cross.":
+    "Smlouvej, vyplať je, nebo bojuj, než poutníci přejdou.",
+  "Steel already woke this silt once — claws stay restless; stealth alone will not sleep them.":
+    "Ocel tohle bahno už jednou probudila — drápy zůstávají neklidné; samotná nenápadnost je neusne.",
+  "The nest will not bargain — your crypt silence still rings in their chalk-scratched ears.":
+    "Hnízdo nebude smlouvat — tvé kryptové ticho jim pořád zní v uších poškrábaných křídou.",
+  "Your bound echo warning can ward the mouth if Religion still answers at the ferry stones.":
+    "Tvé svázané ozvěnové varování může ochránit ústí, pokud Náboženství u kamenů přívozu pořád odpoví.",
+  "Kobolds rake the tunnel mouth with rusted picks over stolen shrine chalk.":
+    "Koboldi hrabou ústí tunelu rezavými krumpáči nad ukradenou chrámovou křídou.",
+  "The kobold nest breaks — stolen shrine chalk spills into the black water.":
+    "Koboldí hnízdo se láme — ukradená chrámová křída se sype do černé vody.",
+  "You gain 15 gp from their silt cache.":
+    "Získáváš 15 zl z jejich bahenní skrýše.",
+  "You gain 55 XP for quelling the ferry silt breach (fought).":
+    "Získáváš 55 XP za utišení bahenního průlomu u přívozu (bojem).",
+  "The Underground River ferry stones go still — Caldus can tell pilgrims the real threat slept.":
+    "Kameny přívozu na Podzemní řece ztichnou — Caldus může poutníkům říct, že skutečná hrozba usnula.",
+  "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, or steel.":
+    "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, nebo ocelí.",
+  "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel.":
+    "Ustoupíš od přívozního řetězu. Bahenní tunel pořád dýchá — vrať se se slovy, mincemi, utišením, nebo ocelí.",
+  "Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.":
+    "Caldus zapíše, jak skutečné drápy pod kameny přívozu usnuly, když klepová křída shořela.",
+  "You name the steel that broke the nest — he thanks you while remarking how loud claws echoed.":
+    "Pojmenuješ ocel, která hnízdo zlomila — poděkuje ti a poznamená, jak hlasitě drápy duněly.",
+  "You bargained the nest into silence — he marks the deal in the shrine book without sermon.":
+    "Smlouváním jsi hnízdo utišil — zapíše dohodu do svatynní knihy bez kázání.",
+  "You admit the kobolds took coin to drag chalk deeper — he sighs but accepts a quiet chain.":
+    "Přiznáš, že koboldi vzali mince, aby křídu zatáhli hlouběji — povzdechne si, ale přijme tichý řetěz.",
+  "You describe hushing the nest without a claw finding stone — he bows because pilgrims cross without hearing a fight.":
+    "Popíšeš, jak jsi hnízdo utišil, aniž by dráp našel kámen — ukloní se, protože poutníci přejdou bez boje.",
+  "You show him the bound echo ward still humming on the chain link — he marks the tunnel sealed without sermon or shouted steel.":
+    "Ukážeš mu svázanou ozvěnovou ochranu, která pořád bzučí na článku řetězu — označí tunel jako zapečetěný bez kázání a bez křičené oceli.",
+  "You tell him the tunnel sleeps — he closes the claw rumor in the pilgrim ferry ledger.":
+    "Řekneš mu, že tunel spí — uzavře klepy o drápech v poutnické přívozní knize.",
+  "He asks you to stand one honest watch at the crossing — pilgrims read fear in empty chains.":
+    "Požádá tě, ať jednou poctivě hlídáš přechod — poutníci čtou strach v prázdných řetězech.",
+  "You gain 30 XP for telling Caldus the ferry is quiet.":
+    "Získáváš 30 XP za to, že jsi Caldusovi řekl, že přívoz ztichl.",
+  "Caldus closed the claw rumor in the ferry ledger — he asked you to stand one honest watch at the quiet crossing.":
+    "Caldus uzavřel klepy o drápech v přívozní knize — požádal tě, ať jednou poctivě hlídáš tichý přechod.",
+  "The corridor still breathes toward a quiet ferry — Caldus at the shrine still needs the word of how the nest slept.":
+    "Chodba pořád dýchá k tichému přívozu — Caldus ve svatyni pořád potřebuje slovo o tom, jak hnízdo usnulo.",
+  "The corridor still leads to a quiet ferry — Caldus asked you to stand one honest watch at the crossing.":
+    "Chodba pořád vede k tichému přívozu — Caldus tě požádal, ať jednou poctivě hlídáš přechod.",
+  "Nib's fence stays quiet after the ferry nest slept — pilgrims still talk, but the claw rumor lost its heat.":
+    "Nibův plot zůstává tichý, když přívozní hnízdo usnulo — poutníci pořád mluví, ale klepy o drápech ztratily žár.",
+  "Caldus closed the quiet ferry watch — a hawker at Nib's stall still sells claw fright the nest already slept.":
+    "Caldus uzavřel tichou přívozní hlídku — šiřitel u Nibova stánku pořád prodává strach z drápů, i když hnízdo už usnulo.",
+  "Caldus closed the rumor tax — Nib's fence still wants one honest scheme against the brass chalk smugglers.":
+    "Caldus uzavřel daň z fám — Nibův plot pořád chce jeden poctivý plán proti pašerákům mosazné křídy.",
+  "Caldus keeps the brass road closed — Mara in the corridor can still name leftover pilgrim fear, and the river still wants a buyer search.":
+    "Caldus drží mosaznou cestu uzavřenou — Mara v chodbě pořád může pojmenovat zbylý poutnický strach a řeka pořád chce hledání kupců.",
+  "Caldus keeps the brass road closed — Mara already named leftover pilgrim fear, and the river still wants a buyer search.":
+    "Caldus drží mosaznou cestu uzavřenou — Mara už pojmenovala zbylý poutnický strach a řeka pořád chce hledání kupců.",
+  "Caldus keeps the brass road closed — leftover pilgrim fear is named and the river showed no buyers. Empty ferry chains still worry pilgrims.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a řeka neukázala žádné kupce. Prázdné přívozní řetězy pořád trápí poutníky.",
+  "Caldus keeps the brass road closed — leftover fear is named and the river showed no buyers, but Nib's fence still wants a leftover gossip case.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý strach je pojmenovaný a řeka neukázala žádné kupce, ale Nibův plot pořád chce případ zbylých klepů.",
+  "Caldus keeps the brass road closed — the river already showed no buyers, and Mara in the corridor can still name leftover pilgrim fear.":
+    "Caldus drží mosaznou cestu uzavřenou — řeka už neukázala žádné kupce a Mara v chodbě pořád může pojmenovat zbylý poutnický strach.",
+  "Nib's fence still hides a hawker selling claw fright — Caldus sealed the real threat, but rumor tax still walks the stall.":
+    "Nibův plot pořád skrývá šiřitele, který prodává strach z drápů — Caldus zapečetil skutečnou hrozbu, ale daň z fám pořád chodí stánkem.",
+  "Nib's board still carries brass chalk ghosts — invent a scheme against the remaining smuggler path.":
+    "Nibova tabule pořád nese duchy mosazné křídy — vymysli plán proti zbývající pašerácké stezce.",
+  "Nib's board only carries pilgrim fear now — the brass road is closed, and leftover chalk ghosts are not fresh runners.":
+    "Nibova tabule teď nese jen poutnický strach — mosazná cesta je uzavřená a zbylí duchové křídy nejsou noví běžci.",
+  "The corridor still leads toward the Goblin Market — a hawker at Nib's fence still sells ferry claw rumors.":
+    "Chodba pořád vede k Goblinímu trhu — šiřitel u Nibova plotu pořád prodává přívozní klepy o drápech.",
+  "The corridor still leads to Nib's market fence — the brass chalk trail wants one honest invent.":
+    "Chodba pořád vede k Nibovu tržnímu plotu — stopa mosazné křídy chce jeden poctivý vymyšlený plán.",
+  "Black water still whispers past the stone. Mara in this corridor can still name the deeper pulse under the ferry stones, where Green Hand brass still washes.":
+    "Černá voda pořád šeptá kolem kamene. Mara v této chodbě pořád může pojmenovat hlubší tep pod kameny přívozu, kde se pořád smývá mosaz Zelené ruky.",
+  "Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus drží vrácený zvon u oltáře — slabé mosazné hučení pořád varuje poutníky. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus pečuje o svatyni v tichu, které ho znepokojuje — Ozvěnová stráž v kryptě zhasla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Caldus rubs a nick on the returned bell — steel ended the Echo Ward, and Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Caldus tře vryp na vráceném zvonu — ocel ukončila Ozvěnovou stráž a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Nib's stall still glitters — pilgrims still whisper about a bound warning charm, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — poutníci pořád šeptají o svázaném varovném amuletu a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "Nib's stall still glitters — muted brass from the hushed crypt haunt is not his price chalk, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — ztlumená mosaz z umlčeného kryptového strašidla není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "Nib's stall still glitters — muted brass from the crypt haunt you broke in steel is not his price chalk, and Mara still hears a deeper pulse at the Underground River.":
+    "Nibův pult se pořád leskne — ztlumená mosaz z kryptového strašidla, které jsi zlomil ocelí, není jeho cenová křída a Mara pořád slyší hlubší tep u Podzemní řeky.",
+  "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, not a weapon. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Kryptový podlahový glyf je tichý pod svázaným mosazným hučením — poutnické varování, ne zbraň. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Krypta je zvláštně němá. Tam, kde zpívala Ozvěnová stráž, odpovídá jen studený kámen — Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "The current runs clearer — word already crossed that you bound the crypt haunt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Proud teče čistěji — slovo už přešlo, že jsi svázal kryptové strašidlo. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt. Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Černá voda pleská o kameny v podivném tichu — Ozvěnová stráž v kryptě zmlkla. Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "Scraped brass dust ghosts the slick stones — steel ended the haunt below, and Mara in the corridor still hears a deeper pulse under the ferry stones.":
+    "Setřený mosazný prach straší na kluzkých kamenech — ocel ukončila přízrak dole a Mara v chodbě pořád slyší hlubší tep pod kameny přívozu.",
+  "The corridor still breathes toward Mara — pilgrims still fear empty ferry chains after the brass road closed.":
+    "Chodba pořád dýchá k Maře — poutníci se pořád bojí prázdných přívozních řetězů, když se mosazná cesta uzavřela.",
+  "The corridor still breathes under Mara's named fear — empty ferry chains after the brass road closed, not living claws.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy po uzavření mosazné cesty, ne živé drápy.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and a search still names the closed road.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a hledání pořád jmenuje uzavřenou cestu.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still marks where runners left.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.",
+  "Caldus keeps the brass road closed — leftover pilgrim fear is named and the snapped ferry lantern still waits on the river hook.":
+    "Caldus drží mosaznou cestu uzavřenou — zbylý poutnický strach je pojmenovaný a zlomená přívozní lucerna pořád čeká na říčním háku.",
+  "Caldus keeps the brass road closed — a quiet ferry lantern now hangs on the snapped hook, and empty chains read as empty.":
+    "Caldus drží mosaznou cestu uzavřenou — tichá přívozní lucerna teď visí na zlomeném háku a prázdné řetězy se čtou jako prázdné.",
+  "Caldus keeps the brass road closed — pilgrims still hesitate at empty ferry chains after you left the snapped lantern unlit.":
+    "Caldus drží mosaznou cestu uzavřenou — poutníci pořád váhají u prázdných přívozních řetězů, když jsi nechal zlomenou lucernu nezapálenou.",
+  "The ferry stones stay quiet — leftover brass buyers already quit, and the snapped lantern hook still wants a quiet lamp.":
+    "Kameny přívozu zůstávají tiché — zbylí mosazní kupci už skončili a zlomený hák lucerny pořád chce tichou lampu.",
+  "A quiet lantern hangs on the snapped ferry hook — empty chains read as empty, not hiding claws.":
+    "Tichá lucerna visí na zlomeném přívozním háku — prázdné řetězy se čtou jako prázdné, ne jako úkryt drápů.",
+  "The snapped ferry hook stays dark — pilgrims still hesitate at empty chains after you left the lantern unlit.":
+    "Zlomený přívozní hák zůstává temný — poutníci pořád váhají u prázdných řetězů, když jsi lucernu nechal nezapálenou.",
+  "The corridor still breathes under Mara's named fear — a quiet ferry lantern now hangs on the river hook, and empty chains read as empty.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — tichá přívozní lucerna teď visí na říčním háku a prázdné řetězy se čtou jako prázdné.",
+  "The corridor still breathes under Mara's named fear — empty ferry chains after you left the snapped lantern unlit.":
+    "Chodba pořád dýchá pod Mařiným pojmenovaným strachem — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+  "Nib's board is quiet — the brass road is closed, and a quiet ferry lantern now hangs on the river hook.":
+    "Nibova tabule je tichá — mosazná cesta je uzavřená a tichá přívozní lucerna teď visí na říčním háku.",
+  "Nib's board still carries pilgrim fear — empty ferry chains after you left the snapped lantern unlit.":
+    "Nibova tabule pořád nese poutnický strach — prázdné přívozní řetězy, když jsi nechal zlomenou lucernu nezapálenou.",
+  "Scraped brass dust still glints where the haunt fell — a quiet ferry lantern hangs on the far-bank hook, not in this crypt.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — tichá přívozní lucerna visí na háku protějšího břehu, ne v této kryptě.",
+  "Scraped brass dust still glints where the haunt fell — empty ferry chains still worry pilgrims after you left the lantern unlit.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou.",
+  "The crypt side remains open to you.":
+    "Strana krypty ti zůstává otevřená.",
+  "You already crossed these links — the crypt side remains open to you.":
+    "Tyto články už jsi přešel — strana krypty ti zůstává otevřená.",
+  "No fresh buyers — a quiet lantern already hangs on the snapped ferry hook, and empty chains read as empty.":
+    "Žádní noví kupci — tichá lucerna už visí na zlomeném přívozním háku a prázdné řetězy se čtou jako prázdné.",
+  "No fresh buyers — the snapped ferry hook stays dark after you left the lantern unlit.":
+    "Žádní noví kupci — zlomený přívozní hák zůstává temný, když jsi lucernu nechal nezapálenou.",
+  "Caldus names what leftover fear still is: empty ferry chains and a snapped lantern hook. Buy a lamp from Nib, repair scrap at the river, or tell him pilgrims can walk without it.":
+    "Caldus pojmenuje, čím zbylý strach pořád je: prázdné přívozní řetězy a zlomený lucernový hák. Kup lampu od Niba, oprav šrot u řeky, nebo mu řekni, že poutníci můžou jít bez ní.",
+  "Nib wraps a squat ferry lantern and takes 6 gp. Hang it on the snapped hook at the Underground River.":
+    "Nib zabalí podsaditou přívozní lucernu a vezme 6 zl. Zavěs ji na zlomený hák u Podzemní řeky.",
+  "A quiet lantern hangs on the snapped ferry hook — pilgrims can see the empty chains are empty, not hiding claws.":
+    "Tichá lucerna visí na zlomeném přívozním háku — poutníci vidí, že prázdné řetězy jsou prázdné, ne úkryt drápů.",
+  "You tell Caldus pilgrims can walk the ferry without a lantern. He nods, but empty chains still make them hesitate after dark.":
+    "Řekneš Caldusovi, že poutníci můžou přívoz projít bez lucerny. Přikývne, ale prázdné řetězy je po setmění pořád nechávají váhat.",
+  "You hold back and do nothing — the game state is unchanged.":
+    "Zůstaneš stát a nic neuděláš — stav hry se nemění.",
+  "Caldus glances toward the river road — he heard a quiet ferry lantern now holds on the snapped hook, and empty chains read as empty.":
+    "Caldus pohlédne k říční cestě — slyšel, že tichá přívozní lucerna teď drží na zlomeném háku a prázdné řetězy se čtou jako prázdné.",
+  "Caldus keeps the brass road closed — he heard you left the snapped ferry lantern unlit, and pilgrims still hesitate at empty chains.":
+    "Caldus drží mosaznou cestu uzavřenou — slyšel, že jsi nechal zlomenou přívozní lucernu nezapálenou a poutníci pořád váhají u prázdných řetězů.",
+  "She heard a quiet ferry lantern now hangs on the snapped hook — pilgrims can see the empty chains are empty.":
+    "Slyšela, že tichá přívozní lucerna teď visí na zlomeném háku — poutníci vidí, že prázdné řetězy jsou prázdné.",
+  "She still hears pilgrims hesitate at empty ferry chains after you left the lantern unlit.":
+    "Pořád slyší, jak poutníci váhají u prázdných přívozních řetězů, když jsi lucernu nechal nezapálenou.",
+  "He heard a quiet lantern now hangs on the snapped ferry hook — leftover claw rumors lost their dark.":
+    "Slyšel, že tichá lucerna teď visí na zlomeném přívozním háku — zbylé drápové šeptandy přišly o tmu.",
+  "He heard you left the snapped ferry lantern unlit — empty chains still worry pilgrim purses after dark.":
+    "Slyšel, že jsi nechal zlomenou přívozní lucernu nezapálenou — prázdné řetězy po setmění pořád trápí poutnické měšce.",
+  "You gain 25 XP for hanging the quiet ferry lantern.":
+    "Získáváš 25 XP za zavěšení tiché přívozní lucerny.",
+  "Scraped brass dust still glints where the haunt fell — the brass road is closed, and leftover pilgrim fear lives on the far bank, not in this crypt.":
+    "Setřený mosazný prach se pořád leskne tam, kde přízrak padl — mosazná cesta je uzavřená a zbylý poutnický strach žije na protějším břehu, ne v této kryptě.",
+  "You already searched the quiet ferry chain — leftover buyers quit, and the snapped lantern hook still marks where runners left.":
+    "Tichý přívozní řetěz jsi už prohledal — zbylí kupci skončili a zlomený hák lucerny pořád označuje, odkud běžci odešli.",
+  "You hold the ferry stones until a pilgrim bell passes without clutching the rail.":
+    "Držíš kameny přívozu, dokud poutnický zvon neprojde, aniž by se někdo chytil zábradlí.",
+  "You lean on the warmed stone where steel already rang — pilgrims trust the crossing because your guard is visible, not hidden.":
+    "Opřeš se o zahřátý kámen, kde už ocel zvonila — poutníci věří přechodu, protože tvá hlídka je vidět, ne schovaná.",
+  "Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger.":
+    "Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám.",
+  "You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon.":
+    "Zamumláš poutnické požehnání nad mokrou křídou — povinnost zpevní řetěz víc než další kázání.",
+  "You chalk three runes under the ferry lip — proof for yourself that the nest's echo stayed asleep.":
+    "Nakreslíš tři runy pod okraj přívozu — důkaz pro sebe, že ozvěna hnízda zůstala spát.",
+  "You pace the stones once — the crossing holds because someone living still cares to watch it.":
+    "Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.",
+  "The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.":
+    "Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.",
+  "Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.":
+    "Ocel v hlase mu vyprázdní křídový tác — Nib ti vyplatí zabavené fámové mince (18 zl) a plot ztichne od řečí o drápech.",
+  "The hawker ducks behind Nib's boards — you still know the grease scrape from the ferry watch; try again.":
+    "Šiřitel se schová za Nibova prkna — mastnou škrábanici z přívozní hlídky pořád znáš; zkus to znovu.",
+  "You gain 45 XP for stinging the ferry rumormonger.":
+    "Získáváš 45 XP za úder na přívozního šiřitele fám.",
+  "The brass road is closed — on Normal, free text still resolves through the engine if you invent schemes; Lite stays on prepared chips.":
+    "Mosazná cesta je uzavřená — v režimu Normal volný text pořád prochází enginem, pokud vymýšlíš plány; Lite zůstává u připravených čipů.",
+  "The brass road is closed — Lite and Normal both resolve free text through the engine.":
+    "Mosazná cesta je uzavřená — Lite i Normal řeší volný text přes engine.",
+  "You tie the brass chalk smear to a repeat runner — Nib pays 12 gp to keep the fence quiet and points you at the lantern path they use after dark.":
+    "Spojíš šmouhu mosazné křídy s opakovaným běžcem — Nib ti vyplatí 12 zl, aby plot zůstal tichý, a ukáže lucernovou stezku, kterou po setmění užívají.",
+  "Your grease read maps the runner cache under the third fence nail — Nib slides you 12 gp hush coin and names which lantern path they use after dark.":
+    "Tvé čtení mastnoty zmapuje skrýš běžců pod třetím hřebíkem plotu — Nib ti podá 12 zl za ticho a jmenuje lucernovou stezku, kterou po setmění užívají.",
+  "The wet chalk trail frays behind Nib's boards — your ferry read still matters; try another angle.":
+    "Mokrá křídová stopa se za Nibovými prkny třepí — tvé čtení přívozu pořád platí; zkus jiný úhel.",
+  "You gain 20 XP for casing the brass chalk trail.":
+    "Získáváš 20 XP za prověření stopy mosazné křídy.",
+  "Invent your next move still holds — travel chips stay honest, or keep describing schemes in free text.":
+    "Vymysli další tah pořád platí — cestovní čipy zůstávají poctivé, nebo dál popisuj plány volným textem.",
+  "Nib's board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.":
+    "Nibova tabule teď nese jen poutnický strach — žádná mosaz se nehýbe, jen duchové mokré křídy a poctivá přívozní hlídka.",
+  "You pin the lantern hook and hoof-scrape Nib still bills — stand at the Underground River and scout or listen; that read eases by one step while runners remember you cased the fence.":
+    "Připneš lucernový hák a stopu kopyt, které Nib pořád účtuje — stůj u Podzemní řeky a prozkoumej nebo naslouchej; to čtení se uvolní o krok, dokud si běžci pamatují, že jsi plot prověřil.",
+  "The brass road stays closed; you still own travel chips and every honest scheme in free text.":
+    "Mosazná cesta zůstává uzavřená; pořád máš cestovní čipy a každý poctivý plán ve volném textu.",
+  "No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after Caldus burned the gossip chalk.":
+    "Žádní noví kupci — jen zanesené stopy kopyt a zlomený přívozní lucernový hák tam, kde běžci skončili, když Caldus spálil klepovou křídu.",
+  "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.":
+    "Mara jmenuje, čeho se poutníci pořád bojí: prázdné přívozní řetězy a plotovou křídu, která předstírá, že drápy zůstaly.",
+  "She says Caldus sealed the real threat — at the ferry chain, scout and listen checks ease by one while pilgrims still trust empty hooks.":
+    "Říká, že Caldus zapečetil skutečnou hrozbu — u přívozního řetězu se testy průzkumu a naslouchání uvolní o krok, dokud poutníci pořád věří prázdným hákům.",
+  "Mara already named the pilgrim fear — empty ferry chains and fence chalk pretending claws remain.":
+    "Mara už pojmenovala poutnický strach — prázdné přívozní řetězy a plotová křída, která předstírá, že drápy zůstaly.",
+  "Stand at the Underground River and scout or listen; her worry eases those reads by one step.":
+    "Stůj u Podzemní řeky a prozkoumej nebo naslouchej; její starost ty čtení uvolní o krok.",
+  "Mara withholds the pilgrim worry — try asking what still frightens them on the shrine road.":
+    "Mara zadrží poutnickou starost — zkus se zeptat, čeho se pořád bojí na svatynní cestě.",
+  "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.":
+    "Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel, nebo se zeptej Mary, čeho se poutníci bojí.",
+  "Black water hides who still trades brass — try another angle at the crossing.":
+    "Černá voda skrývá, kdo pořád obchoduje s mosazí — zkus jiný úhel na přechodu.",
+  "Black water stays quiet — leftover buyers already quit; the snapped lantern hook still marks where runners left.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili; zlomený hák lucerny pořád značí, kudy běžci odešli.",
+  "Black water stays quiet — leftover buyers already quit, and the hung ferry lantern still holds.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili a zavěšená přívozní lucerna pořád drží.",
+  "Black water stays quiet — leftover buyers already quit, and the snapped ferry hook stays dark.":
+    "Černá voda zůstává tichá — zbylí kupci už skončili a zlomený přívozní hák zůstává temný.",
+  "Runners still duck when you lean too obvious — invent a quieter read on Nib's fence.":
+    "Běžci se pořád schovají, když se opřeš příliš zjevně — vymysli tišší čtení Nibova plotu.",
+  "You already cased the runner cache; today's read still lands — travel chips stay honest, or keep inventing in free text.":
+    "Skrýš běžců už jsi prověřil; dnešní čtení pořád sedí — cestovní čipy zůstávají poctivé, nebo dál vymýšlej volným textem.",
+  "Trace a tighter scheme if you want Nib's hush coin to name a lantern path.":
+    "Sleduj těsnější plán, pokud chceš, aby Nibovo úplatné zlato jmenovalo lucernovou stezku.",
+  "Leftover brass buyers trade under the ferry chain at the Underground River":
+    "Zbylí mosazní kupci obchodují pod přívozním řetězem u Podzemní řeky",
+  "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.":
+    "Cestuj k Podzemní řece na mapě nebo v řadě čipů a pak ve volném textu hledej nebo naslouchej kupcům.",
+  "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.":
+    "Vymysli další tah pořád platí; Normal vyhodnotí test dovednosti, až budeš stát na přechodu.",
+  "Invent your next move still holds; Lite and Normal both resolve the skill check once you stand at the crossing.":
+    "Vymysli další tah pořád platí; Lite i Normal vyhodnotí test dovednosti, až budeš stát na přechodu.",
+  "You break from the silt-heart surge — the echo-touched remnant still churns below the ferry stones.":
+    "Ustoupíš z přívalu bahenního srdce — zbytek zasažený ozvěnou se pod kameny přívozu pořád zmítá.",
+  "The remnant drags itself back under the silt. Catch your breath, then try again.":
+    "Zbytek se odtáhne zpět pod bahno. Popadni dech a zkus to znovu.",
+  "A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.":
+    "Běžec Zelené ruky tě pozná jako platícího zákazníka. Později nabídne zapečetěný tip za 2 zl — zákazník, ne nepřítel — a řekne, že Výřez měkké účetní knihy se otevírá za mince, ne za ocel.",
+  "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.":
+    "Otevřeš měkce vázanou knihu pod světlem křídy. Trasy chrámové mosazi míří na sever bez falešných zvonů.",
+  "The pages name The North Brass Yard — Vex's fence stacks the stolen shrine metal there.":
+    "Stránky jmenují Severní mosazný dvůr — Vexův překupník tam skládá ukradený chrámový kov.",
+  "Customer rates list hush gold for Vex — coin still buys a quieter deal than steel.":
+    "Zákaznické sazby uvádějí Vexovo úplatečné zlato — mince pořád koupí tišší dohodu než ocel.",
+  "Objective: travel to The North Brass Yard and end Vex's brass racket — negotiate, buy hush, investigate for Caldus, or fight.":
+    "Cíl: vydej se na Severní mosazný dvůr a ukonči Vexův mosazný racket — vyjednávej, zaplať mlčení, vyšetři pro Calduse, nebo bojuj.",
+  "Wagon ruts pack green-hand chalk around stacked shrine brass.":
+    "Kola vozů zadupala křídu Zelené ruky kolem naskládané chrámové mosazi.",
+  "Vex watches alarms and manifests — disable, deal, investigate, or fight.":
+    "Vex hlídá poplachy a manifesty — zneškodni je, jednej, vyšetřuj, nebo bojuj.",
+  "Vex has heard the pier was threatened — deal harder, show no empty brand, or fight.":
+    "Vex slyšel, že molo bylo ohroženo — jednej tvrději, neukazuj prázdnou značku, nebo bojuj.",
+  "Vex will test a courier brand that never came with a true introduction.":
+    "Vex vyzkouší kurýrní značku, která nikdy nepřišla se skutečným představením.",
+  "The culvert still smells of ink and brass dust. The ledger named Vex's yard — wagon ruts packed with green-hand chalk lead north.":
+    "Kanál pořád voní inkoustem a mosazným prachem. Kniha jmenovala Vexův dvůr — koleje vozů s křídou Zelené ruky vedou na sever.",
+  "Broken-moon chalk marks a warehouse above black water. Sera guards shrine brass in a pier crate — bargain, buy, investigate, or steel.":
+    "Křída zlomeného měsíce značí sklad nad černou vodou. Sera hlídá chrámovou mosaz v bedně na molu — smlouvej, kup, vyšetřuj, nebo tas ocel.",
+  "You count out 12 gp. Vex pockets the hush and orders the north brass wagons stopped.":
+    "Odpočítáš 12 zl. Vex schová úplatek a nařídí zastavit severní vozy s mosazí.",
+  "Customer rates from the Soft Ledger kept the price honest.":
+    "Zákaznické sazby z měkké účetní knihy udržely cenu poctivou.",
+  "You gain 75 XP for ending the Green Hand brass racket (bought).":
+    "Získáváš 75 ZK za ukončení mosazného racketu Zelené ruky (vykoupením).",
+  "The Green Hand's north brass road is broken for now — Caldus will want word at the shrine.":
+    "Severní mosazná cesta Zelené ruky je prozatím zlomená — Caldus bude chtít zprávu ve svatyni.",
+  "A Soft Ledger scrap still names one pier warehouse: The Broken Moon Wharf — the last shrine-brass crate under a broken-moon mark.":
+    "Útržek z měkké účetní knihy pořád jmenuje jeden sklad na molu: Molo zlomeného měsíce — poslední bedna chrámové mosazi pod značkou zlomeného měsíce.",
+  "Objective: travel to The Broken Moon Wharf. Negotiate with Sera, buy the crate hush, investigate seals for Caldus, or fight — your Vex path changes the pier.":
+    "Cíl: vydej se na Molo zlomeného měsíce. Vyjednávej se Serou, zaplať mlčení za bednu, vyšetři pečetě pro Calduse, nebo bojuj — tvůj postup proti Vexovi mění molo.",
+  "You count out 12 gp. The captain's second pockets the heat and waves the tents quiet.":
+    "Odpočítáš 12 zl. Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.",
+  "You gain 40 XP for settling the Bandit Camp Green Hand fallout (paid).":
+    "Získáváš 40 ZK za vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením).",
+  "settling the Bandit Camp Green Hand fallout (paid)":
+    "vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením)",
+  "The Bandit Camp stops hunting Green Hand brass — for now.":
+    "Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.",
+  "The Echo Ward still hums — bind or silence it.":
+    "Ozvěnová stráž stále hučí — svaž ji, nebo umlč.",
+  "The Ozvěnová stráž still hums — bind or silence it.":
+    "Ozvěnová stráž stále hučí — svaž ji, nebo umlč.",
+  "Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in the Forgotten Crypt, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.":
+    "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
+  "Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in Zapomenutá krypta, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.":
+    "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
+  "The captain's second keeps a hand on their purse. Coin or steel may still settle it.":
+    "Zástupce kapitána drží ruku na měšci. Mince nebo ocel to ještě mohou vyřešit.",
+  "Camp scrap still names brass that never reached the pier — it washes The Underground River where kobold scavengers pick shrine marks from the silt.":
+    "Táborový šrot pořád jmenuje mosaz, která se na molo nedostala — vyplavuje ji Podzemní řeka, kde koboldí sběrači loví chrámové značky z nánosu.",
+  "Objective: from the Goblin Market, travel to the Shrine of the Forgotten, then the Sunken Corridor, then the Underground River — bargain, buy them off, recover seals for Caldus, or fight.":
+    "Cíl: z Gobliního trhu jdi do Svatyně zapomenutých, pak Potopenou chodbou k Podzemní řece — smlouvej, vyplať je, získej pečetě pro Calduse, nebo bojuj.",
+  "Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass stopped walking his fences.":
+    "Nib prodává amulety mezi řečmi o molu — bedna na Mole zlomeného měsíce je uzavřená a mosaz zlomeného měsíce už nechodí přes jeho ploty.",
+  "Caldus tends the shrine knowing the Broken Moon Wharf went dark — the north brass road broke at the pier before the river mud stirred.":
+    "Caldus hlídá svatyni s vědomím, že Molo zlomeného měsíce ztichlo — severní mosazná cesta se zlomila na molu dřív, než se pohnulo říční bahno.",
+  "Caldus tends the shrine knowing Molo zlomeného měsíce went dark — the north brass road broke at the pier before the river mud stirred.":
+    "Caldus hlídá svatyni s vědomím, že Molo zlomeného měsíce ztichlo — severní mosazná cesta se zlomila na molu dřív, než se pohnulo říční bahno.",
+  "Market noise goes on; Nib hawks charms under the quiet after Caldus heard the Bell Warden fell.":
+    "Hluk trhu pokračuje; Nib vychvaluje amulety v tichu poté, co Caldus slyšel, že Strážce zvonu padl.",
+  "Market noise goes on. Nib sells charms under the quiet after the Vault, still measuring you for the ledger bargain he closed.":
+    "Hluk trhu pokračuje. Nib prodává amulety v tichu po Komnatě a pořád tě měří kvůli dohodě o knize, kterou uzavřel.",
+  "Market noise goes on, but Nib keeps glancing toward the shrine — news of the Vault silence has reached him.":
+    "Hluk trhu pokračuje, ale Nib pořád pokukuje ke svatyni — zpráva o tichu v Komnatě se k němu donesla.",
+  "investigate the crate seals":
+    "prohlédnout pečeti na bedně",
+  "Wax seals smear — try words, coin, or steel.":
+    "Voskové pečeti se rozmažou — zkus slova, mince, nebo ocel.",
+  "THE CRATE SEALS":
+    "PEČETI NA BEDNĚ",
+  "Sera names crate hush without warmth: 10 gp buys the last broken-moon crate (customer rate from the Soft Ledger).. A real social attempt is DC 13. Say you pay if you agree, investigate the seals, or draw steel.":
+    "Sera bez vřelosti jmenuje cenu za mlčení: 10 zl koupí poslední bednu zlomeného měsíce (zákaznická sazba z měkké účetní knihy). Skutečný sociální pokus má SO 13. Řekni, že platíš, pokud souhlasíš, vyšetři pečeti, nebo tas ocel.",
+  "You count out 10 gp. Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.":
+    "Odpočítáš 10 zl. Sera schová úplatek a odemkne bednu zlomeného měsíce kvůli tichému šrotu.",
+  "You count out 10 gp. The scavengers melt into the tunnels and leave the silt crate.":
+    "Odpočítáš 10 zl. Sběrači zmizí v tunelech a nechají bednu v nánosu.",
+  "You gain 35 XP for settling the river brass scavengers (paid).":
+    "Získáváš 35 ZK za vyřízení říčních sběračů mosazi (zaplacením).",
+  "settling the river brass scavengers (paid)":
+    "vyřízení říčních sběračů mosazi (zaplacením)",
+  "The Underground River silt goes quiet — no more Green Hand brass in the current.":
+    "Nános Podzemní řeky ztichne — v proudu už není mosaz Zelené ruky.",
+  "The Green Hand brass road is broken from landing to river — Caldus at the Shrine of the Forgotten will close this war with real consequences.":
+    "Mosazná cesta Zelené ruky je zlomená od přístaviště k řece — Caldus ve Svatyni zapomenutých tuto válku uzavře se skutečnými následky.",
+  "Objective: return to Caldus. How you settled tolls, yard, pier, camp, and river shapes the shrine's judgment.":
+    "Cíl: vrať se ke Caldusovi. To, jak jsi vyřídil mýto, dvůr, molo, tábor a řeku, utváří úsudek svatyně.",
+  "Customer rates from the Soft Ledger kept the pier price honest.":
+    "Zákaznické sazby z měkké účetní knihy udržely cenu na molu poctivou.",
+  "You gain 50 XP for closing the Broken Moon Wharf crate (bought).":
+    "Získáváš 50 ZK za uzavření bedny na Mole zlomeného měsíce (vykoupením).",
+  "The last Green Hand shrine-brass crate is settled — the broken-moon pier goes quiet.":
+    "Poslední bedna chrámové mosazi Zelené ruky je vyřízená — molo zlomeného měsíce ztichne.",
+  "Camp runners already whisper that the Green Hand pier went quiet — the Bandit Camp will want a word about the brass that used to move through their tents.":
+    "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor loupežníků bude chtít slovo o mosazi, která dřív procházela jejich stany.",
+  "Objective: travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second.":
+    "Cíl: vydej se do Tábora loupežníků. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
+  "closing the Broken Moon Wharf crate (bought)":
+    "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
+  "closing Molo zlomeného měsíce crate (bought)":
+    "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
+  "ending the Green Hand brass racket (bought)":
+    "ukončení mosazného racketu Zelené ruky (vykoupením)",
   "The scribe's chalk tip has already been spent.": "Radu z písařových poznámek už jsi využil.",
   "Caldus taps the rhythm he already taught from the Warden's toll lore — you already used that coaching; it will not ease another save.": "Caldus vyťuká známý rytmus Strážcových zvonů. Jeho radu už jsi využil, další záchranný hod ti neusnadní.",
   "Level 3+ boss fight.": "Souboj se strážcem pro 3. a vyšší úroveň.",
@@ -930,6 +2267,14 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Mara pozná, že tě tvor ve vodě vylekal. Radí ti dávat pozor, kdyby v chodbě něco zaútočilo.',
   'Light: you touch a wet stone and bright light floods the flooded corridor. Your next Perception check has advantage.':
     'Světlo: dotkneš se mokrého kamene a zatopenou chodbu zaplaví jas. Další test Vnímání máš s výhodou.',
+  'Light: an object you touch sheds bright light in a 20-foot radius. There is no darkness on this map, so your next Perception check has advantage.':
+    'Světlo: předmět, kterého se dotkneš, září jasným světlem v okruhu 6 metrů. Na této mapě není tma, takže další test Vnímání máš s výhodou.',
+  'Mage Hand: a spectral hand appears within 30 feet. It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage.':
+    'Mágova ruka: do 9 metrů se objeví přízračná ruka. Batoh neunese, takže další test Obratnosti při manipulaci s předmětem máš s výhodou.',
+  'You are already at full health.':
+    'Už máš plné zdraví.',
+  'You have no usable potion.':
+    'Nemáš použitelný lektvar.',
   'In the bright light, claw-wet prints race toward the Shrine of the Forgotten — you can follow that disturbance to the shrine doors.':
     'V jasném světle mokré otisky drápů míří ke Svatyni zapomenutých — můžeš sledovat ten rušivý pohyb ke dveřím svatyně.',
   'Mara will want to know you faced what follows the water.':
@@ -1072,6 +2417,40 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Obrať se na Niba kvůli ukradenému chrámovému zvonu — přesvědčování, blaf, hrozba nebo výměna účetní knihy, pokud jsi ji získal.',
   'Travel to the Goblin Market and press Nib for the stolen shrine bell.':
     'Vydej se na Gobliní trh a obrať se na Niba kvůli ukradenému chrámovému zvonu.',
+  'The bandit captain falls. You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.':
+    'Velitel loupežníků padne. Sebereš účetní knihu, která bandity spojuje s ukradeným chrámovým zbožím, a získáš 20 zlatých.',
+  'You seize a ledger tying the bandits to stolen shrine goods and claim 20 gold.':
+    'Sebereš účetní knihu, která bandity spojuje s ukradeným chrámovým zbožím, a získáš 20 zlatých.',
+  'The shrine feels settled, yet Caldus watches the door — he still waits to hear how the Bell Warden fell.':
+    'Svatyně působí uklidněně, ale Caldus hlídá dveře — pořád čeká, až uslyší, jak Strážce zvonu padl.',
+  "Caldus listens as you describe the Bell Warden's fall. Relief softens his face.":
+    'Caldus poslouchá, jak popisuješ pád Strážce zvonu. Úleva mu změkčí tvář.',
+  'Caldus reads the quiet in your face before you finish speaking — he knows the Warden fell.':
+    'Caldus ti z ticha ve tváři vyčte, že Strážce padl, ještě než domluvíš.',
+  'He says the shrine can finally breathe — yet false Green Hand tolls still ring at the Moonbroken Landing beyond the Goblin Market.':
+    'Říká, že svatyně konečně může dýchat — falešné mýto Zelené ruky ale pořád zní na Přístavišti zlomeného měsíce za Gobliním trhem.',
+  'Ask him about those tolls when you are ready — that road continues your campaign with the same hero and the same debts.':
+    'Až budeš chtít, zeptej se ho na to mýto — ta cesta pokračuje ve tvém tažení se stejným hrdinou a stejnými dluhy.',
+  "Caldus lowers his voice: the Green Hand's fence road still rings false tolls at the Moonbroken Landing beyond the Goblin Market.":
+    'Caldus ztiší hlas: překupnická cesta Zelené ruky pořád vybírá falešné mýto na Přístavišti zlomeného měsíce za Gobliním trhem.',
+  'He asks you to end that racket — persuade the collector, pay him off, or break his hold — before pilgrims mistake those bells for the shrine\'s again.':
+    'Žádá tě, ať tu vydírání ukončíš — přesvědč výběrčího, vyplať ho, nebo zlom jeho moc — než poutníci znovu spletou ty zvony se svatyní.',
+  'Quest accepted: silence the false tolls at the Moonbroken Landing.':
+    'Úkol přijat: umlč falešné mýto na Přístavišti zlomeného měsíce.',
+  'The shrine feels settled. Caldus tends the returned bell, listening past the quiet for a deeper pulse that has not yet named itself.':
+    'Svatyně působí uklidněně. Caldus pečuje o vrácený zvon a naslouchá za tichem hlubšímu tepu, který se ještě nepojmenoval.',
+  'Rell names the price without warmth: 8 gp buys silence. Say you pay the toll if you agree — or walk away.':
+    'Rell bez vřelosti jmenuje cenu: 8 zl koupí ticho. Řekni, že mýto zaplatíš, pokud souhlasíš — nebo odejdi.',
+  'Rell sneers: pay 8 gp for the toll, or cut the rope with steel. Words will not work twice.':
+    'Rell se ušklíbne: zaplať 8 zl mýta, nebo přetni lano ocelí. Slova podruhé nezaberou.',
+  'You count out 8 gp. Rell pockets the coin and drops the bell rope.':
+    'Odpočítáš 8 zl. Rell schová minci a pustí lano zvonu.',
+  'The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.':
+    'Falešné mýto skončí v tichu — vykoupené, ne zlomené. Zelená ruka tě teď bere jako platícího zákazníka.',
+  'The echoes still hunt anyone who fled the threshold. A kobold scout darts from the bell-chains — the vault still defends itself.':
+    'Ozvěny pořád loví každého, kdo utekl od prahu. Z řetězů zvonů vyrazí koboldí zvěd — komnata se pořád brání.',
+  'You call the brass haunt out — a shadow peels from the crypt niches.':
+    'Vyzveš mosazné strašidlo — ze kryptových výklenků se odloupne stín.',
 };
 
 /** Localize known story clauses inside compound NPC lines without changing their facts. */
@@ -1083,7 +2462,13 @@ export function presentKnownNarrationLine(line: string, locale: Locale): string 
   )) {
     if (localized.includes(english)) localized = localized.split(english).join(czech);
   }
-  return localized;
+  const arrivalBeats = (chapterCatalog as { arrival_beats_cs?: Record<string, string> }).arrival_beats_cs ?? {};
+  for (const [english, czech] of Object.entries(arrivalBeats).sort(
+    ([left], [right]) => right.length - left.length,
+  )) {
+    if (localized.includes(english)) localized = localized.split(english).join(czech);
+  }
+  return rewriteCsStoredPlaceCases(localized);
 }
 
 /**
@@ -1125,6 +2510,9 @@ export function localizeEmbeddedSceneNames(text: string, locale: Locale): string
     const re = new RegExp(`\\b${en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
     output = output.replace(re, cs);
   }
+  output = output
+    .replace(/\bAlerted Bandita Captain\b/gi, 'Poplachovaný velitel loupežníků')
+    .replace(/\bBandita Captain\b/gi, 'Velitel loupežníků');
   return output;
 }
 

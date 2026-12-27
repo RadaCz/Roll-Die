@@ -60,11 +60,11 @@ def test_chapter_one_complete_runner_phase_has_teardown_buffer():
 
 
 def test_alpha_stage_b_market_runner_phase_covers_playwright_budget():
-    spec_src = (REPO / "frontend" / "e2e" / "alpha-chapter-ui-stage-market.spec.ts").read_text(encoding="utf-8")
+    spec_src = (REPO / "frontend" / "e2e" / "chapter-one-stage-market-ui.spec.ts").read_text(encoding="utf-8")
     spec_ms = int(re.search(r"test\.setTimeout\(([\d_]+)", spec_src).group(1).replace("_", ""))
     outer = _phase_outer_ms(
         "alphaChapterUiStageMarket",
-        ["--project=e2e-smoke", "e2e/alpha-chapter-ui-stage-market.spec.ts"],
+        ["--project=e2e-smoke", "e2e/chapter-one-stage-market-ui.spec.ts"],
     )
     assert outer >= spec_ms + RUNNER_TEARDOWN_BUFFER_MS
 
@@ -80,11 +80,11 @@ def test_chapter_one_spine_runner_phase_covers_playwright_budget():
 
 
 def test_alpha_stage_c_finale_runner_phase_covers_playwright_budget():
-    spec_src = (REPO / "frontend" / "e2e" / "alpha-chapter-ui-stage-finale.spec.ts").read_text(encoding="utf-8")
+    spec_src = (REPO / "frontend" / "e2e" / "chapter-one-stage-finale-ui.spec.ts").read_text(encoding="utf-8")
     spec_ms = int(re.search(r"test\.setTimeout\(([\d_]+)", spec_src).group(1).replace("_", ""))
     outer = _phase_outer_ms(
         "alphaChapterUiStageFinale",
-        ["--project=e2e-smoke", "e2e/alpha-chapter-ui-stage-finale.spec.ts"],
+        ["--project=e2e-smoke", "e2e/chapter-one-stage-finale-ui.spec.ts"],
     )
     assert outer >= spec_ms + RUNNER_TEARDOWN_BUFFER_MS
 

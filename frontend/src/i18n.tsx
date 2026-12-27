@@ -39,6 +39,7 @@ const cs: Record<string, string> = {
   'Telegram sign-in is recommended here. You can also use a browser account and link Telegram in Settings.': 'Doporučujeme přihlášení přes Telegram. Můžeš také použít účet v prohlížeči a propojit Telegram v Nastavení.',
   'Retry Telegram sign-in': 'Zkusit znovu přihlášení přes Telegram',
   'Retry loading adventure data': 'Zkusit znovu načíst data dobrodružství',
+  'Loading character creation…': 'Načítám tvorbu postavy…',
   'Sign in with browser account': 'Přihlásit se účtem v prohlížeči',
   'Sign in with your username and password. Link Telegram later from Settings when you open the Mini App.': 'Přihlas se uživatelským jménem a heslem. Telegram propojíš později v Nastavení, až otevřeš Mini App.',
   'Sign-in method': 'Způsob přihlášení',
@@ -125,29 +126,38 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
-  'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.':
-    'Vypravěč Lite je v této betě zdarma na každý tah. Záložka Hra: klepni na kostku nebo na chip — česky i anglicky.',
-  'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
-    'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
+  'Lite storyteller is free for every turn. Adventure tab: pick a scene action or describe what you do — Czech or English.':
+    'Vypravěč Lite je zdarma na každý tah. Záložka Hra: zvol scénovou akci nebo napiš, co děláš — česky i anglicky.',
+  'Adventure tab: pick a scene action or describe what you do — Czech or English.':
+    'Záložka Hra: zvol scénovou akci nebo napiš, co děláš — česky i anglicky.',
+  'Ask Rell the toll price before you commit — persuasion, gold, or steel can each clear the pier.':
+    'Nejdřív se zeptej Rella na mýtné — přesvědčení, zlato i ocel mohou přístaviště otevřít.',
+  'Trained Persuasion can talk Rell down — camp mercy and Echo rites may ease his DC.':
+    'Vycvičené přesvědčování může Rella usadit — milosrdenství v táboře a ozvěnové rituály sníží DC.',
+  'Deception can bluff past Rell once — intimidation and coin stay on the table.':
+    'Lživost může Rella jednou obejít — zastrašení i zaplacení zůstávají možnosti.',
+  'Intimidation can cow Rell once — persuasion or paying the toll still work.':
+    'Zastrašení může Rella jednou zatlačit — přesvědčení i zaplacení mýtného pořád fungují.',
+  'Echo Ward haunt': 'Ozvěnová strašidla',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
-  'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
-    'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
+  'Tap Explore to search the area. Each survey can reveal tracks, gold, or danger.':
+    'Klepni na Prozkoumat a prohledej okolí. Každý průzkum může přinést stopy, zlato i nebezpečí.',
+  'Explore searches the scene — tracks, loot, or a fight may follow. Scene chips handle travel, NPCs, and quests.':
+    'Prozkoumání projde scénu — mohou vyjít stopy, kořist i boj. Scénové čipy řeší cestování, NPC a úkoly.',
+  'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.':
+    'Až budeš připraven, prozkoumej sklep — mohou se ukázat stopy, mince i nebezpečí. Cestovní čipy otevřou cestu ke Caldusovi ve svatyni.',
+  'Search the area for tracks, coin, or trouble':
+    'Prohledej okolí — stopy, mince nebo nebezpečí',
   'Got it': 'Rozumím',
-  'Explore tip': 'Průzkum kostkou',
+  'Explore tip': 'Tip k průzkumu okolí',
   'Combat tip': 'Tip k boji',
   'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
     'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
-  'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
-    'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
-  'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.':
-    'Klepni na čip d6 — můžeš najít stopy, mince i nebezpečí. Až se otevře cesta, pokračuj cestovním čipem ke svatyni.',
-  'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
-    'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
   'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.':
-    'Chodba svažuje ke Caldovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
+    'Chodba svažuje ke Caldusovi ve Svatyni zapomenutých — až budeš připraven, zvol cestovní nebo scénový čip.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
@@ -338,11 +348,22 @@ const cs: Record<string, string> = {
     'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
   'The d6 landed on 1 during your survey, bringing a foe into this scene.':
     'Při průzkumu padla na šestistěnné kostce jednička — v téhle scéně se objevil nepřítel.',
+  'As a Fighter, strike from Weapons and open Abilities for Second Wind when you are wounded.':
+    'Jako Bojovník útoč ze záložky Zbraně a otevři Schopnosti pro Druhý dech, když jsi zraněný.',
+  'As a Rogue, strike from Weapons and use Abilities for Hide when you need cover.':
+    'Jako Zloděj útoč ze Zbraní a v Schopnostech použij Skrýt, když potřebuješ kryt.',
+  'As a Rogue, strike from Weapons — Hide on Abilities unlocks at 2nd level.':
+    'Jako Zloděj útoč ze Zbraní — Skrýt ve Schopnostech od 2. úrovně.',
+  'As a Cleric, cast from Spells — Sacred Flame and other cantrips cost no slot.':
+    'Jako Klerik čaruj z Kouzel — Posvátný plamen a jiné triky neberou žádný slot.',
+  'As a Wizard, cast cantrips from Spells — Fire Bolt and similar tricks cost no slot.':
+    'Jako Čaroděj házej triky z Kouzel — Ohnivá střela a podobné kouzla neberou slot.',
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
   'Movement and defense': 'Pohyb a obrana',
   'Turn outcome': 'Výsledek',
+  'Foe counter': 'Protiúder nepřítele',
   'What next': 'Co dál',
   'Structured turn facts are unavailable for this entry.': 'U tohoto staršího záznamu podrobnosti tahu chybí.',
   'Mechanical details (legacy)': 'Mechanické podrobnosti (starší záznam)',
@@ -400,6 +421,12 @@ const cs: Record<string, string> = {
   'Bonus action: move without provoking opportunity attacks this turn.':
     'Bonusová akce: pohyb do konce tahu nevyvolá útoky příležitosti.',
   'Opportunity attack': 'Útok příležitosti',
+  'Foe reaction spent': 'Protivník už reagoval',
+  'No reactions': 'Bez reakce',
+  'Combat hint: foe already used its reaction this round — retreat without an opportunity attack.':
+    'Protivník už v tomto kole použil reakci — můžeš ustoupit bez útoku příležitosti.',
+  'Combat hint: foe cannot take reactions until your next turn — step back is safe.':
+    'Protivník do začátku tvého příštího tahu nemůže reagovat — ustoupení je bezpečné.',
   'Leaving melee reach may provoke an opportunity attack.':
     'Odstoupení z dosahu na blízko může vyvolat útok příležitosti.',
   'Healing Word uses your bonus action in combat.': 'Healing Word v boji spotřebuje bonusovou akci.',
@@ -413,8 +440,8 @@ const cs: Record<string, string> = {
   'No entries match this filter yet.': 'Žádné záznamy v tomto filtru.',
   'Main quest and progress': 'Hlavní úkol a postup',
   'Open spell rules reference': 'Otevřit pravidla kouzel',
-  'This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.':
-    'Tato třída v aktuální kapitole nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
+  'This class does not cast spells. Fighters and Rogues use weapons and skills instead.':
+    'Tato třída nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
   'Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.':
     'Hrdina zatím nemá naučená kouzla. Získáš je postupem — při level-upu nebo v dobrodružství.',
   'Your hero has no prepared spells yet. Level up or learn spells through play when the engine grants them.':
@@ -538,8 +565,247 @@ const cs: Record<string, string> = {
   'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
   'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
   'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
-  'Spine phase: Echo Ward': 'Fáze kampaně: Echo Ward',
+  'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová bariéra',
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
+  'Spine phase: River ledger closed': 'Fáze kampaně: říční účetní kniha uzavřena',
+  'Ask Caldus about the Green Hand tolls': 'Zeptej se Calduse na mýtné Zelené ruky',
+  'Face the Echo Ward': 'Čel Ozvěnové bariéře',
+  'Ask Caldus about the Echo Ward': 'Zeptej se Calduse na Ozvěnovou bariéru',
+  'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
+  'Close the Green Hand war with Caldus': 'Uzavři válku Zelené ruky s Caldusem',
+  'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
+  'Silence the false tolls': 'Utiš falešné mýtné',
+  "End Vex's brass racket": 'Ukonči Vexův mosazný racket',
+  'Find the Broken Moon Wharf': 'Najdi Molo zlomeného měsíce',
+  'Close the last Green Hand crate': 'Uzavři poslední bednu Zelené ruky',
+  'Face the Bandit Camp fallout': 'Vyřeš dohru v Táboře banditů',
+  'Settle the Bandit Camp brass heat': 'Uklidni mosazné napětí v Táboře banditů',
+  'Find river brass scavengers': 'Najdi říční sběrače mosazi',
+  'Clear the river brass silt': 'Vyčisti říční mosazný nános',
+  'End the Green Hand campaign': 'Ukonči tažení Zelené ruky',
+  'Walk the pilgrim river epilogue': 'Projdi pouťní říční epilog',
+  'In the Sunken Corridor, ask Mara about the deeper pulse — she names the silt-heart where Green Hand brass still washes.':
+    'V Potopené chodbě se zeptej Mary na hlubší tep — pojmenuje bahenní srdce tam, kde se pořád smývá mosaz Zelené ruky.',
+  'Answer the silt-heart pulse': 'Odpověz na tep bahenního srdce',
+  'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.':
+    'Bahenní srdce pění ocelí — poslouchej, nebo zaútoč na to, co stoupá z bahna zasaženého ozvěnou.',
+  'Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse.':
+    'Poslouchej u kamenů přívozu — svázaná varovná vzpomínka nebo amulet ozvěny mohou tep uklidnit.',
+  'Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel.':
+    'Poslouchej u kamenů přívozu — Nenápadnost a ztlumený mosazný prach mohou tep utišit bez oceli.',
+  'Listen at the ferry stones — study how your Echo rite changed the black water.':
+    'Poslouchej u kamenů přívozu — prostuduj, jak tvůj obřad ozvěny změnil černou vodu.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, your Echo charm, or steel.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou vzpomínkou, amuletem ozvěny, nebo ocelí.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with a quiet crossing or muted brass dust.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou tichým přechodem, nebo ztlumeným mosazným prachem.',
+  'You caught the rhythm under the ferry stones — listen again to name what the crypt steel changed, or strike what rises from the mud.':
+    'Zachytil jsi rytmus pod kameny přívozu — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř na to, co stoupá z bahna.',
+  'You caught the rhythm under the ferry stones — listen again and study how your Echo rite changed the black water.':
+    'Zachytil jsi rytmus pod kameny přívozu — znovu poslouchej a prostuduj, jak tvůj obřad ozvěny změnil černou vodu.',
+  'The pulse doubled when your first listen slipped — answer with bound memory at the ferry stones, or steel before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — odpověz svázanou vzpomínkou u kamenů přívozu, nebo ocelí, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než zbytek vyleze.',
+  'The pulse doubled when your first listen slipped — listen again, or strike before the remnant climbs.':
+    'Tep se zdvojnásobil, když ti první naslouchání ujelo — znovu poslouchej, nebo udeř, než zbytek vyleze.',
+  'Silt-heart pulse': 'Tep bahenního srdce',
+  'River silt still turns': 'Říční bahno se pořád hýbe',
+  'The Echo Ward is answered — in the Sunken Corridor, ask Mara about the deeper pulse where Green Hand brass still washes.':
+    'Ozvěnová stráž je zodpovězena — v Potopené chodbě se zeptej Mary na hlubší tep tam, kde se pořád smývá mosaz Zelené ruky.',
+  'Silt-heart scavengers': 'Sběrači bahenního srdce',
+  'Mara named the pulse under the ferry stones — at the Underground River bargain once, pay scavengers off, recover seals for Caldus, or fight.':
+    'Mara pojmenovala tep pod kameny přívozu — u Podzemní řeky jednou smlouvej, vyplať sběrače, získej pečetě pro Calduse, nebo bojuj.',
+  ' Scavengers smell the steel that ended your Echo Ward.':
+    ' Sběrači cítí ocel, která ukončila tvou Ozvěnovou stráž.',
+  'Silt-heart answered': 'Bahenní srdce zodpovězeno',
+  'Steel ended the echo-touched remnant — the river foamed once, then still; market gossip still tastes of wet brass.':
+    'Ocel ukončila zbytek zasažený ozvěnou — řeka jednou zpěnila a pak ztichla; tržní klepy pořád chutnají mokrou mosazí.',
+  'The Underground River matched your Echo rite — the named pulse under the ferry stones is still.':
+    'Podzemní řeka odpověděla na tvůj obřad ozvěny — pojmenovaný tep pod kameny přívozu utichl.',
+  'Bound warning memory sealed the silt-heart — Caldus hears pilgrim bell hum at the ferry stones again.':
+    'Svázaná varovná vzpomínka uzavřela bahenní srdce — Caldus u kamenů přívozu znovu slyší poutnický zvon.',
+  'Crypt silence bought the crossing — the silt-heart matched your muted ward without waking kobold claws.':
+    'Kryptové ticho koupilo přechod — bahenní srdce sladilo tvou ztlumenou stráž, aniž by probudilo koboldí drápy.',
+  "The silt-heart went quiet under your muted steps — Nib's Soft Ledger cut cooled, and his stall should shave a little heat off honest potions.":
+    'Bahenní srdce ztichlo pod tvými ztlumenými kroky — Nibův výřez měkké účetní knihy vychladl a jeho stánek by měl z poctivých lektvarů sebrat trochu napětí.',
+  ' Bound crypt memory should soften words at the scavenger crate.':
+    ' Svázaná kryptová vzpomínka by měla změkčit slova u bedny sběračů.',
+  ' Crypt silence makes talk harder — coin, seals, or steel may still move them.':
+    ' Kryptové ticho ztěžuje řeč — mince, pečeti, nebo ocel je pořád mohou pohnout.',
+  'The crate is gone but the silt-heart churns — listen once to name the pulse, then bound warning memory or your Echo charm may calm it.':
+    'Bedna je pryč, ale bahenní srdce se zmítá — jednou poslouchej a pojmenuj tep; pak ho může uklidnit svázaná varovná vzpomínka nebo amulet ozvěny.',
+  'The crate is gone but the silt-heart churns — listen to name the rhythm; then Stealth and muted brass dust can hush it without steel.':
+    'Bedna je pryč, ale bahenní srdce se zmítá — poslouchej a pojmenuj rytmus; pak ho Nenápadnost a ztlumený mosazný prach mohou utišit bez oceli.',
+  'The crate is gone but brass foam gathers — listen to name the surge, or attack the echo-touched remnant rising from the mud.':
+    'Bedna je pryč, ale sbírá se mosazná pěna — poslouchej a pojmenuj příval, nebo zaútoč na zbytek zasažený ozvěnou, který stoupá z bahna.',
+  'The crate is gone but the named pulse still turns — listen at the Underground River and study how your Echo rite changed the water.':
+    'Bedna je pryč, ale pojmenovaný tep se pořád točí — poslouchej u Podzemní řeky a prostuduj, jak tvůj obřad ozvěny změnil vodu.',
+  'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.':
+    'Zachytil jsi rytmus pod kameny přívozu — odpověz zbytku zasaženému ozvěnou vzpomínkou, tichým krokem, nebo ocelí.',
+  'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — u kamenů přívozu odpověz svázanou vzpomínkou, ztlumenou mosazí, nebo ocelí, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — try the quiet crossing again, or spend muted brass dust before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — zkus znovu tichý přechod, nebo utrať ztlumený mosazný prach, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — znovu poslouchej, abys pojmenoval, co změnila kryptová ocel, nebo udeř, než zbytek vyleze.',
+  'The silt-heart doubled when your first listen slipped — listen again, or strike before the remnant climbs.':
+    'Bahenní srdce se zdvojnásobilo, když ti první naslouchání ujelo — znovu poslouchej, nebo udeř, než zbytek vyleze.',
+  'Tell Caldus the silt-heart stilled': 'Řekni Caldusovi, že bahenní srdce utichlo',
+  'Tell Caldus the silt-heart stilled via Sunken Corridor':
+    'Řekni Caldusovi, že bahenní srdce utichlo — přes Potopenou chodbu',
+  'Return to the Shrine of the Forgotten — Caldus closes the river ledger and names how your Echo rite still echoes in the mud.':
+    'Vrať se do Svatyně zapomenutých — Caldus uzavře říční účetní knihu a pojmenuje, jak tvůj obřad ozvěny pořád doznívá v bahně.',
+  'Walk the pilgrim watch': 'Projdi poutnickou hlídku',
+  'Pilgrim watch': 'Poutnická hlídka',
+  'In the Sunken Corridor, walk Caldus\'s pilgrim watch — Survival reads wet chalk and runner gossip before the fence rumor hardens at the Goblin Market.':
+    'V Potopené chodbě projdi Caldusovu poutnickou hlídku — Přežití čte mokrou křídu a klepy běžců, než se tržní fáma u Gobliního trhu zatvrdí.',
+  "Caldus closed the river ledger — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
+    'Caldus uzavřel říční účetní knihu — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma na trhu zatvrdí.',
+  'Hear the market fence line': 'Vyslechni tržní plotovou linii',
+  'The Green Hand river is closed — at the Goblin Market, talk to Nib about what pilgrims and runners whisper now that shrine brass stopped moving through the silt.':
+    'Řeka Zelené ruky je uzavřená — na Gobliním trhu promluv s Nibem o tom, co šeptají poutníci a běžci teď, když chrámová mosaz přestala putovat bahnem.',
+  'River ledger closed': 'Říční účetní kniha uzavřena',
+  "Shrine brass stopped moving through the silt — hear what Nib's fence whispers now that smugglers lost the river.":
+    'Chrámová mosaz přestala putovat bahnem — vyslechni, co šeptá Nibův plot teď, když pašeráci přišli o řeku.',
+  'Recover Nib\'s wet brass chalk': 'Získej Nibovu mokrou mosaznou křídu',
+  'Fence-board rumor': 'Fáma z prkna plotu',
+  "Nib named the loose board behind his stall — search it for wet brass chalk before pilgrim gossip hardens into fence tax.":
+    'Nib jmenoval uvolněné prkno za stánkem — prohledej ho kvůli mokré mosazné křídě, než se poutnické klepy zatvrdí v plotovou daň.',
+  'Wet brass chalk': 'Mokrá mosazná křída',
+  'You hold proof that Nib still sold post-war rumors — bring the wet brass chalk scrap to Caldus at the shrine before runners copy it.':
+    'Máš důkaz, že Nib po válce pořád prodával fámy — dones útržek mokré mosazné křídy Caldusovi do svatyně, než ho běžci opíšou.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board. Rust on the chalk still smells of the steel that ended your Echo Ward.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní. Rez na křídě pořád voní ocelí, která ukončila tvou Ozvěnovou stráž.',
+  'At the Goblin Market, search the loose fence board behind Nib\'s stall — runners still copy rumors that shrine brass died in the silt. Landing method changes the DC; a real courier mark eases the board. Crypt silence should let you lift the chalk without market steel.':
+    'Na Gobliním trhu prohledej uvolněné prkno za Nibovým stánkem — běžci pořád opisují fámy, že chrámová mosaz zemřela v bahně. Způsob přistání mění ST; skutečný kurýrský znak prkno uvolní. Kryptové ticho by ti mělo umožnit zvednout křídu bez tržní oceli.',
+  'Return to the Shrine of the Forgotten with the wet brass chalk scrap — Caldus must burn the rumor line before pilgrims pay fence tax again.':
+    'Vrať se do Svatyně zapomenutých s útržkem mokré mosazné křídy — Caldus musí spálit řádek fámy, než poutníci znovu zaplatí plotovou daň.',
+  'Scout the ferry silt breach': 'Prozkoumej bahenní průlom u přívozu',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila.',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed. Bound Echo memory — listen for the silt heartbeat (Religion check, softer DC).':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila. Svázaná ozvěnová vzpomínka — naslouchej tepu bahna (hod Náboženství, měkčí ST).',
+  'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed. Crypt silence may let you scout without waking the nest.':
+    'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila. Kryptové ticho ti může umožnit průzkum, aniž bys probudil hnízdo.',
+  'Reach the ferry crossing via Sunken Corridor': 'Dojdi k přívoznímu přechodu přes Potopenou chodbu',
+  'Ask Mara about the ferry claws': 'Zeptej se Mary na přívozní drápy',
+  'Bargain with the tunnel kobolds': 'Smlouvej s koboldy v tunelu',
+  'Pay off the tunnel kobolds': 'Vyplať koboldy v tunelu',
+  'Fight the tunnel kobolds': 'Bojuj s koboldy v tunelu',
+  'Hush the silt tunnel': 'Utiš bahenní tunel',
+  'Ward the silt tunnel': 'Chraň bahenní tunel',
+  'Ask Caldus about the ferry threat': 'Zeptej se Calduse na přívozní hrozbu',
+  'Burning the gossip chalk stirred claws under the ferry stones — ask Caldus at the shrine what woke in the silt.':
+    'Spálení klepové křídy pohnulo drápy pod kameny přívozu — zeptej se Calduse ve svatyni, co se v bahně probudilo.',
+  'Quell the ferry silt breach': 'Utiš bahenní průlom u přívozu',
+  'Under the ferry chain, deal with the kobolds: bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: smlouvej, vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: bargain, pay them off, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: smlouvej, vyplať je, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Under the ferry chain, deal with the kobolds: ward the mouth with bound echo memory, bargain, pay them off, hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds.':
+    'Pod přívozním řetězem vyřeš koboldy: ochraň ústí svázanou ozvěnovou vzpomínkou, smlouvej, vyplať je, utiš tunel nenápadností, nebo bojuj — Mara a poutnická hlídka mění šance.',
+  'Tell Caldus the ferry is quiet': 'Řekni Caldusovi, že přívoz ztichl',
+  'Return to the Shrine of the Forgotten — report how you quelled the silt breach so pilgrims stop paying rumor tax for claws that already slept.':
+    'Vrať se do Svatyně zapomenutých — ohlas, jak jsi bahenní průlom utišil, aby poutníci přestali platit daň z fám za drápy, které už usnuly.',
+  'Tell Caldus the ferry is quiet via Sunken Corridor':
+    'Řekni Caldusovi, že přívoz ztichl přes Potopenou chodbu',
+  'Stand watch at the quiet ferry': 'Stůj hlídku u tichého přívozu',
+  'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator braid your class into what you invent.':
+    'Na Podzemní řece jednou ohlídej přechod — zloději čtou mastnotu drápů, bojovníci ukážou ocel, kněží požehnají poutníkům. V režimu Normal volný text nechá vypravěče vplést tvou třídu do toho, co vymyslíš.',
+  'Quiet ferry watch': 'Hlídka u tichého přívozu',
+  'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.':
+    'Stůj jednu poctivou hlídku u Podzemní řeky — tvá třída čte kameny jinak. Volný text v režimu Normal nechá vypravěče vplést to, co vymyslíš.',
+  'At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus sealed gossip — class skills apply; rogues at fifth rank read the grease scrape.':
+    'Na Gobliním trhu postav se šiřiteli, který pořád prodává přívozní klepy o drápech, když Caldus klepy zapečetil — platí dovednosti třídy; zloději od páté úrovně čtou mastnou škrábanici.',
+  'At the Goblin Market, sting the hawker selling fake claw fright — your ferry-watch grease read counts as real L5 expertise on Stealth or Deception.':
+    'Na Gobliním trhu udeř na šiřitele falešného strachu z drápů — tvé čtení mastnoty z přívozní hlídky platí jako skutečná odbornost 5. úrovně na Nenápadnost nebo Klamání.',
+  "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib's fence or map a hush angle. Normal free text still resolves the same class skill check.":
+    'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text v režimu Normal pořád vyřeší stejný hod dovednosti třídy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or search the river for leftover brass buyers in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo hledej na řece zbylé kupce mosazi volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or search the river for leftover brass buyers in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo hledej na řece zbylé kupce mosazi volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers, or case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi, nebo prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — ask Mara what pilgrims still fear in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — search the river for leftover brass buyers in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — hledej na řece zbylé kupce mosazi volným textem. Lite i Normal řeší volný text přes engine.',
+  "The brass smuggler arc is done — case Nib's fence for leftover runner gossip in free text. Normal resolves skill checks; Lite uses prepared chips only.":
+    'Oblouk pašeráků mosazi je hotový — prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
+  "The brass smuggler arc is done — case Nib's fence for leftover runner gossip in free text. Lite and Normal both resolve free text through the engine.":
+    'Oblouk pašeráků mosazi je hotový — prohledej Nibův plot kvůli zbylým klepům běžců volným textem. Lite i Normal řeší volný text přes engine.',
+  'Leftover fear is named and the river showed no buyers. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
+    'Zbylý strach je pojmenovaný a řeka neukázala žádné kupce. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'At the Shrine of the Forgotten, ask Caldus about the snapped ferry lantern. Then buy a lantern from Nib, or repair the hook with scrap at the river.':
+    'Ve Svatyni zapomenutých se zeptej Calduse na zlomenou přívozní lucernu. Pak kup lucernu od Niba, nebo oprav hák šrotem u řeky.',
+  "At the Underground River, hang Nib's ferry lantern on the snapped hook. Survival or Athletics can still repair scrap if the bought lamp is lost.":
+    'U Podzemní řeky zavěs Nibovu přívozní lucernu na zlomený hák. Přežití nebo Atletika pořád umí opravit šrot, pokud se koupená lampa ztratí.',
+  'Buy a ferry lantern from Nib at the Goblin Market, or repair the snapped hook with scrap at the Underground River. Refusing leaves pilgrims fearing empty chains.':
+    'Kup přívozní lucernu od Niba na Gobliním trhu, nebo oprav zlomený hák šrotem u Podzemní řeky. Odmítnutí nechá poutníky bát se prázdných řetězů.',
+  'The ferry lantern holds. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
+    'Přívozní lucerna drží. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'The ferry lantern holds. Travel chips stay honest; Lite and Normal both resolve free text through the engine.':
+    'Přívozní lucerna drží. Cestovní čipy zůstávají poctivé; Lite i Normal řeší volný text přes engine.',
+  'Empty ferry chains still worry pilgrims after you left the lantern unlit. Travel chips stay honest; Normal free text still resolves skill checks; Lite stays on prepared chips.':
+    'Prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou. Cestovní čipy zůstávají poctivé; volný text v režimu Normal pořád řeší hody dovedností; Lite zůstává u připravených čipů.',
+  'Empty ferry chains still worry pilgrims after you left the lantern unlit. Travel chips stay honest; Lite and Normal both resolve free text through the engine.':
+    'Prázdné přívozní řetězy pořád trápí poutníky, když jsi lucernu nechal nezapálenou. Cestovní čipy zůstávají poctivé; Lite i Normal řeší volný text přes engine.',
+  'Ferry breach closed': 'Přívozní průlom uzavřen',
+  'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.':
+    'Koboldí hnízdo spí pod řetězem — řekni Caldusovi ve svatyni, jak jsi ho utišil, aby poutníci přestali kupovat klepy o drápech.',
+  "The ferry chain hides a kobold nest — bargain, pay, or fight; stealth hush is off the table after crypt steel, and Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — smlouvej, plať, nebo bojuj; tiché utišení po kryptové oceli nepřipadá v úvahu a Mařina křídová mapa čtení změkčí.',
+  "The ferry chain hides a kobold nest — pay, hush with stealth, or fight; crypt silence closed the bargain, and Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — plať, utiš nenápadností, nebo bojuj; kryptové ticho smlouvání uzavřelo a Mařina křídová mapa čtení změkčí.',
+  'Ferry threat stirring': 'Přívozní hrozba se hýbe',
+  'Burning the gossip chalk woke claws under the ferry stones — ask Caldus what names itself in the silt.':
+    'Spálení klepové křídy probudilo drápy pod kameny přívozu — zeptej se Calduse, co se v bahně pojmenovává.',
+  'Silt breach under the ferry': 'Bahenní průlom pod přívozem',
+  'Kobolds dug behind the rumor board — scout the tunnel at the Underground River before pilgrims cross blind.':
+    'Koboldi kopali za fámovým prknem — prozkoumej tunel u Podzemní řeky, než poutníci přejdou naslepo.',
+  'Quell the silt breach': 'Utiš bahenní průlom',
+  "The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara's chalk map softens the read.":
+    'Přívozní řetěz skrývá koboldí hnízdo — smlouvej, plať, utiš nenápadností, nebo bojuj; Mařina křídová mapa čtení změkčí.',
+  'You are already at the playable level cap.':
+    'Už jsi na hratelném stropu úrovně.',
+  'Listen to the silt-heart pulse': 'Poslouchej tep bahenního srdce',
+  'Strike the silt-heart surge': 'Udeř do přívalu bahenního srdce',
+  'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.':
+    'Po Ozvěnové stráži Caldus pojmenuje, co se ještě hýbe pod přívozem — pořád bahenní srdce. Projdi pouťní hlídku a uzavři s ním říční knihu ve svatyni.',
+  'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
+    'Ocel ukončila kryptové strašidlo — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
+  'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
+    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
+  'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
+    'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou bariéru v Kryptě zapomenutých.',
+  'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
+    'Slíbil jsi čelit Ozvěnové bariéře — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj strašidlo, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',
@@ -584,6 +850,13 @@ const cs: Record<string, string> = {
   Buy: 'Koupit',
   Sell: 'Prodat',
   'Class abilities': 'Třídní schopnosti',
+  'Abilities tab': 'Schopnosti',
+  'Abilities tab (short)': 'Schop.',
+  'Weapons (short)': 'Zbraně',
+  'Spells (short)': 'Kouzla',
+  'Items (short)': 'Předm.',
+  Slots: 'Sloty',
+  'Ready this turn': 'Připraveno tento tah',
   'Adventure gear — read the description above. No equip or use action on this item in chapter one.':
     'Dobrodružné vybavení — přečti popis výše. V první kapitole na tento předmět není akce vybavení ani použití.',
   'Ammunition for bows and crossbows. Loaded automatically when you attack with a ranged weapon.':
@@ -645,6 +918,9 @@ const cs: Record<string, string> = {
   'Armor class': 'Třída brnění (AC)',
   Armor: 'Zbroj',
   Shield: 'Štít',
+  'Main hand': 'Hlavní ruka',
+  'Worn armor': 'Nasazená zbroj',
+  'Shield ready': 'Nasazený štít',
   'This armor is currently worn.': 'Tuto zbroj máš právě na sobě.',
   'This shield is currently equipped.': 'Tento štít máš právě vybavený.',
   'Unequip armor': 'Sundat zbroj',
@@ -699,14 +975,32 @@ const cs: Record<string, string> = {
   'Divine Domain': 'Božská doména',
   'Life Domain (MVP)': 'Doména života (MVP)',
   'Disciple of Life': 'Učedník života',
-  '+2 + spell level on Cure Wounds / Healing Word':
-    '+2 + úroveň kouzla u Léčení ran / Léčivého slova',
+  '+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.':
+    '+2 + úroveň kouzla, kdykoli modelované léčivé kouzlo obnoví životy. Pomoc tento bonus nedostane.',
   Spellbook: 'Grimoár',
   'Known spells': 'Známá kouzla',
   'spells known': 'známých kouzel',
   'ready': 'připravených',
   'Arcane Recovery': 'Mystická obnova',
   'Spent until long rest': 'Spotřebováno do dlouhého odpočinku',
+  'Always available': 'Vždy k dispozici',
+  'Extra Attack': 'Extra útok',
+  'When you take the Attack action, you can strike twice.':
+    'Když zvolíš akci Útok, můžeš udeřit dvakrát.',
+  'Reaction: halve the damage of one attack that hits you.':
+    'Reakce: sniž na polovinu poškození jednoho útoku, který tě zasáhne.',
+  Evasion: 'Únik',
+  'Dexterity save for half: no damage on a success, half on a failure.':
+    'Záchrana Obratnosti na polovinu: při úspěchu žádné poškození, při neúspěchu polovina.',
+  Indomitable: 'Nezlomnost',
+  'A failed saving throw is rerolled automatically; the second result stands.':
+    'Neúspěšný záchranný hod se automaticky opakuje; platí druhý výsledek.',
+  'Preserve Life or Turn Undead. Two uses, restored on a short rest.':
+    'Zachovat život nebo Obrátit nemrtvé. Dvě použití, obnova krátkým odpočinkem.',
+  'Failed Turn Undead destroys undead of CR 1/2 or lower.':
+    'Neúspěšné Obrácení nemrtvých zničí nemrtvé s nebezpečností 1/2 nebo nižší.',
+  'Failed Turn Undead destroys undead of CR 1 or lower.':
+    'Neúspěšné Obrácení nemrtvých zničí nemrtvé s nebezpečností 1 nebo nižší.',
   'Ready after short rest': 'Po krátkém odpočinku',
   'Take a short rest first': 'Nejdřív krátký odpočinek',
   Hide: 'Skrýt',
@@ -714,8 +1008,10 @@ const cs: Record<string, string> = {
     'Plížení pro výhodu ke Kradmému útoku.',
   'Bonus action: recover 1d10 + level HP (once per rest).':
     'Bonusová akce: obnoví 1k10 + úroveň ŽP (jednou za odpočinek).',
-  'Disciple of Life bonus on healing spells; Bless and Cure Wounds always prepared.':
-    'Bonus Učedníka života na léčení; Požehnání a Léčení ran vždy připraveny.',
+  'Disciple of Life bonus on modeled healing spells; Bless and Cure Wounds always prepared.':
+    'Bonus Učedníka života na modelovaná léčivá kouzla; Požehnání a Léčení ran vždy připraveny.',
+  'Bless and Cure Wounds are already prepared. Choose four other 1st-level spells.':
+    'Požehnání a Léčení ran už máš připravené. Vyber čtyři další kouzla 1. úrovně.',
   Progress: 'Postup',
   'Experience toward next level': 'Zkušenosti k další úrovni',
   'Chapter 1 level cap reached': 'Dosažen strop úrovně kapitoly 1',
@@ -749,6 +1045,8 @@ const cs: Record<string, string> = {
     'Triky nikdy neberou slot. Každé kouzlo s úrovní při seslání spotřebuje jeden slot té úrovně nebo vyšší.',
   'Cantrip — no spell slot': 'Trik — bez slotu',
   'Uses a level {level} spell slot': 'Spotřebuje slot úrovně {level}',
+  'Lv. {level}': 'Úr. {level}',
+  'Lv. {level} ({left})': 'Úr. {level} ({left})',
   'Rulebook only — not castable yet': 'Jen v pravidlech — zatím nelze seslat',
   'Works in play': 'Funguje ve hře',
   'Not castable yet': 'Zatím nelze seslat',
@@ -843,6 +1141,8 @@ const cs: Record<string, string> = {
   'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.':
     'Kouzlo je jen v katalogu SRD. Engine zatím nebere slot ani neaplikuje efekt.',
   'You have no spell slots available for this spell level.': 'Nemáš volný slot pro tuto úroveň kouzla.',
+  'After a bonus-action spell, you may only cast a cantrip with your action this turn.':
+    'Po kouzlu jako bonusovou akci můžeš hlavní akcí seslat jen trik.',
   'This spell needs an enemy target in combat.': 'V boji toto kouzlo potřebuje cíl — nepřítele.',
   'Name one NPC who is present here before casting Charm Person.': 'Před sesláním Očarování osoby pojmenuj přítomné NPC.',
   'How spells work here': 'Jak tu fungují kouzla',
@@ -886,6 +1186,14 @@ const cs: Record<string, string> = {
   'Wait for your turn in combat before changing weapons.':
     'Na výměnu zbraně počkej na svůj tah v souboji.',
   'You are already at full health.': 'Už máš plné zdraví.',
+  'Aid is already bolstering you. No spell slot was spent.':
+    'Aid už tě posiluje. Žádný slot se nečerpal.',
+  'Mage Armor has no effect while you wear armor. No spell slot was spent.':
+    'Mage Armor nemá účinek, když nosíš zbroj. Žádný slot se nečerpal.',
+  'Mage Armor is already protecting you. No spell slot was spent.':
+    'Mage Armor tě už chrání. Žádný slot se nečerpal.',
+  'Spare the Dying only steadies a creature at 0 hit points. You are still standing, so nothing changes.':
+    'Ušetření umírajícího pomáhá jen bytostem s 0 HP. Ty stojíš, takže se nic nemění.',
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',
@@ -960,7 +1268,10 @@ const cs: Record<string, string> = {
   'Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.': 'Každý průzkum háží jednou šestistrannou kostkou: při 1 se objeví nepřítel, jiný výsledek může odhalit stopy, klid nebo 1–4 zlaté mince. Po boji nebo útěku je další průzkum bezpečný. Odmítnuté akce nestojí kredity vypravce.',
   'tier': 'úroveň',
   'YOUR ADVENTURERS': 'TVOJI DOBRODRUZI',
+  Active: 'Aktivní',
   'Active:': 'Právě hraje:',
+  'Chapter One begins in the Whispering Cellar — create a hero to enter the world.':
+    'První kapitola začíná ve Šeptajícím sklepě — vytvoř hrdinu a vstoupíš do světa.',
   'Ready when you are': 'Až budeš připraven',
   'CURRENT ADVENTURER': 'AKTUÁLNÍ DOBRODRUH',
   'Level': 'Úroveň',
@@ -1158,7 +1469,7 @@ const cs: Record<string, string> = {
   'Hero vitals': 'Přehled hrdiny',
   'Applies in play': 'Platí ve hře',
   'Story only': 'Jen v příběhu',
-  'In chapter 1, the highest level is {max_level}.': 'V 1. kapitole je nejvyšší {max_level}. úroveň.',
+  'The highest playable level is {max_level}.': 'Nejvyšší hratelná úroveň je {max_level}.',
   'Hit points': 'Životy',
   'Spell slots': 'Kouzlové sloty',
   'About Adventure Mana': 'O dobrodružné mane',
@@ -1202,6 +1513,18 @@ const cs: Record<string, string> = {
   'Growth applied': 'Růst dokončen',
   'Choose +2 for one ability, or +1 for two different abilities.':
     'Zvol +2 k jedné vlastnosti, nebo +1 ke dvěma různým.',
+  'Choose two more proficient skills for Expertise.':
+    'Vyber další dvě dovednosti, ve kterých jsi zběhlý, pro Odbornost.',
+  'Those skills double your proficiency bonus.':
+    'U těchto dovedností se bonus odbornosti zdvojnásobí.',
+  'Choose two different skills.':
+    'Vyber dvě různé dovednosti.',
+  'Apply expertise':
+    'Použít odbornost',
+  'Expertise (choose two more skills)':
+    'Odbornost (zvol další dvě dovednosti)',
+  'Expertise added: {list}.':
+    'Přidaná odbornost: {list}.',
   'Growth style': 'Způsob růstu',
   'Focus one (+2)': 'Zaměř se na jednu (+2)',
   'Balance two (+1 each)': 'Rozvíjej dvě (+1 ke každé)',
@@ -1237,8 +1560,8 @@ const cs: Record<string, string> = {
   'Share death card': 'Sdílet kartu porážky',
   'Share run result': 'Sdílet výsledek výpravy',
   'Start a new hero': 'Začít s novým hrdinou',
-  'You have been defeated': 'Byl jsi poren',
-  'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v poslednim bezpecnem ukrytu.',
+  'You have been defeated': 'Byl jsi poražen',
+  'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v posledním bezpečném úkrytu.',
   'Maximum HP increased by {amount}.': 'Maximální životy se zvýšily o {amount}.',
   'New abilities: {list}.': 'Nové schopnosti: {list}.',
   'Coming later: {list}.': 'Připravuje se: {list}.',
@@ -1246,6 +1569,11 @@ const cs: Record<string, string> = {
   'Action: gain {distance} more movement this turn.':
     'Akce: získáš dalších {distance} pohybu v tomto tahu.',
   'Spell slots: {summary}.': 'Kouzelné sloty: {summary}.',
+  'Divine Intervention': 'Božský zásah',
+  'Death Ward': 'Ochrana před smrtí',
+  'The first drop to 0 HP leaves you at 1 HP, then the ward ends.': 'První pád na 0 životů tě nechá na 1 životě a ochrana skončí.',
+  'Action: call for divine aid. Success restores you to full HP and turns a current undead foe.':
+    'Akce: požádej o božskou pomoc. Úspěch tě vyléčí na plné životy a zažene současného nemrtvého protivníka.',
   'Action Surge': 'Příval akce',
   'Take one additional action this turn (once per short rest).':
     'Proveď jednu další akci v tomto tahu (jednou za krátký odpočinek).',
@@ -1255,8 +1583,8 @@ const cs: Record<string, string> = {
   Share: 'Sdílet',
   'Earlier story': 'Dřívější děj',
   'Copied to clipboard': 'Zkopírováno do schránky',
-  'Sharing is not available in this browser': 'Sdileni v tomto prohlizeci není k dispozici',
-  'Opening share…': 'Oteviram sdileni…',
+  'Sharing is not available in this browser': 'Sdílení v tomto prohlížeči není k dispozici',
+  'Opening share…': 'Otevírám sdílení…',
   'View item details': 'Zobrazit detail předmětu',
   'Healing potion': 'Lecivy lektvar',
   'Healing potion: drink to restore 2d4+2 HP (one use).': 'Lecivy lektvar: po vypiti obnovis 2d4+2 ZP (jednorazove).',
@@ -1280,6 +1608,18 @@ const cs: Record<string, string> = {
   'Shrine bell': 'Chrámový zvon',
   'A stolen shrine bell. Caldus at the Shrine of the Forgotten will reward its return.':
     'Ukradený chrámový zvon. Caldus ve Svatyni zapomenutých odmění jeho návrat.',
+  'Muted brass dust': 'Ztlumený mosazný prach',
+  'Use for advantage on your next Stealth check — one quiet crossing.':
+    'Použij pro výhodu při příštím hodu na Nenápadnost — jedno tiché přejití.',
+  'Spark residue': 'Jiskrový zbytek',
+  'One spark residue and one green shard can imbue a weapon you already carry.':
+    'Jeden jiskrový zbytek a jeden zelený střep mohou očarovat zbraň, kterou už neseš.',
+  'Shrine goods ledger': 'Účetní kniha svatynního zboží',
+  'Bandit proof of stolen shrine goods. Nib or Caldus can still use these pages.':
+    'Banditský doklad o ukradeném svatynním zboží. Nib nebo Caldus s těmito stránkami ještě mohou pracovat.',
+  'Green shard': 'Zelený střep',
+  'Crafted from spare gear. One green shard and one spark residue imbue a carried weapon.':
+    'Vyrobený z náhradní výbavy. Jeden zelený střep a jeden jiskrový zbytek očarují nesenou zbraň.',
   'Adventuring gear': 'Dobrodružná výbava',
   'Worn gear that shapes your look in the story. Armor class comes from class and stats.':
     'Oblečení, které formuje příběh. Třída obrany vychází z povolání a atributu.',
@@ -1291,12 +1631,14 @@ const cs: Record<string, string> = {
   'Concentration': 'Koncentrace',
   'Mage Armor active': 'Mage Armor aktivní',
   'attack & save bonus': 'k útokům a záchranným hodům',
+  'next save': 'k příštímu záchrannému hodu',
   'paralyzed': 'Paralyza',
   'dazed': 'Omámení',
   'The Silent Guardian': 'Tichý strážce',
   'The Bell Chorus': 'Sbor zvonů',
   'disadvantage_next_attack': 'Nevyhoda na další útok',
   'Foe within 5 ft — ranged attack at disadvantage': 'Nevýhoda: nepřítel je těsně u tebe.',
+  'Heavy weapon — disadvantage for Small creatures': 'Těžká zbraň – nevýhoda pro malé postavy.',
   'Long range — disadvantage on attack': 'Dlouhý dostřel – útok s nevýhodou.',
   'Spell slots power casting for spellcaster classes. They are separate from Adventure Mana, which pays only for story turns.': 'Kouzelné sloty pohánějí sesílání u sesílačích povolání. Jsou oddělené od dobrodružné many, které platí pouze za herní tahy.',
   'None': 'Žádné',
@@ -1351,8 +1693,8 @@ const cs: Record<string, string> = {
   'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
-  "Ask Caldus about the Warden's tolls": 'Zeptat se Calda na mýto Strážce',
-  'Ask Caldus about the vault shrine tag': 'Zeptat se Calda na štítek z Komnaty',
+  "Ask Caldus about the Warden's tolls": 'Zeptat se Calduse na mýto Strážce',
+  'Ask Caldus about the vault shrine tag': 'Zeptat se Calduse na štítek z Komnaty',
   'Follow the vault tag charge to Nib': 'Sledovat štítek z Komnaty k Nibovi',
   'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
@@ -1450,6 +1792,7 @@ const cs: Record<string, string> = {
   'Travel to The Underground River': 'Cesta k Podzemní řece',
   'Travel to Underground River': 'Cesta k Podzemní řece',
   'Travel to the Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
+  'Travel toward Moonbroken Landing via Goblin Market': 'Cesta k Přístavišti zlomeného měsíce přes Gobliní trh',
   'Travel to Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
   'Travel to the Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
@@ -1459,9 +1802,23 @@ const cs: Record<string, string> = {
   'Travel to North Brass Yard': 'Cesta na Severní mosazný dvůr',
   'Travel to Bandit Camp': 'Cesta do Tábora loupežníků',
   'Travel to the Bandit Camp fallout': 'Cesta do Tábora loupežníků — dopady',
+  'Cut a Green Hand brass deal': 'Uzavřít dohodu o mosazi Zelené ruky',
+  'Pay camp heat gold': 'Zaplatit táborové výpalné',
+  "Attack the captain's second": 'Zaútočit na zástupce kapitána',
+  'Bargain with brass scavengers': 'Smlouvat se sběrači mosazi',
+  'Buy scavengers off': 'Vyplatit sběrače',
+  'Recover silt seals for Caldus': 'Získat pečetě z nánosu pro Calduse',
+  'Attack the scavengers': 'Zaútočit na sběrače',
+  'Take seals to Caldus': 'Odnést pečetě Caldusovi',
+  'Set out for the Echo Ward (corridor)': 'Vyrazit k Ozvěnové stráži chodbou',
+  'Take the river route toward the Echo Ward': 'Vydat se říční cestou k Ozvěnové stráži',
+  'Cross to the Forgotten Crypt': 'Přejít do Zapomenuté krypty',
+  'Show Caldus the river silt seals': 'Ukázat Caldusovi pečetě z říčního nánosu',
   'Travel toward the Underground River': 'Směr k Podzemní řece',
   'Reach the Underground River via the shrine': 'K Podzemní řece přes svatyni',
   'Return to the Goblin Market': 'Zpět na Gobliní trh',
+  'Seek the Green Hand courier': 'Najít kurýra Zelené ruky',
+  'Survey the Moonbroken Landing': 'Prozkoumat Přístaviště zlomeného měsíce',
   'Return to the Soft Ledger Cut': 'Zpět do Výřezu měkké účetní knihy',
   'Return to the Moonbroken Landing': 'Zpět na Přístaviště zlomeného měsíce',
   'Return toward the shrine via Goblin Market': 'Zpět ke svatyni přes Gobliní trh',
@@ -1486,7 +1843,7 @@ const cs: Record<string, string> = {
   'Listen at the water': 'Poslouchat u vody',
   'Talk to Mara': 'Promluvit s Marou',
   'Talk past the captain': 'Přemluvit kapitána',
-  'Ask Caldus about the Vault': 'Zeptat se Calda na Komnatu ozvěn',
+  'Ask Caldus about the Vault': 'Zeptat se Calduse na Komnatu ozvěn',
   'That quest step cannot be resolved here.': 'Tenhle krok úkolu se tady splnit nedá.',
   'That action cannot be resolved here. Try a clearer command or a UI chip.':
     'Tohle se tady udělat nedá. Zkus jinou akci nebo klepni na nabídku.',
@@ -1613,6 +1970,12 @@ const cs: Record<string, string> = {
   'Inspect the cracked sarcophagus': 'Prohlédnout prasklý sarkofág',
   "Intimidate Nib with the packing slip": 'Zastrašit Niba dodacím lístkem',
   'Invent a scheme against the brass smugglers': 'Vymyslet plán proti pašerákům mosazi',
+  'Ask Mara what pilgrims still fear': 'Zeptat se Mary, čeho se poutníci pořád bojí',
+  'Search for leftover brass buyers': 'Hledat zbylé mosazné kupce',
+  'Ask Caldus about the snapped ferry lantern': 'Zeptat se Calduse na zlomenou přívozní lucernu',
+  'Tell Caldus pilgrims can walk without a lantern': 'Říct Caldusovi, že poutníci můžou jít bez lucerny',
+  'Buy a ferry lantern from Nib': 'Koupit přívozní lucernu od Niba',
+  'Hang a lantern on the snapped ferry hook': 'Zavěsit lucernu na zlomený přívozní hák',
   'Lift the glyph with Mage Hand': 'Zvednout glyf kouzlem Mágova ruka',
   'Listen for the waterway stalker': 'Naslouchat vodnímu pronásledovateli',
   'Look around again': 'Rozhlédnout se znovu',
@@ -1651,6 +2014,84 @@ const cs: Record<string, string> = {
   'Study the map fragment': 'Prostudovat útržek mapy',
   'Learn what the green hand brand on the map fragment means.':
     'Zjisti, co znamená značka zelené ruky na útržku mapy.',
+  'Disable chalk alarms (thieves\' tools)': 'Zneškodnit křídové poplachy (zlodějské nářadí)',
+  'Negotiate with Vex': 'Vyjednávat s Vexem',
+  'Pay Vex hush gold': 'Zaplatit Vexovi zlato za mlčení',
+  'Investigate brass manifests': 'Vyšetřit mosazné manifesty',
+  'Attack Vex\'s enforcers': 'Zaútočit na Vexovy ozbrojence',
+  'Negotiate with Sera': 'Vyjednávat se Serou',
+  'Ask Sera the crate hush price': 'Zeptat se Sery na cenu umlčení bedny',
+  'Pay Sera crate hush gold': 'Zaplatit Serě zlato za umlčení bedny',
+  'Investigate crate seals': 'Vyšetřit pečeti na bedně',
+  'Attack Sera\'s dock toughs': 'Zaútočit na Seriny přístavištní drsníky',
+  'Rogue/tools prevent heat ambush reinforcement.':
+    'Zloděj nebo nářadí zabrání posile při horké přepadení.',
+  'DC drops with named fence / safe passage; rises with heat or abandon.':
+    'ST klesá při pojmenovaném překupníkovi / bezpečném průchodu; roste při násilí nebo opuštění.',
+  'Customer rates and altar heat change the gold cost.':
+    'Zákaznické sazby a tlak u oltáře mění cenu ve zlatě.',
+  'Copy proof for Caldus — freed prisoner softens the DC.':
+    'Zkopíruj důkaz pro Calduse — osvobozený vězeň sníží ST.',
+  'Fight the hobgoblin fence; victory ends the racket with cache gold.':
+    'Boj s hobgobliním překupníkem; vítězství ukončí shodu a přinese zlato ze skrýše.',
+  'DC drops after quiet Vex / mercy; rises after steel heat.':
+    'ST klesá po tichém Vexovi / milosrdenství; roste po ocelovém násilí.',
+  'Learn crate hush gold and negotiation DC without paying.':
+    'Zjisti cenu umlčení bedny a ST vyjednávání bez platby.',
+  'Copy seals for Caldus — Vex manifests soften the DC.':
+    'Zkopíruj pečeti pro Calduse — Vexovy manifesty sníží ST.',
+  'Fight for the pier cache; victory ends the crate with gold.':
+    'Boj o přístavištní skrýš; vítězství ukončí bednu se zlatem.',
+  'Seal the Green Hand adventure with shrine gold and story XP.':
+    'Uzavři dobrodružství Zelené ruky svatynním zlatem a příběhovými ZK.',
+  'Close the Broken Moon Wharf crate with shrine gold and story XP.':
+    'Uzavři bednu Mola zlomeného měsíce svatynním zlatem a příběhovými ZK.',
+  'Lasting quiet/steel standing, bounty, pilgrim draught — then Echo Ward offer.':
+    'Trvalé spořádané/ocelové postavení, odměna, poutnický doušek — pak nabídka Ozvěnové stráže.',
+  'Opens a magic/crypt conflict — not another brass smuggler beat.':
+    'Otevře magický/kryptový konflikt — ne další pašeráckou mosaz.',
+  'Close the river brass ledger with shrine gold and story XP.':
+    'Uzavři říční mosaznou účetní knihu svatynním zlatem a příběhovými ZK.',
+  'Caldus names false tolls at the Moonbroken Landing — the next adventure opens.':
+    'Caldus pojmenuje falešná výběrčí na Měsíčním přístavišti — začíná další dobrodružství.',
+  'Close the claw rumor — then stand one honest watch at the crossing.':
+    'Utiš drápové fámy — pak jednu poctivou hlídku u brodu.',
+  'Class skill at shrine or market — trace brass chalk runners; success pays hush coin and closes the one-shot beat.':
+    'Klasová dovednost u svatyně nebo na trhu — vystopuj mosazné křídové běžce; úspěch platí úplatek za ticho a uzavře jednorázový beat.',
+  'Names the silt breach the burned gossip chalk woke under the crossing.':
+    'Pojmenuje bahnitou trhlinu, kterou pod brodem probudilo spálené klepavé křídy.',
+  'Pilgrim blessing on your next Wisdom save; Caldus teaches the Soft Ledger hush-sign.':
+    'Poutnické požehnání k příštímu záchranému hodu na Moudrost; Caldus naučí znak ticha Měkkého výřezu.',
+  'Close the river ledger with shrine bounty and story XP — then Caldus names the pilgrim watch in the corridor.':
+    'Uzavři říční účetní knihu svatynní odměnou a příběhovými ZK — pak Caldus jmenuje poutnickou hlídku v chodbě.',
+  'Find the false toll rope and Rell\'s booth.':
+    'Najdi falešné výběrčí lano a Rellovo stanoviště.',
+  'Investigation or Arcana skill check (proficiency softens DC) — one attempt. Saying Detect Magic is not a cast.':
+    'Vyšetřování nebo mystika (profese sníží ST) — jeden pokus. Říct Zjisti kouzla není seslání kouzla.',
+  'Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll.':
+    'Musíš umět Zjisti kouzla a utratit slot 1. úrovně — vykreslí bariéru bez dovednostního hodu.',
+  'Dexterity trap; thieves\' tools or Mage Hand (if known) are safer approaches — failure spawns the brass shadow.':
+    'Past na Obratnost; zlodějské nářadí nebo Mágova ruka (pokud ji znáš) jsou bezpečnější — neúspěch probudí mosazný stín.',
+  'Requires thieves\' tools and training (Rogue or Sleight of Hand) — Sleight of Hand check.':
+    'Vyžaduje zlodějské nářadí a výcvik (zloděj nebo zručnost rukou) — hod na zručnost rukou.',
+  'Cast Mage Hand (cantrip) — next Dexterity manipulate check has advantage.':
+    'Seslat Mágovu ruku (trik) — další manipulační hod na Obratnost má výhodu.',
+  'Legacy default uses History; choose Religion explicitly when that is your method. Cast Guidance first (concentration d4) — skill_check consumes it.':
+    'Výchozí je Historie; zvol Náboženství, pokud je to tvá cesta. Nejprve sesli Vedení (soustředění d4) — dovednostní hod ho spotřebuje.',
+  'Legacy default uses Intimidation; choose Arcana explicitly when that is your method. Cast Guidance first (concentration d4) — skill_check consumes it.':
+    'Výchozí je Zastrašování; zvol Mystiku, pokud je to tvá cesta. Nejprve sesli Vedení (soustředění d4) — dovednostní hod ho spotřebuje.',
+  'Use Religion to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
+    'Použij Náboženství a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v enginu explicitní.',
+  'Use History to preserve the painful memory as a pilgrim warning. The chosen method stays explicit in the engine.':
+    'Použij Historii a zachovej bolestivou vzpomínku jako poutnické varování. Zvolená metoda zůstane v enginu explicitní.',
+  'Use Arcana to erase the brass haunt. The chosen method stays explicit in the engine.':
+    'Použij Mystiku a vymaž mosazné strašení. Zvolená metoda zůstane v enginu explicitní.',
+  'Use Intimidation to erase the brass haunt. The chosen method stays explicit in the engine.':
+    'Použij Zastrašování a vymaž mosazné strašení. Zvolená metoda zůstane v enginu explicitní.',
+  'Steel ends the haunt — muted brass dust and story XP when it falls; Caldus loses the warning bind would have preserved.':
+    'Ocel ukončí strašení — při pádu ztlumený mosazný prach a příběhové ZK; Caldus přijde o varování, které by svázání zachovalo.',
+  'The niche is spent — claw marks remain, but no relic hunt restarts after the Echo Ward.':
+    'Výklenek je vyčerpán — drápy zůstávají, ale po Ozvěnové stráži se hon na relikvii nespustí znovu.',
   'Sneak past sentries': 'Proklouznout kolem hlídek',
   'Bluff the captain': 'Oklamat velitele',
   'Help the wounded bandit': 'Pomoci zraněnému banditovi',
@@ -1678,7 +2119,7 @@ const cs: Record<string, string> = {
   'Speak with Caldus at the shrine before pressing Nib about theft — take the brass rumor to him for sanction.':
     'Než se u Niba zmíníš o krádeži, promluv s Caldusem ve svatyni — přines mu klepy o mosazi, ať ti povolí pátrání.',
   'Return to the shrine and give the bell back to Caldus.':
-    'Vrať se do svatyně a odevzdej zvon Caldovi.',
+    'Vrať se do svatyně a odevzdej zvon Caldusovi.',
   'Return to the Shrine of the Forgotten and speak with Caldus again. After the bell is returned, he reveals the path to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Komnaty ozvěn.',
   'Enter the Vault of Echoes and face the Bell Warden in the pit.':
@@ -1717,6 +2158,7 @@ const cs: Record<string, string> = {
   'Step back': 'Ucouvnout',
   Distance: 'Vzdálenost',
   'Movement left': 'Zbývá pohybu',
+  'Uses movement': 'Pohyb',
   'Melee range': 'Na blízko',
   'Out of melee': 'Mimo dosah na blízko',
   'Why?': 'Proč?',
@@ -1741,6 +2183,18 @@ const cs: Record<string, string> = {
     'Útok je možný, ale s nevýhodou — {reason}.',
   'Combat hint: step back can provoke an opportunity attack — Disengage first to retreat safely.':
     'Odstoupení může vyvolat útok příležitosti — nejdřív Odpojení pro bezpečný ústup.',
+  'Combat hint: weakness exposed — attacks have advantage this turn.':
+    'Slabina odhalena — útoky mají tuto kolo výhodu.',
+  'Combat hint: bell weakness detail — strike before the Warden recovers.':
+    'Zasáhni dřív, než se Strážce zotaví.',
+  'Combat hint: Bell Chorus — press melee; foe turns may force Wisdom saves.':
+    'Sbor zvonů — drž na blízko; nepřátelské tahy mohou vynutit záchranu na Moudrost.',
+  'Combat hint: bell chorus detail — use Disengage to retreat without provoking.':
+    'Pro ústup bez útoku příležitosti použij Odpojení.',
+  'Combat hint: Bell Warden melee — end phase I before the chorus rings.':
+    'V blízkém boji ukonči první fázi dřív, než zazní sbor zvonů.',
+  'Combat status: Defend active — visible attackers have disadvantage until your next turn.':
+    'Obrana aktivní — viditelní útočníci mají nevýhodu do začátku tvého dalšího tahu.',
   'Combat hint: disengage active — retreat without provoking opportunity attacks.':
     'Odpojení aktivní — pohyb nevyvolá útoky příležitosti.',
   'Combat hint: disengage detail — step back uses movement only.':
@@ -1778,6 +2232,9 @@ const cs: Record<string, string> = {
   'No movement or Action left this turn.': 'Pohyb i akce jsou pryč — tento tah už skoro končí.',
   'Still {gap} short of melee.': 'Ještě chybí {gap} — pohyb a sprint nestačí.',
   'Attack possible with disadvantage — {reason}.': 'Útok jde, ale s nevýhodou: {reason}.',
+  'Cast {spell} with disadvantage — {reason}.': 'Kouzlo {spell} půjde, ale s nevýhodou: {reason}.',
+  'Combat hint: {spell} in melee — {reason}.':
+    'Taktická rada: {spell} zblízka — {reason}.',
   Range: 'Dosah',
   'Move closer to the enemy (uses movement, not your Action).':
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',
@@ -1829,7 +2286,7 @@ const cs: Record<string, string> = {
   'Choose or create an adventurer to see the map.': 'Vyber nebo vytvoř hrdinu, abys viděl mapu.',
   'Recover the stolen shrine bell': 'Získej ukradený chrámový zvon',
   'Obtain the bell from Nib': 'Získej zvon od Niba',
-  'Return the bell to Caldus': 'Vrať zvon Caldovi',
+  'Return the bell to Caldus': 'Vrať zvon Caldusovi',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
   'Defeat the Bell Warden': 'Poraz Strazce zvonu',
   Complete: 'Hotovo',
@@ -1849,11 +2306,9 @@ const cs: Record<string, string> = {
   'Sending…': 'Odesílám…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Explore roll': 'Výsledek průzkumu',
-  'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
-  'Roll explore d6': 'Hod průzkum 1d6',
+  'Rolling explore…': 'Průzkum…',
   'Explore roll: {n}': 'Průzkum: {n}',
-  'Rolling explore…': 'Hodí kostkou…',
-  'Last exploration roll': 'Poslední hod průzkumu',
+  'Last exploration roll': 'Poslední průzkum',
   'Turns played: {n}': 'Odehraných tahů: {n}',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',
   'Your last action may not have finished. You can try again without losing progress.':
@@ -2206,6 +2661,8 @@ const cs: Record<string, string> = {
   'Find out what happened to the shrine bell': 'Zjisti, co se stalo se chrámovým zvonem',
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
   'Locked — complete the shrine bell quest first.': 'Zamčeno — nejdřív dokonči úkol se zvonem u svatyně.',
+  'Locked — ask Caldus at the shrine about the Green Hand tolls, then the Moonbroken Landing opens beyond the Goblin Market.':
+    'Zamčeno — zeptej se Calduse ve svatyni na mýtné Zelené ruky, pak se za tržištěm skřetů otevře Přístaviště zlomeného měsíce.',
   'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Krypta ozvěn.',
   'This path is not open yet.': 'Tato cesta zatím není otevřená.',
@@ -2234,11 +2691,11 @@ const cs: Record<string, string> = {
   'You carry proof and the Shrine goods ledger. Confront Nib at the Goblin Market to settle the theft.':
     'Neseš důkaz i Účetní knihu svatynního zboží. Na Gobliním tržišti konfrontuj Niba kvůli krádeži.',
   'Nib owes you a one-time healing potion discount. The ledger remains evidence you can still show Caldus.':
-    'Nib ti dluží jednorázovou slevu na lektvar. Kniha zůstává důkazem pro Calda.',
+    'Nib ti dluží jednorázovou slevu na lektvar. Kniha zůstává důkazem pro Calduse.',
   'Nib honored your potion discount. Keep the ledger — Caldus can still study it for the Vault.':
     'Nib splnil slevu na lektvar. Kniha zůstává — Caldus z ní může čerpat pro Kryptu.',
   'Nib paid you 5 gp to bury the scandal. The ledger still documents the theft for Caldus.':
-    'Nib ti zaplatil 5 zl. za umlčení skandálu. Kniha stále dokumentuje krádež pro Calda.',
+    'Nib ti zaplatil 5 zl. za umlčení skandálu. Kniha stále dokumentuje krádež pro Calduse.',
   'Caldus studied the ledger — the shrine briefing for the Bell Chorus is recorded below.':
     'Caldus knihu prostudoval — návod ke Sboru zvonů je zaznamenán níže.',
   'Forgotten Crypt relic': 'Relikvie zapomenuté krypty',
@@ -2257,7 +2714,7 @@ const cs: Record<string, string> = {
   'Bell Chorus preparation — the first Wisdom save DC is reduced from 13 to 11 (one use during the Bell Warden fight).':
     'Příprava ke Sboru zvonů — první DC záchrany Moudrostí je sníženo z 13 na 11 (jednou při boji se Strážcem zvonu).',
   'Show Caldus the bandit ledger at the Shrine — he may reveal how to resist the Bell Chorus more easily.':
-    'Ukaž Caldovi banditskou knihu ve svatyni — může prozradit, jak snáze odolat Sboru zvonů.',
+    'Ukaž Caldusovi banditskou knihu ve svatyni — může prozradit, jak snáze odolat Sboru zvonů.',
   'Echo shard insight': 'Vhled ze střepu ozvěny',
   'You spent the shard’s insight — your first attack against the Bell Warden already had advantage.':
     'Vhled ze střepu je utracen — tvůj první útok proti Strážci zvonu už měl výhodu.',
@@ -2286,7 +2743,7 @@ const cs: Record<string, string> = {
   'Nib paid you gold, but the ledger still documents the theft.':
     'Nib ti zaplatil zlato, ale kniha stále dokumentuje krádež.',
   'You can also present it to Caldus at the Shrine for Bell Chorus insight.':
-    'Můžeš ji také předložit Caldovi ve svatyni kvůli vhledu ke Sboru zvonů.',
+    'Můžeš ji také předložit Caldusovi ve svatyni kvůli vhledu ke Sboru zvonů.',
   'Has a special use in the Vault of Echoes — resonate with the bells once to reveal the Bell Warden’s weakness (consumes the shard).':
     'Má zvláštní použití v Komnatě ozvěn — jednou rezonuj se zvony a odhal slabost Strážce zvonu (střep se spotřebuje).',
   'From your journal': 'Z deníku',
@@ -2299,7 +2756,7 @@ const cs: Record<string, string> = {
   'You found a lead on the stolen shrine bell.':
     'Našel jsi stopu ke ukradenému chrámovému zvonu.',
   'You returned the bell to Caldus; the shrine falls quiet again.':
-    'Vrátil jsi zvon Caldovi; svatyně zase utichne.',
+    'Vrátil jsi zvon Caldusovi; svatyně zase utichne.',
   'Caldus revealed the path to the Vault of Echoes beneath the cellar.':
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
   "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
@@ -2325,9 +2782,13 @@ const cs: Record<string, string> = {
   'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.':
     'Caldus slyšel, jak Strážce padl — a pojmenoval mýtné Zelené ruky u Přístaviště zlomeného měsíce.',
   'You took Caldus\'s charge to silence the false Green Hand tolls.':
-    'Přijal jsi od Calda úkol utišit falešné mýto Zelené ruky.',
+    'Přijal jsi od Calduse úkol utišit falešné mýto Zelené ruky.',
   'The Moonbroken Landing no longer rings for the Green Hand.':
     'Přístaviště zlomeného měsíce už nezvoní pro Zelenou ruku.',
+  'A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.':
+    'Běžec Zelené ruky tě pozná jako platícího zákazníka. Později nabídne zapečetěný tip za 2 zl — zákazník, ne nepřítel — a řekne, že Výřez měkké účetní knihy se otevírá za mince, ne za ocel.',
+  'You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.':
+    'Otevřeš měkce vázanou knihu pod světlem křídy. Trasy chrámové mosazi míří na sever bez falešných zvonů.',
   'The false toll is quiet — the campaign road beyond the market remains open.':
     'Falešné mýto ztichlo — cesta kampaně za trhem zůstává otevřená.',
   'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, persuade, pay, or cut the rope.':
@@ -2343,9 +2804,10 @@ const cs: Record<string, string> = {
   'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
     'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
-    'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
+    'Sklep může znovu dýchat — řekni Caldusovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
   'The brass road is closed': 'Mosazná stezka je uzavřená',
+  'Hang a lantern on the quiet ferry': 'Zavěs lucernu na tichý přívoz',
   'Invent your next move': 'Vymysli další tah',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',

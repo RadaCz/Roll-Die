@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from .intent import _negated
 from .chapter_one_srd_data import (
     FLAG_MC_HELPED_BANDIT,
     FLAG_MC_REFUSED_BANDIT,
@@ -90,7 +91,23 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
             "or leave it ('leave the offering' / 'respect the altar')."
         ),
         accept_keywords=("take", "pocket", "grab", "vezmi", "vem", "sebrat"),
-        decline_keywords=("leave", "respect", "ignore", "nech", "odejdi", "respektuj"),
+        decline_keywords=(
+            "leave",
+            "respect",
+            "ignore",
+            "nech",
+            "odejdi",
+            "respektuj",
+            "refuse to take",
+            "don't take",
+            "dont take",
+            "odmítám vzít",
+            "odmitam vzit",
+            "nechci vzít",
+            "nechci vzit",
+            "nevezmu",
+            "nevemu",
+        ),
         accept_flag="mc_took_altar_gold",
         accept_reward_gold=15,
         accept_message=(
@@ -337,7 +354,15 @@ def try_moral_choice(
         or _vault_tools_free_tokens(text)
         or _vault_mage_hand_free_tokens(text)
     )
-    if any(_action_matches_keyword(text, kw) for kw in choice.accept_keywords) or vault_class_accept:
+    accept_keyword_hit = any(
+        _action_matches_keyword(text, kw) and not _negated(text, (kw,))
+        for kw in choice.accept_keywords
+    )
+    negated_accept = any(
+        _action_matches_keyword(text, kw) and _negated(text, (kw,))
+        for kw in choice.accept_keywords
+    )
+    if accept_keyword_hit or vault_class_accept:
         if choice.location == "The Bandit Camp":
             potion = _find_healing_potion(character)
             if potion is None:
@@ -509,7 +534,9 @@ def try_moral_choice(
             message = message + " " + " ".join(xp_events)
         return True, _vault_captive_line(character, message), True
 
-    if any(_action_matches_keyword(text, kw) for kw in choice.decline_keywords):
+    if negated_accept or any(
+        _action_matches_keyword(text, kw) for kw in choice.decline_keywords
+    ):
         character.quest_flags[choice.flag_key] = True
         if choice.decline_flag:
             character.quest_flags[choice.decline_flag] = True

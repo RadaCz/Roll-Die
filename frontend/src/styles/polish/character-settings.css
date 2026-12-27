@@ -39,6 +39,47 @@
   color: var(--accent-verb);
 }
 
+.inventory-item-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.char-v2-inventory-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inventory-item-cell.equipped .inventory-item-card {
+  min-height: 0;
+}
+
+.inventory-slot-tag {
+  letter-spacing: 0.04em;
+}
+
+.inventory-inline-unequip {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-verb);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.inventory-inline-unequip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .inventory-detail-actions {
   display: flex;
   flex-wrap: wrap;

@@ -20,6 +20,25 @@ describe('combatEconomy', () => {
     expect(eco.bonusAvailable).toBe(true);
   });
 
+  it('prefers combat_tactics.economy from the engine when present', () => {
+    const hero = {
+      ...combatHero({ action_used: false }),
+      combat_turn: 'reaction',
+      combat_tactics: {
+        economy: {
+          player_turn: false,
+          action_available: false,
+          bonus_available: false,
+          reaction_available: true,
+        },
+      },
+    } as Character;
+    const eco = readCombatEconomy(hero);
+    expect(eco.inPlayerTurn).toBe(false);
+    expect(eco.actionAvailable).toBe(false);
+    expect(eco.reactionAvailable).toBe(true);
+  });
+
   it('marks spent pools', () => {
     const eco = readCombatEconomy(
       combatHero({ action_used: true, bonus_action_used: true }),

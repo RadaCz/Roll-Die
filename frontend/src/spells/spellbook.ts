@@ -25,6 +25,8 @@ export const TARGETED_COMBAT_SPELLS = new Set([
   'Lightning Bolt',
   'Call Lightning',
   'Hunger of Hadar',
+  'Blight',
+  'Cone of Cold',
 ]);
 
 /** @deprecated Keep the old export for consumers outside the spellbook module. */
@@ -157,8 +159,17 @@ export function hasSpellSlots(character: Character): boolean {
 
 export function slotAvailableForSpell(character: Character, spellLevel: number): boolean {
   if (spellLevel === 0) return true;
+  return spellSlotsRemainingAtOrAbove(character, spellLevel) > 0;
+}
+
+/** Slots at this spell level or higher (what SRD casting can spend). */
+export function spellSlotsRemainingAtOrAbove(character: Character, spellLevel: number): number {
+  if (spellLevel === 0) return 0;
   const slots = character.spell_slots ?? {};
-  return Object.entries(slots).some(([level, count]) => Number(level) >= spellLevel && count > 0);
+  return Object.entries(slots).reduce(
+    (sum, [level, count]) => (Number(level) >= spellLevel ? sum + (count ?? 0) : sum),
+    0,
+  );
 }
 
 export type SpellEngineKind =
@@ -199,10 +210,77 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Lightning Bolt': 'save',
   'Call Lightning': 'save',
   'Mass Healing Word': 'healing',
+  'Mass Cure Wounds': 'healing',
   'Prayer of Healing': 'healing',
+  Blight: 'save',
+  'Cone of Cold': 'save',
   Aid: 'utility',
+  'Death Ward': 'utility',
+  Resistance: 'utility',
+  Guidance: 'utility',
+  'Greater Invisibility': 'utility',
   'Hunger of Hadar': 'save',
 };
+
+/** Representative combat dice for Play picker rows (SRD combat index samples). */
+const SPELL_PICKER_DAMAGE: Partial<Record<string, string>> = {
+  'Acid Splash': '1d6',
+  'Burning Hands': '3d6',
+  'Chill Touch': '1d8',
+  'Cure Wounds': '1d8+',
+  'Eldritch Blast': '1d10',
+  'Fire Bolt': '1d10',
+  'Fireball': '8d6',
+  Blight: '8d8',
+  'Cone of Cold': '8d8',
+  'Mass Cure Wounds': '3d8+',
+  'Guiding Bolt': '4d6',
+  'Healing Word': '1d4+',
+  'Inflict Wounds': '3d10',
+  'Lightning Bolt': '8d6',
+  'Magic Missile': '3d4+3',
+  'Poison Spray': '1d12',
+  'Ray of Frost': '1d8',
+  'Sacred Flame': '1d8',
+  'Scorching Ray': '2d6',
+  'Shocking Grasp': '1d8',
+  'Thunderwave': '2d8',
+  'Vicious Mockery': '1d4',
+};
+
+const SCALING_CANTRIP_DICE: Partial<Record<string, { count: number; sides: number }>> = {
+  'Acid Splash': { count: 1, sides: 6 },
+  'Chill Touch': { count: 1, sides: 8 },
+  'Fire Bolt': { count: 1, sides: 10 },
+  'Poison Spray': { count: 1, sides: 12 },
+  'Ray of Frost': { count: 1, sides: 8 },
+  'Sacred Flame': { count: 1, sides: 8 },
+  'Shocking Grasp': { count: 1, sides: 8 },
+  'Vicious Mockery': { count: 1, sides: 4 },
+};
+
+function scaledCantripDice(spellName: string, level: number): string | null {
+  const base = SCALING_CANTRIP_DICE[spellName];
+  if (!base) {
+    return null;
+  }
+  const extra = (level >= 5 ? 1 : 0) + (level >= 11 ? 1 : 0) + (level >= 17 ? 1 : 0);
+  return `${base.count + extra}d${base.sides}`;
+}
+
+export function spellPickerDamageBadge(spell: Spell, character?: Character): string | null {
+  const kind = spellEngineKind(spell, character);
+  if (kind === 'utility' || kind === 'unsupported') {
+    return null;
+  }
+  if (spell.level === 0 && character) {
+    const scaled = scaledCantripDice(spell.name, character.level);
+    if (scaled) {
+      return scaled;
+    }
+  }
+  return SPELL_PICKER_DAMAGE[spell.name] ?? null;
+}
 
 export function spellEngineKind(spell: Spell, character?: Character): SpellEngineKind {
   // Detect Magic is intentionally scene-scoped: its utility effect is real in

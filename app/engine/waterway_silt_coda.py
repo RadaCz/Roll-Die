@@ -605,7 +605,9 @@ def try_search_waterway_fence_chalk(
     else:
         if approach != "thieves_tools":
             damage = 1
-            character.hp = max(0, int(character.hp) - damage)
+            from .death_ward import apply_incoming_player_damage
+
+            events.extend(apply_incoming_player_damage(character, damage))
             events.append(
                 f"A rusted nail bites your glove (−{damage} HP) — the chalk smears unread, but you know it is still there."
             )

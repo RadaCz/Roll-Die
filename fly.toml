@@ -1,0 +1,45 @@
+# Doupě Draka — Fly.io (single Dockerfile: API + built Mini App static).
+# Docs: docs/DEPLOYMENT.md § Fly.io
+
+app = "doupedraka"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8000"
+  FRONTEND_DIST = "/app/frontend/dist"
+  APP_ENVIRONMENT = "production"
+  DB_BOOTSTRAP = "none"
+  LLM_PROVIDER = "fallback"
+  # Override via `fly secrets` (see scripts/fly_import_secrets.ps1). SQLite on volume:
+  DATABASE_URL = "sqlite+aiosqlite:///./data/dnd.db"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "45s"
+    method = "GET"
+    path = "/health"
+
+[processes]
+  app = "/docker-entrypoint.sh"
+  bot = "python -m app.bot"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1024mb"
+
+[[mounts]]
+  source = "doupedraka_data"
+  destination = "/app/data"
+  processes = ["app", "bot"]

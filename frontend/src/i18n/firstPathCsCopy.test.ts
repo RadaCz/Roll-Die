@@ -135,8 +135,13 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     expect(displayEncounterPlannerMonster('goblin', 'cs')).not.toBe('Gobliní zvěd');
     expect(displayInventoryLabel('holy symbol', 'cs')).toBe('svatý symbol');
     expect(displayInventoryLabel('pouch with 15 gp', 'cs')).toBe('měšec s 15 zl');
-    expect(t('+2 + spell level on Cure Wounds / Healing Word')).toMatch(/Léčení ran/);
-    expect(t('+2 + spell level on Cure Wounds / Healing Word')).not.toMatch(/Cure Wounds/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).toMatch(/modelované léčivé kouzlo/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).not.toMatch(/healing spell/);
+    expect(t('+2 + spell level whenever a modeled healing spell restores HP. Aid does not gain this bonus.')).toMatch(/Pomoc/);
+    expect(t('This class does not cast spells. Fighters and Rogues use weapons and skills instead.')).toBe(
+      'Tato třída nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
+    );
+    expect(t('Action: call for divine aid. Success restores you to full HP and turns a current undead foe.')).toMatch(/nemrtvého/);
     expect(t('Scholarly training reveals lore in the Vault of Echoes.')).toMatch(/Komnatě ozvěn/);
     expect(t('Search your spellbook')).toBe('Hledat v grimoáru');
     expect(t('Casting time')).toBe('Doba vyvolávání');
@@ -153,5 +158,79 @@ describe('first-path Czech copy (login → cellar → corridor)', () => {
     const nib = t('Goblin trader Nib watches from a stall of mismatched charms and stolen bells.');
     expect(nib).toMatch(/plného amuletů/);
     expect(nib).toMatch(/ukradených zvonů/);
+  });
+
+  it('localizes the post-Echo pilgrim objective and fought-haunt stakes', () => {
+    const t = csT();
+    const hint = t(
+      'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.',
+    );
+    expect(hint).toMatch(/bahenní srdce/);
+    expect(hint).not.toMatch(/After the Echo Ward|silt-heart|pilgrim watch/i);
+    const stakes = t(
+      'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.',
+    );
+    expect(stakes).toMatch(/mosazný prach/);
+    expect(stakes).not.toMatch(/Steel ended|Stealth advantage/i);
+  });
+
+  it('localizes fought silt-heart overlay hints after Mara names the pulse', () => {
+    const t = csT();
+    const named = t(
+      'The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud.',
+    );
+    expect(named).toMatch(/Bahenní srdce/);
+    expect(named).not.toMatch(/silt-heart|echo-touched/i);
+    const slipped = t(
+      'The pulse doubled when your first listen slipped — listen again to name what the crypt steel changed, or strike before the remnant climbs.',
+    );
+    expect(slipped).toMatch(/Tep se zdvojnásobil/);
+    expect(slipped).not.toMatch(/bound memory|first listen slipped/i);
+  });
+
+  it('localizes Caldus ledger and pilgrim-watch overlay hints after the silt-heart stills', () => {
+    const t = csT();
+    const report = t(
+      'Return to the Shrine of the Forgotten — Caldus closes the river ledger and names how your Echo rite still echoes in the mud.',
+    );
+    expect(report).toMatch(/Caldus/);
+    expect(report).not.toMatch(/river ledger|Echo rite/i);
+    const watch = t(
+      "In the Sunken Corridor, walk Caldus's pilgrim watch — Survival reads wet chalk and runner gossip before the fence rumor hardens at the Goblin Market.",
+    );
+    expect(watch).toMatch(/poutnickou hlídku/);
+    expect(watch).not.toMatch(/pilgrim watch|wet chalk/i);
+  });
+
+  it('localizes ferry-breach overlay hints after Caldus burns the rumor chalk', () => {
+    const t = csT();
+    expect(t('Scout the ferry silt breach')).toMatch(/přívozu/);
+    const hint = t(
+      'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.',
+    );
+    expect(hint).toMatch(/Podzemní řece/);
+    expect(hint).not.toMatch(/Underground River|kobold tunnel/i);
+    expect(t('Reach the ferry crossing via Sunken Corridor')).toMatch(/Potopenou chodbu/);
+    expect(t('Ask Mara about the ferry claws')).toMatch(/přívozní drápy/);
+    expect(t('Bargain with the tunnel kobolds')).toMatch(/koboldy/);
+    expect(t('Fight the tunnel kobolds')).toMatch(/koboldy/);
+    const quell = t(
+      'Under the ferry chain, deal with the kobolds: bargain, pay them off, or fight — Mara and pilgrim watch change the odds.',
+    );
+    expect(quell).toMatch(/přívozním řetězem/);
+    expect(quell).not.toMatch(/ferry chain|tunnel kobolds|hush/i);
+    expect(t('Tell Caldus the ferry is quiet via Sunken Corridor')).toMatch(/Potopenou chodbu/);
+    expect(t('Stand watch at the quiet ferry')).toMatch(/tichého přívozu/);
+    const watch = t(
+      'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator braid your class into what you invent.',
+    );
+    expect(watch).toMatch(/Podzemní řece/);
+    expect(watch).not.toMatch(/Underground River|claw grease/i);
+    expect(t('Sting the ferry rumormonger')).toMatch(/šiřitele fám/);
+    const sting = t(
+      'At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus sealed gossip — class skills apply; rogues at fifth rank read the grease scrape.',
+    );
+    expect(sting).toMatch(/Gobliním trhu/);
+    expect(sting).not.toMatch(/Goblin Market|claw rumors/i);
   });
 });

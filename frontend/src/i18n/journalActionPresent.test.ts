@@ -24,6 +24,34 @@ describe('presentJournalAction', () => {
       'Cesta: Svatyně zapomenutých',
     );
   });
+
+  it('localizes Caldus talk and toll actions in Czech', () => {
+    expect(presentJournalAction('talk to Caldus about the Bell Warden', 'cs')).toBe(
+      'Promluvit s Caldusem o Strážci zvonu',
+    );
+    expect(presentJournalAction('ask Caldus about the green hand tolls', 'cs')).toBe(
+      'Zeptat se Calduse na mýto Zelené ruky',
+    );
+    expect(presentJournalAction('pay the green hand toll', 'cs')).toBe('Zaplatit mýto Zelené ruky');
+    expect(presentJournalAction('second wind', 'cs')).toBe('Druhý dech');
+    expect(presentJournalAction('action surge', 'cs')).toBe('Akční vlna');
+    expect(presentJournalAction('cestovat do Tábora banditů', 'cs')).toBe('Cesta: Tábor loupežníků');
+    expect(presentJournalAction('cestovat do Potopené chodby', 'cs')).toBe('Cesta: Potopená chodba');
+    expect(presentJournalAction('cestovat na Gobliní trh', 'cs')).toBe('Cesta: Gobliní trh');
+    expect(presentJournalAction('cestovat k Podzemní řece', 'cs')).toBe('Cesta: Podzemní řeka');
+    expect(presentJournalAction('persuade Rell to drop the toll', 'cs')).toBe(
+      'Přesvědčit Rella, ať pustí mýto',
+    );
+    expect(presentJournalAction('search the crate seals', 'cs')).toBe('Prohlédnout pečeti na bedně');
+    expect(presentJournalAction('bind the Echo Ward', 'cs')).toBe('Svázat Ozvěnovou stráž');
+    expect(presentJournalAction('Zvyš Síla o 2', 'cs')).toBe('Zvyš Sílu o 2');
+    expect(presentJournalAction('ask about crate hush price', 'cs')).toBe(
+      'Zeptat se na cenu za umlčení bedny',
+    );
+    expect(presentJournalAction('zeptat se na crate hush price', 'cs')).toBe(
+      'Zeptat se na cenu za umlčení bedny',
+    );
+  });
 });
 
 describe('presentJournalActionLabel', () => {

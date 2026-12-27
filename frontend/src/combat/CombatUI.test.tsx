@@ -1,12 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Character } from '../types';
+import type { Character, Spell } from '../types';
 import { CombatActionDeck, CombatHeroStrip } from './CombatUI';
 
 vi.mock('../i18n', () => ({
   useI18n: () => ({
-    t: (key: string) => (key === 'paralyzed' ? 'Paralyza' : key),
-    locale: 'en' as const,
+    t: (key: string) => {
+      if (key === 'paralyzed') return 'Paralyza';
+      if (key === 'End turn' && localStorage.getItem('app_locale') === 'cs') return 'Konec tahu';
+      return key;
+    },
+    locale: (localStorage.getItem('app_locale') === 'cs' ? 'cs' : 'en') as 'en' | 'cs',
   }),
 }));
 
@@ -147,6 +151,47 @@ describe('CombatActionDeck paralysis', () => {
   });
 });
 
+describe('CombatActionDeck dodge status', () => {
+  it('shows engine dodging flag in decision-context tactics strip', () => {
+    const character: Character = {
+      ...combatHero,
+      combat_turn: 'player',
+      conditions: [],
+      dodging: true,
+      combat_flags: { action_used: true },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 25,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    render(
+      <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+    const status = screen.getByTestId('combat-dodge-active-status');
+    expect(status).toHaveTextContent(/Defend active/i);
+    expect(screen.getByTestId('combat-decision-context')).toContainElement(status);
+  });
+
+  it('hides dodge status during enemy turn even if dodging flag stale', () => {
+    render(
+      <CombatActionDeck
+        character={{
+          ...combatHero,
+          combat_turn: 'enemy',
+          conditions: [],
+          dodging: true,
+        }}
+        spells={[]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('combat-dodge-active-status')).not.toBeInTheDocument();
+  });
+});
+
 describe('CombatActionDeck tab deck', () => {
   it('shows Weapons / Spells / Items / Class abilities tabs on player turn', () => {
     const character: Character = {
@@ -162,6 +207,70 @@ describe('CombatActionDeck tab deck', () => {
     expect(screen.getByTestId('combat-deck-tab-spells')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeInTheDocument();
+  });
+
+  it('opens Spells tab by default when out of melee and a ranged spell can be cast', () => {
+    const wizard: Character = {
+      ...combatHero,
+      character_class: 'wizard',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combatant: { name: 'Goblin scout', hp: 8, max_hp: 8, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, weapon_key: 'quarterstaff', weapon_type: 'melee', normal_ft: 5 },
+        spells: [{ name: 'Fire Bolt', range_ft: 120, can_cast: true }],
+      },
+    };
+    const spells: Spell[] = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    render(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+    expect(screen.getByTestId('combat-deck-tab-spells')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Fire Bolt/i })).toBeInTheDocument();
+  });
+
+  it('surfaces engine spell range denial in decision context when every spell is out of range', () => {
+    const wizard: Character = {
+      ...combatHero,
+      character_class: 'wizard',
+      level: 2,
+      combat_turn: 'player',
+      conditions: [],
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combatant: { name: 'Goblin scout', hp: 8, max_hp: 8, armor_class: 12 },
+      combat_tactics: {
+        distance_ft: 121,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, weapon_key: 'quarterstaff', weapon_type: 'melee', normal_ft: 5 },
+        spells: [
+          {
+            name: 'Fire Bolt',
+            range_ft: 120,
+            can_cast: false,
+            denial: 'Fire Bolt has a range of 120 ft. The enemy is 121 ft away.',
+          },
+        ],
+      },
+    };
+    const spells: Spell[] = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    render(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+    const status = screen.getByTestId('combat-decision-range-status');
+    expect(status).toBeInTheDocument();
+    expect(status.textContent).toMatch(/Fire Bolt|121|120/);
   });
 
   it('opens Class abilities tab by default when attack is out of reach but class powers are ready', () => {
@@ -228,11 +337,26 @@ describe('CombatHeroStrip vitals (narrow)', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
     window.dispatchEvent(new Event('resize'));
     const { container } = render(<CombatHeroStrip character={combatHero} />);
-    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(2);
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(3);
+    expect(screen.getByTestId('combat-hero-level')).toHaveTextContent('2');
     expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent('8/12');
     expect(screen.getByTestId('combat-hero-ac')).toHaveTextContent('12');
     expect(screen.getByTestId('combat-hero-conditions')).toBeInTheDocument();
     expect(container.querySelector('.combat-hero-hp-track')).toBeTruthy();
+  });
+});
+
+describe('CombatHeroStrip spell slots', () => {
+  it('shows compact slot summary in the vitals strip for casters', () => {
+    const caster: Character = {
+      ...combatHero,
+      conditions: [],
+      max_spell_slots: { 1: 2 },
+      spell_slots: { 1: 1 },
+    };
+    render(<CombatHeroStrip character={caster} />);
+    expect(screen.getByTestId('combat-hero-spell-slots')).toHaveTextContent('L1: 1/2');
+    expect(screen.getByTestId('combat-hero-vitals').querySelectorAll('.combat-stat-token')).toHaveLength(4);
   });
 });
 
@@ -254,5 +378,78 @@ describe('CombatHeroStrip conditions', () => {
     expect(screen.getByText('Paralyza')).toBeInTheDocument();
     rerender(<CombatHeroStrip character={cleared} />);
     expect(screen.queryByText('Paralyza')).not.toBeInTheDocument();
+  });
+});
+
+const fireBoltSpell: Spell = {
+  name: 'Fire Bolt',
+  level: 0,
+  school: 'Evocation',
+  casting_time: '1 action',
+  range: '120 feet',
+  text: 'Ranged spell attack.',
+  effect_modeled: true,
+};
+
+describe('CombatActionDeck hub density (#2)', () => {
+  const playerTurnWizard: Character = {
+    ...combatHero,
+    combat_turn: 'player',
+    conditions: [],
+    known_spells: ['Fire Bolt'],
+    prepared_spells: ['Fire Bolt'],
+    combat_tactics: {
+      distance_ft: 30,
+      movement_remaining_ft: 30,
+      speed_ft: 30,
+      weapon_range: { can_attack: true, weapon_key: 'staff', weapon_type: 'melee', normal_ft: 5 },
+    },
+  };
+
+  it('pins End turn in the deck footer with a dedicated test id', () => {
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    const footer = screen.getByTestId('combat-deck-footer');
+    const endTurn = screen.getByTestId('combat-end-turn');
+    expect(footer).toContainElement(endTurn);
+    expect(endTurn).toHaveAccessibleName(/^End turn$/i);
+  });
+
+  it('fires a quick-hub spell in one tap without opening the Spells tab first', () => {
+    const onAction = vi.fn();
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={onAction}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('combat-deck-tab-weapons'));
+    const quickCast = within(screen.getByTestId('combat-deck-quick-hub')).getByRole('button', {
+      name: /Fire Bolt/i,
+    });
+    fireEvent.click(quickCast);
+    expect(onAction).toHaveBeenCalledWith('cast Fire Bolt at Cellar ghoul');
+    expect(screen.getByTestId('combat-deck-tab-weapons')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('localizes the pinned End turn control in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    render(
+      <CombatActionDeck
+        character={playerTurnWizard}
+        spells={[fireBoltSpell]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('combat-end-turn')).toHaveAccessibleName(/^Konec tahu$/i);
   });
 });

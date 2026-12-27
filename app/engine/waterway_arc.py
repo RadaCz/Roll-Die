@@ -100,6 +100,35 @@ def river_crossing_complete(flags: dict) -> bool:
         flags.get(FLAG_RIVER_CHAIN_SECURED)
         or flags.get(FLAG_RIVER_ACROBATICS_CROSSED)
         or flags.get(FLAG_RIVER_SHARD_PARTED)
+        or flags.get("mc_river_chain_secured")
+    )
+
+
+def echo_bind_chain_payoff_open(flags: dict) -> bool:
+    """Bound Echo residue still uses the ferry chain until silt-heart names the next river beat."""
+    return bool(
+        flags.get("echo_ward_bound")
+        and not river_crossing_complete(flags)
+        and not flags.get("waterway_silt_heart_named")
+        and not flags.get("silt_heart_echo_named")
+        and not flags.get("silt_heart_echo_settled")
+    )
+
+
+def river_chain_puzzle_closed(flags: dict) -> bool:
+    """Hide the Chapter One chain puzzle after a real crossing or later river campaign work."""
+    if river_crossing_complete(flags):
+        return True
+    if echo_bind_chain_payoff_open(flags):
+        return False
+    return bool(
+        flags.get("echo_ward_complete")
+        or flags.get("silt_heart_echo_named")
+        or flags.get("silt_heart_echo_settled")
+        or flags.get("waterway_silt_heart_named")
+        or flags.get("waterway_river_ledger_closed")
+        or flags.get("waterway_ferry_lantern_hung")
+        or flags.get("waterway_ferry_lantern_refused")
     )
 
 
@@ -351,7 +380,7 @@ def try_river_acrobatics_cross(
     slug = location_slug("The Underground River")
     if not flags.get(clue_flag(slug)):
         return None
-    if flags.get(FLAG_RIVER_ACROBATICS_CROSSED) or river_crossing_complete(flags):
+    if flags.get(FLAG_RIVER_ACROBATICS_CROSSED) or river_chain_puzzle_closed(flags):
         if flags.get(FLAG_RIVER_ACROBATICS_CROSSED):
             msg = "You already balanced across the ferry chain — the crypt route is open to you."
         else:
@@ -404,7 +433,9 @@ def try_river_acrobatics_cross(
         f"Acrobatics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
     ]
     damage = engine.roll(RIVER_ACROBATICS_FAIL_DAMAGE).total
-    character.hp = max(0, character.hp - damage)
+    from .death_ward import apply_incoming_player_damage
+
+    events.extend(apply_incoming_player_damage(character, damage))
     events.append(
         f"You slip into the current and slam against the stones. You take {damage} damage. "
         f"Your HP: {character.hp}/{character.max_hp}."

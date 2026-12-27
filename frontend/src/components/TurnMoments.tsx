@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import type { AbilityScoreImprovementFact, LevelUpNotice } from '../game/turnMoments';
-import type { CombatVictoryRewards } from '../combat/combatOutcome';
+import {
+  shouldReleaseRetainForVictoryJournal,
+  type CombatVictoryRewards,
+} from '../combat/combatOutcome';
 import type { Character } from '../types';
 import {
   ABILITY_KEYS,
@@ -9,7 +12,7 @@ import {
   abilityModifier,
   type AbilityKey,
 } from '../character/characterSheet';
-import { displayCreature } from '../i18n/gameDisplay';
+import { displayCreature, presentEngineEventLine } from '../i18n/gameDisplay';
 import { ShareButton } from './ShareButton';
 import {
   buildLevelUpShareMessage,
@@ -48,7 +51,9 @@ export function LevelUpModal({
   const { t, locale } = useI18n();
   const [mode, setMode] = useState<'focused' | 'balanced'>('focused');
   const [selected, setSelected] = useState<AbilityKey[]>([]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const choicePending = character.pending_ability_score_improvement === true;
+  const expertisePending = character.pending_expertise_choice === true;
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
@@ -81,7 +86,7 @@ export function LevelUpModal({
     if (!canApply || busy) return;
     const names: Record<AbilityKey, string> = locale === 'cs'
       ? {
-          strength: 'Síla',
+          strength: 'Sílu',
           dexterity: 'Obratnost',
           constitution: 'Odolnost',
           intelligence: 'Inteligence',
@@ -102,7 +107,73 @@ export function LevelUpModal({
     onChoose(action);
   };
 
-  if (choicePending || choiceSaving) {
+  const expertiseChoices = (character.skill_proficiencies ?? [])
+    .filter(skill => !(character.expertise_skills ?? []).includes(skill));
+  const canApplyExpertise = expertisePending
+    && !choiceSaving
+    && selectedSkills.length === 2
+    && selectedSkills[0] !== selectedSkills[1];
+
+  const toggleSkill = (skill: string) => {
+    setSelectedSkills(current => {
+      if (current.includes(skill)) return current.filter(item => item !== skill);
+      return current.length >= 2 ? current : [...current, skill];
+    });
+  };
+
+  const submitExpertise = () => {
+    if (!canApplyExpertise || busy) return;
+    const action = locale === 'cs'
+      ? `Získej odbornost ve ${selectedSkills[0]} a ${selectedSkills[1]}`
+      : `Gain expertise in ${selectedSkills[0]} and ${selectedSkills[1]}`;
+    onChoose(action);
+  };
+
+  if (expertisePending) {
+    return (
+      <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
+        <div className="turn-moment-card level-up-card ability-choice-card">
+          <p className="eyebrow">{t('CHOOSE YOUR GROWTH')}</p>
+          <h2 id="level-up-title">{t('You reached level {level}.').replace('{level}', String(level))}</h2>
+          <p className="turn-moment-body">
+            {t('Choose two more proficient skills for Expertise.')}
+          </p>
+          <p className="turn-moment-body">
+            {t('Those skills double your proficiency bonus.')}
+          </p>
+          <p className="ability-choice-progress" aria-live="polite">
+            {t('Choose two different skills.')} {selectedSkills.length}/2
+          </p>
+          <div className="ability-choice-grid" role="group" aria-label={t('Choose two different skills.')}>
+            {expertiseChoices.map(skill => {
+              const selectedSkill = selectedSkills.includes(skill);
+              return (
+                <button
+                  key={skill}
+                  type="button"
+                  className={`ability-choice-option${selectedSkill ? ' selected' : ''}`}
+                  data-skill={skill}
+                  aria-pressed={selectedSkill}
+                  disabled={busy}
+                  onClick={() => toggleSkill(skill)}
+                >
+                  <span className="ability-choice-option-head">
+                    <span>{t(skill)}</span>
+                    {selectedSkill ? <small>{t('Selected')}</small> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="primary" disabled={!canApplyExpertise || busy} onClick={submitExpertise}>
+            {busy ? t('Saving choice…') : t('Apply expertise')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (choicePending || (choiceSaving && !expertisePending)) {
     return (
       <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
         <div className="turn-moment-card level-up-card ability-choice-card">
@@ -222,6 +293,11 @@ export function LevelUpModal({
             {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
           </p>
         )}
+        {notice.expertiseAdded?.length ? (
+          <p className="turn-moment-body">
+            {t('Expertise added: {list}.').replace('{list}', notice.expertiseAdded.map(skill => t(skill)).join(', '))}
+          </p>
+        ) : null}
         {notice.abilityScoreImprovements?.map((change: AbilityScoreImprovementFact) => {
           const ability = change.ability as AbilityKey;
           const label = ABILITY_LABEL_KEYS[ability] ? t(ABILITY_LABEL_KEYS[ability]) : change.ability;
@@ -307,10 +383,13 @@ export function CombatVictoryOverlay({
   rewards,
   character,
   onDismiss,
+  onPresented,
 }: {
   rewards: CombatVictoryRewards;
   character?: Character | null;
   onDismiss: () => void;
+  /** After lethal-hit chips paint, release retained combat surface under the overlay. */
+  onPresented?: () => void;
 }) {
   const { t, locale } = useI18n();
   const foe = rewards.foeName ? displayCreature(rewards.foeName, locale) : null;
@@ -331,15 +410,50 @@ export function CombatVictoryOverlay({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    // Boss victory codas need the adventure journal under the overlay; generic kills keep
+    // retainCombatSurface until the player dismisses (combat-lethal-victory harness).
+    if (!onPresented || !shouldReleaseRetainForVictoryJournal(rewards)) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        onPresented();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+    };
+    // Intentionally mount-once: parent passes inline onPresented.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
-      <div className="turn-moment-card victory-moment-card combat-outcome-card">
+      <div
+        className="turn-moment-card victory-moment-card combat-outcome-card"
+        style={{
+          maxHeight: 'calc(100dvh - var(--tg-safe-top, 0px) - var(--tg-safe-bottom, 0px) - 48px)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          alignContent: 'start',
+        }}
+      >
         <p className="eyebrow">{t('VICTORY')}</p>
         <h2 id="victory-title">{t('Victory')}</h2>
         {foe && (
           <p className="turn-moment-body">
             {t('{foe} is defeated.').replace('{foe}', foe)}
           </p>
+        )}
+        {rewards.storyLines.length > 0 && (
+          <div className="combat-victory-story" data-testid="combat-victory-story">
+            {rewards.storyLines.map((line, index) => (
+              <p key={index} className="turn-moment-body combat-victory-story-line">
+                {presentEngineEventLine(line, locale)}
+              </p>
+            ))}
+          </div>
         )}
         <ul className="combat-victory-rewards" role="list">
           {rewards.xp != null && (
@@ -349,7 +463,7 @@ export function CombatVictoryOverlay({
             <li>{t('Gold gained: +{amount} gp').replace('{amount}', String(rewards.gold))}</li>
           )}
           {rewards.lootLines.map((line, index) => (
-            <li key={index}>{line}</li>
+            <li key={index}>{presentEngineEventLine(line, locale)}</li>
           ))}
         </ul>
         {shareMessage && (
@@ -357,7 +471,13 @@ export function CombatVictoryOverlay({
             <ShareButton message={shareMessage} className="share-chip share-chip-gold" />
           </p>
         )}
-        <button type="button" className="primary" onClick={onDismiss}>
+        <button
+          type="button"
+          className="primary"
+          data-action="continue-adventure"
+          data-testid="victory-continue-adventure"
+          onClick={onDismiss}
+        >
           {t('Continue adventure')}
         </button>
       </div>

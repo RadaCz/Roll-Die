@@ -234,7 +234,11 @@ def test_acid_splash_hits_adjacent_creature_within_five_feet():
     assert primary.hp == 34
     assert hero.combat_adjacent_enemy["hp"] == 34
     assert any("also splashes Goblin brute" in event for event in cast.events)
-    assert len(cast.resolution.get("beats") or []) >= 2
+    beats = cast.resolution.get("beats") or []
+    assert len(beats) >= 2
+    focus = cast.resolution.get("combat_beat_focus") or {}
+    primary_beat = beats[focus["last_hero_beat_index"]]
+    assert primary_beat.get("splash_secondary") is True
 
 
 def test_acid_splash_without_adjacent_foe_only_damages_the_primary_target():
@@ -444,3 +448,121 @@ def test_poison_spray_save_beat_marks_constitution_rider():
     ]
     assert len(save_beats) == 1
     assert save_beats[0].get("poison_spray") is True
+
+
+def test_inflict_wounds_lethal_spell_attack_beat_retains_enemy_hp_snapshot():
+    """Melee touch spell attack — lethal hit must pin foe 0/N on the beat for CombatMoment chips."""
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("cleric", wisdom=16)
+    hero.prepared_spells = list(hero.prepared_spells) + ["Inflict Wounds"]
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=7,
+        max_hp=7,
+        armor_class=10,
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 5
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+
+    result, defeated = game.resolve_action(hero, "cast Inflict Wounds at goblin", monster)
+
+    assert result.state_changed
+    assert defeated is None
+    assert hero.in_combat is False
+    beats = list((result.resolution or {}).get("beats") or [])
+    touch = [
+        b
+        for b in beats
+        if b.get("kind") == "attack" and b.get("spell_name") == "Inflict Wounds"
+    ]
+    assert len(touch) == 1
+    assert touch[0].get("enemy") == {
+        "hp_current": 0,
+        "hp_max": 7,
+        "name": "Goblin scout",
+    }
+
+
+def test_poison_spray_lethal_save_beat_retains_enemy_hp_snapshot():
+    """Cellar goblins (7 HP) — lethal save-fail must pin foe HP on the beat for CombatMoment chips."""
+    game = GameEngine(random.Random(1))
+    _fail_save_max_damage(game)
+    hero = create_hero("wizard", intelligence=16)
+    hero.known_spells.append("Poison Spray")
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=7,
+        max_hp=7,
+        armor_class=10,
+        saving_throws={"constitution": 0},
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 10
+
+    result, defeated = game.resolve_action(hero, "cast Poison Spray at goblin", monster)
+
+    assert result.state_changed
+    assert defeated is None
+    assert hero.in_combat is False
+    beats = list((result.resolution or {}).get("beats") or [])
+    spray = [
+        b
+        for b in beats
+        if b.get("kind") == "spell_damage" and b.get("spell_name") == "Poison Spray"
+    ]
+    assert len(spray) == 1
+    assert spray[0].get("enemy") == {
+        "hp_current": 0,
+        "hp_max": 7,
+        "name": "Goblin scout",
+    }
+    focus = (result.resolution or {}).get("combat_beat_focus") or {}
+    assert focus.get("last_hero_beat_index") == 0
+
+
+def test_scorching_ray_lethal_multi_attack_beat_retains_enemy_hp_snapshot():
+    """Three-ray spell attack — killing ray must pin foe 0/N on that beat for CombatMoment chips."""
+    game = GameEngine(random.Random(8))
+    game.rng.randint = lambda low, high: high
+    hero = create_hero("wizard", intelligence=16)
+    hero.level = 3
+    grant_wizard_spell(hero, "Scorching Ray")
+    hero.max_spell_slots = {1: 4, 2: 2}
+    hero.spell_slots = {2: 1}
+    monster = MonsterState(
+        name="Goblin scout",
+        hp=7,
+        max_hp=7,
+        armor_class=10,
+    )
+    begin_combat(hero)
+    hero.combat_distance_ft = 30
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+
+    result, defeated = game.resolve_action(hero, "cast Scorching Ray at goblin", monster)
+
+    assert result.state_changed
+    assert defeated is None
+    assert hero.in_combat is False
+    beats = list((result.resolution or {}).get("beats") or [])
+    rays = [
+        b
+        for b in beats
+        if b.get("kind") == "attack" and b.get("spell_name") == "Scorching Ray"
+    ]
+    assert len(rays) == 3
+    assert [b.get("beam_index") for b in rays] == [1, 2, 3]
+    assert all(b.get("beam_total") == 3 for b in rays)
+    lethal = [b for b in rays if (b.get("enemy") or {}).get("hp_current") == 0]
+    assert lethal, "expected at least one ray beat with foe at 0 HP"
+    assert lethal[0].get("enemy") == {
+        "hp_current": 0,
+        "hp_max": 7,
+        "name": "Goblin scout",
+    }

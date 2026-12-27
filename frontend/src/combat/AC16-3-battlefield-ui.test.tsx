@@ -47,6 +47,16 @@ const fighter: Character = {
   verbose: false,
 };
 
+const meleeFighter: Character = {
+  ...fighter,
+  combat_tactics: {
+    distance_ft: 5,
+    movement_remaining_ft: 25,
+    weapon_range: { normal_ft: 5, can_attack: true },
+    foe_opportunity_attack_risk: true,
+  },
+};
+
 describe('AC16-3 battlefield UI', () => {
   it('renders track with 18+ m label and weapon reach band', () => {
     const { container } = render(<CombatBattlefieldTrack character={fighter} />);
@@ -57,7 +67,113 @@ describe('AC16-3 battlefield UI', () => {
       formatWizardSpeedFt(65, 'cs'),
     );
     expect(container.querySelector('.combat-battlefield-weapon-reach')).toBeTruthy();
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-distance-ft', '65');
+    expect(screen.getByTestId('combat-battlefield-move-band')).toBeTruthy();
     expect(container.querySelector('.combat-battlefield-foe-token')).toBeTruthy();
+    expect(screen.getByTestId('combat-battlefield-movement').textContent?.replace(/\s/g, ' ')).toContain(
+      'Movement left:',
+    );
+    expect(screen.getByTestId('combat-battlefield-movement').textContent).toMatch(/3\s*m/);
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'false');
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+  });
+
+  it('shows OA rail hint in melee when engine reports retreat risk', () => {
+    render(<CombatBattlefieldTrack character={meleeFighter} />);
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-in-melee', 'true');
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'true');
+    expect(screen.getByTestId('combat-battlefield-oa-hint').textContent).toBe('Opportunity attack');
+  });
+
+  it('hides OA rail hint when engine clears foe_opportunity_attack_risk', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('combat-battlefield-track')).toHaveAttribute('data-oa-risk', 'false');
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+  });
+
+  it('shows long-range disadvantage on rail caption when attack is legal', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...fighter,
+          combat_tactics: {
+            distance_ft: 90,
+            movement_remaining_ft: 30,
+            weapon_range: {
+              can_attack: true,
+              normal_ft: 80,
+              long_ft: 320,
+              disadvantage_reason: 'long range',
+            },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('combat-battlefield-range-tag').textContent).toBe(
+      'Long range — disadvantage on attack',
+    );
+  });
+
+  it('shows disengage-safe badge instead of OA hint when disengaged in melee', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_flags: { disengaged: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-oa-safe').textContent).toBe('Disengage');
+  });
+
+  it('shows foe reaction spent badge when engine cleared OA risk', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+          combat_flags: { enemy_reaction_used: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-foe-reaction-spent').textContent).toBe(
+      'Foe reaction spent',
+    );
+  });
+
+  it('shows no-reactions badge after Shocking Grasp rider', () => {
+    render(
+      <CombatBattlefieldTrack
+        character={{
+          ...meleeFighter,
+          combat_tactics: {
+            ...meleeFighter.combat_tactics!,
+            foe_opportunity_attack_risk: false,
+          },
+          combat_flags: { enemy_shocking_grasp_no_reactions: true },
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('combat-battlefield-oa-hint')).toBeNull();
+    expect(screen.getByTestId('combat-battlefield-foe-no-reactions').textContent).toBe(
+      'No reactions',
+    );
+    expect(screen.queryByTestId('combat-battlefield-foe-reaction-spent')).toBeNull();
   });
 });
 

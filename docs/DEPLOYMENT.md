@@ -74,6 +74,99 @@ GitHub Actions job `railway live smoke (optional)` runs the Node script when rep
 variable `RAILWAY_PUBLIC_BASE_URL` is set; optional `INVITE_EXPECTED_SHA` enables SHA
 compare. Unset URL → skip exit **0** (matrix E2E unchanged).
 
+## Friend beta deploy path (agent branch)
+
+**Player-facing tip:** ship from `agent/nightly-development` until the owner merges to
+`main`. After each green CI run on the invite branch, set `INVITE_EXPECTED_SHA` to that
+run’s `head_sha` (see STATE / Actions). `main` may lag; UI work does **not** require
+Railway login from agents — only the owner runs SHA smoke against prod.
+
+| Path | Status | Owner action |
+|------|--------|--------------|
+| **Railway** (historical prod Mini App + bot) | Documented above (`RAILWAY_PUBLIC_BASE_URL`, `verify_railway_invite_sha.py`) | Deploy API + frontend + bot; run SHA script after push |
+| **Fly.io** (`fly.toml`, manual `flyctl` / `scripts/fly_first_deploy.ps1`) | Optional; not in-repo GHA — deploy is owner-driven | Configure `FLY_API_TOKEN` locally if using CLI; not a gate for local UI commits |
+| **`main` merge** | Optional CI job when `NIGHTLY_PROMOTE_ENABLED=true` | Merge when WebView + prod SHA acceptance pass (EXECUTION_SEQUENCE §19) |
+
+### Pipeline automation (commit → phone)
+
+Honest split between **fully automated** steps (after one-time secrets) and **owner-once**
+setup. Agents never commit real tokens; use GitHub **Secrets** and **Variables** only.
+
+| Step | Automated when secrets/vars set | Requires Rada once |
+|------|----------------------------------|---------------------|
+| CI gate on push | Always (`ci.yml`) — **full** matrix on `main` **and** `agent/nightly-development` (no fast-only nightly) | — |
+| Fly deploy after green CI | **Manual** — no `post-ci-deploy.yml` (removed); run `flyctl deploy` or `scripts/fly_first_deploy.ps1` after local/CI acceptance | `flyctl auth login`; `fly tokens create deploy -a doupedraka`; optional `gh secret set FLY_API_TOKEN` for future automation |
+| Fly `MINI_APP_URL` / `CORS_ORIGINS` | Set from live `*.fly.dev` hostname after deploy | First-time `fly_first_deploy.ps1` if app/volume missing |
+| Bot process on Fly | `flyctl scale count app=1 bot=1` in deploy job | — |
+| Telegram menu button | `BOT_TOKEN` secret → `scripts/ci/telegram_set_menu_button.sh` | BotFather domain allowlist for HTTPS host (Telegram policy) |
+| Railway Stars / env | **Manual** Railway dashboard / CLI — `railway-env-sync.yml` workflow **removed** | Railway token + IDs from dashboard; optional value secrets below |
+| Promote `agent/nightly-development` → `main` | `vars.NIGHTLY_PROMOTE_ENABLED=true` + **full** CI gate green (all E2E shards + backend jobs) | `NIGHTLY_PROMOTE_TOKEN` (PAT) if `main` is branch-protected |
+
+**One-time GitHub setup (PowerShell, no secret values echoed):**
+
+```powershell
+# Fly deploy bot (read/deploy only)
+flyctl auth login
+fly tokens create deploy -a doupedraka | gh secret set FLY_API_TOKEN --repo RadaCz/DoupeDraka
+
+# Telegram bot (same token as local .env BOT_TOKEN)
+gh secret set BOT_TOKEN --repo RadaCz/DoupeDraka
+
+# Optional Railway GraphQL sync
+gh secret set RAILWAY_TOKEN --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_PROJECT_ID --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_ENVIRONMENT_ID --repo RadaCz/DoupeDraka
+gh secret set RAILWAY_SERVICE_ID --repo RadaCz/DoupeDraka
+# Optional runtime toggles (repo secrets, not committed):
+gh secret set TELEGRAM_STARS_ENABLED --repo RadaCz/DoupeDraka   # e.g. true
+gh secret set CLOSED_BETA_LITE_ONLY --repo RadaCz/DoupeDraka      # e.g. 0
+
+# Optional auto-promote after green CI
+gh variable set NIGHTLY_PROMOTE_ENABLED --repo RadaCz/DoupeDraka -b true
+gh secret set NIGHTLY_PROMOTE_TOKEN --repo RadaCz/DoupeDraka     # PAT with contents + PR merge
+
+# Public smoke URLs (not secret)
+gh variable set FLY_PUBLIC_BASE_URL --repo RadaCz/DoupeDraka -b "https://doupedraka.fly.dev"
+```
+
+**In-repo GitHub Actions (sole workflow file):**
+
+| File | Role |
+|------|------|
+| `.github/workflows/ci.yml` | Full gate on `main` + `agent/nightly-development`; optional `promote-main` after entire matrix green (flag-gated) |
+
+Deploy/sync workflows (`fly-deploy.yml`, `post-ci-deploy.yml`, `railway-env-sync.yml`, `docs-daily-flush.yml`, `docs-contracts.yml`, `ci-verify.yml`) were **removed** — contract tests in `tests/test_deploy_workflows.py` enforce **only** `ci.yml` remains. Fly/Railway deploys are **manual** (see scripts above).
+
+**Verify repo secrets (names only):** `gh secret list --repo RadaCz/DoupeDraka` and
+`gh variable list --repo RadaCz/DoupeDraka`. Empty output = automation steps skip or fail with
+annotated errors (not zero-touch yet).
+
+### Telegram Stars + bot (Railway)
+
+Real Stars checkout is **off** unless the API sees `TELEGRAM_STARS_ENABLED=true` (alias
+`telegram_stars_enabled`) **and** a valid bot token. Economy payload exposes
+`stars_payments_enabled`; Settings shows purchase rows only when that flag is true inside
+the Telegram Mini App.
+
+**Owner verification (no secrets in chat):**
+
+1. Deploy tip with bot + API on Railway; set `MINI_APP_URL` to the public HTTPS frontend.
+2. Enable Stars only when ready: `TELEGRAM_STARS_ENABLED=true` on the API service.
+3. Open **Více → Settings** in Telegram; confirm balance card + tier list render (fantasy
+   brass/gold chrome). If Stars are on, tap a package — purchase must open inside Telegram
+   (browser shows “Open this purchase inside the Telegram Mini App.”).
+4. `GET /health` → compare `git_sha` to invite tip.
+
+Lite beta (`LLM_PROVIDER=fallback` / lite-only narration) hides purchase UI by design.
+
+### Ch1 → Green Hand → Echo Ward (machine spine)
+
+Organic play does **not** use `/__e2e/` seeds. Machine hooks:
+`tests/test_e2e_hooks.py` (echo ward / green hand flags) and journey spine E2E on CI.
+Showstoppers for a Ch1-complete demo (P2 — fix only if blocking): unmodeled SRD spell
+catalog beyond scene vertical slices; physical WebView; levels **6–10** content breadth
+(deferred — MVP classes playable at low tier today).
+
 ## Database and containers
 
 ### SQLite (local default)
@@ -122,27 +215,58 @@ Develop on **`main`** only. Deploy or tag releases from commits with green CI on
 — CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** **6/6 success** (DM-2B). Alembic head: **`v006`**
 (journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code.
 
-**Railway:** a GitHub-connected deployment is in use (single-service Dockerfile). The
-**runtime commit SHA was not independently verified** in repository maintenance audits —
-confirm in the Railway project. Do not confuse Railway with the optional self-hosted
-Docker staging runbook below.
+**Railway (legacy):** a GitHub-connected single-service Dockerfile deployment was used;
+prefer **Fly.io** for new deploys (see below).
 
-Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+### Fly.io (production Mini App — free tier, no card)
+
+Single image from root `Dockerfile` (FastAPI + `frontend/dist` on port **8000**).
+
+1. Install CLI: [fly.io/docs/hands-on/install-flyctl/](https://fly.io/docs/hands-on/install-flyctl/) (or `flyctl` from [superfly/flyctl releases](https://github.com/superfly/flyctl/releases)).
+2. `flyctl auth signup` or `flyctl auth login` (owner — agent cannot complete interactive login).
+3. From repo root: `.\scripts\fly_first_deploy.ps1`  
+   Creates app **`doupedraka`** (if missing), volume `doupedraka_data` for SQLite, imports secrets from `.env.docker` / `.env`, deploys with `DEPLOY_GIT_SHA`.
+4. Set `MINI_APP_URL` and `CORS_ORIGINS` to `https://<app>.fly.dev` (or custom domain), then `flyctl secrets set MINI_APP_URL=… CORS_ORIGINS=… -a doupedraka` and redeploy if needed.
+5. Telegram **bot** uses **long polling** (`app/bot.py`), not HTTP webhooks — after deploy: `flyctl scale count bot=1 -a doupedraka`. Update **BotFather** Menu Button to `MINI_APP_URL` (not `setWebhook`).
+6. Deploy is **manual** (`flyctl deploy` / `scripts/fly_first_deploy.ps1`); optional repository secret `FLY_API_TOKEN` for local or future automation — **no** in-repo Fly deploy workflow.
+
+**Postgres instead of SQLite:** attach `fly postgres` and set secret `DATABASE_URL=postgresql+asyncpg://…` + `DB_BOOTSTRAP=none`. Migrate Railway data with `pg_dump` / `pg_restore` (owner).
+
+**Custom domain:** `flyctl certs add your.domain -a doupedraka` → DNS CNAME/A per `flyctl certs show`.
+
+Live smoke (same as Railway helper): set `INVITE_BASE_URL` or `RAILWAY_PUBLIC_BASE_URL` to the Fly HTTPS origin and run `node tools/smoke_railway_live.mjs`.
+
+Do not confuse Fly with the optional self-hosted Docker staging runbook below.
+
+Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md).
 
 ## Continuous integration (GitHub Actions)
 
-On every push to `main`, **six parallel jobs** (see `.github/workflows/ci.yml`):
+**Triggers:** push to **`main`** and **`agent/nightly-development`** (plus pull requests). There is **no** `ci-fast.yml` and **no** fast-only nightly path — both branches run the same **full** `.github/workflows/ci.yml` gate on code pushes.
+
+**Job order (fail-fast):**
+
+1. `changes` → optional `docs-buffer-gate` (docs-only nightly pushes only)
+2. `contracts` — harness validate, contract pytest bundle
+3. In parallel after contracts: `backend`, `backend-postgres`, `backend-slow`, `frontend`
+4. `e2e-deps` after **`frontend` success** (Playwright/npm warm)
+5. `e2e` matrix (**14** shards: chapter one critical/spine/rogue/fighter/cleric/wizard/alternate, regression combat-saves/open-intent/class-cellar/resume-inventory, responsive layout, visual play screen, extended smoke)
+
+**Concurrency:** on `agent/nightly-development`, `cancel-in-progress: true` cancels stale runs; `main` keeps `cancel-in-progress: false`.
 
 | Job | Purpose |
 |-----|---------|
-| `backend` | `secret_scan.py` + pytest **fast** layer (`-m "not slow"`) |
-| `backend-slow` | pytest **slow** layer (`-m slow`) |
-| `backend-postgres` | `alembic upgrade head` + selected Postgres integration tests |
-| `docker-alembic` | Build production API image; `alembic upgrade head` + `alembic check` in container |
-| `frontend` | Vitest, TypeScript checks, production build |
-| `e2e` | `npm run test:e2e` — Playwright via `e2e/run-tests.mjs` (isolated SQLite API) |
+| `contracts` | Contract bundle + game-design gate pytest subset |
+| `backend` | `secret_scan.py` + pytest fast layer (`-m "not slow"`) |
+| `backend-slow` | pytest slow layer (`-m slow`) |
+| `backend-postgres` | Postgres, Alembic, Docker image checks |
+| `frontend` | Vitest, typecheck, production build |
+| `e2e-deps` | npm/Python/Playwright cache warm (after frontend) |
+| `e2e` | Playwright matrix via `e2e/run-tests.mjs` |
 
-These are **different checks**; all six must pass for a green CI run.
+**Promote:** optional job `promote-main` inside `ci.yml` runs only after **workflow success** on the full gate — all required jobs including every `e2e` shard on non–docs-only pushes. Post-CI deploy is **manual** (no `post-ci-deploy.yml`).
+
+`docs_only` pushes skip the heavy matrix but still run `contracts` (STATE tip-only changes on nightly are rejected by `docs-buffer-gate`).
 
 **Secret scan limits:** `scripts/secret_scan.py` scans **tracked** text files and skips
 binary extensions plus `SKIP_DIRS` (including `frontend/e2e`) and `SKIP_FILES` (test
@@ -155,8 +279,7 @@ played the same scenario on production engine data. Physical Telegram WebView QA
 
 ## Self-hosted staging deployment (Lite-first, optional)
 
-Operational runbook: [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) (architecture, env,
-migrations, backup/rollback, smoke tests).
+Operational runbook (historical detail): [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md) (architecture, env, migrations, backup/rollback, smoke tests).
 
 **Compose stack:** root `docker-compose.yml` builds API (`Dockerfile`), production frontend
 (`frontend/Dockerfile` + `frontend/nginx.conf` proxy `/api` → `api:8000`), Postgres 16 (`pgdata`
@@ -164,7 +287,7 @@ volume), and Telegram bot (`python -m app.bot`). Public staging merges
 **`docker-compose.staging.yml`**: resets Postgres/API/bot ports, binds frontend **`127.0.0.1:5173:80`**
 only (HTTPS terminates on host reverse proxy).
 
-**First staging deploy order** (detail v [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) §4–§6):
+**First staging deploy order** (detail v [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md) §4–§6):
 
 1. Configure `.env.docker` on the server (never commit).
 2. `python scripts/staging_preflight.py .env.docker --mode staging` → exit 0.
@@ -194,15 +317,7 @@ matching `CORS_ORIGINS`. Local dev may use plain `docker-compose.yml` with publi
 HTTPS terminates at an external reverse proxy (Caddy/nginx) in front of the frontend
 container; do not expose `vite` dev server on staging.
 
-## Continuous integration
-
-GitHub Actions on push to **`main`** runs:
-
-- backend: `python -m pytest -q`
-- docker-alembic: `docker build` API image, then `alembic upgrade head` and `alembic check` on Postgres 16 inside the runtime container (same path as `docker compose run --rm api alembic …`)
-- backend-postgres: `alembic upgrade head`, then `tests/test_concurrency.py` and `tests/test_alembic_v005.py`
-- frontend: Vitest and `npm run build`
-- e2e: `npm run test:e2e` (API on 8001, Vite on 5174); Chromium only
+## Continuous integration (caching)
 
 **Dependency caching (od `0112747`):**
 
@@ -284,3 +399,23 @@ and gateway metrics. `GET /ready` remains a minimal `SELECT 1` probe for orchest
 
 - FastAPI `@app.on_event("startup")` — migrate to lifespan handlers when touching `app/api.py` startup.
 - `datetime.utcnow()` in `app/api.py` — replace with timezone-aware `datetime.now(datetime.UTC)` in a focused pass.
+
+## Agent local test workflow
+
+Condensed from archived [`archive/historical/DEVELOPMENT_WORKFLOW_V1.md`](archive/historical/DEVELOPMENT_WORKFLOW_V1.md) (Sprint 28). Full historical staging runbooks: [`archive/historical/STAGING_RUNBOOK_V1.md`](archive/historical/STAGING_RUNBOOK_V1.md), [`archive/historical/STAGING_DEVICE_VALIDATION_V1.md`](archive/historical/STAGING_DEVICE_VALIDATION_V1.md). **Invite QA (living):** [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md).
+
+| Goal | Command (repo root, PowerShell) |
+|------|----------------------------------|
+| Fast diagnostic | `.\scripts\run_tests.ps1 fast` |
+| Stop on first failure | `.\scripts\run_tests.ps1 diagnose` |
+| Gameplay regressions | `.\scripts\run_tests.ps1 regress` |
+| Slow story sims | `.\scripts\run_tests.ps1 slow` |
+| Full pytest | `.\scripts\run_tests.ps1 full` |
+| Frontend unit | `cd frontend; npm run test -- --run` |
+| Frontend build | `cd frontend; npm run build` |
+| E2E (local matrix) | `cd frontend; npm run test:e2e` |
+| Agent gates (pre-commit) | `python tools/agent_gates.py pre-commit` |
+
+**Postgres-only:** set `PYTEST_DATABASE_URL`, `alembic upgrade head`, then concurrency/migration tests per [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md).
+
+**Widen suite when:** UI-only → Vitest for touched files; engine rules → `regress` + blast map ([`agent-skills/blast-radius-map.md`](agent-skills/blast-radius-map.md)); API/DB → integration + Alembic job tests. Branch discipline and push gates: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md).

@@ -105,6 +105,8 @@ def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
         f"/characters/{char_id}/__e2e/fallen",
         f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
         f"/characters/{char_id}/__e2e/cellar-goblin-combat",
+        f"/characters/{char_id}/__e2e/open-shield-reaction-window",
+        f"/characters/{char_id}/__e2e/spent-reaction-enemy-turn",
         f"/characters/{char_id}/__e2e/cellar-animated-armor-combat",
         f"/characters/{char_id}/__e2e/cellar-hobgoblin-acid-splash-combat",
         f"/characters/{char_id}/__e2e/white-shards",
@@ -184,6 +186,54 @@ def test_e2e_hooks_owner_and_endpoints(client, monkeypatch):
     assert hero_hob["in_combat"] is True
     assert hero_hob["combat_turn"] == "player"
     assert (hero_hob.get("combat_adjacent_enemy") or {}).get("template_key") == "goblin"
+    _clear_settings_cache()
+
+
+def test_e2e_open_shield_and_spent_reaction_hooks(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+
+    user = f"e2e-{uuid.uuid4().hex[:8]}"
+    client.post("/auth/register", json={"username": user, "password": "password123"})
+    token = client.post("/auth/login", json={"username": user, "password": "password123"}).json()[
+        "access_token"
+    ]
+    headers = {"Authorization": f"Bearer {token}"}
+    wiz_id = client.post(
+        "/characters",
+        json={
+            "name": "Shield Wizard",
+            "race": "human",
+            "character_class": "wizard",
+            "cantrips": ["Fire Bolt", "Mage Hand", "Light"],
+            "level_one_spells": ["Shield", "Magic Missile", "Mage Armor", "Burning Hands"],
+        },
+        headers=headers,
+    ).json()["id"]
+    fight_id = client.post(
+        "/characters",
+        json={"name": "Fighter", "race": "human", "character_class": "fighter"},
+        headers=headers,
+    ).json()["id"]
+
+    assert client.post(f"/characters/{wiz_id}/__e2e/cellar-goblin-combat", headers=headers).status_code == 200
+    shield = client.post(f"/characters/{wiz_id}/__e2e/open-shield-reaction-window", headers=headers)
+    assert shield.status_code == 200
+    shield_body = shield.json()
+    hero = shield_body if shield_body.get("combat_turn") else shield_body.get("character", {})
+    assert hero["combat_turn"] == "reaction"
+    assert hero.get("combat_reaction_pending", {}).get("kind") == "shield_vs_attack"
+
+    assert client.post(f"/characters/{fight_id}/__e2e/cellar-goblin-combat", headers=headers).status_code == 200
+    spent = client.post(f"/characters/{fight_id}/__e2e/spent-reaction-enemy-turn", headers=headers)
+    assert spent.status_code == 200
+    spent_body = spent.json()
+    fighter = spent_body if spent_body.get("combat_turn") else spent_body.get("character", {})
+    assert fighter["combat_turn"] == "enemy"
+    assert fighter.get("combat_flags", {}).get("reaction_used") is True
+    assert fighter.get("combat_tactics", {}).get("economy", {}).get("reaction_available") is False
     _clear_settings_cache()
 
 

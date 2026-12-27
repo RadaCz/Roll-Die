@@ -41,6 +41,16 @@ const CHAPTER_ONE_CORE_LAST = 'caldus_warden_victory_reported';
 
 /** Mirrors ``quest_step_is_complete`` for post–Chapter One continuation steps. */
 function continuationStepDone(id: string, flags: Record<string, boolean>): boolean {
+  if (
+    flags.green_hand_campaign_complete
+    && (
+      id.startsWith('green_hand_')
+      || id.startsWith('broken_moon_')
+      || id.startsWith('river_brass_')
+    )
+  ) {
+    return true;
+  }
   switch (id) {
     case 'green_hand_quest_accepted':
       return Boolean(flags.green_hand_quest_accepted || flags.green_hand_quest_complete);

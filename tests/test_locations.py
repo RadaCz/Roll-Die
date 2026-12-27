@@ -4,6 +4,7 @@ import pytest
 
 from app.engine.locations import (
     LOCATIONS,
+    first_hop_toward,
     is_travel_action,
     travel_allowed,
     travel_destination,
@@ -44,6 +45,10 @@ def test_location_graph_is_connected():
         ("leave for The Sunken Corridor", "The Sunken Corridor"),
         ("go to the shrine of the forgotten", None),
         ("cestuj do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestovat do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestuji do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestovat do Potopené chodby", "The Sunken Corridor"),
+        ("cestovat do Potopená chodba", "The Sunken Corridor"),
         ("attack the goblin", None),
         ("leave him", None),
     ],
@@ -56,6 +61,14 @@ def test_travel_destination_parsing(action, expected):
         assert not is_travel_action(action)
 
 
+def test_czech_market_travel_uses_na_and_display_name():
+    assert travel_destination(
+        "The Shrine of the Forgotten",
+        "cestovat na Gobliní trh",
+    ) == "The Goblin Market"
+    assert is_travel_action("cestovat na Gobliní trh")
+
+
 def test_travel_targets_current_location_article_insensitive():
     assert travel_targets_current_location(
         "The Forgotten Crypt",
@@ -64,6 +77,31 @@ def test_travel_targets_current_location_article_insensitive():
     assert not travel_targets_current_location(
         "The Underground River",
         "travel to The Forgotten Crypt",
+    )
+
+
+def test_moonbroken_landing_requires_green_hand_quest_accepted():
+    flags = {"caldus_warden_victory_reported": True}
+    assert not travel_allowed("The Moonbroken Landing", flags)
+    reason = travel_lock_reason("The Moonbroken Landing", flags)
+    assert reason and "Green Hand tolls" in reason
+    flags["green_hand_quest_accepted"] = True
+    assert travel_allowed("The Moonbroken Landing", flags)
+    flags.pop("green_hand_quest_accepted")
+    flags["moonbroken_landing_surveyed"] = True
+    assert travel_allowed("The Moonbroken Landing", flags)
+
+
+def test_crypt_to_corridor_hops_the_river_unless_the_goal_is_the_vault():
+    flags = {"vault_unlocked": True, "chapter_one_complete": True}
+    assert first_hop_toward("The Forgotten Crypt", "The Sunken Corridor", flags) == (
+        "The Underground River"
+    )
+    assert first_hop_toward("The Forgotten Crypt", "The Vault of Echoes", flags) == (
+        "The Vault of Echoes"
+    )
+    assert first_hop_toward("The Shrine of the Forgotten", "The Forgotten Crypt", flags) == (
+        "The Vault of Echoes"
     )
 
 

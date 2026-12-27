@@ -17,6 +17,7 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 import {
   clickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
+import { INVENTORY_WEAPON_SLOT_BADGE } from './lib/labels.ts';
 
 const ROGUE_NAME = 'Wren';
 
@@ -49,11 +50,11 @@ test('Rogue sheathes the shortsword from the pack, and reload keeps empty hands'
   await waitForCharacterInventoryIdle(page);
   const pack = page.getByTestId('inventory-fantasy-pack');
   const shortsword = pack.getByRole('button', { name: /shortsword|krátký meč/i });
-  await expect(shortsword).toContainText(/Equipped|Vybaveno/i);
+  await expect(shortsword).toContainText(INVENTORY_WEAPON_SLOT_BADGE);
   await shortsword.click();
-  await page.getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Sheathe weapon$|^Zasunout zbraň$/i }).click();
   await waitForCharacterInventoryIdle(page);
-  await expect(shortsword).not.toContainText(/Equipped|Vybaveno/i);
+  await expect(shortsword).not.toContainText(INVENTORY_WEAPON_SLOT_BADGE);
 
   const sheathed = await fetchCharacterState(request, token, characterId!) as Awaited<ReturnType<typeof fetchCharacterState>> & {
     item_instances?: GearRow[];
@@ -68,7 +69,7 @@ test('Rogue sheathes the shortsword from the pack, and reload keeps empty hands'
   await waitForAdventureComposerReady(page);
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);
-  await expect(page.getByTestId('inventory-fantasy-pack').getByRole('button', { name: /shortsword|krátký meč/i })).not.toContainText(/Equipped|Vybaveno/i);
+  await expect(page.getByTestId('inventory-fantasy-pack').getByRole('button', { name: /shortsword|krátký meč/i })).not.toContainText(INVENTORY_WEAPON_SLOT_BADGE);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!) as typeof sheathed;
   expect(kept.name).toBe(ROGUE_NAME);
   expect(wornWeapon(kept)).toBeNull();

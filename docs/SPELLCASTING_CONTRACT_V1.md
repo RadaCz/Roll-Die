@@ -84,7 +84,7 @@ Other SRD classes exist in reference data but are out of Chapter One MVP player 
 
 ## Modeled spells (engine)
 
-**Count:** `len(MODELED_SPELL_EFFECTS) == 37` in `app/engine/srd_spell_effects.py` (verify: `PYTHONPATH=. python -c "from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS; print(len(MODELED_SPELL_EFFECTS))"`).
+**Count:** `len(MODELED_SPELL_EFFECTS) == 44` in `app/engine/srd_spell_effects.py` (verify: `PYTHONPATH=. python -c "from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS; print(len(MODELED_SPELL_EFFECTS))"`).
 
 | Spell | Lvl | Kind | Save / attack | Slot | Concentration (SRD) |
 |-------|-----|------|---------------|------|---------------------|
@@ -123,6 +123,9 @@ Other SRD classes exist in reference data but are out of Chapter One MVP player 
 | Misty Step | 2 | teleport 30 ft (bonus; does not end combat) | — | yes | no |
 | Prayer of Healing | 2 | heal (out of combat bias) | — | yes | no |
 | Scorching Ray | 2 | multi spell attack | attack | yes | no |
+| Blight | 4 | save damage | yes | yes | no |
+| Cone of Cold | 5 | save damage | yes | yes | no |
+| Mass Cure Wounds | 5 | heal | — | yes | no |
 
 \* `spell_level("Hunger of Hadar")` may be unset in thin catalog — resolver uses pin metadata; treat as leveled slot spell in combat paths.
 

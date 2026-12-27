@@ -19,8 +19,8 @@
 .screen .quest-main-card,
 .screen .quest-next-card,
 .screen .section-block.locale-setting {
-  background: var(--surface-card, var(--surface));
-  border: 1px solid var(--tg-border, var(--border-subtle));
+  background: var(--fantasy-card-surface, var(--surface-card, var(--surface)));
+  border: 1px solid var(--fantasy-card-border, var(--tg-border, var(--border-subtle)));
 }
 
 .screen .character-panel {

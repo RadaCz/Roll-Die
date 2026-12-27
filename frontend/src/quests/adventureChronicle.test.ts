@@ -241,6 +241,93 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/answer the echo-touched remnant/i);
   });
 
+  it('keeps fought silt-heart lead honest after a slipped listen', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_attuned: true,
+          silt_heart_echo_agitated: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.silt_heart_echo');
+    expect(lead?.bodyKey).toMatch(/listen again/i);
+    expect(lead?.bodyKey).toMatch(/strike/i);
+    expect(lead?.bodyKey).not.toMatch(/bound memory/i);
+  });
+
+  it('points the chronicle at Caldus pilgrim watch after the river ledger closes', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_steel: true,
+          waterway_river_ledger_closed: true,
+          waterway_pilgrim_watch_named: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.waterway_pilgrim_watch');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.titleKey).toBe('Pilgrim watch');
+    expect(lead?.bodyKey).toMatch(/Sunken Corridor/i);
+  });
+
+  it('points the chronicle at the ferry silt breach after Caldus burns the rumor chalk', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_steel: true,
+          waterway_river_ledger_closed: true,
+          waterway_pilgrim_watch_named: true,
+          waterway_pilgrim_watch_complete: true,
+          waterway_market_gossip_sealed: true,
+          waterway_silt_breach_known: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.waterway_silt_breach_scout');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.titleKey).toBe('Silt breach under the ferry');
+    expect(lead?.bodyKey).toMatch(/Underground River/i);
+  });
+
+  it('keeps fought ferry-breach chronicle honest after the tunnel is scouted', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_steel: true,
+          waterway_river_ledger_closed: true,
+          waterway_pilgrim_watch_named: true,
+          waterway_pilgrim_watch_complete: true,
+          waterway_market_gossip_sealed: true,
+          waterway_silt_breach_known: true,
+          waterway_silt_breach_scouted: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.waterway_silt_breach_active');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/fight/i);
+    expect(lead?.bodyKey).not.toMatch(/hush with stealth/i);
+  });
+
   it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
     const leads = optionalLeads(
       hero({

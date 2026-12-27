@@ -2,22 +2,56 @@ import { expect, test } from '@playwright/test';
 import {
   closeCombatTurnIfStalled,
   fetchCharacterState,
+  isCombatReactionPending,
   postGameAction,
+  refreshCombatUiAfterFixtureMutation,
   SECOND_WIND_HEALING_BEAT_MATCH,
+  awaitOrganicShieldReactionViaActions,
+  seedSpentReactionEnemyTurn,
   startCellarCombat,
+  syncPlayScreen,
   waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
-import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
+import {
+  apiTelegramToken,
+  HOME_HEADING,
+  mockTelegramWebApp,
+  reloadAndSyncTelegramToken,
+  signedTelegramInitData,
+  waitForGameScreenIdle,
+} from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 
 test.describe.configure({ mode: 'serial' });
 
-test('Sprint 25 — bonus then action economy & reload', async ({ request }, testInfo) => {
+async function createShieldWizard(
+  request: import('@playwright/test').APIRequestContext,
+  token: string,
+  name: string,
+) {
+  const response = await request.post(`${API}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name,
+      race: 'human',
+      character_class: 'wizard',
+      cantrips: ['Fire Bolt', 'Mage Hand', 'Light'],
+      level_one_spells: ['Magic Missile', 'Mage Armor', 'Shield', 'Burning Hands'],
+      abilities: { strength: 8, dexterity: 10, constitution: 12, intelligence: 15, wisdom: 10, charisma: 8 },
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  return response.json() as Promise<{ id: string }>;
+}
+
+test('Sprint 25 — bonus then action economy & reload', async ({ page, request }, testInfo) => {
   test.setTimeout(240_000);
   const telegramId = E2E_TELEGRAM_ID.classIdentity + 50 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
   const token = await apiTelegramToken(request, initData);
 
   const response = await request.post(`${API}/characters`, {
@@ -66,9 +100,138 @@ test('Sprint 25 — bonus then action economy & reload', async ({ request }, tes
   expect(afterBonus.combat_flags?.action_used).toBeFalsy();
   expect(afterBonus.combat_turn).toBe('player');
 
-  // Persist mid-turn bonus state (do not take the action yet — defend/attack may auto-cycle the turn).
+  const afterBonusApi = await fetchCharacterState(request, token, fighter.id);
+  expect(afterBonusApi.in_combat).toBe(true);
+  expect(afterBonusApi.combat_flags?.bonus_action_used).toBe(true);
+  expect(afterBonusApi.combat_flags?.action_used).toBeFalsy();
+  expect(afterBonusApi.combat_tactics?.economy?.bonus_available).toBe(false);
+  expect(afterBonusApi.combat_tactics?.economy?.action_available).toBe(true);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+
+  const combat = page.locator('.combat-screen.combat-v2');
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  const economyFold = combat.locator('details.combat-economy-fold');
+  await economyFold.locator('summary').click();
+  const economyStrip = page.getByTestId('combat-action-economy');
+  const economyItems = economyStrip.locator('li');
+  await expect(economyItems).toHaveCount(3);
+  const mainLabel = (await economyItems.nth(0).innerText()).trim();
+  const bonusLabel = (await economyItems.nth(1).innerText()).trim();
+  const reactionLabel = (await economyItems.nth(2).innerText()).trim();
+  expect(mainLabel).toMatch(/Main action$|Hlavní akce$/i);
+  expect(bonusLabel).toMatch(/Bonus action — spent|Bonusová akce — použit/i);
+  expect(reactionLabel).toMatch(/Reaction$|Reakce$/i);
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  await economyFold.locator('summary').click();
+  await expect(economyItems.nth(0)).toHaveText(mainLabel);
+  await expect(economyItems.nth(1)).toHaveText(bonusLabel);
+  await expect(economyItems.nth(2)).toHaveText(reactionLabel);
+
   const reloaded = await fetchCharacterState(request, token, fighter.id);
   expect(reloaded.in_combat).toBe(true);
   expect(reloaded.combat_flags?.bonus_action_used).toBe(true);
   expect(reloaded.combat_flags?.action_used).toBeFalsy();
+  expect(reloaded.combat_tactics?.economy?.bonus_available).toBe(false);
+  expect(reloaded.combat_tactics?.economy?.action_available).toBe(true);
+});
+
+test('Phase 1 #4 — pending Shield reaction survives reload', async ({ page, request }, testInfo) => {
+  test.setTimeout(240_000);
+  const telegramId = E2E_TELEGRAM_ID.classIdentity + 60 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  const token = await apiTelegramToken(request, initData);
+
+  const wizard = await createShieldWizard(request, token, 'Reaction Reload Wizard');
+
+  await startCellarCombat(request, token, wizard.id, 'goblin scout');
+  const state = await awaitOrganicShieldReactionViaActions(request, token, wizard.id);
+  const pendingKind = (state.combat_reaction_pending as { kind?: string } | undefined)?.kind;
+  expect(pendingKind).toBeTruthy();
+  expect(state.combat_turn === 'reaction' || isCombatReactionPending(state)).toBe(true);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+  await refreshCombatUiAfterFixtureMutation(page, request, token, wizard.id);
+
+  const combat = page.locator('.combat-screen.combat-v2');
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('combat-reaction-hint')).toBeVisible({ timeout: 15_000 });
+  const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  const decline = deck.locator('[data-combat-action-id="decline_reaction"]');
+  await expect(decline).toBeEnabled();
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(combat).toBeVisible({ timeout: 30_000 });
+
+  const reloaded = await fetchCharacterState(request, token, wizard.id);
+  expect(isCombatReactionPending(reloaded)).toBe(true);
+  expect((reloaded.combat_reaction_pending as { kind?: string }).kind).toBe(pendingKind);
+  await expect(page.getByTestId('combat-reaction-hint')).toBeVisible();
+  await expect(decline).toBeEnabled();
+});
+
+test('Phase 1 #4 — spent reaction on enemy turn survives reload', async ({ page, request }, testInfo) => {
+  test.setTimeout(240_000);
+  const telegramId = E2E_TELEGRAM_ID.classIdentity + 70 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  const token = await apiTelegramToken(request, initData);
+
+  const fighter = await request.post(`${API}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Spent Reaction Fighter',
+      race: 'human',
+      character_class: 'fighter',
+      abilities: { strength: 16, dexterity: 14, constitution: 14, intelligence: 10, wisdom: 12, charisma: 8 },
+    },
+  }).then(async (r) => {
+    expect(r.ok()).toBeTruthy();
+    return r.json() as Promise<{ id: string }>;
+  });
+
+  await startCellarCombat(request, token, fighter.id, 'goblin scout');
+  await seedSpentReactionEnemyTurn(request, token, fighter.id);
+
+  const state = await fetchCharacterState(request, token, fighter.id);
+  expect(state.in_combat).toBe(true);
+  expect(state.combat_turn).toBe('enemy');
+  expect(state.combat_flags?.reaction_used).toBe(true);
+  expect(state.combat_tactics?.economy?.reaction_available).toBe(false);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await syncPlayScreen(page);
+  await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+
+  await page.reload();
+  await reloadAndSyncTelegramToken(page, initData);
+  await clickOverviewResume(page);
+  await waitForGameScreenIdle(page);
+  await expect(page.locator('.combat-screen.combat-v2')).toBeVisible({ timeout: 30_000 });
+
+  const reloaded = await fetchCharacterState(request, token, fighter.id);
+  expect(reloaded.in_combat).toBe(true);
+  expect(reloaded.combat_turn).toBe('enemy');
+  expect(reloaded.combat_flags?.reaction_used).toBe(true);
+  expect(reloaded.combat_tactics?.economy?.reaction_available).toBe(false);
 });

@@ -71,7 +71,7 @@ export function CharacterScreen({
   onContinueAdventure?: () => void;
   busy?: boolean;
   error?: string;
-  /** Chapter level cap from `/reference` → `ruleset.max_level`. */
+  /** Playable level cap from `/reference` → `ruleset.max_level`. */
   maxLevel?: number;
   /** XP threshold per level from `/reference` → `ruleset.xp_per_level`. */
   xpPerLevel?: number;
@@ -315,6 +315,9 @@ export function CharacterScreen({
             {character.concentration_effect === 'bless' && character.concentration_bonus
               ? ` (+${character.concentration_bonus} ${t('attack & save bonus')})`
               : ''}
+            {character.concentration_effect === 'resistance' && character.concentration_bonus
+              ? ` (+${character.concentration_bonus} ${t('next save')})`
+              : ''}
           </p>
         ) : null}
         {character.mage_armor_active ? (
@@ -420,7 +423,7 @@ export function CharacterScreen({
             <>
               <p className="char-v2-xp-caption tabular-nums">{experienceDisplay}</p>
               <p className="char-v2-xp-caption" data-testid="level-cap-note">
-                {t('In chapter 1, the highest level is {max_level}.').replace('{max_level}', String(resolvedMaxLevel))}
+                {t('The highest playable level is {max_level}.').replace('{max_level}', String(resolvedMaxLevel))}
               </p>
             </>
           ) : xp.showBar ? (
@@ -550,7 +553,7 @@ export function CharacterScreen({
             <p>
               {hasSpellcasting
                 ? t('Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.')
-                : t('This class does not cast spells in the current chapter. Fighters and Rogues use weapons and skills instead.')}
+                : t('This class does not cast spells. Fighters and Rogues use weapons and skills instead.')}
             </p>
             {onOpenTools && (
               <button type="button" className="text-button" onClick={onOpenTools}>{t('Open spell rules reference')}</button>

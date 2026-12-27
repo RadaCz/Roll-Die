@@ -67,6 +67,15 @@ def restore_short_rest_exhaustible_features(character: CharacterState) -> list[s
     for spec in SHORT_REST_EXHAUSTIBLE_FEATURES:
         if klass not in spec.classes or level < spec.min_level:
             continue
+        if spec.feature_id == "channel_divinity":
+            from .class_features import restore_channel_divinity
+
+            spent = int(getattr(character, "channel_divinity_uses_spent", 0) or 0)
+            if spent <= 0 and bool(getattr(character, spec.state_field, False)):
+                continue
+            restore_channel_divinity(character)
+            notes.append(spec.restore_note)
+            continue
         if bool(getattr(character, spec.state_field, False)):
             continue
         setattr(character, spec.state_field, True)

@@ -177,6 +177,68 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.summary).toMatch(/Disengage/i);
   });
 
+  it('coaches spell ranged disadvantage when engine pins disadvantage_reason on spell row', () => {
+    const wizardMelee: Character = {
+      ...base,
+      character_class: 'wizard',
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'quarterstaff' },
+        spells: [
+          {
+            name: 'Fire Bolt',
+            range_ft: 120,
+            can_cast: true,
+            disadvantage_reason: 'ranged in melee',
+          },
+        ],
+      },
+    };
+    const catalog = [
+      { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
+    ];
+    const hint = buildTacticalCombatHint(wizardMelee, 'en', identityT, catalog);
+    expect(hint?.summary).toMatch(/Fire Bolt/i);
+    expect(hint?.summary).toMatch(/disadvantage/i);
+  });
+
+  it('coaches heavy-weapon disadvantage when engine pins it on weapon_range', () => {
+    const halflingArcher: Character = {
+      ...base,
+      race: 'halfling',
+      combat_tactics: {
+        distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 25,
+        weapon_range: {
+          can_attack: true,
+          normal_ft: 150,
+          weapon_key: 'longbow',
+          disadvantage_reason: 'heavy weapon',
+        },
+      },
+    };
+    const hint = buildTacticalCombatHint(halflingArcher, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/disadvantage/i);
+    expect(hint?.summary).toMatch(/heavy|Small/i);
+  });
+
+  it('skips OA retreat coaching when engine clears foe_opportunity_attack_risk', () => {
+    const afterGrasp: Character = {
+      ...base,
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        foe_opportunity_attack_risk: false,
+        weapon_range: { can_attack: true, normal_ft: 5, weapon_key: 'longsword' },
+      },
+    };
+    expect(buildTacticalCombatHint(afterGrasp, 'en', identityT, [])).toBeNull();
+  });
+
   it('suppresses melee retreat hint during a pending reaction window', () => {
     const reaction: Character = {
       ...base,
@@ -190,6 +252,51 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     expect(buildTacticalCombatHint(reaction, 'en', identityT, [])).toBeNull();
+  });
+
+  it('coaches Bell Chorus melee when boss_phase is 2', () => {
+    const bellChorus: Character = {
+      ...base,
+      combatant: {
+        name: 'Bell Warden',
+        hp: 20,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 2,
+        template_key: 'bell_warden',
+      },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    const hint = buildTacticalCombatHint(bellChorus, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/Bell Chorus/i);
+  });
+
+  it('surfaces weakness advantage on Bell Warden melee', () => {
+    const weakness: Character = {
+      ...base,
+      combat_flags: { bell_warden_weakness_advantage: true },
+      combatant: {
+        name: 'Bell Warden',
+        hp: 30,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 1,
+        template_key: 'bell_warden',
+      },
+      combat_tactics: {
+        distance_ft: 5,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: true, normal_ft: 5 },
+      },
+    };
+    const hint = buildTacticalCombatHint(weakness, 'en', identityT, []);
+    expect(hint?.summary).toMatch(/advantage/i);
   });
 });
 

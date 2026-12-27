@@ -48,9 +48,9 @@ Ask without coaching. One line each is enough:
 
 ## Evidence (automated Mini App)
 
-- Stage A: `frontend/e2e/alpha-chapter-ui-stage-cellar.spec.ts`
-- Stage B: `frontend/e2e/alpha-chapter-ui-stage-market.spec.ts`
-- Stage C: `frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts`
+- Stage A: `frontend/e2e/chapter-one-stage-cellar-ui.spec.ts`
+- Stage B: `frontend/e2e/chapter-one-stage-market-ui.spec.ts`
+- Stage C: `frontend/e2e/chapter-one-stage-finale-ui.spec.ts`
 - Full critical gate: `frontend/e2e/chapter-one-complete-ui.spec.ts`
 - Responsive RC: `frontend/e2e/play-layout.spec.ts` @ 320/375/430 → `docs/pr-screenshots/rc-responsive/`
 - Alpha screenshots: `docs/pr-screenshots/alpha-chapter-ui/`
@@ -82,6 +82,10 @@ Record **PASS / FAIL / BLOCKED / NOT TESTED** per platform. One Android PASS ≠
 | W9 | Save path to vault / Warden if time | After vault/Warden progress: **force-stop Telegram** → reopen → progress + `chapter_one_complete` persist ([`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N4 + W9) |
 | W10 | Overview at 0 HP (if reached) | Setback + Continue revive — not “chapter over” |
 | W11 | Nav tabs | Overview / Adventure / Character / More usable |
+| W12 | **#5a** Combat safe-area | In any Ch1 fight: **End Turn** + hero HP sit **above** bottom tabs; deck taps work with Telegram chrome (short phone ≤640 px height if available) |
+| W13 | **#5b** Hub scroll | **Overview / Domů**: scroll to **Continue adventure** — full tap target, not hidden under nav; Character / More / Deník: no sideways bleed |
+
+**Rada #5 narrow layout (owner):** W12–W13 complement W8/W11; full facilitator steps also in [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) § Phone QA (#5a/#5b). Playwright counterparts: `narrow-combat-character-visuals.spec.ts` + CI job **responsive layout** (≠ WebView).
 
 Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 

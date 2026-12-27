@@ -75,7 +75,7 @@ export const E2E_TELEGRAM_ID = {
    */
   fighterSecondWind: 780_830_016,
   /**
-   * Phase 2 Fighter Vertical Finish primary. Human fighter Gareth:
+   * Chapter One fighter vertical finish primary. Human fighter Gareth:
    * Dueling + Second Wind + Action Surge through `chapter_one_complete`.
    * Name must stay Gareth.
    */
@@ -90,6 +90,8 @@ export const E2E_TELEGRAM_ID = {
   wizardShockingGraspMetal: 781_042_002,
   /** Harness wizard (DB grant): Acid Splash adjacent goblin → splash chip. Name must stay Sera Acid. */
   wizardAcidSplash: 781_042_003,
+  /** Harness wizard (DB grant): Poison Spray save → Constitution rider chip. Name must stay Vera Poison. */
+  wizardPoisonSpray: 781_042_004,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
   /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
@@ -136,13 +138,13 @@ export const E2E_TELEGRAM_ID = {
   /** Elf wizard who casts True Strike in a cellar fight. Name must stay Voss True. */
   wizardTrueStrike: 781_030_001,
   /**
-   * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
+   * Chapter One cleric vertical finish primary. Human cleric Heloise:
    * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.
    * Name must stay Heloise.
    */
   clericChannelFinish: 781_070_001,
   /**
-   * Phase 2 Wizard Vertical Finish primary. Elf wizard Aldric:
+   * Chapter One wizard vertical finish primary. Elf wizard Aldric:
    * Fire Bolt cantrip floor through `chapter_one_complete`.
    * Name must stay Aldric.
    */
@@ -166,41 +168,41 @@ export const E2E_TELEGRAM_ID = {
   echoShardWardenAdvantage: 781_110_001,
   /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
   greenHandAdventure: 781_130_001,
-  /** Main RC: UI Ch1 → GH → Echo — one session, no story-seed hooks. */
+  /** Main RC: UI Chapter One → Green Hand → Echo Ward — one session, no story-seed hooks. */
   campaignContinuousSameHero: 781_131_500,
-  /** Ch1 engine-natural closure → UI Green Hand campaign entry (not post-coda seed). */
+  /** Chapter One engine-natural closure → UI Green Hand campaign entry (not post-coda seed). */
   campaignCh1Entry: 781_132_001,
-  /** Ch1 natural closure → GH spine → Echo silence + Caldus/recall (rogue seed 2). */
+  /** Chapter One closure → Green Hand spine → Echo Ward silence + Caldus/recall (rogue seed 2). */
   campaignCh1Silence: 781_132_002,
-  /** Ch1 natural closure → GH spine → Echo fight + Caldus/recall (fighter seed 2). */
+  /** Chapter One closure → Green Hand spine → Echo Ward fight + Caldus/recall (fighter seed 2). */
   campaignCh1Fight: 781_132_003,
   /**
-   * Ch1 natural closure (cleric) → GH spine → Echo bind + shrine charm payoff.
+   * Chapter One closure (cleric) → Green Hand spine → Echo Ward bind + shrine charm payoff.
    * Human cleric Heloise. Name must stay Heloise.
    */
   campaignCh1ClericBind: 781_132_004,
   /**
-   * Ch1 natural closure (cleric) → GH spine → Echo silence + Caldus/recall (cleric seed 2).
+   * Chapter One closure (cleric) → Green Hand spine → Echo Ward silence + Caldus/recall (cleric seed 2).
    * Human cleric Heloise. Name must stay Heloise.
    */
   campaignCh1ClericSilence: 781_132_005,
   /**
-   * Ch1 natural closure (cleric) → GH spine → Echo fight + Caldus/recall (cleric seed 2).
+   * Chapter One closure (cleric) → Green Hand spine → Echo Ward fight + Caldus/recall (cleric seed 2).
    * Human cleric Heloise. Name must stay Heloise.
    */
   campaignCh1ClericFight: 781_132_008,
   /**
-   * Ch1 natural closure (wizard) → GH spine → Echo bind + shrine charm payoff.
+   * Chapter One closure (wizard) → Green Hand spine → Echo Ward bind + shrine charm payoff.
    * Elf wizard Orin. Name must stay Orin.
    */
   campaignCh1WizardBind: 781_132_006,
   /**
-   * Ch1 natural closure (wizard) → GH spine → Echo silence + Caldus/recall (wizard seed 2).
+   * Chapter One closure (wizard) → Green Hand spine → Echo Ward silence + Caldus/recall (wizard seed 2).
    * Elf wizard Orin. Name must stay Orin.
    */
   campaignCh1WizardSilence: 781_132_007,
   /**
-   * Ch1 natural closure (wizard) → GH spine → Echo fight + Caldus/recall (wizard seed 2).
+   * Chapter One closure (wizard) → Green Hand spine → Echo Ward fight + Caldus/recall (wizard seed 2).
    * Elf wizard Orin. Name must stay Orin.
    */
   campaignCh1WizardFight: 781_132_009,

@@ -1,0 +1,69 @@
+---
+description: Standing — after any Rada build-queue item ships, continue the full numbered inventory chain in the same worker without idle gaps
+alwaysApply: true
+---
+
+# Rada build queue auto-advance (full chain — standing)
+
+**Pairs with:** [`.cursor/rules/project-altitude-map.mdc`](project-altitude-map.mdc) (alive/dead/risk map), [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) (product horizon), [`.cursor/rules/autonomy.mdc`](autonomy.mdc) (AUTONOMIE), [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc) (Variant A loop). **Does not replace** [`docs/CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) for repo *teď / pak* order (map Rada rows via CANONICAL **Phase N #k** table); this rule governs **Rada's personal feature inventory** chain on `agent/nightly-development`.
+
+**Inventory source:** [`docs/RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) (blast detail, refreshed from transcript **[Full Rada game feature inventory](8768b2d9)**). Game-facing **Lane A** first; infra **Lane B** when blocking or after the current game slice. Human-only rows (#17–#18) are out of agent auto-queue.
+
+## Mandatory continuation (no idle gap)
+
+After **any** Rada build-queue item **ships** on `agent/nightly-development`:
+
+- Local verification for that item exits **0** (targeted tests / gates required for the slice).
+- Atomic commit(s) for the item are **pushed** to `origin/agent/nightly-development` only after **§ No push until origin tip CI green** (prior tip `ci.yml` success on that SHA).
+- HALT gates still apply (`stability-gate` before unrelated product edits on a red origin tip, `pre-commit`, `clean-commit`, `cost-push`, scoped reflection when required).
+
+**Immediately** in the **same worker continuation** (one active `Task` or `nightly-game-dev` inline — **not** parallel Tasks; **not** a coordinator turn that only reports):
+
+**Spawn discipline:** Queue chaining is **sequential** — finish item *n* in worker A (or hand off), **then** spawn **at most one** successor Task for item *n+1*. **Forbidden:** parallel `Task` / `run_in_background` overlap on this repo ([`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §17, [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc)).
+
+1. Start the **next numbered open item** in the inventory prioritized list (**#1 → #2 → #3 → … → #20**; skip items already **done**).
+2. When the numbered open queue is **exhausted**, select the **next highest-priority unfinished** row from the **full inventory table** (partial / not started) — **do not stop idle**.
+3. Repeat until a **hard external blocker** (auth, prod secrets, explicit owner destructive veto) or **context limit** — then hand off with the **next item id + tip SHA** for a fresh worker using this same rule.
+
+## Push gate: green origin tip or red-tip integration (hard — owner)
+
+**Always wait** if `ci.yml` on the **current origin tip** `head_sha` is **`pending` / `queued` / `in_progress`** — no push until that run **completes** (ci-as-truth: run # + matching `head_sha`).
+
+**When origin tip CI completed `success`:** push is allowed (extend the green tip).
+
+**When origin tip CI completed `failure`** (or timed_out / action_required): push is allowed only to integrate a **verified repair** — unpushed commits must pass `tools/agent_gates.py` **`_is_repair_only`** (ci-fix / harness / docs-rules / narrow red-tip frontend bundle). Otherwise **HALT** push until green or repair lands locally first.
+
+- **Violation class:** pushing tip `bd687d6e` while **#1806** was still `in_progress` on `63ffeb1b` (and **#1807** cancelled on superseded SHA).
+- **Queue vs push:** continue local work, commits-on-disk, and CANONICAL **execution** while CI runs — **push** follows the gate above, not “wait forever on a red tip with a local CI fix ready.”
+- Pairs with [`.cursor/rules/ci-as-truth.mdc`](ci-as-truth.mdc) · [`autonomy.mdc`](autonomy.mdc) § **Commit and push**.
+
+## No autonomous halt
+
+While **any** open agent item remains in [`CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) or [`RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md):
+
+- **Forbidden:** self-stop, voluntary turn end, report-only exit, or “waiting for ack” while gates still allow the next slice.
+- **Only valid stop:** caller explicitly writes **`stop`** (case-insensitive) in the invoking session.
+- **MiniApp RPG mission (standing):** gradually build a quality full-featured Telegram Mini App RPG as a full dev team on every item and session — understand the whole product, decide for player benefit, bring each part to a truly functional state; **not** wholesale rewrite or huge code generation ([`PERMANENT_OPERATING_MODE.md`](../docs/PERMANENT_OPERATING_MODE.md) § **Owner standing — product mission** · GDD CPE).
+- **Pre-item analysis (standing — hard):** Before **every** queue item, the worker **MUST** use the altitude map, blast-radius assessment, and per-task skills already designed for this repo — agree direction first; avoid fix-up work from skipped analysis. **Every edit:** blast radius first ([`docs/agent-skills/blast-radius-map.md`](../docs/agent-skills/blast-radius-map.md) · [`tools/agent_gates.py`](../tools/agent_gates.py) SHARED list · [`.cursor/rules/blast-radius-map.mdc`](blast-radius-map.mdc)). **Skills:** load per task ([`docs/agent-skills/README.md`](../docs/agent-skills/README.md) · [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §10). **Altitude / priority:** [`docs/PROJECT_ALTITUDE_MAP.md`](../docs/PROJECT_ALTITUDE_MAP.md) (refresh when stale vs tip/CI/queue). No new process — canonical docs only.
+- **Subordinate to this rule:** blast-radius splits, skill obligations, altitude map refresh, stability gate / `ci-fix-only` — **repair and continue**; do not idle for caller unless **ask-only** (destructive ops, secrets).
+- **Context limit:** emit handoff with **next item id + tip SHA**; successor worker **resumes the chain** — that is continuation, not queue halt.
+
+Canonical prose: [`RADA_BUILD_QUEUE.md`](../docs/RADA_BUILD_QUEUE.md) § **Standing worker contract (hard — permanent)**.
+
+## Forbidden stops
+
+- **No** chat-only status between queue items that ends the implementation worker while open inventory work remains and gates allow progress.
+- **No** waiting for owner ack between numbered items (owner tests on phone **after** `main` deploy per continuous-product rule).
+- **No** treating a single queue hop (#2→#3 only) as sufficient — the rule is **full chain**, not one successor.
+
+## Skip policy
+
+Skip only **owner-blocked** or **human-only** items (e.g. physical Telegram WebView acceptance, production secrets, deploy bypass). **Note** the skip in the seven-section handoff and take the **next agent-can-do** item without pausing the chain.
+
+## Worker obligations
+
+- One logical commit class per item when possible; batch-push related commits after combined local proof for the integrated stage **and** tip `ci.yml` green on the SHA you are extending.
+- Variant A (`Task` / IDE): continue coding the next item locally **without** waiting for prior-sha CI to **start** the next slice — **do not push** until the current origin tip gate succeeds.
+- Variant B (CI automation wake): end only after an integrated batch push per `NIGHTLY_CLOUD_AGENT_SETUP.md` §4.2; the **next** wake continues the chain from inventory + tip STATE.
+
+Canonical mirror: owner standing in coordinator chat (Dec 2025); inventory transcript **8768b2d9**.

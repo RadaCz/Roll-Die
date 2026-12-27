@@ -58,7 +58,7 @@
   ],
   "machine_proofs": [
     "frontend/src/components/PlaySceneIllustration.test.ts",
-    "frontend/e2e/play-fantasy-visual-slice.spec.ts"
+    "frontend/e2e/fantasy-play-visuals.spec.ts"
   ],
   "design_mirrors": [
     "docs/LOCATION_ART_BRIEFS.md",

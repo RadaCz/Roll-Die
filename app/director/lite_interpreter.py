@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 from app.engine.intent import (
@@ -10,12 +11,16 @@ from app.engine.intent import (
     CRAFT,
     EQUIP,
     IMBUE,
+    REJECTED,
+    SCENE_SURVEY_PATTERN,
     SHOP,
     TALK,
+    TRAVEL,
     UNKNOWN,
     USE_ITEM,
     parse_action_intent,
 )
+from app.engine.social_inquiry import skill_attempt_is_uncommitted
 
 from .aliases import match_interaction_ids
 from .chip_label_map import match_live_ui_chip_label
@@ -33,8 +38,34 @@ _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
 _CLARIFY_MULTI_CS = "Které z toho myslíš: {labels}?"
 _CLARIFY_AMBIGUOUS_EN = "Your action mixes conflicting goals — what do you want to do first?"
 _CLARIFY_AMBIGUOUS_CS = "Ta akce míchá několik cílů — co chceš udělat jako první?"
+_CLARIFY_TRAVEL_EN = "Where do you want to travel?"
+_CLARIFY_TRAVEL_CS = "Kam chceš cestovat?"
 _UNSUPPORTED_WORLD_EN = "That request is not possible in this world."
 _UNSUPPORTED_WORLD_CS = "Tohle v tomto světě nejde."
+_UNCOMMITTED_ACTION_EN = "That is a question, not a committed action. Do you want to do it now?"
+_UNCOMMITTED_ACTION_CS = "To je dotaz, ne potvrzená akce. Chceš to provést teď?"
+_CAPABILITY_QUESTION_RE = re.compile(
+    r"\b(?:can\s+i|could\s+i|may\s+i|should\s+i|m[ůu][žz]u|mohu|"
+    r"je\s+(?:nějak\s+)?možné|je\s+(?:nejak\s+)?mozne|šlo\s+by|slo\s+by|"
+    r"what\s+(?:are|is)\s+(?:my|the)\s+options?|"
+    r"what\s+(?:can|should|do)\s+i\s+do|"
+    r"how\s+(?:do|can|should)\s+i\b|"
+    r"is\s+it\s+(?:somehow\s+)?possible\s+to\b|"
+    r"is\s+there\s+a\s+way\s+to\b|"
+    r"do\s+i\s+have\s+to\b|"
+    r"jak\s+(?:m[aá]m|m[ůu]žu|mohu)\b|"
+    r"co\s+(?:m[ůu]žu|mohu)\s+(?:tady\s+)?(?:d[ěe]lat|ud[ěe]lat)|"
+    r"co\s+m[aá]m\s+d[ěe]lat|"
+    r"jak[ée]\s+(?:m[aá]m\s+)?mo[žz]nosti|"
+    r"co\s+lze\s+(?:tady\s+)?ud[ěe]lat)\b",
+    re.I,
+)
+_HOW_TO_QUESTION_RE = re.compile(r"^\s*(?:how|jak)\s+.+\?\s*$", re.I)
+_YES_NO_QUESTION_RE = re.compile(
+    r"^\s*(?:can|could|may|should|would|do|does|did|is|are|"
+    r"je|jsou|jsem|m[aá]m|mus[ií]m)\s+.+\?\s*$",
+    re.I,
+)
 
 # Generic talk phrasing — topic keywords mean the player already named a specific thread.
 _GENERIC_TALK_RE = re.compile(
@@ -202,6 +233,97 @@ def _bind_generic_npc_talk(
     return _proposal_from_hits(text, interactions, hits, language=language)
 
 
+def _uncommitted_inventory_action(
+    text: str,
+    intent_kind: str,
+    *,
+    confidence: float,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Hold inventory/economy questions before an Open Intent hook can spend state."""
+    if intent_kind not in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE):
+        return None
+    if not _is_uncommitted_capability_question(text):
+        return None
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        intent_kind=intent_kind,
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(confidence, 0.6),
+    )
+
+
+def _uncommitted_engine_action(
+    text: str,
+    intent_kind: str,
+    *,
+    confidence: float,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Hold any capability question before scene aliases or engine passthrough.
+
+    The old guard only covered inventory verbs. That let Czech capability
+    questions such as ``Mohu cestovat ...?`` miss the English alias path and
+    fall through as a committed travel/explore command. Questions must have
+    the same non-mutating contract in both languages and for every engine
+    action, including an action whose exact scene alias is not present.
+    """
+    if intent_kind == REJECTED or not _is_uncommitted_capability_question(text):
+        return None
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        intent_kind=intent_kind,
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(confidence, 0.6),
+    )
+
+
+def _is_uncommitted_capability_question(text: str) -> bool:
+    # Observation questions are a real exploration request, even when they
+    # contain "can I" ("What can I see here?"). Keep them on the survey
+    # path instead of turning them into a generic capability clarification.
+    if SCENE_SURVEY_PATTERN.search(text):
+        return False
+    if _HOW_TO_QUESTION_RE.search(text):
+        return True
+    if _YES_NO_QUESTION_RE.search(text):
+        return True
+    return bool(
+        skill_attempt_is_uncommitted(text)
+        and _CAPABILITY_QUESTION_RE.search(text)
+    )
+
+
+def _hold_uncommitted_scene_action(
+    text: str,
+    proposal: StructuredActionProposal | None,
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Keep capability questions from executing authored non-dialogue chips."""
+    if (
+        proposal is None
+        or not proposal.interaction_id
+        or not _is_uncommitted_capability_question(text)
+    ):
+        return proposal
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return replace(
+        proposal,
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(proposal.confidence, 0.6),
+    )
+
+
 def lite_interpret(
     text: str,
     package: dict[str, Any],
@@ -214,17 +336,44 @@ def lite_interpret(
     if exact:
         return exact
 
+    intent_early = parse_action_intent(text)
+    if intent_early.kind == REJECTED:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            narrative_only=True,
+            confidence=0.9,
+        )
+
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:
         return chip_label
 
+    uncommitted_engine = _uncommitted_engine_action(
+        text,
+        intent_early.kind,
+        confidence=intent_early.confidence,
+        language=language,
+    )
+    if uncommitted_engine:
+        return uncommitted_engine
+
+    uncommitted_inventory = _uncommitted_inventory_action(
+        text,
+        intent_early.kind,
+        confidence=intent_early.confidence,
+        language=language,
+    )
+    if uncommitted_inventory:
+        return uncommitted_inventory
+
     spell_method = bind_scene_spell_method(text, package, language=language)
     if spell_method:
-        return spell_method
+        return _hold_uncommitted_scene_action(text, spell_method, language=language)
 
     early_npc = npc_open_intent_early(text, package, language=language)
     if early_npc:
-        return early_npc
+        return _hold_uncommitted_scene_action(text, early_npc, language=language)
 
     before_shop = dispatch_open_intent_before_engine_intent(
         text,
@@ -233,9 +382,8 @@ def lite_interpret(
         inventory=inventory,
     )
     if before_shop:
-        return before_shop
+        return _hold_uncommitted_scene_action(text, before_shop, language=language)
 
-    intent_early = parse_action_intent(text)
     if intent_early.kind in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE) and not intent_early.needs_clarification:
         return StructuredActionProposal(
             interaction_id=None,
@@ -251,11 +399,11 @@ def lite_interpret(
         inventory=inventory,
     )
     if after_shop:
-        return after_shop
+        return _hold_uncommitted_scene_action(text, after_shop, language=language)
 
     late_npc = npc_open_intent_late(text, package, language=language)
     if late_npc:
-        return late_npc
+        return _hold_uncommitted_scene_action(text, late_npc, language=language)
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.
@@ -263,7 +411,7 @@ def lite_interpret(
     alias_hits = match_interaction_ids(text, allowed, interaction_rows=interactions)
     alias_proposal = _proposal_from_hits(text, interactions, alias_hits, language=language)
     if alias_proposal:
-        return alias_proposal
+        return _hold_uncommitted_scene_action(text, alias_proposal, language=language)
 
     intent = parse_action_intent(text)
     npc_talk = _bind_generic_npc_talk(
@@ -289,6 +437,15 @@ def lite_interpret(
             normalized_action=text.strip(),
             needs_clarification=True,
             clarification_question=_CLARIFY_AMBIGUOUS_CS if language == "cs" else _CLARIFY_AMBIGUOUS_EN,
+            confidence=intent.confidence,
+        )
+    if intent.kind == TRAVEL and intent.needs_clarification:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            intent_kind=TRAVEL,
+            needs_clarification=True,
+            clarification_question=_CLARIFY_TRAVEL_CS if language == "cs" else _CLARIFY_TRAVEL_EN,
             confidence=intent.confidence,
         )
     if is_clearly_impossible(text):

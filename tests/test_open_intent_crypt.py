@@ -266,6 +266,8 @@ def test_echo_aftermath_revisit_sarcophagus_paraphrase():
         ("confirm the empty niche in the cracked sarcophagus", "en"),
         ("look at the sarcophagus after the echo ward", "en"),
         ("podívám se na sarkofág po echo ward", "cs"),
+        ("prohlédnu prasklý sarkofág", "cs"),
+        ("inspect the cracked sarcophagus", "en"),
     ):
         proposal = lite_interpret(phrase, pkg, language=language)
         assert proposal is not None

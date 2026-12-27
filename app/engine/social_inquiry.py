@@ -27,7 +27,12 @@ _CONDITIONAL_INTENT_RE = re.compile(
 )
 
 _REFUSE_PAY_RE = re.compile(
-    r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b",
+    r"\b(do\s+not|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
+    r"nechci|nezapla|odm[ií]t\w*)\b",
+    re.I,
+)
+_PAY_CONTEXT_RE = re.compile(
+    r"\b(pay|bribe|toll|gold|gp|hush|mýt\w*|myt\w*|zapla[tťí]\w*|výkup\w*|vykup\w*|coin|mince)\b",
     re.I,
 )
 
@@ -90,6 +95,7 @@ _SOCIAL_ATTEMPT_VERB_RE = re.compile(
     r"persuad\w*|convinc\w*|negotiat\w*|reason|bluff|deceiv\w*|"
     r"intimid\w*|threaten\w*|bully\w*|menac\w*|"
     r"přesvěd\w*|presved\w*|domluv\w*|vyjedn\w*|oklam\w*|zastraš\w*|zastras\w*|"
+    r"zastav\w*|"
     r"talk\s+to\s+\w+|mluv.{0,12}(?:rell|sera|collector|captain)"
     r")\b",
     re.I,
@@ -106,7 +112,8 @@ _GOAL_RESCIND_CONFLICT_RE = re.compile(
 _METHOD_INTIMIDATE_HINT_RE = re.compile(
     r"\b(stare|glare|glower|tower|menac|unblink|cold\s+eyes|steel\s+voice|"
     r"crack\s+knuckles|hand\s+on\s+(?:hilt|blade|weapon)|frighten|scare|"
-    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*|pohroz\w*)\b",
+    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*|pohroz\w*|"
+    r"chladn\w*\s+(?:pohled\w*|očima|ocima))\b",
     re.I,
 )
 
@@ -187,6 +194,8 @@ def folded_mentions_scene_subject(folded: str, package: dict) -> bool:
 def is_refuse_pay_at_scene(folded: str, package: dict) -> bool:
     if not _REFUSE_PAY_RE.search(folded):
         return False
+    if not _PAY_CONTEXT_RE.search(folded):
+        return False
     return folded_mentions_scene_subject(folded, package)
 
 
@@ -198,6 +207,10 @@ def is_shared_social_attempt(folded: str, package: dict) -> bool:
     if is_explicit_pay_consent(folded, subject_re=subject_re):
         return False
     if is_refuse_pay_at_scene(folded, package):
+        return False
+    if _REFUSE_PAY_RE.search(folded) and re.search(
+        r"\b(talk|speak|ask|mluv\w*|zept\w*|pt[aá]t)\b", folded
+    ):
         return False
     if not folded_mentions_scene_subject(folded, package):
         return False

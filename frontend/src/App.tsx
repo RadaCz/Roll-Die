@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CharacterWizard, type CharacterDraft } from './CharacterWizard';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CharacterDraft } from './CharacterWizard';
 import {
   BottomNav,
   CampaignScreen,
@@ -30,6 +30,11 @@ import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
+  clampSpuriousFullHeal,
+  coalesceHeroHpFromResolution,
+  heroHpFromResolution,
+} from './combat/heroHpFromResolution';
+import {
   type AuthFailureKind,
   type BootstrapOutcome,
   type BootstrapPhase,
@@ -46,7 +51,7 @@ import { continueToAdventure } from './navigation/adventureResume';
 import { MVP_RULESET_DISPLAY_FALLBACK } from './game/mvpRulesetDisplay';
 import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
-import { formatResolutionStakes, mergeTurnDeltaWithStakes } from './game/resolutionStakes';
+import { mergeTurnDeltaWithCombatStakes } from './game/resolutionStakes';
 import { clarifyOptionsFromMessage, mentionsCellarPanel } from './game/clarifyOptions';
 import {
   formatJournalStreamResult,
@@ -62,7 +67,12 @@ import {
   type LevelUpNotice,
 } from './components/TurnMoments';
 import type { CombatVictoryRewards } from './combat/combatOutcome';
-import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
+import {
+  shouldOfferCombatVictory,
+  extractCombatVictory,
+  shouldReleaseRetainForVictoryJournal,
+  shouldRetainCombatSurface,
+} from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
@@ -83,6 +93,7 @@ import {
   loginWithTelegramInitData,
   telegramInitDataHeaders,
 } from './telegramAuth';
+
 import {
   clearBrowserSessionToken,
   loginWithPassword,
@@ -102,6 +113,11 @@ import {
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { trackFunnelClientEvent } from './telemetry/funnel';
 import './styles.css';
+
+const CharacterWizard = lazy(async () => {
+  const module = await import('./CharacterWizard');
+  return { default: module.CharacterWizard };
+});
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 const ACTIVE_CHARACTER_KEY = 'active_character_id';
@@ -275,6 +291,8 @@ function AppContent() {
   const characterRef = useRef<Character | null>(null);
   const characterWriteSequenceRef = useRef(0);
   const characterRefreshSequenceRef = useRef(0);
+  /** Beat-pinned hero HP — blocks stale GET refresh from erasing wounded vitals mid-combat. */
+  const lastCombatHeroHpRef = useRef<{ characterId: string; hp: number } | null>(null);
   const narrationLanguageSyncRef = useRef<{ key: string; promise: Promise<boolean> } | null>(null);
   const navStackRef = useRef<AppScreen[]>([]);
   const bootstrapInFlightRef = useRef(false);
@@ -291,6 +309,7 @@ function AppContent() {
   const [abilityChoiceSaving, setAbilityChoiceSaving] = useState(false);
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
+  const [retainCombatSurface, setRetainCombatSurface] = useState(false);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
   const [starsPurchaseBusy, setStarsPurchaseBusy] = useState(false);
   const [starsPurchaseNotice, setStarsPurchaseNotice] = useState<string | null>(null);
@@ -583,16 +602,26 @@ function AppContent() {
   };
 
   const updateCharacter = (updated: Character) => {
+    const pinned = lastCombatHeroHpRef.current;
+    let next = updated;
+    if (pinned?.characterId === updated.id) {
+      next = clampSpuriousFullHeal(updated, pinned.hp);
+      if (typeof next.hp === 'number' && next.hp < pinned.hp) {
+        lastCombatHeroHpRef.current = { characterId: updated.id, hp: next.hp };
+      } else if (typeof next.hp === 'number' && next.hp > pinned.hp) {
+        lastCombatHeroHpRef.current = { characterId: updated.id, hp: next.hp };
+      }
+    }
     characterWriteSequenceRef.current += 1;
-    characterRef.current = updated;
-    setCharacter(updated);
-    setCharacters(previous => previous.map(item => item.id === updated.id ? updated : item));
+    characterRef.current = next;
+    setCharacter(next);
+    setCharacters(previous => previous.map(item => item.id === next.id ? next : item));
   };
 
   const refreshCharacter = useCallback(async (characterId: string) => {
     const writeSequence = characterWriteSequenceRef.current;
     const refreshSequence = ++characterRefreshSequenceRef.current;
-    const fresh = await request<Character>(`/characters/${characterId}`);
+    let fresh = await request<Character>(`/characters/${characterId}`);
     // A GET may have started before a streamed action committed, then arrive
     // afterward and erase an engine-owned pending choice. Keep the latest
     // accepted character update authoritative in the client as well.
@@ -601,6 +630,17 @@ function AppContent() {
       || refreshSequence !== characterRefreshSequenceRef.current
       || localStorage.getItem(ACTIVE_CHARACTER_KEY) !== characterId
     ) return;
+    const pinnedHeroHp = lastCombatHeroHpRef.current;
+    if (pinnedHeroHp?.characterId === characterId) {
+      fresh = clampSpuriousFullHeal(fresh, pinnedHeroHp.hp);
+    }
+    if (!fresh.in_combat) {
+      if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
+        lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
+      } else {
+        lastCombatHeroHpRef.current = null;
+      }
+    }
     characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
@@ -715,8 +755,10 @@ function AppContent() {
       : retryHeld?.interaction_id;
     // React state can lag one frame — ref gate prevents silent no-op stream misses on combat deck taps.
     if (!character || busyRef.current) return;
+    setRetainCombatSurface(false);
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
-    const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true;
+    const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true
+      || character.pending_expertise_choice === true;
     if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
       setError(t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.'));
       return;
@@ -816,14 +858,30 @@ function AppContent() {
                   : null,
             });
           }
-          const delta = formatTurnDelta(snapshot, result.character, locale, v => t(v), result.events);
-          const stakes = formatResolutionStakes(result.resolution, locale);
-          const combined = mergeTurnDeltaWithStakes(delta, stakes);
+          let streamedCharacter = coalesceHeroHpFromResolution(
+            result.character,
+            result.resolution,
+          );
+          const beatHeroHp = heroHpFromResolution(result.resolution);
+          const pinnedBeforeTurn = lastCombatHeroHpRef.current;
+          if (
+            beatHeroHp == null
+            && pinnedBeforeTurn?.characterId === streamedCharacter.id
+          ) {
+            streamedCharacter = clampSpuriousFullHeal(streamedCharacter, pinnedBeforeTurn.hp);
+          }
+          if (beatHeroHp != null && streamedCharacter.in_combat) {
+            lastCombatHeroHpRef.current = { characterId: streamedCharacter.id, hp: beatHeroHp };
+          } else if (!streamedCharacter.in_combat) {
+            lastCombatHeroHpRef.current = null;
+          }
+          const delta = formatTurnDelta(snapshot, streamedCharacter, locale, v => t(v), result.events);
+          const combined = mergeTurnDeltaWithCombatStakes(delta, result.resolution, locale);
           if (combined && !rejectedOutcome) setTurnDelta(combined);
           if (
-            result.character.hp === 0
-            && result.character.death_state === 'fallen'
-            && result.character.hardcore_mode === true
+            streamedCharacter.hp === 0
+            && streamedCharacter.death_state === 'fallen'
+            && streamedCharacter.hardcore_mode === true
           ) {
             pendingHardcoreDefeat = true;
           } else if (isCombatDefeatRespawn(result.events)) {
@@ -831,13 +889,24 @@ function AppContent() {
           }
           if (shouldOfferCombatVictory(
             snapshot.in_combat,
-            result.character.in_combat,
-            result.character.hp,
+            streamedCharacter.in_combat,
+            streamedCharacter.hp,
             result.events,
           )) {
             pendingVictory = extractCombatVictory(result.events);
           }
-          const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
+          if (shouldRetainCombatSurface(
+            snapshot.in_combat,
+            streamedCharacter.in_combat,
+            streamedCharacter.hp,
+            result.events,
+            result.resolution,
+          )) {
+            setRetainCombatSurface(true);
+          } else if (streamedCharacter.in_combat) {
+            setRetainCombatSurface(false);
+          }
+          const levelNotice = noticeFromLevelUp(snapshot, streamedCharacter, result.level_up_facts);
           if (levelNotice) {
             pendingLevelUp = levelNotice;
             if (resolvesPendingAbilityChoice && levelNotice.abilityScoreImprovements?.length) {
@@ -846,7 +915,7 @@ function AppContent() {
           }
           const mergedCharacter = mergeBellWardenChorusFromTurn(
             snapshot,
-            result.character,
+            streamedCharacter,
             result.events,
             result.class_facts,
           );
@@ -917,7 +986,12 @@ function AppContent() {
           }
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
-          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingVictory) {
+            setCombatVictory(pendingVictory);
+            if (shouldReleaseRetainForVictoryJournal(pendingVictory)) {
+              setRetainCombatSurface(false);
+            }
+          }
           if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           haptic('success');
@@ -948,7 +1022,12 @@ function AppContent() {
           await refreshCharacter(character.id);
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
-          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingVictory) {
+            setCombatVictory(pendingVictory);
+            if (shouldReleaseRetainForVictoryJournal(pendingVictory)) {
+              setRetainCombatSurface(false);
+            }
+          }
           if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
@@ -1417,16 +1496,18 @@ function AppContent() {
           />
         )}
         {screen === 'create' && (
-          <CharacterWizard
-            catalog={catalog}
-            presets={presets}
-            spells={spells}
-            busy={busy}
-            error={error}
-            onCreate={createCharacter}
-            onPreset={createPreset}
-            onCancel={() => navigate('home')}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading character creation…')} />}>
+            <CharacterWizard
+              catalog={catalog}
+              presets={presets}
+              spells={spells}
+              busy={busy}
+              error={error}
+              onCreate={createCharacter}
+              onPreset={createPreset}
+              onCancel={() => navigate('home')}
+            />
+          </Suspense>
         )}
         {screen === 'game' && character && character.hp <= 0 && (
           <FallenScreen
@@ -1459,6 +1540,7 @@ function AppContent() {
             onOpenJournal={() => navigate('journal')}
             onOpenFeedback={() => navigate('feedback')}
             onDismissActionFeedback={() => setActionFeedback(null)}
+            retainCombatSurface={retainCombatSurface}
             onRetryError={
               lastRetryableTurn
                 ? () => { if (!busy) void takeAction(lastRetryableTurn.action, lastRetryableTurn); }
@@ -1595,7 +1677,7 @@ function AppContent() {
         <BottomNav screen={screen} onNavigate={navigate} />
       )}
 
-      {character && (levelUpNotice || character.pending_ability_score_improvement || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
+      {character && (levelUpNotice || character.pending_ability_score_improvement || character.pending_expertise_choice || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <LevelUpModal
           notice={levelUpNotice}
           character={character}
@@ -1615,7 +1697,10 @@ function AppContent() {
         <CombatVictoryOverlay
           rewards={combatVictory}
           character={character}
-          onDismiss={() => setCombatVictory(null)}
+          onDismiss={() => {
+            setCombatVictory(null);
+            setRetainCombatSurface(false);
+          }}
         />
       )}
       {showHardcoreDefeat && character && (

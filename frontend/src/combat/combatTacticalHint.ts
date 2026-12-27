@@ -10,7 +10,12 @@ import {
 import type { Character, Spell } from '../types';
 import { buildReactionCombatActions, isReactionWindow } from './combatActions';
 import { readCombatEconomy } from './combatEconomy';
-import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
+import { isBellWardenCombatant } from './bellWardenCombatant';
+import {
+  playerRetreatOpportunityAttackRisk,
+  rangeDisadvantageLabel,
+  readCombatTactics,
+} from './combatRange';
 
 const MELEE_REACH_FT = 5;
 const RANGED_HINT_KINDS: Set<SpellEngineKind> = new Set(['attack', 'save']);
@@ -46,6 +51,19 @@ function spellModeledInCombat(spellName: string, spells: Spell[]): boolean {
 }
 
 /** Engine-backed spell row: in-range + modeled + slot/cantrip (when catalog provided). */
+function firstSpellMeleeDisadvantageRow(
+  tactics: NonNullable<ReturnType<typeof readCombatTactics>>,
+): { name: string; disadvantage_reason?: string | null } | null {
+  const rows = tactics.spells;
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    if (row.can_cast === true && row.disadvantage_reason) {
+      return row;
+    }
+  }
+  return null;
+}
+
 function firstViableRangedSpell(
   character: Character,
   tactics: NonNullable<ReturnType<typeof readCombatTactics>>,
@@ -281,6 +299,24 @@ export function buildTacticalCombatHint(
     };
   }
 
+  const spellMeleeDisadv = firstSpellMeleeDisadvantageRow(tactics);
+  if (spellMeleeDisadv && distanceFt <= MELEE_REACH_FT) {
+    const reason =
+      rangeDisadvantageLabel(spellMeleeDisadv.disadvantage_reason, t)
+      ?? spellMeleeDisadv.disadvantage_reason
+      ?? '';
+    const spellLabel = displaySpell(spellMeleeDisadv.name, locale);
+    const summary = replaceAll(t('Cast {spell} with disadvantage — {reason}.'), {
+      spell: spellLabel,
+      reason,
+    });
+    const detail = replaceAll(t('Combat hint: {spell} in melee — {reason}.'), {
+      spell: spellLabel,
+      reason,
+    });
+    return { summary, detail };
+  }
+
   if (wr?.can_attack === true && wr.disadvantage_reason) {
     const reason = rangeDisadvantageLabel(wr.disadvantage_reason, t) ?? wr.disadvantage_reason;
     const summary = replaceAll(t('Attack possible with disadvantage — {reason}.'), { reason });
@@ -289,16 +325,18 @@ export function buildTacticalCombatHint(
   }
 
   if (wr?.can_attack === true && distanceFt <= reachFt) {
-    const moveLeft = Math.max(0, tactics.movement_remaining_ft ?? 0);
+    const wardenMeleeHint = bellWardenMeleeTacticalHint(character, distanceFt, reachFt, t);
+    if (wardenMeleeHint) return wardenMeleeHint;
+
     const disengaged = Boolean(character.combat_flags?.disengaged);
-    const enemyReacted = Boolean(character.combat_flags?.enemy_reaction_used);
+    const retreatOaRisk = playerRetreatOpportunityAttackRisk(character, tactics);
     if (disengaged) {
       return {
         summary: t('Combat hint: disengage active — retreat without provoking opportunity attacks.'),
         detail: t('Combat hint: disengage detail — step back uses movement only.'),
       };
     }
-    if (moveLeft > 0 && !enemyReacted) {
+    if (retreatOaRisk) {
       const isRogueCunning = character.character_class === 'rogue' && (character.level ?? 1) >= 2;
       return {
         summary: t(
@@ -312,4 +350,34 @@ export function buildTacticalCombatHint(
   }
 
   return null;
+}
+
+function bellWardenMeleeTacticalHint(
+  character: Character,
+  distanceFt: number,
+  reachFt: number,
+  t: (key: string) => string,
+): CombatTacticalHint | null {
+  const enemy = character.combatant;
+  if (!isBellWardenCombatant(enemy)) return null;
+  if (distanceFt > reachFt) return null;
+
+  if (character.combat_flags?.bell_warden_weakness_advantage) {
+    return {
+      summary: t('Combat hint: weakness exposed — attacks have advantage this turn.'),
+      detail: t('Combat hint: bell weakness detail — strike before the Warden recovers.'),
+    };
+  }
+
+  const phase = enemy?.boss_phase ?? 1;
+  if (phase >= 2) {
+    return {
+      summary: t('Combat hint: Bell Chorus — press melee; foe turns may force Wisdom saves.'),
+      detail: t('Combat hint: bell chorus detail — use Disengage to retreat without provoking.'),
+    };
+  }
+
+  return {
+    summary: t('Combat hint: Bell Warden melee — end phase I before the chorus rings.'),
+  };
 }

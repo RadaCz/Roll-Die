@@ -34,6 +34,11 @@ def _hero(location: str, **flags):
         ("What do you remember about the waterway, Mara?", "talk"),
         ("Maro, co si pamatuješ?", "talk"),
         ("Mara, what do the wet footprints mean?", "talk"),
+        ("Caldusi, co víš o zvonu?", "talk"),
+        ("Caldusi co víš o zvonu?", "talk"),
+        ("co ví Caldus o zvonu?", "talk"),
+        ("what does Caldus know about the bell?", "talk"),
+        ("Caldus, what do you know about the bell?", "talk"),
         ("Mara, can you explain what the wet footprints mean?", "talk"),
         ("Mara — why are the footprints wet?", "talk"),
         ("talk to Caldus", "talk"),
@@ -46,6 +51,10 @@ def _hero(location: str, **flags):
         ("Co mám říct Maře?", "ambiguous"),
         ("inspect the wet footprints", None),
         ("travel to The Goblin Market", None),
+        ("don't talk to Caldus", None),
+        ("nechci se ptát Mary", None),
+        ("if Caldus tells me where the bell is, I will go look", "ambiguous"),
+        ("když mi Caldus řekne, kde je zvon, půjdu ho hledat", "ambiguous"),
     ],
 )
 def test_classify_npc_open_intent(phrase, kind):
@@ -74,6 +83,56 @@ def test_corridor_mara_topical_maps_to_talk(phrase, language):
     assert proposal.normalized_action == phrase
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "location, phrase",
+    [
+        (CORRIDOR, "Can I talk to Mara?"),
+        (SHRINE, "Can I talk to Caldus?"),
+    ],
+)
+async def test_npc_capability_question_does_not_bind_talk_or_quest(location, phrase):
+    _, hero = _hero(location)
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(),
+        language="en",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+
+
+def test_refusing_npc_talk_holds_back_instead_of_asking_what_to_say():
+    import asyncio
+
+    game, hero = _hero(SHRINE)
+    before = dict(hero.quest_flags)
+    for phrase, language in (
+        ("don't talk to Caldus", "en"),
+        ("nechci mluvit s Caldusem", "cs"),
+    ):
+        interpreted = asyncio.run(
+            interpret_player_text(
+                phrase,
+                hero,
+                narration_tier="lite",
+                settings=Settings(),
+                language=language,
+            )
+        )
+        assert interpreted.kind != "clarification"
+        result, _ = game.resolve_action(hero, phrase, None)
+        assert not result.state_changed
+        assert hero.quest_flags == before
+        joined = " ".join(result.events).casefold()
+        assert "hold back" in joined or "decide not" in joined or "unchanged" in joined
+
+
 def test_ambiguous_mara_intent_clarifies_without_mutation():
     game, hero = _hero(CORRIDOR)
     before_flags = dict(hero.quest_flags)
@@ -91,7 +150,7 @@ def test_ambiguous_mara_intent_clarifies_without_mutation():
     [
         (SHRINE, "talk to Mara", "en", "Sunken Corridor"),
         (SHRINE, "Ask Mara about the river", "en", "Sunken Corridor"),
-        (SHRINE, "Zeptám se Mary na nebezpečí", "cs", "Sunken Corridor"),
+        (SHRINE, "Zeptám se Mary na nebezpečí", "cs", "Potopen"),
         (CORRIDOR, "talk to Caldus", "en", "Shrine"),
         (CORRIDOR, "Ask Caldus about the bell", "en", "Shrine"),
         (MARKET, "Warn Mara about the water", "en", "Sunken Corridor"),
@@ -281,7 +340,6 @@ def test_npc_recollections_never_replace_a_reply_or_a_requested_memory():
 @pytest.mark.parametrize(
     "location,phrase",
     [
-        (CORRIDOR, "Don't ask Mara about the wet footprints."),
         (SHRINE, "Ask Mara about the river."),
         (CORRIDOR, "Ask Mara and Caldus about the footprints."),
     ],
@@ -305,6 +363,24 @@ async def test_director_clarifies_negated_absent_or_multiple_npc_requests(locati
     assert interpreted.proposal.interaction_id is None
     assert hero.quest_flags == before_flags
     assert hero.campaign_facts == before_facts
+
+
+@pytest.mark.asyncio
+async def test_director_does_not_talk_or_inspect_when_player_refuses_mara():
+    game, hero = _hero(CORRIDOR)
+    before_flags = dict(hero.quest_flags)
+    interpreted = await interpret_player_text(
+        "Don't ask Mara about the wet footprints.",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="en",
+    )
+    assert interpreted.kind != "normalized"
+    assert interpreted.proposal is None or interpreted.proposal.interaction_id is None
+    result, _ = game.resolve_action(hero, "Don't ask Mara about the wet footprints.", None)
+    assert not result.state_changed
+    assert hero.quest_flags == before_flags
 
 
 def test_clarification_path_does_not_warn_mara():
@@ -413,6 +489,13 @@ def test_corridor_talk_and_exploration_do_not_steal_each_others_intents(phrase, 
     _, hero = _hero(CORRIDOR)
     before = dict(hero.quest_flags)
     proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    if phrase.casefold().startswith(("nechci", "don't", "dont")):
+        assert proposal is None or proposal.interaction_id is None
+        assert proposal is None or not proposal.interaction_id
+        result, _ = GameEngine().resolve_action(hero, phrase, None)
+        assert not result.state_changed
+        assert hero.quest_flags == before
+        return
     assert proposal is not None
     assert proposal.interaction_id == expected
     assert proposal.needs_clarification is (expected is None)
@@ -472,6 +555,116 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
     assert proposal and not proposal.needs_clarification
     assert proposal.interaction_id == "corridor.inspect_tracks"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("talk to Caldus", "en"),
+        ("promluvím s Caldusem", "cs"),
+    ],
+)
+async def test_generic_caldus_talk_does_not_accept_the_bell_quest(phrase, language):
+    game, hero = _hero(SHRINE)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language=language,
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
+    joined = " ".join(turn.events).casefold()
+    assert "agree to recover" not in joined
+
+
+@pytest.mark.asyncio
+async def test_topical_czech_caldus_ask_still_accepts_the_bell_quest():
+    game, hero = _hero(SHRINE)
+    interpreted = await interpret_player_text(
+        "Chci se Calduse zeptat, co ví o ukradeném zvonu.",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="cs",
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert hero.quest_flags.get("bell_quest_accepted")
+    assert turn.state_changed
+
+
+@pytest.mark.asyncio
+async def test_generic_caldus_talk_does_not_sanction_market_rumor():
+    game, hero = _hero(
+        SHRINE,
+        disc_clue_sunken_corridor=True,
+        corridor_brass_moon_pressed_on_nib=True,
+        bell_market_rumor=True,
+    )
+    interpreted = await interpret_player_text(
+        "talk to Caldus",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="en",
+    )
+    assert interpreted.kind == "normalized"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("if Caldus tells me where the bell is, I will go look", "en"),
+        ("když mi Caldus řekne, kde je zvon, půjdu ho hledat", "cs"),
+    ],
+)
+def test_conditional_caldus_ask_clarifies_without_accepting_the_bell(phrase, language):
+    import asyncio
+
+    from app.director.interpret import interpret_player_text
+
+    game, hero = _hero(SHRINE)
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=Settings(_env_file=None),
+            language=language,
+        )
+    )
+    assert interpreted.kind == "clarification"
+    if language == "cs":
+        assert "Caldusovi" in (interpreted.player_message or "")
+        assert "Caldus," not in (interpreted.player_message or "")
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    turn, _ = game.resolve_action(hero, phrase, None)
+    assert not hero.quest_flags.get("bell_quest_accepted")
+    assert not turn.state_changed
+
+
+@pytest.mark.asyncio
+async def test_absent_mara_czech_clarification_uses_local_place_name():
+    game, hero = _hero("The Forgotten Crypt")
+    interpreted = await interpret_player_text(
+        "zeptám se Mary na hlubší tep",
+        hero,
+        narration_tier="lite",
+        settings=Settings(_env_file=None),
+        language="cs",
+    )
+    assert interpreted.kind == "clarification"
+    message = interpreted.player_message or ""
+    assert "Potopené chodbě" in message
+    assert "The Sunken Corridor" not in message
 
 
 def test_direct_address_question_stays_with_mara_instead_of_inspecting_tracks():

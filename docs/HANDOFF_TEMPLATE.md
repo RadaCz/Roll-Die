@@ -40,20 +40,20 @@ Use these **exact** `###` headings (wording fixed for grep and host tooling):
 - …
 
 ### Single next step recommended
-One imperative sentence aligned with [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (not a list).
+One imperative sentence aligned with [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — cite **`Phase N #k`** (not a list; `EXECUTION_SEQUENCE.md` is historical redirect only).
 ```
 
 ### Section rules
 
 | Section | Content |
 |--------|---------|
-| **Assumptions made** | Facts the worker treated as settled without re-verifying (queue authority: EXECUTION_SEQUENCE vs STATE, buffer vs tip landing, single-writer, owner overrides on CI claims, stability-gate edit class, prior handoff claims). State `none` explicitly if everything was re-read from tip/CI. |
+| **Assumptions made** | Facts the worker treated as settled without re-verifying (queue authority: **CANONICAL_PRIORITY** vs STATE, buffer vs tip landing, single-writer / SOT locks, owner overrides on CI claims, stability-gate edit class, prior handoff claims). State `none` explicitly if everything was re-read from tip/CI. |
 | **What was tried and rejected** | Dead-end fixes, abandoned forks, and approaches ruled out **with brief why** — so the next worker does not repeat the same loop. State `none` if no blind alleys this run. |
 | **What was decided** | Product/process forks, repair strategy (revert vs fix-forward), owner overrides, deferrals — not implementation noise. |
 | **Why** | **Judgment inheritance:** tie each material decision to *why* (evidence, HALT gate, queue order, blast radius, owner directive). Not a repeat of “done” — explain tradeoffs so the next agent does not re-litigate without new facts. |
 | **What is done** | Landed commits (**short SHA**), local verification commands + exit codes; CI claims only with run # + `head_sha` + success. |
 | **What is open / blocked** | Unfinished slice, HALT gates, auth/secrets, single-writer conflict, repair budget exhausted (max 2/class). |
-| **Single next step recommended** | Exactly **one** next action for the next agent (queue row id or EXECUTION_SEQUENCE pointer). |
+| **Single next step recommended** | Exactly **one** next action for the next agent (**`Phase N #k`** cite from CANONICAL_PRIORITY). |
 
 ### Where to put the block
 

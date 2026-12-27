@@ -161,6 +161,143 @@ describe('buildSceneContextView', () => {
   ]);
   });
 
+  it('shows North Brass Yard Vex choices with authored costs', () => {
+    const yard = characterStub({
+      id: 'brass-yard',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The North Brass Yard',
+      scene_package: fullPkg('The North Brass Yard', {
+        interactions: [
+          {
+            interaction_id: 'brass_yard.persuade_vex',
+            label: 'Negotiate with Vex',
+            category: 'talk',
+            suggested_action_text: 'persuade Vex to stop the brass wagons',
+            outcomes_summary: 'DC drops with named fence / safe passage; rises with heat or abandon.',
+          },
+          {
+            interaction_id: 'brass_yard.fight_vex',
+            label: "Attack Vex's enforcers",
+            category: 'combat',
+            suggested_action_text: 'attack Vex',
+            outcomes_summary: 'Fight the hobgoblin fence; victory ends the racket with cache gold.',
+          },
+          {
+            interaction_id: 'brass_yard.travel_soft_ledger',
+            label: 'Return to the Soft Ledger Cut',
+            category: 'travel',
+            suggested_action_text: 'travel to The Soft Ledger Cut',
+            outcomes_summary: 'Leave for the ledger cut.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(yard)?.approaches).toEqual([
+      {
+        interactionId: 'brass_yard.persuade_vex',
+        label: 'Negotiate with Vex',
+        summary: 'DC drops with named fence / safe passage; rises with heat or abandon.',
+        action: 'persuade Vex to stop the brass wagons',
+      },
+      {
+        interactionId: 'brass_yard.fight_vex',
+        label: "Attack Vex's enforcers",
+        summary: 'Fight the hobgoblin fence; victory ends the racket with cache gold.',
+        action: 'attack Vex',
+      },
+    ]);
+  });
+
+  it('shows Broken Moon Wharf Sera choices with authored costs', () => {
+    const wharf = characterStub({
+      id: 'wharf',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Broken Moon Wharf',
+      scene_package: fullPkg('The Broken Moon Wharf', {
+        interactions: [
+          {
+            interaction_id: 'wharf.ask_crate_hush_price',
+            label: 'Ask Sera the crate hush price',
+            category: 'talk',
+            suggested_action_text: 'ask about crate hush price',
+            outcomes_summary: 'Learn crate hush gold and negotiation DC without paying.',
+          },
+          {
+            interaction_id: 'wharf.investigate',
+            label: 'Investigate crate seals',
+            category: 'inspect',
+            suggested_action_text: 'investigate the crate seals',
+            outcomes_summary: 'Copy seals for Caldus — Vex manifests soften the DC.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(wharf)?.approaches).toHaveLength(2);
+    expect(buildSceneContextView(wharf)?.approaches[0]?.interactionId).toBe('wharf.ask_crate_hush_price');
+  });
+
+  it('shows Echo Ward crypt choices with authored costs', () => {
+    const crypt = characterStub({
+      id: 'crypt-echo',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Forgotten Crypt',
+      scene_package: fullPkg('The Forgotten Crypt', {
+        interactions: [
+          {
+            interaction_id: 'crypt.study_echo_ward',
+            label: 'Study the Echo Ward',
+            category: 'inspect',
+            suggested_action_text: 'study the Echo Ward',
+            outcomes_summary: 'Investigation or Arcana skill check (proficiency softens DC) — one attempt.',
+          },
+          {
+            interaction_id: 'crypt.bind_echo_ward',
+            label: 'Bind the echo (keep the warning)',
+            category: 'talk',
+            suggested_action_text: 'bind the Echo Ward',
+            outcomes_summary: 'Legacy default uses History; choose Religion explicitly when that is your method.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(crypt)?.approaches).toHaveLength(2);
+  });
+
+  it('shows shrine Green Hand / Echo aftermath approaches', () => {
+    const shrine = characterStub({
+      id: 'shrine-gh',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        interactions: [
+          {
+            interaction_id: 'shrine.close_green_hand_war',
+            label: 'Close the Green Hand war with Caldus',
+            category: 'talk',
+            suggested_action_text: 'talk to Caldus about ending the Green Hand brass war',
+            outcomes_summary: 'Lasting quiet/steel standing, bounty, pilgrim draught — then Echo Ward offer.',
+          },
+          {
+            interaction_id: 'shrine.ask_echo_ward',
+            label: 'Ask Caldus about the Echo Ward',
+            category: 'talk',
+            suggested_action_text: 'talk to Caldus about the Echo Ward',
+            outcomes_summary: 'Opens a magic/crypt conflict — not another brass smuggler beat.',
+          },
+        ],
+      }),
+    });
+    const approaches = buildSceneContextView(shrine)?.approaches ?? [];
+    expect(approaches.map(a => a.interactionId)).toEqual([
+      'shrine.close_green_hand_war',
+      'shrine.ask_echo_ward',
+    ]);
+  });
+
   it('shows shrine gossip seal payoff in Scene approaches', () => {
     const shrine = characterStub({
       id: 'shrine-seal',

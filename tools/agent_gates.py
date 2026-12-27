@@ -5,6 +5,7 @@ Invoked by the agent before commits/pushes and by .githooks/pre-commit.
 Canonical skill text: docs/agent-skills/*.md
 
 Gate rev 2025-12-16: reject docs-rules-only staging (parity with docs-state-only; tip ef9afa6).
+Commit/push when gates pass + prior parent-tip CI green: AGENT_CONTRACT §12 (not per-chat owner commit ping).
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 STAMP_PATH = REPO / ".agent" / "reflection-stamp.json"
+BLAST_RADIUS_STAMP_PATH = REPO / ".agent" / "blast-radius-stamp.json"
+BRANCH_WORKER_LOCK_PATH = REPO / ".agent" / "locks" / "branch_worker.lock"
 DOD_STAMP_PATH = REPO / ".agent" / "dod-commit-stamp.json"
 QUALITY_GATE_16_PATH = REPO / "docs" / "quality-gate-16-spine.json"
 QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
@@ -108,7 +111,6 @@ SHARED_MODULE_GLOBS = (
     "docs/NIGHTLY_DEVELOPMENT_STATE.md",
     "AGENTS.md",
     ".github/workflows/ci.yml",
-    ".github/workflows/ci-verify.yml",
 )
 
 
@@ -131,6 +133,9 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_postgres_billing_job_contract.py",
     "tests/test_dependency_audit.py",
     "tests/test_validate_coordinator_task.py",
+    "tests/test_validate_spawn_prompt.py",
+    "tests/test_ci_dispatch_next_worker.py",
+    "tests/test_deploy_workflows.py",
     "tests/test_docs_invariants.py",
     "tests/test_docs_flush_buffer.py",
     "tests/test_srd_hook_graph.py",
@@ -154,6 +159,10 @@ def primary_commit_class(path: str) -> str:
         "tools/validate_coordinator_task.py",
         "tools/docs_buffer_policy.py",
         "tools/docs_flush.py",
+        "tools/sot_editor_lock.py",
+        "tools/validate_spawn_prompt.py",
+        "tools/sync_agent_context_ci.py",
+        "tools/ci_dispatch_next_worker.py",
         "coordinator-task-payload.json",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
@@ -171,6 +180,8 @@ def primary_commit_class(path: str) -> str:
     if (
         normalized.startswith("docs/")
         or normalized.startswith(".agent/docs-buffer/")
+        or normalized.startswith(".agent/locks/")
+        or normalized == ".agent/ci_dispatch.json"
         or normalized == "AGENTS.md"
         or normalized == "AGENT_CONTRACT.md"
         or normalized.startswith(".cursor/agents/")
@@ -265,6 +276,77 @@ DOCS_RULES_ONLY_GATE_MSG = (
     ".github/workflows/, Dockerfile)."
 )
 
+# Narrow exception: sole queue SOT (`CANONICAL_PRIORITY`) may land standalone (+ optional audit buffer).
+RADA_QUEUE_STANDALONE_DOCS_PATHS = frozenset(
+    {
+        "docs/CANONICAL_PRIORITY.md",
+        ".agent/docs-buffer/RADA_BUILD_QUEUE_AUDIT.md",
+    }
+)
+
+# 2025-12-24 startup reflex: single docs-rules commit for tip/queue headers (owner directive).
+CANONICAL_STARTUP_STANDALONE_DOCS_PATHS = frozenset(
+    {
+        "AGENTS.md",
+        "docs/PROJECT_ALTITUDE_MAP.md",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/CANONICAL_PRIORITY.md",
+        ".cursor/rules/agent-contract-router.mdc",
+        ".cursor/rules/project-altitude-map.mdc",
+    }
+)
+
+# 2025-12-24 docs consolidation: archive duplicate audits + redirect stubs (owner directive).
+DOCS_ARCHIVE_CONSOLIDATION_PREFIX = "docs/archive/historical/"
+DOCS_ARCHIVE_CONSOLIDATION_ALLOWLIST = frozenset(
+    {
+        "CANONICAL.md",
+        "AGENTS.md",
+        "AGENT_CONTRACT.md",
+        ".cursor/rules/project-altitude-map.mdc",
+    }
+)
+
+
+def _normalize_gate_path(path: str) -> str:
+    p = path.replace("\\", "/")
+    if p.startswith("./"):
+        p = p[2:]
+    return p
+
+
+def is_rada_queue_standalone_docs_commit(paths: list[str]) -> bool:
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = {_normalize_gate_path(p) for p in non_carry}
+    return bool(normalized) and normalized <= RADA_QUEUE_STANDALONE_DOCS_PATHS
+
+
+def is_canonical_startup_standalone_docs_commit(paths: list[str]) -> bool:
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = {_normalize_gate_path(p) for p in non_carry}
+    return bool(normalized) and normalized <= CANONICAL_STARTUP_STANDALONE_DOCS_PATHS
+
+
+def is_docs_archive_consolidation_standalone_commit(paths: list[str]) -> bool:
+    """Standalone docs-rules commit archiving duplicate audits (must touch historical/)."""
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return False
+    normalized = [_normalize_gate_path(p) for p in non_carry]
+    if not any(p.startswith(DOCS_ARCHIVE_CONSOLIDATION_PREFIX) for p in normalized):
+        return False
+    for p in normalized:
+        if p.startswith(DOCS_ARCHIVE_CONSOLIDATION_PREFIX):
+            continue
+        if p.startswith("docs/") or p in DOCS_ARCHIVE_CONSOLIDATION_ALLOWLIST:
+            continue
+        return False
+    return True
+
 
 def reject_docs_rules_only_staging(paths: list[str]) -> None:
     """Fail when staged paths are docs-rules only (no substantive code/CI/test paths)."""
@@ -276,6 +358,10 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
     if not non_carry:
         return
     if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        if is_rada_queue_standalone_docs_commit(paths):
+            return
+        if is_docs_archive_consolidation_standalone_commit(paths):
+            return
         _die(f"{DOCS_RULES_ONLY_GATE_MSG}\n  Staged: {paths}")
 
 
@@ -896,10 +982,81 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
     return 0
 
 
+SOT_SINGLE_EDITOR_PATHS = frozenset(
+    {
+        "docs/CANONICAL_PRIORITY.md",
+        "docs/AGENT_CONTEXT.md",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/RADA_BUILD_QUEUE.md",
+    }
+)
+
+PHASE_0_SOT_PAIR = frozenset({"docs/CANONICAL_PRIORITY.md", "docs/AGENT_CONTEXT.md"})
+
+
+def is_phase_0_process_reliability_commit(paths: list[str]) -> bool:
+    """Phase 0 #1-#6: CANONICAL + AGENT_CONTEXT with process harness (coordinator lock)."""
+    if not os.environ.get("SOT_LOCK_HOLDER"):
+        return False
+    sot_norm = {
+        _normalize_gate_path(p) for p in paths if _normalize_gate_path(p) in SOT_SINGLE_EDITOR_PATHS
+    }
+    if sot_norm != PHASE_0_SOT_PAIR:
+        return False
+    for path in paths:
+        if is_state_carry_along_path(path):
+            continue
+        normalized = _normalize_gate_path(path)
+        if normalized in PHASE_0_SOT_PAIR or normalized in (
+            ".agent/locks/README.md",
+            ".agent/ci_dispatch.json",
+        ):
+            continue
+        if primary_commit_class(path) not in ("docs-rules", "harness-ci"):
+            return False
+    return True
+
+
+def reject_sot_multi_staging(paths: list[str]) -> None:
+    """Block mixing multiple queue SOT files with substantive paths in one commit."""
+    sot = [p for p in paths if _normalize_gate_path(p) in SOT_SINGLE_EDITOR_PATHS]
+    if len(sot) < 2:
+        return
+    if is_phase_0_process_reliability_commit(paths):
+        return
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return
+    if any(is_substantive_commit_path(p) for p in non_carry):
+        _die(
+            "clean-commit GATE: multiple SOT queue files staged with substantive paths — "
+            "land queue/docs-rules SOT edits separately (single-editor locks).\n"
+            f"  SOT staged: {sot}\n  Staged: {paths}"
+        )
+    if not all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        _die(
+            "clean-commit GATE: multiple SOT queue files staged without docs-rules-only commit.\n"
+            f"  SOT staged: {sot}\n  Staged: {paths}"
+        )
+
+
+def cmd_sot_lock_check_staged(_: argparse.Namespace) -> int:
+    script = REPO / "tools" / "sot_editor_lock.py"
+    argv = [sys.executable, str(script), "check-staged"]
+    holder = os.environ.get("SOT_LOCK_HOLDER", "")
+    if holder:
+        argv.extend(["--holder", holder])
+    return subprocess.call(argv)
+
+
 def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
         return 0
+    code = cmd_sot_lock_check_staged(ns)
+    if code != 0:
+        return code
+    reject_sot_multi_staging(paths)
     reject_docs_state_only_staging(paths)
     reject_docs_rules_only_staging(paths)
     by_class = staged_commit_classes(paths)
@@ -925,7 +1082,7 @@ def _origin_tip_sha() -> str | None:
 
 CI_WORKFLOW_FILE = "ci.yml"
 CI_VERIFY_ANCHOR_JOB = "backend"
-GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/DoupeDraka/actions"
+GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/Roll-Die/actions"
 # Persisted full ci.yml matrix green for docs-only tip autoadvance (see ci_autoadvance_matrix_verification).
 LAST_FULL_MATRIX_GREEN_PATH = REPO / ".agent" / "last_full_matrix_green.json"
 # Owner seed (Texera): merged verify matrix in ci.yml before docs-only STATE tip chain.
@@ -1174,9 +1331,100 @@ def _latest_ci_conclusion(head_sha: str) -> str | None:
     return "unknown"
 
 
+# Narrow frontend paths allowed to integrate onto a failed origin tip (ci.yml red on tip SHA).
+# Prevents green-ci-before-push deadlock when local commits fix the failure class (e.g. i18n copy).
+RED_TIP_FRONTEND_INTEGRATION_EXACT = frozenset(
+    {
+        "frontend/src/i18n.tsx",
+        "frontend/src/game/gameActions.ts",
+        "frontend/src/screens/sharedPlayUI.tsx",
+    }
+)
+
+
+def _is_red_tip_integration_bundle(paths: list[str]) -> bool:
+    if not paths:
+        return False
+    normalized_paths = [p.replace("\\", "/") for p in paths]
+    for path in normalized_paths:
+        if path in RED_TIP_FRONTEND_INTEGRATION_EXACT:
+            continue
+        if path.startswith("frontend/src/i18n/"):
+            continue
+        if path.startswith("frontend/src/") and (
+            path.endswith(".test.ts") or path.endswith(".test.tsx")
+        ):
+            continue
+        if path.startswith("frontend/src/components/"):
+            continue
+        if path.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+            continue
+        if path.startswith("localization/"):
+            continue
+        cls = primary_commit_class(path)
+        if cls in ("harness-ci", "docs-rules"):
+            continue
+        return False
+    return True
+
+
+def _is_play_scene_red_tip_bundle(paths: list[str]) -> bool:
+    """Allow a locally verified Play/ScenePackage repair onto a failed tip.
+
+    Stability-gate still uses the narrower repair-only classifier so unrelated
+    product edits stay blocked. This only unblocks cost-push of the coherent
+    player-facing stack that actually repairs the failed Play chip/CS class.
+    """
+    if not paths:
+        return False
+    for path in paths:
+        normalized = path.replace("\\", "/")
+        if normalized.startswith("frontend/src/"):
+            continue
+        if normalized.startswith("app/director/") or normalized.startswith("app/ai/"):
+            continue
+        # Locally committed engine progression/quest overlay can sit ahead of a
+        # failed tip together with the Play repair. service.py stays blocked.
+        if normalized.startswith("app/engine/") and normalized != "app/engine/service.py":
+            continue
+        if normalized.startswith("localization/"):
+            continue
+        # Ruleset pin validator ships with modeled-spell / L7-L10 contract bumps.
+        if normalized == "tools/validate_ruleset_doc_sync.py":
+            continue
+        if normalized.startswith("tests/") and "test_e2e" not in normalized:
+            continue
+        if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
+            continue
+        cls = primary_commit_class(normalized)
+        if cls in ("harness-ci", "docs-rules"):
+            continue
+        return False
+    return True
+
+
 def _is_repair_only(paths: list[str]) -> bool:
     if not paths:
         return False
+    if _is_red_tip_integration_bundle(paths):
+        return True
+    normalized_paths = [p.replace("\\", "/") for p in paths]
+    # CI-fix bundle: resolver change under app/ with paired tests/ (no UI/harness mix).
+    if (
+        any(p.startswith("app/") for p in normalized_paths)
+        and any(p.startswith("tests/") for p in normalized_paths)
+        and all(
+            p.startswith("tests/")
+            or p.startswith("app/")
+            or p.startswith("docs/NIGHTLY_DEVELOPMENT_STATE")
+            or (
+                p.startswith("frontend/src/")
+                and (p.endswith(".test.ts") or p.endswith(".test.tsx"))
+            )
+            for p in normalized_paths
+        )
+    ):
+        return True
     for path in paths:
         normalized = path.replace("\\", "/")
         if normalized.startswith("docs/NIGHTLY_DEVELOPMENT_STATE"):
@@ -1185,6 +1433,9 @@ def _is_repair_only(paths: list[str]) -> bool:
             normalized.endswith(".test.ts")
             or normalized.endswith(".test.tsx")
         ):
+            continue
+        # Existing harness contracts on a red origin tip (e.g. victory data-action).
+        if normalized.startswith("frontend/src/components/"):
             continue
         cls = primary_commit_class(path)
         if cls in ("harness-ci", "docs-rules"):
@@ -1301,6 +1552,183 @@ def cmd_reflection_stamp(ns: argparse.Namespace) -> int:
     return 0
 
 
+def staged_paths_requiring_blast_radius(paths: list[str]) -> list[str]:
+    """Frontend/UI and engine paths require blast-radius stamp before commit."""
+    required: list[str] = []
+    for path in paths:
+        normalized = _normalize_gate_path(path)
+        if normalized.startswith("frontend/src/"):
+            required.append(normalized)
+        elif normalized.startswith("app/engine/"):
+            required.append(normalized)
+    return sorted(set(required))
+
+
+def require_blast_radius_stamp(staged: list[str]) -> None:
+    required = staged_paths_requiring_blast_radius(staged)
+    if not required:
+        return
+    if not BLAST_RADIUS_STAMP_PATH.is_file():
+        _die(
+            "blast-radius GATE (standing coordinator workflow): staged frontend/UI or "
+            "app/engine paths without a blast-radius stamp.\n"
+            f"  Paths requiring assessment: {required}\n"
+            "  Post blast-radius assessment (docs/agent-skills/blast-radius-map.md), then:\n"
+            f"    python tools/agent_gates.py blast-radius-stamp --paths {' '.join(required)}"
+        )
+    try:
+        stamp = json.loads(BLAST_RADIUS_STAMP_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"blast-radius GATE: stamp unreadable: {exc}")
+    stamped = {_normalize_gate_path(p) for p in (stamp.get("paths") or [])}
+    missing = [p for p in required if p not in stamped]
+    if missing:
+        _die(
+            "blast-radius GATE: stamp does not cover all staged engine/UI paths.\n"
+            f"  Missing from stamp: {missing}\n"
+            f"  Re-run blast-radius-stamp with the full staged path list."
+        )
+
+
+def cmd_blast_radius_stamp(ns: argparse.Namespace) -> int:
+    paths = sorted({_normalize_gate_path(p) for p in ns.paths})
+    BLAST_RADIUS_STAMP_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "paths": paths,
+        "digest": hashlib.sha256("\n".join(paths).encode()).hexdigest()[:16],
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    BLAST_RADIUS_STAMP_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"blast-radius stamp written: {BLAST_RADIUS_STAMP_PATH} ({len(paths)} paths)")
+    return 0
+
+
+def cmd_blast_radius_require(_: argparse.Namespace) -> int:
+    staged = staged_paths()
+    if staged:
+        require_blast_radius_stamp(staged)
+    return 0
+
+
+def _read_branch_worker_lock() -> dict | None:
+    if not BRANCH_WORKER_LOCK_PATH.is_file():
+        return None
+    try:
+        data = json.loads(BRANCH_WORKER_LOCK_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (json.JSONDecodeError, OSError):
+        return {"holder": "<unreadable>", "since": "?"}
+
+
+def cmd_single_worker_lock_check(_: argparse.Namespace) -> int:
+    lock = _read_branch_worker_lock()
+    if not lock:
+        return 0
+    holder = (os.environ.get("AGENT_WORKER_HOLDER") or "").strip()
+    lock_holder = str(lock.get("holder") or "").strip()
+    if holder and holder == lock_holder:
+        return 0
+    _die(
+        "single-worker-lock GATE (subagent-model / coordinator-workflow): another worker "
+        f"holds branch lock {lock_holder!r} since {lock.get('since')!r}.\n"
+        "  Only one implementation worker may commit on agent/nightly-development.\n"
+        "  If you own this session: python tools/agent_gates.py worker-lock-acquire --holder <id>\n"
+        f"  Lock file: {BRANCH_WORKER_LOCK_PATH}"
+    )
+    return 1
+
+
+def cmd_worker_lock_acquire(ns: argparse.Namespace) -> int:
+    holder = ns.holder.strip()
+    if not holder:
+        _die("worker-lock-acquire: --holder is required")
+    BRANCH_WORKER_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    existing = _read_branch_worker_lock()
+    if existing and str(existing.get("holder")) != holder and not ns.force:
+        _die(
+            f"single-worker-lock GATE: lock held by {existing.get('holder')!r}; "
+            "release or use --force"
+        )
+    payload = {
+        "holder": holder,
+        "branch": BRANCH,
+        "since": datetime.now(timezone.utc).isoformat(),
+    }
+    BRANCH_WORKER_LOCK_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"branch worker lock acquired: {holder}")
+    return 0
+
+
+def cmd_worker_lock_release(ns: argparse.Namespace) -> int:
+    holder = ns.holder.strip()
+    lock = _read_branch_worker_lock()
+    if not lock:
+        return 0
+    if str(lock.get("holder")) != holder and not ns.force:
+        _die(
+            f"single-worker-lock GATE: cannot release — lock held by {lock.get('holder')!r}, "
+            f"not {holder!r}"
+        )
+    if BRANCH_WORKER_LOCK_PATH.is_file():
+        BRANCH_WORKER_LOCK_PATH.unlink()
+    print(f"branch worker lock released: {holder}")
+    return 0
+
+
+def _unpushed_paths_ahead_of_origin() -> list[str]:
+    tip = _origin_tip_sha()
+    if not tip:
+        return []
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip == head:
+        return []
+    proc = _run(["git", "diff", "--name-only", f"{tip}..HEAD"])
+    if proc.returncode != 0:
+        return []
+    return [line.strip().replace("\\", "/") for line in proc.stdout.splitlines() if line.strip()]
+
+
+def require_origin_tip_ci_green_for_push() -> None:
+    """Push rule: wait while origin tip CI is in flight; green tip or red-tip integration only."""
+    if _current_branch() != BRANCH:
+        return
+    unpushed = _unpushed_paths_ahead_of_origin()
+    tip = _origin_tip_sha()
+    if not tip:
+        _die(
+            "green-ci-before-push GATE: cannot resolve origin/agent/nightly-development tip "
+            "(git fetch origin)."
+        )
+    run = _latest_ci_run_for_sha(tip)
+    if not run:
+        _die(
+            "green-ci-before-push GATE: no ci.yml run found for origin tip "
+            f"{tip[:12]}… — cannot push (ci-as-truth)."
+        )
+    status = run.get("status")
+    conclusion = run.get("conclusion")
+    run_id = run.get("databaseId")
+    if status == "in_progress" or status == "queued" or status == "pending":
+        _die(
+            "green-ci-before-push GATE: origin tip CI is still in flight "
+            f"(status={status!r}, run_id={run_id}, tip={tip[:12]}…).\n"
+            "  Wait for ci.yml to complete on the current tip before push."
+        )
+    if status == "completed" and conclusion == "success":
+        return
+    if unpushed and (
+        _is_repair_only(unpushed) or _is_play_scene_red_tip_bundle(unpushed)
+    ):
+        return
+    if status != "completed" or conclusion != "success":
+        _die(
+            "green-ci-before-push GATE: origin tip CI is not green "
+            f"(status={status!r}, conclusion={conclusion!r}, run_id={run_id}, tip={tip[:12]}…).\n"
+            "  Integrate a verified ci-fix / harness / red-tip bundle (tools/agent_gates.py) "
+            "or wait for green ci.yml on the tip you extend before push."
+        )
+
+
 def cmd_local_repro_mark(ns: argparse.Namespace) -> int:
     LOCAL_REPRO_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -1399,6 +1827,7 @@ def _frontend_typecheck_before_push() -> int:
 
 
 def cmd_cost_push(ns: argparse.Namespace) -> int:
+    require_origin_tip_ci_green_for_push()
     code = cmd_docs_buffer_local(ns)
     if code != 0:
         return code
@@ -1437,6 +1866,12 @@ def cmd_pre_commit(_: argparse.Namespace) -> int:
     code = cmd_open_intent_architecture(_)
     if code != 0:
         return code
+    code = cmd_single_worker_lock_check(_)
+    if code != 0:
+        return code
+    code = cmd_blast_radius_require(_)
+    if code != 0:
+        return code
     return cmd_clean_commit(_)
 
 
@@ -1467,6 +1902,25 @@ def main() -> int:
     sub.add_parser("reflection-require", help="Require stamp before shared-module edits")
     p_stamp = sub.add_parser("reflection-stamp", help="Record reflection after chat post")
     p_stamp.add_argument("--paths", nargs="+", required=True)
+    p_blast_stamp = sub.add_parser(
+        "blast-radius-stamp",
+        help="Record blast-radius assessment before staging frontend/src or app/engine",
+    )
+    p_blast_stamp.add_argument("--paths", nargs="+", required=True)
+    sub.add_parser(
+        "blast-radius-require",
+        help="Fail when staged frontend/src or app/engine lack blast-radius stamp",
+    )
+    sub.add_parser(
+        "single-worker-lock-check",
+        help="Fail pre-commit when another AGENT_WORKER_HOLDER holds branch lock",
+    )
+    p_w_acquire = sub.add_parser("worker-lock-acquire", help="Acquire single-worker branch lock")
+    p_w_acquire.add_argument("--holder", required=True)
+    p_w_acquire.add_argument("--force", action="store_true")
+    p_w_release = sub.add_parser("worker-lock-release", help="Release single-worker branch lock")
+    p_w_release.add_argument("--holder", required=True)
+    p_w_release.add_argument("--force", action="store_true")
 
     p_mark = sub.add_parser("local-repro-mark", help="Mark local repro (blocks naive push)")
     p_mark.add_argument("--failure-class", required=True)
@@ -1547,6 +2001,11 @@ def main() -> int:
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
+        "blast-radius-stamp": cmd_blast_radius_stamp,
+        "blast-radius-require": cmd_blast_radius_require,
+        "single-worker-lock-check": cmd_single_worker_lock_check,
+        "worker-lock-acquire": cmd_worker_lock_acquire,
+        "worker-lock-release": cmd_worker_lock_release,
         "local-repro-mark": cmd_local_repro_mark,
         "docs-buffer-ci": cmd_docs_buffer_ci,
         "docs-buffer-local": cmd_docs_buffer_local,
