@@ -58,5 +58,6 @@ describe('CharacterSpellChipGrid', () => {
     expect(screen.getByRole('list', { name: 'Cantrips' })).toBeInTheDocument();
     expect(screen.getByText('Fire Bolt')).toBeInTheDocument();
     expect(screen.getByText('C')).toBeInTheDocument();
+    expect(screen.getByText('Cantrip · Evocation')).toBeInTheDocument();
   });
 });
