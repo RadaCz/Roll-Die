@@ -164,6 +164,25 @@ async def test_interpret_listen_for_movement_returns_narrative_kind():
     assert "listen for movement" in result.player_message or "You try" in result.player_message
 
 
+@pytest.mark.asyncio
+async def test_interpret_scene_survey_questions_reach_explore():
+    _, hero = _hero("The Whispering Cellar")
+    for phrase, language in (
+        ("co tu vidím?", "cs"),
+        ("what do I see here?", "en"),
+        ("what is in this cellar?", "en"),
+    ):
+        result = await interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+        assert result.kind in {"passthrough", "normalized"}
+        assert result.kind != "narrative"
+
+
 def test_narrative_api_leaves_game_state_and_journals(auth):
     created = client.post("/characters/presets/tank", headers=auth).json()
     cid = created["id"]

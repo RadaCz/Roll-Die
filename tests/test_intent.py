@@ -52,6 +52,12 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("present the Echo warning charm").kind == USE_ITEM
     assert parse_action_intent("present the Echo warning charm to Caldus").kind == USE_ITEM
     assert parse_action_intent("prohledám zdi").kind == EXPLORE
+    assert parse_action_intent("co tu vidím?").kind == EXPLORE
+    assert parse_action_intent("co je v tomhle sklepě?").kind == EXPLORE
+    assert parse_action_intent("what do I see here?").kind == EXPLORE
+    assert parse_action_intent("what is in this cellar?").kind == EXPLORE
+    assert parse_action_intent("what is the price?").kind != EXPLORE
+    assert parse_action_intent("Caldusi, co víš o zvonu?").kind != EXPLORE
     assert parse_action_intent("take a short rest").kind == REST
     assert parse_action_intent("kratky odpocinek").kind == REST
     assert parse_action_intent("krátký odpočinek").kind == REST

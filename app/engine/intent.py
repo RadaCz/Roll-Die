@@ -109,6 +109,19 @@ EXPLORE_PATTERN = re.compile(
     r"\b(?:look around|explore|search|investigate|prozkoumej|prohledej|prohled[aá]m|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
+# Scene-survey questions are look-arounds, not NPC talk or price asks.
+SCENE_SURVEY_PATTERN = re.compile(
+    r"(?:"
+    r"\bwhat(?:'s| is| do i see| can i see)\s+(?:here|around(?: me)?|in (?:this|the) [\w'-]+)"
+    r"|\bwhat do i see\b"
+    r"|\bwhat can i see\b"
+    r"|\bco (?:tu|tady|zde) vid[ií]m\b"
+    r"|\bco vid[ií]m(?: tu| tady| zde)?\b"
+    r"|\bco je (?:tu|tady|zde)\b"
+    r"|\bco je v (?:tomhle|této|tomto|téhle|teto|tomhle) [\wáčďéěíňóřšťúůýž'-]+"
+    r")",
+    re.IGNORECASE,
+)
 TRAVEL_EXPLORE_PATTERN = re.compile(
     r"\btravel\b(?!\s+(?:to|do|k)\s)",
     re.IGNORECASE,
@@ -633,7 +646,7 @@ def _matched_kinds(text: str) -> set[str]:
         found.discard(ENGAGE)
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
-    if TRAVEL_EXPLORE_PATTERN.search(text):
+    if TRAVEL_EXPLORE_PATTERN.search(text) or SCENE_SURVEY_PATTERN.search(text):
         found.add(EXPLORE)
     if (
         SECOND_WIND_PATTERN.search(text)
