@@ -5,6 +5,7 @@ import {
   localizeEmbeddedSceneNames,
   presentEngineEventLine,
   presentKnownNarrationLine,
+  rewriteLeftoverCzechSkillProse,
 } from './gameDisplay';
 
 /** Engine cooldown lines that must never appear as player-facing prose in CS. */
@@ -47,7 +48,11 @@ export function presentNarrationProse(text: string, locale: Locale): string {
       return isEnglishProseLine(discovery) ? [] : [discovery];
     }
     const localized = presentKnownNarrationLine(trimmed, locale);
-    if (localized !== trimmed) return isEnglishProseLine(localized) ? [] : [localized];
+    const leftover = rewriteLeftoverCzechSkillProse(localized);
+    if (localized !== trimmed || leftover !== localized) {
+      const shown = leftover !== localized ? leftover : localized;
+      return isEnglishProseLine(shown) ? [] : [shown];
+    }
     if (ENGINE_LINES_IN_PROSE.test(trimmed) || isEnglishProseLine(trimmed)) return [];
     return [line];
   });

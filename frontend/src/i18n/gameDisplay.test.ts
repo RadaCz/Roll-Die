@@ -909,6 +909,44 @@ describe('cellar approach failure Czech presentation', () => {
       'Nové schopnosti: Extra útok.',
     );
     expect(
+      presentEngineEventLine(
+        'You advance 15 ft — now 0 ft from Alerted bandit captain. Movement remaining: 15 ft.',
+        'cs',
+      ),
+    ).toBe('Přiblížíš se o 15 stop — teď 0 stop od Poplachovaného velitele loupežníků. Zbývá pohyb: 15 stop.');
+    expect(
+      presentEngineEventLine(
+        'Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in the Forgotten Crypt, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.',
+        'cs',
+      ),
+    ).toMatch(/Ozvěnová stráž/);
+    expect(presentEngineEventLine('Pokus o persuade rell to drop the toll selže.', 'cs')).toBe(
+      'Pokus přesvědčit Rella, ať pustí mýto selže.',
+    );
+    expect(
+      presentEngineEventLine('Ustoupíš o 15 stop — teď 20 stop od Stínu. Zbývá pohyb: 15 stop.', 'cs'),
+    ).toBe('Ustoupíš o 15 stop — teď 20 stop od Stínu. Zbývá pohyb: 15 stop.');
+    expect(presentEngineEventLine('Zkoušíš bind the Ozvěnová stráž, ale pokus se nepovede.', 'cs')).toBe(
+      'Zkoušíš svázat Ozvěnovou stráž, ale pokus se nepovede.',
+    );
+    expect(
+      presentEngineEventLine('Opportunity attack — Shadow lashes out as you withdraw.', 'cs'),
+    ).toBe('Útok příležitosti — Stín udeří, když ustupuješ.');
+    expect(
+      presentEngineEventLine(
+        'Zkoušíš: cestovat do Tábora banditů. V The Goblin Market si všímáš kontextu scény — Nib minds his stall of mismatched charms. The stolen shrine bell is no longer his problem to hawk. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.',
+        'cs',
+      ),
+    ).toBe(
+      'Zkoušíš: cestu do Tábora loupežníků. Na Gobliním trhu si všímáš kontextu scény — Nib se stará o stánek s nesourodými amulety. Ukradený chrámový zvon už není jeho starost k přeprodání. Nic se v pravidlech hry nemění, dokud neprovedeš konkrétní akci, kterou engine zná.',
+    );
+    expect(
+      presentEngineEventLine(
+        'Tábor banditů přestane lovit mosaz Zelené ruky — prozatím.',
+        'cs',
+      ),
+    ).toBe('Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.');
+    expect(
       localizeEmbeddedSceneNames('Zbraň najde cíl a Alerted Bandita Captain sykne bolestí.', 'cs'),
     ).toContain('Poplachovaný velitel loupežníků');
   });

@@ -86,7 +86,7 @@ export function LevelUpModal({
     if (!canApply || busy) return;
     const names: Record<AbilityKey, string> = locale === 'cs'
       ? {
-          strength: 'Síla',
+          strength: 'Sílu',
           dexterity: 'Obratnost',
           constitution: 'Odolnost',
           intelligence: 'Inteligence',

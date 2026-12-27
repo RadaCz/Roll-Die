@@ -47,6 +47,16 @@ export const CREATURE_CS: Record<string, string> = {
   'Bandit captain': 'Velitel loupežníků',
   'Alerted bandit captain': 'Poplachovaný velitel loupežníků',
   Shadow: 'Stín',
+  'Echo Ward': 'Ozvěnová stráž',
+};
+
+const CREATURE_GEN_CS: Record<string, string> = {
+  'Koboldí záškodník': 'Koboldího záškodníka',
+  'Poplachovaný velitel loupežníků': 'Poplachovaného velitele loupežníků',
+  'Velitel loupežníků': 'Velitele loupežníků',
+  Stín: 'Stínu',
+  'Strážce zvonu': 'Strážce zvonu',
+  'Ozvěnová stráž': 'Ozvěnové stráže',
 };
 
 // Match a complete creature name once. In particular, "orc" is not a part
@@ -145,6 +155,9 @@ function rewriteCsStoredPlaceCases(line: string): string {
     output = output.split(`Cestuješ do místa ${entry.nom}`).join(`Cestuješ do ${entry.gen}`);
     output = output.split(`od ${entry.nom}`).join(`od ${entry.gen}`);
   }
+  for (const [nom, gen] of Object.entries(CREATURE_GEN_CS).sort((left, right) => right[0].length - left[0].length)) {
+    output = output.replace(new RegExp(`od ${nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), `od ${gen}`);
+  }
   const placeIns = Object.entries(locations)
     .map(([canonical, entry]) => {
       if (typeof entry === 'string' || !entry.in_cs) return null;
@@ -159,7 +172,11 @@ function rewriteCsStoredPlaceCases(line: string): string {
     output = output.split(`V ${entry.nom}`).join(headed);
     output = output.split(`v ${entry.nom}`).join(entry.inCs);
   }
-  return output;
+  return output
+    .replace(/Táboře banditů/g, 'Táboře loupežníků')
+    .replace(/Táborem banditů/g, 'Táborem loupežníků')
+    .replace(/Tábora banditů/g, 'Tábora loupežníků')
+    .replace(/Tábor banditů/g, 'Tábor loupežníků');
 }
 
 export function displayLocationShort(canonical: string, locale: Locale): string {
@@ -185,6 +202,10 @@ export function displaySceneApproachesHeading(locale: Locale): string {
 export function displayCreature(name: string, locale: Locale): string {
   if (locale !== 'cs') return name;
   return CREATURE_CS[name] ?? CREATURE_CS[name.trim()] ?? name;
+}
+
+function creatureGenitive(name: string): string {
+  return CREATURE_GEN_CS[name] ?? name;
 }
 
 function localizeClassFeatureNames(features: string): string {
@@ -1435,7 +1456,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   ],
   [/^Damage (\d+)(.*)$/i, 'Poškození: $1$2'],
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
-  [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],
+  [/^An enemy appears: (.+?)\.?$/i, (foe) => `Objevuje se nepřítel: ${displayCreature(foe, 'cs')}.`],
   [
     /^Initiative: you (\d+) \(DEX\), (.+) (\d+) \(DEX\)\. You act first\.?$/i,
     (you, foe, foeRoll) =>
@@ -1451,7 +1472,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     /^You (advance|retreat) (\d+) ft — now (\d+) ft from (.+)\. Movement remaining: (\d+) ft\.?$/i,
     (verb, steps, distance, foe, remaining) => {
       const move = verb.toLowerCase() === 'retreat' ? 'Ustoupíš' : 'Přiblížíš se';
-      return `${move} o ${steps} stop — teď ${distance} stop od ${displayCreature(foe, 'cs')}. Zbývá pohyb: ${remaining} stop.`;
+      return `${move} o ${steps} stop — teď ${distance} stop od ${creatureGenitive(displayCreature(foe, 'cs'))}. Zbývá pohyb: ${remaining} stop.`;
     },
   ],
   [
@@ -1535,6 +1556,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/^The kobold spits alchemical froth — dodge or burn!?$/i, 'Kobold plivne alchymistickou pěnu — uhni, nebo shoříš!'],
   [/^You avoid the worst of the spittle\. You take no damage\.?$/i, 'Vyhneš se nejhoršímu z plivance. Neutrpíš žádné poškození.'],
   [/^You avoid the worst of the spittle\.?$/i, 'Vyhneš se nejhoršímu z plivance.'],
+  [
+    /^Opportunity attack — (.+) lashes out as you withdraw\.?$/i,
+    (foe) => `Útok příležitosti — ${displayCreature(foe, 'cs')} udeří, když ustupuješ.`,
+  ],
 ];
 
 function localizeDiscoveryLine(line: string): string {
@@ -1555,10 +1580,58 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
   if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
   const knownNarration = presentKnownNarrationLine(trimmed, locale);
-  if (knownNarration !== trimmed) return localizeEmbeddedSceneNames(knownNarration, locale);
+  if (knownNarration !== trimmed) {
+    return rewriteLeftoverCzechSkillProse(localizeEmbeddedSceneNames(knownNarration, locale));
+  }
   const arrival = displayArrivalBeat(trimmed, locale);
   if (arrival !== trimmed) return arrival;
-  return localizeMechanicsLine(line, locale);
+  const leftover = rewriteLeftoverCzechSkillProse(trimmed);
+  if (leftover !== trimmed) return leftover;
+  return rewriteLeftoverCzechSkillProse(localizeMechanicsLine(line, locale));
+}
+
+export function rewriteLeftoverCzechSkillProse(line: string): string {
+  const attempt = line.match(/^Pokus o (.+) selže\.?$/i);
+  if (attempt) {
+    const action = leftoverActionCs(attempt[1]);
+    return action ? `Pokus ${action} selže.` : line;
+  }
+  const careful = line.match(/^Pozorně (.+) — okamžik ti přeje\.?$/i);
+  if (careful) {
+    const action = leftoverActionCs(careful[1]);
+    return action ? `Pozorně ${action} — okamžik ti přeje.` : line;
+  }
+  const trying = line.match(/^Zkoušíš (.+), ale pokus se nepovede\.?$/i);
+  if (trying) {
+    const action = leftoverActionCs(trying[1]);
+    return action ? `Zkoušíš ${action}, ale pokus se nepovede.` : line;
+  }
+  const unknown = line.match(/^Zkoušíš: ([^.]+)\./);
+  if (unknown) {
+    const foldedUnknown = unknown[1].toLowerCase();
+    const action = leftoverActionCs(unknown[1])
+      ?? (
+        foldedUnknown.includes('tábora banditů') || foldedUnknown.includes('tábora loupežníků')
+          ? 'cestu do Tábora loupežníků'
+          : null
+      );
+    if (action) return line.replace(`Zkoušíš: ${unknown[1]}.`, `Zkoušíš: ${action}.`);
+  }
+  return line;
+}
+
+function leftoverActionCs(action: string): string | null {
+  const folded = action.trim().toLowerCase();
+  const mapped: Record<string, string> = {
+    'persuade rell to drop the toll': 'přesvědčit Rella, ať pustí mýto',
+    'negotiate a deal about the green hand brass': 'domluvit obchod o mosazi Zelené ruky',
+    'disarm the glyph trap': 'zneškodnit glyfovou past',
+    'bind the echo ward': 'svázat Ozvěnovou stráž',
+    'bind the ozvěnová stráž': 'svázat Ozvěnovou stráž',
+    'silence the echo ward with intimidation': 'umlčet Ozvěnovou stráž zastrašením',
+    'pay the scavengers off': 'vyplatit sběrače',
+  };
+  return mapped[folded] ?? null;
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
@@ -2047,7 +2120,15 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "settling the Bandit Camp Green Hand fallout (paid)":
     "vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením)",
   "The Bandit Camp stops hunting Green Hand brass — for now.":
-    "Tábor banditů přestane lovit mosaz Zelené ruky — prozatím.",
+    "Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.",
+  "The Echo Ward still hums — bind or silence it.":
+    "Ozvěnová stráž stále hučí — svaž ji, nebo umlč.",
+  "The Ozvěnová stráž still hums — bind or silence it.":
+    "Ozvěnová stráž stále hučí — svaž ji, nebo umlč.",
+  "Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in the Forgotten Crypt, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.":
+    "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
+  "Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in Zapomenutá krypta, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.":
+    "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
   "The captain's second keeps a hand on their purse. Coin or steel may still settle it.":
     "Zástupce kapitána drží ruku na měšci. Mince nebo ocel to ještě mohou vyřešit.",
   "Camp scrap still names brass that never reached the pier — it washes The Underground River where kobold scavengers pick shrine marks from the silt.":
@@ -2095,9 +2176,9 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "The last Green Hand shrine-brass crate is settled — the broken-moon pier goes quiet.":
     "Poslední bedna chrámové mosazi Zelené ruky je vyřízená — molo zlomeného měsíce ztichne.",
   "Camp runners already whisper that the Green Hand pier went quiet — the Bandit Camp will want a word about the brass that used to move through their tents.":
-    "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor banditů bude chtít slovo o mosazi, která dřív procházela jejich stany.",
+    "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor loupežníků bude chtít slovo o mosazi, která dřív procházela jejich stany.",
   "Objective: travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second.":
-    "Cíl: vydej se do Tábora banditů. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
+    "Cíl: vydej se do Tábora loupežníků. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
   "closing the Broken Moon Wharf crate (bought)":
     "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
   "closing Molo zlomeného měsíce crate (bought)":

@@ -35,6 +35,19 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('pay the green hand toll', 'cs')).toBe('Zaplatit mýto Zelené ruky');
     expect(presentJournalAction('second wind', 'cs')).toBe('Druhý dech');
     expect(presentJournalAction('action surge', 'cs')).toBe('Akční vlna');
+    expect(presentJournalAction('cestovat do Tábora banditů', 'cs')).toBe('Cesta: Tábor loupežníků');
+    expect(presentJournalAction('persuade Rell to drop the toll', 'cs')).toBe(
+      'Přesvědčit Rella, ať pustí mýto',
+    );
+    expect(presentJournalAction('search the crate seals', 'cs')).toBe('Prohlédnout pečeti na bedně');
+    expect(presentJournalAction('bind the Echo Ward', 'cs')).toBe('Svázat Ozvěnovou stráž');
+    expect(presentJournalAction('Zvyš Síla o 2', 'cs')).toBe('Zvyš Sílu o 2');
+    expect(presentJournalAction('ask about crate hush price', 'cs')).toBe(
+      'Zeptat se na cenu za umlčení bedny',
+    );
+    expect(presentJournalAction('zeptat se na crate hush price', 'cs')).toBe(
+      'Zeptat se na cenu za umlčení bedny',
+    );
   });
 });
 

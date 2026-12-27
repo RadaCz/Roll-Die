@@ -40,7 +40,11 @@ export function presentJournalAction(action: string, locale: Locale): string {
 
   const searchMatch = raw.match(/^(search|explore|investigate)\s+(.+)$/i);
   if (searchMatch) {
-    const placeKey = resolveLocationToken(searchMatch[2]);
+    const target = searchMatch[2].trim();
+    if (/^(?:the\s+)?crate seals$/i.test(target)) {
+      return 'Prohlédnout pečeti na bedně';
+    }
+    const placeKey = resolveLocationToken(target);
     const verb = searchMatch[1].toLowerCase() === 'explore' ? 'Prozkoumat' : 'Prohledat';
     return `${verb}: ${displayLocation(placeKey, locale)}`;
   }
@@ -55,10 +59,19 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return `Útok: ${displayCreature(target, locale)}`;
   }
 
-  const travelMatch = raw.match(/^travel\s+to\s+(.+)$/i) ?? raw.match(/^go\s+to\s+(.+)$/i);
+  const travelMatch =
+    raw.match(/^travel\s+to\s+(.+)$/i)
+    ?? raw.match(/^go\s+to\s+(.+)$/i)
+    ?? raw.match(/^cestovat\s+do\s+(.+)$/i);
   if (travelMatch) {
     const placeKey = resolveLocationToken(travelMatch[1]);
-    return `Cesta: ${displayLocation(placeKey, locale)}`;
+    const named = displayLocation(placeKey, locale);
+    if (named !== placeKey) return `Cesta: ${named}`;
+    const foldedPlace = travelMatch[1].trim().toLowerCase();
+    if (foldedPlace.includes('tábora banditů') || foldedPlace.includes('tabora banditu')) {
+      return 'Cesta: Tábor loupežníků';
+    }
+    return `Cesta: ${named}`;
   }
 
   if (folded === 'reveal the waterway stalker with light') {
@@ -71,7 +84,9 @@ export function presentJournalAction(action: string, locale: Locale): string {
     const topic = talkMatch[3] ? ` o ${localizeTalkTopic(talkMatch[3])}` : '';
     return `Promluvit s ${who}${topic}`;
   }
-  const askMatch = raw.match(/^ask\s+(.+?)\s+about\s+(.+)$/i) ?? raw.match(/^ask\s+about\s+(.+)$/i);
+  const askMatch = raw.match(/^ask\s+(.+?)\s+about\s+(.+)$/i)
+    ?? raw.match(/^ask\s+about\s+(.+)$/i)
+    ?? raw.match(/^zeptat\s+se\s+na\s+(.+)$/i);
   if (askMatch) {
     if (askMatch.length === 2 || !askMatch[2]) {
       return `Zeptat se na ${localizeTalkTopic(askMatch[1])}`;
@@ -99,6 +114,39 @@ export function presentJournalAction(action: string, locale: Locale): string {
   if (folded === 'read the soft ledger') {
     return 'Přečíst měkkou účetní knihu';
   }
+  if (folded === 'persuade rell to drop the toll') {
+    return 'Přesvědčit Rella, ať pustí mýto';
+  }
+  if (folded === 'negotiate a deal about the green hand brass') {
+    return 'Domluvit obchod o mosazi Zelené ruky';
+  }
+  if (folded === 'pay the scavengers off') {
+    return 'Vyplatit sběrače';
+  }
+  if (folded === 'investigate the crate seals' || folded === 'search the crate seals') {
+    return 'Prohlédnout pečeti na bedně';
+  }
+  if (folded === 'disarm the glyph trap') {
+    return 'Zneškodnit glyfovou past';
+  }
+  if (folded === 'bind the echo ward') {
+    return 'Svázat Ozvěnovou stráž';
+  }
+  if (folded === 'silence the echo ward with intimidation') {
+    return 'Umlčet Ozvěnovou stráž zastrašením';
+  }
+  if (folded === 'attack the echo ward' || folded === 'attack echo ward') {
+    return 'Útok: Ozvěnová stráž';
+  }
+  const asiMatch = raw.match(/^Zvyš\s+(Síla|Obratnost|Odolnost|Inteligence|Moudrost|Charisma)(?:\s+a\s+(Síla|Obratnost|Odolnost|Inteligence|Moudrost|Charisma))?\s+o\s+([12])$/i);
+  if (asiMatch) {
+    const first = asiMatch[1] === 'Síla' ? 'Sílu' : asiMatch[1];
+    if (asiMatch[2]) {
+      const second = asiMatch[2] === 'Síla' ? 'Sílu' : asiMatch[2];
+      return `Zvyš ${first} a ${second} o ${asiMatch[3]}`;
+    }
+    return `Zvyš ${first} o ${asiMatch[3]}`;
+  }
 
   return raw;
 }
@@ -124,6 +172,8 @@ function localizeTalkTopic(topic: string): string {
     'ending the green hand brass war': 'ukončení mosazné války Zelené ruky',
     'the echo ward': 'Ozvěnové stráži',
     'the toll price': 'ceně mýta',
+    'crate hush price': 'cenu za umlčení bedny',
+    'the crate hush price': 'cenu za umlčení bedny',
   };
   return topics[folded] ?? topic.trim();
 }
