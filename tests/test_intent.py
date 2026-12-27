@@ -74,6 +74,7 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("vydat se do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("vyrazit do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("zamířit do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("zamirit do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("travel deeper").kind == EXPLORE
     assert parse_action_intent("cestovat na Gobliní trh").kind != EXPLORE
     bare_travel = parse_action_intent("Travel")
@@ -90,6 +91,7 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("nechci se vydat do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci vyrazit do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci zamířit do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci zamirit do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci obranu").kind == REJECTED
     assert parse_action_intent("co tu vidím?").kind == EXPLORE
     assert parse_action_intent("co je v tomhle sklepě?").kind == EXPLORE
@@ -146,6 +148,7 @@ def test_czech_first_person_travel_reaches_the_engine_graph():
         "Vydám se do The Sunken Corridor",
         "Vyrazím do The Sunken Corridor",
         "Zamířím do The Sunken Corridor",
+        "Zamirim do The Sunken Corridor",
     ):
         game = GameEngine()
         hero = game.create_character(55, "TravelCs", "human", "fighter")

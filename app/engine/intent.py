@@ -141,7 +141,7 @@ TRAVEL_EXPLORE_PATTERN = re.compile(
 _TRAVEL_VERB_PREFIX = (
     r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|"
     r"jdi|jdu|j[ií]t|p[ůu]jdu|vydej\s+se|vyd[aá]m\s+se|vydat\s+se|se\s+vydat|"
-    r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií]ř[ií]m(?:\s+se)?|zam[ií]řit)"
+    r"vyraz[ií]m(?:\s+se)?|vyrazit|zam[ií](?:ř|r)[ií]m(?:\s+se)?|zam[ií](?:ř|r)it)"
 )
 TRAVEL_PATTERN = re.compile(
     rf"\b(?:{_TRAVEL_VERB_PREFIX}\s+(?:to|do|k|na)|leave\s+for)\s+",
