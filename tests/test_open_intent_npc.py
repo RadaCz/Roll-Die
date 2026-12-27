@@ -83,6 +83,30 @@ def test_corridor_mara_topical_maps_to_talk(phrase, language):
     assert proposal.normalized_action == phrase
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "location, phrase",
+    [
+        (CORRIDOR, "Can I talk to Mara?"),
+        (SHRINE, "Can I talk to Caldus?"),
+    ],
+)
+async def test_npc_capability_question_does_not_bind_talk_or_quest(location, phrase):
+    _, hero = _hero(location)
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=Settings(),
+        language="en",
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id is None
+    assert result.proposal.needs_clarification is True
+
+
 def test_refusing_npc_talk_holds_back_instead_of_asking_what_to_say():
     import asyncio
 

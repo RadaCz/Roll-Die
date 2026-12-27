@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 from app.engine.intent import (
@@ -42,6 +43,11 @@ _UNSUPPORTED_WORLD_EN = "That request is not possible in this world."
 _UNSUPPORTED_WORLD_CS = "Tohle v tomto světě nejde."
 _UNCOMMITTED_ACTION_EN = "That is a question, not a committed action. Do you want to do it now?"
 _UNCOMMITTED_ACTION_CS = "To je dotaz, ne potvrzená akce. Chceš to provést teď?"
+_CAPABILITY_QUESTION_RE = re.compile(
+    r"\b(?:can\s+i|could\s+i|may\s+i|should\s+i|m[ůu][žz]u|mohu|"
+    r"je\s+možné|je\s+mozne|šlo\s+by|slo\s+by)\b",
+    re.I,
+)
 
 # Generic talk phrasing — topic keywords mean the player already named a specific thread.
 _GENERIC_TALK_RE = re.compile(
@@ -219,7 +225,7 @@ def _uncommitted_inventory_action(
     """Hold inventory/economy questions before an Open Intent hook can spend state."""
     if intent_kind not in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE):
         return None
-    if not skill_attempt_is_uncommitted(text):
+    if not _is_uncommitted_capability_question(text):
         return None
     question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
     return StructuredActionProposal(
@@ -229,6 +235,37 @@ def _uncommitted_inventory_action(
         needs_clarification=True,
         clarification_question=question,
         confidence=min(confidence, 0.6),
+    )
+
+
+def _is_uncommitted_capability_question(text: str) -> bool:
+    return bool(
+        skill_attempt_is_uncommitted(text)
+        and _CAPABILITY_QUESTION_RE.search(text)
+    )
+
+
+def _hold_uncommitted_scene_action(
+    text: str,
+    proposal: StructuredActionProposal | None,
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Keep capability questions from executing authored non-dialogue chips."""
+    if (
+        proposal is None
+        or not proposal.interaction_id
+        or not _is_uncommitted_capability_question(text)
+    ):
+        return proposal
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return replace(
+        proposal,
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(proposal.confidence, 0.6),
     )
 
 
@@ -268,11 +305,11 @@ def lite_interpret(
 
     spell_method = bind_scene_spell_method(text, package, language=language)
     if spell_method:
-        return spell_method
+        return _hold_uncommitted_scene_action(text, spell_method, language=language)
 
     early_npc = npc_open_intent_early(text, package, language=language)
     if early_npc:
-        return early_npc
+        return _hold_uncommitted_scene_action(text, early_npc, language=language)
 
     before_shop = dispatch_open_intent_before_engine_intent(
         text,
@@ -281,7 +318,7 @@ def lite_interpret(
         inventory=inventory,
     )
     if before_shop:
-        return before_shop
+        return _hold_uncommitted_scene_action(text, before_shop, language=language)
 
     if intent_early.kind in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE) and not intent_early.needs_clarification:
         return StructuredActionProposal(
@@ -298,11 +335,11 @@ def lite_interpret(
         inventory=inventory,
     )
     if after_shop:
-        return after_shop
+        return _hold_uncommitted_scene_action(text, after_shop, language=language)
 
     late_npc = npc_open_intent_late(text, package, language=language)
     if late_npc:
-        return late_npc
+        return _hold_uncommitted_scene_action(text, late_npc, language=language)
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.
@@ -310,7 +347,7 @@ def lite_interpret(
     alias_hits = match_interaction_ids(text, allowed, interaction_rows=interactions)
     alias_proposal = _proposal_from_hits(text, interactions, alias_hits, language=language)
     if alias_proposal:
-        return alias_proposal
+        return _hold_uncommitted_scene_action(text, alias_proposal, language=language)
 
     intent = parse_action_intent(text)
     npc_talk = _bind_generic_npc_talk(
