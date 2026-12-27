@@ -8,6 +8,7 @@ import random
 import pytest
 
 from app.director.interpret import interpret_player_text
+from app.engine.location_atmosphere import location_arrival_atmosphere
 from app.engine.service import GameEngine
 from app.settings import get_settings
 
@@ -74,4 +75,24 @@ def test_alpha_question_is_not_a_command_and_keeps_state(tier):
     assert interpreted.proposal is not None
     assert interpreted.proposal.needs_clarification is True
     assert hero.quest_flags == before_flags
+
+
+def test_alpha_free_intent_leaves_a_later_truthful_consequence():
+    game, hero = _landing_hero()
+    interpreted = asyncio.run(
+        interpret_player_text(
+            "Zastavím Rella chladným pohledem, aby vzdal falešné mýto",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
+    )
+    result, _ = game.resolve_action(hero, interpreted.action_text, None)
+
+    assert result.state_changed is True
+    assert hero.quest_flags["green_hand_toll_persuade_failed"] is True
+    atmosphere = location_arrival_atmosphere(hero).casefold()
+    assert "persuasion failed" in atmosphere
+    assert "gold" in atmosphere or "steel" in atmosphere
 
