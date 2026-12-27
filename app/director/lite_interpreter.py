@@ -238,6 +238,34 @@ def _uncommitted_inventory_action(
     )
 
 
+def _uncommitted_engine_action(
+    text: str,
+    intent_kind: str,
+    *,
+    confidence: float,
+    language: str,
+) -> StructuredActionProposal | None:
+    """Hold any capability question before scene aliases or engine passthrough.
+
+    The old guard only covered inventory verbs. That let Czech capability
+    questions such as ``Mohu cestovat ...?`` miss the English alias path and
+    fall through as a committed travel/explore command. Questions must have
+    the same non-mutating contract in both languages and for every engine
+    action, including an action whose exact scene alias is not present.
+    """
+    if intent_kind == REJECTED or not _is_uncommitted_capability_question(text):
+        return None
+    question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        intent_kind=intent_kind,
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=min(confidence, 0.6),
+    )
+
+
 def _is_uncommitted_capability_question(text: str) -> bool:
     return bool(
         skill_attempt_is_uncommitted(text)
@@ -293,6 +321,15 @@ def lite_interpret(
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:
         return chip_label
+
+    uncommitted_engine = _uncommitted_engine_action(
+        text,
+        intent_early.kind,
+        confidence=intent_early.confidence,
+        language=language,
+    )
+    if uncommitted_engine:
+        return uncommitted_engine
 
     uncommitted_inventory = _uncommitted_inventory_action(
         text,

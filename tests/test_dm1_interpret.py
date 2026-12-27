@@ -85,6 +85,58 @@ def test_lite_bare_travel_asks_for_destination():
     assert "Kam chceš cestovat" in (cs.clarification_question or "")
 
 
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Can I travel to The Sunken Corridor?", "en"),
+        ("Mohu cestovat do The Sunken Corridor?", "cs"),
+        ("Can I inspect the cellar tracks?", "en"),
+        ("Mohu prohledat stopy?", "cs"),
+    ],
+)
+def test_capability_questions_never_become_committed_actions_in_either_language(
+    phrase: str, language: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    proposal = lite_interpret(
+        phrase,
+        build_scene_package(hero),
+        language=language,
+        inventory=list(hero.inventory),
+    )
+
+    assert proposal is not None
+    assert proposal.needs_clarification
+    assert proposal.interaction_id is None
+    assert not proposal.narrative_only
+    assert "question" in (proposal.clarification_question or "").casefold() \
+        or "dotaz" in (proposal.clarification_question or "").casefold()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Can I travel to The Sunken Corridor?", "en"),
+        ("Mohu cestovat do The Sunken Corridor?", "cs"),
+    ],
+)
+async def test_capability_question_survives_full_interpretation_pipeline(
+    phrase: str, language: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal and result.proposal.interaction_id is None
+
+
 def test_lite_clarification_when_two_interactions_match():
     _, hero = _hero("The Bandit Camp")
     pkg = build_scene_package(hero)
