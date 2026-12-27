@@ -65,6 +65,11 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("cestovat do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("cestovat na Gobliní trh").kind == TRAVEL
     assert parse_action_intent("cestovat k Podzemní řece").kind == TRAVEL
+    assert parse_action_intent("Jdu do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("Půjdu do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("Vydám se do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("Vyrazím do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("Zamířím do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("travel deeper").kind == EXPLORE
     assert parse_action_intent("cestovat na Gobliní trh").kind != EXPLORE
     bare_travel = parse_action_intent("Travel")
@@ -122,6 +127,24 @@ def test_intent_defaults_unknown_to_check():
     topical_cs = parse_action_intent("promluvím s Caldusem o ukradeném zvonu")
     assert topical_cs.kind == QUEST
     assert topical_cs.quest_step == "accept_caldus"
+
+
+def test_czech_first_person_travel_reaches_the_engine_graph():
+    from app.engine.service import GameEngine
+
+    for phrase in (
+        "Jdu do The Sunken Corridor",
+        "Půjdu do The Sunken Corridor",
+        "Vydám se do The Sunken Corridor",
+        "Vyrazím do The Sunken Corridor",
+        "Zamířím do The Sunken Corridor",
+    ):
+        game = GameEngine()
+        hero = game.create_character(55, "TravelCs", "human", "fighter")
+        hero.location = "The Whispering Cellar"
+        result, _ = game.resolve_action(hero, phrase, None)
+        assert result.state_changed, (phrase, result.events)
+        assert hero.location == "The Sunken Corridor"
 
 
 def test_czech_caldus_ask_reaches_the_same_shrine_quest_as_english():

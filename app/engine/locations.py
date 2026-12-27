@@ -289,8 +289,13 @@ def _travel_location_key(name: str) -> str:
 
 
 def _travel_phrase_tail(action: str) -> str | None:
+    travel_verbs = (
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|jdu|p[ůu]jdu|"
+        r"vydej\s+se|vyd[aá]m\s+se|vyraz[ií]m(?:\s+se)?|"
+        r"zam[ií]ř[ií]m(?:\s+se)?)"
+    )
     match = re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
+        rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|na)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
         action,
         re.IGNORECASE,
     )
@@ -345,8 +350,13 @@ def travel_destination_or_first_hop(
 
 
 def is_travel_action(action: str) -> bool:
+    travel_verbs = (
+        r"(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|jdu|p[ůu]jdu|"
+        r"vydej\s+se|vyd[aá]m\s+se|vyraz[ií]m(?:\s+se)?|"
+        r"zam[ií]ř[ií]m(?:\s+se)?)"
+    )
     return re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+.+",
+        rf"^\s*(?:{travel_verbs}\s+(?:to|do|k|na)|leave\s+for)\s+.+",
         action,
         re.IGNORECASE,
     ) is not None
