@@ -125,8 +125,8 @@ SCENE_SURVEY_PATTERN = re.compile(
     r")",
     re.IGNORECASE,
 )
-TRAVEL_EXPLORE_PATTERN = re.compile(
-    r"\btravel\b(?!\s+(?:to|do|k)\s)",
+BARE_TRAVEL_PATTERN = re.compile(
+    r"^\s*(?:travel|cestovat|cestuji|cestuju|cestuj)\s*[.!?]*\s*$",
     re.IGNORECASE,
 )
 TRAVEL_PATTERN = re.compile(
@@ -700,8 +700,10 @@ def _matched_kinds(text: str) -> set[str]:
         found.discard(ENGAGE)
     if UNEQUIP_PATTERN.search(text):
         found.add(EQUIP)
-    if TRAVEL_EXPLORE_PATTERN.search(text) or SCENE_SURVEY_PATTERN.search(text):
+    if SCENE_SURVEY_PATTERN.search(text):
         found.add(EXPLORE)
+    if BARE_TRAVEL_PATTERN.search(text):
+        found.add(TRAVEL)
     if (
         SECOND_WIND_PATTERN.search(text)
         or ARCANE_RECOVERY_PATTERN.search(text)
@@ -861,8 +863,15 @@ def parse_action_intent(action: str) -> ActionIntent:
                 if parsed == 0:
                     return ActionIntent(REJECTED, text, confidence=0.9, needs_clarification=True)
                 move_delta = parsed
+            clarify = kind == TRAVEL and not TRAVEL_PATTERN.search(text)
             return ActionIntent(
-                kind, text, confidence=confidence, quest_step=step, class_feature=feature, move_delta_ft=move_delta
+                kind,
+                text,
+                confidence=confidence,
+                needs_clarification=clarify,
+                quest_step=step,
+                class_feature=feature,
+                move_delta_ft=move_delta,
             )
 
     if quest_negated:

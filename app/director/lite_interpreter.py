@@ -13,6 +13,7 @@ from app.engine.intent import (
     REJECTED,
     SHOP,
     TALK,
+    TRAVEL,
     UNKNOWN,
     USE_ITEM,
     parse_action_intent,
@@ -34,6 +35,8 @@ _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
 _CLARIFY_MULTI_CS = "Které z toho myslíš: {labels}?"
 _CLARIFY_AMBIGUOUS_EN = "Your action mixes conflicting goals — what do you want to do first?"
 _CLARIFY_AMBIGUOUS_CS = "Ta akce míchá několik cílů — co chceš udělat jako první?"
+_CLARIFY_TRAVEL_EN = "Where do you want to travel?"
+_CLARIFY_TRAVEL_CS = "Kam chceš cestovat?"
 _UNSUPPORTED_WORLD_EN = "That request is not possible in this world."
 _UNSUPPORTED_WORLD_CS = "Tohle v tomto světě nejde."
 
@@ -298,6 +301,15 @@ def lite_interpret(
             normalized_action=text.strip(),
             needs_clarification=True,
             clarification_question=_CLARIFY_AMBIGUOUS_CS if language == "cs" else _CLARIFY_AMBIGUOUS_EN,
+            confidence=intent.confidence,
+        )
+    if intent.kind == TRAVEL and intent.needs_clarification:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            intent_kind=TRAVEL,
+            needs_clarification=True,
+            clarification_question=_CLARIFY_TRAVEL_CS if language == "cs" else _CLARIFY_TRAVEL_EN,
             confidence=intent.confidence,
         )
     if is_clearly_impossible(text):

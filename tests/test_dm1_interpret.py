@@ -74,6 +74,17 @@ def test_lite_listen_for_movement_is_narrative_not_unsupported():
     assert not proposal.unsupported
 
 
+def test_lite_bare_travel_asks_for_destination():
+    _, hero = _hero("The Whispering Cellar")
+    pkg = build_scene_package(hero)
+    en = lite_interpret("Travel", pkg, language="en")
+    cs = lite_interpret("Cestovat", pkg, language="cs")
+    assert en and en.needs_clarification and not en.narrative_only
+    assert "Where do you want to travel" in (en.clarification_question or "")
+    assert cs and cs.needs_clarification and not cs.narrative_only
+    assert "Kam chceš cestovat" in (cs.clarification_question or "")
+
+
 def test_lite_clarification_when_two_interactions_match():
     _, hero = _hero("The Bandit Camp")
     pkg = build_scene_package(hero)

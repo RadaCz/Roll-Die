@@ -62,6 +62,12 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("cestovat do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("cestovat na Gobliní trh").kind == TRAVEL
     assert parse_action_intent("cestovat k Podzemní řece").kind == TRAVEL
+    bare_travel = parse_action_intent("Travel")
+    assert bare_travel.kind == TRAVEL
+    assert bare_travel.needs_clarification
+    bare_cs = parse_action_intent("Cestovat")
+    assert bare_cs.kind == TRAVEL
+    assert bare_cs.needs_clarification
     assert parse_action_intent("nechci prozkoumat").kind == REJECTED
     assert parse_action_intent("nechci prohledat").kind == REJECTED
     assert parse_action_intent("nechci použít lektvar").kind == REJECTED
