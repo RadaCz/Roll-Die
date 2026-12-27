@@ -44,6 +44,27 @@ _QUIET_FERRY_RE = re.compile(
     re.I,
 )
 
+_FERRY_LANTERN_HANG_RE = re.compile(
+    r"(?:hang|lash|repair|fix|light|zav[ěe]s\w*|oprav\w*).{0,48}"
+    r"(?:lantern|lamp|hook|lucern\w*|h[áa]k)|"
+    r"(?:lantern|lamp|hook|lucern\w*|h[áa]k).{0,48}"
+    r"(?:hang|lash|repair|fix|light|zav[ěe]s\w*|oprav\w*)",
+    re.I,
+)
+_FERRY_LANTERN_REFUSAL_RE = re.compile(
+    r"(?:refus\w*|nechci|nebudu|odm[ií]t\w*|don't\s+(?:want|hang)|"
+    r"do\s+not\s+(?:want|hang)|never|without\s+(?:a\s+)?lantern|"
+    r"bez\s+lucern\w*).{0,48}"
+    r"(?:hang|lash|repair|fix|light|zav[ěe]s\w*|oprav\w*|lantern|lamp|"
+    r"hook|lucern\w*|h[áa]k)|"
+    r"(?:hang|lash|repair|fix|light|zav[ěe]s\w*|oprav\w*|lantern|lamp|"
+    r"hook|lucern\w*|h[áa]k).{0,48}"
+    r"(?:refus\w*|nechci|nebudu|odm[ií]t\w*|don't\s+(?:want|hang)|"
+    r"do\s+not\s+(?:want|hang)|never|without\s+(?:a\s+)?lantern|"
+    r"bez\s+lucern\w*)",
+    re.I,
+)
+
 _BREACH_NEGOTIATE_RE = re.compile(
     r"\b(negotiate|bargain|deal|persuade|přesvědč|presvedc|vyjedn\w*)\b.{0,64}"
     r"\b(kobold|breach|silt|tunnel|ferry|nest|crossing)\b",
@@ -361,6 +382,30 @@ def _quiet_ferry_open_intent(
     )
 
 
+def _ferry_lantern_open_intent(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    if package.get("location_id") != RIVER or not _FERRY_LANTERN_HANG_RE.search(_fold(text)):
+        return None
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    row = interactions.get("river.hang_ferry_lantern")
+    if not row or _FERRY_LANTERN_REFUSAL_RE.search(_fold(text)):
+        return None
+    resolution = row.get("resolution") or {}
+    return StructuredActionProposal(
+        interaction_id="river.hang_ferry_lantern",
+        # Preserve an explicit "repair/fix with scrap" so the engine keeps its
+        # Survival branch instead of rewriting it to the chip's generic wording.
+        normalized_action=text.strip(),
+        intent_kind=str(resolution.get("intent_kind") or "skill"),
+        confidence=0.92,
+        target_refs=(),
+    )
+
+
 def river_open_intent_proposal(
     text: str,
     package: dict[str, Any],
@@ -384,6 +429,10 @@ def river_open_intent_proposal(
     quiet_ferry = _quiet_ferry_open_intent(text, package, language=language)
     if quiet_ferry:
         return quiet_ferry
+
+    ferry_lantern = _ferry_lantern_open_intent(text, package, language=language)
+    if ferry_lantern:
+        return ferry_lantern
 
     scout_breach = _scout_breach_open_intent(text, package)
     if scout_breach:

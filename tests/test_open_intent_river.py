@@ -25,6 +25,29 @@ def _hero_at_river(**flags: bool) -> tuple[GameEngine, CharacterState]:
     return game, hero
 
 
+def _hero_with_pending_ferry_lantern() -> tuple[GameEngine, CharacterState]:
+    return _hero_at_river(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_silenced=True,
+        silt_heart_echo_settled=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+        waterway_ferry_rumormonger_stung=True,
+        waterway_brass_invent_scheme_done=True,
+        waterway_pilgrim_fear_named=True,
+        waterway_post_brass_fence_cased=True,
+        waterway_post_brass_buyers_read=True,
+    )
+
+
 @pytest.mark.parametrize(
     "phrase,approach",
     [
@@ -63,6 +86,67 @@ def test_lite_maps_inspect_when_chain_available():
     assert inspect is not None
     assert inspect.interaction_id == "river.inspect_chain"
     assert inspect.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("hang a lantern on the snapped ferry hook", "en"),
+        ("hang the lamp on the hook", "en"),
+        ("repair the snapped ferry hook with scrap", "en"),
+        ("fix the ferry hook with scrap", "en"),
+        ("opravím zlomený hák lucerny šrotem", "cs"),
+        ("zavěsím lucernu na hák", "cs"),
+    ],
+)
+def test_lite_maps_ferry_lantern_hang_and_repair_variants(phrase, language):
+    _, hero = _hero_with_pending_ferry_lantern()
+    proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "river.hang_ferry_lantern"
+    assert proposal.normalized_action == phrase
+    assert not proposal.needs_clarification
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("don't hang the lantern", "en"),
+        ("I don't want to repair the hook", "en"),
+        ("nechci zavěsit lucernu", "cs"),
+        ("odmítám opravit hák", "cs"),
+    ],
+)
+def test_lite_does_not_bind_refused_ferry_lantern_hang(phrase, language):
+    _, hero = _hero_with_pending_ferry_lantern()
+    proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    assert proposal is None or proposal.interaction_id is None
+
+
+def test_open_intent_repair_variant_reaches_survival_consequence(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.engine.waterway_silt_breach import FLAG_FERRY_LANTERN_HUNG
+
+    game, hero = _hero_with_pending_ferry_lantern()
+    seen: list[tuple[str, int]] = []
+
+    def _always_pass(self, character, skill, dc):
+        seen.append((skill, dc))
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    proposal = lite_interpret(
+        "repair the snapped ferry hook with scrap",
+        build_scene_package(hero),
+        language="en",
+    )
+    assert proposal and proposal.interaction_id == "river.hang_ferry_lantern"
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
+    assert seen == [("Survival", 13)]
+    assert result.state_changed
 
 
 def test_lite_maps_secure_and_balance_after_clue():
