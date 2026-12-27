@@ -407,6 +407,51 @@ def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):
     assert calls == ["fake"]
 
 
+@pytest.mark.asyncio
+async def test_normal_llm_non_social_binding_uses_canonical_engine_action(monkeypatch):
+    game, hero = _hero("The Whispering Cellar")
+    hero.quest_flags["cellar_panel_marked"] = True
+    raw = "I lean my whole weight into the marked panel until it yields"
+
+    class _FakeProvider:
+        async def complete(self, _request):
+            return (
+                '{"interaction_id":"cellar.panel_force",'
+                '"confidence":0.9,"approach":"force",'
+                '"needs_clarification":false}'
+            )
+
+    class _FakeNamed:
+        name = "FakeTest"
+        provider = _FakeProvider()
+
+        async def complete(self, request):
+            return await self.provider.complete(request)
+
+    class _FakeGateway:
+        has_online_providers = True
+        providers = [_FakeNamed()]
+
+    monkeypatch.setattr(
+        "app.director.normal_interpreter.narration_gateway_for",
+        lambda _settings: _FakeGateway(),
+    )
+
+    result = await interpret_player_text(
+        raw,
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "normalized"
+    assert result.action_text == "force open the stone panel"
+    resolved, _ = game.resolve_action(hero, result.action_text, None)
+    assert resolved.state_changed
+    assert not resolved.action_rejected
+
+
 def test_acolyte_shelter_runs_engine_not_narrative_stub():
     client.post("/auth/register", json={"username": "dm1_acolyte", "password": "password123"})
     token = client.post(

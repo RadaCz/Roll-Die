@@ -227,9 +227,20 @@ def _proposal_from_llm_content(
         return None
     approach = data.get("approach")
     skill = resolve_social_skill(text, package)
+    interaction = _interaction_by_id(package, str(iid))
+    # A Normal provider may understand the player's intent while using prose
+    # the deterministic engine does not recognize. Keep social wording when a
+    # resolved skill carries the method/evidence into the social resolver; for
+    # every other bounded interaction, send the authored engine action instead
+    # of letting arbitrary LLM prose become an unknown command.
+    normalized_action = text.strip()
+    if skill is None and interaction is not None:
+        normalized_action = str(
+            interaction.get("suggested_action_text") or normalized_action
+        ).strip()
     return StructuredActionProposal(
         interaction_id=iid,
-        normalized_action=text.strip(),
+        normalized_action=normalized_action,
         approach=str(approach).strip() if approach else None,
         ability=skill,
         item_reference=claimed_social_evidence(text),
