@@ -95,6 +95,7 @@ _SOCIAL_ATTEMPT_VERB_RE = re.compile(
     r"persuad\w*|convinc\w*|negotiat\w*|reason|bluff|deceiv\w*|"
     r"intimid\w*|threaten\w*|bully\w*|menac\w*|"
     r"přesvěd\w*|presved\w*|domluv\w*|vyjedn\w*|oklam\w*|zastraš\w*|zastras\w*|"
+    r"zastav\w*|"
     r"talk\s+to\s+\w+|mluv.{0,12}(?:rell|sera|collector|captain)"
     r")\b",
     re.I,
@@ -111,7 +112,8 @@ _GOAL_RESCIND_CONFLICT_RE = re.compile(
 _METHOD_INTIMIDATE_HINT_RE = re.compile(
     r"\b(stare|glare|glower|tower|menac|unblink|cold\s+eyes|steel\s+voice|"
     r"crack\s+knuckles|hand\s+on\s+(?:hilt|blade|weapon)|frighten|scare|"
-    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*|pohroz\w*)\b",
+    r"zastraš\w*|zastras\w*|vyděs\w*|vydes\w*|pohroz\w*|"
+    r"chladn\w*\s+(?:pohled\w*|očima|ocima))\b",
     re.I,
 )
 
