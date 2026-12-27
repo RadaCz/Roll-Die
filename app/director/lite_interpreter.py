@@ -61,6 +61,11 @@ _CAPABILITY_QUESTION_RE = re.compile(
     re.I,
 )
 _HOW_TO_QUESTION_RE = re.compile(r"^\s*(?:how|jak)\s+.+\?\s*$", re.I)
+_YES_NO_QUESTION_RE = re.compile(
+    r"^\s*(?:can|could|may|should|would|do|does|did|is|are|"
+    r"je|jsou|jsem|m[aá]m|mus[ií]m)\s+.+\?\s*$",
+    re.I,
+)
 
 # Generic talk phrasing — topic keywords mean the player already named a specific thread.
 _GENERIC_TALK_RE = re.compile(
@@ -286,6 +291,8 @@ def _is_uncommitted_capability_question(text: str) -> bool:
     if SCENE_SURVEY_PATTERN.search(text):
         return False
     if _HOW_TO_QUESTION_RE.search(text):
+        return True
+    if _YES_NO_QUESTION_RE.search(text):
         return True
     return bool(
         skill_attempt_is_uncommitted(text)
