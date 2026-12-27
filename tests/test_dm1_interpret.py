@@ -95,8 +95,12 @@ def test_lite_bare_travel_asks_for_destination():
         ("What are my options here?", "en"),
         ("What do I do here?", "en"),
         ("How do I open the panel?", "en"),
+        ("Is it possible to force the panel?", "en"),
+        ("Is there a way to open the panel?", "en"),
+        ("Do I have to force the panel?", "en"),
         ("Jaké mám možnosti?", "cs"),
         ("Jak mám otevřít panel?", "cs"),
+        ("Je nějak možné otevřít panel?", "cs"),
     ],
 )
 def test_capability_questions_never_become_committed_actions_in_either_language(
@@ -152,10 +156,18 @@ async def test_capability_question_survives_full_interpretation_pipeline(
         ("What do I do here?", "en", "normal"),
         ("How do I open the panel?", "en", "lite"),
         ("How do I open the panel?", "en", "normal"),
+        ("Is it possible to force the panel?", "en", "lite"),
+        ("Is it possible to force the panel?", "en", "normal"),
+        ("Is there a way to open the panel?", "en", "lite"),
+        ("Is there a way to open the panel?", "en", "normal"),
+        ("Do I have to force the panel?", "en", "lite"),
+        ("Do I have to force the panel?", "en", "normal"),
         ("Jaké mám možnosti?", "cs", "lite"),
         ("Jaké mám možnosti?", "cs", "normal"),
         ("Jak mám otevřít panel?", "cs", "lite"),
         ("Jak mám otevřít panel?", "cs", "normal"),
+        ("Je nějak možné otevřít panel?", "cs", "lite"),
+        ("Je nějak možné otevřít panel?", "cs", "normal"),
     ],
 )
 async def test_action_options_question_is_not_a_turn_in_either_tier(
