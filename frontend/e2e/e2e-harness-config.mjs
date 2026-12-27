@@ -487,6 +487,10 @@ export const REGRESSION_COMBAT_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...REGRE
 /** Open Intent + moral aftermath + travel corridors. */
 const REGRESSION_OPEN_INTENT_BODY = [
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
+  // The authored Cellar Open Intent playpass is a dedicated spec and must be
+  // scheduled here; keeping it only in DEDICATED_SPECS silently excluded it
+  // from every CI suite.
+  dedicatedSpecPhase(DEDICATED_SPECS.openIntentCellarUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'),
