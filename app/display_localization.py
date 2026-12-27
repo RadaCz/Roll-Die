@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -44,6 +45,56 @@ def display_location(name: str, language: str, case: LocationCase = "nom") -> st
     if isinstance(entry, str):
         return entry
     return entry.get(case) or entry.get("nom") or name
+
+
+def _fold_location_label(text: str) -> str:
+    folded = re.sub(r"\s+", " ", text.strip()).casefold()
+    if folded.startswith("the "):
+        return folded[4:]
+    return folded
+
+
+def _strip_location_diacritics(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in normalized if not unicodedata.combining(char))
+
+
+@lru_cache(maxsize=1)
+def _location_label_index() -> dict[str, str]:
+    """Map Czech/English player labels onto canonical engine location ids."""
+    index: dict[str, str] = {}
+    ambiguous: set[str] = set()
+    for canonical, entry in _catalog().get("locations", {}).items():
+        labels = [canonical]
+        if isinstance(entry, str):
+            labels.append(entry)
+        elif isinstance(entry, dict):
+            labels.extend(str(value) for value in entry.values() if isinstance(value, str))
+            for field in ("in_cs", "to_cs"):
+                phrase = entry.get(field)
+                if isinstance(phrase, str):
+                    labels.append(re.sub(r"^(?:do|na|k|v|ve|u)\s+", "", phrase, flags=re.IGNORECASE))
+        for label in labels:
+            for key in (_fold_location_label(label), _strip_location_diacritics(_fold_location_label(label))):
+                if not key:
+                    continue
+                existing = index.get(key)
+                if existing and existing != canonical:
+                    ambiguous.add(key)
+                else:
+                    index[key] = canonical
+    for key in ambiguous:
+        index.pop(key, None)
+    return index
+
+
+def canonical_location_from_player_label(label: str) -> str | None:
+    """Resolve a typed Czech or English place name to the engine location id."""
+    if not label or not label.strip():
+        return None
+    index = _location_label_index()
+    folded = _fold_location_label(label)
+    return index.get(folded) or index.get(_strip_location_diacritics(folded))
 
 
 def display_location_in(name: str, language: str) -> str:

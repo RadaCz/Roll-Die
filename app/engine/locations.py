@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 import re
 
+from app.display_localization import canonical_location_from_player_label
+
 
 @dataclass(frozen=True)
 class Location:
@@ -288,7 +290,7 @@ def _travel_location_key(name: str) -> str:
 
 def _travel_phrase_tail(action: str) -> str | None:
     match = re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
+        r"^\s*(?:(?:travel|go|head|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
         action,
         re.IGNORECASE,
     )
@@ -303,6 +305,9 @@ def resolve_travel_goal_name(requested: str) -> str | None:
     matches = [name for name in LOCATIONS if _travel_location_key(name) == key]
     if len(matches) == 1:
         return matches[0]
+    canonical = canonical_location_from_player_label(requested)
+    if canonical in LOCATIONS:
+        return canonical
     return None
 
 
@@ -315,7 +320,8 @@ def travel_destination(current_location: str, action: str) -> str | None:
     current = LOCATIONS.get(current_location)
     if current is None:
         return None
-    requested_key = _travel_location_key(requested)
+    canonical = resolve_travel_goal_name(requested) or requested
+    requested_key = _travel_location_key(canonical)
     matches = [dest for dest in current.connections if _travel_location_key(dest) == requested_key]
     if len(matches) == 1:
         return matches[0]
@@ -340,7 +346,7 @@ def travel_destination_or_first_hop(
 
 def is_travel_action(action: str) -> bool:
     return re.match(
-        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+.+",
+        r"^\s*(?:(?:travel|go|head|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+.+",
         action,
         re.IGNORECASE,
     ) is not None

@@ -14,6 +14,7 @@ from app.engine.intent import (
     SHOP,
     TALK,
     UNKNOWN,
+    TRAVEL,
     USE_ITEM,
     parse_action_intent,
 )
@@ -49,9 +50,23 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("look around").kind == EXPLORE
     assert parse_action_intent("rozhlédnu se").kind == EXPLORE
     assert parse_action_intent("vypiju léčivý lektvar").kind == USE_ITEM
+    assert parse_action_intent("Pouzit lektvar").kind == USE_ITEM
+    assert parse_action_intent("Použít léčivý lektvar").kind == USE_ITEM
     assert parse_action_intent("present the Echo warning charm").kind == USE_ITEM
     assert parse_action_intent("present the Echo warning charm to Caldus").kind == USE_ITEM
     assert parse_action_intent("prohledám zdi").kind == EXPLORE
+    assert parse_action_intent("Prozkoumat").kind == EXPLORE
+    assert parse_action_intent("prozkoumám okolí").kind == EXPLORE
+    assert parse_action_intent("Prohledat").kind == EXPLORE
+    assert parse_action_intent("Obrana").kind == DEFEND
+    assert parse_action_intent("cestovat do The Sunken Corridor").kind == TRAVEL
+    assert parse_action_intent("cestovat na Gobliní trh").kind == TRAVEL
+    assert parse_action_intent("cestovat k Podzemní řece").kind == TRAVEL
+    assert parse_action_intent("nechci prozkoumat").kind == REJECTED
+    assert parse_action_intent("nechci prohledat").kind == REJECTED
+    assert parse_action_intent("nechci použít lektvar").kind == REJECTED
+    assert parse_action_intent("nechci cestovat do The Sunken Corridor").kind == REJECTED
+    assert parse_action_intent("nechci obranu").kind == REJECTED
     assert parse_action_intent("co tu vidím?").kind == EXPLORE
     assert parse_action_intent("co je v tomhle sklepě?").kind == EXPLORE
     assert parse_action_intent("what do I see here?").kind == EXPLORE

@@ -52,6 +52,11 @@ def _snapshot(hero: CharacterState) -> tuple:
         "nechci útočit",
         "nechci akční vlnu",
         "nechci akční vlna",
+        "nechci prozkoumat",
+        "nechci prohledat",
+        "nechci použít lektvar",
+        "nechci cestovat do The Sunken Corridor",
+        "nechci obranu",
     ],
 )
 def test_negated_commands_are_rejected_intent(action):

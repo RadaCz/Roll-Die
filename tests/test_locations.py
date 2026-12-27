@@ -45,6 +45,10 @@ def test_location_graph_is_connected():
         ("leave for The Sunken Corridor", "The Sunken Corridor"),
         ("go to the shrine of the forgotten", None),
         ("cestuj do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestovat do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestuji do The Sunken Corridor", "The Sunken Corridor"),
+        ("cestovat do Potopené chodby", "The Sunken Corridor"),
+        ("cestovat do Potopená chodba", "The Sunken Corridor"),
         ("attack the goblin", None),
         ("leave him", None),
     ],
@@ -55,6 +59,14 @@ def test_travel_destination_parsing(action, expected):
         assert is_travel_action(action)
     elif action.startswith("leave him"):
         assert not is_travel_action(action)
+
+
+def test_czech_market_travel_uses_na_and_display_name():
+    assert travel_destination(
+        "The Shrine of the Forgotten",
+        "cestovat na Gobliní trh",
+    ) == "The Goblin Market"
+    assert is_travel_action("cestovat na Gobliní trh")
 
 
 def test_travel_targets_current_location_article_insensitive():

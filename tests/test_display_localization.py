@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from app.display_localization import (
+    canonical_location_from_player_label,
     catalog_for_tests,
     display_arrival_beat,
     display_creature,
@@ -29,6 +30,9 @@ def test_display_location_and_creature_cs():
     assert display_location("The Sunken Corridor", "cs") == "Potopená chodba"
     assert display_creature("Goblin scout", "cs") == "Gobliní zvěd"
     assert display_location("Unknown Place", "cs") == "Unknown Place"
+    assert canonical_location_from_player_label("Potopené chodby") == "The Sunken Corridor"
+    assert canonical_location_from_player_label("Gobliní trh") == "The Goblin Market"
+    assert canonical_location_from_player_label("Podzemní řeky") == "The Underground River"
 
 
 def test_spell_presentation_cs():

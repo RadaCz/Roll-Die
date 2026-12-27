@@ -109,7 +109,7 @@ REST_PATTERN = re.compile(
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
 EXPLORE_PATTERN = re.compile(
-    r"\b(?:look around|explore|search|investigate|prozkoumej|prohledej|prohled[aá]m|rozhl[eé]d\w*)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
 # Scene-survey questions are look-arounds, not NPC talk or price asks.
@@ -130,7 +130,7 @@ TRAVEL_EXPLORE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TRAVEL_PATTERN = re.compile(
-    r"\b(?:(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+",
+    r"\b(?:(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj\w*|cestov\w*|jdi|vydej se)\s+(?:to|do|k|na)|leave\s+for)\s+",
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
@@ -140,7 +140,7 @@ TALK_PATTERN = re.compile(
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
 DEFEND_PATTERN = re.compile(
-    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|bran)\b",
+    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|obran\w*|bran)\b",
     re.IGNORECASE,
 )
 
@@ -164,7 +164,7 @@ SHOP_PATTERN = re.compile(
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|použij|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
+    r"\b(?:use|drink|pouzij|použij|pouzit|použít|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
     r"(?:(?:healing|léčiv\w*|leciv\w*)\s+)?(?:potion|item|lektvar)|"
     r"echo\s+warning\s+charm|warning\s+charm|"
     r"muted\s+brass\s+dust|brass\s+dust"
@@ -320,7 +320,20 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "kratky oddech",
         "krátký oddech",
     ),
-    DEFEND: ("dodge", "defend", "brace", "uhni", "uhnu", "uhýbám", "uhybam", "bran"),
+    DEFEND: (
+        "dodge",
+        "defend",
+        "brace",
+        "uhni",
+        "uhnu",
+        "uhnout",
+        "uhýbám",
+        "uhybam",
+        "bran",
+        "obrana",
+        "obranu",
+        "obrany",
+    ),
     CLASS_FEATURE: (
         "hide",
         "hiding",
@@ -348,7 +361,7 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "akcni vlnu",
     ),
     DISENGAGE: ("disengage", "odpojit", "odpojím", "odpojim"),
-    TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
+    TRAVEL: ("travel", "cestuj", "cestuji", "cestuju", "cestovat", "jdi", "vydej"),
     TALK: (
         "talk",
         "speak",
@@ -374,11 +387,25 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "promluvim",
     ),
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
-    USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
+    USE_ITEM: ("use", "drink", "pouzij", "pouzit", "použít", "použiju", "pouziju", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
     CRAFT: ("fuse", "recombine", "combine", "smelt", "craft", "dismantle", "break down", "rozeber", "rozloz", "rozlož", "sloučit", "sloucit", "slož", "sloz", "spojit", "překov", "prekov", "shards", "střepy", "strepy"),
     IMBUE: ("imbue", "enchant", "očar", "ocar", "napusť", "napust", "zaklej", "zakli"),
-    EXPLORE: ("explore", "search", "investigate", "prozkoumej", "prohledej"),
+    EXPLORE: (
+        "explore",
+        "search",
+        "investigate",
+        "prozkoumej",
+        "prozkoumat",
+        "prozkoumám",
+        "prozkoumam",
+        "prohledej",
+        "prohledat",
+        "prohledám",
+        "prohledam",
+        "rozhlédnout",
+        "rozhlednout",
+    ),
 }
 
 _QUEST_NEGATION: dict[str, tuple[str, ...]] = {
