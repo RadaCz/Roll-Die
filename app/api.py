@@ -416,7 +416,12 @@ def _engine_unhandled_unknown(result: TurnResult) -> bool:
     Prefer structured reason codes when present; fall back to EN/CS stub text for
     older TurnResult payloads that predate the action-outcome envelope.
     """
-    if result.state_changed or result.action_rejected:
+    # The Director calls this only for input it already classified as
+    # narrative.  The engine quite correctly marks its generic fallback as
+    # rejected, but that rejection must not turn an explicitly narrative
+    # player line into a mechanical denial.  Normalized/typed actions do not
+    # use this fallback and retain their rejection contract.
+    if result.state_changed:
         return False
     code = (result.resolution or {}).get("reason_code")
     if code in {"unknown_command", "unresolved_action"}:

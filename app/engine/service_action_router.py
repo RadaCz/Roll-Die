@@ -922,6 +922,7 @@ class ActionRouter:
                 action,
                 [unknown_msg],
                 False,
+                action_rejected=True,
                 costs_adventure_mana=False,
                 resolution={
                     "reason_code": "unknown_command",
@@ -935,6 +936,7 @@ class ActionRouter:
             action,
             [unresolved_msg],
             False,
+            action_rejected=True,
             costs_adventure_mana=False,
             resolution={
                 "reason_code": "unresolved_action",
