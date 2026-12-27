@@ -739,6 +739,18 @@ class ActionRouter:
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
 
+        # Authored Green Hand exploration phrases must resolve before the
+        # generic d6 exploration fallback.  Otherwise a harmless vocabulary
+        # expansion such as Czech ``hledej`` can steal a location-specific
+        # payoff (landing survey, river clue, etc.).  Travel stays on the
+        # existing graph path below.
+        if intent.kind == EXPLORE:
+            from .green_hand_arc import try_green_hand_arc
+
+            green_hand_early = try_green_hand_arc(self._engine, character, action, monster)
+            if green_hand_early is not None:
+                return green_hand_early
+
         if intent.kind in (TRAVEL, EXPLORE):
             if monster is not None or character.in_combat:
                 return TurnResult(

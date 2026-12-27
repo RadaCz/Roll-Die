@@ -130,12 +130,11 @@ BARE_TRAVEL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 # Movement with a continuation but without a destination is an exploration
-# request (for example, ``travel deeper``).  Keep destination prepositions out
-# of this family so ``travel to ...`` and the Czech ``cestovat na ...`` remain
-# authoritative graph travel actions.
+# request (for example, ``travel deeper``).  Keep this deliberately narrow:
+# generic Czech ``jdi dál`` is often a narrative/moral phrase, not permission
+# to roll exploration.  Destination travel remains authoritative graph travel.
 TRAVEL_EXPLORE_PATTERN = re.compile(
-    r"\b(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|journey|"
-    r"cestuj\w*|cestov\w*|jdi|vydej\s+se)\s+"
+    r"\btravel\s+"
     r"(?!(?:to|do|k|na)\b)\S+",
     re.IGNORECASE,
 )
