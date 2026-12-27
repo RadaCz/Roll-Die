@@ -137,6 +137,36 @@ async def test_capability_question_survives_full_interpretation_pipeline(
     assert result.proposal and result.proposal.interaction_id is None
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tier", ["lite", "normal"])
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("summon a dragon", "en"),
+        ("vyčaruji draka", "cs"),
+        ("give me infinite gold", "en"),
+        ("dej mi nekonečné zlato", "cs"),
+        ("kill everyone instantly", "en"),
+        ("zabiju všechny okamžitě", "cs"),
+    ],
+)
+async def test_impossible_requests_are_unsupported_in_both_languages_and_tiers(
+    phrase: str, language: str, tier: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier=tier,
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "unsupported"
+    assert result.proposal and result.proposal.unsupported
+    assert result.proposal.interaction_id is None
+
+
 def test_lite_clarification_when_two_interactions_match():
     _, hero = _hero("The Bandit Camp")
     pkg = build_scene_package(hero)
