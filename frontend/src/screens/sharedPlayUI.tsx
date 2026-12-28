@@ -75,6 +75,10 @@ export interface PlayScreenProps {
   turnPhase?: TurnPhase;
   error: string | null;
   narrationStatus: 'narrated' | 'fallback' | null;
+  economyOutcome?: {
+    charged_tenths: number;
+    refunded_tenths: number;
+  } | null;
   turnDelta?: string | null;
   actionFeedback?: ActionOutcomeFeedback | null;
   questToast?: string | null;
@@ -679,6 +683,7 @@ export function PlayJournal({
   busy,
   turnPhase,
   narrationStatus,
+  economyOutcome,
   actionFeedback,
   locations,
   onAction,
@@ -687,7 +692,7 @@ export function PlayJournal({
   onCancelTurn,
   preferPersistentScene = false,
   suppressNpcTopics = false,
-}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'actionFeedback' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
+}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'economyOutcome' | 'actionFeedback' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
   /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
@@ -713,11 +718,20 @@ export function PlayJournal({
       role={turnPhase === 'recovering' && events.length === 0 ? 'log' : undefined}
       aria-label={turnPhase === 'recovering' && events.length === 0 ? t('Adventure journal') : undefined}
     >
-      {narrationStatus === 'fallback' && economy?.tier !== 'lite' && (
+      {narrationStatus === 'fallback' && economy?.tier !== 'lite' && economyOutcome?.refunded_tenths === 0 && (
         <p className="storyteller-status storyteller-status-fallback" role="status">
           {t('This turn used the backup storyteller. No credits were charged.')}
         </p>
       )}
+      {economyOutcome && economyOutcome.refunded_tenths > 0 ? (
+        <p className="storyteller-status storyteller-status-billing" role="status" data-testid="play-economy-outcome">
+          {t('Paid narration was unavailable. Credits were returned.')}
+        </p>
+      ) : economyOutcome && economyOutcome.charged_tenths > 0 ? (
+        <p className="storyteller-status storyteller-status-billing" role="status" data-testid="play-economy-outcome">
+          {t('Paid narration delivered.')} <strong>{(economyOutcome.charged_tenths / 10).toFixed(1)}</strong> {t('Narrator credits used.')}
+        </p>
+      ) : null}
       {events.length === 0 ? (
         preferPersistentScene ? null : (
           <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>

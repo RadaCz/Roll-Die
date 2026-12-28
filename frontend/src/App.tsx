@@ -140,11 +140,18 @@ interface ActionResponse {
   character: Character;
   energy: number;
   energy_tenths: number;
+  energy_charged_tenths?: number;
+  energy_refunded_tenths?: number;
   tier: string;
   level_up_facts?: LevelUpFacts | null;
   class_facts?: { boss_phase?: number; bell_warden_phase?: string; [key: string]: unknown } | null;
   resolution?: TurnResolution | null;
   action_rejected?: boolean;
+}
+
+export interface EconomyOutcome {
+  charged_tenths: number;
+  refunded_tenths: number;
 }
 
 interface StreamActionEvent {
@@ -268,6 +275,7 @@ function AppContent() {
   const [catalog, setCatalog] = useState<ReferenceCatalog | null>(null);
   const [spells, setSpells] = useState<Spell[]>([]);
   const [economy, setEconomy] = useState<Economy | null>(null);
+  const [economyOutcome, setEconomyOutcome] = useState<EconomyOutcome | null>(null);
   const [events, setEvents] = useState<JournalEvent[]>([]);
   const [freshHeroHomeIds, setFreshHeroHomeIds] = useState<Set<string>>(() => new Set());
   const [narrationStatus, setNarrationStatus] = useState<'narrated' | 'fallback' | null>(null);
@@ -334,6 +342,7 @@ function AppContent() {
     setTurnDelta(null);
     setActionFeedback(null);
     setQuestToast(null);
+    setEconomyOutcome(null);
     localStorage.setItem(ACTIVE_CHARACTER_KEY, selected.id);
     navStackRef.current = [];
     setScreen('home');
@@ -771,6 +780,7 @@ function AppContent() {
     setTurnDelta(null);
     setActionFeedback(null);
     setQuestToast(null);
+    setEconomyOutcome(null);
     let snapshot = characterRef.current?.id === character.id ? characterRef.current : character;
     const pendingEventId = -Date.now();
     let committed = false;
@@ -975,6 +985,11 @@ function AppContent() {
           if (typeof event.data.narration === 'string') streamedNarration = event.data.narration;
           updatePendingNarration(streamedNarration, resolvedFacts);
           setNarrationStatus(event.data.narration_status === 'narrated' ? 'narrated' : 'fallback');
+          const chargedTenths = event.data.energy_charged_tenths;
+          const refundedTenths = event.data.energy_refunded_tenths;
+          if (typeof chargedTenths === 'number' && typeof refundedTenths === 'number') {
+            setEconomyOutcome({ charged_tenths: chargedTenths, refunded_tenths: refundedTenths });
+          }
           const energy = event.data.energy;
           const energyTenths = event.data.energy_tenths;
           if (typeof energy === 'number' && typeof energyTenths === 'number') {
@@ -1531,6 +1546,7 @@ function AppContent() {
             actionFeedback={actionFeedback}
             questToast={questToast}
             narrationStatus={narrationStatus}
+            economyOutcome={economyOutcome}
             onAction={takeAction}
             onResumePending={resumePendingTurn}
             onOpenSheet={() => navigate('character')}

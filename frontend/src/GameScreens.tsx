@@ -349,6 +349,10 @@ export function GameScreen(props: {
   turnPhase?: TurnPhase;
   error: string | null;
   narrationStatus: 'narrated' | 'fallback' | null;
+  economyOutcome?: {
+    charged_tenths: number;
+    refunded_tenths: number;
+  } | null;
   turnDelta?: string | null;
   actionFeedback?: import('./screens/sharedPlayUI').ActionOutcomeFeedback | null;
   questToast?: string | null;

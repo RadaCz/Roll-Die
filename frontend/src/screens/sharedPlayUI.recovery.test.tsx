@@ -56,6 +56,61 @@ describe('PlayJournal action outcome vs narrator wait', () => {
     );
     expect(screen.queryByText(/narrator is shaping|vypravěč/i)).not.toBeInTheDocument();
   });
+
+  it('shows the exact delivered Normal charge from the server ledger', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={{
+            balance: 9,
+            balance_tenths: 90,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+          events={[]}
+          busy={false}
+          turnPhase="idle"
+          narrationStatus="narrated"
+          economyOutcome={{ charged_tenths: 10, refunded_tenths: 0 }}
+          locations={[]}
+          onAction={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('play-economy-outcome')).toHaveTextContent(/Paid narration delivered\./i);
+    expect(screen.getByTestId('play-economy-outcome')).toHaveTextContent(/1\.0/);
+  });
+
+  it('shows a refund instead of implying a paid fallback was delivered', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={{
+            balance: 10,
+            balance_tenths: 100,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+          events={[]}
+          busy={false}
+          turnPhase="idle"
+          narrationStatus="fallback"
+          economyOutcome={{ charged_tenths: 0, refunded_tenths: 10 }}
+          locations={[]}
+          onAction={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('play-economy-outcome')).toHaveTextContent(/Credits were returned\./i);
+    expect(screen.getByTestId('play-economy-outcome')).not.toHaveTextContent(/1\.0/);
+    expect(screen.queryByText(/backup storyteller/i)).not.toBeInTheDocument();
+  });
 });
 
 describe('PlayJournal pending recovery', () => {
