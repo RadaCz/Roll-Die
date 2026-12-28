@@ -7285,7 +7285,11 @@
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-row button.suggested-chip {
     /* Two columns keep authored labels readable on Telegram phones. Three
      * columns made the same decisions look like tiny catalog cells. */
-    flex: 1 1 calc(50% - 4px);
+    /* The row has eight pixels of horizontal breathing room; reserve the
+     * remaining four pixels for the inter-column gap instead of letting flex
+     * grow back into the gutter. This keeps the visible chip width aligned
+     * with the responsive contract at 320–430px. */
+    flex: 0 0 calc(50% - 6px);
     min-width: 0;
     max-width: 100%;
     padding: 5px 3px;
@@ -7301,7 +7305,7 @@
   }
 
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-row button.suggested-chip-secondary {
-    flex-basis: calc(50% - 4px);
+    flex-basis: calc(50% - 6px);
     color: #e2c994;
     box-shadow: none;
     background: transparent;
