@@ -7516,6 +7516,12 @@
     line-height: 1.22;
   }
 
+  /* Scenes without an NPC have no content for row 3. Do not leave that
+   * empty grid track between the title and the danger signal on short phones. */
+  .adventure-screen .play-situation:not(.has-npc) .play-situation-compact-closed-row .play-situation-risk {
+    grid-row: 3;
+  }
+
   .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-scene-illustration {
     min-height: 100px !important;
     height: 100px !important;
