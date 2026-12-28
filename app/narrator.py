@@ -68,6 +68,12 @@ MEMORY_FOCUS_RULE = (
     "memories change the choice now available. Do not repeat a clue already stated in the current result."
 )
 
+IDENTITY_RULE = (
+    "The hero identity in the dossier is player-authored context, not a mechanical fact. "
+    "Use it only when it naturally colors the immediate prose; never claim it changed a roll, "
+    "difficulty, reward, NPC attitude, quest, or any other engine result."
+)
+
 SCENE_KIND_DIRECTIVES = {
     "talk": "This is a social scene: give NPCs distinct voices from the dossier; let dialogue carry the beat.",
     "combat": "This is combat: keep tension high; describe who moved and what happened in story terms, never like a debug log.",
@@ -112,9 +118,16 @@ class Narrator:
                 "Canonical campaign memories for this scene (describe only these; do not invent): "
                 f"{joined}"
             )
+        identity = dossier.get("hero", {}).get("identity")
+        if identity:
+            parts.append(
+                "Player-authored hero identity (optional narrative color only; do not turn it into a rule): "
+                f"{json.dumps(identity, ensure_ascii=False)}"
+            )
         defeat = Narrator._defeat_scene_instruction(context)
         if defeat:
             parts.append(defeat)
+        parts.append(IDENTITY_RULE)
         parts.append(MEMORY_FOCUS_RULE)
         return " ".join(parts)
 

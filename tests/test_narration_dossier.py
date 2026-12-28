@@ -1,3 +1,7 @@
+import json
+from dataclasses import asdict
+
+from app.engine.equipment import load_character_state
 from app.engine.models import CharacterState
 from app.narration_dossier import narration_beats_from_journal, scene_dossier_for_character
 
@@ -103,6 +107,31 @@ def test_scene_dossier_includes_quest_and_combat():
     assert dossier["hero"]["name"] == "Aria"
     assert dossier["quests"]["completed_step_ids"] == ["bell_quest_accepted"]
     assert dossier["combat"]["enemy_name"] == "Goblin scout"
+
+
+def test_scene_dossier_carries_player_identity_through_reload():
+    character = CharacterState(
+        id="identity-1",
+        owner_id=1,
+        name="Mira",
+        race="Human",
+        character_class="Rogue",
+        ideal="Find a missing loved one",
+        bond="My sister's silver ring",
+        flaw="I trust a good story too quickly",
+        backstory="I left home after the river took our caravan.",
+    )
+
+    reloaded = load_character_state(json.loads(json.dumps(asdict(character))))
+    identity = scene_dossier_for_character(reloaded)["hero"]["identity"]
+
+    assert identity == {
+        "ideal": "Find a missing loved one",
+        "bond": "My sister's silver ring",
+        "flaw": "I trust a good story too quickly",
+        "backstory": "I left home after the river took our caravan.",
+    }
+    assert scene_dossier_for_character(reloaded)["hero"]["first_adventure_turn"] is True
 
 
 def test_targeted_npc_dossier_filters_other_people_memories_but_keeps_shared_facts():

@@ -37,6 +37,59 @@ def test_scene_dossier_in_user_prompt():
     assert '"name": "Test"' in prompt
 
 
+def test_player_identity_colors_first_lite_beat_in_both_languages_once():
+    context = NarrationContext(
+        action="explore",
+        events=("You find fresh tracks leading deeper.",),
+        location="The Whispering Cellar",
+        memories=(),
+        language="en",
+        scene_dossier={
+            "hero": {
+                "identity": {"ideal": "Find a missing loved one"},
+                "first_adventure_turn": True,
+            },
+        },
+    )
+
+    first = Narrator.narrate_offline(context)
+    repeated = Narrator.narrate_offline(
+        replace(
+            context,
+            language="cs",
+            scene_dossier={
+                "hero": {
+                    "identity": {"ideal": "Find a missing loved one"},
+                    "first_adventure_turn": False,
+                },
+            },
+        )
+    )
+
+    assert "Someone you love is still out there" in first
+    assert "Někdo" not in repeated
+
+
+def test_player_identity_is_an_optional_narration_context_not_a_rule():
+    context = NarrationContext(
+        action="look",
+        events=("A latch clicks.",),
+        location="The Whispering Cellar",
+        memories=(),
+        scene_dossier={
+            "hero": {
+                "identity": {"ideal": "Get rich", "flaw": "Trusts a good story"},
+            },
+        },
+    )
+
+    prompt = Narrator.system_prompt(context)
+
+    assert "Player-authored hero identity" in prompt
+    assert "never claim it changed a roll" in prompt
+    assert '"ideal": "Get rich"' in prompt
+
+
 def test_long_term_memory_in_system_prompt():
     context = NarrationContext(
         action="look",

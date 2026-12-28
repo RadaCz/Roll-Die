@@ -91,6 +91,16 @@ def _combat_snapshot(character: CharacterState) -> dict[str, Any] | None:
     }
 
 
+def _hero_identity(character: CharacterState) -> dict[str, str] | None:
+    """Expose authored identity to narration without granting it rule authority."""
+    fields = {
+        key: str(getattr(character, key, "") or "").strip()
+        for key in ("ideal", "bond", "flaw", "backstory")
+    }
+    identity = {key: value for key, value in fields.items() if value}
+    return identity or None
+
+
 def scene_dossier_for_character(
     character: CharacterState,
     *,
@@ -110,16 +120,25 @@ def scene_dossier_for_character(
     }
     if loc and not first_visit:
         loc_block["familiarity"] = "The hero has been here before."
+    hero_block: dict[str, Any] = {
+        "name": character.name,
+        "race": character.race,
+        "class": character.character_class,
+        "level": character.level,
+        "hp": character.hp,
+        "max_hp": character.max_hp,
+        "gold": character.gold,
+        "death_state": character.death_state,
+        # A first-turn marker lets deterministic Lite prose acknowledge a
+        # player's identity once, without repeating it on every action.
+        "first_adventure_turn": character.total_turns <= 1 and character.turn_count <= 1,
+    }
+    identity = _hero_identity(character)
+    if identity:
+        hero_block["identity"] = identity
     dossier: dict[str, Any] = {
         "hero": {
-            "name": character.name,
-            "race": character.race,
-            "class": character.character_class,
-            "level": character.level,
-            "hp": character.hp,
-            "max_hp": character.max_hp,
-            "gold": character.gold,
-            "death_state": character.death_state,
+            **hero_block,
         },
         "location": loc_block,
         "quests": _quest_progress(dict(character.quest_flags)),

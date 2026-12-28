@@ -28,7 +28,7 @@ class OfflineProvider:
         yield narrate_offline(request.context)
 
 
-def narrate_offline(context: NarrationContext) -> str:
+def _narrate_offline(context: NarrationContext) -> str:
     """Turn resolved engine facts into varied prose without changing them."""
     language = normalize_narration_language(context.language)
     if context.defeat_facts or any(event.startswith("Defeated in combat.") for event in context.events):
@@ -245,3 +245,49 @@ def narrate_offline(context: NarrationContext) -> str:
                     '“Just looking?” Nib asks without taking his eyes off your purse.',
                 ))
     return generic_scene_prose(context, language="en")
+
+
+_IDENTITY_CUES = {
+    "protect someone who cannot protect themselves": {
+        "en": "The thought of someone who needs your protection steadies your breath.",
+        "cs": "Myšlenka na někoho, kdo potřebuje tvou ochranu, ti srovná dech.",
+    },
+    "uncover the secret of my past": {
+        "en": "The unanswered shape of your past keeps you alert to every hidden detail.",
+        "cs": "Nezodpovězená otázka tvé minulosti tě nutí všímat si každého skrytého detailu.",
+    },
+    "find a missing loved one": {
+        "en": "Someone you love is still out there; every trace matters.",
+        "cs": "Někdo, koho miluješ, je stále někde tam venku — na každé stopě záleží.",
+    },
+    "win fame through great deeds": {
+        "en": "A deed worth remembering would be a fine beginning to your legend.",
+        "cs": "Čin, na který se nezapomíná, by byl dobrým začátkem tvé legendy.",
+    },
+    "take revenge on the one who wronged me": {
+        "en": "The old wrong has not loosened its hold on you; you keep moving toward its answer.",
+        "cs": "Stará křivda tě stále nepustila; kráčíš dál za její odpovědí.",
+    },
+    "get rich": {
+        "en": "There may be danger ahead, but so long as it pays, you are listening.",
+        "cs": "Před tebou může číhat nebezpečí, ale pokud se vyplatí, nasloucháš.",
+    },
+}
+
+
+def _with_first_adventure_identity(context: NarrationContext, prose: str) -> str:
+    """Let the chosen motivation color the first beat without changing rules."""
+    dossier = context.scene_dossier or {}
+    hero = dossier.get("hero") or {}
+    if not hero.get("first_adventure_turn"):
+        return prose
+    ideal = str((hero.get("identity") or {}).get("ideal") or "").strip().casefold()
+    cue = _IDENTITY_CUES.get(ideal, {}).get(normalize_narration_language(context.language))
+    if not cue or not prose.strip():
+        return prose
+    return f"{cue} {prose.lstrip()}"
+
+
+def narrate_offline(context: NarrationContext) -> str:
+    """Render deterministic prose and acknowledge authored identity once."""
+    return _with_first_adventure_identity(context, _narrate_offline(context))
