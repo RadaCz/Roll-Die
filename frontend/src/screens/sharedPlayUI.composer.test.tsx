@@ -791,6 +791,43 @@ describe('ActionComposer mobile UX', () => {
     )).not.toBeNull();
   });
 
+  it('keeps the broken-moon route primary when it competes with generic travel', () => {
+    const corridorHero: Character = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      quest_flags: { disc_clue_sunken_corridor: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'corridor.brass_route',
+        location_id: 'The Sunken Corridor',
+        ui_suggestions: [
+          {
+            interaction_id: 'corridor.follow_brass_token_to_market',
+            label_key: 'Follow the broken-moon mark toward the Market',
+            action: 'travel to The Shrine of the Forgotten',
+            priority: 60,
+            category: 'travel',
+          },
+          {
+            interaction_id: 'travel.to_shrine_of_the_forgotten',
+            label_key: 'Travel to Shrine of the Forgotten',
+            action: 'travel to The Shrine of the Forgotten',
+            priority: 50,
+            category: 'travel',
+          },
+        ],
+      },
+    };
+
+    renderComposer(corridorHero, []);
+    const route = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="corridor.follow_brass_token_to_market"]',
+    );
+    expect(route).not.toBeNull();
+    expect(route).not.toHaveClass('suggested-chip-secondary');
+  });
+
   it('keeps the corridor Light stalker chip visible beside tracks and travel', () => {
     const corridorHero: Character = {
       ...hero,

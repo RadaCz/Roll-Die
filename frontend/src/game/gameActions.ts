@@ -1144,6 +1144,7 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
     key === 'corridor.inspect_tracks'
     || key === 'corridor.follow_tracks_to_shrine'
     || key === 'corridor.inspect_brass_token'
+    || key === 'corridor.follow_brass_token_to_market'
     || key === 'corridor.follow_scribe_chalk'
     || key === 'corridor.press_vault_chorus_tip'
     // This is the authored Echo Ward continuation leg. It is emitted from the
@@ -1896,6 +1897,7 @@ export function explorationClassCapabilityHint(
   if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
     if (
       !flags.mc_wounded_bandit_seen
+      && !flags.bandit_bounty_read
       && available('bandit.help_wounded')
       && available('bandit.refuse_wounded')
     ) {

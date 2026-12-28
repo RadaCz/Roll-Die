@@ -131,6 +131,16 @@ const BANDIT_CAMP_SCENE_APPROACH_IDS = new Set([
   'bandit.refuse_wounded',
 ]);
 
+/** Sunken Corridor — evidence and the authored route it unlocks. */
+const CORRIDOR_SCENE_APPROACH_IDS = new Set([
+  'corridor.inspect_brass_token',
+  'corridor.ask_mara_brass_token',
+  'corridor.follow_brass_token_to_market',
+  'corridor.inspect_tracks',
+  'corridor.ask_mara_tracks',
+  'corridor.follow_tracks_to_shrine',
+]);
+
 /** Shrine — Green Hand / Echo Ward aftermath and Caldus quest beats with costs. */
 const SHRINE_GREEN_HAND_ECHO_APPROACH_IDS = new Set([
   'shrine.accept_green_hand_toll',
@@ -209,12 +219,13 @@ const CRYPT_ECHO_SCENE_APPROACH_IDS = new Set([
 function buildSceneApproaches(
   interactions: ScenePackageInteraction[],
   allowedIds: Set<string>,
+  includeTravelIds: Set<string> = new Set(),
 ): SceneContextApproachView[] {
   return interactions
     .filter(
       interaction => allowedIds.has(interaction.interaction_id)
         && Boolean(interaction.outcomes_summary?.trim())
-        && interaction.category !== 'travel'
+        && (interaction.category !== 'travel' || includeTravelIds.has(interaction.interaction_id))
         && interaction.category !== 'explore_survey',
     )
     .map(interaction => ({
@@ -468,7 +479,13 @@ export function buildSceneContextView(
                     ? buildSceneApproaches(interactions, CRYPT_ECHO_SCENE_APPROACH_IDS)
                     : pkg.location_id === 'The Bandit Camp'
                       ? buildSceneApproaches(interactions, BANDIT_CAMP_SCENE_APPROACH_IDS)
-                      : [];
+                      : pkg.location_id === 'The Sunken Corridor'
+                        ? buildSceneApproaches(
+                          interactions,
+                          CORRIDOR_SCENE_APPROACH_IDS,
+                          new Set(['corridor.follow_brass_token_to_market']),
+                        )
+                        : [];
 
   return {
     locationId: pkg.location_id,

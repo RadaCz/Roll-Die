@@ -176,6 +176,48 @@ describe('buildSceneContextView', () => {
     ]);
   });
 
+  it('shows the broken-moon evidence route in Corridor context', () => {
+    const corridor = characterStub({
+      id: 'corridor-brass-route',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Sunken Corridor',
+      scene_package: fullPkg('The Sunken Corridor', {
+        interactions: [
+          {
+            interaction_id: 'corridor.ask_mara_brass_token',
+            label: 'Ask Mara about the brass token',
+            category: 'talk',
+            suggested_action_text: 'ask Mara about the brass token',
+            outcomes_summary: 'Mara names the broken moon as a Goblin Market fence stamp.',
+          },
+          {
+            interaction_id: 'corridor.follow_brass_token_to_market',
+            label: 'Follow the broken-moon mark toward the Market',
+            category: 'travel',
+            suggested_action_text: 'travel to The Shrine of the Forgotten',
+            outcomes_summary: 'The silt token points through the shrine road toward Nib\'s stalls.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(corridor)?.approaches).toEqual([
+      {
+        interactionId: 'corridor.ask_mara_brass_token',
+        label: 'Ask Mara about the brass token',
+        summary: 'Mara names the broken moon as a Goblin Market fence stamp.',
+        action: 'ask Mara about the brass token',
+      },
+      {
+        interactionId: 'corridor.follow_brass_token_to_market',
+        label: 'Follow the broken-moon mark toward the Market',
+        summary: 'The silt token points through the shrine road toward Nib\'s stalls.',
+        action: 'travel to The Shrine of the Forgotten',
+      },
+    ]);
+  });
+
   it('shows post-war market brass invent costs from the scene package', () => {
     const wizard = characterStub({
       id: 'market-invent',
