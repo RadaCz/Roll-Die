@@ -159,6 +159,40 @@ describe('QuestChronicle Bell Warden objective', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Enter the Bell Warden's Pit/i)).not.toBeInTheDocument();
   });
+
+  it('moves the main quest banner into the Green Hand phase after the Warden report', () => {
+    const continued = {
+      ...hero(3),
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+      },
+    } as Character;
+    renderQuest(<QuestChronicle character={continued} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: /Spine phase: Green Hand war/i })).toBeInTheDocument();
+    expect(screen.getByText(/Caldus named the next road/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /The lost shrine bell/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps the active campaign phase localized after Green Hand closes', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const echo = {
+      ...hero(3),
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+      },
+    } as Character;
+    renderQuest(<QuestChronicle character={echo} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: /Fáze kampaně: Ozvěnová bariéra/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /Ztracený chrámový zvon/i })).not.toBeInTheDocument();
+  });
 });
 
 describe('QuestChronicle adventure sections', () => {

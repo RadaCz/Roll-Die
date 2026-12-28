@@ -6,7 +6,11 @@ import { displayLocation } from '../i18n/gameDisplay';
 import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { journalExcerpt } from '../share/adventureShare';
-import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
+import {
+  campaignSpineProgress,
+  questStepsFromCatalog,
+  visibleQuestTimelineForCharacter,
+} from '../questProgress';
 import {
   questJournalSnippets,
   questLearnedFromFlags,
@@ -35,8 +39,14 @@ export function QuestChronicle({
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const stepSource = questStepsFromCatalog(questCatalog);
   const { done, active, teaser } = visibleQuestTimelineForCharacter(character, stepSource);
+  const spine = campaignSpineProgress(flags, stepSource);
   const learned = questLearnedFromFlags(flags);
   const stakes = questStakesMessage(flags);
+  const continuationStarted = spine.phaseKey !== 'Spine phase: Bell and vault';
+  const mainQuestTitle = continuationStarted ? spine.phaseKey : 'The lost shrine bell';
+  const mainQuestDescription = continuationStarted
+    ? stakes
+    : 'Return Caldus’s stolen bell and quiet the Vault of Echoes.';
   const why = active ? questObjectiveWhy(active, flags) : '';
   const sideQuest = questCatalog?.side_quests?.[0];
   const sideComplete = sideQuest ? Boolean(flags[sideQuest.reward_flag]) : false;
@@ -121,9 +131,9 @@ export function QuestChronicle({
       </article>
       <article className="quest-main-card quest-v2-main">
         <p className="eyebrow">{t('MAIN QUEST')}</p>
-        <h2>{t('The lost shrine bell')}</h2>
-        <p>{t('Return Caldus’s stolen bell and quiet the Vault of Echoes.')}</p>
-        {stakes && <p className="quest-stakes">{t(stakes)}</p>}
+        <h2>{t(mainQuestTitle)}</h2>
+        <p>{t(mainQuestDescription)}</p>
+        {!continuationStarted && stakes && <p className="quest-stakes">{t(stakes)}</p>}
       </article>
       {active ? (
         <article
