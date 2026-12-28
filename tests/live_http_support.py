@@ -83,3 +83,10 @@ def live_api_server(extra_env: dict[str, str] | None = None) -> Iterator[str]:
             proc.wait(timeout=15)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait(timeout=15)
+        finally:
+            # The pipe is only needed to report an early uvicorn exit.  Close
+            # it after the child is reaped so every live-HTTP test leaves no
+            # BufferedReader behind for pytest's ResourceWarning collector.
+            if proc.stderr is not None:
+                proc.stderr.close()
