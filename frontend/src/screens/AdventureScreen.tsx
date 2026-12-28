@@ -285,17 +285,15 @@ export function AdventureScreen(props: PlayScreenProps) {
       if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
       const plate = scene.querySelector('[data-testid="play-scene-illustration"]');
       const risk = scene.querySelector('[data-testid="play-situation-risk"]');
-      const objective = scene.querySelector('[data-testid="adventure-scene-objective"]');
-      const stakeNodes = [risk, objective].filter((node): node is HTMLElement => node instanceof HTMLElement);
-      if (!(plate instanceof HTMLElement) || stakeNodes.length === 0) return;
-      const firstStake = stakeNodes[0]!.getBoundingClientRect();
-      const anchorRect = stakeNodes.slice(1).reduce(
-        (box, node) => {
-          const r = node.getBoundingClientRect();
-          return { top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) };
-        },
-        { top: firstStake.top, bottom: firstStake.bottom },
-      );
+      if (!(plate instanceof HTMLElement) || !(risk instanceof HTMLElement)) return;
+      const firstStake = risk.getBoundingClientRect();
+      // The first fold is responsible for the immediate danger signal. The
+      // objective may be much taller than the remaining mobile viewport; using
+      // it as the scroll anchor can therefore veto a safe scroll that would
+      // bring the risk into view. It remains available below the fold and in
+      // Scene details, while the risk is the information the player needs
+      // before choosing an action.
+      const anchorRect = { top: firstStake.top, bottom: firstStake.bottom };
       const bounds = scene.getBoundingClientRect();
       const viewport = { top: bounds.top + scene.clientTop, bottom: bounds.top + scene.clientTop + scene.clientHeight };
       const delta = compactOpeningSituationScrollDelta(
