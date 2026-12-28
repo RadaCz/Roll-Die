@@ -2,9 +2,9 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-28T22:08Z
+**Reconciled:** 2026-12-28T22:24Z
 **Origin tip:** `34f6447499686bd14468be480209fe57514ba6ce`
-**Product worktree before this re-baseline:** `8a3d1958b5d713fd17532e328d0a89acbf0e7166` (7 commits ahead; the re-baseline commit itself is local and not pushed)
+**Local product tip:** `1868d775` (re-baseline `f98b604b` plus the identity-to-narration slice; not pushed while origin CI is in flight)
 **Exact CI:** run **#2031** (`52390342942`) on origin SHA `34f64474`, **in progress**. It is not green and no new push is allowed until it terminates.
 
 ## Operating rule
@@ -17,7 +17,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 
 | Item | Status | Evidence / boundary |
 |---|---|---|
-| Reconcile active documentation and product state | **active now** | This file is the sole queue; current state/evidence stays in `NIGHTLY_DEVELOPMENT_STATE.md`, `AGENT_CONTEXT.md`, `PROJECT_ALTITUDE_MAP.md`, `DOC_TRUTH_MAP.md`, and `CANONICAL.md`. |
+| Reconcile active documentation and product state | **done** | `f98b604b` made this file the sole queue and reconciled the existing authority files; the local follow-up `1868d775` is a product slice, not a new queue. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
 | Context-sync feedback loop | **logic fixed; live listener unverified** | `473d90bf` scopes machine paths and workflow behavior; live `workflow_run` activation after promotion to `main` still requires one exact verification. It must stay quiet and green, or be disabled if it cannot. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
@@ -27,7 +27,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 | Priority | Player problem | Status / acceptance |
 |---|---|---|
 | 1 | Whole-path coherence from new character to existing campaign consequences | **next product slice** — use a clean, natural path; no fixture flags, teleport, forced rolls, or god-mode. Prove intent → engine result → UI → persistence/reload → later recall in an existing Chapter One / Green Hand / Echo beat. |
-| 2 | Onboarding and orientation | **implemented locally, awaiting push boundary** — identity motivation, tone, humor, and persisted story identity are visible in the existing wizard/character screen. Keep only if exact CI validates it. |
+| 2 | Onboarding and orientation | **implemented locally, awaiting push boundary** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue now share one contract. Keep only if exact CI validates it. |
 | 3 | Mobile scene/action readability | **repair under CI validation** — short-phone scene stakes must be in the first fold; primary authored actions remain visible and generic actions stay secondary. |
 | 4 | Truthful supported mechanics | **open, bounded** — do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
 | 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; Lite remains free and Normal charges only for delivered paid narration. Verify a complete player-facing level-up and billing/fallback path before expanding scope. |

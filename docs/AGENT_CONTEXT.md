@@ -11,9 +11,9 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-28T22:08:00Z |
+| **Last updated (UTC)** | 2026-12-28T22:24:00Z |
 | **origin tip (`agent/nightly-development`)** | **`34f6447499686bd14468be480209fe57514ba6ce`** |
-| **product HEAD before this re-baseline** | **`8a3d1958b5d713fd17532e328d0a89acbf0e7166`** (7 commits ahead; the re-baseline commit is local and not pushed) |
+| **local product tip** | **`1868d775`** (re-baseline `f98b604b` plus identity-to-narration slice; not pushed while #2031 is in flight) |
 | **CI (`ci.yml`)** | Run **#2031** — `head_sha` **`34f6447499686bd14468be480209fe57514ba6ce`** — **in progress** (run `52390342942`). |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
@@ -41,8 +41,8 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 - **Product:** Telegram Mini App SRD 5.1 adventure — **engine-first**, Open Intent on **existing** rooms, Complete Player Experience (GDD CPE mode).
 - **Branch:** `agent/nightly-development` only for agent commits; `main` = owner promote + Railway.
 - **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — the only active execution list. It now uses a short player-impact queue; historical phase rows do not order work.
-- **Phase order:** the current mandatory phase is documentation/product re-baseline. Release evidence (Railway, Telegram WebView, human players) is separate from local coding and does not become a daily gate.
-- **Now running:** documentation/product re-baseline is active. No new product feature starts until the existing authority files contain one truthful baseline. Public alpha is not claimed.
+- **Phase order:** the current mandatory phase is the player-impact queue in `CANONICAL_PRIORITY.md`. Release evidence (Railway, Telegram WebView, human players) is separate from local coding and does not become a daily gate.
+- **Now running:** Phase 1 #1 is the next whole-path slice; Phase 1 #2 identity/narration is implemented locally and awaiting its push boundary. Public alpha is not claimed.
 
 **Authority boundary:** this file records shared memory and evidence, not queue order. Historical notes below are retained for context and cannot override the current canonical priority. `.agent/docs-buffer/**` is coordination-only.
 
@@ -52,9 +52,9 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0** | Documentation/product re-baseline | **active now** — this phase must finish before a new product feature |
+| **Phase 0** | Documentation/product re-baseline | **done** — `f98b604b`; no parallel queue or authority was introduced |
 | **Phase 1 #1** | Clean organic consequence path in the existing campaign | **next** — no fixture state, prove engine/UI/reload/CZ+EN |
-| **Phase 1 #2** | Onboarding identity and orientation | **local implementation done** — exact CI validation pending |
+| **Phase 1 #2** | Onboarding identity and orientation | **local implementation done** — `1868d775` carries saved identity into the first Lite/Normal narration context; exact CI validation pending |
 | **Phase 1 #3** | Mobile scene/action first-fold readability | **CI validation in progress** — exact run #2031 |
 | **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
 | cross | CI on origin tip | **#2031** on `34f64474` **in progress** (run `52390342942`) — not green; no push |
