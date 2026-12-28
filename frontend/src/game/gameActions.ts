@@ -1076,6 +1076,11 @@ export function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   }
 }
 
+/** Consequences whose authored resolver remains actionable after Chapter One closes. */
+export function isPersistentMoralAftermathPlayChip(chip: { key: string }): boolean {
+  return chip.key.toLowerCase() === 'market.press_refuse_iou';
+}
+
 function isGreenHandPayChip(key: string): boolean {
   return (
     key === 'landing.pay_toll'

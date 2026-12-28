@@ -17,6 +17,7 @@ import {
   isAuthoredContinuationPlayChip,
   isGreenHandPlayChip,
   isMoralAftermathPlayChip,
+  isPersistentMoralAftermathPlayChip,
   isNpcScenePlayChip,
   type PlayActionChip,
   resolveMarketShopChips,
@@ -1210,9 +1211,14 @@ export function ActionComposer(props: PlayScreenProps) {
   });
   // Help/refuse residue (IOU, runner cache, pilgrim favor) is the current
   // consequence of the camp choice. Ledger proof must not bury it in More.
-  const currentMoralAftermathChips = laterQuestHere || character.quest_flags?.chapter_one_complete
+  const currentMoralAftermathChips = laterQuestHere
     ? []
-    : rankedContextChips.filter(chip => isMoralAftermathPlayChip(chip));
+    : character.quest_flags?.chapter_one_complete
+      ? []
+      : rankedContextChips.filter(chip => isMoralAftermathPlayChip(chip));
+  const currentPersistentConsequenceChips = rankedContextChips.filter(chip =>
+    isPersistentMoralAftermathPlayChip(chip),
+  );
   // Prefer the hop toward the current objective. A backward authored return
   // (for example Soft Ledger after Vex) must not hide the next adventure leg.
   const authoredContinuationTravelChip = authoredTravelChips.find(chip =>
@@ -1235,6 +1241,7 @@ export function ActionComposer(props: PlayScreenProps) {
     currentSceneObjectiveChip,
     ...currentQuestProofChips,
     ...currentMoralAftermathChips,
+    ...currentPersistentConsequenceChips,
     backgroundFeatureContext,
     classCapabilityContext,
     npcContext,
@@ -1250,6 +1257,7 @@ export function ActionComposer(props: PlayScreenProps) {
     currentSceneObjectiveChip,
     ...currentQuestProofChips,
     ...currentMoralAftermathChips,
+    ...currentPersistentConsequenceChips,
     backgroundFeatureContext,
     classCapabilityContext,
     currentQuestProofChips.length || currentMoralAftermathChips.length

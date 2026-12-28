@@ -1137,6 +1137,47 @@ describe('ActionComposer mobile UX', () => {
     )).toBeNull();
   });
 
+  it('keeps an unresolved bandit IOU consequence visible after chapter completion', () => {
+    const marketHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: {
+        chapter_one_complete: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'market.refuse_iou_aftermath',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          {
+            interaction_id: 'market.press_refuse_iou',
+            label_key: 'Press Nib with the bloodstained IOU',
+            action: 'press Nib with the bloodstained IOU',
+            priority: 90,
+            category: 'talk',
+          },
+          {
+            interaction_id: 'market.speak_nib',
+            label_key: 'Speak with Nib',
+            action: 'talk to Nib',
+            priority: 50,
+            category: 'talk',
+          },
+        ],
+      },
+    };
+
+    renderComposer(marketHero, []);
+    const iou = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="market.press_refuse_iou"]',
+    );
+    expect(iou).not.toBeNull();
+    expect(iou).not.toHaveClass('suggested-chip-secondary');
+  });
+
   it('keeps the river hop visible when the stall also offers owned sell', () => {
     const marketHero: Character = {
       ...hero,
