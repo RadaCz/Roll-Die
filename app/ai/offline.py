@@ -63,7 +63,7 @@ def narrate_offline(context: NarrationContext) -> str:
         spell_name = context.spell_facts.get("spell_name", "The spell")
         effect = context.spell_facts.get("effect", {})
         if effect.get("type") == "not_modeled":
-            return f"{spell_name} resolves, but its effect is not modeled yet; no spell slot is spent."
+            return f"{spell_name} cannot be used yet because its effect is not modeled; no spell slot is spent."
         if effect.get("type") == "heal":
             return choose((
                 f"{spell_name} washes over you; warmth seeps into aching flesh.",

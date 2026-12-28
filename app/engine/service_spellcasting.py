@@ -330,7 +330,7 @@ class SpellcastingPipeline:
             )
             return TurnResult(
                 action,
-                [f"Spell resolved, effect not yet modeled: {selected}. No spell slot was spent."],
+                [f"Spell rejected, effect not yet modeled: {selected}. No spell slot was spent."],
                 False,
                 spell_facts=facts,
                 action_rejected=True,

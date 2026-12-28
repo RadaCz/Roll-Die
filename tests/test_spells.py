@@ -393,7 +393,7 @@ def test_unmodeled_known_spell_is_honest_and_does_not_spend_a_slot():
     assert result.action_rejected is True
     assert hero.spell_slots == before
     assert result.spell_facts["effect"]["type"] == "not_modeled"
-    assert "spell resolved, effect not yet modeled" in result.events[0].lower()
+    assert "spell rejected, effect not yet modeled" in result.events[0].lower()
 
 
 def test_old_character_payload_decodes_with_default_spell_fields():

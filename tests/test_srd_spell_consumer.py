@@ -63,7 +63,7 @@ def test_detect_magic_stays_honest_and_cites_the_extract():
     assert not result.state_changed
     assert result.action_rejected is True
     assert hero.spell_slots == before
-    assert "spell resolved, effect not yet modeled" in result.events[0].lower()
+    assert "spell rejected, effect not yet modeled" in result.events[0].lower()
     assert result.spell_facts["srd"]["school"] == "divination"
     beat = _effect(result)
     assert beat["utility_effect"] == "not_modeled"

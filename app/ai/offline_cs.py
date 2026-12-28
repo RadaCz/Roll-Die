@@ -37,7 +37,7 @@ def narrate_offline_cs(context: NarrationContext) -> str:
         spell_name = display_spell(str(raw_spell), "cs")
         effect = context.spell_facts.get("effect", {})
         if effect.get("type") == "not_modeled":
-            return f"{spell_name} se rozzáří, ale jeho účinek zatím není modelovaný; žádný slot se neodečte."
+            return f"{spell_name} zatím nelze použít, protože jeho účinek není modelovaný; žádný slot se neodečte."
         if effect.get("type") == "heal":
             return choose((
                 f"{spell_name} tě obklopí teplem a ztiší bolest.",

@@ -1648,7 +1648,7 @@ const cs: Record<string, string> = {
   'Leveled spells': 'Kouzla vyšší úrovně',
   'Level 1 spells': 'Kouzla 1. úrovně',
   'This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.': 'Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádná pozice se nespotrebuje.',
-  'Spell resolved, effect not yet modeled': 'Kouzlo bylo rozpoznano, jeho efekt zatím není implementovan',
+  'Spell rejected, effect not yet modeled': 'Kouzlo bylo odmítnuto, jeho efekt zatím není implementován',
   'Your wizard training does not include heavy armor.': 'Tvé čarodějné výcvik nezahrnuje těžkou zbroj.',
   'You are not proficient with shields.': 'Nejsi vyškolen na štíty.',
   'Adventure journal': 'Dobrodružný deník',
