@@ -81,12 +81,14 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
     if choice.location == "The Bandit Camp":
         # The wounded runner is part of a real camp arrival, not a reward for
         # teleporting a fixture into the location. A natural travel adds the
-        # destination to visited_locations; the bounty path remains a valid
-        # authored re-entry for existing players and regression coverage.
+        # destination to visited_locations; the bounty and shrine-evidence
+        # paths remain valid authored re-entries for existing players and
+        # persisted/migrated characters.
         arrived_naturally = "The Bandit Camp" in (character.visited_locations or [])
-        return bool(arrived_naturally or flags.get("bandit_bounty_read")) and not flags.get(
-            "chapter_one_complete"
+        has_authored_evidence = bool(
+            flags.get("bandit_bounty_read") or flags.get("bandit_shrine_evidence")
         )
+        return bool(arrived_naturally or has_authored_evidence) and not flags.get("chapter_one_complete")
     return False
 
 
