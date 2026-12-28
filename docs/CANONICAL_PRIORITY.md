@@ -2,10 +2,10 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-28T22:24Z
-**Origin tip:** `34f6447499686bd14468be480209fe57514ba6ce`
-**Local product tip:** `1868d775` (re-baseline `f98b604b` plus the identity-to-narration slice; not pushed while origin CI is in flight)
-**Exact CI:** run **#2031** (`52390342942`) on origin SHA `34f64474`, **in progress**. It is not green and no new push is allowed until it terminates.
+**Reconciled:** 2026-12-28T23:17Z
+**Origin tip:** `34ba4d00cefba0773bb250cd5893aa1679e2eecf`
+**Local product tip:** `34ba4d00cefba0773bb250cd5893aa1679e2eecf` (identity, mobile scene alignment, and risk-first first-fold repair are pushed)
+**Exact CI:** run **#2033** (`52404256346`) on exact SHA `34ba4d00cefba0773bb250cd5893aa1679e2eecf`, **success**. Responsive job `162102063164` also succeeded.
 
 ## Operating rule
 
@@ -19,7 +19,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 |---|---|---|
 | Reconcile active documentation and product state | **done** | `f98b604b` made this file the sole queue and reconciled the existing authority files; the local follow-up `1868d775` is a product slice, not a new queue. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
-| Context-sync feedback loop | **logic fixed; live listener unverified** | `473d90bf` scopes machine paths and workflow behavior; live `workflow_run` activation after promotion to `main` still requires one exact verification. It must stay quiet and green, or be disabled if it cannot. |
+| Context-sync feedback loop | **logic fixed; live listener unverified** | `473d90bf` scopes machine paths and workflow behavior; regression coverage proves the machine-only sync commit cannot start the product matrix or another sync cycle. Live `workflow_run` activation after promotion to `main` still requires one exact verification. It must stay quiet and green, or be disabled if it cannot. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
 
 ## Phase 1 — representative player experience (next after this baseline)
@@ -27,8 +27,8 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 | Priority | Player problem | Status / acceptance |
 |---|---|---|
 | 1 | Whole-path coherence from new character to existing campaign consequences | **next product slice** — use a clean, natural path; no fixture flags, teleport, forced rolls, or god-mode. Prove intent → engine result → UI → persistence/reload → later recall in an existing Chapter One / Green Hand / Echo beat. |
-| 2 | Onboarding and orientation | **implemented locally, awaiting push boundary** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue now share one contract. Keep only if exact CI validates it. |
-| 3 | Mobile scene/action readability | **repair under CI validation** — short-phone scene stakes must be in the first fold; primary authored actions remain visible and generic actions stay secondary. |
+| 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
+| 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
 | 4 | Truthful supported mechanics | **open, bounded** — do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
 | 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; Lite remains free and Normal charges only for delivered paid narration. Verify a complete player-facing level-up and billing/fallback path before expanding scope. |
 
