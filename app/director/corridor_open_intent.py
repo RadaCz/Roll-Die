@@ -21,6 +21,7 @@ _FACE_STALKER_LIGHT = "corridor.face_stalker_light"
 _FOLLOW_TRAIL = "corridor.follow_stalker_trail"
 _FOLLOW_TRACKS = "corridor.follow_tracks_to_shrine"
 _FOLLOW_WATERWAY = "corridor.follow_waterway"
+_FOLLOW_BRASS_MARK = "corridor.follow_brass_token_to_market"
 _PILGRIM_WATCH = "corridor.pilgrim_watch_patrol"
 _MARA_PILGRIMS_FEAR = "corridor.ask_mara_pilgrims_fear"
 
@@ -71,6 +72,17 @@ _FOLLOW_WATERWAY_RE = re.compile(
     r"(?:jdi|půjdu|pujdu).{0,32}(?:k )?(?:řece|rece|river)|"
     r"travel.{0,40}(?:underground )?river|"
     r"po vodní cestě|po vodni ceste)",
+    re.I,
+)
+
+_FOLLOW_BRASS_MARK_RE = re.compile(
+    r"(?:follow|trace|track|sleduj\w*|následuj\w*|vydej\s+se|jdi|půjdu|pujdu).{0,64}"
+    r"(?:broken.?moon|brass\s+(?:token|mark)|mosaz\w*|žeton|zeton|"
+    r"pečet\w*|pecet\w*|zlomen\w*\s+m[eě]s\w*).{0,64}"
+    r"(?:market|trh\w*|tržišt\w*|trzist\w*|nib|stall|stánek|stanek)|"
+    r"(?:broken.?moon|brass\s+(?:token|mark)|mosaz\w*|žeton|zeton|"
+    r"pečet\w*|pecet\w*|zlomen\w*\s+m[eě]s\w*).{0,64}"
+    r"(?:market|trh\w*|tržišt\w*|trzist\w*|nib|stall|stánek|stanek)",
     re.I,
 )
 
@@ -164,6 +176,8 @@ def classify_corridor_approach(text: str) -> str | None:
         hits.append("follow_trail")
     if _FOLLOW_WATERWAY_RE.search(folded):
         hits.append("follow_waterway")
+    if _FOLLOW_BRASS_MARK_RE.search(folded):
+        hits.append("follow_brass_mark")
     if _PILGRIM_WATCH_RE.search(folded):
         hits.append("pilgrim_watch")
     if _MARA_PILGRIMS_FEAR_RE.search(folded):
@@ -193,6 +207,10 @@ def classify_corridor_approach(text: str) -> str | None:
     # Waterway travel phrases often mention water — keep travel, drop bare listen.
     if "follow_waterway" in hits and "listen_water" in hits:
         hits = [h for h in hits if h != "listen_water"]
+    # A broken-moon route is an authored travel beat, not a generic waterway
+    # listen. Keep the player's evidence target and route together.
+    if "follow_brass_mark" in hits:
+        hits = [h for h in hits if h not in ("listen_water", "follow_waterway")]
 
     if len(hits) > 1:
         return "ambiguous"
@@ -229,6 +247,7 @@ def corridor_open_intent_proposal(
         "follow_trail": _FOLLOW_TRAIL,
         "follow_tracks": _FOLLOW_TRACKS,
         "follow_waterway": _FOLLOW_WATERWAY,
+        "follow_brass_mark": _FOLLOW_BRASS_MARK,
         "pilgrim_watch": _PILGRIM_WATCH,
         "mara_pilgrims_fear": _MARA_PILGRIMS_FEAR,
     }
@@ -247,6 +266,11 @@ def corridor_open_intent_proposal(
             options.append("následovat mokré otisky ke svatyni" if cs else "follow the wet footprints to the shrine")
         if _FOLLOW_WATERWAY in interactions:
             options.append("jít po vodní cestě k řece" if cs else "follow the waterway to the river")
+        if _FOLLOW_BRASS_MARK in interactions:
+            options.append(
+                "sledovat značku zlomeného měsíce k tržišti"
+                if cs else "follow the broken-moon mark toward the Market"
+            )
         if _PILGRIM_WATCH in interactions:
             options.append("projít poutnickou hlídku" if cs else "walk the pilgrim watch")
         if _MARA_PILGRIMS_FEAR in interactions:
@@ -308,6 +332,11 @@ def corridor_open_intent_proposal(
                 if cs
                 else "The waterway travel option is not available — Mara's warning may be required first."
             ),
+            "follow_brass_mark": (
+                "Značka zlomeného měsíce tu teď nevede jako samostatná cesta — nejdřív prozkoumej mosazný žeton v bahně."
+                if cs
+                else "The broken-moon mark is not a travel option yet — study the brass token in the silt first."
+            ),
             "pilgrim_watch": (
                 "Poutnická hlídka tu teď není — nejdřív uzavři říční deník u Calduse."
                 if cs
@@ -348,7 +377,7 @@ def corridor_open_intent_proposal(
 
     intent_kind = (
         "travel"
-        if approach in ("follow_trail", "follow_tracks", "follow_waterway")
+        if approach in ("follow_trail", "follow_tracks", "follow_waterway", "follow_brass_mark")
         else "explore"
         if approach == "pilgrim_watch"
         else "talk"

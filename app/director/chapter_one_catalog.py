@@ -5698,9 +5698,9 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         # Keep both sides of that choice in the primary deck instead of making
         # a player open More actions before they can decide what they saw.
         if iid == "bandit.help_wounded":
-            row_priority = 112
+            row_priority = 40 if soft_spent else 112
         elif iid == "bandit.refuse_wounded":
-            row_priority = 111
+            row_priority = 39 if soft_spent else 111
         else:
             row_priority = 95 if iid == "bandit.attack_captain" and soft_spent else priority
         suggestions.append(

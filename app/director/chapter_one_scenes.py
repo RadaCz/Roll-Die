@@ -79,11 +79,14 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
             return True
         return False
     if choice.location == "The Bandit Camp":
-        # The wounded runner is part of the camp arrival, not a reward for
-        # reading the bounty. Hiding the moral fork behind that unrelated
-        # inspection made a natural arrival look like an empty combat puzzle.
-        # Keep it available until the player has actually chosen a side.
-        return not flags.get("chapter_one_complete")
+        # The wounded runner is part of a real camp arrival, not a reward for
+        # teleporting a fixture into the location. A natural travel adds the
+        # destination to visited_locations; the bounty path remains a valid
+        # authored re-entry for existing players and regression coverage.
+        arrived_naturally = "The Bandit Camp" in (character.visited_locations or [])
+        return bool(arrived_naturally or flags.get("bandit_bounty_read")) and not flags.get(
+            "chapter_one_complete"
+        )
     return False
 
 

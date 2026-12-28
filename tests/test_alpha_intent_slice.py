@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import random
+from dataclasses import asdict
+import json
 
 import pytest
 
 from app.director.interpret import interpret_player_text
 from app.engine.location_atmosphere import location_arrival_atmosphere
 from app.engine.service import GameEngine
+from app.engine.equipment import load_character_state
+from app.engine.rng_state import bind_engine_rng, capture_engine_rng
 from app.settings import get_settings
 
 
@@ -95,4 +99,70 @@ def test_alpha_free_intent_leaves_a_later_truthful_consequence():
     atmosphere = location_arrival_atmosphere(hero).casefold()
     assert "persuasion failed" in atmosphere
     assert "gold" in atmosphere or "steel" in atmosphere
+
+
+def test_natural_brass_mark_intent_routes_and_reappears_as_market_consequence():
+    """Fresh hero: inspect evidence, follow it, then use the same evidence at Nib."""
+    game = GameEngine(random.Random(4))
+    hero = game.create_character(1, "Natural", "human", "rogue")
+
+    travel, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
+    assert travel.state_changed is True
+    inspect, _ = game.resolve_action(hero, "inspect the brass token in the silt", None)
+    assert inspect.state_changed is True
+    assert hero.quest_flags.get("disc_clue_sunken_corridor") is True
+
+    before_question = (hero.location, dict(hero.quest_flags))
+    question = asyncio.run(
+        interpret_player_text(
+            "Mohu sledovat značku zlomeného měsíce k tržišti?",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
+    )
+    assert question.kind == "clarification"
+    assert (hero.location, hero.quest_flags) == before_question
+
+    follow = asyncio.run(
+        interpret_player_text(
+            "Sleduju značku zlomeného měsíce k tržišti",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
+    )
+    assert follow.kind == "normalized"
+    assert follow.proposal is not None
+    assert follow.proposal.interaction_id == "corridor.follow_brass_token_to_market"
+    routed, _ = game.resolve_action(hero, follow.action_text, None)
+    assert routed.state_changed is True
+    assert hero.location == "The Shrine of the Forgotten"
+
+    onward, _ = game.resolve_action(hero, "travel to The Goblin Market", None)
+    assert onward.state_changed is True
+    press = asyncio.run(
+        interpret_player_text(
+            "Předložím Nibovi mosazný žeton s měsícem",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
+    )
+    assert press.kind == "normalized"
+    assert press.proposal is not None
+    assert press.proposal.interaction_id == "market.press_brass_moon_token"
+    pressed, _ = game.resolve_action(hero, press.action_text, None)
+    assert pressed.state_changed is True
+    assert hero.quest_flags.get("corridor_brass_moon_pressed_on_nib") is True
+    assert any("fence" in line.casefold() or "překup" in line.casefold() for line in pressed.events)
+
+    capture_engine_rng(hero, game)
+    reloaded = load_character_state(json.loads(json.dumps(asdict(hero))))
+    reloaded_game = GameEngine()
+    bind_engine_rng(reloaded, reloaded_game)
+    assert reloaded.quest_flags.get("corridor_brass_moon_pressed_on_nib") is True
 
