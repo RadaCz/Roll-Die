@@ -227,6 +227,9 @@ describe('gameDisplay', () => {
       /mince/,
     );
     expect(localizeMechanicsLine('You take a short rest and recover 4 HP. Your HP: 10/14.', 'cs')).toContain('4');
+    expect(localizeMechanicsLine('You enter a four-hour trance instead of sleeping. You take a long rest and recover 2 HP.', 'cs')).toMatch(
+      /čtyřhodinového transu.*2 HP/i,
+    );
     expect(localizeMechanicsLine('Hit die: 1d10 + Constitution.', 'cs')).toContain('1k10');
     expect(localizeMechanicsLine('You cannot take a long rest here — the ruins are too exposed. Retreat to the Whispering Cellar, the shrine, or Nib\'s market.', 'cs')).toMatch(
       /Šeptajícího sklepa/,

@@ -15,6 +15,7 @@ from app.engine.race_features import (
     darkvision_range_ft,
     enrich_character_dict,
     halfling_lucky_reroll,
+    long_rest_method,
     public_race_reference_traits,
     saving_throw_racial_advantage,
     stonecunning_bonus,
@@ -39,7 +40,8 @@ def test_reference_traits_modeled_flags():
     nimble = next(t for t in public_race_reference_traits("halfling") if t["trait_id"] == "halfling_nimbleness")
     assert nimble["deferred"] is True
     trance = next(t for t in public_race_reference_traits("elf") if t["trait_id"] == "trance")
-    assert trance["deferred"] is True
+    assert trance["deferred"] is False
+    assert trance["modeled"] is True
     combat = next(
         t for t in public_race_reference_traits("dwarf") if t["trait_id"] == "dwarven_combat_training"
     )
@@ -53,6 +55,19 @@ def test_enrich_character_dict_darkvision(game: GameEngine):
     assert payload["race_features"]["darkvision_ft"] == 60
     human = _fighter(game, "human")
     assert enrich_character_dict(human)["race_features"]["darkvision_ft"] is None
+
+
+def test_elf_trance_is_the_persisted_long_rest_method(game: GameEngine):
+    elf = _fighter(game, "elf")
+    human = _fighter(game, "human")
+    assert long_rest_method(elf) == "trance"
+    assert long_rest_method(human) == "sleep"
+
+    elf.hp -= 1
+    result, _ = game.resolve_action(elf, "long rest", None)
+    assert result.state_changed
+    assert result.rest_facts["rest_method"] == "trance"
+    assert "trance" in result.events[0].casefold()
 
 
 def test_elf_keen_senses_perception_on_create(game: GameEngine):

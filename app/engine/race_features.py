@@ -27,7 +27,7 @@ DWARVEN_COMBAT_TRAINING_WEAPONS: frozenset[str] = frozenset(
     {"battleaxe", "handaxe", "light_hammer", "warhammer"}
 )
 
-DEFERRED_TRAITS: frozenset[str] = frozenset({TRANCE, "halfling_nimbleness"})
+DEFERRED_TRAITS: frozenset[str] = frozenset({"halfling_nimbleness"})
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ MVP_RACE_TRAITS: dict[str, tuple[ModeledRaceTrait, ...]] = {
         _trait(DARKVISION, "Darkvision", "60 ft. (ambient light data for future exploration).", modeled=True),
         _trait(KEEN_SENSES, "Keen Senses", "Perception skill proficiency.", modeled=True),
         _trait(FEY_ANCESTRY, "Fey Ancestry", "Advantage on saves vs. charm (tagged saves).", modeled=True),
-        _trait(TRANCE, "Trance", "Four-hour meditation replaces sleep.", modeled=False, deferred=True),
+        _trait(TRANCE, "Trance", "Four-hour meditation replaces sleep.", modeled=True),
     ),
     "dwarf": (
         _trait(DARKVISION, "Darkvision", "60 ft. (ambient light data for future exploration).", modeled=True),
@@ -93,6 +93,16 @@ def darkvision_range_ft(character: CharacterState) -> int | None:
     if character.race in {"elf", "dwarf"}:
         return 60
     return None
+
+
+def long_rest_method(character: CharacterState) -> str:
+    """Return the authored way this hero completes a long rest.
+
+    The current rest model intentionally abstracts elapsed hours, so Trance
+    changes the rest method and player-facing facts rather than inventing a
+    second duration/economy system.
+    """
+    return "trance" if character.race == "elf" else "sleep"
 
 
 def ensure_dwarf_weapon_proficiencies(character: CharacterState) -> None:

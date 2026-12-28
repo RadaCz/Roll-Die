@@ -573,6 +573,14 @@ class ActionRouter:
             dice_spent = spent_hit_dice(character) > 0
             from .class_features import on_long_rest_class_features
             from .concentration import on_long_rest_spell_state
+            from .race_features import long_rest_method
+
+            rest_method = long_rest_method(character)
+            rest_prefix = (
+                "You enter a four-hour trance instead of sleeping. "
+                if rest_method == "trance"
+                else ""
+            )
 
             if not hp_restored and not slots_restored and not has_ability_drain(character) and not dice_spent:
                 # Full HP / full slots must still restore spent class features
@@ -583,27 +591,32 @@ class ActionRouter:
                     clear_short_rest_gate(character)
                     dice_notes = restore_hit_dice(character)
                     lines = (
-                        ["You finish a long rest. " + " ".join(feature_notes)]
+                        [rest_prefix + "You finish a long rest. " + " ".join(feature_notes)]
                         if feature_notes
-                        else ["You finish a long rest."]
+                        else [rest_prefix + "You finish a long rest."]
                     )
                     lines.extend(dice_notes)
                     lines.extend(spell_notes)
+                    rest_facts = {
+                        "hp_restored": 0,
+                        "slots_restored": {},
+                        "slots_restored_total": 0,
+                        "class_features_restored": True,
+                    }
+                    if rest_method == "trance":
+                        rest_facts["rest_method"] = rest_method
                     return TurnResult(
                         action,
                         lines,
                         True,
                         costs_adventure_mana=False,
-                        rest_facts={
-                            "hp_restored": 0,
-                            "slots_restored": {},
-                            "slots_restored_total": 0,
-                            "class_features_restored": True,
-                        },
+                        rest_facts=rest_facts,
                     ), monster
                 return TurnResult(
                     action,
-                    ["You are already at full health and all spell slots are restored."],
+                    [
+                        rest_prefix + "You are already at full health and all spell slots are restored."
+                    ],
                     False,
                     costs_adventure_mana=False,
                     action_rejected=True,
@@ -617,23 +630,26 @@ class ActionRouter:
 
             slot_total = sum(slots_restored.values())
             events = [
-                f"You take a long rest and recover {hp_restored} HP; all spell slots are restored."
+                rest_prefix + f"You take a long rest and recover {hp_restored} HP; all spell slots are restored."
                 if slot_total
-                else f"You take a long rest and recover {hp_restored} HP."
+                else rest_prefix + f"You take a long rest and recover {hp_restored} HP."
             ]
             events.extend(dice_notes)
             events.extend(on_long_rest_class_features(character))
             events.extend(on_long_rest_spell_state(character))
             events.extend(restore_ability_drain(character))
+            rest_facts = {
+                "hp_restored": hp_restored,
+                "slots_restored": slots_restored,
+                "slots_restored_total": slot_total,
+            }
+            if rest_method == "trance":
+                rest_facts["rest_method"] = rest_method
             return TurnResult(
                 action,
                 events,
                 True,
-                rest_facts={
-                    "hp_restored": hp_restored,
-                    "slots_restored": slots_restored,
-                    "slots_restored_total": slot_total,
-                },
+                rest_facts=rest_facts,
                 costs_adventure_mana=False,
             ), monster
 

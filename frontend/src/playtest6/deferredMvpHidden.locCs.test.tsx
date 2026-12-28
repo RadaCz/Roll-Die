@@ -99,8 +99,8 @@ describe('playtest-6 — Odloženo / Deferred hidden (cs)', () => {
       );
       assertHidden(container.textContent ?? '');
       const section = screen.getByRole('heading', { name: /rasové vlastnosti/i }).closest('section');
-      expect(section?.textContent ?? '').not.toMatch(/trans/i);
-      expect(section?.textContent ?? '').toMatch(/jen v příběhu/i);
+      expect(section?.textContent ?? '').toMatch(/trans/i);
+      expect(section?.textContent ?? '').toMatch(/ovlivňuje postavu/i);
     });
   }
 

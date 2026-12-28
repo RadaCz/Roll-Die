@@ -1303,6 +1303,14 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Tichý strážce ustoupí zvučnému útoku — zakryj si uši a seber vůli.',
   ],
   [
+    /^You enter a four-hour trance instead of sleeping\. You are already at full health and all spell slots are restored\.?$/i,
+    'Místo spánku vstoupíš do čtyřhodinového transu. Máš plné zdraví a všechny kouzelné sloty jsou obnovené.',
+  ],
+  [
+    /^You enter a four-hour trance instead of sleeping\. (.+)$/i,
+    'Místo spánku vstoupíš do čtyřhodinového transu. $1',
+  ],
+  [
     /^You take a long rest and recover (\d+) HP\.?$/i,
     'Dopřeješ si dlouhý odpočinek a obnovíš $1 HP.',
   ],

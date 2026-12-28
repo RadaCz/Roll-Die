@@ -62,8 +62,8 @@
           "name": "Trance",
           "text": "Elves do not sleep; you meditate for 4 hours to gain a long rest.",
           "trait_id": "trance",
-          "modeled": false,
-          "deferred": true
+          "modeled": true,
+          "deferred": false
         }
       ],
       "mvp_playable": true

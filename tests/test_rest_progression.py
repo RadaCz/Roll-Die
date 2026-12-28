@@ -77,6 +77,19 @@ def test_long_rest_restores_hp_and_all_spell_slots_with_facts():
     assert not result.costs_adventure_mana
 
 
+def test_elf_long_rest_uses_trance_without_changing_rest_economy():
+    game = GameEngine(random.Random(8))
+    hero = game.create_character(1, "Lethar", "elf", "wizard")
+    hero.hp -= 2
+
+    result, _ = game.resolve_action(hero, "rest", None)
+
+    assert result.state_changed
+    assert result.rest_facts["rest_method"] == "trance"
+    assert "four-hour trance" in result.events[0].casefold()
+    assert not result.costs_adventure_mana
+
+
 def test_long_rest_restores_slots_even_when_hp_is_full():
     game = GameEngine(random.Random(8))
     hero = hero_for("wizard")
