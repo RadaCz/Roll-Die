@@ -31,8 +31,10 @@ def _hero_at_camp() -> tuple[GameEngine, CharacterState]:
         ("Počkám, až stráž odvrátí zrak.", "stealth"),
         ("Najdu slabé místo v jejich obraně a proklouznu.", "stealth"),
         ("Proplížím se mezi stany.", "stealth"),
+        ("Odvedu pozornost hlídek a proklouznu.", "stealth"),
         ("I'll sneak past them quietly.", "stealth"),
         ("I slip between the tents without a sound.", "stealth"),
+        ("I'll distract the sentries and slip through.", "stealth"),
         ("I wait until the guard looks away, then creep past.", "stealth"),
         ("Zkusím ho přesvědčit, aby nás pustil.", "social"),
         ("Oklamu velitele, že jsem posel z trhu.", "social"),
@@ -55,7 +57,9 @@ def test_classify_bandit_approaches_cs_en(phrase, approach):
     [
         ("Zkusím se kolem nich proplížit.", "bandit.sneak_sentries"),
         ("Počkám, až stráž odvrátí zrak.", "bandit.sneak_sentries"),
+        ("Odvedu pozornost hlídek a proklouznu.", "bandit.sneak_sentries"),
         ("I'll sneak past them quietly.", "bandit.sneak_sentries"),
+        ("I'll distract the sentries and slip through.", "bandit.sneak_sentries"),
         ("Zkusím ho přesvědčit, aby nás pustil.", "bandit.bluff_captain"),
         ("I'll bluff the captain into letting us through.", "bandit.bluff_captain"),
         ("I persuade them to let me pass.", "bandit.bluff_captain"),
@@ -172,6 +176,16 @@ def test_engine_resolves_normalized_sneak_from_open_intent():
     [
         (
             "I use the tent shadows to get past the sentries.",
+            "bandit.sneak_sentries",
+            "Stealth",
+        ),
+        (
+            "Odvedu pozornost hlídek a proklouznu kolem stanů.",
+            "bandit.sneak_sentries",
+            "Stealth",
+        ),
+        (
+            "I'll distract the sentries and slip between the tents.",
             "bandit.sneak_sentries",
             "Stealth",
         ),

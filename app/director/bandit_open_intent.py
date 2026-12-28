@@ -36,6 +36,8 @@ _ACTION_INTIMIDATE = "intimidate the bandit captain"
 _STEALTH_VERB_RE = re.compile(
     r"(?:sneak|stealth|creep|slip|proklouzn|proplíž|propliz|plíž|pliz|"
     r"vyhnout|vyhn|avoid|tiše|tise|quietly|silent|"
+    r"distract|draw.{0,18}(?:attention|eyes)|odved\w*\s+pozornost|"
+    r"odl[aá]kat\w*|"
     r"počk|pock|wait.{0,24}(?:guard|stráž|straz|hlíd|hlid)|"
     r"odvrátí zrak|odvrati zrak|look away|"
     r"mezi stany|between (?:the )?tents|"
