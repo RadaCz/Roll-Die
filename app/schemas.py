@@ -72,6 +72,11 @@ class ActionResponse(BaseModel):
     # Paid-currency fields. Defaulted so clients written before the ledger work.
     energy_tenths: int = 0
     energy: float = 0.0
+    # Final ledger outcome for this turn. These are zero for Lite, rejected,
+    # clarification, and no-op turns; the UI must never infer a charge from a
+    # changed balance alone.
+    energy_charged_tenths: int = 0
+    energy_refunded_tenths: int = 0
     tier: str = "normal"
     # "narrated" when the LLM wrote the prose, "fallback" when it was
     # unreachable and deterministic framing was used instead. The turn itself is

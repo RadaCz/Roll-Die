@@ -494,6 +494,23 @@ async def reconcile_narrator_billing(
     net_charged = charged_tenths - refunded
     response.energy_tenths = balance
     response.energy = economy.to_units(balance)
+    response.energy_charged_tenths = net_charged
+    response.energy_refunded_tenths = refunded
+    # Streaming clients receive the finalized response in the `complete`
+    # frame, while idempotent retries read the persisted receipt. Keep both
+    # paths on the same ledger truth after narration reconciliation.
+    if receipt_key:
+        async with Session() as session:
+            receipt = await session.get(ActionReceipt, receipt_key)
+            if receipt is not None:
+                stored = decode_state(receipt.response)
+                stored["energy_tenths"] = response.energy_tenths
+                stored["energy"] = response.energy
+                stored["energy_charged_tenths"] = net_charged
+                stored["energy_refunded_tenths"] = refunded
+                stored["narration_status"] = narration_status
+                receipt.response = encode_state(stored)
+                await session.commit()
     record_turn_billing(
         character_id,
         billing_tier=billing_tier,
@@ -1571,7 +1588,14 @@ async def action_stream(
         if replayed:
             yield sse_message(
                 "complete",
-                {"narration": response.narration, "narration_status": response.narration_status},
+                {
+                    "narration": response.narration,
+                    "narration_status": response.narration_status,
+                    "energy_tenths": response.energy_tenths,
+                    "energy": response.energy,
+                    "energy_charged_tenths": response.energy_charged_tenths,
+                    "energy_refunded_tenths": response.energy_refunded_tenths,
+                },
             )
             return
 
@@ -1643,6 +1667,8 @@ async def action_stream(
                     "narration_status": response.narration_status,
                     "energy_tenths": response.energy_tenths,
                     "energy": response.energy,
+                    "energy_charged_tenths": response.energy_charged_tenths,
+                    "energy_refunded_tenths": response.energy_refunded_tenths,
                 },
             )
             return
@@ -1690,6 +1716,8 @@ async def action_stream(
                 "narration_status": status,
                 "energy_tenths": response.energy_tenths,
                 "energy": response.energy,
+                "energy_charged_tenths": response.energy_charged_tenths,
+                "energy_refunded_tenths": response.energy_refunded_tenths,
             },
         )
 

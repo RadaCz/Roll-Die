@@ -193,6 +193,8 @@ def test_stream_all_providers_fail_before_first_token_refunds_once(auth, monkeyp
     assert complete is not None
     payload = json.loads(complete.group(1))
     assert payload["narration_status"] == "fallback"
+    assert payload["energy_charged_tenths"] == 0
+    assert payload["energy_refunded_tenths"] == economy.turn_cost("normal")
 
     async def balances():
         async with Session() as session:

@@ -344,6 +344,8 @@ def test_action_charges_energy_and_reports_balance(auth, monkeypatch):
     assert data["narration_status"] == "narrated"
     assert data["energy_tenths"] == 990
     assert data["energy"] == 99.0
+    assert data["energy_charged_tenths"] == 10
+    assert data["energy_refunded_tenths"] == 0
     assert data["tier"] == "normal"
 
 
@@ -362,7 +364,10 @@ def test_paid_narration_fallback_writes_refund_ledger(auth, monkeypatch):
         f"/characters/{character['id']}/actions", json={"action": "look around"}, headers=auth
     )
     assert response.status_code == 200
-    assert response.json()["energy_tenths"] == 1000
+    data = response.json()
+    assert data["energy_tenths"] == 1000
+    assert data["energy_charged_tenths"] == 0
+    assert data["energy_refunded_tenths"] == 10
 
     async def refunds():
         async with Session() as session:
@@ -394,6 +399,8 @@ def test_paid_narration_fallback_refunds_commit_hold(auth, monkeypatch):
     data = response.json()
     assert data["narration_status"] == "fallback"
     assert data["energy_tenths"] == 1000
+    assert data["energy_charged_tenths"] == 0
+    assert data["energy_refunded_tenths"] == 10
 
 
 def test_lite_action_reports_offline_narration_status(auth):
@@ -402,8 +409,11 @@ def test_lite_action_reports_offline_narration_status(auth):
         f"/characters/{character['id']}/actions", json={"action": "look around"}, headers=auth
     )
     assert response.status_code == 200
-    assert response.json()["narration_status"] == "offline"
-    assert response.json()["energy_tenths"] == 1000
+    data = response.json()
+    assert data["narration_status"] == "offline"
+    assert data["energy_tenths"] == 1000
+    assert data["energy_charged_tenths"] == 0
+    assert data["energy_refunded_tenths"] == 0
 
 
 def test_pro_tier_is_rejected(auth):
