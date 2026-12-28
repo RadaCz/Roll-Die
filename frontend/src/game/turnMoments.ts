@@ -6,6 +6,7 @@ export interface LevelUpNotice {
   levelUpGained?: boolean;
   classFeatures?: string[];
   classFeaturesDeferred?: string[];
+  newSpells?: string[];
   spellSlotSummary?: string;
   abilityScoreImprovements?: AbilityScoreImprovementFact[];
   expertiseAdded?: string[];
@@ -27,6 +28,7 @@ export interface LevelUpFacts {
   hp_gained?: number;
   class_features_gained?: string[];
   class_features_deferred?: string[];
+  new_spells?: string[];
   max_spell_slots?: Record<string, number>;
   ability_score_improvements?: AbilityScoreImprovementFact[];
   expertise_added?: string[];
@@ -68,6 +70,7 @@ export function noticeFromLevelUp(
     notice.classFeatures = facts.class_features_gained?.length
       ? [...facts.class_features_gained]
       : undefined;
+    notice.newSpells = facts.new_spells?.length ? [...facts.new_spells] : undefined;
     notice.spellSlotSummary = spellSlotSummary;
   } else if (hasLevelUp) {
     notice.spellSlotSummary = spellSlotSummary;

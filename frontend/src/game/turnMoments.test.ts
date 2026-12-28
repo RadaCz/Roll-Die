@@ -27,6 +27,7 @@ describe('turnMoments', () => {
       level: 2,
       hpGained: 8,
       classFeatures: undefined,
+      newSpells: undefined,
       spellSlotSummary: undefined,
     });
     expect(noticeFromLevelUp(before, after)).toEqual({
@@ -35,5 +36,18 @@ describe('turnMoments', () => {
       spellSlotSummary: undefined,
     });
     expect(noticeFromLevelUp(before, before)).toBeNull();
+  });
+
+  it('carries newly learned or prepared spells into the level-up notice', () => {
+    const before = baseCharacter({ level: 1, max_hp: 10 });
+    const after = baseCharacter({ level: 2, max_hp: 18 });
+    expect(noticeFromLevelUp(before, after, {
+      new_level: 2,
+      hp_gained: 8,
+      new_spells: ['Magic Missile', 'Shield'],
+    })).toMatchObject({
+      level: 2,
+      newSpells: ['Magic Missile', 'Shield'],
+    });
   });
 });

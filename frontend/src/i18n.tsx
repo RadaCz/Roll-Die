@@ -1578,6 +1578,7 @@ const cs: Record<string, string> = {
   'Action: gain {distance} more movement this turn.':
     'Akce: získáš dalších {distance} pohybu v tomto tahu.',
   'Spell slots: {summary}.': 'Kouzelné sloty: {summary}.',
+  'New spells learned or prepared: {list}.': 'Nová naučená nebo připravená kouzla: {list}.',
   'Divine Intervention': 'Božský zásah',
   'Death Ward': 'Ochrana před smrtí',
   'The first drop to 0 HP leaves you at 1 HP, then the ward ends.': 'První pád na 0 životů tě nechá na 1 životě a ochrana skončí.',

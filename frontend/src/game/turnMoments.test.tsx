@@ -117,6 +117,29 @@ describe('LevelUpModal ability improvement', () => {
     expect(screen.getByText('Constitution increased maximum and current HP by 4.')).toBeInTheDocument();
     expect(screen.getByText('Defense changed from 16 to 17.')).toBeInTheDocument();
   });
+
+  it('shows newly learned spells in English and translates their names in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={{
+            level: 2,
+            hpGained: 6,
+            newSpells: ['Magic Missile', 'Shield'],
+            spellSlotSummary: 'L1×3',
+          }}
+          character={character({ pending_ability_score_improvement: false })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText('Nová naučená nebo připravená kouzla: Magická střela, Magický štít.')).toBeInTheDocument();
+  });
 });
 
 describe('noticeFromLevelUp', () => {
