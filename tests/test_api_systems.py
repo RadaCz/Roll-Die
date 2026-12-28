@@ -235,7 +235,7 @@ def test_combat_calculator_rejects_empty_party():
 
 
 def test_economy_endpoint_reports_starting_balance(auth):
-    from app.ai.registry import narration_gateway_for
+    from app.ai.registry import has_external_paid_narration_provider
     from app.settings import get_settings
 
     response = client.get("/economy", headers=auth)
@@ -247,7 +247,10 @@ def test_economy_endpoint_reports_starting_balance(auth):
     assert data["tier"] == "lite"
     tier_keys = {tier["key"] for tier in data["tiers"]}
     assert "lite" in tier_keys
-    if narration_gateway_for(get_settings()).providers:
+    # Local Ollama is useful for narration development but must not unlock
+    # paid Normal billing.  The endpoint intentionally exposes Normal only
+    # when an external provider can incur a real API cost.
+    if has_external_paid_narration_provider(get_settings()):
         assert "normal" in tier_keys
         assert "pro" not in tier_keys
     else:
