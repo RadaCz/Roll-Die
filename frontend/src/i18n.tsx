@@ -146,6 +146,8 @@ const cs: Record<string, string> = {
     'Prozkoumání projde scénu — mohou vyjít stopy, kořist i boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.':
     'Až budeš připraven, prozkoumej sklep — mohou se ukázat stopy, mince i nebezpečí. Cestovní čipy otevřou cestu ke Caldusovi ve svatyni.',
+  'A sealed stone panel waits in this cellar — choose a class approach or inspect it, then use a travel chip to reach Caldus at the shrine.':
+    'V tomhle sklepě čeká kamenná deska — zvol přístup své třídy nebo prozkoumej sklep, pak použij cestovní čip ke Caldusovi ve svatyni.',
   'Search the area for tracks, coin, or trouble':
     'Prohledej okolí — stopy, mince nebo nebezpečí',
   'Got it': 'Rozumím',

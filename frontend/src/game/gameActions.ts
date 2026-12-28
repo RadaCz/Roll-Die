@@ -2175,9 +2175,12 @@ export function firstSessionPlayHint(
     return classHint ? `${classHint} ${base}` : base;
   }
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
-    const base = t(
-      'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.',
-    );
+    const panelOffered = (character.scene_package?.interactions ?? []).some(({ interaction_id }) => (
+      interaction_id === 'cellar.inspect_panel' || interaction_id.startsWith('cellar.panel_')
+    ));
+    const base = t(panelOffered
+      ? 'A sealed stone panel waits in this cellar — choose a class approach or inspect it, then use a travel chip to reach Caldus at the shrine.'
+      : 'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.');
     return classHint ? `${classHint} ${base}` : base;
   }
   if (character.location === 'The Whispering Cellar') {

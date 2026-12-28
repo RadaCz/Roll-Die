@@ -117,6 +117,26 @@ describe('firstSessionPlayHint', () => {
     expect(hint).not.toMatch(/coins or danger —/i);
   });
 
+  it('prefers the authored panel choice over generic survey when the scene offers it', () => {
+    const hint = firstSessionPlayHint(
+      {
+        ...cellarHero,
+        scene_package: {
+          schema_version: 1,
+          content_version: 'chapter_one_slice_v1',
+          scene_id: 'cellar',
+          location_id: cellarHero.location,
+          ui_suggestions: [],
+          interactions: [{ interaction_id: 'cellar.inspect_panel', label: 'Inspect the stone panel', category: 'inspect' }],
+        },
+      },
+      t,
+    );
+    expect(hint).toMatch(/sealed stone panel/i);
+    expect(hint).toMatch(/class approach|inspect it/i);
+    expect(hint).not.toMatch(/tracks, coin, or danger/i);
+  });
+
   it('localizes the first-session Sunken Corridor hint for CS', () => {
     const t = csTWrapper();
     const hint = firstSessionPlayHint(
