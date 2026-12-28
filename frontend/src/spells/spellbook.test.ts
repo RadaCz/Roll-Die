@@ -14,6 +14,7 @@ import {
   slotAvailableForSpell,
   spellEffectModeledForPlay,
   spellCreationSupport,
+  heroSceneUtilitySpellRows,
   spellEngineKind,
   spellPickerBlockReasonKey,
   spellPickerDamageBadge,
@@ -64,6 +65,12 @@ describe('spellbook', () => {
     expect(spellCreationSupport(spells[0])).toBe('modeled');
     expect(spellCreationSupport(spells[3])).toBe('scene_utility');
     expect(spellCreationSupport(spells[1])).toBe('reference_only');
+  });
+
+  it('keeps Detect Magic visible as a scene utility outside its active scene', () => {
+    const cleric = { ...wizard, character_class: 'cleric', known_spells: ['Detect Magic'], prepared_spells: ['Detect Magic'] };
+    expect(heroSceneUtilitySpellRows(cleric, [spells[3]])).toHaveLength(1);
+    expect(heroStoryOnlySpellRows(cleric, [spells[3]])).toHaveLength(0);
   });
 
   it('detects caster vs martial', () => {

@@ -1,6 +1,6 @@
 import { spellEconomySlot } from '../combat/combatEconomy';
 import type { Character, Spell } from '../types';
-import { spellEffectModeledForPlay, spellSlotsRemainingAtOrAbove } from './spellbook';
+import { spellCreationSupport, spellEffectModeledForPlay, spellSlotsRemainingAtOrAbove } from './spellbook';
 
 /** Section lead — same on mobile sheet and desktop character view. */
 export const SPELL_SECTION_LEAD =
@@ -29,6 +29,9 @@ export function spellPickerSlotBadge(
 
 export function spellCostLabel(spell: Spell, t: (key: string) => string, character?: Character): string {
   if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
+    if (spellCreationSupport(spell) === 'scene_utility') {
+      return t('Scene utility — uses a level {level} spell slot').replace('{level}', String(spell.level));
+    }
     return t('Rulebook only — not castable yet');
   }
   if (spell.level === 0) {
@@ -47,6 +50,9 @@ export function spellWorksInPlayLabel(spell: Spell, character: Character, t: (ke
 
 export function spellEffectSupportLine(spell: Spell, t: (key: string) => string, character?: Character): string {
   if (!spell.effect_modeled && !(character && spellEffectModeledForPlay(character, spell))) {
+    if (spellCreationSupport(spell) === 'scene_utility') {
+      return t('Scene utility — resolves in supported adventure locations.');
+    }
     return t('Rulebook only — casting does not change the game yet.');
   }
   if (spell.level === 0) {

@@ -352,9 +352,18 @@ export function heroModeledSpellRows(character: Character, spells: Spell[]): Her
   return heroSpellRows(character, spells).filter(row => spellEffectModeledForPlay(character, row.spell));
 }
 
+/** Supported scene utilities that are known but not usable in the current scene. */
+export function heroSceneUtilitySpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
+  return heroSpellRows(character, spells).filter(
+    row => spellCreationSupport(row.spell) === 'scene_utility' && !spellEffectModeledForPlay(character, row.spell),
+  );
+}
+
 /** Story / SRD catalog entries the hero knows but the engine does not cast yet. */
 export function heroStoryOnlySpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
-  return heroSpellRows(character, spells).filter(row => !spellEffectModeledForPlay(character, row.spell));
+  return heroSpellRows(character, spells).filter(
+    row => spellCreationSupport(row.spell) === 'reference_only',
+  );
 }
 
 export type CastBlockReasonKey =

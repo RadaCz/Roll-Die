@@ -474,6 +474,9 @@ const cs: Record<string, string> = {
   'Combat-modeled spells are ready for fights. Scene utility spells work in specific authored locations; catalogue-only spells are reference until support is added.':
     'Kouzla s bojovým modelem jsou připravená do střetů. Scénické utility fungují na konkrétních místech příběhu; katalogová kouzla jsou jen reference, dokud nepřibude podpora.',
   'Scene utility': 'Scénická utilita',
+  'Scene utilities': 'Scénické utility',
+  'Scene utility — uses a level {level} spell slot': 'Scénická utilita — spotřebuje slot úrovně {level}',
+  'Scene utility — resolves in supported adventure locations.': 'Scénická utilita — vyřeší se na podporovaných místech dobrodružství.',
   'Level 1': 'Úroveň 1',
   'STEP 8 · IDENTITY': 'KROK 8 · IDENTITA',
   'Name and campaign tone': 'Jméno a nálada kampaně',

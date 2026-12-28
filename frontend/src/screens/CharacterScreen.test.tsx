@@ -257,6 +257,31 @@ describe('CharacterScreen V2', () => {
     expect(screen.getAllByText('Magic Missile').length).toBeGreaterThanOrEqual(1);
   });
 
+  it('keeps a supported scene utility visible when no combat spell is ready', () => {
+    const cleric: Character = {
+      ...hero,
+      character_class: 'cleric',
+      known_spells: ['Detect Magic'],
+      prepared_spells: ['Detect Magic'],
+      spell_slots: { 1: 1 },
+      max_spell_slots: { 1: 1 },
+      spellcasting_ability: 'wis',
+    };
+    render(
+      <LocaleProvider>
+        <CharacterScreen
+          character={cleric}
+          characters={[cleric]}
+          spells={[{ name: 'Detect Magic', level: 1, school: 'divination', range: 'Self', text: 'Sense magic.', effect_modeled: false }]}
+          onSelect={() => {}}
+          onCreate={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('character-spell-scene-utility-list')).toHaveTextContent(/Detect Magic/);
+    expect(screen.getByTestId('character-spell-scene-utility-list')).toHaveTextContent(/Scene utility|Scénická utilita/);
+  });
+
   it('shows darkvision range in meters and narrative hint on the character sheet (cs)', () => {
     localStorage.setItem('app_locale', 'cs');
     const elf: Character = {

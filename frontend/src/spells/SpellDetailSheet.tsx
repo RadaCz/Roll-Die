@@ -6,9 +6,11 @@ import {
   castBlockReasonKey,
   CAST_BLOCK_MESSAGES,
   spellEffectModeledForPlay,
+  spellCreationSupport,
   spellEngineKind,
 } from './spellbook';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
+import { SpellSceneUtilityTag } from './SpellSceneUtilityTag';
 import { displaySpellCastingTime, displaySpellDescription, displaySpellName, displaySpellRange } from './spellDisplay';
 import { spellEffectSupportLine } from './spellPlayerCopy';
 
@@ -41,6 +43,8 @@ export function SpellDetailSheet({
   const kind = spellEngineKind(spell, character);
   const action = buildCastAction(character, spell.name);
   const canCast = block === null;
+  const sceneUtilityUnavailable = spellCreationSupport(spell) === 'scene_utility'
+    && !spellEffectModeledForPlay(character, spell);
 
   return (
     <div className="inventory-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="spell-detail-title" onClick={() => !busy && onClose()}>
@@ -48,7 +52,12 @@ export function SpellDetailSheet({
         <p className="spellbook-detail-eyebrow">{spell.level === 0 ? t('Cantrip') : `${t('Level')} ${spell.level}`}</p>
         <h2 id="spell-detail-title">
           {displaySpellName(spell.name, locale, t)}
-          {!spellEffectModeledForPlay(character, spell) && (
+          {sceneUtilityUnavailable ? (
+            <>
+              {' '}
+              <SpellSceneUtilityTag className="char-v2-tag info spell-detail-tag" />
+            </>
+          ) : !spellEffectModeledForPlay(character, spell) && (
             <>
               {' '}
               <SpellNarrativeOnlyTag className="char-v2-tag warn spell-detail-tag" />

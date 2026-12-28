@@ -8,6 +8,7 @@ import {
   castBlockReasonKey,
   heroModeledSpellRows,
   heroSpellRows,
+  heroSceneUtilitySpellRows,
   heroStoryOnlySpellRows,
   isCasterClass,
   modeledCombatSpells,
@@ -17,6 +18,7 @@ import {
 } from './spellbook';
 import { SpellDetailSheet } from './SpellDetailSheet';
 import { SpellNarrativeOnlyTag } from './SpellNarrativeOnlyTag';
+import { SpellSceneUtilityTag } from './SpellSceneUtilityTag';
 import { displaySpellName, displaySpellRange } from './spellDisplay';
 import {
   SPELLBOOK_SLOTS_NOTE,
@@ -39,6 +41,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
   const [selected, setSelected] = useState<Spell | null>(null);
   const rows = useMemo(() => heroSpellRows(character, spells), [character, spells]);
   const modeledRows = useMemo(() => heroModeledSpellRows(character, spells), [character, spells]);
+  const sceneUtilityRows = useMemo(() => heroSceneUtilitySpellRows(character, spells), [character, spells]);
   const storyRows = useMemo(() => heroStoryOnlySpellRows(character, spells), [character, spells]);
   const modeledReady = useMemo(() => modeledCombatSpells(character, spells), [character, spells]);
   const filterRows = (list: typeof rows) => {
@@ -48,6 +51,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
       `${spell.name} ${spell.school} ${spell.text}`.toLowerCase().includes(q));
   };
   const filteredModeled = useMemo(() => filterRows(modeledRows), [modeledRows, search]);
+  const filteredSceneUtility = useMemo(() => filterRows(sceneUtilityRows), [sceneUtilityRows, search]);
   const filteredStory = useMemo(() => filterRows(storyRows), [storyRows, search]);
 
   const preparedRows = filteredModeled.filter(row => row.prepared);
@@ -152,6 +156,38 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
     );
   };
 
+  const renderSceneUtilityGroup = (title: string, items: typeof rows) => {
+    if (!items.length) return null;
+    return (
+      <section className="spellbook-group spellbook-group-scene-utility" aria-label={title}>
+        <h3 className="spellbook-group-title">{title}</h3>
+        <ul className="spellbook-list">
+          {items.map(({ spell, known, prepared }) => (
+            <li key={spell.name}>
+              <button
+                type="button"
+                className="spellbook-row catalog-only"
+                onClick={() => setSelected(spell)}
+              >
+                <span className="spellbook-level">{spell.level === 0 ? 'C' : spell.level}</span>
+                <span className="spellbook-row-copy">
+                  <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                  <small>{t(titleCase(spell.school))} · {displaySpellRange(spell.range, locale)}</small>
+                </span>
+                <span className="spellbook-badges">
+                  {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                  {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
+                  <SpellSceneUtilityTag />
+                </span>
+                <IconChevron className="spellbook-row-chevron" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  };
+
   return (
     <div className="spellbook-panel">
       <div className="spellbook-slots-card">
@@ -181,13 +217,14 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
       ) : (
         renderGroup(t('Castable spells'), spontaneousRows.length ? spontaneousRows : filteredModeled)
       )}
+      {renderSceneUtilityGroup(t('Scene utilities'), filteredSceneUtility)}
       {filteredStory.length > 0 ? (
         <details className="spellbook-story-details">
           <summary>{t('Story-only catalog')} ({filteredStory.length})</summary>
           {renderStoryGroup(t('Story-only catalog'), filteredStory)}
         </details>
       ) : null}
-      {!filteredModeled.length && !filteredStory.length && (
+      {!filteredModeled.length && !filteredSceneUtility.length && !filteredStory.length && (
         <p className="empty-note">{t('No spells match that search.')}</p>
       )}
       {selected && (

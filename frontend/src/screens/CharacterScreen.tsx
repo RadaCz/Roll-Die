@@ -31,6 +31,7 @@ import {
   CAST_BLOCK_MESSAGES,
   castBlockReasonKey,
   heroModeledSpellRows,
+  heroSceneUtilitySpellRows,
   heroSpellRows,
   heroStoryOnlySpellRows,
 } from '../spells/spellbook';
@@ -41,6 +42,7 @@ import {
   spellWorksInPlayLabel,
 } from '../spells/spellPlayerCopy';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
+import { SpellSceneUtilityTag } from '../spells/SpellSceneUtilityTag';
 import { CharacterSpellChipGrid } from '../character/CharacterSpellChipGrid';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -112,6 +114,10 @@ export function CharacterScreen({
     () => (character ? heroStoryOnlySpellRows(character, spells) : []),
     [character, spells],
   );
+  const sceneUtilitySpellRows = useMemo(
+    () => (character ? heroSceneUtilitySpellRows(character, spells) : []),
+    [character, spells],
+  );
   const modeledCantripRows = useMemo(
     () => modeledSpellRows.filter(row => row.spell.level === 0),
     [modeledSpellRows],
@@ -171,6 +177,28 @@ export function CharacterScreen({
     heading?.scrollIntoView({ block: 'start' });
     heading?.focus({ preventScroll: true });
   };
+  const sceneUtilityDetails = sceneUtilitySpellRows.length > 0 ? (
+    <details className="char-v2-spell-story-details">
+      <summary>{t('Scene utilities')} ({sceneUtilitySpellRows.length})</summary>
+      <ul className="char-v2-spell-list" data-testid="character-spell-scene-utility-list">
+        {sceneUtilitySpellRows.map(({ spell, known, prepared }) => (
+          <li key={spell.name} className="char-v2-spell-row muted">
+            <div className="char-v2-spell-head">
+              <strong>{displaySpellName(spell.name, locale, t)}</strong>
+              <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+            </div>
+            <p className="char-v2-spell-text">{displaySpellDescription(spell.name, spell.text || t('No description in the reference yet.'), locale)}</p>
+            <div className="char-v2-spell-tags">
+              {known && <span className="char-v2-tag">{t('Known')}</span>}
+              {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+              <span className="char-v2-tag">{spellCostLabel(spell, t, character)}</span>
+              <SpellSceneUtilityTag />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : null;
 
   return (
     <section
@@ -612,7 +640,10 @@ export function CharacterScreen({
               {t(SPELL_SECTION_LEAD)}
             </p>
             {modeledSpellRows.length === 0 ? (
-              <p className="empty-note">{t('No modeled combat spells are ready.')}</p>
+              <>
+                <p className="empty-note">{t('No modeled combat spells are ready.')}</p>
+                {sceneUtilityDetails}
+              </>
             ) : (
               <>
                 <CharacterSpellChipGrid
@@ -678,6 +709,7 @@ export function CharacterScreen({
                 </details>
               </>
             )}
+            {modeledSpellRows.length > 0 ? sceneUtilityDetails : null}
             {storySpellRows.length > 0 ? (
               <details className="char-v2-spell-story-details">
                 <summary>{t('Story-only catalog')} ({storySpellRows.length})</summary>
