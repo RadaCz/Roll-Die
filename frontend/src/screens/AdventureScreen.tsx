@@ -318,11 +318,27 @@ export function AdventureScreen(props: PlayScreenProps) {
       })
       : null;
     for (const node of observed) observer?.observe(node);
+    // On narrow Chromium viewports the webfont can finish after the first
+    // layout effect. That changes wrapping in the compact situation card
+    // without necessarily resizing the observed children in the same frame.
+    // Re-run the same deterministic anchor calculation once fonts and the
+    // scrollport have settled so the first danger signal remains in the fold.
+    let active = true;
+    const fontsReady = typeof document !== 'undefined' ? document.fonts?.ready : undefined;
+    fontsReady?.then(() => {
+      if (!active) return;
+      alignCompactSituation();
+      requestAnimationFrame(alignCompactSituation);
+    });
+    observer?.observe(scene);
     requestAnimationFrame(() => {
       alignCompactSituation();
       requestAnimationFrame(alignCompactSituation);
     });
-    return () => observer?.disconnect();
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
   }, [events.length, hasPersistentScene, character.id, character.location]);
 
   return (
