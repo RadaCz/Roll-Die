@@ -66,6 +66,9 @@ describe('HomeScreen session recovery hint', () => {
     expect(banner).not.toHaveTextContent('The Whispering Cellar');
     expect(banner?.querySelector('.banner-mark')).toBeNull();
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
+    expect(screen.getByTestId('home-narration-mode')).toHaveTextContent('STORYTELLER MODE');
+    expect(screen.getByTestId('home-narration-mode')).toHaveTextContent('Lite');
+    expect(screen.getByTestId('home-narration-mode')).toHaveTextContent('Free offline storyteller');
     expect(screen.getByText(/Lite storyteller is free/i)).toBeInTheDocument();
     expect(screen.getByText(/scene action|záložka Hra|scénovou akci/i)).toBeInTheDocument();
   });

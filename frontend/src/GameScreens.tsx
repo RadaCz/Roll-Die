@@ -145,6 +145,15 @@ export function HomeScreen({
             </div>
             <span className="level-chip home-fantasy-level">{t('LV.')} {character.level}</span>
           </div>
+          {economy && (
+            <div className="home-narration-mode" data-testid="home-narration-mode" role="status">
+              <span className="eyebrow">{t('STORYTELLER MODE')}</span>
+              <strong>{t(liteOnlyNarration ? 'Lite' : 'Normal')}</strong>
+              <span>{t(liteOnlyNarration
+                ? 'Free offline storyteller — no narrator credits charged.'
+                : 'Narrator credits may be used for changed story turns.')}</span>
+            </div>
+          )}
           {spineProgress && spineProgress.total > 0 && (
             <div
               className="home-campaign-spine-progress home-campaign-spine-progress-prominent"
