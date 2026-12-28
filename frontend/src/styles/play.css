@@ -7522,6 +7522,16 @@
     max-height: 100px !important;
   }
 
+  /* The first fold must expose the danger signal even when the authored
+   * sentence wraps on a 320px phone. Keep its meaning, reduce only its
+   * presentation height; the full text remains in Scene details. */
+  .adventure-screen.play-chapter-one-layout:not(.play-has-story-beat) .play-situation-compact-closed-row .play-situation-risk {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+
   .adventure-screen .explore-dice-onboarding p {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -7640,6 +7650,14 @@
 
   .adventure-screen.play-chapter-one-layout .composer-field-immersive {
     min-height: 34px !important;
+  }
+
+  /* When the keyboard owns the visual viewport, the player is composing a
+   * free-form action. Keep the input and action menu reachable, but remove
+   * the suggestion deck from that cramped viewport instead of pushing the
+   * composer behind Telegram's bottom navigation. */
+  .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-scroll {
+    display: none !important;
   }
 
   .adventure-screen.play-chapter-one-layout .suggested-actions-row .suggested-chip-secondary,
