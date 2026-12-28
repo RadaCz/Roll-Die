@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-28 — roles and CI-sync boundaries reconciled after the progression/mobile slices. The queue remains [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); exact tip and CI remain evidence in STATE/GitHub, not in this index.
+**Last aligned:** 2026-12-28T22:08Z — active product truth re-baselined after the onboarding/mobile slices. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list; exact tip and CI remain evidence in STATE/GitHub, not in this index.
 
 ---
 
@@ -13,7 +13,7 @@
 2. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — sole execution order
 3. [`design/GDD.md`](../design/GDD.md) — before product/code
 
-**This file** indexes living vs historical docs. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) = CI/tip evidence only. UI: open `docs/product-reality-check-screenshots/` + fantasy target plate.
+**This file** indexes roles only. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) = current tip/CI/evidence; [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) = risk orientation; neither is a second queue. UI screenshots and competitor references are evidence/reference, not priority.
 
 **Pravidlo:** kód + CI + STATE > všechno ostatní.
 
@@ -21,17 +21,17 @@
 
 ## Sole product lead (do not invent a parallel track)
 
-**Coding agents:** Complete Player Experience across the existing campaign and later adventures: finish the largest integrated player gap on the existing engine, with truthful mechanics, UI and persistence. Do not invent a parallel queue or use this index as a backlog. Live stage tip: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Product definition: [`design/GDD.md`](../design/GDD.md).
+**Coding agents:** Follow [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) and finish the largest integrated player gap on the existing engine, with truthful mechanics, UI and persistence. Do not use this index, a handoff, a sprint file, or an archive document as a backlog. Product definition: [`design/GDD.md`](../design/GDD.md).
 
 **Humans (before closed invites):** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`). Invite/release gate — does **not** block nightly coding.
 
-**Then:** closed invites (Lite free) → Normal DM monetization → fantasy UI feel polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.
+**Then:** closed invites (Lite free) → Normal DM monetization. Fantasy polish is only active when it blocks the alpha path; otherwise it is deferred.
 
 **Freeze (rooms/non-goals only):** new locations, further Open Intent room modules, GEN-1, parallel action engines — **not** class/spell/economy/inventory MVP playability.
 
 Alpha Stage A–C Mini App slices and the later Green Hand/Echo continuity are evidence-backed product slices, not a claim that Telegram WebView or independent-player acceptance is complete. Friends-play blind spots stay human-gated.
 
-**Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*` may cite old HEAD/CI — prefer STATE + CANONICAL + this map; do not mass-delete sprint history.
+**Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*`, old handoffs, `ROADMAP.md`, `PROJECT_BRAIN.md`, and `docs/archive/**` may cite old HEAD/CI or old priorities. Prefer code/exact CI, STATE, CANONICAL_PRIORITY, and this map; do not mass-delete history.
 
 ---
 

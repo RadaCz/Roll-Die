@@ -2,20 +2,23 @@
 
 Live operational handoff. Vision, scope, and development order: [`design/GDD.md`](../design/GDD.md). This file records the branch tip and what is verified. It does not restate the GDD.
 
-## Snapshot
+## Snapshot — reconciled 2026-12-28T22:08Z
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
+| **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | **`be2eac4f`** (harness gate repair; push pending) |
+| **Origin tip** | **`34f6447499686bd14468be480209fe57514ba6ce`** |
+| **Product HEAD before this re-baseline** | **`8a3d1958b5d713fd17532e328d0a89acbf0e7166`** (onboarding WIP committed locally; the re-baseline commit is local and not pushed) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (poll before green claims)** | **`8d854fe1`** [51657935404](https://github.com/RadaCz/DoupeDraka/actions/runs/51657935404) **failure** (contract pytest allowlist); **`375172e3`** [51658021497](https://github.com/RadaCz/DoupeDraka/actions/runs/51658021497) **failure** (same); repair **`be2eac4f`** — poll after push; prior green **`5e76d30d`** / [51655549066](https://github.com/RadaCz/DoupeDraka/actions/runs/51655549066). |
-| **Local CPE evidence** | Full backend: **3801 passed, 6 skipped**, with Starlette warnings promoted to errors; combat contract matrix plus related reject/reaction suites: **69 passed**; frontend typecheck green; Green Hand visual slice **13 passed**; pinned same-hero UI continuation **1 passed**; clean first-run UI continuation **1 passed** with no `/__e2e/` mutation calls; Playwright harness **0 errors / 0 warnings**. WebView **not claimed**. |
+| **CI (exact SHA)** | Run **#2031** (`52390342942`) on `34f64474` is **in progress**; do not claim green or push another SHA. |
+| **Local CPE evidence** | Frontend **137 files / 1267 tests passed**, typecheck passed; onboarding targeted tests and action-layout tests passed. Prior backend proof was **4186 passed, 6 skipped** with ResourceWarnings promoted to errors. Current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
-| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED** (machine: `GET /health` `git_sha` + [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py) — owner runs on prod). Invite gates do **not** halt coding **27–30** prep. |
+| **WebView / Railway** | Physical Telegram Android/iOS WebView **not tested**. Railway runtime SHA and real `MINI_APP_URL` **not verified**. These block release claims, not local coding. |
+
+**Authority boundary:** the historical entries below are chronology only. The only active order is [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); do not select work from old rows, old handoffs, or archive text.
 
 ### 2026-12-24 — Poison Spray E2E (Constitution rider chip)
 

@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-25T01:45:00Z |
-| **origin tip (`agent/nightly-development`)** | **`c53af5a2`** — see latest commit on branch |
-| **local HEAD** | **`c53af5a2`** (+ harness WIP movement reload assert) |
-| **CI (`ci.yml`)** | Run **#1819** — `head_sha` **`c53af5a2`** — **success** (ci-as-truth: run 51694717222). |
+| **Last updated (UTC)** | 2026-12-28T22:08:00Z |
+| **origin tip (`agent/nightly-development`)** | **`34f6447499686bd14468be480209fe57514ba6ce`** |
+| **product HEAD before this re-baseline** | **`8a3d1958b5d713fd17532e328d0a89acbf0e7166`** (7 commits ahead; the re-baseline commit is local and not pushed) |
+| **CI (`ci.yml`)** | Run **#2031** — `head_sha` **`34f6447499686bd14468be480209fe57514ba6ce`** — **in progress** (run `52390342942`). |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -40,9 +40,11 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 - **Product:** Telegram Mini App SRD 5.1 adventure — **engine-first**, Open Intent on **existing** rooms, Complete Player Experience (GDD CPE mode).
 - **Branch:** `agent/nightly-development` only for agent commits; `main` = owner promote + Railway.
-- **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — **Phase 0** (blocking) + **four product phases**, each **#1…#n**. Cite **`Phase N #k`**.
-- **Phase order:** **0** process → **1** engine (**#1–#4**) → **2** core loop → **3** platform → **4** proof & human WebView (**Phase 4 #8**).
-- **Now running (CANONICAL one-liner):** **Phase 1 #3–#4** combat beats + tactical rail playpass (reload E2E); **#1** Alembic deferred.
+- **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — the only active execution list. It now uses a short player-impact queue; historical phase rows do not order work.
+- **Phase order:** the current mandatory phase is documentation/product re-baseline. Release evidence (Railway, Telegram WebView, human players) is separate from local coding and does not become a daily gate.
+- **Now running:** documentation/product re-baseline is active. No new product feature starts until the existing authority files contain one truthful baseline. Public alpha is not claimed.
+
+**Authority boundary:** this file records shared memory and evidence, not queue order. Historical notes below are retained for context and cannot override the current canonical priority. `.agent/docs-buffer/**` is coordination-only.
 
 ---
 
@@ -50,30 +52,38 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0 #1–#6** | Process & agent reliability | **shipped** — `be5bad11` / `0189d6dc` |
-| **Phase 1 #1** | Persistence — GH/EW flags | **partial** | `d3899578`; Alembic/backfill open |
-| **Phase 1 #2** | Engine — combat resolver + tactics | **active** | `b272a010` `combat_tactics.economy` |
-| **Phase 1 #3** | Combat beats → CombatMoment | **partial** | `aa536198` combined-turn reload E2E |
-| **Phase 1 #4** | Tactical rail playpass | **active** | battlefield distance reload harness |
-| cross | CI on tip | **#1819** `c53af5a2` **success** | — |
-| cross | Stability gate on red tip | standing | `stability-gate --working-tree` if origin CI red |
-| **Phase 2 #5** | Green Hand content | queued | Behind Phase 1 spine |
+| **Phase 0** | Documentation/product re-baseline | **active now** — this phase must finish before a new product feature |
+| **Phase 1 #1** | Clean organic consequence path in the existing campaign | **next** — no fixture state, prove engine/UI/reload/CZ+EN |
+| **Phase 1 #2** | Onboarding identity and orientation | **local implementation done** — exact CI validation pending |
+| **Phase 1 #3** | Mobile scene/action first-fold readability | **CI validation in progress** — exact run #2031 |
+| **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
+| cross | CI on origin tip | **#2031** on `34f64474` **in progress** (run `52390342942`) — not green; no push |
+| release | Railway + Telegram Android/iOS + unguided players | **not verified** — release evidence, not daily coding queue |
 
 ---
 
-## In progress / just completed
+## Historical notes below
 
-**Just completed (this session):**
+The remainder of this file is preserved chronology and prior handoffs. It is not an active queue. If a historical entry conflicts with the snapshot above or [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md), the current snapshot and canonical priority win.
 
-- **`aa536198`** — Phase 1 **#3** combined-turn outcome chips survive reload (CI **#1818** success).
-- **`7737e3e4`** — Phase 1 **#3** hero `combat_beat_focus` chips (vitest 32 passed).
-- **`63ffeb1b`** — CANONICAL Phase 0 shipped + spine headers.
-- **`7013e16d` / `9adb2f7e`** — PERMANENT_OPERATING_MODE + spawn validator (on origin).
-- **`b272a010`** — Phase 1 **#2** `combat_tactics.economy` API + UI (pytest + vitest green local).
+## In progress / just completed (historical)
+
+**Just completed (living notes; CI sync table above is machine-stale):**
+
+- Baseline **`f13ea190`**: CI **#1933** success. Local Ch1 complete + same-hero journeys passed. Do not re-proof those journeys.
+- Origin tip **`1b43aea2`**: GH/Echo Scene Context approaches. CI **#1938** **failure** (run 51914554637) on `v engine`.
+- Local unpushed: **`492b0533`** Czech GH labels + `v enginu`; **`ba6831ae`** corridor tracks pin.
+- Worker `7333bbc1`: narrowed market-hop WIP (no new SHA). Coordinator independently re-ran related vitest **103/103** and shrine dump still showed Goblin Market travel.
+- Worker `7a3dcd51`: no new SHA. Coordinator independently confirmed bell return + reload vault hook.
+- Worker `ae5f3e7f`: no new SHA. Coordinator independently confirmed vault kobold combat.
+- Worker `628ac706`: no new SHA. Coordinator independently confirmed market prep state.
+- Worker `71fc5af3`: no new SHA. Coordinator independently confirmed character `fd381a90-0863-4ae3-981e-61d894b89f31`: shrine, level 6, hp 27/52, not in combat. Flags: `chapter_one_complete`, `caldus_warden_victory_reported`, `green_hand_quest_accepted`. Event log: travel to Bell Warden's Pit; attacks until Bell Warden 0/38 HP; Caldus report; then Green Hand toll ask. Coordinator independently reloaded CS 390×844 Play: heading *Svatyně zapomenutých*; objective *Silence the false tolls*. Echo Ward not complete.
+- Worker `8b725847`: pushed `dd62094c` (red-tip gate + governance) and `0c3b6c92` (composer quest-travel chips). Coordinator independently: origin=HEAD `0c3b6c92`; hero unchanged shrine L6; vitest **106/106**; pytest green_ci/red_tip **8 passed**; `textBatch1CsUi` forbids `v engine` and current i18n has `v enginu`; CI **#1939 in_progress** on matching SHA — **not** claimed green. Independent Play reload after push: heading *Svatyně zapomenutých*; objective *Silence the false tolls*; primary ledger/Caldus/vault/survey. Engine still exposes `travel.to_goblin_market`, not on primary or More list.
 
 **In progress:**
 
-- Phase 1 **#4** — `movement_remaining_ft` reload playpass E2E (after distance reload **#1819** green).
+- Owner **t727u**. Origin **`1f55f913`** pushed Play/CS/quest/engine progression repair. CI **#1941** in_progress — not green. Saved hero RC T690u: crypt L10, HP 69/94, GH complete, Echo fought. Local uncommitted: Rogue Expertise 6. Do not replay Chapter One. WebView remains a release-claim condition only.
+- Public playable alpha **not** claimed. Do not force-push `main`. Do not push while **#1941** is in flight.
 
 ---
 
@@ -104,7 +114,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 - **No autonomous halt:** open CANONICAL or RADA inventory → workers do not self-stop; only caller **`stop`**; fix environment and continue — [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) § **Standing worker contract (hard — permanent)**.
 - **MiniApp RPG mission (standing):** on every item and session, build toward a quality full-featured Telegram Mini App RPG as a full dev team — player benefit, truly functional slices; not wholesale rewrite — [`PERMANENT_OPERATING_MODE.md`](PERMANENT_OPERATING_MODE.md) § **Owner standing — product mission** · GDD CPE.
 - **Pre-item analysis (standing — hard):** Before **every** queue item, the worker **MUST** use the altitude map, blast-radius assessment, and per-task skills already designed for this repo — agree direction first; avoid fix-up work from skipped analysis. **Every edit:** blast radius first ([`agent-skills/blast-radius-map.md`](agent-skills/blast-radius-map.md) · [`tools/agent_gates.py`](../tools/agent_gates.py) SHARED list · [`.cursor/rules/blast-radius-map.mdc`](../.cursor/rules/blast-radius-map.mdc)). **Skills:** load per task ([`agent-skills/README.md`](agent-skills/README.md) · [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §10). **Altitude / priority:** [`PROJECT_ALTITUDE_MAP.md`](PROJECT_ALTITUDE_MAP.md) (refresh when stale vs tip/CI/queue). No new process — canonical docs only.
-- **No push until tip CI green (hard — owner):** **NEVER** push to `origin/agent/nightly-development` until **`ci.yml`** success on the **current origin tip** `head_sha`; if that run is `pending` / `in_progress`, **wait** before the next push (local work / `ci-fix-only` OK). [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc) § **No push until origin tip CI green**.
+- **Push / CI (t704u):** Never push while origin-tip `ci.yml` is `pending` / `in_progress`. The old “wait for green forever” rule deadlocks a locally verified repair of a red tip; t704u orders that deadlock repaired while keeping in-flight wait, `pre-commit`, `clean-commit`, `local-repro`, and other safety checks.
 - **Read order:** this file → altitude map → CANONICAL (**Phase 0** first) → GDD before product/code.
 - **Worker bootstrap:** [`AGENTS.md`](../AGENTS.md) five ordered steps; handoff cites steps completed.
 - **SOT locks:** `tools/sot_editor_lock.py` — coordinator holds lock; no parallel SOT edits.

@@ -1,7 +1,7 @@
 # CANONICAL.md — which document owns which topic
 
-**Updated:** 2025-12-24 (docs consolidation — 23 files → `docs/archive/historical/`, 7 redirect stubs).  
-**Hierarchy:** code + CI, then [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) for the live tip. [`design/GDD.md`](design/GDD.md) owns vision, scope, the content map, and the development order. This file only names the canonical reference for each topic.
+**Updated:** 2026-12-28T22:08Z (active product/documentation re-baseline).
+**Hierarchy:** code + exact-SHA CI are implementation/build truth. [`design/GDD.md`](design/GDD.md) owns product vision and scope. [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) is the only active execution list. [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) records current tip, CI and evidence; this file only names roles.
 
 ## 1) One source per topic
 
@@ -9,12 +9,13 @@
 |-------|------------------|
 | Vision, scope, content map, development order | [`design/GDD.md`](design/GDD.md) |
 | How to run and build | [`README.md`](README.md) |
-| Milestone timeline | [`ROADMAP.md`](ROADMAP.md) |
-| Orientation index | [`PROJECT_BRAIN.md`](PROJECT_BRAIN.md) |
+| Milestone timeline | [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md) (chronology only); `ROADMAP.md` is orientation/history, not queue |
+| Orientation index | `PROJECT_BRAIN.md` is orientation only, not queue |
 | 40k-foot orientation | [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) |
 | What runs **now** (queue SOT) | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) |
 | Live tip, CI, handoff (no duplicate queue order) | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) |
-| Rada blast-radius detail | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) appendix; archive [`docs/archive/historical/RADA_BUILD_QUEUE.md`](docs/archive/historical/RADA_BUILD_QUEUE.md) |
+| Active execution order | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) only |
+| Blast-radius / operating detail | [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) and scoped rules; historical queue appendices cannot set priority |
 | Process / ladder history | [`docs/archive/historical/EXECUTION_SEQUENCE.md`](docs/archive/historical/EXECUTION_SEQUENCE.md) (stub: `docs/EXECUTION_SEQUENCE.md`) |
 | MERGED 1–10 detail (historical) | [`docs/archive/historical/MERGED_WORK_QUEUE.md`](docs/archive/historical/MERGED_WORK_QUEUE.md) |
 | Player polish plan (not queue) | [`docs/POLISH_PLAN.md`](docs/POLISH_PLAN.md) |
@@ -34,7 +35,7 @@
 | Cloud agent safety | [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](docs/NIGHTLY_CLOUD_AGENT_SETUP.md) |
 | Deploy, staging, agent local test workflow | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 
-`docs/SPRINT_*`, old acceptance packs, [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) (stub → `archive/historical/`), and bodies under [`docs/archive/historical/`](docs/archive/historical/) are **historical**. Do not take a product order from them.
+`docs/SPRINT_*`, old acceptance packs, [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md), `ROADMAP.md`, `PROJECT_BRAIN.md`, old handoffs, and bodies under [`docs/archive/historical/`](docs/archive/historical/) are **historical or orientation-only**. Do not take product order from them. `.agent/docs-buffer/**` is machine/coordination material and is never product authority.
 
 ## 2) Contested terms
 

@@ -165,7 +165,7 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 ### What was attempted and stopped or left unfinished
 
 - **PDF extraction as the rules pipeline.** `data/srd/srd51_*.json` and `srd51_bible_manifest.json` are a section inventory of SRD 5.1 (the manifest names `SRD_CC_v5.1.pdf`, 403 pages). That extract is reference and CI vocabulary. It is not how spells, conditions, equipment, races, classes, monsters, or magic items load at runtime. Resuming the extract for those domains was abandoned in favor of the pin.
-- **Spell-modeling as its own chain.** Overnight work put several spells on one shared beat (Aid, Bless, Sleep, Mage Armor, Spare the Dying, Cure Wounds, Light, Mage Hand, and the pin). The owner then stopped further spell-only commits. Detect Magic is still not a mechanical effect. Sanctuary was modeled in a dirty working tree and **must stay unstaged**: the pin’s condition list has no sanctuary id, and the extract gate fails closed if that id is allowlisted.
+- **Spell-modeling as its own chain.** Overnight work put several spells on one shared beat (Aid, Bless, Sleep, Mage Armor, Spare the Dying, Cure Wounds, Light, Mage Hand, and the pin). The owner then stopped further spell-only commits. Detect Magic is now a bounded Chapter One scene-utility effect; it is not a general detection simulation. Sanctuary was modeled in a dirty working tree and **must stay unstaged**: the pin’s condition list has no sanctuary id, and the extract gate fails closed if that id is allowlisted.
 - **Hybrid / Heroes-of-Might-style combat.** Evaluated. The owner cancelled implementation. It stays evaluate-only. Do not build a second combat UI.
 - **GEN-1, a campaign blueprint generator, a second action engine.** Forbidden. Not the product.
 - **Green-shard drops and a five-green catalog craft as the play line.** Designed, then refused. The honest Chapter One craft is one green from spares the rogue can already find, plus the first shadow’s spark.
@@ -457,7 +457,7 @@ Two design authorities still conflict:
 | Gap | Remediation (one line) |
 |---|---|
 | Vault survey as XP path (helpers used to grind) | Story budget reaches L3 without evidence; UI helpers fail loudly instead of surveying — do not lower Warden gate. |
-| Detect Magic still not a mechanical effect | Model a real scene effect or keep it catalog-only — no fake success. |
+| Detect Magic general simulation | **Bounded/closed for alpha:** it is a Chapter One scene-utility effect, not a general detection simulation. Do not claim broader coverage without a new engine contract. |
 | Sanctuary dirty / unpinned | Keep unstaged until pin + condition contract exist. |
 | Telegram WebView + Railway SHA unverified | Human invite gate; run device + runtime SHA checks before closed invites. |
 | Human playtest not yet recorded | Run 2–3 unguided non-dev sessions; feed clarity/difficulty notes into fixes. |
