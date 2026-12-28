@@ -2597,6 +2597,27 @@
   min-width: 0;
 }
 
+.play-fantasy-screen .suggested-chip-price,
+.play-fantasy-screen .suggested-chip-unaffordable {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 78%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.play-fantasy-screen .suggested-chip-unaffordable,
+.play-fantasy-screen .play-market-trade-unaffordable {
+  color: #e8a29a;
+}
+
+.play-fantasy-screen .play-market-trade-unaffordable {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .play-fantasy-screen .suggested-actions-row button.suggested-chip:hover:not(:disabled),
 .play-fantasy-screen .suggested-actions-row button.suggested-chip-primary {
   border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 78%, transparent);

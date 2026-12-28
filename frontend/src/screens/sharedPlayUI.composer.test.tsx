@@ -112,8 +112,9 @@ describe('Adventure resource status', () => {
 
     const mode = screen.getByTestId('play-narrator-mode');
     expect(mode).toHaveTextContent(/Normal/);
-    expect(mode).toHaveTextContent(/NARRATOR CREDITS|KREDITY VYPRAVĚČE/i);
+    expect(mode).toHaveTextContent(/1\.0\s*⚡/);
     expect(screen.getByText('12.5')).toBeInTheDocument();
+    expect(mode).toHaveAttribute('data-turn-cost', '1.0');
     expect(mode).toHaveAttribute('title', 'Narrator credits may be used for changed story turns.');
   });
 
@@ -135,7 +136,7 @@ describe('Adventure resource status', () => {
     );
 
     expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/Normální/);
-    expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/KREDITY VYPRAVĚČE/);
+    expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/1\.0\s*⚡/);
     localStorage.removeItem('app_locale');
   });
 
@@ -979,6 +980,67 @@ describe('ActionComposer mobile UX', () => {
       '.suggested-actions-row button[data-interaction-id="landing.ask_toll_price"]',
     )).not.toBeNull();
     expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
+  });
+
+  it('shows the authoritative Green Hand price and blocks an unaffordable pay chip', () => {
+    const actions = vi.fn();
+    const landingHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Moonbroken Landing',
+      gold: 3,
+      quest_flags: { green_hand_quest_accepted: true, chapter_one_complete: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'landing.default',
+        location_id: 'The Moonbroken Landing',
+        ui_suggestions: [
+          {
+            interaction_id: 'landing.pay_toll',
+            label_key: 'Pay the Green Hand toll',
+            action: 'pay the Green Hand toll',
+            priority: 80,
+            price_gp: 8,
+            afford: false,
+          },
+          {
+            interaction_id: 'landing.persuade_rell',
+            label_key: 'Talk Rell down from the false toll',
+            action: 'persuade Rell to stand down',
+            priority: 70,
+          },
+        ],
+      },
+    };
+
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={landingHero}
+          spells={[]}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={actions}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    const pay = document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="landing.pay_toll"]',
+    );
+    expect(pay).not.toBeNull();
+    expect(pay).toBeDisabled();
+    expect(pay).toHaveAttribute('data-price-gp', '8');
+    expect(pay).toHaveAttribute('data-afford', 'false');
+    expect(pay).toHaveTextContent(/8 (gp|zl)/i);
+    expect(pay).toHaveAttribute('title', expect.stringMatching(/8 (gp|zl)/i));
+
+    fireEvent.click(pay!);
+    expect(actions).not.toHaveBeenCalled();
   });
 
   it('keeps the landing survey and toll pay verbs on the primary row at the objective', () => {

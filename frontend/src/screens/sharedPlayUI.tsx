@@ -105,6 +105,7 @@ export interface PlayScreenProps {
 function NarratorModeBadge({ economy }: { economy: Economy }) {
   const { t } = useI18n();
   const liteOnly = isLiteOnlyNarration(economy);
+  const selectedTier = economy.tiers.find((tier) => tier.key === economy.tier);
   const tierLabel = economy.tier === 'lite'
     ? t('Lite')
     : economy.tier === 'normal'
@@ -113,6 +114,9 @@ function NarratorModeBadge({ economy }: { economy: Economy }) {
   const modeDescription = liteOnly
     ? t('Free offline storyteller — no narrator credits charged.')
     : t('Narrator credits may be used for changed story turns.');
+  const turnCost = !liteOnly && selectedTier && selectedTier.cost > 0
+    ? selectedTier.cost.toFixed(1)
+    : null;
 
   return (
     <span
@@ -120,10 +124,11 @@ function NarratorModeBadge({ economy }: { economy: Economy }) {
       data-testid="play-narrator-mode"
       title={modeDescription}
       aria-label={`${tierLabel}: ${modeDescription}`}
+      data-turn-cost={turnCost ?? undefined}
     >
       <span className="play-narrator-mode-glyph" aria-hidden="true">{liteOnly ? '◌' : '⚡'}</span>
       <span className="play-narrator-mode-label">{tierLabel}</span>
-      <span className="play-narrator-mode-note">{liteOnly ? t('No cost') : t('NARRATOR CREDITS')}</span>
+      <span className="play-narrator-mode-note">{liteOnly ? t('No cost') : `${turnCost ?? '—'} ⚡`}</span>
     </span>
   );
 }
@@ -553,7 +558,7 @@ export function PlayMarketTradeCard({
             key={chip.action}
             type="button"
             className="play-npc-topic"
-            disabled={busy}
+            disabled={busy || chip.afford === false}
             data-action={chip.action}
             data-price-gp={chip.priceGp ?? undefined}
             data-afford={chip.afford === false ? 'false' : undefined}
@@ -565,6 +570,9 @@ export function PlayMarketTradeCard({
               <span className="tabular-nums" data-testid="play-market-trade-price">
                 {chip.priceGp} {t('gp')}
               </span>
+            ) : null}
+            {chip.afford === false ? (
+              <span className="play-market-trade-unaffordable">{t('Not enough gold')}</span>
             ) : null}
           </button>
         ))}
@@ -1361,6 +1369,16 @@ export function ActionComposer(props: PlayScreenProps) {
     }
   };
 
+  const chipTitle = (chip: PlayActionChip): string | undefined => {
+    if (!chip.action && chip.priceGp == null) return undefined;
+    const action = chip.action ? t(chip.action) : '';
+    const price = chip.priceGp == null ? '' : ` — ${chip.priceGp} ${t('gp')}`;
+    const affordability = chip.afford === false ? ` — ${t('Not enough gold')}` : '';
+    return `${action}${price}${affordability}`.trim();
+  };
+
+  const chipDisabled = (chip: PlayActionChip) => busy || chip.afford === false;
+
   const openSpellPicker = () => {
     if (castablePickerSpells.length > 0) setSpellSheetOpen(true);
   };
@@ -1503,14 +1521,16 @@ export function ActionComposer(props: PlayScreenProps) {
                 key={chip.key}
                 data-interaction-id={chip.key}
                 data-action={chip.action ?? ''}
-                title={chip.action ? t(chip.action) : undefined}
+                title={chipTitle(chip)}
+                data-price-gp={chip.priceGp ?? undefined}
+                data-afford={chip.afford === false ? 'false' : undefined}
                 className={[
                   'suggested-chip',
                   index >= 3 || isMapTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
                   chip.key === primaryChip ? 'suggested-chip-primary' : '',
                   chipPending ? 'suggested-chip-pending' : '',
                 ].filter(Boolean).join(' ')}
-                disabled={busy}
+                disabled={chipDisabled(chip)}
                 aria-busy={chipPending || undefined}
                 onClick={() => handleChip(chip)}
               >
@@ -1518,6 +1538,11 @@ export function ActionComposer(props: PlayScreenProps) {
                   {chipGlyph(chip.key, chip.label)}
                 </span>
                 <span className="suggested-chip-label">{t(chip.label)}</span>
+                {chip.priceGp != null ? (
+                  <span className="suggested-chip-price tabular-nums" data-testid="suggested-chip-price">
+                    {chip.priceGp} {t('gp')}
+                  </span>
+                ) : null}
               </button>
             );
             })}
@@ -1583,11 +1608,17 @@ export function ActionComposer(props: PlayScreenProps) {
                     type="button"
                     data-interaction-id={chip.key}
                     data-action={chip.action ?? ''}
-                    disabled={busy}
+                    disabled={chipDisabled(chip)}
                     onClick={() => handleChip(chip)}
                   >
                     <span aria-hidden="true">{chipGlyph(chip.key, chip.label)}</span>{' '}
                     {t(chip.label)}
+                    {chip.priceGp != null ? (
+                      <span className="suggested-chip-price tabular-nums">{chip.priceGp} {t('gp')}</span>
+                    ) : null}
+                    {chip.afford === false ? (
+                      <span className="suggested-chip-unaffordable">{t('Not enough gold')}</span>
+                    ) : null}
                   </button>
                 </li>
               ))}

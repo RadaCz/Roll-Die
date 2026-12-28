@@ -112,6 +112,7 @@ const cs: Record<string, string> = {
   SUGGESTED: 'DOPORUČENO',
   'Suggested actions': 'Doporučené akce',
   'More actions': 'Další akce',
+  'Not enough gold': 'Nedostatek zlata',
   'GROW THE PARTY': 'ROZŠIŘ DRUŽINU',
   'Invite friends': 'Pozvi přátele',
   'Share Doupě Draka with friends — invite links help us grow the playtest.': 'Sdílej Doupě Draka s přáteli — pozvánky nám pomáhají s playtestem.',

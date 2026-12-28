@@ -717,6 +717,8 @@ export interface PlayActionChip {
   label: string;
   action?: string;
   run?: 'map' | 'focus';
+  /** Engine-authored price for a scene pay choice, shown before commitment. */
+  priceGp?: number;
   afford?: boolean;
   category?: string;
 }
