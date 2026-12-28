@@ -2567,6 +2567,7 @@ const cs: Record<string, string> = {
   'Action not performed': 'Akce nebyla provedena',
   'Needs clarification': 'Potřebuji upřesnění',
   'Story moment': 'Příběhový okamžik',
+  'No rules changed yet': 'Pravidla se zatím nezměnila',
   'Technical detail': 'Technický detail',
   'Doupě Draka is weighing your fate…': 'Doupě Draka zvažuje tvůj osud…',
   'The narrator is still writing this moment…': 'Vypravěč ještě píše tento okamžik…',

@@ -41,6 +41,15 @@ export function hasStructuredResolutionBeats(event: JournalEvent): boolean {
   return Array.isArray(beats) && beats.length > 0;
 }
 
+/**
+ * A free-form line that the Director kept as roleplay instead of resolving as
+ * an engine action.  Keep this as a presentation predicate so Play and the
+ * journal page cannot silently present it as a normal resolved turn.
+ */
+export function isNarrativeOnlyJournalEvent(event: JournalEvent): boolean {
+  return event.resolution?.status === 'narrative_only';
+}
+
 export function hasCombatResolutionBeats(event: JournalEvent): boolean {
   const beats = event.resolution?.beats;
   if (!Array.isArray(beats) || !beats.length) return false;

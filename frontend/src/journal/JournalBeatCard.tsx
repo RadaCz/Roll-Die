@@ -9,6 +9,7 @@ import {
   categoryLabelKey,
   journalBeatCategory,
   journalBeatTimeLabel,
+  isNarrativeOnlyJournalEvent,
   shouldShowJournalActionLine,
 } from './chronicle';
 import { presentJournalActionLabel } from '../i18n/journalActionPresent';
@@ -42,6 +43,7 @@ export function JournalBeatCard({
   const levelUp = event.result.includes('LEVEL UP!');
   const turnActionLabel = presentJournalActionLabel(event.action, locale, t);
   const exploreRoll = parseExplorationRollFromText(event.result);
+  const narrativeOnly = isNarrativeOnlyJournalEvent(event);
   return (
     <article
       id={anchorId}
@@ -66,6 +68,12 @@ export function JournalBeatCard({
           />
         )}
       </div>
+      {narrativeOnly && (
+        <p className="journal-beat-status journal-beat-story-status" data-testid="journal-story-moment">
+          <strong>{t('Story moment')}</strong>
+          <span>{t('No rules changed yet')}</span>
+        </p>
+      )}
       {showAction && !(playFeedCompact && showTurnBoundary && !isLatestPlayBeat) && (
         <p className="journal-action">
           <span aria-hidden="true">›</span> {turnActionLabel}

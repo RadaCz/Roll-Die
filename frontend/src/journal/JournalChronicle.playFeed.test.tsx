@@ -77,4 +77,24 @@ describe('JournalChronicle play feed', () => {
     );
     expect(screen.getAllByRole('button', { name: 'Share' }).length).toBeGreaterThan(0);
   });
+
+  it('labels narrative-only free text without presenting it as a resolved action', () => {
+    render(
+      <LocaleProvider>
+        <JournalChronicle
+          events={[{
+            id: 3,
+            action: 'I trace the old chalk line with my finger',
+            result: 'The chalk flakes beneath your glove. Nothing in the rules changes yet.',
+            created_at: '2025-01-01T10:02:00Z',
+            resolution: { status: 'narrative_only', state_changed: false },
+          }]}
+          mode="play"
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('journal-story-moment')).toHaveTextContent(/Story moment|Příběhový okamžik/);
+    expect(screen.getByTestId('journal-story-moment')).toHaveTextContent(/No rules changed|Pravidla se zatím nezměnila/);
+  });
 });

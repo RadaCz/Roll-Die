@@ -2747,6 +2747,27 @@ summary:focus-visible {
   color: #87d79a;
 }
 
+.journal-beat-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 7px;
+  color: #d7c37a;
+  font: 10px/1.35 'DM Mono', monospace;
+  letter-spacing: 0.02em;
+}
+
+.journal-beat-story-status strong {
+  color: #f0d47a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.journal-beat-story-status span {
+  color: #a9a28a;
+}
+
 .journal-narration {
   margin: 0;
   color: #f1eee0;
