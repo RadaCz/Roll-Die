@@ -333,6 +333,8 @@ class SpellcastingPipeline:
                 [f"Spell resolved, effect not yet modeled: {selected}. No spell slot was spent."],
                 False,
                 spell_facts=facts,
+                action_rejected=True,
+                costs_adventure_mana=False,
             ), monster
     
         kind, dice, save_ability, save_on_success = modeled

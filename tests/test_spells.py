@@ -390,6 +390,7 @@ def test_unmodeled_known_spell_is_honest_and_does_not_spend_a_slot():
     result, monster = game.resolve_action(hero, "cast Detect Magic", None)
     assert monster is None
     assert not result.state_changed
+    assert result.action_rejected is True
     assert hero.spell_slots == before
     assert result.spell_facts["effect"]["type"] == "not_modeled"
     assert "spell resolved, effect not yet modeled" in result.events[0].lower()

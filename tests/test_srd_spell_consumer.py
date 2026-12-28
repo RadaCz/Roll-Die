@@ -61,6 +61,7 @@ def test_detect_magic_stays_honest_and_cites_the_extract():
     grant_wizard_spell(hero, "Detect Magic")
     result, _ = game.resolve_action(hero, "cast Detect Magic", None)
     assert not result.state_changed
+    assert result.action_rejected is True
     assert hero.spell_slots == before
     assert "spell resolved, effect not yet modeled" in result.events[0].lower()
     assert result.spell_facts["srd"]["school"] == "divination"
