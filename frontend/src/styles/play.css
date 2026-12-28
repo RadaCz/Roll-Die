@@ -7283,7 +7283,9 @@
   }
 
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    flex: 1 1 calc(33.333% - 4px);
+    /* Two columns keep authored labels readable on Telegram phones. Three
+     * columns made the same decisions look like tiny catalog cells. */
+    flex: 1 1 calc(50% - 4px);
     min-width: 0;
     max-width: 100%;
     padding: 5px 3px;
