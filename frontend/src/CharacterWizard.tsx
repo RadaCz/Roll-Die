@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ClassReference, HeroPreset, RaceReference, ReferenceCatalog, Spell } from './types';
 import { SpellNarrativeOnlyTag } from './spells/SpellNarrativeOnlyTag';
+import { SpellSceneUtilityTag } from './spells/SpellSceneUtilityTag';
+import { spellCreationSupport } from './spells/spellbook';
 import { useI18n, type Locale } from './i18n';
 import {
   ABILITY_KEYS,
@@ -94,12 +96,14 @@ export function CharacterWizard({
     [t],
   );
   const meta = catalog.character_creation;
-  const spellModeled = useMemo(() => {
-    const byName = new Map<string, boolean>();
-    for (const spell of spells) byName.set(spell.name, spell.effect_modeled);
+  const spellSupport = useMemo(() => {
+    const byName = new Map<string, ReturnType<typeof spellCreationSupport>>();
+    for (const spell of spells) byName.set(spell.name, spellCreationSupport(spell));
     return byName;
   }, [spells]);
-  const storyOnlySpell = (name: string) => spellModeled.get(name) === false;
+  const spellSupportFor = (name: string) => spellSupport.get(name) ?? 'reference_only';
+  const storyOnlySpell = (name: string) => spellSupportFor(name) === 'reference_only';
+  const sceneUtilitySpell = (name: string) => spellSupportFor(name) === 'scene_utility';
   const [step, setStep] = useState(0);
   const [raceKey, setRaceKey] = useState('');
   const [classKey, setClassKey] = useState('');
@@ -529,7 +533,7 @@ export function CharacterWizard({
         <div className="wizard-content">
           <p className="eyebrow">{t('STEP 7 · SPELLS')}</p>
           <h1 id="wizard-title">{t('Cantrips and level-1 magic')}</h1>
-          <p className="wizard-note">{t('Only spells with modeled combat effects are fully playable.')}</p>
+          <p className="wizard-note">{t('Combat-modeled spells are ready for fights. Scene utility spells work in specific authored locations; catalogue-only spells are reference until support is added.')}</p>
           <p className="wizard-note" role="status">
             {t('Pick your starting spells — they appear in combat and on your character sheet.')}
           </p>
@@ -551,6 +555,7 @@ export function CharacterWizard({
                   onClick={() => setCantrips(current => current.includes(spell) ? current.filter(item => item !== spell) : [...current, spell].slice(0, meta.spell_pick_limits[classKey].cantrips))}
                 >
                   <span className="wizard-spell-pill-label">{displaySpellName(spell, locale, t)}</span>
+                  {sceneUtilitySpell(spell) && <SpellSceneUtilityTag className="char-v2-tag info wizard-spell-tag-line" />}
                   {storyOnlySpell(spell) && <SpellNarrativeOnlyTag className="char-v2-tag warn wizard-spell-tag-line" />}
                 </button>
               ))}
@@ -578,6 +583,7 @@ export function CharacterWizard({
                   }}
                 >
                   <span className="wizard-spell-pill-label">{displaySpellName(spell, locale, t)}</span>
+                  {sceneUtilitySpell(spell) && <SpellSceneUtilityTag className="char-v2-tag info wizard-spell-tag-line" />}
                   {storyOnlySpell(spell) && <SpellNarrativeOnlyTag className="char-v2-tag warn wizard-spell-tag-line" />}
                 </button>
               ))}

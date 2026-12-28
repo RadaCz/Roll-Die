@@ -13,6 +13,7 @@ import {
   modeledCombatSpells,
   slotAvailableForSpell,
   spellEffectModeledForPlay,
+  spellCreationSupport,
   spellEngineKind,
   spellPickerBlockReasonKey,
   spellPickerDamageBadge,
@@ -59,6 +60,12 @@ const wizard: Character = {
 const fighter: Character = { ...wizard, character_class: 'fighter', known_spells: [], prepared_spells: [], spell_slots: {}, max_spell_slots: {} };
 
 describe('spellbook', () => {
+  it('distinguishes scene utility from catalogue-only spells at creation', () => {
+    expect(spellCreationSupport(spells[0])).toBe('modeled');
+    expect(spellCreationSupport(spells[3])).toBe('scene_utility');
+    expect(spellCreationSupport(spells[1])).toBe('reference_only');
+  });
+
   it('detects caster vs martial', () => {
     expect(isCasterClass('wizard')).toBe(true);
     expect(isCasterClass('fighter')).toBe(false);

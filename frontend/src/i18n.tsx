@@ -470,7 +470,10 @@ const cs: Record<string, string> = {
   'Starting equipment': 'Počáteční výbava',
   'STEP 7 · SPELLS': 'KROK 7 · KOUZLA',
   'Cantrips and level-1 magic': 'Triky a kouzla 1. úrovně',
-  'Only spells with modeled combat effects are fully playable.': 'Plně hratelné jsou jen kouzla s modelem v enginu.',
+  'Only spells with modeled combat effects are fully playable.': 'Plně hratelná v boji jsou jen kouzla s modelem v enginu.',
+  'Combat-modeled spells are ready for fights. Scene utility spells work in specific authored locations; catalogue-only spells are reference until support is added.':
+    'Kouzla s bojovým modelem jsou připravená do střetů. Scénické utility fungují na konkrétních místech příběhu; katalogová kouzla jsou jen reference, dokud nepřibude podpora.',
+  'Scene utility': 'Scénická utilita',
   'Level 1': 'Úroveň 1',
   'STEP 8 · IDENTITY': 'KROK 8 · IDENTITA',
   'Name and campaign tone': 'Jméno a nálada kampaně',

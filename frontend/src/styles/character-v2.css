@@ -642,6 +642,11 @@
   background: color-mix(in srgb, #8b6060 25%, transparent);
 }
 
+.char-v2-tag.info {
+  background: color-mix(in srgb, var(--accent-verb) 18%, transparent);
+  color: color-mix(in srgb, var(--accent-verb) 82%, var(--text));
+}
+
 .char-v2-progress-card {
   padding: 12px 14px;
   border-radius: 12px;

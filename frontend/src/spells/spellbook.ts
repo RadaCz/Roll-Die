@@ -105,6 +105,23 @@ export function accessibleSpellNames(character: Character): Set<string> {
 const FORGOTTEN_CRYPT_LOCATION = 'The Forgotten Crypt';
 const VAULT_LOCATION = 'The Vault of Echoes';
 
+/**
+ * Spells with authored, non-combat outcomes that are usable after creation.
+ * Keep this list aligned with app.engine.spells.SCENE_PLAYABLE_SPELLS. These
+ * spells are not combat-modeled, so creation must not present them as combat
+ * options or as dead catalogue entries.
+ */
+const SCENE_PLAYABLE_SPELLS = new Set(['Detect Magic']);
+
+export type SpellCreationSupport = 'modeled' | 'scene_utility' | 'reference_only';
+
+/** Honest support label for the character-creation spell picker. */
+export function spellCreationSupport(spell: Spell): SpellCreationSupport {
+  if (spell.effect_modeled) return 'modeled';
+  if (SCENE_PLAYABLE_SPELLS.has(spell.name)) return 'scene_utility';
+  return 'reference_only';
+}
+
 function echoWardResolved(flags: Character['quest_flags']): boolean {
   if (!flags) return false;
   return Boolean(
