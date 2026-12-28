@@ -649,6 +649,34 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('button', { name: /Talk past the captain/i })).toBeInTheDocument();
   });
 
+  it('keeps both wounded-runner moral choices visible on first camp arrival', () => {
+    const banditHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      quest_flags: {},
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'bandit.arrival',
+        location_id: 'The Bandit Camp',
+        ui_suggestions: [
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the bandit', priority: 112 },
+          { interaction_id: 'bandit.refuse_wounded', label_key: 'Refuse the wounded bandit', action: 'ignore the wounded bandit', priority: 111 },
+          { interaction_id: 'bandit.read_bounty', label_key: 'Read the bounty notice', action: 'inspect the bounty notice', priority: 55 },
+          { interaction_id: 'bandit.sneak_sentries', label_key: 'Sneak past sentries', action: 'sneak past the bandit sentries', priority: 50 },
+        ],
+      },
+    };
+
+    renderComposer(banditHero, []);
+
+    const row = document.querySelector('.suggested-actions-row');
+    expect(row?.querySelector('[data-interaction-id="bandit.help_wounded"]')).not.toBeNull();
+    expect(row?.querySelector('[data-interaction-id="bandit.refuse_wounded"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Read the bounty notice/i })).toBeInTheDocument();
+  });
+
   it('does not hide an authored social continuation when a route also occupies the row', () => {
     const banditHero: Character = {
       ...hero,

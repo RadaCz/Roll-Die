@@ -30,6 +30,57 @@ function fullPkg(location: string, overrides: Partial<ScenePackage> = {}): Scene
 }
 
 describe('buildSceneContextView', () => {
+  it('shows the wounded-runner choice and both authored consequences at camp arrival', () => {
+    const camp = characterStub({
+      id: 'bandit-arrival',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      quest_flags: {},
+      scene_package: fullPkg('The Bandit Camp', {
+        description_facts: [
+          'A wounded bandit runner watches from the shadows and begs for a healing potion.',
+        ],
+        objects: [
+          {
+            object_id: 'bandit_wounded_runner',
+            label: 'Wounded bandit runner',
+            state: 'bleeding',
+            inspectable: false,
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'bandit.help_wounded',
+            label: 'Help the wounded bandit',
+            category: 'manipulate',
+            suggested_action_text: 'help the bandit',
+            outcomes_summary: 'Give one healing potion; he points you toward Nib\'s fence board.',
+          },
+          {
+            interaction_id: 'bandit.refuse_wounded',
+            label: 'Refuse the wounded bandit',
+            category: 'manipulate',
+            suggested_action_text: 'ignore the wounded bandit',
+            outcomes_summary: 'The camp becomes alert and a bloodstained IOU remains for Nib.',
+          },
+        ],
+        ui_suggestions: [
+          { interaction_id: 'bandit.help_wounded', label_key: 'Help the wounded bandit', action: 'help the bandit', priority: 112 },
+          { interaction_id: 'bandit.refuse_wounded', label_key: 'Refuse the wounded bandit', action: 'ignore the wounded bandit', priority: 111 },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(camp);
+    expect(view?.objects[0]?.label).toBe('Wounded bandit runner');
+    expect(view?.approaches.map(approach => approach.interactionId)).toEqual([
+      'bandit.help_wounded',
+      'bandit.refuse_wounded',
+    ]);
+    expect(view?.approaches.map(approach => approach.summary).join(' ')).toMatch(/potion|IOU/i);
+  });
+
   it('shows only current Goblin Market bell choices with their authored costs', () => {
     const market = characterStub({
       id: 'market-bell-approaches',

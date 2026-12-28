@@ -125,6 +125,12 @@ const MARKET_SCENE_APPROACH_IDS = new Set([
   ...MARKET_WATERWAY_APPROACH_IDS,
 ]);
 
+/** Bandit Camp — the wounded runner's immediate moral fork and its honest costs. */
+const BANDIT_CAMP_SCENE_APPROACH_IDS = new Set([
+  'bandit.help_wounded',
+  'bandit.refuse_wounded',
+]);
+
 /** Shrine — Green Hand / Echo Ward aftermath and Caldus quest beats with costs. */
 const SHRINE_GREEN_HAND_ECHO_APPROACH_IDS = new Set([
   'shrine.accept_green_hand_toll',
@@ -460,7 +466,9 @@ export function buildSceneContextView(
                   ? buildSceneApproaches(interactions, WHARF_SCENE_APPROACH_IDS)
                   : pkg.location_id === 'The Forgotten Crypt'
                     ? buildSceneApproaches(interactions, CRYPT_ECHO_SCENE_APPROACH_IDS)
-                    : [];
+                    : pkg.location_id === 'The Bandit Camp'
+                      ? buildSceneApproaches(interactions, BANDIT_CAMP_SCENE_APPROACH_IDS)
+                      : [];
 
   return {
     locationId: pkg.location_id,

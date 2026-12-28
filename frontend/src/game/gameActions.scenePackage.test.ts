@@ -2702,6 +2702,29 @@ describe('playActionChips quest priority contract', () => {
     expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
   });
 
+  it('coaches the unresolved wounded-runner choice before captain tactics', () => {
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      quest_flags: {},
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'bandit.help_wounded',
+          label_key: 'Help the wounded bandit',
+          action: 'help the bandit',
+          priority: 112,
+        },
+        {
+          interaction_id: 'bandit.refuse_wounded',
+          label_key: 'Refuse the wounded bandit',
+          action: 'ignore the wounded bandit',
+          priority: 111,
+        },
+      ]),
+    });
+    expect(explorationClassCapabilityHint(fighter, t)).toMatch(/wounded bandit|healing potion|IOU/i);
+  });
+
   it('surfaces soldier layout stealth coaching and boosts sneak chip after military rank', () => {
     const soldier = stub({
       character_class: 'fighter',

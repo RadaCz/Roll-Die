@@ -1894,6 +1894,15 @@ export function explorationClassCapabilityHint(
     }
   }
   if (loc === 'The Bandit Camp' && !flags.bandit_shrine_evidence) {
+    if (
+      !flags.mc_wounded_bandit_seen
+      && available('bandit.help_wounded')
+      && available('bandit.refuse_wounded')
+    ) {
+      return t(
+        'A wounded bandit begs for a healing potion: help him for a Green Hand lead, or walk past and leave the camp alert with an IOU trail.',
+      );
+    }
     const skills = new Set(character.skill_proficiencies ?? []);
     if (!flags.bandit_social_challenge_done && available('bandit.bluff_captain')) {
       const social = preferredBanditSocialAction(character).split(' ')[0];
