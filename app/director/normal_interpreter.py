@@ -19,6 +19,7 @@ from app.ai.base import NarrationContext, NarrationRequest
 from app.ai.errors import RETRYABLE_PROVIDER_ERRORS
 from app.ai.provider_call_stats import take_provider_call_stats
 from app.ai.registry import narration_gateway_for
+from app.engine.models import CharacterState
 from app.settings import Settings
 
 from .models import StructuredActionProposal
@@ -253,6 +254,7 @@ async def interpret_with_llm(
     package: dict[str, Any],
     *,
     settings: Settings,
+    character: CharacterState | None = None,
 ) -> StructuredActionProposal | None:
     """Returns None on any failure so caller can fall back to Lite."""
     gateway = narration_gateway_for(settings)
@@ -277,8 +279,34 @@ async def interpret_with_llm(
         f"- {row.get('object_id')}: {row.get('label')} ({row.get('state')})"
         for row in objects
     ) or "- (none)"
+    capabilities = package.get("capabilities") or {}
+    hero_lines = [
+        f"- class: {capabilities.get('character_class') or getattr(character, 'character_class', 'unknown')}",
+        f"- race: {capabilities.get('race') or getattr(character, 'race', 'unknown')}",
+        f"- level: {capabilities.get('level') or getattr(character, 'level', 1)}",
+    ]
+    background = getattr(character, "background", None)
+    if background:
+        hero_lines.append(f"- background: {background}")
+    skills = capabilities.get("skill_proficiencies") or getattr(character, "skill_proficiencies", None) or []
+    if skills:
+        hero_lines.append(f"- trained skills: {', '.join(str(skill) for skill in skills)}")
+    features = capabilities.get("class_features") or []
+    feature_names = [
+        str(row.get("name") or row.get("id") or row)
+        for row in features
+        if isinstance(row, dict)
+    ]
+    if feature_names:
+        hero_lines.append(f"- available class features: {', '.join(feature_names[:12])}")
+    prepared = capabilities.get("prepared_spells") or getattr(character, "prepared_spells", None) or []
+    if prepared:
+        hero_lines.append(f"- prepared spells: {', '.join(str(spell) for spell in prepared[:12])}")
+
     user = (
         f"Scene: {package.get('location_id')}\n"
+        "Hero identity and available capabilities (use only as context; never grant a new rule):\n"
+        f"{chr(10).join(hero_lines)}\n"
         f"Objects present:\n{object_lines}\n"
         f"Allowed interactions:\n{_interaction_roster(package)}\n"
         f"Player text: {text}"

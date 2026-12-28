@@ -125,7 +125,7 @@ def test_lite_maps_npc_talk(phrase, location, interaction_id):
 async def test_normal_rejects_unknown_npc_interaction(monkeypatch):
     _, hero = _hero(CORRIDOR)
 
-    async def _bad(_text, package, *, settings):
+    async def _bad(_text, package, *, settings, character=None):
         return StructuredActionProposal(
             interaction_id="corridor.fake_mara",
             normalized_action="hug Mara magically",

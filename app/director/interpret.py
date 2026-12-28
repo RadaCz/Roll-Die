@@ -158,7 +158,12 @@ async def interpret_player_text(
                 proposal = deterministic
                 needs_normal_bind = False
         if needs_normal_bind:
-            llm_proposal = await interpret_with_llm(stripped, package, settings=settings)
+            llm_proposal = await interpret_with_llm(
+                stripped,
+                package,
+                settings=settings,
+                character=character,
+            )
             if llm_proposal is not None:
                 proposal = llm_proposal
 

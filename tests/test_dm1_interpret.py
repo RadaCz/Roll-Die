@@ -518,6 +518,54 @@ async def test_normal_llm_non_social_binding_uses_canonical_engine_action(monkey
     assert not resolved.action_rejected
 
 
+@pytest.mark.asyncio
+async def test_normal_llm_receives_real_hero_capabilities_without_new_rules(monkeypatch):
+    """Normal may personalize an existing scene choice, but must see the actual hero."""
+    game = GameEngine()
+    hero = game.create_character(2, "Identity", "elf", "wizard")
+    hero.background = "sage"
+    hero.skill_proficiencies = ["Arcana", "History"]
+    package = build_scene_package(hero)
+    assert package is not None
+    captured: dict[str, str] = {}
+
+    class _FakeProvider:
+        async def complete(self, request):
+            captured["prompt"] = request.user_prompt
+            captured["system"] = request.system_prompt
+            return '{"narrative_only":true,"narrative_hint":"The panel answers the wizard."}'
+
+    class _FakeNamed:
+        name = "FakeTest"
+        provider = _FakeProvider()
+
+        async def complete(self, request):
+            return await self.provider.complete(request)
+
+    class _FakeGateway:
+        has_online_providers = True
+        providers = [_FakeNamed()]
+
+    monkeypatch.setattr(
+        "app.director.normal_interpreter.narration_gateway_for",
+        lambda _settings: _FakeGateway(),
+    )
+
+    proposal = await interpret_with_llm(
+        "I study the panel with my arcane training",
+        package,
+        settings=get_settings(),
+        character=hero,
+    )
+
+    assert proposal is not None and proposal.narrative_only
+    assert "class: wizard" in captured["prompt"]
+    assert "race: elf" in captured["prompt"]
+    assert "background: sage" in captured["prompt"]
+    assert "trained skills: Arcana, History" in captured["prompt"]
+    assert "Never invent interaction_id" in captured["system"]
+
+
 def test_acolyte_shelter_runs_engine_not_narrative_stub():
     client.post("/auth/register", json={"username": "dm1_acolyte", "password": "password123"})
     token = client.post(
