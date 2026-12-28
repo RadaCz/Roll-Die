@@ -52,6 +52,18 @@ def test_agent_gates_ci_conclusion_targets_ci_yml():
     assert 'CI_WORKFLOW_FILE = "ci.yml"' in gates
     assert '"--workflow=ci.yml"' in gates or "CI_WORKFLOW_FILE" in gates
 
+
+def test_context_sync_paths_are_excluded_from_product_ci_pushes():
+    text = CI_GATE.read_text(encoding="utf-8")
+    assert "paths-ignore:" in text
+    for path in (
+        "docs/AGENT_CONTEXT.md",
+        "docs/PROJECT_ALTITUDE_MAP.md",
+        ".agent/ci_dispatch.json",
+        ".agent/docs-buffer/ci_dispatch_prompt.md",
+    ):
+        assert f"      - {path}" in text
+
 def test_heavy_jobs_require_successful_classification_and_contracts():
     import re
 
