@@ -2358,6 +2358,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="help the bandit",
                     preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Give one healing potion to the wounded runner; he points you toward Nib's fence board, "
+                        "opening a quieter Green Hand lead."
+                    ),
                 )
             )
             out.append(
@@ -2368,6 +2372,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="ignore the wounded bandit",
                     preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Walk past him; the camp becomes alert and a bloodstained IOU remains to claim "
+                        "before you press Nib for hush gold."
+                    ),
                 )
             )
         if (
@@ -4539,6 +4547,11 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     )
             elif flags.get("bandit_camp_alerted"):
                 facts.append("Soft approaches here are harder while the camp stays on alert.")
+            elif not flags.get("mc_wounded_bandit_seen"):
+                facts.append(
+                    "A wounded bandit runner watches from the shadows and begs for a healing potion. "
+                    "Help him to earn a Green Hand lead, or walk past and leave the camp alert with a debt scrap."
+                )
     elif character.location == RIVER:
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             if river_crossing_complete(flags):
@@ -5681,7 +5694,15 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             character.quest_flags.get("bandit_stealth_challenge_done")
             and character.quest_flags.get("bandit_social_challenge_done")
         )
-        row_priority = 95 if iid == "bandit.attack_captain" and soft_spent else priority
+        # The wounded-runner decision is the scene's immediate authored beat.
+        # Keep both sides of that choice in the primary deck instead of making
+        # a player open More actions before they can decide what they saw.
+        if iid == "bandit.help_wounded":
+            row_priority = 112
+        elif iid == "bandit.refuse_wounded":
+            row_priority = 111
+        else:
+            row_priority = 95 if iid == "bandit.attack_captain" and soft_spent else priority
         suggestions.append(
             UiSuggestion(
                 interaction_id=iid,

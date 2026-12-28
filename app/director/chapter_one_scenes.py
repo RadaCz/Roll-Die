@@ -79,15 +79,11 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
             return True
         return False
     if choice.location == "The Bandit Camp":
-        # Evidence must not hide an unresolved moral beat — the ledger loop and
-        # the wounded-bandit choice are independent player decisions.
-        slug = location_slug("The Bandit Camp")
-        return bool(
-            flags.get(track_flag(slug))
-            or flags.get(clue_flag(slug))
-            or flags.get("bandit_bounty_read")
-            or flags.get("bandit_shrine_evidence")
-        )
+        # The wounded runner is part of the camp arrival, not a reward for
+        # reading the bounty. Hiding the moral fork behind that unrelated
+        # inspection made a natural arrival look like an empty combat puzzle.
+        # Keep it available until the player has actually chosen a side.
+        return not flags.get("chapter_one_complete")
     return False
 
 

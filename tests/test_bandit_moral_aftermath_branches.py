@@ -50,6 +50,45 @@ def _ids(pkg) -> set[str]:
     return {s["interaction_id"] for s in pkg["ui_suggestions"]}
 
 
+def test_organic_arrival_surfaces_moral_choice_and_persists_refuse_consequence():
+    """A fresh hero can discover the Green Hand moral fork without fixture flags."""
+    game = GameEngine()
+    hero = game.create_character(1, "Organic Bandit", "human", "fighter")
+
+    # Walk the real location graph from the cellar; no quest flags or teleport
+    # helper are used to place the hero at the camp.
+    for action in ("travel to The Goblin Market",) * 3:
+        result, _ = game.resolve_action(hero, action, None)
+        assert result.state_changed
+    result, _ = game.resolve_action(hero, "travel to The Bandit Camp", None)
+    assert result.state_changed
+    assert hero.location == BANDIT
+
+    arrival = build_scene_package(hero)
+    assert not hero.quest_flags.get("bandit_bounty_read")
+    assert {"bandit.help_wounded", "bandit.refuse_wounded"}.issubset(_ids(arrival))
+    arrival_facts = " ".join(arrival["description_facts"]).casefold()
+    assert "wounded bandit" in arrival_facts
+    assert "healing potion" in arrival_facts
+    assert "iou" in arrival_facts or "debt" in arrival_facts
+
+    before_gold = hero.gold
+    refused, _ = game.resolve_action(hero, "ignore the wounded bandit", None)
+    assert refused.state_changed
+    assert hero.quest_flags.get("mc_refused_bandit")
+    assert hero.quest_flags.get("bandit_camp_alerted")
+
+    scrap, _ = game.resolve_action(hero, "search the bloodstained scrap", None)
+    assert scrap.state_changed
+    assert hero.quest_flags.get(FLAG_REFUSE_SCRAP_TAKEN)
+    travel, _ = game.resolve_action(hero, "travel to The Goblin Market", None)
+    assert travel.state_changed
+    press, _ = game.resolve_action(hero, "press Nib with the bloodstained IOU", None)
+    assert press.state_changed
+    assert hero.quest_flags.get(FLAG_REFUSE_IOU_COLLECTED)
+    assert hero.gold == before_gold + REFUSE_IOU_GP
+
+
 def test_help_decision_requires_potion_without_mutation():
     game, hero = _hero_at_camp()
     before_flags = dict(hero.quest_flags)
