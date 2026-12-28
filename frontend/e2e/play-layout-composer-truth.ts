@@ -107,7 +107,7 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
   expect(prominent.some(id => cellarTravelIds.has(id))).toBe(true);
   expect(prominent).toHaveLength(3);
   expect(truth.chipsWrap).toBe(true);
-  expect(truth.distinctChipRows).toBe(1);
+  expect(truth.distinctChipRows).toBe(2);
   expect(truth.scrollerOverflowX).toBe('hidden');
   expect(truth.scrollerOverflowY).toBe('auto');
   expect(truth.scrollerCanScrollVertically).toBe(false);
@@ -119,8 +119,8 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
   // layout; the real guard is that the composer remains above bottom-nav.
   expect(truth.composerWrapHeight).toBeLessThanOrEqual(220);
   for (const width of truth.chipWidths) {
-    const threeColumnWidth = (viewportWidth - 16 - 2 * 4) / 3;
-    expect(Math.abs(width - threeColumnWidth)).toBeLessThanOrEqual(3);
+    const twoColumnWidth = (viewportWidth - 16 - 4) / 2;
+    expect(Math.abs(width - twoColumnWidth)).toBeLessThanOrEqual(3);
   }
   if (viewportWidth === 320) {
     expect(truth.illustrationHeight).toBeGreaterThanOrEqual(100);
