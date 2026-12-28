@@ -2,17 +2,17 @@
 
 Live operational handoff. Vision, scope, and development order: [`design/GDD.md`](../design/GDD.md). This file records the branch tip and what is verified. It does not restate the GDD.
 
-## Snapshot — reconciled 2026-12-28T23:17Z
+## Snapshot — reconciled 2026-12-28T23:45Z
 
 | Field | Value |
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** |
-| **Product HEAD** | **`9effd599`** locally (Quest Chronicle campaign-phase alignment; pending push) |
+| **Origin tip** | **`9801aafddb19b6067fda2854669402b92bfce922`** |
+| **Product HEAD** | **`9801aafddb19b6067fda2854669402b92bfce922`** (Quest Chronicle campaign-phase alignment + active state refresh) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Run **#2033** (`52404256346`) on pushed `34ba4d00` is **success**; responsive job `162102063164` also succeeded. Local `9effd599` is not yet CI-verified. |
+| **CI (exact SHA)** | Run **#2034** (`52408349101`) on exact `9801aafd` is **success**; chapter-one spine and responsive jobs also succeeded. |
 | **Local CPE evidence** | Frontend **137 files / 1267 tests passed**, typecheck passed; onboarding targeted tests and action-layout tests passed. Prior backend proof was **4186 passed, 6 skipped** with ResourceWarnings promoted to errors. Current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |

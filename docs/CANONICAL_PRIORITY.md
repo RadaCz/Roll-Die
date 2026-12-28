@@ -2,10 +2,10 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-28T23:17Z
-**Origin tip:** `34ba4d00cefba0773bb250cd5893aa1679e2eecf`
-**Local product tip:** `9effd599` (Quest Chronicle now follows the active Green Hand/Echo campaign phase; pending push)
-**Exact CI:** run **#2033** (`52404256346`) on the last pushed SHA `34ba4d00cefba0773bb250cd5893aa1679e2eecf`, **success**. Responsive job `162102063164` also succeeded; `9effd599` has local proof and awaits this push boundary.
+**Reconciled:** 2026-12-28T23:45Z
+**Origin tip:** `9801aafddb19b6067fda2854669402b92bfce922`
+**Local product tip:** `9801aafddb19b6067fda2854669402b92bfce922` (Quest Chronicle campaign-phase alignment is pushed with its state refresh)
+**Exact CI:** run **#2034** (`52408349101`) on exact SHA `9801aafddb19b6067fda2854669402b92bfce922`, **success**. All 23 jobs reached terminal success/skipped status, including chapter-one spine and responsive.
 
 ## Operating rule
 
@@ -26,7 +26,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 
 | Priority | Player problem | Status / acceptance |
 |---|---|---|
-| 1 | Whole-path coherence from new character to existing campaign consequences | **next product slice** — use a clean, natural path; no fixture flags, teleport, forced rolls, or god-mode. Prove intent → engine result → UI → persistence/reload → later recall in an existing Chapter One / Green Hand / Echo beat. |
+| 1 | Whole-path coherence from new character to existing campaign consequences | **automated path verified; human/WebView open** — exact CI #2034 passed the clean same-hero journey (the clean-first-run test makes no `/__e2e/` mutation calls) through Chapter One → Green Hand → Echo Ward with reload and persisted consequences. Do not call this human acceptance. |
 | 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
 | 4 | Truthful supported mechanics | **open, bounded** — do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |

@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-28T23:17:47Z |
-| **origin tip (`agent/nightly-development`)** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** |
-| **local product tip** | **`9effd599`** (Quest Chronicle campaign-phase alignment; pending push) |
-| **CI (`ci.yml`)** | Run **#2033** — `head_sha` **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** — **success** (run `52404256346`); `9effd599` has local proof and is not yet CI-verified. |
+| **Last updated (UTC)** | 2026-12-28T23:45:14Z |
+| **origin tip (`agent/nightly-development`)** | **`9801aafddb19b6067fda2854669402b92bfce922`** |
+| **local product tip** | **`9801aafddb19b6067fda2854669402b92bfce922`** (Quest Chronicle phase alignment + active state refresh) |
+| **CI (`ci.yml`)** | Run **#2034** — `head_sha` **`9801aafddb19b6067fda2854669402b92bfce922`** — **success** (run `52408349101`). |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -42,7 +42,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 - **Branch:** `agent/nightly-development` only for agent commits; `main` = owner promote + Railway.
 - **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — the only active execution list. It now uses a short player-impact queue; historical phase rows do not order work.
 - **Phase order:** the current mandatory phase is the player-impact queue in `CANONICAL_PRIORITY.md`. Release evidence (Railway, Telegram WebView, human players) is separate from local coding and does not become a daily gate.
-- **Now running:** Phase 1 #1 is the next whole-path slice. Phase 1 #2 identity/narration and Phase 1 #3 mobile first-fold readability are pushed and exact-CI validated. Public alpha is not claimed.
+- **Now running:** Phase 1 #1 has automated whole-path evidence from #2034; human/WebView acceptance remains open. Phase 1 #2 identity/narration and Phase 1 #3 mobile first-fold readability are pushed and exact-CI validated. Public alpha is not claimed.
 
 **Authority boundary:** this file records shared memory and evidence, not queue order. Historical notes below are retained for context and cannot override the current canonical priority. `.agent/docs-buffer/**` is coordination-only.
 
@@ -53,7 +53,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 | Cite | Item | Status |
 |------|------|--------|
 | **Phase 0** | Documentation/product re-baseline | **done** — `f98b604b`; no parallel queue or authority was introduced |
-| **Phase 1 #1** | Clean organic consequence path in the existing campaign | **next** — no fixture state, prove engine/UI/reload/CZ+EN |
+| **Phase 1 #1** | Clean organic consequence path in the existing campaign | **automated evidence green; human/WebView open** — #2034 includes the clean same-hero journey through Chapter One → Green Hand → Echo Ward, with reload/consequence assertions and no harness mutation in its clean-first-run test |
 | **Phase 1 #2** | Onboarding identity and orientation | **done / CI-validated** — `1868d775` carries saved identity into the first Lite/Normal narration context; covered by #2033 |
 | **Phase 1 #3** | Mobile scene/action first-fold readability | **done / CI-validated** — `34ba4d00` keeps immediate risk in the short-phone first fold; covered by #2033 |
 | **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
