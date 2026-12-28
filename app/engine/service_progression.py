@@ -46,6 +46,15 @@ class ProgressionSurface:
         character.max_mana = character.mana
         advance_spellcasting(character)
         new_spells = learn_level_up_spells(character, self._engine.rng)
+        if new_spells:
+            if character.character_class == "wizard":
+                spell_acquisition_mode = "spellbook"
+            elif character.character_class in {"cleric", "druid", "paladin", "ranger"}:
+                spell_acquisition_mode = "prepared"
+            else:
+                spell_acquisition_mode = "known"
+        else:
+            spell_acquisition_mode = None
         class_features_gained, class_features_deferred = apply_level_up_class_features(character)
         facts = {
             "new_level": character.level,
@@ -55,6 +64,7 @@ class ProgressionSurface:
             "spell_slots": dict(character.spell_slots),
             "max_spell_slots": dict(character.max_spell_slots),
             "new_spells": new_spells,
+            "spell_acquisition_mode": spell_acquisition_mode,
             "class_features_gained": class_features_gained,
             "class_features_deferred": class_features_deferred,
             "pending_ability_score_improvement": character.pending_ability_score_improvement,
@@ -80,7 +90,12 @@ class ProgressionSurface:
                 "Choose two more proficient skills for Expertise. Those skills double your proficiency bonus."
             )
         if new_spells:
-            events.append(f"New spells learned or prepared: {', '.join(new_spells)}.")
+            spell_label = {
+                "spellbook": "New spells added to your spellbook",
+                "prepared": "New spells prepared",
+                "known": "New spells learned",
+            }[spell_acquisition_mode]
+            events.append(f"{spell_label}: {', '.join(new_spells)}.")
         return events, facts
 
     def choose_ability_score_improvement(

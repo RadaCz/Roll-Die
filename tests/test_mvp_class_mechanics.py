@@ -219,6 +219,7 @@ def test_cleric_level_three_learns_modeled_level_two_spells():
     assert cleric.level == 3
     new_spells = facts.get("new_spells") or []
     assert new_spells, "level 3 should add prepared spells"
+    assert facts["spell_acquisition_mode"] == "prepared"
     prepared = set(cleric.prepared_spells)
     assert prepared.intersection(LEVEL_TWO_SPELL_LISTS["cleric"]), (
         f"expected L2 cleric picks in preparation, got new={new_spells}"

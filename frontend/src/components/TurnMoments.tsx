@@ -59,6 +59,13 @@ export function LevelUpModal({
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
   const newSpells = notice?.newSpells?.map(spell => displaySpellName(spell, locale, t)) ?? [];
+  const spellAcquisitionCopy = notice?.spellAcquisitionMode === 'spellbook'
+    ? 'New spells added to your spellbook: {list}.'
+    : notice?.spellAcquisitionMode === 'prepared'
+      ? 'New spells prepared: {list}.'
+      : notice?.spellAcquisitionMode === 'known'
+        ? 'New spells learned: {list}.'
+        : 'New spells learned or prepared: {list}.';
   const choiceScreenFeatures = notice?.classFeatures
     ?.filter(feature => feature !== 'Ability Score Improvement (choose +2 or +1/+1)')
     .map(feature => t(feature)) ?? [];
@@ -196,7 +203,7 @@ export function LevelUpModal({
           )}
           {newSpells.length > 0 && (
             <p className="turn-moment-body">
-              {t('New spells learned or prepared: {list}.').replace('{list}', newSpells.join(', '))}
+              {t(spellAcquisitionCopy).replace('{list}', newSpells.join(', '))}
             </p>
           )}
           {notice?.spellSlotSummary ? (
@@ -343,7 +350,7 @@ export function LevelUpModal({
         ) : null}
         {newSpells.length > 0 && (
           <p className="turn-moment-body">
-            {t('New spells learned or prepared: {list}.').replace('{list}', newSpells.join(', '))}
+            {t(spellAcquisitionCopy).replace('{list}', newSpells.join(', '))}
           </p>
         )}
         {notice.spellSlotSummary ? (

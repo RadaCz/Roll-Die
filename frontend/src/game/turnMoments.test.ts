@@ -45,9 +45,11 @@ describe('turnMoments', () => {
       new_level: 2,
       hp_gained: 8,
       new_spells: ['Magic Missile', 'Shield'],
+      spell_acquisition_mode: 'spellbook',
     })).toMatchObject({
       level: 2,
       newSpells: ['Magic Missile', 'Shield'],
+      spellAcquisitionMode: 'spellbook',
     });
   });
 });

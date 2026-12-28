@@ -127,6 +127,7 @@ describe('LevelUpModal ability improvement', () => {
             level: 2,
             hpGained: 6,
             newSpells: ['Magic Missile', 'Shield'],
+            spellAcquisitionMode: 'spellbook',
             spellSlotSummary: 'L1×3',
           }}
           character={character({ pending_ability_score_improvement: false })}
@@ -138,7 +139,7 @@ describe('LevelUpModal ability improvement', () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByText('Nová naučená nebo připravená kouzla: Magická střela, Magický štít.')).toBeInTheDocument();
+    expect(screen.getByText('Nová kouzla přidaná do tvé knihy kouzel: Magická střela, Magický štít.')).toBeInTheDocument();
   });
 
   it('keeps new spells and slots visible while an ASI choice is still pending', () => {
@@ -150,6 +151,7 @@ describe('LevelUpModal ability improvement', () => {
             level: 4,
             hpGained: 4,
             newSpells: ['Magic Missile', 'Shield'],
+            spellAcquisitionMode: 'prepared',
             spellSlotSummary: 'L1×4, L2×2',
           }}
           character={character()}
@@ -161,7 +163,7 @@ describe('LevelUpModal ability improvement', () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByText('New spells learned or prepared: Magic Missile, Shield.')).toBeInTheDocument();
+    expect(screen.getByText('New spells prepared: Magic Missile, Shield.')).toBeInTheDocument();
     expect(screen.getByText('Spell slots: L1×4, L2×2.')).toBeInTheDocument();
   });
 });

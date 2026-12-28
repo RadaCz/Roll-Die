@@ -147,6 +147,7 @@ def test_wizard_level_up_adds_hp_slot_and_two_new_spells():
     assert hero.spell_slots == {1: 3}
     assert len(facts["new_spells"]) == 2
     assert set(facts["new_spells"]) <= set(hero.known_spells)
+    assert facts["spell_acquisition_mode"] == "spellbook"
     assert facts["new_level"] == 2
     assert "LEVEL UP!" in events[0]
 
@@ -175,6 +176,7 @@ def test_paladin_level_two_gains_first_slots_and_prepared_spells():
     assert hero.spell_slots == hero.max_spell_slots == {1: 2}
     assert hero.prepared_spells
     assert facts["new_spells"] == hero.prepared_spells
+    assert facts["spell_acquisition_mode"] == "prepared"
 
 
 def test_level_up_flushes_multiple_thresholds_in_one_resolved_turn():
