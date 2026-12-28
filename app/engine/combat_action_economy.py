@@ -79,6 +79,8 @@ def clear_economy_on_combat_end(character: CharacterState) -> None:
 def spend_action(character: CharacterState) -> tuple[bool, str]:
     if not character.in_combat:
         return True, ""
+    if character.combat_turn != "player":
+        return False, "It is not your turn yet — wait until initiative returns to you."
     if _flag(character, FLAG_ACTION_USED):
         return False, "You already used your action this turn."
     _set(character, FLAG_ACTION_USED, True)
@@ -88,6 +90,8 @@ def spend_action(character: CharacterState) -> tuple[bool, str]:
 def spend_bonus_action(character: CharacterState) -> tuple[bool, str]:
     if not character.in_combat:
         return True, ""
+    if character.combat_turn != "player":
+        return False, "It is not your turn yet — wait until initiative returns to you."
     if _flag(character, FLAG_BONUS_USED):
         return False, "You already used your bonus action this turn."
     _set(character, FLAG_BONUS_USED, True)

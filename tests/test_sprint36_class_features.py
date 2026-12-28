@@ -140,6 +140,28 @@ def test_fighter_action_surge_regression():
     assert not fighter.action_surge_available
 
 
+def test_class_features_never_spend_on_enemy_turn():
+    _, rogue = _hero("rogue")
+    rogue.in_combat = True
+    rogue.combat_turn = "enemy"
+    rogue.combat_flags = {"action_used": False, "bonus_action_used": False}
+    before_flags = dict(rogue.combat_flags)
+
+    assert not use_cunning_dash(rogue)[0]
+    assert not use_cunning_disengage(rogue)[0]
+    assert rogue.combat_flags == before_flags
+
+    _, fighter = _hero("fighter")
+    fighter.in_combat = True
+    fighter.combat_turn = "enemy"
+    fighter.action_surge_available = True
+    fighter.combat_flags = {"action_used": True, "bonus_action_used": False}
+    before = (fighter.action_surge_available, dict(fighter.combat_flags))
+
+    assert not use_action_surge(fighter)[0]
+    assert (fighter.action_surge_available, fighter.combat_flags) == before
+
+
 def test_channel_divinity_persists_in_payload():
     _, cleric = _hero("cleric")
     cleric.channel_divinity_available = False

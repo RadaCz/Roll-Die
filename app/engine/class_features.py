@@ -495,6 +495,8 @@ def use_action_surge(character: CharacterState) -> tuple[bool, list[str], dict]:
         return False, ["Only a level 2+ fighter can use Action Surge."], {}
     if not character.in_combat:
         return False, ["Action Surge can only be used during combat."], {}
+    if character.combat_turn != "player":
+        return False, ["It is not your turn yet — wait until initiative returns to you."], {}
     if not character.action_surge_available:
         return False, ["Action Surge is spent until you finish a short rest."], {}
     if not _flag(character, FLAG_ACTION_USED):
