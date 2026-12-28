@@ -66,6 +66,37 @@ describe('CharacterScreen V2', () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
+  it('keeps the long sheet scannable with direct section shortcuts', () => {
+    render(
+      <LocaleProvider>
+        <CharacterScreen
+          character={hero}
+          characters={[hero]}
+          spells={spells}
+          onSelect={() => {}}
+          onCreate={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    const nav = screen.getByTestId('character-section-nav');
+    expect(nav).toHaveAccessibleName(/Character sheet|Karta postavy/i);
+    expect(screen.getByTestId('character-section-link-equipment')).toHaveAttribute(
+      'aria-controls',
+      'char-equipment-section',
+    );
+    const progressHeading = screen.getByRole('heading', { name: /Progress|Postup/i });
+    const scrollIntoView = vi.fn();
+    const focus = vi.fn();
+    progressHeading.scrollIntoView = scrollIntoView;
+    progressHeading.focus = focus;
+
+    fireEvent.click(screen.getByTestId('character-section-link-progress'));
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it('renders identity, abilities, equipment, and progress', () => {
     render(
       <LocaleProvider>

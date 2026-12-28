@@ -2326,6 +2326,7 @@ const cs: Record<string, string> = {
   'Create a hero and their full sheet will live here.': 'Vytvoř hrdinu a najdeš tu jeho kompletní kartu.',
   'YOUR ADVENTURER': 'TVŮJ DOBRODRUH',
   'Character sheet': 'Karta postavy',
+  'Jump to': 'Přejít na',
   'All the details you need before stepping into danger.': 'Všechny důležité udaje pred vstupem do nebezpečí.',
   'LEVEL': 'ÚROVEŇ',
   'HIT POINTS': 'ŽIVOTY',

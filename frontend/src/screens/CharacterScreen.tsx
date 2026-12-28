@@ -166,6 +166,11 @@ export function CharacterScreen({
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
   const marketShop = resolveMarketShopChips(character, t, locale);
   const inventoryItemCount = character.inventory?.length ?? 0;
+  const jumpToSection = (headingId: string) => {
+    const heading = document.getElementById(headingId);
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus({ preventScroll: true });
+  };
 
   return (
     <section
@@ -328,6 +333,48 @@ export function CharacterScreen({
         )}
       </header>
 
+      <nav className="char-v2-section-nav" aria-label={t('Character sheet')} data-testid="character-section-nav">
+        <span className="char-v2-section-nav-label">{t('Jump to')}</span>
+        <div className="char-v2-section-nav-scroller">
+          <button
+            type="button"
+            className="char-v2-section-nav-button"
+            data-testid="character-section-link-equipment"
+            aria-controls="char-equipment-section"
+            onClick={() => jumpToSection('char-equipment-heading')}
+          >
+            {t('Equipped gear')}
+          </button>
+          <button
+            type="button"
+            className="char-v2-section-nav-button"
+            data-testid="character-section-link-inventory"
+            aria-controls="char-inventory-section"
+            onClick={() => jumpToSection('char-inventory-heading')}
+          >
+            {t('Inventory')}
+          </button>
+          <button
+            type="button"
+            className="char-v2-section-nav-button"
+            data-testid="character-section-link-progress"
+            aria-controls="char-progress-section"
+            onClick={() => jumpToSection('char-progress-heading')}
+          >
+            {t('Progress')}
+          </button>
+          <button
+            type="button"
+            className="char-v2-section-nav-button"
+            data-testid="character-section-link-spells"
+            aria-controls="char-spells-section"
+            onClick={() => jumpToSection('char-spells-heading')}
+          >
+            {t('Spells & abilities')}
+          </button>
+        </div>
+      </nav>
+
       {error && (
         <p className="char-v2-inline-error" role="alert">{error}</p>
       )}
@@ -335,7 +382,7 @@ export function CharacterScreen({
         <p className="char-v2-busy" role="status">{t('Sending your action…')}</p>
       )}
 
-      <section className="char-v2-section" aria-labelledby="char-equipment-heading">
+      <section id="char-equipment-section" className="char-v2-section" aria-labelledby="char-equipment-heading">
         <h2 id="char-equipment-heading" className="char-v2-section-title">{t('Equipped gear')}</h2>
         <p className="char-v2-section-lead">
           {t('Equipped items set your armor class and attack. Armor and shields follow SRD 5.1 rules.')}
@@ -416,7 +463,7 @@ export function CharacterScreen({
         />
       </section>
 
-      <section className="char-v2-section" aria-labelledby="char-progress-heading">
+      <section id="char-progress-section" className="char-v2-section" aria-labelledby="char-progress-heading">
         <h2 id="char-progress-heading" className="char-v2-section-title">{t('Progress')}</h2>
         <article className="char-v2-progress-card">
           {atLevelCap ? (
@@ -546,7 +593,7 @@ export function CharacterScreen({
         </div>
       </details>
 
-      <section className="char-v2-section" aria-labelledby="char-spells-heading">
+      <section id="char-spells-section" className="char-v2-section" aria-labelledby="char-spells-heading">
         <h2 id="char-spells-heading" className="char-v2-section-title">{t('Spells & abilities')}</h2>
         {!spellRows.length ? (
           <div className="spell-empty-state">

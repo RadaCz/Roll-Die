@@ -101,6 +101,65 @@
   scroll-margin-block-start: 12px;
 }
 
+.char-v2-section-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.char-v2-section-nav-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.char-v2-section-nav-scroller {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+}
+
+.char-v2-section-nav-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.char-v2-section-nav-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.char-v2-section-nav-button:hover,
+.char-v2-section-nav-button:focus-visible {
+  border-color: color-mix(in srgb, var(--accent-verb) 55%, var(--border-subtle));
+  color: var(--text);
+}
+
+.char-v2-section-nav-button:focus-visible {
+  outline: 2px solid var(--accent-verb);
+  outline-offset: 2px;
+}
+
+.character-screen .char-v2-section[id] {
+  scroll-margin-block-start: 12px;
+}
+
 .char-v2-name {
   margin: 0;
   font-size: 1.35rem;
