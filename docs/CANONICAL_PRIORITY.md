@@ -4,8 +4,8 @@
 
 **Reconciled:** 2026-12-28T23:17Z
 **Origin tip:** `34ba4d00cefba0773bb250cd5893aa1679e2eecf`
-**Local product tip:** `34ba4d00cefba0773bb250cd5893aa1679e2eecf` (identity, mobile scene alignment, and risk-first first-fold repair are pushed)
-**Exact CI:** run **#2033** (`52404256346`) on exact SHA `34ba4d00cefba0773bb250cd5893aa1679e2eecf`, **success**. Responsive job `162102063164` also succeeded.
+**Local product tip:** `9effd599` (Quest Chronicle now follows the active Green Hand/Echo campaign phase; pending push)
+**Exact CI:** run **#2033** (`52404256346`) on the last pushed SHA `34ba4d00cefba0773bb250cd5893aa1679e2eecf`, **success**. Responsive job `162102063164` also succeeded; `9effd599` has local proof and awaits this push boundary.
 
 ## Operating rule
 

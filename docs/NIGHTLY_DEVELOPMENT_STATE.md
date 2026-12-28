@@ -9,10 +9,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
 | **Origin tip** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** |
-| **Product HEAD** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** (identity/narration and mobile scene/risk first-fold slices are pushed) |
+| **Product HEAD** | **`9effd599`** locally (Quest Chronicle campaign-phase alignment; pending push) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Run **#2033** (`52404256346`) on exact `34ba4d00` is **success**; responsive job `162102063164` also succeeded. |
+| **CI (exact SHA)** | Run **#2033** (`52404256346`) on pushed `34ba4d00` is **success**; responsive job `162102063164` also succeeded. Local `9effd599` is not yet CI-verified. |
 | **Local CPE evidence** | Frontend **137 files / 1267 tests passed**, typecheck passed; onboarding targeted tests and action-layout tests passed. Prior backend proof was **4186 passed, 6 skipped** with ResourceWarnings promoted to errors. Current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |

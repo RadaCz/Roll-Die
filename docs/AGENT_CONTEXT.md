@@ -13,8 +13,8 @@
 |-------|--------|
 | **Last updated (UTC)** | 2026-12-28T23:17:47Z |
 | **origin tip (`agent/nightly-development`)** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** |
-| **local product tip** | **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** (identity + mobile scene/risk first-fold slices pushed) |
-| **CI (`ci.yml`)** | Run **#2033** — `head_sha` **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** — **success** (run `52404256346`). |
+| **local product tip** | **`9effd599`** (Quest Chronicle campaign-phase alignment; pending push) |
+| **CI (`ci.yml`)** | Run **#2033** — `head_sha` **`34ba4d00cefba0773bb250cd5893aa1679e2eecf`** — **success** (run `52404256346`); `9effd599` has local proof and is not yet CI-verified. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
