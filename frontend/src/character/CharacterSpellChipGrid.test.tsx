@@ -59,5 +59,31 @@ describe('CharacterSpellChipGrid', () => {
     expect(screen.getByText('Fire Bolt')).toBeInTheDocument();
     expect(screen.getByText('C')).toBeInTheDocument();
     expect(screen.getByText('Cantrip · Evocation')).toBeInTheDocument();
+    expect(screen.getByText('Ready now')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: /Fire Bolt.*Ready now.*Cantrip — no spell slot/i })).toBeInTheDocument();
+  });
+
+  it('states when a leveled spell is visible but not currently castable', () => {
+    const blockedWizard: Character = {
+      ...wizard,
+      spell_slots: { 1: 0 },
+      max_spell_slots: { 1: 2 },
+    };
+    const rows = heroModeledSpellRows(blockedWizard, spells).filter(row => row.spell.level > 0);
+
+    render(
+      <LocaleProvider>
+        <CharacterSpellChipGrid
+          title="Known spells"
+          rows={rows}
+          character={blockedWizard}
+          locale="en"
+          t={(k) => k}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText('Not ready')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: /Magic Missile.*Not ready.*level 1 spell slot/i })).toBeInTheDocument();
   });
 });

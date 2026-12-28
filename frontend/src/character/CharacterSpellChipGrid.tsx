@@ -3,7 +3,7 @@ import type { Locale } from '../i18n';
 import { titleCase } from '../components/characterVitals';
 import { displaySpellName } from '../spells/spellDisplay';
 import { castBlockReasonKey, type HeroSpellRow } from '../spells/spellbook';
-import { spellCostLabel } from '../spells/spellPlayerCopy';
+import { spellCostLabel, spellWorksInPlayLabel } from '../spells/spellPlayerCopy';
 
 type Translate = (key: string) => string;
 
@@ -24,15 +24,20 @@ export function CharacterSpellChipGrid({ title, rows, character, locale, t }: Pr
       <h3 className="char-v2-subsection-title">{title}</h3>
       <ul className="char-v2-spell-chip-grid" role="list" aria-label={title}>
         {rows.map(row => {
-          const ready = castBlockReasonKey(character, row.spell, false) === null;
+          const block = castBlockReasonKey(character, row.spell, false);
+          const ready = block === null;
           const cost = spellCostLabel(row.spell, t, character);
           const name = displaySpellName(row.spell.name, locale, t);
+          const statusLabel = ready
+            ? t('Ready now')
+            : spellWorksInPlayLabel(row.spell, character, t) || t('Not ready');
           const levelLabel = row.spell.level === 0
             ? t('Cantrip')
             : `${t('Level')} ${row.spell.level}`;
           const schoolLabel = t(titleCase(row.spell.school));
+          const accessibleLabel = `${name} — ${statusLabel} — ${cost}`;
           return (
-            <li key={row.spell.name}>
+            <li key={row.spell.name} aria-label={accessibleLabel}>
               <span
                 className={[
                   'char-v2-spell-chip',
@@ -41,7 +46,7 @@ export function CharacterSpellChipGrid({ title, rows, character, locale, t }: Pr
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                title={`${name} — ${cost}`}
+                title={accessibleLabel}
               >
                 <span className="char-v2-spell-chip-level" aria-hidden="true">
                   {row.spell.level === 0 ? 'C' : row.spell.level}
@@ -56,6 +61,9 @@ export function CharacterSpellChipGrid({ title, rows, character, locale, t }: Pr
                   ) : row.known ? (
                     <span className="char-v2-spell-chip-badge">{t('Known')}</span>
                   ) : null}
+                  <span className={`char-v2-spell-chip-status${ready ? ' ready' : ''}`}>
+                    {statusLabel}
+                  </span>
                   <span className="char-v2-spell-chip-cost tabular-nums">{cost}</span>
                 </span>
               </span>

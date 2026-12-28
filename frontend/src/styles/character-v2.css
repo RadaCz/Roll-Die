@@ -605,6 +605,16 @@
   white-space: nowrap;
 }
 
+.char-v2-spell-chip-status {
+  font-size: 0.62rem;
+  color: color-mix(in srgb, var(--risk, #c45a48) 84%, var(--text));
+  white-space: nowrap;
+}
+
+.char-v2-spell-chip-status.ready {
+  color: color-mix(in srgb, var(--accent-verb) 82%, var(--text));
+}
+
 .char-v2-spell-tags {
   display: flex;
   flex-wrap: wrap;
