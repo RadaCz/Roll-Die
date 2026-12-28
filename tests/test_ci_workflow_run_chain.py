@@ -64,6 +64,15 @@ def test_context_sync_paths_are_excluded_from_product_ci_pushes():
     ):
         assert f"      - {path}" in text
 
+
+def test_context_sync_exports_github_token_for_every_sync_step():
+    text = (WORKFLOWS_DIR / "agent-context-ci-sync.yml").read_text(encoding="utf-8")
+    assert "workflow_run:" in text
+    assert "  push:" not in text
+    assert "    env:\n      GH_TOKEN: ${{ github.token }}" in text
+    assert text.count("GH_TOKEN: ${{ github.token }}") == 1
+
+
 def test_heavy_jobs_require_successful_classification_and_contracts():
     import re
 

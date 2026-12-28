@@ -26,6 +26,12 @@ jobs:
        github.event.workflow_run.head_branch == 'agent/nightly-development')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Both sync_agent_context_ci.py and ci_dispatch_next_worker.py call gh.
+    # A step-local token does not carry into the later steps, so export the
+    # workflow token once at job scope. Without this, the watcher itself fails
+    # even though the product CI run it is reporting was successful.
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,8 +42,6 @@ jobs:
           python-version: "3.12"
       - name: Resolve CI tip and run metadata
         id: meta
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             echo "tip_sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
