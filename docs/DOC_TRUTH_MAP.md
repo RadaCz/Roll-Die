@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-24 — queue duplicate purge; **now** SOT = CANONICAL_PRIORITY only; tip per STATE Snapshot.
+**Last aligned:** 2026-12-28 — roles and CI-sync boundaries reconciled after the progression/mobile slices. The queue remains [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); exact tip and CI remain evidence in STATE/GitHub, not in this index.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## Sole product lead (do not invent a parallel track)
 
-**Coding agents:** Complete Player Experience / Chapter One — finish remaining mechanical and consequence gaps on the **existing** path (no new rooms). Live stage tip: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Product definition: [`design/GDD.md`](../design/GDD.md).
+**Coding agents:** Complete Player Experience across the existing campaign and later adventures: finish the largest integrated player gap on the existing engine, with truthful mechanics, UI and persistence. Do not invent a parallel queue or use this index as a backlog. Live stage tip: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Product definition: [`design/GDD.md`](../design/GDD.md).
 
 **Humans (before closed invites):** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`). Invite/release gate — does **not** block nightly coding.
 
@@ -29,7 +29,7 @@
 
 **Freeze (rooms/non-goals only):** new locations, further Open Intent room modules, GEN-1, parallel action engines — **not** class/spell/economy/inventory MVP playability.
 
-Alpha Stage A–C Mini App slices are **DONE** on `main`. They are not the next **coding** lead. Friends-play blind spots stay human-gated.
+Alpha Stage A–C Mini App slices and the later Green Hand/Echo continuity are evidence-backed product slices, not a claim that Telegram WebView or independent-player acceptance is complete. Friends-play blind spots stay human-gated.
 
 **Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*` may cite old HEAD/CI — prefer STATE + CANONICAL + this map; do not mass-delete sprint history.
 
@@ -140,3 +140,7 @@ When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REP
 - Deep README spell-effect prose may drift from casting contracts — fix when touching casting UX.
 - Czech product UI uses diacritics (reconciled vs old D19 ASCII claim); technical ids/keys may stay English.
 - Owner must confirm visual: Fantasy live vs resurrecting `direction.md` parchment-light.
+
+## Process boundary: context sync
+
+`.github/workflows/agent-context-ci-sync.yml` is a machine-maintained status bridge, not a product authority or release gate. It may update only `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `.agent/ci_dispatch.json` and its prompt buffer. Those exact paths are ignored by the product CI push trigger, so a sync commit must not create another full product matrix or another sync cycle. A failure in this bridge is diagnosed as process/infra evidence; it does not change gameplay truth or justify a second documentation hierarchy.
