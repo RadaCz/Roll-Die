@@ -93,6 +93,37 @@ export interface PlayScreenProps {
   retainCombatSurface?: boolean;
 }
 
+/**
+ * Keep the narrator/economy contract visible while the player is actually
+ * playing. The server-provided economy is the source of truth; this badge
+ * never invents a price or claims that a turn was charged.
+ */
+function NarratorModeBadge({ economy }: { economy: Economy }) {
+  const { t } = useI18n();
+  const liteOnly = isLiteOnlyNarration(economy);
+  const tierLabel = economy.tier === 'lite'
+    ? t('Lite')
+    : economy.tier === 'normal'
+      ? t('Normal')
+      : economy.tiers.find((tier) => tier.key === economy.tier)?.label || economy.tier;
+  const modeDescription = liteOnly
+    ? t('Free offline storyteller — no narrator credits charged.')
+    : t('Narrator credits may be used for changed story turns.');
+
+  return (
+    <span
+      className={`play-narrator-mode ${liteOnly ? 'is-lite' : 'is-paid'}`}
+      data-testid="play-narrator-mode"
+      title={modeDescription}
+      aria-label={`${tierLabel}: ${modeDescription}`}
+    >
+      <span className="play-narrator-mode-glyph" aria-hidden="true">{liteOnly ? '◌' : '⚡'}</span>
+      <span className="play-narrator-mode-label">{tierLabel}</span>
+      <span className="play-narrator-mode-note">{liteOnly ? t('No cost') : t('NARRATOR CREDITS')}</span>
+    </span>
+  );
+}
+
 export function TurnDeltaStrip({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return (
@@ -235,6 +266,7 @@ export function PlayHeroHudRow({
             <span>{classLabel}</span>
             <span aria-hidden="true"> · </span>
             <span>{t('Level')} {character.level}</span>
+            {economy ? <NarratorModeBadge economy={economy} /> : null}
           </p>
           <div
             className="play-immersive-stat play-immersive-hp play-hero-hp"

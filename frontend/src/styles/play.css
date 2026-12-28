@@ -285,6 +285,46 @@
   text-transform: capitalize;
 }
 
+/* In-play economy truth: compact enough for Telegram, explicit enough to
+ * distinguish free Lite from the credit-backed Normal narrator. */
+.play-narrator-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 42%, transparent);
+  border-radius: 999px;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.play-narrator-mode.is-lite {
+  border-color: color-mix(in srgb, #83d497 46%, transparent);
+  color: #b6e7bf;
+}
+
+.play-narrator-mode.is-paid {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 50%, transparent);
+}
+
+.play-narrator-mode-glyph {
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.play-narrator-mode-note {
+  color: color-mix(in srgb, currentColor 74%, transparent);
+  font-size: 0.55rem;
+  font-weight: 600;
+}
+
 .play-hero-hp {
   margin-top: 4px;
   gap: 8px;
@@ -6378,6 +6418,16 @@
 
   .play-hero-meta {
     font-size: 0.62rem;
+  }
+
+  .play-narrator-mode {
+    margin-left: 4px;
+    padding: 2px 5px;
+    font-size: 0.56rem;
+  }
+
+  .play-narrator-mode-note {
+    font-size: 0.5rem;
   }
 
   .play-hero-hp {

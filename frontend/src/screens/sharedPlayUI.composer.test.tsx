@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer, PlayCharacterStatusRail, PlayCoachingStrip } from './sharedPlayUI';
+import { ActionComposer, PlayCharacterStatusRail, PlayCoachingStrip, PlayHeroHudRow } from './sharedPlayUI';
 import type { Character, JournalEvent, Spell } from '../types';
 
 const hero: Character = {
@@ -72,6 +72,73 @@ function renderComposer(
 }
 
 describe('Adventure resource status', () => {
+  it('shows the server-selected Lite mode and its free economy contract in play', () => {
+    render(
+      <LocaleProvider>
+        <PlayHeroHudRow
+          character={hero}
+          economy={{
+            balance: 0,
+            balance_tenths: 0,
+            tier: 'lite',
+            tiers: [{ key: 'lite', label: 'Lite', cost: 0, description: 'Built-in offline storyteller' }],
+            packages: [],
+          }}
+        />
+      </LocaleProvider>,
+    );
+
+    const mode = screen.getByTestId('play-narrator-mode');
+    expect(mode).toHaveTextContent(/Lite/);
+    expect(mode).toHaveTextContent(/No cost|Zdarma/);
+    expect(mode).toHaveAttribute('title', 'Free offline storyteller — no narrator credits charged.');
+  });
+
+  it('shows Normal as credit-backed without hiding the authoritative balance', () => {
+    render(
+      <LocaleProvider>
+        <PlayHeroHudRow
+          character={hero}
+          economy={{
+            balance: 12.5,
+            balance_tenths: 125,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+        />
+      </LocaleProvider>,
+    );
+
+    const mode = screen.getByTestId('play-narrator-mode');
+    expect(mode).toHaveTextContent(/Normal/);
+    expect(mode).toHaveTextContent(/NARRATOR CREDITS|KREDITY VYPRAVĚČE/i);
+    expect(screen.getByText('12.5')).toBeInTheDocument();
+    expect(mode).toHaveAttribute('title', 'Narrator credits may be used for changed story turns.');
+  });
+
+  it('keeps the economy contract readable in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    render(
+      <LocaleProvider>
+        <PlayHeroHudRow
+          character={hero}
+          economy={{
+            balance: 4,
+            balance_tenths: 40,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/Normální/);
+    expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/KREDITY VYPRAVĚČE/);
+    localStorage.removeItem('app_locale');
+  });
+
   it('shows exhausted and remaining slots for a prepared-only caster', () => {
     const cleric: Character = {
       ...hero,
