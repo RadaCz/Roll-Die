@@ -366,7 +366,7 @@ async def test_normal_maps_only_allowed_interaction(monkeypatch):
     _, hero = _hero()
     _mark_panel(hero)
 
-    async def _good(_text, package, *, settings):
+    async def _good(_text, package, *, settings, character=None):
         allowed = {i["interaction_id"] for i in package["interactions"]}
         assert "cellar.panel_force" in allowed
         return StructuredActionProposal(
@@ -375,7 +375,7 @@ async def test_normal_maps_only_allowed_interaction(monkeypatch):
             confidence=0.9,
         )
 
-    async def _bad(_text, package, *, settings):
+    async def _bad(_text, package, *, settings, character=None):
         return StructuredActionProposal(
             interaction_id="cellar.fake_panel",
             normalized_action="open panel magically",
