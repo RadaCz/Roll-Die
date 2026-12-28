@@ -194,6 +194,16 @@ export function LevelUpModal({
               {t('New abilities: {list}.').replace('{list}', choiceScreenFeatures.join(', '))}
             </p>
           )}
+          {newSpells.length > 0 && (
+            <p className="turn-moment-body">
+              {t('New spells learned or prepared: {list}.').replace('{list}', newSpells.join(', '))}
+            </p>
+          )}
+          {notice?.spellSlotSummary ? (
+            <p className="turn-moment-body">
+              {t('Spell slots: {summary}.').replace('{summary}', notice.spellSlotSummary)}
+            </p>
+          ) : null}
           <div className="ability-choice-modes" role="group" aria-label={t('Growth style')}>
             <button
               type="button"

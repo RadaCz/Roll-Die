@@ -140,6 +140,30 @@ describe('LevelUpModal ability improvement', () => {
 
     expect(screen.getByText('Nová naučená nebo připravená kouzla: Magická střela, Magický štít.')).toBeInTheDocument();
   });
+
+  it('keeps new spells and slots visible while an ASI choice is still pending', () => {
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={{
+            level: 4,
+            hpGained: 4,
+            newSpells: ['Magic Missile', 'Shield'],
+            spellSlotSummary: 'L1×4, L2×2',
+          }}
+          character={character()}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText('New spells learned or prepared: Magic Missile, Shield.')).toBeInTheDocument();
+    expect(screen.getByText('Spell slots: L1×4, L2×2.')).toBeInTheDocument();
+  });
 });
 
 describe('noticeFromLevelUp', () => {

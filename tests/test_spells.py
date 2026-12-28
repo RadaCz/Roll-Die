@@ -172,6 +172,10 @@ def test_level_one_spell_consumes_one_slot_and_exposes_structured_facts():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)
     hero = create_hero("wizard")
+    # This test isolates spell-slot/effect facts.  Set the combat turn
+    # explicitly so the initiative roll used by force_high_rolls cannot make
+    # the action invalid before spellcasting is evaluated.
+    begin_combat(hero)
     monster = MonsterState(hp=50, max_hp=50, armor_class=12)
     result, _ = game.resolve_action(hero, "cast    MAGIC   MISSILE at Goblin", None)
     assert result.spell_facts["spell_name"] == "Magic Missile"
