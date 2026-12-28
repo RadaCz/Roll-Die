@@ -320,6 +320,35 @@
   color: var(--muted);
 }
 
+.char-v2-story-identity {
+  display: grid;
+  gap: 8px;
+}
+
+.char-v2-story-identity-row {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-deep);
+}
+
+.char-v2-story-identity-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.char-v2-story-identity-row p {
+  margin: 4px 0 0;
+  color: var(--text);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
 .char-v2-ability-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

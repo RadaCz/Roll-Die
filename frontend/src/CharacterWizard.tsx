@@ -74,6 +74,30 @@ const STEPS = [
   'Review',
 ];
 
+const HERO_MOTIVATIONS = [
+  'Protect someone who cannot protect themselves',
+  'Uncover the secret of my past',
+  'Find a missing loved one',
+  'Win fame through great deeds',
+  'Take revenge on the one who wronged me',
+  'Get rich',
+] as const;
+
+const CAMPAIGN_STYLE_CHOICES = {
+  tone: [
+    ['light', 'Hopeful', 'Hopeful adventures; danger feels survivable.'],
+    ['balanced', 'Balanced tone', 'Balance wonder and danger with believable stakes.'],
+    ['dark', 'Dark', 'Leans into dread and moral compromise.'],
+    ['grimdark', 'Grim', 'An unforgiving world of decay, fear, and hard choices.'],
+  ],
+  humor: [
+    ['serious', 'Serious', 'No jokes; scenes stay straight.'],
+    ['rare', 'Dry wit', 'Rare dry asides; no slapstick.'],
+    ['frequent', 'Playful', 'Light banter and wry observations.'],
+    ['comedy', 'Comedic', 'Comedic timing and absurd situations.'],
+  ],
+} as const;
+
 export function CharacterWizard({
   catalog,
   presets,
@@ -607,6 +631,20 @@ export function CharacterWizard({
           <label className="field-label" htmlFor="hero-alignment">{t('Alignment (narrative)')}</label>
           <input id="hero-alignment" className="form-input" value={alignment} onChange={event => setAlignment(event.target.value)} maxLength={48} />
           <label className="field-label" htmlFor="hero-ideal">{t('Ideal')}</label>
+          <p className="wizard-note">{t('Choose a motivation or write your own. It stays on your hero sheet as part of the story.')}</p>
+          <div className="option-row compact-options" role="group" aria-label={t('Hero motivation')}>
+            {HERO_MOTIVATIONS.map(motivation => (
+              <button
+                type="button"
+                key={motivation}
+                className={`option-pill ${ideal === motivation ? 'selected' : ''}`}
+                aria-pressed={ideal === motivation}
+                onClick={() => setIdeal(motivation)}
+              >
+                {t(motivation)}
+              </button>
+            ))}
+          </div>
           <input id="hero-ideal" className="form-input" value={ideal} onChange={event => setIdeal(event.target.value)} />
           <label className="field-label" htmlFor="hero-bond">{t('Bond')}</label>
           <input id="hero-bond" className="form-input" value={bond} onChange={event => setBond(event.target.value)} />
@@ -622,6 +660,25 @@ export function CharacterWizard({
               ))}
             </div>
           </fieldset>
+          {(Object.entries(CAMPAIGN_STYLE_CHOICES) as Array<['tone' | 'humor', readonly (readonly [string, string, string])[]]>).map(([key, choices]) => (
+            <fieldset className="option-fieldset" key={key}>
+              <legend>{t(key === 'tone' ? 'Narrative tone' : 'Humor')}</legend>
+              <div className="option-row compact-options">
+                {choices.map(([value, label, detail]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={`option-card ${({ tone, humor }[key] === value) ? 'selected' : ''}`}
+                    aria-pressed={({ tone, humor }[key] === value)}
+                    onClick={() => key === 'tone' ? setTone(value) : setHumor(value)}
+                  >
+                    <strong>{t(label)}</strong>
+                    <small>{t(detail)}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ))}
         </div>
       )}
 

@@ -54,4 +54,23 @@ describe('CharacterWizard continue gate', () => {
     fireEvent.click(screen.getByRole('button', { name: /fighter/i }));
     expect(continueButton()).toBeEnabled();
   });
+
+  it('lets a new player choose motivation and campaign style before entering play', () => {
+    fireEvent.click(screen.getByRole('button', { name: /back/i }));
+    fireEvent.click(screen.getByRole('button', { name: /quick generate/i }));
+
+    expect(screen.getByRole('heading', { name: /name and campaign tone/i })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /hero motivation/i })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /hero motivation/i })).toHaveTextContent(/Protect someone/i);
+    expect(screen.getByText('Narrative tone')).toBeInTheDocument();
+    expect(screen.getByText('Humor')).toBeInTheDocument();
+
+    const motive = screen.getByRole('button', { name: /Uncover the secret of my past/i });
+    fireEvent.click(motive);
+    expect(motive).toHaveAttribute('aria-pressed', 'true');
+
+    const dark = screen.getByRole('button', { name: /Dark.*Leans into dread/i });
+    fireEvent.click(dark);
+    expect(dark).toHaveAttribute('aria-pressed', 'true');
+  });
 });

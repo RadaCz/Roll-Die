@@ -172,6 +172,12 @@ export function CharacterScreen({
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
   const marketShop = resolveMarketShopChips(character, t, locale);
   const inventoryItemCount = character.inventory?.length ?? 0;
+  const storyIdentityRows = [
+    ['Ideal', character.ideal],
+    ['Bond', character.bond],
+    ['Flaw', character.flaw],
+    ['Backstory', character.backstory],
+  ].filter(([, value]) => Boolean(value?.trim())) as Array<[string, string]>;
   const jumpToSection = (headingId: string) => {
     const heading = document.getElementById(headingId);
     heading?.scrollIntoView({ block: 'start' });
@@ -490,6 +496,20 @@ export function CharacterScreen({
           onContinueAdventure={onContinueAdventure}
         />
       </section>
+
+      {storyIdentityRows.length > 0 && (
+        <section className="char-v2-section" aria-labelledby="char-story-identity-heading" data-testid="character-story-identity">
+          <h2 id="char-story-identity-heading" className="char-v2-section-title">{t('Story identity')}</h2>
+          <div className="char-v2-story-identity">
+            {storyIdentityRows.map(([label, value]) => (
+              <article className="char-v2-story-identity-row" key={label}>
+                <small>{t(label)}</small>
+                <p>{value}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="char-progress-section" className="char-v2-section" aria-labelledby="char-progress-heading">
         <h2 id="char-progress-heading" className="char-v2-section-title">{t('Progress')}</h2>

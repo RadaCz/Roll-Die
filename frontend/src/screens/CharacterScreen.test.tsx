@@ -33,6 +33,10 @@ const hero: Character = {
   verbose: false,
   saving_throw_proficiencies: ['strength', 'constitution'],
   speed: 30,
+  ideal: 'Protect someone who cannot protect themselves',
+  bond: 'The shrine keeper who raised me',
+  flaw: 'I rush toward danger',
+  backstory: 'I learned to read danger by listening to bells.',
 };
 
 const spells: Spell[] = [];
@@ -127,6 +131,8 @@ describe('CharacterScreen V2', () => {
     expect(screen.getByText(/Proficiency bonus/i)).toBeInTheDocument();
     expect(screen.getByText(/Strength · Constitution/)).toBeInTheDocument();
     expect(screen.getByText(/30 ft\./)).toBeInTheDocument();
+    expect(screen.getByTestId('character-story-identity')).toHaveTextContent(/Protect someone who cannot protect themselves/i);
+    expect(screen.getByTestId('character-story-identity')).toHaveTextContent(/I learned to read danger by listening to bells/i);
   });
 
   it('keeps still-open objective after combat interrupt on Character', () => {
