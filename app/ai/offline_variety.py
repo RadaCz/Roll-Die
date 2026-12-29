@@ -183,9 +183,9 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
             ),
             "explore": explore_cs,
             "travel": (
-                f"{lead}Kroky odnesou dál od {place_gen}; cesta voní prachem a chladným vzduchem.",
+                f"{lead}Dorazíš {place_to}; ve vzduchu cítíš prach a chlad.",
                 f"{lead}Batoh šustí a ulice podzemí mizí za zády.",
-                f"{lead}Překročíš práh — {place_nom} zůstává v paměti, dokud se nevrátíš.",
+                f"{lead}Překročíš práh a rozhlédneš se {place_in}.",
             ),
             "rest": (
                 f"{lead}Sedneš si; chlad kamene a vzdálené kapání ti dovolí vydechnout {place_in}.",
@@ -231,9 +231,9 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
         ),
         "explore": explore_en,
         "travel": (
-            f"{lead}Footsteps lead away from {place}; the path smells of dust and cold air.",
+            f"{lead}You arrive in {place}; the air smells of dust and stone.",
             f"{lead}Your pack whispers as the underways fall behind.",
-            f"{lead}You cross the threshold — {place} lingers in memory until you return.",
+            f"{lead}You cross the threshold and take in {place}.",
         ),
         "rest": (
             f"{lead}You sit; cold stone and distant dripping let you breathe in {place}.",

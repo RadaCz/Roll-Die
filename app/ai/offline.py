@@ -31,6 +31,14 @@ class OfflineProvider:
 def _narrate_offline(context: NarrationContext) -> str:
     """Turn resolved engine facts into varied prose without changing them."""
     language = normalize_narration_language(context.language)
+    # Concrete discoveries and puzzle outcomes must survive the generic skill
+    # and atmosphere fallbacks. Match resolved events, never the requested act.
+    if context.location == "The Whispering Cellar":
+        from .offline_cellar import cellar_outcome_prose
+
+        cellar_prose = cellar_outcome_prose(context.events, language=language)
+        if cellar_prose:
+            return cellar_prose
     if context.defeat_facts or any(event.startswith("Defeated in combat.") for event in context.events):
         raw_location = (context.defeat_facts or {}).get("respawn_location", "The Whispering Cellar")
         if language == "cs":
