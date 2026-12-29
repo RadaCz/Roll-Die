@@ -2214,8 +2214,6 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Získáváš 40 ZK za vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením).",
   "settling the Bandit Camp Green Hand fallout (paid)":
     "vyřízení dopadů Zelené ruky v Táboře banditů (zaplacením)",
-  "The Bandit Camp stops hunting Green Hand brass — for now.":
-    "Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.",
   "The Echo Ward still hums — bind or silence it.":
     "Ozvěnová stráž stále hučí — svaž ji, nebo umlč.",
   "The Ozvěnová stráž still hums — bind or silence it.":
@@ -2224,8 +2222,6 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
   "Then his voice changes. The bell you returned hums wrong at night — an Echo Ward stirs in Zapomenutá krypta, fed by desecrated shrine brass. That is not Green Hand coin-work. Ask him about the Echo Ward when you are ready.":
     "Pak se mu změní hlas. Vrácený zvon v noci hučí špatně — v Zapomenuté kryptě se hýbe Ozvěnová stráž, živená znesvěcenou chrámovou mosazí. To není práce mincí Zelené ruky. Až budeš chtít, zeptej se ho na Ozvěnovou stráž.",
-  "The captain's second keeps a hand on their purse. Coin or steel may still settle it.":
-    "Zástupce kapitána drží ruku na měšci. Mince nebo ocel to ještě mohou vyřešit.",
   "Camp scrap still names brass that never reached the pier — it washes The Underground River where kobold scavengers pick shrine marks from the silt.":
     "Táborový šrot pořád jmenuje mosaz, která se na molo nedostala — vyplavuje ji Podzemní řeka, kde koboldí sběrači loví chrámové značky z nánosu.",
   "Objective: from the Goblin Market, travel to the Shrine of the Forgotten, then the Sunken Corridor, then the Underground River — bargain, buy them off, recover seals for Caldus, or fight.":
@@ -2272,6 +2268,26 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Poslední bedna chrámové mosazi Zelené ruky je vyřízená — molo zlomeného měsíce ztichne.",
   "Camp runners already whisper that the Green Hand pier went quiet — the Bandit Camp will want a word about the brass that used to move through their tents.":
     "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor loupežníků bude chtít slovo o mosazi, která dřív procházela jejich stany.",
+  "A camp second draws steel at the cookfire — steel on the pier made this tent a trap!":
+    "Zástupce kapitána u ohniště tasí ocel — ocel na molu z tohoto stanu udělala past!",
+  "The captain's second steps out with a drawn blade. The Bandit Camp becomes a fight.":
+    "Zástupce kapitána vystoupí s tasenou čepelí. Tábor loupežníků se mění v boj.",
+  "You break from the tents. The camp still wants its Green Hand cut — return to negotiate, pay heat, or fight again.":
+    "Ustoupíš ze stanů. Tábor pořád chce svůj podíl Zelené ruky — vrať se vyjednávat, zaplatit výpalné, nebo znovu bojovat.",
+  "The captain's second leaves you broken. Recover, then return with coin, words, or steel.":
+    "Zástupce kapitána tě nechá zkrvaveného. Vzpamatuj se a vrať se s mincemi, slovy, nebo ocelí.",
+  "The captain's second falls. You take a purse that once rode Green Hand brass.":
+    "Zástupce kapitána padne. Vezmeš měšec, který kdysi putoval s mosazí Zelené ruky.",
+  "You cut a quiet share: the camp stops chasing Green Hand brass and slides you a runner purse.":
+    "Vyjednáš tichý podíl: tábor přestane lovit mosaz Zelené ruky a podstrčí ti měšec běžců.",
+  "Camp mercy from the wounded runner still opens doors at these tents.":
+    "Milosrdenství pro zraněného běžce ti u těchto stanů pořád otevírá dveře.",
+  "The second already refused your deal once — coin or steel remain.":
+    "Zástupce už tvou dohodu jednou odmítl — zbývají mince, nebo ocel.",
+  "The captain's second keeps a hand on their purse. Coin or steel may still settle it.":
+    "Zástupce kapitána drží ruku na měšci. Mince nebo ocel to ještě mohou vyřešit.",
+  "The Bandit Camp stops hunting Green Hand brass — for now.":
+    "Tábor loupežníků přestane lovit mosaz Zelené ruky — prozatím.",
   "Objective: travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second.":
     "Cíl: vydej se do Tábora loupežníků. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
   "Dock toughs spring from behind stacked crates — Green Hand heat made this pier a trap!":
