@@ -181,7 +181,7 @@ const cs: Record<string, string> = {
   'A Wizard can try Mage Hand on the mechanism from a distance.':
     'Čaroděj může na mechanismus dosáhnout kouzlem Mágova ruka.',
   'A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.':
-    'Čaroděj může na Ozvěnovou stráž použít Zjisti kouzla — nebo ji nejdřív prostudovat mystikou.',
+    'Čaroděj může na Ozvěnovou stráž seslat Detekci magie — nebo ji nejdřív prostudovat Mystikou.',
   'A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.':
     'Tulák se zlodějským nářadím může glyfovou past řešit bezpečněji než holýma rukama.',
   'A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.':
@@ -836,13 +836,13 @@ const cs: Record<string, string> = {
   'After the Echo Ward, Caldus names what still stirs under the ferry — still the silt-heart, walk the pilgrim watch, and close the river ledger with him at the shrine.':
     'Po Ozvěnové stráži Caldus pojmenuje, co se ještě hýbe pod přívozem — pořád bahenní srdce. Projdi pouťní hlídku a uzavři s ním říční knihu ve svatyni.',
   'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
-    'Ocel ukončila kryptové strašidlo — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
+    'Ocel ukončila přízrak v kryptě — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
   'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
-    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou stráž — jde o magii a paměť, ne o mince Zelené ruky.',
+    'Vrácený zvon v Zapomenuté kryptě špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou stráž — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou stráž v Kryptě zapomenutých.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
-    'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj strašidlo, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
+    'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj přízrak, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',
@@ -2176,9 +2176,9 @@ const cs: Record<string, string> = {
   'Find the false toll rope and Rell\'s booth.':
     'Najdi falešné výběrčí lano a Rellovo stanoviště.',
   'Investigation or Arcana skill check (proficiency softens DC) — one attempt. Saying Detect Magic is not a cast.':
-    'Vyšetřování nebo mystika (profese sníží ST) — jeden pokus. Říct Zjisti kouzla není seslání kouzla.',
+    'Vyšetřování nebo Mystika (profese sníží ST) — jeden pokus. Říct „Detekce magie“ není seslání kouzla.',
   'Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll.':
-    'Musíš umět Zjisti kouzla a utratit slot 1. úrovně — vykreslí stráž bez dovednostního hodu.',
+    'Musíš umět Detekci magie a utratit slot 1. úrovně — vykreslí stráž bez dovednostního hodu.',
   'Dexterity trap; thieves\' tools or Mage Hand (if known) are safer approaches — failure spawns the brass shadow.':
     'Past na Obratnost; zlodějské nářadí nebo Mágova ruka (pokud ji znáš) jsou bezpečnější — neúspěch probudí mosazný stín.',
   'Requires thieves\' tools and training (Rogue or Sleight of Hand) — Sleight of Hand check.':
