@@ -101,6 +101,20 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   const levelUpDialog = page.locator('.turn-moment-overlay[aria-labelledby="level-up-title"]');
   const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
   const applyExpertise = growthOverlay.getByRole('button', { name: /Apply expertise|Použít odbornost/i });
+  const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
+
+  // A resolved choice leaves a short confirmation moment behind. Callers may
+  // invoke this helper again while that confirmation is still visible (for
+  // example before travelling to the next authored location). It is not a
+  // pending level-up, so dismiss it before looking for choice controls; treating
+  // it as hydration would wait forever for a dialog that has already resolved.
+  if (await growthApplied.isVisible().catch(() => false)) {
+    await growthApplied
+      .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
+      .click();
+    await expect(growthApplied).toHaveCount(0, { timeout: 15_000 });
+    return true;
+  }
 
   // Wizard level-ups are a real persisted player choice, not a dismissible
   // notification. Resolve the visible offer through the same UI action that a
@@ -244,7 +258,6 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
     return (await resolveAbilityChoiceIfPresent(page)) || true;
   }
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
-  const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
   // Victory and other turn moments may remain open on the same page. Only
   // wait for the growth-specific confirmation; requiring every overlay to
   // disappear can block a completed chapter victory screen.
