@@ -8,15 +8,23 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`df4d46cf`** (`fix: accept current agent context tip excerpts`); exact CI for this repair push is **not yet verified**. Run **#2048** on `079cfc52` failed in two backend/PostgreSQL variants because the live-excerpt parser did not recognize the current table format. |
-| **Product HEAD** | The latest pushed tip includes the context-sync repair, the level-up UX slice, and the documentation re-baseline. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
+| **Origin tip** | **`d70a0cf0`** (`feat: make safe-refuge spell preparation player-controlled`); exact product CI is **pending**. The prerequisite context-sync repair `ecaec07c` is verified by exact CI **#2052 success**. |
+| **Product HEAD** | The latest pushed tip includes the player-controlled safe-refuge spell preparation slice plus the previously verified context-sync control-plane repair. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Last verified green product proof is run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`. Exact run **#2048** (`52459775542`) on `079cfc52` failed; `df4d46cf` is the repair tip and has no verified result yet. Do not call it green. |
+| **CI (exact SHA)** | Exact run **#2052** (`52469195969`) on `ecaec07c59083491cc6b2210051388d8c7c92a5e` is **success**. The current product tip `d70a0cf0` has been pushed and is not yet verified; do not call it green. |
 | **Local CPE evidence** | Frontend **137 files / 1276 tests passed**, typecheck and production build passed; E2E harness validation reports **0 errors / 0 warnings**. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
 | **WebView / Railway** | Physical Telegram Android/iOS WebView **not tested**. Railway runtime SHA and real `MINI_APP_URL` **not verified**. These block release claims, not local coding. |
+
+### Current product slice — safe-refuge spell preparation
+
+**Shipped locally and pushed:** supported clerics can choose modeled prepared spells at a safe refuge through the same structured intent used by the UI. The engine validates class, refuge, budget and modeled availability; invalid choices leave state untouched. The API returns the preparation facts, the UI gives a mobile picker in Czech and English, the choice persists across reload, and changing the loadout does not consume a turn or Adventure Mana.
+
+**Evidence:** targeted backend and frontend contracts passed; full local backend passed **4200**, **6 skipped** (the only warning came from deliberately disabling pytest's cache provider); frontend matrix passed **137 files / 1277 tests**, typecheck and production build passed; clean API/persistence E2E `cleric-prepared-spells.spec.ts` passed **1/1** with harness validation **0 errors / 0 warnings**. Exact CI for `d70a0cf0` remains pending.
+
+**Boundary:** this closes one supported progression mechanic, not the entire level-up system or all SRD spell catalog. Deferred mechanics remain explicitly deferred.
 
 **Authority boundary:** the historical entries below are chronology only. The only active order is [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); do not select work from old rows, old handoffs, or archive text.
 

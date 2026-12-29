@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `df4d46cf` (context-sync parser repair, CI not yet verified) · **local worktree:** user WIP remains unstaged; read Git HEAD directly · **last exact green:** **#2045** on `fc4d66a3`
+**Last updated:** 2026-12-29T08:18:00Z · **origin tip:** `d70a0cf0` (safe-refuge spell preparation, exact product CI pending) · **local worktree:** user WIP remains unstaged; read Git HEAD directly · **last exact green:** **#2052** on `ecaec07c`
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is being finalized in the current docs slice; Phase 1 #4/#5 are the next product rows after the process boundary. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Last exact green proof is **#2045** (`52453117393`) on `fc4d66a3`. Run **#2048** on `079cfc52` failed in the live-excerpt parser; repair tip `df4d46cf` is awaiting its exact-SHA result. This is an infrastructure verification boundary, not a product-quality claim.
+**CI (`ci.yml`):** Exact run **#2052** (`52469195969`) on `ecaec07c` is green. Product tip `d70a0cf0` is pushed but its exact-SHA result is pending. This is build evidence, not a product-quality or Telegram acceptance claim.
 
 ## Alive (ships / active)
 
@@ -12,6 +12,7 @@
 - Local frontend proof is 137 files / 1273 tests passed, with typecheck/build and onboarding/action-layout targets green.
 - Identity/narration (`1868d775`), mobile scene/risk first-fold repair (`34ba4d00`), and Quest Chronicle phase alignment (`9effd599`) are pushed and covered by exact-CI #2034 (`9801aafd`). The clean same-hero journey through Chapter One → Green Hand → Echo Ward is automated evidence only; WebView/human acceptance remains open.
 - Closed alpha remains Lite-first. Normal/provider, Railway, and physical Telegram evidence are not locally interchangeable with Chromium tests.
+- Supported cleric spell preparation is now modeled end-to-end through the safe-refuge path; broader level-up choices and deferred SRD mechanics remain open or deferred according to the canonical priority.
 
 ## Dead / at risk
 
