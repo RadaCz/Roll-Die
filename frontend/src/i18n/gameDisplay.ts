@@ -1692,6 +1692,8 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Až budeš připraven, postav se Strážci zvonu — nápis s mýtem tě už varoval před Sborem.',
   "Wall carving: Warden keeps tolls · carved":
     'Rytina na stěně: Strážce vybírá mýto · prozkoumaná',
+  "Wall carving: Warden keeps tolls · prozkoumaná":
+    'Rytina na stěně: Strážce vybírá mýto · prozkoumaná',
   'Shackled bells rattle on rusted chains across the pit.':
     'Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.',
   'New discovery: Carved into the wall: \'The Warden keeps tolls even in death.\'':
@@ -2500,6 +2502,12 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Svatyně působí uklidněně, ale Caldus hlídá dveře — pořád čeká, až uslyší, jak Strážce zvonu padl.',
   "Caldus listens as you describe the Bell Warden's fall. Relief softens his face.":
     'Caldus poslouchá, jak popisuješ pád Strážce zvonu. Úleva mu změkčí tvář.',
+  'He thanks you again for leaving the altar offering — and that Nib already paid pilgrim charity for that respect still steadies the shrine through the fight.':
+    'Znovu ti poděkuje, že jsi nechal dar na oltáři — a že Nib už za tuto úctu vyplatil poutnický příspěvek; ten během boje stále posiluje svatyni.',
+  'Caldus\'s chorus warning steadied your will when the Warden\'s bells rang.':
+    'Caldusovo varování o Sboru zvonů ti dodalo vůli, když Strážcovy zvony zazněly.',
+  'Sneak Attack unavailable — you need advantage on the attack (try Hide first).':
+    'Kradmý útok není dostupný — k útoku potřebuješ výhodu (nejdřív se zkus skrýt).',
   'Caldus reads the quiet in your face before you finish speaking — he knows the Warden fell.':
     'Caldus ti z ticha ve tváři vyčte, že Strážce padl, ještě než domluvíš.',
   'He says the shrine can finally breathe — yet false Green Hand tolls still ring at the Moonbroken Landing beyond the Goblin Market.':

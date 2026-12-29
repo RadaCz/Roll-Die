@@ -68,8 +68,25 @@ describe('gameDisplay', () => {
     )).toBe('Rytina varovala, jak se Sbor živí zvukem — až budeš připraven, postav se Strážci zvonu.');
     expect(presentEngineEventLine('Wall carving: Warden keeps tolls · carved', 'cs'))
       .toBe('Rytina na stěně: Strážce vybírá mýto · prozkoumaná');
+    expect(presentEngineEventLine('Wall carving: Warden keeps tolls · prozkoumaná', 'cs'))
+      .toBe('Rytina na stěně: Strážce vybírá mýto · prozkoumaná');
     expect(presentEngineEventLine('Shackled bells rattle on rusted chains across the pit.', 'cs'))
       .toBe('Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.');
+  });
+
+  it('localizes the Chapter One victory coda without leaving combat prose in English', () => {
+    expect(presentEngineEventLine(
+      'He thanks you again for leaving the altar offering — and that Nib already paid pilgrim charity for that respect still steadies the shrine through the fight.',
+      'cs',
+    )).toBe('Znovu ti poděkuje, že jsi nechal dar na oltáři — a že Nib už za tuto úctu vyplatil poutnický příspěvek; ten během boje stále posiluje svatyni.');
+    expect(presentEngineEventLine(
+      "Caldus's chorus warning steadied your will when the Warden's bells rang.",
+      'cs',
+    )).toBe('Caldusovo varování o Sboru zvonů ti dodalo vůli, když Strážcovy zvony zazněly.');
+    expect(presentEngineEventLine(
+      'Sneak Attack unavailable — you need advantage on the attack (try Hide first).',
+      'cs',
+    )).toBe('Kradmý útok není dostupný — k útoku potřebuješ výhodu (nejdřív se zkus skrýt).');
   });
 
   it('localizes the combined long-rest recovery summary', () => {
