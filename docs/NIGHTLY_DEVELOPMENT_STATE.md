@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`079cfc52`** (`ci: update context sync token contract`); exact CI for this pushed repair is **not yet verified**. The previous `0ef8ad81` run failed only because its contract test still expected one token export. |
-| **Product HEAD** | The latest pushed tip is the context-sync infrastructure repair above. The local worktree also contains locally verified level-up UX and re-baseline edits; read Git HEAD directly rather than copying a snapshot SHA. |
+| **Origin tip** | **`df4d46cf`** (`fix: accept current agent context tip excerpts`); exact CI for this repair push is **not yet verified**. Run **#2048** on `079cfc52` failed in two backend/PostgreSQL variants because the live-excerpt parser did not recognize the current table format. |
+| **Product HEAD** | The latest pushed tip includes the context-sync repair, the level-up UX slice, and the documentation re-baseline. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Last verified green product proof is run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`. The pushed `079cfc52` repair has no verified result yet; do not call it green. |
+| **CI (exact SHA)** | Last verified green product proof is run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`. Exact run **#2048** (`52459775542`) on `079cfc52` failed; `df4d46cf` is the repair tip and has no verified result yet. Do not call it green. |
 | **Local CPE evidence** | Frontend **137 files / 1276 tests passed**, typecheck and production build passed; E2E harness validation reports **0 errors / 0 warnings**. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |

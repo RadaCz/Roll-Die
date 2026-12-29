@@ -3,9 +3,9 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together.
-**Latest pushed tip:** `079cfc52` (context-sync contract repair; CI result not yet verified)
+**Latest pushed tip:** `df4d46cf` (context-sync parser repair plus the prepared re-baseline/product slice; exact CI result not yet verified)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
-**Last exact green proof:** run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`, **success**. The latest pushed tip above remains unverified; these are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`, **success**. Run **#2048** (`52459775542`) on `079cfc52` failed in the spawn-prompt live-excerpt parser; `df4d46cf` is the local repair now pushed and remains unverified. These are build proofs, not Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -21,7 +21,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 |---|---|---|
 | Reconcile active documentation and product state | **done** | The active roles, GDD scope, state/evidence, queue detail, and historical boundaries were reviewed together; this file remains the sole execution list. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
-| Context-sync feedback loop | **code fixed; exact pushed run pending** | `079cfc52` covers the workflow's three `GH_TOKEN` exports (job + both sync steps); the workflow already ignores exact machine-only paths in product CI. Local contract bundle passes. Verify one exact pushed run; then remove this from product priority. It must stay quiet and green, or be disabled if it cannot. |
+| Context-sync feedback loop | **code fixed; exact pushed run pending** | `079cfc52` covers the workflow's three `GH_TOKEN` exports (job + both sync steps); `df4d46cf` makes the live-tip parser accept the current context-table format. The workflow already ignores exact machine-only paths in product CI. Local contract bundle passes. Verify one exact pushed run; then remove this from product priority. It must stay quiet and green, or be disabled if it cannot. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
 
 ## Phase 1 — representative player experience (next after this baseline)

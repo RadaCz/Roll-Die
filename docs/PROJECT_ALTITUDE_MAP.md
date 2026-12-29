@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `079cfc52` (context-sync contract repair, CI not yet verified) · **local worktree:** unpushed level-up UX plus re-baseline edits; read Git HEAD directly · **last exact green:** **#2045** on `fc4d66a3`
+**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `df4d46cf` (context-sync parser repair, CI not yet verified) · **local worktree:** user WIP remains unstaged; read Git HEAD directly · **last exact green:** **#2045** on `fc4d66a3`
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is being finalized in the current docs slice; Phase 1 #4/#5 are the next product rows after the process boundary. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Last exact green proof is **#2045** (`52453117393`) on `fc4d66a3`. The pushed context-sync repair `079cfc52` is awaiting its exact-SHA result; this is an infrastructure verification boundary, not a product-quality claim.
+**CI (`ci.yml`):** Last exact green proof is **#2045** (`52453117393`) on `fc4d66a3`. Run **#2048** on `079cfc52` failed in the live-excerpt parser; repair tip `df4d46cf` is awaiting its exact-SHA result. This is an infrastructure verification boundary, not a product-quality claim.
 
 ## Alive (ships / active)
 
