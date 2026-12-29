@@ -1672,6 +1672,14 @@ function leftoverActionCs(action: string): string | null {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "Caldus listens as you recount the pit carving — 'The Warden keeps tolls even in death.'":
+    'Caldus poslouchá, jak popisuješ nápis z jámy — „Strážce vybírá mýto i po smrti.“',
+  'He hums the Bell Chorus rhythm the Warden will force at half strength, tapping the beat until you can hold it.':
+    'Caldus brouká rytmus Sboru zvonů, který Strážce v poloviční síle vnutí, a vyťukává takt, dokud ho neudržíš.',
+  'This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.':
+    'To by mělo ulehčit tvůj první záchranný hod na Moudrost proti Sboru zvonů; úspěch to nezaručí, jen ti dá férovější šanci.',
+  'In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden\'s first reaction, or spend an Echo shard on the bells for advantage on your first strike. Neither is required.':
+    'V Komnatě ozvěn si stále můžeš zvolit nepovinnou pomoc — osvoboď vězně a otup první reakci Strážce, nebo utrať střep ozvěny na zvony a získej výhodu při prvním úderu. Nic z toho není povinné.',
   'Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden when you are ready.':
     'Prostuduj nápis s mýtem na stěně jámy kvůli nauce o Sboru zvonů a pak se postav Strážci zvonu, až budeš připraven.',
   'The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready.':

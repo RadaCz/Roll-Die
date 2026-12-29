@@ -60,6 +60,9 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('talk to Caldus about the vault of echoes', 'cs')).toBe(
       'Promluvit s Caldusem o Komnatě ozvěn',
     );
+    expect(presentJournalAction("talk to Caldus about the Warden's tolls", 'cs')).toBe(
+      'Promluvit s Caldusem o mýtu Strážce',
+    );
   });
 });
 

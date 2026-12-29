@@ -85,6 +85,21 @@ describe('gameDisplay', () => {
       .toBe('Obnoví se 1 kostka životů. Zbývá kostek životů: 3 z 3.');
   });
 
+  it('localizes every Caldus Bell Chorus coaching line without mixed-language fragments', () => {
+    expect(presentEngineEventLine(
+      "Caldus listens as you recount the pit carving — 'The Warden keeps tolls even in death.'",
+      'cs',
+    )).toBe('Caldus poslouchá, jak popisuješ nápis z jámy — „Strážce vybírá mýto i po smrti.“');
+    expect(presentEngineEventLine(
+      'This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.',
+      'cs',
+    )).toBe('To by mělo ulehčit tvůj první záchranný hod na Moudrost proti Sboru zvonů; úspěch to nezaručí, jen ti dá férovější šanci.');
+    expect(presentEngineEventLine(
+      "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
+      'cs',
+    )).toBe('V Komnatě ozvěn si stále můžeš zvolit nepovinnou pomoc — osvoboď vězně a otup první reakci Strážce, nebo utrať střep ozvěny na zvony a získej výhodu při prvním úderu. Nic z toho není povinné.');
+  });
+
   it('localizes Mara’s undiscovered echo guidance without changing English', () => {
     const line = 'Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them.';
     expect(presentKnownNarrationLine(line, 'en')).toBe(line);

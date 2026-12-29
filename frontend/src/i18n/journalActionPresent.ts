@@ -180,6 +180,7 @@ function localizeTalkTopic(topic: string): string {
   const folded = baseTopic.trim().toLowerCase();
   const topics: Record<string, string> = {
     'the bell warden': 'Strážci zvonu',
+    "the warden's tolls": 'mýtu Strážce',
     'the shrine bell': 'chrámovém zvonu',
     'the stolen shrine bell': 'ukradeném chrámovém zvonu',
     'the green hand tolls': 'mýto Zelené ruky',
