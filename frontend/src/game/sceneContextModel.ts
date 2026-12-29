@@ -300,6 +300,20 @@ function inspectInteractionIdForObject(
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
   const stepId = pkg.quest_context?.main_quest_step_id;
   const engineObjective = questObjectiveSource(character);
+  // The authored ScenePackage can lag behind the living quest planner while a
+  // hero is below the Bell Warden's level gate.  In that state, Play must use
+  // the same first XP hop as Map and Quests; otherwise the three surfaces can
+  // send the player to different places (or back to an already-spent source).
+  const { active: plannedObjective } = visibleQuestTimelineForCharacter(character);
+  if (
+    plannedObjective?.label === 'Reach level 3 before the Bell Warden'
+    && character.level < 3
+  ) {
+    return {
+      ...plannedObjective,
+      id: stepId ?? plannedObjective.id,
+    };
+  }
   const engineLabel = engineObjective.objective_label?.trim();
   const engineHint = engineObjective.objective_hint?.trim();
   if (engineLabel && engineHint) {

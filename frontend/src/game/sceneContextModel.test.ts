@@ -30,6 +30,38 @@ function fullPkg(location: string, overrides: Partial<ScenePackage> = {}): Scene
 }
 
 describe('buildSceneContextView', () => {
+  it('uses the shared XP first hop while the Bell Warden level gate is active', () => {
+    const underleveled = characterStub({
+      id: 'level-gate-first-hop',
+      name: 'Hero',
+      character_class: 'fighter',
+      level: 2,
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+      },
+      scene_package: fullPkg('The Sunken Corridor', {
+        quest_context: {
+          main_quest_step_id: 'chapter_one_complete',
+          active_side_quests: [],
+          completed_flags: [],
+          objective_label: 'Defeat the Bell Warden',
+          objective_hint: 'Enter the Bell Warden\'s Pit when you are ready.',
+          objective_location: "The Bell Warden's Pit",
+        },
+      }),
+    });
+
+    const objective = buildSceneContextView(underleveled)?.objective;
+    expect(objective?.label).toBe('Reach level 3 before the Bell Warden');
+    expect(objective?.location).toBe('The Vault of Echoes');
+    expect(objective?.hint).toMatch(/Vault of Echoes|level 3/i);
+  });
+
   it('shows the wounded-runner choice and both authored consequences at camp arrival', () => {
     const camp = characterStub({
       id: 'bandit-arrival',
