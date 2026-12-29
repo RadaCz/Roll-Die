@@ -65,18 +65,16 @@ def test_context_sync_paths_are_excluded_from_product_ci_pushes():
         assert f"      - {path}" in text
 
 
-def test_context_sync_exports_github_token_for_every_sync_step():
+def test_context_sync_is_manual_only_and_does_not_dispatch_workers():
     text = (WORKFLOWS_DIR / "agent-context-ci-sync.yml").read_text(encoding="utf-8")
-    assert "workflow_run:" in text
+    assert "workflow_run:" not in text
+    assert "workflow_dispatch:" in text
     assert "  push:" not in text
     assert "    env:\n      GH_TOKEN: ${{ github.token }}" in text
-    assert text.count("GH_TOKEN: ${{ github.token }}") == 3
-    for step in (
-        "      - name: Sync CI row into AGENT_CONTEXT",
-        "      - name: Enqueue next worker dispatch (CI watcher bridge)",
-    ):
-        step_block = text.split(step, 1)[1].split("\n      - name:", 1)[0]
-        assert "GH_TOKEN: ${{ github.token }}" in step_block
+    assert text.count("GH_TOKEN: ${{ github.token }}") == 2
+    assert "ci_dispatch_next_worker.py" not in text
+    assert ".agent/ci_dispatch.json" not in text
+    assert ".agent/docs-buffer/ci_dispatch_prompt.md" not in text
 
 
 def test_heavy_jobs_require_successful_classification_and_contracts():

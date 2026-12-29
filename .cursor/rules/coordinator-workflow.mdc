@@ -34,13 +34,12 @@ Cursor and this repo **cannot** mechanically prove a human or agent **opened and
 
 **`alwaysApply: true`** — Required so parent coordinators receive this sequence every session (previously `false` and spawn-only; coordinators often worked inline without loading this file). Overlap with `main-agent-context.mdc` is intentional: this file adds **per–queue-item** step 5 (prior CI) and **handoff citation**; main-agent-context retains full startup chain including CANONICAL + GDD.
 
-## CI watcher dispatch (sole spawn when pending)
+## CI evidence is not a worker queue
 
-When **`.agent/ci_dispatch.json`** has `"status": "pending"` ([`ci-context-watcher.mdc`](ci-context-watcher.mdc)):
-
-1. **HALT** manual `Task` spawn — consume `prompt_path` and spawn **one** worker from that dispatch only.
-2. `python tools/validate_coordinator_task.py` **fails** on implementation spawns until dispatch is claimed/completed or owner sets `DISPATCH_SPAWN_OVERRIDE=1`.
-3. Watcher is the **only** authorized spawner for that CI milestone (no parallel coordinator + watcher Tasks).
+`docs/CANONICAL_PRIORITY.md` is the only active execution list. The manual
+context-sync workflow records exact-SHA evidence only; a stale
+`.agent/ci_dispatch.json` or prompt buffer must not halt a valid coordinator
+task or select work outside the canonical priority.
 
 ## Sequential single-worker spawning (HALT on collision)
 
@@ -59,7 +58,6 @@ Owner may override parallel review-only types (`bugbot`, `security-review`, `ci-
 | Trigger | Action |
 |---------|--------|
 | Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
-| **`.agent/ci_dispatch.json`** `status=pending` after CI sync workflow | Read `prompt_path`; spawn **one** **`nightly-game-dev`** (`composer-2.5`) — do **not** invent a parallel prompt. |
 | GitHub Actions **CI completed** without dispatch file (legacy / pre-#6) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion per [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
 | Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **one** **`nightly-game-dev`** (`composer-2.5`) — not parallel `generalPurpose` / second Task on the same item. |
 | **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |

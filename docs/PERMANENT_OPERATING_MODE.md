@@ -79,16 +79,19 @@ Handoff **must cite** which bootstrap steps completed.
 
 ---
 
-## 6. CI watcher — sole spawn when dispatch pending
+## 6. CI evidence sync — no automatic worker dispatch
 
 | Piece | Location |
 |-------|----------|
 | Rule | [`.cursor/rules/ci-context-watcher.mdc`](../.cursor/rules/ci-context-watcher.mdc) |
-| Dispatch | `.agent/ci_dispatch.json` + `.agent/docs-buffer/ci_dispatch_prompt.md` |
-| Sync | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
-| AGENT_CONTEXT | **Automation** section — CI row machine-maintained; dispatch = spawn authority |
+| Queue | [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only |
+| Sync | `tools/sync_agent_context_ci.py` + manual `workflow_dispatch` |
+| AGENT_CONTEXT | CI row machine-maintained when the manual sync is requested |
 
-While `status: pending`, only consume dispatch prompt (override: `DISPATCH_SPAWN_OVERRIDE=1` in owner chat). **Partial:** `workflow_run` auto-fire needs sync workflow on **`main`**.
+The old `.agent/ci_dispatch.json` and prompt buffer are historical coordination
+artifacts. A pending value must not halt a valid task or choose the next product
+item. The coordinator follows the canonical priority and the existing
+single-writer/model rules directly.
 
 ---
 

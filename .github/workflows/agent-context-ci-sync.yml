@@ -1,5 +1,7 @@
-# After CI test gate completes on agent/nightly-development, sync run status into AGENT_CONTEXT.
-# Listener must exist on default branch (main) for workflow_run to fire — see ci-context-watcher.mdc.
+# Manually sync the latest exact CI status into AGENT_CONTEXT when an operator
+# explicitly asks for it. This is intentionally not a workflow_run listener:
+# status bookkeeping must never enqueue work or create a second CI stream after
+# every product commit.
 name: Agent context CI sync
 
 permissions:
@@ -7,29 +9,19 @@ permissions:
   actions: read
 
 on:
-  workflow_run:
-    workflows: ["CI test gate", "CI gate"]
-    types: [completed]
-    branches: [agent/nightly-development]
   workflow_dispatch:
 
 concurrency:
-  group: agent-context-ci-sync-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  group: agent-context-ci-sync-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   sync:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref_name == 'agent/nightly-development') ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion != 'cancelled' &&
-       github.event.workflow_run.head_branch == 'agent/nightly-development')
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'agent/nightly-development'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Both sync_agent_context_ci.py and ci_dispatch_next_worker.py call gh.
-    # A step-local token does not carry into the later steps, so export the
-    # workflow token once at job scope. Without this, the watcher itself fails
-    # even though the product CI run it is reporting was successful.
+    # sync_agent_context_ci.py calls gh to read exact-SHA evidence. Keep the
+    # token scoped to this manual status bridge; it does not control workers.
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -43,24 +35,17 @@ jobs:
       - name: Resolve CI tip and run metadata
         id: meta
         run: |
-          if [ "${{ github.event_name }}" = "workflow_run" ]; then
-            echo "tip_sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
-            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
-            echo "run_number=${{ github.event.workflow_run.run_number }}" >> "$GITHUB_OUTPUT"
-            echo "conclusion=${{ github.event.workflow_run.conclusion }}" >> "$GITHUB_OUTPUT"
-          else
-            tip_sha="$(git rev-parse HEAD)"
-            json="$(gh run list --workflow ci.yml --branch agent/nightly-development --commit "$tip_sha" --limit 1 --json databaseId,number,conclusion,status)"
-            python -c "import json,sys; rows=json.loads(sys.argv[1]);
-            assert rows, 'no ci.yml run for tip';
-            row=rows[0];
-            assert row.get('status')=='completed', row;
-            print(row['databaseId']); print(row['number']); print(row['conclusion'])" "$json" > /tmp/ci-meta.txt
-            echo "tip_sha=$tip_sha" >> "$GITHUB_OUTPUT"
-            echo "run_id=$(sed -n '1p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
-            echo "run_number=$(sed -n '2p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
-            echo "conclusion=$(sed -n '3p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
-          fi
+          tip_sha="$(git rev-parse HEAD)"
+          json="$(gh run list --workflow ci.yml --branch agent/nightly-development --commit "$tip_sha" --limit 1 --json databaseId,number,conclusion,status)"
+          python -c "import json,sys; rows=json.loads(sys.argv[1]);
+          assert rows, 'no ci.yml run for tip';
+          row=rows[0];
+          assert row.get('status')=='completed', row;
+          print(row['databaseId']); print(row['number']); print(row['conclusion'])" "$json" > /tmp/ci-meta.txt
+          echo "tip_sha=$tip_sha" >> "$GITHUB_OUTPUT"
+          echo "run_id=$(sed -n '1p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
+          echo "run_number=$(sed -n '2p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
+          echo "conclusion=$(sed -n '3p' /tmp/ci-meta.txt)" >> "$GITHUB_OUTPUT"
       - name: Sync CI row into AGENT_CONTEXT
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,32 +54,20 @@ jobs:
           python tools/sync_agent_context_ci.py \
             --tip-sha "${{ steps.meta.outputs.tip_sha }}" \
             --touch-altitude-map
-      - name: Enqueue next worker dispatch (CI watcher bridge)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit manual status sync
         run: |
-          python tools/ci_dispatch_next_worker.py \
-            --tip-sha "${{ steps.meta.outputs.tip_sha }}" \
-            --run-id "${{ steps.meta.outputs.run_id }}" \
-            --run-number "${{ steps.meta.outputs.run_number }}" \
-            --conclusion "${{ steps.meta.outputs.conclusion }}"
-      - name: Commit docs-rules sync + dispatch artifact
-        run: |
-          paths="docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md .agent/ci_dispatch.json .agent/docs-buffer/ci_dispatch_prompt.md"
+          paths="docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md"
           if git diff --quiet -- $paths 2>/dev/null; then
             echo "no dispatch/doc diff"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md .agent/ci_dispatch.json
-          if [ -f .agent/docs-buffer/ci_dispatch_prompt.md ]; then
-            git add .agent/docs-buffer/ci_dispatch_prompt.md
-          fi
+          git add docs/AGENT_CONTEXT.md docs/PROJECT_ALTITUDE_MAP.md
           git commit -m "$(cat <<'EOF'
           docs-rules: sync CI status to AGENT_CONTEXT
 
-          Machine-maintained CI/tip row + ci_dispatch worker bridge after CI test gate on agent/nightly-development.
+          Manual machine-maintained CI/tip row on agent/nightly-development.
           EOF
           )"
           git push
