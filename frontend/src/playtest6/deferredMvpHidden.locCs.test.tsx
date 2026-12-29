@@ -122,7 +122,7 @@ describe('playtest-6 — Odloženo / Deferred hidden (cs)', () => {
     assertHidden(container.textContent ?? '');
   });
 
-  it('level-up modal does not show deferred MVP footnote', () => {
+  it('level-up modal truthfully names deferred class features', () => {
     const hero = baseHero('wizard');
     render(
       <LocaleProvider>
@@ -136,7 +136,6 @@ describe('playtest-6 — Odloženo / Deferred hidden (cs)', () => {
         />
       </LocaleProvider>,
     );
-    assertHidden(document.body.textContent ?? '');
-    expect(screen.queryByText(/připravuje se/i)).not.toBeInTheDocument();
+    expect(screen.getByText('V této alfě bez modelu: Tradice magie.')).toBeInTheDocument();
   });
 });

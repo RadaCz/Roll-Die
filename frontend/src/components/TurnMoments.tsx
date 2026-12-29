@@ -71,6 +71,10 @@ export function LevelUpModal({
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
+  const classFeaturesDeferred = notice?.classFeaturesDeferred?.map(feature => t(feature)) ?? [];
+  const deferredFeatureLine = classFeaturesDeferred.length > 0
+    ? t('Not modeled in this alpha: {list}.').replace('{list}', classFeaturesDeferred.join(', '))
+    : null;
   const newSpells = notice?.newSpells?.map(spell => displaySpellName(spell, locale, t)) ?? [];
   const spellAcquisitionCopy = notice?.spellAcquisitionMode === 'spellbook'
     ? 'New spells added to your spellbook: {list}.'
@@ -195,6 +199,7 @@ export function LevelUpModal({
               {t('Spell slots: {summary}.').replace('{summary}', notice.spellSlotSummary)}
             </p>
           ) : null}
+          {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           <p className="ability-choice-progress" aria-live="polite">
             {spellChoiceProgressLabel} {selectedSpells.length}/{spellChoiceCount}
           </p>
@@ -239,6 +244,7 @@ export function LevelUpModal({
           <p className="turn-moment-body">
             {t('Those skills double your proficiency bonus.')}
           </p>
+          {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           <p className="ability-choice-progress" aria-live="polite">
             {t('Choose two different skills.')} {selectedSkills.length}/2
           </p>
@@ -300,6 +306,7 @@ export function LevelUpModal({
               {t('Spell slots: {summary}.').replace('{summary}', notice.spellSlotSummary)}
             </p>
           ) : null}
+          {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           <div className="ability-choice-modes" role="group" aria-label={t('Growth style')}>
             <button
               type="button"
@@ -437,6 +444,7 @@ export function LevelUpModal({
             {t('New abilities: {list}.').replace('{list}', classFeatures.join(', '))}
           </p>
         ) : null}
+        {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
         {newSpells.length > 0 && (
           <p className="turn-moment-body">
             {t(spellAcquisitionCopy).replace('{list}', newSpells.join(', '))}
