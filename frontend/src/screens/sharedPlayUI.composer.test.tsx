@@ -152,7 +152,10 @@ describe('Adventure resource status', () => {
     expect(mode).toHaveTextContent(/1\.0\s*⚡/);
     expect(screen.getByText('12.5')).toBeInTheDocument();
     expect(mode).toHaveAttribute('data-turn-cost', '1.0');
-    expect(mode).toHaveAttribute('title', 'Narrator credits may be used for changed story turns.');
+    expect(mode).toHaveAttribute(
+      'title',
+      'Normal charges narrator credits only when paid narration is delivered. Rejected, no-op and fallback turns are free.',
+    );
   });
 
   it('keeps the economy contract readable in Czech', () => {
@@ -174,6 +177,10 @@ describe('Adventure resource status', () => {
 
     expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/Normální/);
     expect(screen.getByTestId('play-narrator-mode')).toHaveTextContent(/1\.0\s*⚡/);
+    expect(screen.getByTestId('play-narrator-mode')).toHaveAttribute(
+      'title',
+      'Normal účtuje kredity jen za doručenou placenou naraci. Odmítnuté, beze změny a záložní tahy jsou zdarma.',
+    );
     localStorage.removeItem('app_locale');
   });
 

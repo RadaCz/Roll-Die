@@ -114,7 +114,7 @@ function NarratorModeBadge({ economy }: { economy: Economy }) {
       : economy.tiers.find((tier) => tier.key === economy.tier)?.label || economy.tier;
   const modeDescription = liteOnly
     ? t('Free offline storyteller — no narrator credits charged.')
-    : t('Narrator credits may be used for changed story turns.');
+    : t('Normal charges narrator credits only when paid narration is delivered. Rejected, no-op and fallback turns are free.');
   const turnCost = !liteOnly && selectedTier && selectedTier.cost > 0
     ? selectedTier.cost.toFixed(1)
     : null;

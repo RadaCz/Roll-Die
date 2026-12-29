@@ -1558,6 +1558,8 @@ const cs: Record<string, string> = {
   'New wizard spells': 'Nová kouzla čaroděje',
   'This spell has a modeled effect in the current alpha.':
     'Toto kouzlo má v této alphě skutečný herní účinek.',
+  'Normal charges narrator credits only when paid narration is delivered. Rejected, no-op and fallback turns are free.':
+    'Normal účtuje kredity jen za doručenou placenou naraci. Odmítnuté, beze změny a záložní tahy jsou zdarma.',
   'Apply spellbook choices': 'Potvrdit kouzla v grimoáru',
   'Apply expertise':
     'Použít odbornost',
