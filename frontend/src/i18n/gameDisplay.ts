@@ -2264,6 +2264,16 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Nános Podzemní řeky ztichne — v proudu už není mosaz Zelené ruky.",
   "The Green Hand brass road is broken from landing to river — Caldus at the Shrine of the Forgotten will close this war with real consequences.":
     "Mosazná cesta Zelené ruky je zlomená od přístaviště k řece — Caldus ve Svatyni zapomenutých tuto válku uzavře se skutečnými následky.",
+  "Caldus reads the manifests. Relief and iron settle in his voice.":
+    "Caldus si přečte manifesty. V jeho hlase se usadí úleva a železo.",
+  "He pays 15 gp from the shrine coffer for ending the north brass racket.":
+    "Ze svatynní pokladny ti vyplatí 15 zl za ukončení severního mosazného racketu.",
+  "Caldus reads the broken-moon seals. The shrine coffer answers.":
+    "Caldus si přečte pečetě zlomeného měsíce. Svatynní pokladna odpoví.",
+  "He pays 12 gp for closing the last Green Hand pier crate.":
+    "Vyplatí ti 12 zl za uzavření poslední bedny Zelené ruky na molu.",
+  "He pays 12 gp for closing the river brass ledger.":
+    "Vyplatí ti 12 zl za uzavření říční účetní knihy s mosazí.",
   "Objective: return to Caldus. How you settled tolls, yard, pier, camp, and river shapes the shrine's judgment.":
     "Cíl: vrať se ke Caldusovi. To, jak jsi vyřídil mýto, dvůr, molo, tábor a řeku, utváří úsudek svatyně.",
   "Customer rates from the Soft Ledger kept the pier price honest.":
