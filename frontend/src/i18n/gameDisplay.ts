@@ -2189,7 +2189,7 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "Customer rates list hush gold for Vex — coin still buys a quieter deal than steel.":
     "Zákaznické sazby uvádějí Vexovo úplatečné zlato — mince pořád koupí tišší dohodu než ocel.",
   "Objective: travel to The North Brass Yard and end Vex's brass racket — negotiate, buy hush, investigate for Caldus, or fight.":
-    "Cíl: vydej se na Severní mosazný dvůr a ukonči Vexův mosazný racket — vyjednávej, zaplať mlčení, vyšetři pro Calduse, nebo bojuj.",
+    "Cíl: vydej se na Severní mosazný dvůr a ukonči Vexův mosazný kšeft — vyjednávej, zaplať mlčení, vyšetři pro Calduse, nebo bojuj.",
   "Wagon ruts pack green-hand chalk around stacked shrine brass.":
     "Kola vozů zadupala křídu Zelené ruky kolem naskládané chrámové mosazi.",
   "Vex watches alarms and manifests — disable, deal, investigate, or fight.":
@@ -2207,7 +2207,7 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "Customer rates from the Soft Ledger kept the price honest.":
     "Zákaznické sazby z měkké účetní knihy udržely cenu poctivou.",
   "You gain 75 XP for ending the Green Hand brass racket (bought).":
-    "Získáváš 75 ZK za ukončení mosazného racketu Zelené ruky (vykoupením).",
+    "Získáváš 75 ZK za ukončení mosazného kšeftu Zelené ruky (vykoupením).",
   "The Green Hand's north brass road is broken for now — Caldus will want word at the shrine.":
     "Severní mosazná cesta Zelené ruky je prozatím zlomená — Caldus bude chtít zprávu ve svatyni.",
   "A Soft Ledger scrap still names one pier warehouse: The Broken Moon Wharf — the last shrine-brass crate under a broken-moon mark.":
@@ -2267,7 +2267,7 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "Caldus reads the manifests. Relief and iron settle in his voice.":
     "Caldus si přečte manifesty. V jeho hlase se usadí úleva a železo.",
   "He pays 15 gp from the shrine coffer for ending the north brass racket.":
-    "Ze svatynní pokladny ti vyplatí 15 zl za ukončení severního mosazného racketu.",
+    "Ze svatynní pokladny ti vyplatí 15 zl za ukončení severního mosazného kšeftu.",
   "Caldus reads the broken-moon seals. The shrine coffer answers.":
     "Caldus si přečte pečetě zlomeného měsíce. Svatynní pokladna odpoví.",
   "He pays 12 gp for closing the last Green Hand pier crate.":
@@ -2361,7 +2361,7 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
   "closing Molo zlomeného měsíce crate (bought)":
     "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
   "ending the Green Hand brass racket (bought)":
-    "ukončení mosazného racketu Zelené ruky (vykoupením)",
+    "ukončení mosazného kšeftu Zelené ruky (vykoupením)",
   "The scribe's chalk tip has already been spent.": "Radu z písařových poznámek už jsi využil.",
   "Caldus taps the rhythm he already taught from the Warden's toll lore — you already used that coaching; it will not ease another save.": "Caldus vyťuká známý rytmus Strážcových zvonů. Jeho radu už jsi využil, další záchranný hod ti neusnadní.",
   "Level 3+ boss fight.": "Souboj se strážcem pro 3. a vyšší úroveň.",

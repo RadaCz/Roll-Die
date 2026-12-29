@@ -612,7 +612,7 @@ const cs: Record<string, string> = {
   'Choose two more Expertise skills': 'Vyber dvě další odbornosti',
   'Prepare for the Bell Warden': 'Připrav se na Strážce zvonu',
   'Silence the false tolls': 'Utiš falešné mýtné',
-  "End Vex's brass racket": 'Ukonči Vexův mosazný racket',
+  "End Vex's brass racket": 'Ukonči Vexův mosazný kšeft',
   'Find the Broken Moon Wharf': 'Najdi Molo zlomeného měsíce',
   'Close the last Green Hand crate': 'Uzavři poslední bednu Zelené ruky',
   'Face the Bandit Camp fallout': 'Vyřeš dohru v Táboře banditů',
@@ -2142,7 +2142,7 @@ const cs: Record<string, string> = {
   'Copy proof for Caldus — freed prisoner softens the DC.':
     'Zkopíruj důkaz pro Calduse — osvobozený vězeň sníží ST.',
   'Fight the hobgoblin fence; victory ends the racket with cache gold.':
-    'Boj s hobgobliním překupníkem; vítězství ukončí shodu a přinese zlato ze skrýše.',
+    'Boj s hobgobliním překupníkem; vítězství ukončí kšeft a přinese zlato ze skrýše.',
   'DC drops after quiet Vex / mercy; rises after steel heat.':
     'ST klesá po tichém Vexovi / milosrdenství; roste po ocelovém násilí.',
   'Learn crate hush gold and negotiation DC without paying.':
