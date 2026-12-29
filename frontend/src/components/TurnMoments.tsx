@@ -83,6 +83,11 @@ export function LevelUpModal({
       : notice?.spellAcquisitionMode === 'known'
         ? 'New spells learned: {list}.'
         : 'New spells learned or prepared: {list}.';
+  const pendingFollowUpChoice = character.pending_ability_score_improvement
+    ? t('After this, choose how to use your two ability points.')
+    : character.pending_expertise_choice
+      ? t('After this, choose two more Expertise skills.')
+      : null;
   const choiceScreenFeatures = notice?.classFeatures
     ?.filter(feature => feature !== 'Ability Score Improvement (choose +2 or +1/+1)')
     .map(feature => t(feature)) ?? [];
@@ -200,6 +205,7 @@ export function LevelUpModal({
             </p>
           ) : null}
           {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
+          {pendingFollowUpChoice && <p className="turn-moment-body turn-moment-muted">{pendingFollowUpChoice}</p>}
           <p className="ability-choice-progress" aria-live="polite">
             {spellChoiceProgressLabel} {selectedSpells.length}/{spellChoiceCount}
           </p>
@@ -244,6 +250,16 @@ export function LevelUpModal({
           <p className="turn-moment-body">
             {t('Those skills double your proficiency bonus.')}
           </p>
+          {notice && notice.levelUpGained !== false && notice.hpGained > 0 && (
+            <p className="turn-moment-body">
+              {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
+            </p>
+          )}
+          {choiceScreenFeatures.length > 0 && (
+            <p className="turn-moment-body">
+              {t('New abilities: {list}.').replace('{list}', choiceScreenFeatures.join(', '))}
+            </p>
+          )}
           {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           <p className="ability-choice-progress" aria-live="polite">
             {t('Choose two different skills.')} {selectedSkills.length}/2

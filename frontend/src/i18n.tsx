@@ -1534,6 +1534,10 @@ const cs: Record<string, string> = {
     'Zvol +2 k jedné vlastnosti, nebo +1 ke dvěma různým.',
   'Choose two more proficient skills for Expertise.':
     'Vyber další dvě dovednosti, ve kterých jsi zběhlý, pro Odbornost.',
+  'After this, choose how to use your two ability points.':
+    'Potom zvol, jak použiješ své dva body vlastností.',
+  'After this, choose two more Expertise skills.':
+    'Potom vyber další dvě dovednosti pro Odbornost.',
   'Those skills double your proficiency bonus.':
     'U těchto dovedností se bonus odbornosti zdvojnásobí.',
   'Choose two different skills.':

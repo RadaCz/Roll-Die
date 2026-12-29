@@ -160,6 +160,35 @@ describe('LevelUpModal ability improvement', () => {
     expect(onChoose).toHaveBeenCalledWith('Nauč se kouzla: Magic Missile a Shield');
   });
 
+  it('explains the persisted follow-up choice when spellbook and ASI are both pending', () => {
+    localStorage.setItem('app_locale', 'en');
+    renderChoice(character({
+      character_class: 'wizard',
+      level: 4,
+      pending_ability_score_improvement: true,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Magic Missile', 'Shield', 'Sleep', 'Mage Armor'],
+      pending_spell_choice_count: 2,
+    }));
+
+    expect(screen.getByText('After this, choose how to use your two ability points.')).toBeInTheDocument();
+  });
+
+  it('keeps the follow-up choice understandable after a Czech reload', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderChoice(character({
+      character_class: 'wizard',
+      level: 4,
+      pending_ability_score_improvement: false,
+      pending_expertise_choice: true,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Magic Missile', 'Shield', 'Sleep', 'Mage Armor'],
+      pending_spell_choice_count: 2,
+    }), 'cs');
+
+    expect(screen.getByText('Potom vyber další dvě dovednosti pro Odbornost.')).toBeInTheDocument();
+  });
+
   it('handles a final single-spell offer without asking for a second choice', () => {
     const { onChoose } = renderChoice(character({
       character_class: 'wizard',
@@ -327,5 +356,35 @@ describe('LevelUpModal rogue expertise', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Investigation' }));
     fireEvent.click(screen.getByRole('button', { name: 'Apply expertise' }));
     expect(onChoose).toHaveBeenCalledWith('Gain expertise in Perception and Investigation');
+  });
+
+  it('keeps the level-up reward summary visible while expertise is still pending', () => {
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={{
+            level: 6,
+            hpGained: 5,
+            levelUpGained: true,
+            classFeatures: ['Expertise (choose two more proficient skills)'],
+          }}
+          character={character({
+            character_class: 'rogue',
+            pending_ability_score_improvement: false,
+            pending_expertise_choice: true,
+            skill_proficiencies: ['Stealth', 'Perception', 'Investigation'],
+            expertise_skills: ['Stealth', 'Perception'],
+          })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText('Maximum HP increased by 5.')).toBeInTheDocument();
+    expect(screen.getByText('New abilities: Expertise (choose two more proficient skills).')).toBeInTheDocument();
   });
 });

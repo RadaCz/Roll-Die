@@ -2,10 +2,12 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-29
-**Latest pushed product tip:** `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`
+**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together.
+**Latest pushed tip:** `079cfc52` (context-sync contract repair; CI result not yet verified)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
-**Last exact CI proof:** run **#2044** (`52452263456`) on branch SHA `f8e3e87d1255c737eba6131923c33778a21bf5b6`, **success**. Product tip `f9032c0d` remains covered by #2041; these are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2045** (`52453117393`) on `fc4d66a3b1641380f5e3fb2cb2a90c774a8d7453`, **success**. The latest pushed tip above remains unverified; these are build proofs, not Telegram or human acceptance.
+
+**Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
 ## Operating rule
 
@@ -17,9 +19,9 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 
 | Item | Status | Evidence / boundary |
 |---|---|---|
-| Reconcile active documentation and product state | **done** | `f98b604b` made this file the sole queue and reconciled the existing authority files; the local follow-up `1868d775` is a product slice, not a new queue. |
+| Reconcile active documentation and product state | **done** | The active roles, GDD scope, state/evidence, queue detail, and historical boundaries were reviewed together; this file remains the sole execution list. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
-| Context-sync feedback loop | **logic fixed; no live nightly run observed** | `473d90bf` scopes machine paths and workflow behavior; regression coverage proves the machine-only sync commit cannot start the product matrix or another sync cycle. The workflow is active on `main`, but no `workflow_run` was observed for the latest nightly gate, so live activation remains unverified. It must stay quiet and green, or be disabled if it cannot. |
+| Context-sync feedback loop | **code fixed; exact pushed run pending** | `079cfc52` covers the workflow's three `GH_TOKEN` exports (job + both sync steps); the workflow already ignores exact machine-only paths in product CI. Local contract bundle passes. Verify one exact pushed run; then remove this from product priority. It must stay quiet and green, or be disabled if it cannot. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
 
 ## Phase 1 — representative player experience (next after this baseline)
