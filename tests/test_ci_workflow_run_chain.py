@@ -77,6 +77,17 @@ def test_context_sync_is_manual_only_and_does_not_dispatch_workers():
     assert ".agent/docs-buffer/ci_dispatch_prompt.md" not in text
 
 
+def test_ci_evidence_does_not_schedule_or_block_workers():
+    watcher = (REPO / ".cursor" / "rules" / "ci-context-watcher.mdc").read_text(encoding="utf-8")
+    coordinator = (REPO / ".cursor" / "rules" / "coordinator-workflow.mdc").read_text(encoding="utf-8")
+    validator = (REPO / "tools" / "validate_coordinator_task.py").read_text(encoding="utf-8")
+    assert "workflow_run" not in watcher
+    assert "ci_dispatch_next_worker.py" not in watcher
+    assert "status=pending" not in coordinator
+    assert "DISPATCH_SPAWN_OVERRIDE" not in coordinator
+    assert "_ci_dispatch_pending_error" not in validator
+
+
 def test_heavy_jobs_require_successful_classification_and_contracts():
     import re
 

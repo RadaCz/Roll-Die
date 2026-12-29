@@ -150,4 +150,4 @@ Read AGENT_CONTEXT + altitude map + CANONICAL
 
 ---
 
-**Pairs with:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) · [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 (dispatch bridge).
+**Pairs with:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) · [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 (historical dispatch bridge; not active queue authority).

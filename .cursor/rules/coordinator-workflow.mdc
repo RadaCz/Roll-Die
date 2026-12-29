@@ -58,7 +58,7 @@ Owner may override parallel review-only types (`bugbot`, `security-review`, `ci-
 | Trigger | Action |
 |---------|--------|
 | Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
-| GitHub Actions **CI completed** without dispatch file (legacy / pre-#6) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion per [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
+| Coordinator selects the next slice after CI evidence | Spawn **`nightly-game-dev`** with the active `CANONICAL_PRIORITY` row and the latest exact-SHA evidence. CI completion itself is not a spawn trigger. |
 | Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **one** **`nightly-game-dev`** (`composer-2.5`) — not parallel `generalPurpose` / second Task on the same item. |
 | **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |
 
