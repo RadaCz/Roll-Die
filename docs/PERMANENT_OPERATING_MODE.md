@@ -85,8 +85,8 @@ Handoff **must cite** which bootstrap steps completed.
 |-------|----------|
 | Rule | [`.cursor/rules/ci-context-watcher.mdc`](../.cursor/rules/ci-context-watcher.mdc) |
 | Queue | [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only |
-| Sync | `tools/sync_agent_context_ci.py` + manual `workflow_dispatch` |
-| AGENT_CONTEXT | CI row machine-maintained when the manual sync is requested |
+| Sync | Manual `tools/sync_agent_context_ci.py`; no GitHub workflow or automatic dispatch |
+| AGENT_CONTEXT | CI row refreshed locally when exact-SHA evidence is requested |
 
 The old `.agent/ci_dispatch.json` and prompt buffer are historical coordination
 artifacts. A pending value must not halt a valid task or choose the next product

@@ -5,11 +5,11 @@ alwaysApply: true
 
 # Manual CI context sync (AGENT_CONTEXT only)
 
-The product CI gate is intentionally independent. This workflow is manual-only
-and exists only to refresh the operational snapshot after an operator requests it.
-It is not a queue, release gate, worker scheduler, or product-quality signal.
+The product CI gate is intentionally independent. The former GitHub workflow was
+removed; this is now a local/manual evidence refresh only. It is not a queue,
+release gate, worker scheduler, or product-quality signal.
 
-1. Run the manual workflow only after an exact-SHA CI result exists.
+1. Run the script only after an exact-SHA CI result exists.
 2. `tools/sync_agent_context_ci.py` updates `docs/AGENT_CONTEXT.md` and the
    optional altitude snapshot.
 3. Continue directly from `docs/CANONICAL_PRIORITY.md`; do not enqueue or wait
@@ -27,4 +27,4 @@ coordination material and must not block a valid task.
 - Do not treat old `pending` dispatch files as an active queue; work order comes
   from `docs/CANONICAL_PRIORITY.md`.
 
-Canonical execution order remains [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md). CI run numbers and exact SHAs remain evidence in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md); this workflow does not choose work.
+Canonical execution order remains [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md). CI run numbers and exact SHAs remain evidence in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md); this script does not choose work.

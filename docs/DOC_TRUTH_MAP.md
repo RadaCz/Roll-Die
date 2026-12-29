@@ -145,4 +145,8 @@ When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REP
 
 ## Process boundary: context sync
 
-`.github/workflows/agent-context-ci-sync.yml` is a machine-maintained status bridge, not a product authority or release gate. It may update only `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `.agent/ci_dispatch.json` and its prompt buffer. Those exact paths are ignored by the product CI push trigger, so a sync commit must not create another full product matrix or another sync cycle. A failure in this bridge is diagnosed as process/infra evidence; it does not change gameplay truth or justify a second documentation hierarchy.
+The former `.github/workflows/agent-context-ci-sync.yml` status bridge was
+removed. `tools/sync_agent_context_ci.py` remains a local/manual evidence helper
+only; it is not a product authority, release gate, worker scheduler, or automatic
+CI cycle. A stale dispatch artifact is process history, not gameplay truth or a
+second documentation hierarchy.

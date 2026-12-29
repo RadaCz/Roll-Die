@@ -15,7 +15,7 @@
 | **origin tip (`agent/nightly-development`)** | **Git HEAD is authoritative**; last recorded exact proof is `f8e3e87d` |
 | **local product tip** | **Git HEAD is authoritative**; product proof remains `f9032c0d` |
 | **CI (`ci.yml`)** | Last exact branch proof **#2044** on `f8e3e87d` — **success**; product tip **#2041** on `f9032c0d` — **success**. |
-| **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
+| **CI row maintainer** | Manual `tools/sync_agent_context_ci.py` when exact-SHA evidence is needed; no GitHub workflow runs it. |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
 <!-- agent-context-ci-sync:end -->
@@ -101,7 +101,7 @@ The remainder of this file is preserved chronology and prior handoffs. It is not
 
 ## Automation
 
-- **CI watcher (Phase 0 #6):** On each **CI test gate** completion for `agent/nightly-development`, **`Agent context CI sync`** runs `tools/sync_agent_context_ci.py` then `tools/ci_dispatch_next_worker.py`, commits AGENT_CONTEXT + **`.agent/ci_dispatch.json`** + **`.agent/docs-buffer/ci_dispatch_prompt.md`** when changed.
+- **CI watcher (Phase 0 #6):** No workflow runs after CI completion. If exact-SHA bookkeeping is needed, run `tools/sync_agent_context_ci.py` locally; dispatch artifacts remain historical and do not start workers.
 - **Sole spawn authority:** While dispatch `status` is **`pending`**, only that prompt may start the **next one** sequential worker (green → Phase 1 next open row; red → ci-fix + `local-repro-mark`, no push until local green). Coordinators HALT manual `Task` — see [`.cursor/rules/ci-context-watcher.mdc`](../.cursor/rules/ci-context-watcher.mdc).
 - **Cursor bridge:** Actions cannot call `Task`; parent or Cursor Cloud Automation reads dispatch after pull ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2).
 - **`workflow_run` on `main`:** Auto-trigger requires sync workflow on default branch; until then, run both scripts locally after CI milestones.
