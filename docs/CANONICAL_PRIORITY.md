@@ -2,10 +2,10 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together; current tip evidence refreshed through the progression and spell-clarity slices.
-**Latest pushed tip:** `1611c529667e742408d1b6505558cc879e27f995` (`feat: show spell effects in play picker`)
-**Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
-**Last exact green proof:** run **#2060** (`52488056685`) on `1611c529667e742408d1b6505558cc879e27f995`, **success**. These are build proofs, not Telegram or human acceptance.
+**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
+**Latest pushed tip:** `3ef73d0a8915c9bd7b0b2bb2953733448e7c6df0` (`feat: show zero-cost narrator outcomes`)
+**Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative. This file is the only active execution list; live snapshots may retain chronology but cannot override it.
+**Last exact green proof:** run **#2063** (`52496328552`) on `3ef73d0a8915c9bd7b0b2bb2953733448e7c6df0`, **success**. These are build proofs, not Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -14,6 +14,26 @@
 Finish one player-visible, cross-layer slice before selecting another. A slice is complete only when the player can understand the situation, express the intent, receive a truthful engine result on success and failure, see the mechanical consequence, continue, reload the same world, and use the same contract in Czech and English. Targeted tests are evidence, not a substitute for the player path.
 
 Pending CI blocks a push, not safe local product work. Context-sync is bookkeeping, not a product or release gate. Historical documents, `.agent/docs-buffer/**`, old handoffs, sprint files, `ROADMAP.md`, `PROJECT_BRAIN.md`, and `docs/archive/**` cannot set priority.
+
+## Re-baselined product image
+
+This is the single current classification. A source not listed as an active authority is evidence, detail, coordination, or history; it cannot create a competing next item.
+
+| Classification | Current truth |
+|---|---|
+| **Done / preserve** | One authoritative engine and persistent world; Chapter One → Green Hand → Echo Ward on the same hero; combat/action economy/inventory/equipment P0 family; 13/13 painted location plates; safe-refuge cleric preparation; wizard spellbook, fighter ASI and rogue Expertise choices without turn consumption; spell effect and newly gained class-feature explanations; truthful Lite/Normal narration billing states including fallback, refund, charged and zero-cost outcomes; clean automated journey/reload evidence. |
+| **Fix now** | Phase 1 #4/#5 only: finish the integrated supported-progression and economy acceptance path across engine/API/UI/persistence, including success and invalid-choice behavior, reload, CZ/EN, and player-readable explanation. Deferred mechanics remain explicitly deferred rather than cosmetically implemented. |
+| **Closed-alpha evidence** | After the product slice is stable: deployed Railway SHA + health/readiness, real `/start` → Mini App URL, Telegram Android/iOS WebView smoke, clean first account, and 2–3 unguided players on one candidate build. These validate release readiness; they do not choose daily coding priority. |
+| **Beta / later** | Production-scale paid Normal/Stars and pricing validation, broad SRD catalog, additional campaign chapters and higher-level expansion, and other scale/content work after Lite-first closed-alpha evidence. |
+| **Out of scope for this alpha** | Second engine or memory store, generic adventure generator, five-tab/navigation rewrite, HoMM-style grid combat rewrite, copied competitor assets/UI, and historical queue ladders. |
+| **Process / historical only** | `docs/archive/**`, old audits/handoffs/sprints, `ROADMAP.md`, `PROJECT_BRAIN.md`, redirect stubs, `.agent/docs-buffer/**`, machine-maintained context, and stale “next item” prose in `RADA_BUILD_QUEUE.md`. `RADA_BUILD_QUEUE.md` remains blast-radius detail only. |
+
+### Re-baseline checks
+
+- **Reviewed for role and conflict:** `AGENTS.md`, `design/GDD.md`, `AGENT_CONTRACT.md`, `docs/RULESET_AUTHORITY.md`, `docs/CANONICAL.md`, `docs/DOC_TRUTH_MAP.md`, `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/RADA_BUILD_QUEUE.md`, scoped gameplay/UI/deployment SOTs, CI/context-sync workflows, and the historical archive/index.
+- **Resolved authority conflict:** `CANONICAL_PRIORITY.md` is the only “what next” source. `RADA_BUILD_QUEUE.md`, old execution ladders, handoffs, sprint files, and docs-buffer are explicitly detail/history and cannot reorder work.
+- **Preserved durable lessons:** keep one engine and one persistent state; never let narrator text imply an unmodeled mechanic; invalid actions must not spend economy/history; every player-facing mechanic needs success/failure, reload, CZ/EN and UI truth; automated E2E is not Telegram or human acceptance; context-sync is bookkeeping, not a product gate.
+- **Current evidence boundary:** exact CI #2063 is green on the current tip. Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
 
 ## Phase 0 — baseline and operating truth (required before new product features)
 
