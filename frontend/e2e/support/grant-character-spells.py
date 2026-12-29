@@ -11,6 +11,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from app.db import decode_character_state, encode_character_state  # noqa: E402
+from app.engine.spells import spell_level  # noqa: E402
 
 
 def _parse_args(
@@ -112,11 +113,16 @@ def main() -> None:
     prepared = list(payload.get("prepared_spells") or [])
     known = list(payload.get("known_spells") or [])
     for spell in spells:
-        if spell in prepared or spell in known:
-            continue
         if spell_class in {"wizard", "sorcerer", "bard"}:
-            known.append(spell)
-        else:
+            if spell not in known:
+                known.append(spell)
+            # Wizards keep a spellbook plus an active prepared set. Cantrips
+            # are always castable from the book in the engine, but adding an
+            # injected cantrip here also mirrors the normal creation payload
+            # and keeps the E2E fixture valid across reload hydration.
+            if spell_class == "wizard" and spell_level(spell) == 0 and spell not in prepared:
+                prepared.append(spell)
+        elif spell not in prepared:
             prepared.append(spell)
     payload["known_spells"] = known
     payload["prepared_spells"] = prepared

@@ -98,6 +98,41 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   const abilityScoresGroup = growthOverlay.getByRole('group', { name: /Ability scores|Vlastnosti/i });
   const applyExpertise = growthOverlay.getByRole('button', { name: /Apply expertise|Použít odbornost/i });
 
+  // Wizard level-ups are a real persisted player choice, not a dismissible
+  // notification. Resolve the visible offer through the same UI action that a
+  // player uses so all journeys remain honest after the spellbook contract.
+  const spellOptions = abilityChoice.locator('button[data-spell]:not(:disabled)');
+  if (await spellOptions.first().isVisible().catch(() => false)) {
+    const applySpells = growthOverlay.getByRole('button', {
+      name: /Apply spellbook choices|Potvrdit kouzla v grimoáru/i,
+    });
+    let resolvedSpellChoice = false;
+    // A single saved-XP response can immediately surface the next wizard
+    // level-up. Resolve the real queued choices in order instead of requiring
+    // the overlay to disappear between levels.
+    for (let choiceRound = 0; choiceRound < 8; choiceRound += 1) {
+      if (!(await spellOptions.first().isVisible().catch(() => false))) break;
+      const progress = growthOverlay.locator('.ability-choice-progress');
+      const progressText = (await progress.textContent().catch(() => '')) ?? '';
+      const countMatch = progressText.match(/\/(\d+)/);
+      const requiredChoices = Math.max(1, Number(countMatch?.[1] ?? 2));
+      const availableCount = await spellOptions.count();
+      const selectCount = Math.min(requiredChoices, availableCount);
+      for (let index = 0; index < selectCount; index += 1) {
+        await spellOptions.nth(index).click();
+      }
+      await expect(applySpells, 'A pending wizard level-up must expose an enabled spellbook confirmation').toBeEnabled({
+        timeout: 15_000,
+      });
+      const streamDone = playStreamResponse(page);
+      await applySpells.click();
+      await streamDone;
+      await waitForGameScreenIdle(page);
+      resolvedSpellChoice = true;
+    }
+    return resolvedSpellChoice;
+  }
+
   if (await applyExpertise.isVisible().catch(() => false)) {
     await waitForGameScreenIdle(page);
     const skillButtons = abilityChoice.locator('.ability-choice-option:not(:disabled)');
@@ -187,6 +222,7 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   }
   return true;
 }
+
 
 /** Dismiss pinned combat Attack/End-turn coaching without global Got-it ambiguity. */
 export async function dismissCombatBasicsCoachIfPresent(page: Page) {

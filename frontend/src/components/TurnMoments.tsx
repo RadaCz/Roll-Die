@@ -67,6 +67,7 @@ export function LevelUpModal({
   const spellChoiceProgressLabel = spellChoiceCount === 1
     ? t('Choose one spell.')
     : t('Choose two different spells.');
+  const spellChoiceIdentity = `${spellChoicePending ? 'pending' : 'idle'}:${spellChoiceCount}:${spellChoiceOptions.join('\u0001')}`;
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
@@ -160,6 +161,13 @@ export function LevelUpModal({
   const canApplySpells = spellChoicePending
     && !choiceSaving
     && selectedSpells.length === spellChoiceCount;
+
+  useEffect(() => {
+    // A completed choice can immediately reveal the next persisted offer in
+    // the same stream response. Reset selections when that offer changes so
+    // the second modal cannot submit spells from the previous level.
+    setSelectedSpells([]);
+  }, [spellChoiceIdentity]);
 
   const submitSpells = () => {
     if (!canApplySpells || busy) return;

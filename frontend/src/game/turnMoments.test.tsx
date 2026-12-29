@@ -177,6 +177,60 @@ describe('LevelUpModal ability improvement', () => {
     expect(onChoose).toHaveBeenCalledWith('Learn spells: Cone of Cold');
   });
 
+  it('clears the previous selection when the next persisted offer arrives', () => {
+    localStorage.setItem('app_locale', 'en');
+    const onChoose = vi.fn();
+    const view = render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={null}
+          character={character({
+            character_class: 'wizard',
+            level: 2,
+            pending_ability_score_improvement: false,
+            pending_spell_choice: true,
+            pending_spell_choice_options: ['Magic Missile', 'Shield', 'Sleep', 'Mage Armor'],
+            pending_spell_choice_count: 2,
+          })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={onChoose}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Magic Missile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Shield' }));
+    expect(screen.getByText('Choose two different spells. 2/2')).toBeInTheDocument();
+
+    view.rerender(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={null}
+          character={character({
+            character_class: 'wizard',
+            level: 3,
+            pending_ability_score_improvement: false,
+            pending_spell_choice: true,
+            pending_spell_choice_options: ['Invisibility', 'Misty Step', 'Scorching Ray', 'Sleep'],
+            pending_spell_choice_count: 2,
+          })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={onChoose}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText('Choose two different spells. 0/2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Invisibility' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Misty Step' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply spellbook choices' }));
+    expect(onChoose).toHaveBeenCalledWith('Learn spells: Invisibility and Misty Step');
+  });
+
   it('keeps new spells and slots visible while an ASI choice is still pending', () => {
     localStorage.setItem('app_locale', 'en');
     render(
