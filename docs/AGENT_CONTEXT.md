@@ -12,9 +12,9 @@
 | Field | Value |
 |-------|--------|
 | **Last updated (UTC)** | 2026-12-29T00:00:00Z |
-| **origin tip (`agent/nightly-development`)** | **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** |
-| **local product tip** | **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** (active-pointer alignment) |
-| **CI (`ci.yml`)** | Branch tip **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** — run **#2044** success; product tip **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** — run **#2041** success. |
+| **origin tip (`agent/nightly-development`)** | **Git HEAD is authoritative**; last recorded exact proof is `f8e3e87d` |
+| **local product tip** | **Git HEAD is authoritative**; product proof remains `f9032c0d` |
+| **CI (`ci.yml`)** | Last exact branch proof **#2044** on `f8e3e87d` — **success**; product tip **#2041** on `f9032c0d` — **success**. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`

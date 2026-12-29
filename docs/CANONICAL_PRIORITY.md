@@ -4,8 +4,8 @@
 
 **Reconciled:** 2026-12-29
 **Latest pushed product tip:** `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`
-**Latest branch tip:** `f8e3e87d` (docs-only active-pointer alignment; CI green)
-**Exact CI:** run **#2044** (`52452263456`) on exact branch SHA `f8e3e87d1255c737eba6131923c33778a21bf5b6`, **success**. Product tip `f9032c0d` remains covered by #2041; these are build proofs, not Telegram or human acceptance.
+**Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
+**Last exact CI proof:** run **#2044** (`52452263456`) on branch SHA `f8e3e87d1255c737eba6131923c33778a21bf5b6`, **success**. Product tip `f9032c0d` remains covered by #2041; these are build proofs, not Telegram or human acceptance.
 
 ## Operating rule
 

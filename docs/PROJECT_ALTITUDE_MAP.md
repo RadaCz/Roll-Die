@@ -1,6 +1,6 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `f8e3e87d1255c737eba6131923c33778a21bf5b6` · **local tip:** `f8e3e87d1255c737eba6131923c33778a21bf5b6` · **CI:** **#2044** success on exact SHA; product tip `f9032c0d` was green in **#2041**
+**Last updated:** 2026-12-29T00:00:00Z · **current tip:** Git HEAD / origin is authoritative · **last exact CI:** **#2044** success on `f8e3e87d`; product tip `f9032c0d` was green in **#2041**
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is done at `f98b604b`, with current-state alignment in `b4787296` and `7cbbb2e5`; Phase 1 #1 is the next product slice. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
