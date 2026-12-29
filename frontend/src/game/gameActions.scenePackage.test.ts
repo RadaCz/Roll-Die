@@ -2037,6 +2037,7 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'rest.long')).toBe(true);
     expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
     expect(chips.some(c => c.action === 'rest')).toBe(true);
+    expect(chips.filter(c => c.action === 'rest')).toHaveLength(1);
     expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
   });
 

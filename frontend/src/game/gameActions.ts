@@ -761,7 +761,12 @@ export function playActionChips(
     const actionKey = (action ?? run ?? key).toLowerCase();
     // Authored ScenePackage chips: same travel destination can have distinct labels (prep vs IOU press).
     // Duplicate catalog rows with the same action+label still collapse to one chip.
-    const dedupe = key.includes('.') ? `${actionKey}\0${label.toLowerCase()}` : actionKey;
+    // ScenePackage's `rest.long` and the legacy quick action `rest` both execute
+    // the same long-rest intent. Treat them as one chip so the player does not
+    // see two identical recovery choices in the overflow menu.
+    const dedupe = key.startsWith('rest')
+      ? actionKey
+      : key.includes('.') ? `${actionKey}\0${label.toLowerCase()}` : actionKey;
     if (seen.has(dedupe)) return;
     seen.add(dedupe);
     out.push({ key, label, action, run, ...(category ? { category } : {}) });

@@ -72,6 +72,19 @@ describe('gameDisplay', () => {
       .toBe('Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.');
   });
 
+  it('localizes the combined long-rest recovery summary', () => {
+    expect(presentEngineEventLine(
+      'You take a long rest and recover 15 HP. Long rest restores 1 Hit Die. Hit Dice left: 3 of 3.',
+      'cs',
+    )).toBe('Dlouhý odpočinek: obnovíš 15 životů. Obnoví se 1 kostka životů. Zbývá kostek životů: 3 z 3.');
+    expect(presentEngineEventLine(
+      'Dopřeješ si dlouhý odpočinek a obnovíš 15 HP. Long rest restores 1 Hit Die. Hit Dice left: 3 of 3.',
+      'cs',
+    )).toBe('Dlouhý odpočinek: obnovíš 15 životů. Obnoví se 1 kostka životů. Zbývá kostek životů: 3 z 3.');
+    expect(presentEngineEventLine('Long rest restores 1 Hit Die. Hit Dice left: 3 of 3.', 'cs'))
+      .toBe('Obnoví se 1 kostka životů. Zbývá kostek životů: 3 z 3.');
+  });
+
   it('localizes Mara’s undiscovered echo guidance without changing English', () => {
     const line = 'Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them.';
     expect(presentKnownNarrationLine(line, 'en')).toBe(line);

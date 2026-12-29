@@ -1392,6 +1392,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Dlouhý odpočinek: obnovíš $1 životů; všechny kouzelné sloty jsou doplněné.',
   ],
   [
+    /^You take a long rest and recover (\d+) HP\. Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i,
+    'Dlouhý odpočinek: obnovíš $1 životů. Obnoví se $2 kostka životů. Zbývá kostek životů: $3 z $4.',
+  ],
+  [
     /^You take a long rest and recover (\d+) HP\.?$/i,
     'Dlouhý odpočinek: obnovíš $1 životů.',
   ],
@@ -2518,6 +2522,15 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
 export function presentKnownNarrationLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
   let localized = line.trim();
+  const longRestDice = /^You take a long rest and recover (\d+) HP\. Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i.exec(localized);
+  const mixedLongRestDice = longRestDice ?? /^Dopřeješ si dlouhý odpočinek a obnovíš (\d+) HP\. Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i.exec(localized);
+  if (mixedLongRestDice) {
+    return `Dlouhý odpočinek: obnovíš ${mixedLongRestDice[1]} životů. Obnoví se ${mixedLongRestDice[2]} kostka životů. Zbývá kostek životů: ${mixedLongRestDice[3]} z ${mixedLongRestDice[4]}.`;
+  }
+  const longRestDiceTail = /^Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i.exec(localized);
+  if (longRestDiceTail) {
+    return `Obnoví se ${longRestDiceTail[1]} kostka životů. Zbývá kostek životů: ${longRestDiceTail[2]} z ${longRestDiceTail[3]}.`;
+  }
   for (const [english, czech] of Object.entries(CHAPTER_ONE_KNOWN_LINES_CS).sort(
     ([left], [right]) => right.length - left.length,
   )) {
