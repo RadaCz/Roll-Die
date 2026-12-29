@@ -1856,6 +1856,7 @@ const cs: Record<string, string> = {
   'Travel to The Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to the Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
+  'Travel to The Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to the North Brass Yard': 'Cesta na Severní mosazný dvůr',
   'Travel to North Brass Yard': 'Cesta na Severní mosazný dvůr',
@@ -1865,7 +1866,26 @@ const cs: Record<string, string> = {
     'Vydej se na Severní mosazný dvůr. Vyjednávej s Vexem, kup mlčení, vyšetřuj pro Calduse, nebo bojuj — milosrdenství banditů, úcta k oltáři a cesta přes mýto mění SO, ceny i riziko přepadení.',
   'Vex hides north brass manifests behind stacked bells at the yard. Negotiate with him, buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk.':
     'Vex ukrývá severní mosazné manifesty za naskládanými zvony na dvoře. Vyjednávej s ním, kup mlčení, vyšetřuj pro Calduse, nebo bojuj — milosrdenství banditů, úcta k oltáři a cesta přes mýto mění SO, ceny i riziko přepadení.',
+  "Vex's yard is quiet — return to Caldus or the Soft Ledger for the Broken Moon Wharf tip.":
+    'Vexův dvůr ztichl — vrať se ke Caldusovi nebo do Výřezu měkké účetní knihy pro tip k molu zlomeného měsíce.',
+  'You copied the broken-moon crate seals — report to Caldus at the Shrine of the Forgotten.':
+    'Opsal jsi pečetě beden s rozlomeným měsícem — podej zprávu Caldusovi ve Svatyni zapomenutých.',
+  'Travel to The Broken Moon Wharf. Negotiate with Sera, buy hush, investigate seals, or fight — how you ended Vex changes DCs, prices, and ambush risk.':
+    'Vydej se na Molo zlomeného měsíce. Vyjednávej se Serou, kup mlčení, prozkoumej pečetě, nebo bojuj — způsob, jakým jsi skončil s Vexem, mění SO, ceny i riziko přepadení.',
+  'The pier is quiet — return to the market or Bandit Camp; runners already whisper about missing brass.':
+    'Molo ztichlo — vrať se na trh nebo do Tábora banditů; běžci už šeptají o chybějící mosazi.',
+  "Travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second — camp mercy and pier steel change DCs, prices, and ambush risk.":
+    'Vydej se do Tábora banditů. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána — milosrdenství tábora a ocel z mola mění SO, ceny i riziko přepadení.',
+  'Camp heat is settled — scrap still names brass washing The Underground River.':
+    'Táborové napětí je vyřešené — útržek stále ukazuje na mosaz, která se smývá v Podzemní řece.',
+  'You recovered silt-stained seals — report to Caldus at the Shrine of the Forgotten.':
+    'Získal jsi pečetě potřísněné nánosem — podej zprávu Caldusovi ve Svatyni zapomenutých.',
+  'Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and pier steel change DCs, prices, and ambush risk.':
+    'Vydej se k Podzemní řece. Smlouvej, vyplať sběrače, získej pečetě pro Calduse, nebo bojuj — přívozní řetěz a ocel z mola mění SO, ceny i riziko přepadení.',
+  'Return to the Shrine of the Forgotten. Caldus settles lasting market and shrine consequences from quiet vs steel — then names the Echo Ward, not another brass ledger.':
+    'Vrať se do Svatyně zapomenutých. Caldus uzavře trvalé následky tiché či ocelové cesty na trhu a ve svatyni — pak pojmenuje Ozvěnovou stráž, ne další mosaznou knihu.',
   'Travel to Bandit Camp': 'Cesta do Tábora loupežníků',
+  'Travel to The Bandit Camp': 'Cesta do Tábora loupežníků',
   'Travel to the Bandit Camp fallout': 'Cesta do Tábora loupežníků — dopady',
   'Cut a Green Hand brass deal': 'Uzavřít dohodu o mosazi Zelené ruky',
   'Pay camp heat gold': 'Zaplatit táborové výpalné',
