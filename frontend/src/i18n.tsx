@@ -912,7 +912,7 @@ const cs: Record<string, string> = {
   'No muted brass dust in your pack.': 'V batohu nemáš ztlumený mosazný prach.',
   'Present to Caldus from the Play tab when you are at the shrine — not from the pack.':
     'Předej Caldusovi z karty Hra u svatyně — ne z batohu.',
-  'Drink a healing potion': 'Vypij lecivy lektvar',
+  'Drink a healing potion': 'Vypij léčivý lektvar',
   'NEXT STEP': 'DALŠÍ KROK',
   'On the way to': 'Cestou k cíli',
   'Travel to the next stop': 'Vydej se na další zastávku',
@@ -924,12 +924,12 @@ const cs: Record<string, string> = {
   'Locked routes': 'Zamčené cesty',
   'Map legend': 'Legenda mapy',
   'Campaign map': 'Mapa kampaně',
-  'Current objective': 'Aktuální ukol',
+  'Current objective': 'Aktuální úkol',
   'Not started': 'Nezahajeno',
-  'Head to': 'Smer:',
+  'Head to': 'Směr:',
   'You are at the right location.': 'Jsi na správném místě.',
-  'Bell quest complete': 'Zvonkovy ukol splnen',
-  'The shrine bell is home and the Bell Warden is defeated.': 'Chrámový zvon je doma a strazce zvonu padl.',
+  'Bell quest complete': 'Zvonkový úkol splněn',
+  'The shrine bell is home and the Bell Warden is defeated.': 'Chrámový zvon je doma a Strážce zvonu padl.',
   'CHAPTER ONE': 'KAPITOLA JEDNA',
   'Combat & resources': 'Boj a zdroje',
   'Ability scores': 'Schopnosti',
@@ -1605,7 +1605,7 @@ const cs: Record<string, string> = {
   'Constitution increased maximum and current HP by {amount}.':
     'Odolnost zvýšila maximum i aktuální životy o {amount}.',
   'Defense changed from {before} to {after}.': 'Obrana se změnila z {before} na {after}.',
-  'DEFEAT': 'PORAZKA',
+  'DEFEAT': 'PORÁŽKA',
   'HARDCORE — PERMANENT DEFEAT': 'HARDCORE — TRVALÁ PORÁŽKA',
   'Your story ends here': 'Tady tvůj příběh končí.',
   '{name} fought for {turns} turns before falling. In Hardcore mode, there is no return.':
@@ -2806,7 +2806,8 @@ const cs: Record<string, string> = {
   'Mara, a lantern-bearing scavenger, warns that something follows the waterway.': 'Mara s lucernou varuje, že po kanálu něco kráčí.',
   'A quiet caretaker named Caldus asks you to return a stolen shrine bell.': 'Tichý správce Caldus tě prosí o návrat ukradeného chrámového zvonu.',
   'Goblin trader Nib watches from a stall of mismatched charms and stolen bells.': 'Gobliní obchodník Nib pozoruje z pultu plného amuletů a ukradených zvonů.',
-  'Damp stone amplifies every footstep; broken bells hang from rusted chains.': 'Vlhký kamen zesiluje každý krok; z rezavých řetězů visi rozbite zvony.',
+  'Damp stone amplifies every footstep; broken bells hang from rusted chains.':
+    'Vlhký kámen zesiluje každý krok; z rezavých řetězů visí rozbité zvony.',
   'A hulking Bell Warden stirs, shackled bells rattling on its rusted armor.':
     'Mohutný Strážce zvonu se probouzí, řetězy a zvony cinkají na zrezivělé zbroji.',
   'Talk & NPCs': 'Rozhovory a NPC',
