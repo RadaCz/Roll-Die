@@ -605,6 +605,12 @@ const cs: Record<string, string> = {
   'Ask about river Green Hand brass': 'Zeptej se na říční mosaz Zelené ruky',
   'Bring crate seals to Caldus': 'Přines Caldusovi pečetě z beden',
   'Bring river seals to Caldus': 'Přines Caldusovi říční pečetě',
+  'Carry the pilgrim hush-sign': 'Nes poutnický znak ticha',
+  'Claim your level training': 'Vyzvedni si výcvik nové úrovně',
+  "Collect the Soft Ledger hush at Nib's stall": 'Vyzvedni ticho měkké účetní knihy u Nibova stánku',
+  'Choose spells for your spellbook': 'Vyber kouzla do své kouzelné knihy',
+  'Choose two more Expertise skills': 'Vyber dvě další odbornosti',
+  'Prepare for the Bell Warden': 'Připrav se na Strážce zvonu',
   'Silence the false tolls': 'Utiš falešné mýtné',
   "End Vex's brass racket": 'Ukonči Vexův mosazný racket',
   'Find the Broken Moon Wharf': 'Najdi Molo zlomeného měsíce',
@@ -1886,6 +1892,18 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně zapomenutých. Caldus uzavře trvalé následky tiché či ocelové cesty na trhu a ve svatyni — pak pojmenuje Ozvěnovou stráž, ne další mosaznou knihu.',
   'Travel to Bandit Camp': 'Cesta do Tábora loupežníků',
   'Travel to The Bandit Camp': 'Cesta do Tábora loupežníků',
+  'Travel to The Goblin Market — healing potions should run 5 gp softer while the crossing hush rides your Soft Ledger mark.':
+    'Vydej se na Gobliní trh — léčivé lektvary by měly stát o 5 zl méně, dokud na tobě spočívá ticho přechodu ze značky měkké účetní knihy.',
+  "In the Sunken Corridor, ask Mara about the pilgrim pier — her chalk ferry tip softens the river chain when you cross again.":
+    'V Potopené chodbě se zeptej Mary na poutní molo — její tip s křídou z přívozu ulehčí řetěz, až budeš znovu přecházet.',
+  'Your road earned a rank — on Play, choose an ability score improvement before the next serious fight.':
+    'Tvoje cesta ti vynesla hodnost — na obrazovce Hra zvol zvýšení vlastnosti, než přijde další vážný boj.',
+  'Your rogue training deepened — on Play, pick two proficient skills that do not already double your proficiency bonus.':
+    'Tvůj tulácký výcvik se prohloubil — na obrazovce Hra vyber dvě dovednosti, ve kterých jsi zběhlý a které ještě nemají dvojnásobný bonus odbornosti.',
+  'Your wizard training opened a new page — on Play, choose two offered spells for your spellbook before taking another turn.':
+    'Tvůj čarodějův výcvik otevřel novou stránku — na obrazovce Hra vyber dvě nabídnutá kouzla do knihy, než provedeš další tah.',
+  'You traded the ledger to Nib — Caldus has no pages to study. Optional vault prep still waits in the Vault of Echoes.':
+    'Vyměnil jsi účetní knihu s Nibem — Caldus nemá stránky ke studiu. V Komnatě ozvěn stále čeká nepovinná příprava.',
   'Travel to the Bandit Camp fallout': 'Cesta do Tábora loupežníků — dopady',
   'Cut a Green Hand brass deal': 'Uzavřít dohodu o mosazi Zelené ruky',
   'Pay camp heat gold': 'Zaplatit táborové výpalné',
