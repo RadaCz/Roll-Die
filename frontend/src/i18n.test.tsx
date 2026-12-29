@@ -28,5 +28,8 @@ describe('dynamic Czech UI translations', () => {
     expect(translateDynamicCs('You gain 75 XP for closing the Green Hand campaign.')).toBe(
       'Získáváš 75 ZK za uzavření tažení Zelené ruky.',
     );
+    expect(translateDynamicCs('You gain 60 XP for resolving the Echo Ward (silenced).')).toBe(
+      'Získáváš 60 ZK za vyřešení Ozvěnové stráže (umlčením).',
+    );
   });
 });

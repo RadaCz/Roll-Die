@@ -3129,6 +3129,11 @@ export function translateDynamicCs(text: string): string | undefined {
   if (codaXp) {
     return `Získáváš ${codaXp[1]} ZK za uzavření tažení Zelené ruky.`;
   }
+  const echoXp = text.match(/^You gain (\d+) XP for resolving the Echo Ward \((bound|silenced|fought)\)\.$/);
+  if (echoXp) {
+    const path = { bound: 'svázáním', silenced: 'umlčením', fought: 'bojem' }[echoXp[2]];
+    return `Získáváš ${echoXp[1]} ZK za vyřešení Ozvěnové stráže (${path}).`;
+  }
   return undefined;
 }
 

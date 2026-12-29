@@ -443,6 +443,66 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Nikami hučí mosazí živená paměť. Ozvěnová stráž se tu probouzí — prostuduj ji, odhal kouzlem Detekce magie, pokud ho znáš, nebo riskuj glyf na podlaze naslepo.',
   'A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — bind the pain as warning, silence it, or call the haunt to steel.':
     'Pod mosazným prachem čeká zneškodněný tlakový glyf. Ozvěnová stráž stále hučí — svaž bolest jako varování, umlč ji, nebo povolej přízrak k oceli.',
+  'Detect Magic: brass-fed necromantic auras crawl over a pressure glyph on the crypt floor — a haunt bound to memory, not coin.':
+    'Detekce magie: po tlakovém glyfu na podlaze krypty lezou nekromantické aury živené mosazí — přízrak spoutaný vzpomínkou, ne mincemi.',
+  'You map the Echo Ward fully. Disarm the glyph before you bind or silence the echo — or trigger it and fight the shadow.':
+    'Ozvěnovou stráž zmapuješ celou. Než ozvěnu spoutáš nebo umlčíš, zneškodni glyf — nebo ho spusť a bojuj se stínem.',
+  "You do not know Detect Magic — the Echo Ward's auras stay unread.":
+    'Detekci magie neznáš — aury Ozvěnové stráže zůstávají nepřečtené.',
+  "You give Caldus's pilgrim hush-sign. A Soft Ledger runner unbars a chalk side door — not a price cut, a path.":
+    'Předáš Caldusovo poutnické znamení ticha. Běžec z Měkkého výřezu odjistí křídové boční dveře — ne slevu, ale cestu.',
+  'They name a quiet pier contact who still moves river folk after Green Hand brass cooled — ask Mara about the pilgrim pier when you next need a safe crossing tip.':
+    'Jmenují tichý kontakt na molu, který pořád pomáhá říčním lidem po ochlazení mosazi Zelené ruky — až budeš příště potřebovat bezpečný přechod, zeptej se Mary na poutnické molo.',
+  'The hush-sign is spent; the side door stays marked on your memory.':
+    'Znamení ticha je spotřebované; boční dveře zůstávají zapsané v tvé paměti.',
+  'Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.':
+    'Caldus pojmenuje Ozvěnovou stráž: znesvěcená chrámová mosaz probudila paměťového přízraka v Zapomenuté kryptě.',
+  'Study the ward (Investigation or Arcana), cast Detect Magic if you know it, disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) or silence it (erase the memory). Magic and careful hands matter — not hush gold.':
+    'Prostuduj ochranu (Pátrání nebo Mystika), sesli Detekci magie, pokud ji znáš, opatrně nebo Mágovou rukou zneškodni glyfovou past a pak ozvěnu svaž (bolest zůstane varováním), nebo ji umlč (vzpomínka zmizí). Rozhoduje magie a opatrné ruce — ne úplatek za ticho.',
+  'Travel to The Forgotten Crypt when ready.':
+    'Až budeš připraven, vydej se do Zapomenuté krypty.',
+  'The brass echo resists study. You can still attempt to disarm the glyph trap, cast Detect Magic if you know it, or confront the haunt.':
+    'Mosazná ozvěna vzdoruje studiu. Pořád můžeš zneškodnit glyfovou past, seslat Detekci magie, pokud ji znáš, nebo se přízraku postavit.',
+  'You map the Echo Ward: a brass-fed haunt bound to a pressure glyph on the crypt floor.':
+    'Ozvěnovou stráž zmapuješ: mosazí živený přízrak je spoutaný tlakovým glyfem na podlaze krypty.',
+  'Disarm the trap before you bind or silence the echo — or trigger it and fight the shadow.':
+    'Než ozvěnu spoutáš nebo umlčíš, zneškodni past — nebo ji spusť a bojuj se stínem.',
+  'Mage Hand lifts the pressure plate clear of the brass pins.':
+    'Mágova ruka zvedne tlakovou desku z mosazných kolíků.',
+  'Trained thieves\' tools click the glyph pins safe.':
+    'Vycvičené zlodějské nářadí bezpečně odcvakne kolíky glyfu.',
+  'Careful fingers still the pressure glyph.':
+    'Opatrné prsty znehybní tlakový glyf.',
+  'The Echo Ward still hums — bind or silence it.':
+    'Ozvěnová stráž stále hučí — svaž ji, nebo umlč.',
+  'The glyph flares — a brass-fed shadow tears free from the crypt wall!':
+    'Glyf vyšlehne — ze stěny krypty se vyrve mosazí živený stín!',
+  'The glyph trap still arms the floor — disarm it or risk triggering the haunt first.':
+    'Glyfová past pořád připravuje podlahu — zneškodni ji, nebo riskuj, že přízrak spustíš jako první.',
+  'You bind the brass echo into a quiet ward — the pain remains as warning, not a weapon.':
+    'Spoutáš mosaznou ozvěnu do tiché ochrany — bolest zůstane varováním, ne zbraní.',
+  'Pilgrims will hear a soft brass hum and remember why shrine metal must not be fenced.':
+    'Poutníci uslyší tiché mosazné hučení a vzpomenou si, proč se chrámový kov nemá překupčit.',
+  'The haunt slips your rite. Silence or steel may still end it.':
+    'Přízrak ti z rituálu vyklouzne. Umlčení nebo ocel ho ještě mohou ukončit.',
+  'The echo already refused your binding — silence it or fight.':
+    'Ozvěna tvé svázání už odmítla — umlč ji, nebo bojuj.',
+  'You silence the Echo Ward — the memory of desecrated brass goes dark.':
+    'Umlčíš Ozvěnovou stráž — vzpomínka na znesvěcenou mosaz zhasne.',
+  'The crypt is quieter. Caldus will mourn the warning that will not be heard again.':
+    'Krypta je tišší. Caldus bude truchlit za varováním, které už nikdo neuslyší.',
+  'The echo already refused silence — bind it or fight.':
+    'Ozvěna už umlčení odmítla — svaž ji, nebo bojuj.',
+  'You call the brass haunt out — a shadow peels from the crypt niches.':
+    'Vyzveš mosazného přízraka — z výklenků krypty se odloupne stín.',
+  'The Forgotten Crypt settles. The Green Hand brass war\'s magical wake is answered.':
+    'Zapomenutá krypta se uklidní. Magický dozvuk mosazné války Zelené ruky je zodpovězen.',
+  'You break from the crypt haunt. The Echo Ward still waits — bind, silence, or fight again.':
+    'Ustoupíš od přízraku v kryptě. Ozvěnová stráž stále čeká — znovu ji svaž, umlč, nebo bojuj.',
+  'The brass shadow leaves you broken. Recover, then return to bind, silence, or fight.':
+    'Mosazný stín tě nechá zkrvaveného. Vzpamatuj se a vrať se svázat, umlčet, nebo vyzvat ho k boji.',
+  'The brass-fed shadow tears apart. The Echo Ward falls silent under steel.':
+    'Mosazí živený stín se roztrhne. Ozvěnová stráž pod ocelí ztichne.',
   'You already mapped the brass-fed haunt: a pressure glyph mid-floor feeds the Echo Ward. Disarm carefully, or the shadow will tear free.':
     'Mosazí živený přízrak už máš zmapovaný: tlakový glyf uprostřed podlahy živí Ozvěnovou stráž. Zneškodni ho opatrně, jinak se stín utrhne.',
   'Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — study the brass-fed haunt before you bind, silence, or call it out in steel.':
@@ -459,22 +519,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Caldus zváží smíšenou účetní knihu — trochu ticha, trochu oceli. Trh zůstane ostražitý, ale svatyně pořád vyplatí férovou odměnu.',
   'He presses a pilgrim healing draught into your pack — not brass scrap, but a tool for the road ahead.':
     'Vtiskne ti do batohu poutnický léčivý nápoj — ne mosazný šrot, ale nástroj pro další cestu.',
-  'Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.':
-    'Caldus pojmenuje Ozvěnovou stráž: znesvěcená chrámová mosaz probudila paměťový přízrak v Zapomenuté kryptě.',
-  'Study the ward (Investigation or Arcana), cast Detect Magic if you know it, disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) or silence it (erase the memory). Magic and careful hands matter — not hush gold.':
-    'Prostuduj ochranu (Pátrání nebo Mystika), sesli Detekci magie, pokud ji znáš, opatrně nebo Mágovou rukou zneškodni glyfovou past a pak ozvěnu svaž (bolest zůstane varováním), nebo ji umlč (vzpomínka zmizí). Rozhoduje magie a opatrné ruce — ne úplatek za ticho.',
-  'Travel to The Forgotten Crypt when ready.':
-    'Až budeš připraven, vydej se do Zapomenuté krypty.',
-  'The haunt slips your rite. Silence or steel may still end it.':
-    'Přízrak ti z rituálu vyklouzne. Umlčení nebo ocel ho ještě mohou ukončit.',
-  'The echo already refused your binding — silence it or fight.':
-    'Ozvěna tvé svázání už odmítla — umlč ji, nebo bojuj.',
-  'The brass-fed shadow tears apart. The Echo Ward falls silent under steel.':
-    'Mosazí živený stín se roztrhne. Ozvěnová stráž pod ocelí utichne.',
   'Scraped Muted brass dust clings to your blade — the haunt ended in steel, not rite.':
     'Na čepeli ulpí setřený němý mosazný prach — přízrak skončil ocelí, ne rituálem.',
-  'The Forgotten Crypt settles. The Green Hand brass war\'s magical wake is answered.':
-    'Zapomenutá krypta se uklidní. Magická dohra války Zelené ruky je zodpovězena.',
   'Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, not binding rope or hush-rite.':
     'Setřený mosazný prach se leskne tam, kde přízrak padl — ocel utišila Ozvěnovou stráž, ne svazující pouto ani rituál ticha.',
   'Scraped brass dust ghosts the slick stones — steel ended the haunt below, and the river carries that blade-work back toward Caldus.':
