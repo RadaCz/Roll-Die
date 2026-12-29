@@ -63,12 +63,15 @@ jobs:
           fi
       - name: Sync CI row into AGENT_CONTEXT
         env:
+          GH_TOKEN: ${{ github.token }}
           GITHUB_EVENT_WORKFLOW_RUN_HEAD_SHA: ${{ steps.meta.outputs.tip_sha }}
         run: |
           python tools/sync_agent_context_ci.py \
             --tip-sha "${{ steps.meta.outputs.tip_sha }}" \
             --touch-altitude-map
       - name: Enqueue next worker dispatch (CI watcher bridge)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python tools/ci_dispatch_next_worker.py \
             --tip-sha "${{ steps.meta.outputs.tip_sha }}" \
