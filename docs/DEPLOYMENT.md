@@ -208,10 +208,13 @@ Revision chain head is **`v006`** (`v005` timestamps NOT NULL; `v006` adds `even
 
 Set `PYTEST_DATABASE_URL` to the same URL when running concurrency tests against Postgres (as in CI).
 
-Develop on **`main`** only. Deploy or tag releases from commits with green CI on `main`
-(backend, docker-alembic, backend-postgres, backend-slow, frontend, e2e).
+Product agents develop on **`agent/nightly-development`** only. Do not edit or push
+`main` directly; owner-controlled promotion happens only after the full CI gate,
+production SHA evidence, Telegram WebView smoke, and closed-alpha acceptance. Deploy or
+tag releases from the promoted `main` commit with green backend, Docker/Alembic,
+Postgres, frontend, and E2E evidence.
 
-**Verified application baseline (2026-12-04):** `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` on **`main`**
+**Historical application baseline (2026-12-04):** `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` on **`main`**
 — CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** **6/6 success** (DM-2B). Alembic head: **`v006`**
 (journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code.
 

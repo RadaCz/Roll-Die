@@ -2,10 +2,9 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-28T23:45Z
-**Origin tip:** `9801aafddb19b6067fda2854669402b92bfce922`
-**Local product tip:** `9801aafddb19b6067fda2854669402b92bfce922` (Quest Chronicle campaign-phase alignment is pushed with its state refresh)
-**Exact CI:** run **#2034** (`52408349101`) on exact SHA `9801aafddb19b6067fda2854669402b92bfce922`, **success**. All 23 jobs reached terminal success/skipped status, including chapter-one spine and responsive.
+**Reconciled:** 2026-12-29
+**Latest pushed product tip:** `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`
+**Exact CI:** run **#2041** (`52444924337`) on exact SHA `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`, **success**. The full gate reached terminal success; this is build evidence, not Telegram or human acceptance.
 
 ## Operating rule
 
@@ -19,7 +18,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 |---|---|---|
 | Reconcile active documentation and product state | **done** | `f98b604b` made this file the sole queue and reconciled the existing authority files; the local follow-up `1868d775` is a product slice, not a new queue. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
-| Context-sync feedback loop | **logic fixed; live listener unverified** | `473d90bf` scopes machine paths and workflow behavior; regression coverage proves the machine-only sync commit cannot start the product matrix or another sync cycle. Live `workflow_run` activation after promotion to `main` still requires one exact verification. It must stay quiet and green, or be disabled if it cannot. |
+| Context-sync feedback loop | **logic fixed; no live nightly run observed** | `473d90bf` scopes machine paths and workflow behavior; regression coverage proves the machine-only sync commit cannot start the product matrix or another sync cycle. The workflow is active on `main`, but no `workflow_run` was observed for the latest nightly gate, so live activation remains unverified. It must stay quiet and green, or be disabled if it cannot. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
 
 ## Phase 1 — representative player experience (next after this baseline)
@@ -29,7 +28,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 | 1 | Whole-path coherence from new character to existing campaign consequences | **automated path verified; human/WebView open** — exact CI #2034 passed the clean same-hero journey (the clean-first-run test makes no `/__e2e/` mutation calls) through Chapter One → Green Hand → Echo Ward with reload and persisted consequences. Do not call this human acceptance. |
 | 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
-| 4 | Truthful supported mechanics | **open, bounded** — do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
+| 4 | Truthful supported mechanics | **open, bounded** — deferred class features are now surfaced honestly in the level-up UI in CZ/EN. Do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
 | 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; Lite remains free and Normal charges only for delivered paid narration. Verify a complete player-facing level-up and billing/fallback path before expanding scope. |
 
 ## What is actually done
@@ -37,7 +36,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 - The authoritative engine owns combat, action economy, inventory, equipment, quest state, narration billing boundaries, and persistence; the Director/narrator does not mutate mechanics.
 - Chapter One, Green Hand, and Echo Ward content run on the same persistent engine. The nine Chapter One location plates are wired and covered by automated asset-load checks.
 - The known combat/inventory P0 family (invalid action spending, bolts, weapon properties, damage types, Spare the Dying, locked-route display, and progression turn sequencing) has targeted regression evidence; it is not a reason to reopen those slices without a new regression.
-- Local frontend proof on the current worktree is **137 test files / 1267 tests passed**, plus typecheck and targeted onboarding/action-layout suites. This proves automation, not human acceptance.
+- Local frontend proof on the current worktree is **137 test files / 1273 tests passed**, plus typecheck, production build, and the clean-path evidence above. This proves automation, not human acceptance.
 
 ## Representative closed-alpha gate
 
