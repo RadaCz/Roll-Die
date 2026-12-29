@@ -32,4 +32,22 @@ describe('dynamic Czech UI translations', () => {
       'Získáváš 60 ZK za vyřešení Ozvěnové stráže (umlčením).',
     );
   });
+
+  it('localizes every level-gate travel direction emitted by the planner', () => {
+    expect(translateDynamicCs(
+      'Travel to the Vault of Echoes toward the Bandit Camp — grow to level 3 before the Bell Warden.',
+    )).toBe(
+      'Cestuj do Komnaty ozvěn směrem k Táboru loupežníků — zesíl na 3. úroveň před Zvonovým strážcem.',
+    );
+    expect(translateDynamicCs(
+      'Travel to the Sunken Corridor toward the Bandit Camp — grow to level 3 before the Bell Warden.',
+    )).toBe(
+      'Cestuj do Potopené chodby směrem k Táboru loupežníků — zesíl na 3. úroveň před Zvonovým strážcem.',
+    );
+    expect(translateDynamicCs(
+      'Travel to the Underground River toward the crypt relic — grow to level 3 before the Bell Warden.',
+    )).toBe(
+      'Cestuj do Podzemní řeky za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
+    );
+  });
 });

@@ -3221,6 +3221,31 @@ interface I18nValue {
 
 /** Localize authored Green Hand objective prose with variable toll amounts. */
 export function translateDynamicCs(text: string): string | undefined {
+  const levelGateTravel = text.match(
+    /^Travel to the (.+) toward the (Vault of Echoes|Bandit Camp|crypt relic) — (grow to level 3 before the Bell Warden|gather experience, then the Pit at level 3)\.$/,
+  );
+  if (levelGateTravel) {
+    const placeNames: Record<string, string> = {
+      'Vault of Echoes': 'Komnaty ozvěn',
+      'Sunken Corridor': 'Potopené chodby',
+      'Shrine of the Forgotten': 'Svatyně Zapomenutých',
+      'Goblin Market': 'Gobliního trhu',
+      'Bandit Camp': 'Tábora loupežníků',
+      'Underground River': 'Podzemní řeky',
+      'Forgotten Crypt': 'Zapomenuté krypty',
+      'Whispering Cellar': 'Šeptajícího sklepa',
+    };
+    const place = placeNames[levelGateTravel[1]] ?? levelGateTravel[1];
+    const toward = levelGateTravel[2] === 'Vault of Echoes'
+      ? 'směrem ke Komnatě ozvěn'
+      : levelGateTravel[2] === 'Bandit Camp'
+        ? 'směrem k Táboru loupežníků'
+        : 'za kryptovou relikvií';
+    const ending = levelGateTravel[3].startsWith('gather')
+      ? 'sbírej zkušenosti, pak vstup do Jámy na 3. úrovni.'
+      : 'zesíl na 3. úroveň před Zvonovým strážcem.';
+    return `Cestuj do ${place} ${toward} — ${ending}`;
+  }
   const toll = text.match(/^Rell holds a false Green Hand toll at Moonbroken Landing\. Ask the price, talk him down, bluff or threaten once, pay (\d+) gp, or cut the rope\.$/);
   if (toll) {
     return `Rell vybírá falešné mýto Zelené ruky na Přístavišti zlomeného měsíce. Zeptej se na cenu, jednou ho přemluv, blafuj nebo pohroz, zaplať ${toll[1]} zl, nebo přeřízni lano.`;
