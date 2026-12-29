@@ -903,6 +903,42 @@ const cs: Record<string, string> = {
     'Kryptová stráž je vyřešená — promluv si s Caldusem ve Svatyni zapomenutých o tom, jak se změnila ozvěna zvonu.',
   'The Echo Ward waits in the Forgotten Crypt — study it, disarm the glyph, then choose bind or silence.':
     'Ozvěnová stráž čeká v Zapomenuté kryptě — prostuduj ji, zneškodni glyf a pak zvol spoutání nebo umlčení.',
+  'Caldus needs the Warden’s fall in his own words before he names what still stirs at the Landing.':
+    'Caldus potřebuje slyšet o pádu Strážce tvými slovy, než pojmenuje, co se ještě hýbe na přístavišti.',
+  'The charge is accepted — Moonbroken Landing waits past the Goblin Market.':
+    'Úkol je přijatý — za Gobliním trhem čeká Přístaviště zlomeného měsíce.',
+  'Ask Caldus what moves stolen shrine metal now that the cellar is quiet.':
+    'Zeptej se Calduse, kdo teď převáží ukradenou svatynní mosaz, když sklep ztichl.',
+  'The toll scarred — steel or gold may be the only language Rell hears now.':
+    'Mýto zanechalo jizvu — Rell možná teď slyší jen řeč oceli nebo zlata.',
+  'The rope is quiet, but brass still moves through courier, ledger, and north yard.':
+    'Lano je tiché, ale mosaz stále putuje přes kurýra, účetní knihu a severní dvůr.',
+  'The courier’s tip opens the Soft Ledger Cut — the north route is on paper now.':
+    'Kurýrův tip otevírá Výřez měkké účetní knihy — severní trasa je teď na papíře.',
+  'Vex prices hush from how you silenced Rell — read the ledger before the North Brass Yard.':
+    'Vex určuje cenu mlčení podle toho, jak jsi utišil Rella — pročti účetní knihu před Severním mosazným dvorem.',
+  'Yard quiet is not war’s end — ledger scrap still names the Broken Moon pier.':
+    'Ticho na dvoře není konec války — útržek účetní knihy stále jmenuje Molo zlomeného měsíce.',
+  'Soft Ledger scrap points to Sera’s last shrine-brass crate under a broken moon.':
+    'Útržek Výřezu měkké účetní knihy ukazuje na Serinu poslední bednu svatynní mosazi pod zlomeným měsícem.',
+  'The pier crate is settled — bandit camp heat is the next brass knot.':
+    'Bedna na přístavišti je vyřešená — další mosazný uzel je napětí v táboře banditů.',
+  'Camp runners want their cut of the Green Hand brass that used to cross their tents.':
+    'Táboroví běžci chtějí svůj díl mosazi Zelené ruky, která dřív procházela mezi jejich stany.',
+  'The camp heat cooled — river silt still washes stolen shrine metal.':
+    'Napětí v táboře opadlo — říční nános stále vyplavuje ukradenou svatynní mosaz.',
+  'River silt is cleared — Caldus at the shrine closes the brass war with how you walked it.':
+    'Říční nános je vyčištěný — Caldus ve svatyni uzavře mosaznou válku podle toho, jak jsi jí prošel.',
+  'Return to Caldus — he settles lasting consequences from the brass road you chose.':
+    'Vrať se ke Caldusovi — uzavře trvalé následky mosazné cesty, kterou sis zvolil.',
+  'The Green Hand war is closed — Caldus names a different threat beneath the crypt.':
+    'Válka Zelené ruky je uzavřená — Caldus pojmenovává jinou hrozbu pod kryptou.',
+  'The returned bell hums wrong — accept Caldus’s Echo Ward charge before the crypt claims you.':
+    'Vrácený zvon zní špatně — přijmi Caldusův úkol s Ozvěnovou stráží, než si tě krypta vezme.',
+  'The haunt is settled — pilgrims and shrine mercy still echo how you bound or silenced it.':
+    'Přízrak je vyřešený — poutníci a milosrdenství svatyně stále odrážejí, jak jsi ho spoutal nebo umlčel.',
+  'Walk the ferry pilgrim watch and close the river ledger with Caldus at the shrine.':
+    'Projdi poutnickou hlídku u přívozu a uzavři s Caldusem ve svatyni říční účetní knihu.',
   'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.':
     'Mosaz Zelené ruky stále protéká Podzemní řekou — smlouvej, zaplať, nebo bojuj se sběrači.',
   'Bandit runners want their cut of the Green Hand brass that used to cross their camp.':
