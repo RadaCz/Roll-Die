@@ -736,7 +736,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.collect_pilgrim_favor",
-                    label="Collect pilgrim charity at Nib's stall",
+                    label="Reach Nib's stall for pilgrim charity",
                     category="travel",
                     suggested_action_text="travel to The Goblin Market",
                     preconditions={
