@@ -181,19 +181,19 @@ const cs: Record<string, string> = {
   'A Wizard can try Mage Hand on the mechanism from a distance.':
     'Čaroděj může na mechanismus dosáhnout kouzlem Mágova ruka.',
   'A Wizard can cast Detect Magic on the Echo Ward — or study it with Arcana first.':
-    'Čaroděj může na Ozvěnovou bariéru použít Zjisti kouzla — nebo ji nejdřív prostudovat mystikou.',
+    'Čaroděj může na Ozvěnovou stráž použít Zjisti kouzla — nebo ji nejdřív prostudovat mystikou.',
   'A Rogue with thieves\' tools can pick the glyph trap more safely than raw hands.':
     'Tulák se zlodějským nářadím může glyfovou past řešit bezpečněji než holýma rukama.',
   'A Cleric can bind the Echo Ward once the trap is handled — Guidance helps earlier checks.':
-    'Klerik může Ozvěnovou bariéru svázat, až je past vyřešená — Vedení pomůže u dřívějších hodů.',
+    'Klerik může Ozvěnovou stráž svázat, až je past vyřešená — Vedení pomůže u dřívějších hodů.',
   'Bind the echo with Religion': 'Svázat ozvěnu pomocí Náboženství',
   'Bind the echo with History': 'Svázat ozvěnu pomocí Historie',
   'Silence the echo with Arcana': 'Umlčet ozvěnu pomocí Mystiky',
   'Silence the echo with Intimidation': 'Umlčet ozvěnu pomocí Zastrašování',
   'A Fighter can silence the ward by steel if study and spells are not your path.':
-    'Bojovník může bariéru umlčet ocelí, když studium a kouzla nejsou tvá cesta.',
+    'Bojovník může stráž umlčet ocelí, když studium a kouzla nejsou tvá cesta.',
   'Study the Echo Ward before you touch it — Investigation or Arcana applies.':
-    'Než se Ozvěnové bariéry dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
+    'Než se Ozvěnové stráže dotkneš, prostuduj ji — platí vyšetřování nebo mystika.',
   'Trained Stealth can slip past the sentries — talking to or fighting the captain remain options.':
     'Trénink v plížení ti může pomoct projet kolem stráží — s velitelem jde pořád mluvit nebo bojovat.',
   'Your soldier bearing maps the tent lanes — Stealth is softer here than a cold approach to the sentries.':
@@ -205,7 +205,7 @@ const cs: Record<string, string> = {
   'Keen Senses steady track reads in the corridor dust — inspect the tracks before you travel on.':
     'Bystré smysly usnadní čtení stop v prachu chodby — prozkoumej stopy, než vyrazíš dál.',
   'Dwarven Stonecunning doubles History on stonework — bind the Echo Ward with History when you are ready.':
-    'Trpasličí kamenoznalost zdvojnásobí Historii u kamenictví — až budeš připraven, svázej Ozvěnovou bariéru Historií.',
+    'Trpasličí kamenoznalost zdvojnásobí Historii u kamenictví — až budeš připraven, svázej Ozvěnovou stráž Historií.',
   'Dwarven Resilience steadies you against poison — vault hazards can still test your constitution saves.':
     'Trpasličí odolnost ti pomáhá proti jedu — pasti v kryptě stejně prověří záchrany na Odolnost.',
   'Halfling Brave favors frightened saves — brace when the Bell Chorus tests Wisdom in the Pit.':
@@ -255,7 +255,7 @@ const cs: Record<string, string> = {
   'Your trained Persuasion can reason with Nib for the bell — deception, threats, and proof paths still exist.':
     'Trénink v přesvědčování může s Nibem jednat o zvon — oklamání, výhrůžky a cesty důkazem pořád existují.',
   'Mage Hand can reach the glyph trap from safety — study the ward first if you want a read on the magic.':
-    'Mágova ruka dosáhne na glyfovou past z bezpečné dálky — chceš-li nejdřív pochopit kouzla, prostuduj bariéru.',
+    'Mágova ruka dosáhne na glyfovou past z bezpečné dálky — chceš-li nejdřív pochopit kouzla, prostuduj stráž.',
   'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
     'Bojovník se může do zaseknuté desky opřít silou. Když ho hluk prozradí, má po ruce meč.',
   'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':
@@ -588,12 +588,12 @@ const cs: Record<string, string> = {
   'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
   'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
   'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
-  'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová bariéra',
+  'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová stráž',
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
   'Spine phase: River ledger closed': 'Fáze kampaně: říční účetní kniha uzavřena',
   'Ask Caldus about the Green Hand tolls': 'Zeptej se Calduse na mýtné Zelené ruky',
-  'Face the Echo Ward': 'Čel Ozvěnové bariéře',
-  'Ask Caldus about the Echo Ward': 'Zeptej se Calduse na Ozvěnovou bariéru',
+  'Face the Echo Ward': 'Čel Ozvěnové stráži',
+  'Ask Caldus about the Echo Ward': 'Zeptej se Calduse na Ozvěnovou stráž',
   'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
   'Close the Green Hand war with Caldus': 'Uzavři válku Zelené ruky s Caldusem',
   'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
@@ -838,11 +838,11 @@ const cs: Record<string, string> = {
   'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.':
     'Ocel ukončila kryptové strašidlo — ztlumený mosazný prach v batohu ti ještě koupí jednu výhodu při Nenápadnosti.',
   'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.':
-    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou bariéru — jde o magii a paměť, ne o mince Zelené ruky.',
+    'Vrácený zvon pod Kryptou zapomenutých špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou stráž — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
-    'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou bariéru v Kryptě zapomenutých.',
+    'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou stráž v Kryptě zapomenutých.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
-    'Slíbil jsi čelit Ozvěnové bariéře — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj strašidlo, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
+    'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj strašidlo, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
   Target: 'Cíl',
   'Target is out of spell range.': 'Cíl je mimo dosah kouzla.',
@@ -2178,7 +2178,7 @@ const cs: Record<string, string> = {
   'Investigation or Arcana skill check (proficiency softens DC) — one attempt. Saying Detect Magic is not a cast.':
     'Vyšetřování nebo mystika (profese sníží ST) — jeden pokus. Říct Zjisti kouzla není seslání kouzla.',
   'Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll.':
-    'Musíš umět Zjisti kouzla a utratit slot 1. úrovně — vykreslí bariéru bez dovednostního hodu.',
+    'Musíš umět Zjisti kouzla a utratit slot 1. úrovně — vykreslí stráž bez dovednostního hodu.',
   'Dexterity trap; thieves\' tools or Mage Hand (if known) are safer approaches — failure spawns the brass shadow.':
     'Past na Obratnost; zlodějské nářadí nebo Mágova ruka (pokud ji znáš) jsou bezpečnější — neúspěch probudí mosazný stín.',
   'Requires thieves\' tools and training (Rogue or Sleight of Hand) — Sleight of Hand check.':
