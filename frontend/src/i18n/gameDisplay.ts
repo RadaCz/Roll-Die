@@ -2274,6 +2274,56 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     "Táboroví běžci už šeptají, že molo Zelené ruky ztichlo — Tábor loupežníků bude chtít slovo o mosazi, která dřív procházela jejich stany.",
   "Objective: travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second.":
     "Cíl: vydej se do Tábora loupežníků. Uzavři dohodu, zaplať táborové výpalné, nebo bojuj se zástupcem kapitána.",
+  "Dock toughs spring from behind stacked crates — Green Hand heat made this pier a trap!":
+    "Přístavní rváči vyskočí zpoza naskládaných beden — žár Zelené ruky z tohoto mola udělal past!",
+  "Sera draws a short blade. The Broken Moon Wharf becomes a fight.":
+    "Sera vytáhne krátkou čepel. Molo zlomeného měsíce se mění v boj.",
+  "You break from the wharf. The last brass crate still waits — return to negotiate, buy hush, investigate, or fight again.":
+    "Ustoupíš z mola. Poslední bedna s mosazí pořád čeká — vrať se vyjednávat, zaplatit mlčení, pátrat, nebo znovu bojovat.",
+  "Sera's toughs leave you broken. Recover, then return with coin, words, or steel.":
+    "Serini rváči tě nechají zkrvaveného. Vzpamatuj se a vrať se s mincemi, slovy, nebo ocelí.",
+  "Sera falls among broken-moon crates. You pry the last shrine-brass purse free.":
+    "Sera padne mezi bednami zlomeného měsíce. Vypáčíš poslední měšec chrámové mosazi.",
+  "Sera exhales and slides the broken-moon crate aside — no more shrine brass leaves this pier.":
+    "Sera vydechne a posune bednu zlomeného měsíce — z tohoto mola už žádná chrámová mosaz neodpluje.",
+  "Word that Vex stepped back opens her ledger faster.":
+    "Zpráva, že Vex ustoupil, jí rychleji otevírá účetní knihu.",
+  "A debt-runner signal from camp mercy softens her stance.":
+    "Signál dlužného běžce z tábora, kterému jsi prokázal milost, změkčí její postoj.",
+  "Sera already refused your words once — coin, seals, or steel remain.":
+    "Sera už tvá slova jednou odmítla — zbývají mince, pečetě, nebo ocel.",
+  "Sera keeps a hand on the crate lid. Coin, seals, or steel may still move her.":
+    "Sera drží ruku na víku bedny. Mince, pečetě, nebo ocel s ní ještě mohou pohnout.",
+  "Vex's manifests taught you the seal pattern — the crate opens cleaner.":
+    "Vexovy manifesty tě naučily vzor pečetí — bedna se otevírá snáz.",
+  "You copy the broken-moon crate seals — enough for Caldus to close the pier ledger.":
+    "Opíšeš pečetě z bedny zlomeného měsíce — Caldusovi to stačí k uzavření účtu mola.",
+  "Take the seals to Caldus at the Shrine of the Forgotten.":
+    "Odnes pečetě Caldusovi do Svatyně zapomenutých.",
+  "Camp heat is settled — scrap still names brass washing The Underground River.":
+    "Táborové napětí je vyřešené — útržek pořád jmenuje mosaz, která se vyplavuje v Podzemní řece.",
+  "Kobold scavengers spring from the black water — Green Hand steel made this silt a trap!":
+    "Koboldí sběrači vyskočí z černé vody — ocel Zelené ruky z tohoto nánosu udělala past!",
+  "Kobold scavengers hiss and draw rusted shivs over a half-sunk brass crate.":
+    "Koboldí sběrači zasyčí a nad napůl potopenou mosaznou bednou tasí rezavé kudly.",
+  "You break from the black water. The silt crate still waits — return to bargain, pay, recover, or fight.":
+    "Ustoupíš od černé vody. Bedna v nánosu pořád čeká — vrať se smlouvat, zaplatit, vyzvednout pečetě, nebo bojovat.",
+  "The scavengers leave you broken on the bank. Recover, then return with coin, words, or steel.":
+    "Sběrači tě nechají zkrvaveného na břehu. Vzpamatuj se a vrať se s mincemi, slovy, nebo ocelí.",
+  "The scavengers scatter. You pry shrine-marked brass from the silt crate.":
+    "Sběrači se rozprchnou. Z bedny v nánosu vypáčíš mosaz se značkou svatyně.",
+  "The scavengers already refused your bargain once — coin, recovery, or steel remain.":
+    "Sběrači už tvou nabídku jednou odmítli — zbývají mince, vyzvednutí pečetí, nebo ocel.",
+  "The scavengers clutch the silt crate. Coin, recovery for Caldus, or steel may still move them.":
+    "Sběrači svírají bednu v nánosu. Mince, vyzvednutí pro Calduse, nebo ocel s nimi ještě mohou pohnout.",
+  "You bargain the scavengers off the crate — they keep scrap; shrine marks stay with you.":
+    "Vyjednáš se sběrači odchod od bedny — šrot si nechají, chrámové značky zůstanou tobě.",
+  "Silt clouds the marks — try words, coin, or steel.":
+    "Nános zakalí značky — zkus slova, mince, nebo ocel.",
+  "You lift shrine-marked seals from the silt crate — enough for Caldus to close the river ledger.":
+    "Z bedny v nánosu vyzvedneš pečetě se značkou svatyně — Caldusovi stačí k uzavření říčního účtu.",
+  "Caldus reads the silt-stained seals. The shrine coffer answers.":
+    "Caldus si přečte pečetě potřísněné nánosem. Svatynní pokladna odpoví.",
   "closing the Broken Moon Wharf crate (bought)":
     "uzavření bedny na Mole zlomeného měsíce (vykoupením)",
   "closing Molo zlomeného měsíce crate (bought)":

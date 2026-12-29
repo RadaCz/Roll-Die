@@ -13,4 +13,16 @@ describe('dynamic Czech UI translations', () => {
       'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.',
     )).toContain('Zaplať mýto 8 zl');
   });
+
+  it('localizes dynamic continuation prices and payment confirmations', () => {
+    expect(translateDynamicCs('Sera names crate hush: 22 gp. Say you pay if you agree.')).toBe(
+      'Sera určí cenu za mlčení u bedny: 22 zl. Řekni, že zaplatíš, pokud souhlasíš.',
+    );
+    expect(translateDynamicCs('Sera names crate hush without warmth: 22 gp buys the last broken-moon crate (customer rate from the Soft Ledger; camp mercy eases the pier). A real social attempt is DC 15. Say you pay if you agree, investigate the seals, or draw steel.')).toContain('zákaznická sazba');
+    expect(translateDynamicCs('Camp heat runs 18 gp. Say you pay if you agree.')).toContain('18 zl');
+    expect(translateDynamicCs('The scavengers want 9 gp to leave the silt. Say you pay if you agree.')).toContain('9 zl');
+    expect(translateDynamicCs("You count out 22 gp. The captain's second pockets the heat and waves the tents quiet.")).toBe(
+      'Odpočítáš 22 zl. Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.',
+    );
+  });
 });

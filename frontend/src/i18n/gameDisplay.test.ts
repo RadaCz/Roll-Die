@@ -1089,5 +1089,11 @@ describe('cellar approach failure Czech presentation', () => {
     expect(
       localizeEmbeddedSceneNames('Zbraň najde cíl a Alerted Bandita Captain sykne bolestí.', 'cs'),
     ).toContain('Poplachovaný velitel loupežníků');
+    expect(
+      presentEngineEventLine('Dock toughs spring from behind stacked crates — Green Hand heat made this pier a trap!', 'cs'),
+    ).toMatch(/Přístavní rváči vyskočí/);
+    expect(
+      presentEngineEventLine('Silt clouds the marks — try words, coin, or steel.', 'cs'),
+    ).toBe('Nános zakalí značky — zkus slova, mince, nebo ocel.');
   });
 });

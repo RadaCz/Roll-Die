@@ -3090,6 +3090,37 @@ export function translateDynamicCs(text: string): string | undefined {
   if (lowPurse) {
     return `Vex už odmítl přesvědčování a v měšci máš jen ${lowPurse[1]} zl — prozkoumej severní mosazné manifesty, nebo tas ocel; ticho za ${lowPurse[2]} zl počká, až budeš mít mince.`;
   }
+  const seraQuote = text.match(/^Sera names crate hush: (\d+) gp\. Say you pay if you agree\.$/);
+  if (seraQuote) {
+    return `Sera určí cenu za mlčení u bedny: ${seraQuote[1]} zl. Řekni, že zaplatíš, pokud souhlasíš.`;
+  }
+  const seraQuoteWarmth = text.match(/^Sera names crate hush without warmth: (\d+) gp buys the last broken-moon crate(?: \((.+)\))?\. A real social attempt is DC (\d+)\. Say you pay if you agree, investigate the seals, or draw steel\.$/);
+  if (seraQuoteWarmth) {
+    const noteText = seraQuoteWarmth[2]
+      ?.replace('customer rate from the Soft Ledger', 'zákaznická sazba z Měkkého výřezu')
+      .replace('camp mercy eases the pier', 'milosrdenství v táboře ulehčuje molo')
+      .replace('altar heat raises her price', 'žár oltáře zvyšuje její cenu')
+      .replace('Echo Ward steel hardens her ask', 'ocel proti Ozvěnové stráži zvyšuje její požadavek');
+    const note = noteText ? ` (${noteText})` : '';
+    return `Sera bez vřelosti jmenuje cenu za mlčení: ${seraQuoteWarmth[1]} zl koupí poslední bednu zlomeného měsíce${note}. Skutečný sociální pokus má SO ${seraQuoteWarmth[3]}. Řekni, že platíš, pokud souhlasíš, prozkoumej pečeti, nebo tas ocel.`;
+  }
+  const campQuote = text.match(/^Camp heat runs (\d+) gp\. Say you pay if you agree\.$/);
+  if (campQuote) {
+    return `Táborové výpalné činí ${campQuote[1]} zl. Řekni, že zaplatíš, pokud souhlasíš.`;
+  }
+  const riverQuote = text.match(/^The scavengers want (\d+) gp to leave the silt\. Say you pay if you agree\.$/);
+  if (riverQuote) {
+    return `Sběrači chtějí ${riverQuote[1]} zl, aby opustili nános. Řekni, že zaplatíš, pokud souhlasíš.`;
+  }
+  const paid = text.match(/^You count out (\d+) gp\. (Sera pockets the hush and unlocks the broken-moon crate for quiet scrap\.|The captain's second pockets the heat and waves the tents quiet\.|The scavengers melt into the tunnels and leave the silt crate\.)$/);
+  if (paid) {
+    const endings: Record<string, string> = {
+      'Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.': 'Sera schová úplatek a odemkne bednu zlomeného měsíce kvůli tichému šrotu.',
+      "The captain's second pockets the heat and waves the tents quiet.": 'Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.',
+      'The scavengers melt into the tunnels and leave the silt crate.': 'Sběrači zmizí v tunelech a nechají bednu v nánosu.',
+    };
+    return `Odpočítáš ${paid[1]} zl. ${endings[paid[2]]}`;
+  }
   return undefined;
 }
 
