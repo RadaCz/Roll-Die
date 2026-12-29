@@ -261,6 +261,29 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/level 3/i);
   });
 
+  it('uses the packaged level-three Vault descent objective without stale leveling copy', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'vault_first_descent',
+        objective_label: 'Brave the Vault of Echoes',
+        objective_hint: 'Descend into the Vault of Echoes and survive its first descent before the Bell Warden.',
+        objective_location: 'The Vault of Echoes',
+      },
+      3,
+    );
+    expect(active?.label).toBe('Brave the Vault of Echoes');
+    expect(active?.hint).toMatch(/survive its first descent/i);
+    expect(active?.hint).not.toMatch(/grow strong enough|level 3/i);
+  });
+
   it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

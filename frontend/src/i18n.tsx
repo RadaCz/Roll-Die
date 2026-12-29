@@ -2545,6 +2545,10 @@ const cs: Record<string, string> = {
     'Přesvědčování neuspělo — obelži Niba nebo mu pohroz.',
   'Nib has seen your proof. Ask him to hand over the stolen shrine bell — no roll needed.':
     'Nib už tvůj důkaz viděl. Požádej ho, aby ti vydal ukradený chrámový zvon — bez hodu.',
+  'Descend into the Vault of Echoes and survive its first descent before the Bell Warden.':
+    'Sestup do Komnaty ozvěn a přežij první sestup před Zvonovým strážcem.',
+  'Survive the Vault of Echoes first descent — search, listen, and face what wakes before the Bell Warden.':
+    'Přežij první sestup v Komnatě ozvěn — prohledávej, naslouchej a postav se tomu, co se probudí, před Zvonovým strážcem.',
   'Give the stolen shrine bell back to Caldus at the altar.':
     'Vrať ukradený chrámový zvon Caldusovi na oltář.',
   'Return to the Shrine of the Forgotten and give the bell back to Caldus.':

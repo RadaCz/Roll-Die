@@ -76,6 +76,25 @@ def test_vault_hint_objective_after_bell_returned():
     assert overlay["objective_location"] == _SHRINE
 
 
+def test_level_three_vault_descent_objective_does_not_ask_for_more_leveling():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+        },
+        _SHRINE,
+    )
+    hero.level = 3
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Brave the Vault of Echoes"
+    assert overlay["objective_location"] == "The Vault of Echoes"
+    assert "descend" in overlay["objective_hint"].casefold()
+    assert "level 3" not in overlay["objective_hint"].casefold()
+
+
 def test_bell_warden_hint_after_carving_studied_off_pit():
     hero = _hero(
         {

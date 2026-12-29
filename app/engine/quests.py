@@ -1024,7 +1024,27 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": _SHRINE,
         }
-    if step == "vault_first_descent" and flags.get("vault_unlocked") and character.level < 3:
+    if (
+        step == "vault_first_descent"
+        and flags.get("vault_unlocked")
+        and not flags.get("vault_first_descent_story_awarded")
+    ):
+        if character.location == "The Vault of Echoes":
+            return {
+                "objective_label": "Brave the Vault of Echoes",
+                "objective_hint": (
+                    "Survive the Vault of Echoes first descent — search, listen, and face what wakes before the Bell Warden."
+                ),
+                "objective_location": "The Vault of Echoes",
+            }
+        if character.level >= 3:
+            return {
+                "objective_label": "Brave the Vault of Echoes",
+                "objective_hint": (
+                    "Descend into the Vault of Echoes and survive its first descent before the Bell Warden."
+                ),
+                "objective_location": "The Vault of Echoes",
+            }
         return {
             "objective_label": "Reach level 3 before the Bell Warden",
             "objective_hint": (
