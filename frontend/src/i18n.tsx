@@ -597,6 +597,14 @@ const cs: Record<string, string> = {
   'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
   'Close the Green Hand war with Caldus': 'Uzavři válku Zelené ruky s Caldusem',
   'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',
+  'Find the Green Hand courier': 'Najdi kurýra Zelené ruky',
+  'Read the Soft Ledger Cut': 'Pročti Výřez měkké účetní knihy',
+  'Bring brass proof to Caldus': 'Přines Caldusovi mosazný důkaz',
+  'Ask about remaining Green Hand brass': 'Zeptej se na zbývající mosaz Zelené ruky',
+  'Ask about Bandit Camp Green Hand heat': 'Zeptej se na napětí Zelené ruky v Táboře banditů',
+  'Ask about river Green Hand brass': 'Zeptej se na říční mosaz Zelené ruky',
+  'Bring crate seals to Caldus': 'Přines Caldusovi pečetě z beden',
+  'Bring river seals to Caldus': 'Přines Caldusovi říční pečetě',
   'Silence the false tolls': 'Utiš falešné mýtné',
   "End Vex's brass racket": 'Ukonči Vexův mosazný racket',
   'Find the Broken Moon Wharf': 'Najdi Molo zlomeného měsíce',
@@ -1841,14 +1849,22 @@ const cs: Record<string, string> = {
   'Travel to The Underground River': 'Cesta k Podzemní řece',
   'Travel to Underground River': 'Cesta k Podzemní řece',
   'Travel to the Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
+  'Travel to The Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
   'Travel toward Moonbroken Landing via Goblin Market': 'Cesta k Přístavišti zlomeného měsíce přes Gobliní trh',
   'Travel to Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
   'Travel to the Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
+  'Travel to The Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to the Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to the North Brass Yard': 'Cesta na Severní mosazný dvůr',
   'Travel to North Brass Yard': 'Cesta na Severní mosazný dvůr',
+  'Travel to The North Brass Yard': 'Cesta na Severní mosazný dvůr',
+  'Read the soft-bound ledger': 'Přečíst měkkou vázanou účetní knihu',
+  'Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk.':
+    'Vydej se na Severní mosazný dvůr. Vyjednávej s Vexem, kup mlčení, vyšetřuj pro Calduse, nebo bojuj — milosrdenství banditů, úcta k oltáři a cesta přes mýto mění SO, ceny i riziko přepadení.',
+  'Vex hides north brass manifests behind stacked bells at the yard. Negotiate with him, buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk.':
+    'Vex ukrývá severní mosazné manifesty za naskládanými zvony na dvoře. Vyjednávej s ním, kup mlčení, vyšetřuj pro Calduse, nebo bojuj — milosrdenství banditů, úcta k oltáři a cesta přes mýto mění SO, ceny i riziko přepadení.',
   'Travel to Bandit Camp': 'Cesta do Tábora loupežníků',
   'Travel to the Bandit Camp fallout': 'Cesta do Tábora loupežníků — dopady',
   'Cut a Green Hand brass deal': 'Uzavřít dohodu o mosazi Zelené ruky',
@@ -1868,6 +1884,12 @@ const cs: Record<string, string> = {
   'Return to the Goblin Market': 'Zpět na Gobliní trh',
   'Seek the Green Hand courier': 'Najít kurýra Zelené ruky',
   'Survey the Moonbroken Landing': 'Prozkoumat Přístaviště zlomeného měsíce',
+  'Travel to the Moonbroken Landing past the Goblin Market. Persuade Rell, pay the toll gold, or cut the rope in a fight — Chapter One choices change how hard Rell is to move.':
+    'Vydej se na Přístaviště zlomeného měsíce za Gobliním trhem. Přemluv Rella, zaplať mýto, nebo v boji přeřízni lano — volby z první kapitoly mění, jak těžké bude Rella pohnout.',
+  'Return to the Goblin Market and seek the Green Hand courier — honest words, a frightened brand, a courier lie, coin, or steel each change the welcome.':
+    'Vrať se na Gobliní trh a hledej kurýra Zelené ruky — upřímná slova, vystrašená značka, kurýrova lež, mince i ocel pokaždé změní přijetí.',
+  'Travel to the Soft Ledger Cut under the market. Show the courier mark or read the pages — how you dealt with Rell changes whether Vex hears a named fence or tests a lie.':
+    'Vydej se pod trhem do Výřezu měkké účetní knihy. Ukaž kurýrní značku nebo pročti stránky — to, jak ses vypořádal s Rellem, určí, zda Vex uslyší jméno překupníka, nebo prověří tvou lež.',
   'Return to the Soft Ledger Cut': 'Zpět do Výřezu měkké účetní knihy',
   'Return to the Moonbroken Landing': 'Zpět na Přístaviště zlomeného měsíce',
   'Return toward the shrine via Goblin Market': 'Zpět ke svatyni přes Gobliní trh',
@@ -2863,6 +2885,14 @@ const cs: Record<string, string> = {
     'Přístaviště zlomeného měsíce už nezvoní pro Zelenou ruku.',
   'A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.':
     'Běžec Zelené ruky tě pozná jako platícího zákazníka. Později nabídne zapečetěný tip za 2 zl — zákazník, ne nepřítel — a řekne, že Výřez měkké účetní knihy se otevírá za mince, ne za ocel.',
+  'Gold bought the quiet at Moonbroken Landing — the courier and north yard still move stolen shrine metal.':
+    'Zlato koupilo ticho na Přístavišti zlomeného měsíce — kurýr a severní dvůr pořád přesouvají ukradenou chrámovou mosaz.',
+  'Steel cut the false toll rope — follow the courier and ledger before the yard hears how loud you were.':
+    'Ocel přeřízla falešné mýtné lano — sleduj kurýra a účetní knihu, než se dvůr dozví, jak hlasitý jsi byl.',
+  'The toll is quiet but the courier and north yard still move stolen shrine metal.':
+    'Mýto ztichlo, ale kurýr a severní dvůr pořád přesouvají ukradenou chrámovou mosaz.',
+  'The false toll is quiet — follow the courier, ledger, and yard before the wharf.':
+    'Falešné mýto ztichlo — sleduj kurýra, účetní knihu a dvůr, než dorazíš k molu.',
   'You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.':
     'Otevřeš měkce vázanou knihu pod světlem křídy. Trasy chrámové mosazi míří na sever bez falešných zvonů.',
   'The false toll is quiet — the campaign road beyond the market remains open.':
@@ -3004,6 +3034,27 @@ interface I18nValue {
   t: (text: string) => string;
 }
 
+/** Localize authored Green Hand objective prose with variable toll amounts. */
+export function translateDynamicCs(text: string): string | undefined {
+  const toll = text.match(/^Rell holds a false Green Hand toll at Moonbroken Landing\. Ask the price, talk him down, bluff or threaten once, pay (\d+) gp, or cut the rope\.$/);
+  if (toll) {
+    return `Rell vybírá falešné mýto Zelené ruky na Přístavišti zlomeného měsíce. Zeptej se na cenu, jednou ho přemluv, blafuj nebo pohroz, zaplať ${toll[1]} zl, nebo přeřízni lano.`;
+  }
+  const refused = text.match(/^Rell already refused persuasion at Moonbroken Landing\. Pay the (\d+) gp toll or cut the false toll rope with steel — words will not work again\.$/);
+  if (refused) {
+    return `Rell už na Přístavišti zlomeného měsíce odmítl přesvědčování. Zaplať mýto ${refused[1]} zl, nebo přeřízni falešné mýtné lano ocelí — slova už podruhé nezaberou.`;
+  }
+  const vexRefused = text.match(/^Vex already refused persuasion at the North Brass Yard\. Pay (\d+) gp hush, investigate the manifests, or fight — words will not work again\.$/);
+  if (vexRefused) {
+    return `Vex už na Severním mosazném dvoře odmítl přesvědčování. Zaplať ${vexRefused[1]} zl za mlčení, prozkoumej manifesty, nebo bojuj — slova už podruhé nezaberou.`;
+  }
+  const lowPurse = text.match(/^Vex already refused persuasion and your purse holds only (\d+) gp — investigate the north brass manifests or draw steel; the (\d+) gp hush waits until you have coin\.$/);
+  if (lowPurse) {
+    return `Vex už odmítl přesvědčování a v měšci máš jen ${lowPurse[1]} zl — prozkoumej severní mosazné manifesty, nebo tas ocel; ticho za ${lowPurse[2]} zl počká, až budeš mít mince.`;
+  }
+  return undefined;
+}
+
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
@@ -3023,7 +3074,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setLocale,
     t: (text: string) => {
       if (locale !== 'cs') return text;
-      const translated = cs[text] ?? text;
+      const translated = cs[text] ?? translateDynamicCs(text) ?? text;
       return applyCzechDiacritics(translated);
     },
   }), [locale]);

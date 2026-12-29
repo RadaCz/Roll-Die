@@ -89,6 +89,17 @@ describe('gameDisplay', () => {
     )).toBe('Kradmý útok není dostupný — k útoku potřebuješ výhodu (nejdřív se zkus skrýt).');
   });
 
+  it('localizes Green Hand landing state facts instead of leaking authored English', () => {
+    expect(presentEngineEventLine(
+      'Broken moon tokens glitter in the silt. Rell watches the toll rope — survey the pier, talk him down, pay, or cut the rope with steel.',
+      'cs',
+    )).toBe('Žetony rozlomeného měsíce se třpytí v bahně. Rell hlídá mýtné lano — prozkoumej molo, přemluv ho, zaplať, nebo lano přeřízni ocelí.');
+    expect(presentEngineEventLine(
+      'The toll rope sags slack — Rell let you pass, whether by words or gold. Green-hand chalk still marks crates bound for the ledger cut.',
+      'cs',
+    )).toContain('Mýtné lano ochable visí');
+  });
+
   it('localizes the combined long-rest recovery summary', () => {
     expect(presentEngineEventLine(
       'You take a long rest and recover 15 HP. Long rest restores 1 Hit Die. Hit Dice left: 3 of 3.',

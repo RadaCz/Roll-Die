@@ -1696,6 +1696,24 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Rytina na stěně: Strážce vybírá mýto · prozkoumaná',
   'Shackled bells rattle on rusted chains across the pit.':
     'Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.',
+  'Broken moon tokens glitter in the silt. Rell watches the toll rope — survey the pier, talk him down, pay, or cut the rope with steel.':
+    'Žetony rozlomeného měsíce se třpytí v bahně. Rell hlídá mýtné lano — prozkoumej molo, přemluv ho, zaplať, nebo lano přeřízni ocelí.',
+  'Rell keeps one hand on the rope. Your last persuasion failed — only gold or steel will clear the Moonbroken pier now.':
+    'Rell drží jednu ruku na laně. Poslední přesvědčování selhalo — Přístaviště zlomeného měsíce teď otevře jen zlato nebo ocel.',
+  'The toll rope sags slack — Rell let you pass, whether by words or gold. Green-hand chalk still marks crates bound for the ledger cut.':
+    'Mýtné lano ochable visí — Rell tě nechal projít, ať už díky slovům, nebo zlatu. Křída Zelené ruky pořád označuje bedny mířící do účetního výřezu.',
+  'Soft-bound Green Hand ledger · wet ink':
+    'Měkká účetní kniha Zelené ruky · mokrý inkoust',
+  'Soft-bound Green Hand ledger · read':
+    'Měkká účetní kniha Zelené ruky · přečtená',
+  "Damp culvert air; a courier's chalk still frames the narrow cut. The soft-bound ledger waits if you mean to read it.":
+    'Vlhký vzduch z kanálu; křída kurýra stále lemuje úzký výřez. Měkká účetní kniha čeká, pokud ji chceš pročíst.',
+  'Brass stacks hide their manifests — try words, coin, or steel.':
+    'Mosazné hromady skrývají manifesty — zkus slova, mince, nebo ocel.',
+  "Vex's hobgoblin grin hardens. Persuasion already failed — pay hush gold, copy manifests for Caldus, or call steel.":
+    'Vexův hobití škleb ztuhne. Přesvědčování už selhalo — zaplať za mlčení, opiš manifesty pro Calduse, nebo přivolej ocel.',
+  'Vex laughs. Coin or steel — not empty courtesy.':
+    'Vex se zasměje. Mince nebo ocel — ne prázdná zdvořilost.',
   'New discovery: Carved into the wall: \'The Warden keeps tolls even in death.\'':
     'Nový nález: Ve zdi je vyryto: „Strážce vybírá mýto i po smrti.“',
   'A rusted key ring near the bells holds a shrine tag — inspect it before the Pit costs more.':

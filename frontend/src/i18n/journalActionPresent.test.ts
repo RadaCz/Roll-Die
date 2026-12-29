@@ -43,6 +43,8 @@ describe('presentJournalAction', () => {
       'Přesvědčit Rella, ať pustí mýto',
     );
     expect(presentJournalAction('search the crate seals', 'cs')).toBe('Prohlédnout pečeti na bedně');
+    expect(presentJournalAction('search the brass manifests', 'cs')).toBe('Prohledat mosazné manifesty');
+    expect(presentJournalAction('persuade Vex to stop the brass wagons', 'cs')).toBe('Přesvědčit Vexe, ať zastaví mosazné vozy');
     expect(presentJournalAction('bind the Echo Ward', 'cs')).toBe('Svázat Ozvěnovou stráž');
     expect(presentJournalAction('Zvyš Síla o 2', 'cs')).toBe('Zvyš Sílu o 2');
     expect(presentJournalAction('ask about crate hush price', 'cs')).toBe(

@@ -52,6 +52,9 @@ export function presentJournalAction(action: string, locale: Locale): string {
   const searchMatch = raw.match(/^(search|explore|investigate)\s+(.+)$/i);
   if (searchMatch) {
     const target = searchMatch[2].trim();
+    if (/^(?:the\s+)?brass manifests$/i.test(target)) {
+      return 'Prohledat mosazné manifesty';
+    }
     if (/^(?:the\s+)?crate seals$/i.test(target)) {
       return 'Prohlédnout pečeti na bedně';
     }
@@ -131,6 +134,9 @@ export function presentJournalAction(action: string, locale: Locale): string {
   }
   if (folded === 'persuade rell to drop the toll') {
     return 'Přesvědčit Rella, ať pustí mýto';
+  }
+  if (folded === 'persuade vex to stop the brass wagons') {
+    return 'Přesvědčit Vexe, ať zastaví mosazné vozy';
   }
   if (folded === 'negotiate a deal about the green hand brass') {
     return 'Domluvit obchod o mosazi Zelené ruky';
