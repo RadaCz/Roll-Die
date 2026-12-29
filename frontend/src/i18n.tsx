@@ -903,6 +903,18 @@ const cs: Record<string, string> = {
     'Kryptová stráž je vyřešená — promluv si s Caldusem ve Svatyni zapomenutých o tom, jak se změnila ozvěna zvonu.',
   'The Echo Ward waits in the Forgotten Crypt — study it, disarm the glyph, then choose bind or silence.':
     'Ozvěnová stráž čeká v Zapomenuté kryptě — prostuduj ji, zneškodni glyf a pak zvol spoutání nebo umlčení.',
+  'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.':
+    'Mosaz Zelené ruky stále protéká Podzemní řekou — smlouvej, zaplať, nebo bojuj se sběrači.',
+  'Bandit runners want their cut of the Green Hand brass that used to cross their camp.':
+    'Banditští běžci chtějí svůj díl mosazi Zelené ruky, která dřív procházela jejich táborem.',
+  'The Broken Moon Wharf holds the last shrine-brass crate — negotiate with Sera or cut the pier fight short.':
+    'Molo zlomeného měsíce ukrývá poslední bednu svatynní mosazi — vyjednávej se Serou, nebo rychle ukonči boj na přístavišti.',
+  'Soft Ledger scrap names the Broken Moon Wharf — the pier is the next brass knot.':
+    'Útržek Výřezu měkké účetní knihy jmenuje Molo zlomeného měsíce — přístaviště je další mosazný uzel.',
+  'Fear opened the Moonbroken pier — show the courier mark at Soft Ledger before Green Hand fences forget the threat.':
+    'Strach otevřel přístaviště zlomeného měsíce — ukaž kurýrský znak ve Výřezu měkké účetní knihy, než překupníci Zelené ruky zapomenou na hrozbu.',
+  'A courier lie opened the pier — prove the mark at Soft Ledger before Vex tests whether the introduction was true.':
+    'Kurýrská lež otevřela přístaviště — prokaž znak ve Výřezu měkké účetní knihy, než Vex ověří, zda bylo představení pravdivé.',
   'Echo Ward offer': 'Nabídka Ozvěnové stráže',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
     'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj přízrak, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
