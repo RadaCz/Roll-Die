@@ -100,6 +100,13 @@ describe('gameDisplay', () => {
     )).toBe('V Komnatě ozvěn si stále můžeš zvolit nepovinnou pomoc — osvoboď vězně a otup první reakci Strážce, nebo utrať střep ozvěny na zvony a získej výhodu při prvním úderu. Nic z toho není povinné.');
   });
 
+  it('localizes the persisted Bell Chorus preparation fact in the scene header', () => {
+    expect(presentEngineEventLine(
+      "Caldus's ledger briefing still holds: the first Bell Chorus Wisdom save will be DC 11 instead of 13.",
+      'cs',
+    )).toBe('Caldusova rada z účetní knihy stále platí: první záchranný hod na Moudrost proti Sboru zvonů bude mít ST 11 místo 13.');
+  });
+
   it('localizes Mara’s undiscovered echo guidance without changing English', () => {
     const line = 'Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them.';
     expect(presentKnownNarrationLine(line, 'en')).toBe(line);

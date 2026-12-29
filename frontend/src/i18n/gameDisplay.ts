@@ -1672,6 +1672,8 @@ function leftoverActionCs(action: string): string | null {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "Caldus's ledger briefing still holds: the first Bell Chorus Wisdom save will be DC 11 instead of 13.":
+    'Caldusova rada z účetní knihy stále platí: první záchranný hod na Moudrost proti Sboru zvonů bude mít ST 11 místo 13.',
   "Caldus listens as you recount the pit carving — 'The Warden keeps tolls even in death.'":
     'Caldus poslouchá, jak popisuješ nápis z jámy — „Strážce vybírá mýto i po smrti.“',
   'He hums the Bell Chorus rhythm the Warden will force at half strength, tapping the beat until you can hold it.':
