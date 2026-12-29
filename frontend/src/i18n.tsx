@@ -2345,7 +2345,6 @@ const cs: Record<string, string> = {
   "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes.":
     'Caldus je připraven pojmenovat únikovou cestu zloděje — zeptej se na Komnatu ozvěn.',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
-  'Reach level 3 before the Bell Warden': 'Dosáhni 3. úrovně před Zvonovým strážcem',
   'Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — Caldus warned the Bell Warden needs experience before the pit.':
     'Projdi Komnatou ozvěn, Zapomenutou kryptou s relikvií nebo Táborem loupežníků — Caldus varoval, že před vstupem do jámy Strážce zvonu potřebuješ zkušenosti.',
   'Defeat the Bell Warden': 'Poraz Strážce zvonu',
