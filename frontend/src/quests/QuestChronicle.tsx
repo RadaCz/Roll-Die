@@ -6,6 +6,7 @@ import { displayLocation } from '../i18n/gameDisplay';
 import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { journalExcerpt } from '../share/adventureShare';
+import { splitJournalResult } from '../components/journalBlocks';
 import {
   campaignSpineProgress,
   questStepsFromCatalog,
@@ -57,6 +58,13 @@ export function QuestChronicle({
   const fight = combatInterruptView(character);
   const resumePlace = displayLocation(character.location, locale);
   const memoryEcho = firstCampaignRecallSummary(character.scene_package?.campaign_recall, locale);
+  const localizedJournalExcerpt = (result: string) => {
+    const blocks = splitJournalResult(result, locale);
+    const prose = blocks.find(block => block.kind !== 'mechanic')?.text
+      ?? blocks[0]?.text
+      ?? result;
+    return journalExcerpt(prose, 160);
+  };
 
   const renderChronicleCards = (cards: ReturnType<typeof optionalLeads>, sectionId: string) => (
     <ul className="adventure-chronicle-list" aria-labelledby={sectionId}>
@@ -222,7 +230,7 @@ export function QuestChronicle({
                 <span className="quest-journal-action">
                   {presentJournalActionLabel(event.action, locale, t)}
                 </span>
-                <p>{journalExcerpt(event.result, 160)}</p>
+                <p>{localizedJournalExcerpt(event.result)}</p>
               </li>
             ))}
           </ul>

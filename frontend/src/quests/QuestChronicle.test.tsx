@@ -301,4 +301,26 @@ describe('QuestChronicle adventure sections', () => {
     expect(screen.getByText('Promluvit s Caldusem o chrámovém zvonu')).toBeInTheDocument();
     expect(screen.queryByText(/travel to The/i)).not.toBeInTheDocument();
   });
+
+  it('localizes journal result snippets instead of leaking English engine facts', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const character = {
+      ...hero(2),
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+    } as Character;
+    renderQuest(
+      <QuestChronicle
+        character={character}
+        journalEvents={[{
+          id: 3,
+          action: 'talk to Caldus about the shrine bell',
+          result: 'You gain 60 XP for closing the river ledger with Caldus.',
+          created_at: '2025-01-03T00:00:00Z',
+        }]}
+      />,
+    );
+    expect(screen.getByText('Získáváš 60 XP za uzavření říční účetní knihy s Caldusem.')).toBeInTheDocument();
+    expect(screen.queryByText(/You gain 60 XP/i)).not.toBeInTheDocument();
+  });
 });
