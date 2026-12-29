@@ -1683,7 +1683,7 @@ describe('playActionChips quest priority contract', () => {
         },
         {
           interaction_id: 'shrine.collect_pilgrim_favor',
-          label_key: "Collect pilgrim charity at Nib's stall",
+          label_key: "Reach Nib's stall for pilgrim charity",
           action: 'travel to The Goblin Market',
           priority: 55,
         },

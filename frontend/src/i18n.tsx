@@ -2007,7 +2007,7 @@ const cs: Record<string, string> = {
   'Carefully balance along the chain': 'Opatrně přejít po řetězu',
   "Case Nib's fence for runner gossip": 'Prověřit Nibův plot kvůli zprávám běžce',
   'Claim the shrine pilgrim favor from Nib': 'Vyzvednout poutnickou přízeň svatyně u Niba',
-  "Collect pilgrim charity at Nib's stall": 'Vyzvednout poutnický dar u Nibova stánku',
+  "Reach Nib's stall for pilgrim charity": 'Dojít k Nibovu stánku pro poutnický dar',
   "Collect the runner's fence tip at Nib's stall": 'Vyzvednout tip běžce u Nibova stánku',
   'Collect the Soft Ledger hush': 'Vyzvednout úplatek za ticho ve Výřezu měkké účetní knihy',
   'Disarm the Echo Ward glyph trap': 'Zneškodnit past z glyfů Ozvěnové stráže',
@@ -2146,7 +2146,7 @@ const cs: Record<string, string> = {
   'Help the wounded bandit': 'Pomoci zraněnému banditovi',
   'Refuse the wounded bandit': 'Odmítnout zraněného banditu',
   'Return to the Goblin Market with the ledger': 'Vrátit se s dokladem na Gobliní trh',
-  'Return the shrine bell': 'Vraťit chrámový zvon',
+  'Return the shrine bell': 'Vrátit chrámový zvon',
   'Return the shrine bell to Caldus': 'Vrátit chrámový zvon Caldusovi',
   'The shrine bell is in your pack — return it to Caldus at the Shrine of the Forgotten.':
     'Chrámový zvon máš v batohu — vrať ho Caldusovi do Svatyně zapomenutých.',
@@ -2336,6 +2336,14 @@ const cs: Record<string, string> = {
   'Recover the stolen shrine bell': 'Získej ukradený chrámový zvon',
   'Obtain the bell from Nib': 'Získej zvon od Niba',
   'Return the bell to Caldus': 'Vrať zvon Caldusovi',
+  'Persuasion failed — bluff Nib, threaten Nib.':
+    'Přesvědčování neuspělo — obelži Niba nebo mu pohroz.',
+  'Give the stolen shrine bell back to Caldus at the altar.':
+    'Vrať ukradený chrámový zvon Caldusovi na oltář.',
+  'Return to the Shrine of the Forgotten and give the bell back to Caldus.':
+    'Vrať se do Svatyně zapomenutých a odevzdej zvon Caldusovi.',
+  "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes.":
+    'Caldus je připraven pojmenovat únikovou cestu zloděje — zeptej se na Komnatu ozvěn.',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
   'Defeat the Bell Warden': 'Poraz Strazce zvonu',
   Complete: 'Hotovo',

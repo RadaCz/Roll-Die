@@ -948,14 +948,14 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
-    /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure|úspěch|neúspěch)\.(.*)$/i,
     (skill, total, dc, outcome, detail) => {
       const skillName = {
         persuasion: 'Přesvědčování',
         deception: 'Klamání',
         intimidation: 'Zastrašování',
       }[skill.toLowerCase()] ?? skill;
-      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const verdict = /^(?:success|úspěch)$/i.test(outcome.trim()) ? 'úspěch' : 'neúspěch';
       const localizedDetail = detail
         .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
         .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).');
@@ -1048,6 +1048,11 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
       return `Získáváš ${amount} XP za ${localized.replace(/\.$/, '')}.`;
     },
   ],
+  [
+    /^You return the shrine bell to Caldus and receive (\d+) gold pieces\.?$/i,
+    (gold) => `Vrátíš chrámový zvon Caldusovi a dostaneš ${gold} zlatých.`,
+  ],
+  [/^returning (?:the )?shrine bell$/i, 'vrácení chrámového zvonu'],
   [
     /^Strength Drain: your Strength drops by (\d+) \(now (\d+)\)\.$/i,
     (loss, now) => `Vysátí Síly: Síla klesá o ${loss} (teď ${now}).`,
@@ -1659,6 +1664,14 @@ function leftoverActionCs(action: string): string | null {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "You leave the offering untouched. The shrine feels right somehow. Caldus's trust may buy pilgrim charity at Nib's market stall later.":
+    'Necháš oběť nedotčenou. Svatyně působí správně. Caldusova důvěra ti později může u Nibova stánku přinést poutnický dar.',
+  "You remind Nib that Caldus trusts pilgrims who leave the cracked altar alone.":
+    'Připomeneš Nibovi, že Caldus věří poutníkům, kteří nechávají popraskaný oltář na pokoji.',
+  'He grudgingly counts 8 gp from a tin labeled for shrine travelers.':
+    'Neochotně odpočítá 8 zl z plechovky označené pro poutníky ke svatyni.',
+  'Respect at the altar bought you real market coin — not only kinder words from Caldus.':
+    'Úcta k oltáři ti vynesla skutečné mince z trhu — nejen laskavější slova od Calduse.',
   "Mara's lantern steadies. She already heard the shrine bells quiet — Caldus knows the Bell Warden fell.":
     "Mařina lucerna se ustálí. Už slyšela, že zvony svatyně ztichly — Caldus ví, že Strážce zvonu padl.",
   "Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.":

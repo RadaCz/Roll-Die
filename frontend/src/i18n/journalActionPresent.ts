@@ -126,6 +126,9 @@ export function presentJournalAction(action: string, locale: Locale): string {
   if (folded === 'read the soft ledger') {
     return 'Přečíst měkkou účetní knihu';
   }
+  if (folded === 'claim the shrine pilgrim favor' || folded === 'claim the pilgrim favor') {
+    return 'Vyzvednout poutnický dar u Nibova stánku';
+  }
   if (folded === 'persuade rell to drop the toll') {
     return 'Přesvědčit Rella, ať pustí mýto';
   }
@@ -173,7 +176,8 @@ function localizeNpcName(name: string, grammaticalCase: 'ins' | 'gen'): string {
 }
 
 function localizeTalkTopic(topic: string): string {
-  const folded = topic.trim().toLowerCase();
+  const [baseTopic, approach] = topic.split(/\s*;\s*/, 2);
+  const folded = baseTopic.trim().toLowerCase();
   const topics: Record<string, string> = {
     'the bell warden': 'Strážci zvonu',
     'the shrine bell': 'chrámovém zvonu',
@@ -187,7 +191,14 @@ function localizeTalkTopic(topic: string): string {
     'crate hush price': 'cenu za umlčení bedny',
     'the crate hush price': 'cenu za umlčení bedny',
   };
-  return topics[folded] ?? topic.trim();
+  const localized = topics[folded] ?? baseTopic.trim();
+  const approachLabels: Record<string, string> = {
+    persuade: 'přesvědčovat',
+    bluff: 'blafovat',
+    threaten: 'zastrašovat',
+  };
+  const localizedApproach = approach ? approachLabels[approach.trim().toLowerCase()] : undefined;
+  return localizedApproach ? `${localized} — ${localizedApproach}` : localized;
 }
 
 /** Play/journal chip label — presentJournalAction plus scene t() fallback for CS commands. */

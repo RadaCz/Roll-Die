@@ -280,6 +280,24 @@ describe('gameDisplay', () => {
     ).toMatch(/nepřítel/i);
   });
 
+  it('keeps the shrine-to-market path fully Czech after social and altar choices', () => {
+    expect(
+      presentEngineEventLine(
+        "You leave the offering untouched. The shrine feels right somehow. Caldus's trust may buy pilgrim charity at Nib's market stall later.",
+        'cs',
+      ),
+    ).toMatch(/Necháš oběť nedotčenou.*poutnický dar/);
+    expect(
+      presentEngineEventLine('Persuasion check: 6 vs DC 12 — neúspěch.', 'cs'),
+    ).toBe('Test Přesvědčování: 6 proti ST 12 — neúspěch.');
+    expect(
+      presentEngineEventLine('You return the shrine bell to Caldus and receive 10 gold pieces.', 'cs'),
+    ).toBe('Vrátíš chrámový zvon Caldusovi a dostaneš 10 zlatých.');
+    expect(
+      presentEngineEventLine('You gain 30 XP for returning the shrine bell.', 'cs'),
+    ).toBe('Získáváš 30 XP za vrácení chrámového zvonu.');
+  });
+
   it('localizes Bell Warden level gate and pit travel messages', () => {
     const levelBlock =
       'Bell Warden is beyond your current experience (you are level 2; reach at least level 3 by winning fights and exploring before you attack).';

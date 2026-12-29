@@ -51,6 +51,12 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('zeptat se na crate hush price', 'cs')).toBe(
       'Zeptat se na cenu za umlčení bedny',
     );
+    expect(presentJournalAction('claim the pilgrim favor', 'cs')).toBe(
+      'Vyzvednout poutnický dar u Nibova stánku',
+    );
+    expect(presentJournalAction('ask Nib about the shrine bell; bluff', 'cs')).toBe(
+      'Zeptat se Niba na chrámovém zvonu — blafovat',
+    );
   });
 });
 
