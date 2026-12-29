@@ -2488,6 +2488,7 @@ const cs: Record<string, string> = {
   'Paid narration delivered.': 'Placené vyprávění doručeno.',
   'Narrator credits used.': 'kreditů vypravěče použito.',
   'Paid narration was unavailable. Credits were returned.': 'Placené vyprávění nebylo dostupné. Kredity byly vráceny.',
+  'No narrator credits were used for this turn.': 'V tomto tahu se nepoužily žádné kredity vypravěče.',
   'Choose narration quality': 'Vyber kvalitu vyprávění',
   'This build does not process payments. No real-money purchase can be made from the Mini App.': 'Tato verze nezpracovává platby. V Mini App nelze nakoupit za skutečné peníze.',
   'HOW IT WORKS': 'JAK TO FUNGUJE',

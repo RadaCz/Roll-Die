@@ -111,6 +111,59 @@ describe('PlayJournal action outcome vs narrator wait', () => {
     expect(screen.getByTestId('play-economy-outcome')).not.toHaveTextContent(/1\.0/);
     expect(screen.queryByText(/backup storyteller/i)).not.toBeInTheDocument();
   });
+
+  it('states that a zero-cost Normal turn used no narrator credits', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={{
+            balance: 10,
+            balance_tenths: 100,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+          events={[]}
+          busy={false}
+          turnPhase="idle"
+          narrationStatus="narrated"
+          economyOutcome={{ charged_tenths: 0, refunded_tenths: 0 }}
+          locations={[]}
+          onAction={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('play-economy-outcome')).toHaveTextContent(/No narrator credits were used/i);
+  });
+
+  it('does not duplicate the free-credit message for a paid fallback', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={{
+            balance: 10,
+            balance_tenths: 100,
+            tier: 'normal',
+            tiers: [{ key: 'normal', label: 'Normal', cost: 1, description: 'Paid narration' }],
+            packages: [],
+          }}
+          events={[]}
+          busy={false}
+          turnPhase="idle"
+          narrationStatus="fallback"
+          economyOutcome={{ charged_tenths: 0, refunded_tenths: 0 }}
+          locations={[]}
+          onAction={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByTestId('play-economy-outcome')).toHaveTextContent(/backup storyteller/i);
+    expect(screen.queryByText(/No narrator credits were used/i)).not.toBeInTheDocument();
+  });
 });
 
 describe('PlayJournal pending recovery', () => {

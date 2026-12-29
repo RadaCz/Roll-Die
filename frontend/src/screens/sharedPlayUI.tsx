@@ -727,11 +727,6 @@ export function PlayJournal({
       role={turnPhase === 'recovering' && events.length === 0 ? 'log' : undefined}
       aria-label={turnPhase === 'recovering' && events.length === 0 ? t('Adventure journal') : undefined}
     >
-      {narrationStatus === 'fallback' && economy?.tier !== 'lite' && economyOutcome?.refunded_tenths === 0 && (
-        <p className="storyteller-status storyteller-status-fallback" role="status">
-          {t('This turn used the backup storyteller. No credits were charged.')}
-        </p>
-      )}
       {economyOutcome && economyOutcome.refunded_tenths > 0 ? (
         <p className="storyteller-status storyteller-status-billing" role="status" data-testid="play-economy-outcome">
           {t('Paid narration was unavailable. Credits were returned.')}
@@ -739,6 +734,14 @@ export function PlayJournal({
       ) : economyOutcome && economyOutcome.charged_tenths > 0 ? (
         <p className="storyteller-status storyteller-status-billing" role="status" data-testid="play-economy-outcome">
           {t('Paid narration delivered.')} <strong>{(economyOutcome.charged_tenths / 10).toFixed(1)}</strong> {t('Narrator credits used.')}
+        </p>
+      ) : narrationStatus === 'fallback' && economy?.tier !== 'lite' && economyOutcome?.refunded_tenths === 0 ? (
+        <p className="storyteller-status storyteller-status-fallback" role="status" data-testid="play-economy-outcome">
+          {t('This turn used the backup storyteller. No credits were charged.')}
+        </p>
+      ) : economyOutcome && economy?.tier !== 'lite' ? (
+        <p className="storyteller-status storyteller-status-billing" role="status" data-testid="play-economy-outcome">
+          {t('No narrator credits were used for this turn.')}
         </p>
       ) : null}
       {events.length === 0 ? (
