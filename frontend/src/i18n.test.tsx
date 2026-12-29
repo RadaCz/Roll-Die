@@ -56,4 +56,15 @@ describe('dynamic Czech UI translations', () => {
       'Hledej kryptovou relikvii přes Podzemní řeku',
     );
   });
+
+  it('localizes composed Nib fallback objectives after persuasion fails', () => {
+    expect(translateDynamicCs(
+      'Persuasion failed — bluff Nib, threaten Nib, show proof from corridor, shrine, or Bandit Camp.',
+    )).toBe(
+      'Přesvědčování neuspělo — obelži Niba, pohroz Nibovi, ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
+    );
+    expect(translateDynamicCs('Persuasion failed — show proof from corridor, shrine, or Bandit Camp.')).toBe(
+      'Přesvědčování neuspělo — ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
+    );
+  });
 });

@@ -3232,6 +3232,14 @@ const LEVEL_GATE_PLACE_CS: Record<string, string> = {
 
 /** Localize authored Green Hand objective prose with variable toll amounts. */
 export function translateDynamicCs(text: string): string | undefined {
+  const nibPersuasionFailed = text.match(/^Persuasion failed — (.+)\.$/);
+  if (nibPersuasionFailed) {
+    const tail = nibPersuasionFailed[1]
+      .replace('show proof from corridor, shrine, or Bandit Camp', 'ukaž důkaz z chodby, svatyně nebo Tábora loupežníků')
+      .replace('bluff Nib', 'obelži Niba')
+      .replace('threaten Nib', 'pohroz Nibovi');
+    return `Přesvědčování neuspělo — ${tail}.`;
+  }
   const levelGateChip = text.match(/^(Press the Bandit Camp|Seek the crypt relic) via (.+)$/);
   if (levelGateChip) {
     const place = LEVEL_GATE_PLACE_CS[levelGateChip[2]] ?? levelGateChip[2];
