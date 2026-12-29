@@ -3121,6 +3121,14 @@ export function translateDynamicCs(text: string): string | undefined {
     };
     return `Odpočítáš ${paid[1]} zl. ${endings[paid[2]]}`;
   }
+  const codaBounty = text.match(/^Caldus pays a shrine bounty of (\d+) gp for ending the Green Hand brass war\.$/);
+  if (codaBounty) {
+    return `Caldus vyplatí ze svatyně odměnu ${codaBounty[1]} zl za ukončení mosazné války Zelené ruky.`;
+  }
+  const codaXp = text.match(/^You gain (\d+) XP for closing the Green Hand campaign\.$/);
+  if (codaXp) {
+    return `Získáváš ${codaXp[1]} ZK za uzavření tažení Zelené ruky.`;
+  }
   return undefined;
 }
 

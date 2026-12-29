@@ -453,6 +453,12 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Válka Zelené ruky tu končí. Žádné další falešné mýto, žádná chrámová mosaz pod zlomenými měsíci.',
   'Caldus breathes easier — words and coin broke the brass road more often than steel. Nib softens; the shrine names you a quiet hand.':
     'Caldusovi se uleví — slova a mince zlomily mosaznou cestu častěji než ocel. Nib změkne; svatyně tě nazývá tichou rukou.',
+  'Caldus counts the steel on your road with a hard eye — Nib will keep Green Hand heat on your purse, and camp runners will remember the blood.':
+    'Caldus počítá ocel na tvé cestě tvrdým pohledem — Nib udrží žár Zelené ruky na tvém měšci a táboroví běžci si budou pamatovat krev.',
+  'Caldus weighs a mixed ledger — some quiet, some steel. The market stays wary; the shrine still pays a fair bounty.':
+    'Caldus zváží smíšenou účetní knihu — trochu ticha, trochu oceli. Trh zůstane ostražitý, ale svatyně pořád vyplatí férovou odměnu.',
+  'He presses a pilgrim healing draught into your pack — not brass scrap, but a tool for the road ahead.':
+    'Vtiskne ti do batohu poutnický léčivý nápoj — ne mosazný šrot, ale nástroj pro další cestu.',
   'Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.':
     'Caldus pojmenuje Ozvěnovou stráž: znesvěcená chrámová mosaz probudila paměťový přízrak v Zapomenuté kryptě.',
   'Study the ward (Investigation or Arcana), cast Detect Magic if you know it, disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) or silence it (erase the memory). Magic and careful hands matter — not hush gold.':

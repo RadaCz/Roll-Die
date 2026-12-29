@@ -24,5 +24,9 @@ describe('dynamic Czech UI translations', () => {
     expect(translateDynamicCs("You count out 22 gp. The captain's second pockets the heat and waves the tents quiet.")).toBe(
       'Odpočítáš 22 zl. Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.',
     );
+    expect(translateDynamicCs('Caldus pays a shrine bounty of 16 gp for ending the Green Hand brass war.')).toContain('16 zl');
+    expect(translateDynamicCs('You gain 75 XP for closing the Green Hand campaign.')).toBe(
+      'Získáváš 75 ZK za uzavření tažení Zelené ruky.',
+    );
   });
 });
