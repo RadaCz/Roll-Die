@@ -845,6 +845,40 @@ const cs: Record<string, string> = {
     'Caldus pojmenoval Ozvěnovou stráž — zeptej se ho ve svatyni a pak sestup do Zapomenuté krypty.',
   'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — svatyně teď v kryptě ukazuje na jinou hrozbu.',
+  'Rell folded at the Moonbroken Landing — the false toll went quiet without steel.':
+    'Rell na Přístavišti zlomeného měsíce ustoupil — falešné mýto utichlo bez oceli.',
+  'You paid Rell\'s Green Hand toll to buy a quiet passage at the Landing.':
+    'Zaplatil jsi Rellovo mýto Zelené ruky a koupil si klidný průchod přístavištěm.',
+  'You cut Rell\'s toll rope in a fight at the Moonbroken Landing.':
+    'Při boji na Přístavišti zlomeného měsíce jsi přeťal Rellovo mýtné lano.',
+  'A Green Hand courier named the Soft Ledger Cut at the Goblin Market.':
+    'Kurýr Zelené ruky na Gobliním trhu pojmenoval Výřez měkké účetní knihy.',
+  'You copied Vex\'s north brass manifests — Caldus can break the yard racket when you report at the shrine.':
+    'Opsal jsi Vexovy severní mosazné manifesty — Caldus může při hlášení ve svatyni rozbít kšeft na dvoře.',
+  'Vex\'s north brass yard went quiet — the ledger scrap named the Broken Moon Wharf.':
+    'Vexův severní mosazný dvůr utichl — útržek účetní knihy pojmenoval Molo zlomeného měsíce.',
+  'You lifted broken-moon crate seals at the pier — Caldus needs them before camp heat spikes.':
+    'Na přístavišti jsi odhalil pečetě beden zlomeného měsíce — Caldus je potřebuje, než v táboře vzroste napětí.',
+  'River silt yielded shrine-marked seals — one Caldus report closes the last brass ledger.':
+    'Říční nános vydal pečetě se znakem svatyně — jediné hlášení Caldusovi uzavře poslední mosaznou účetní knihu.',
+  'The brass road ends at the river — Caldus at the shrine will judge how you walked it.':
+    'Mosazná cesta končí u řeky — Caldus ve svatyni posoudí, jak jsi po ní kráčel.',
+  'You swore to face the Echo Ward beneath the Forgotten Crypt.':
+    'Přísahal jsi, že se postavíš Ozvěnové stráži pod Zapomenutou kryptou.',
+  'The Echo Ward no longer hunts the returned bell\'s resonance.':
+    'Ozvěnová stráž už nepronásleduje rezonanci vráceného zvonu.',
+  'You bound the Echo Ward with mercy — pilgrims may still hear a warning in the brass hum.':
+    'Svázal jsi Ozvěnovou stráž milosrdenstvím — poutníci stále mohou v mosazném hučení slyšet varování.',
+  'You broke the Echo Ward haunt in steel — muted brass dust was all that warning left in your pack.':
+    'Rozbil jsi přízrak Ozvěnové stráže ocelí — v batohu ti po tom varování zůstal jen ztlumený mosazný prach.',
+  'You silenced the Echo Ward and erased its warning — muted brass dust is the lasting hush.':
+    'Umlčel jsi Ozvěnovou stráž a vymazal její varování — ztlumený mosazný prach je trvalým tichem.',
+  'Caldus sealed your Echo warning charm into a pilgrim blessing at the shrine.':
+    'Caldus ve svatyni uzavřel tvůj ozvěnový varovný amulet do požehnání pro poutníky.',
+  'The Soft Ledger opened a pilgrim side door for Caldus\'s hush-sign — a path, not a price cut.':
+    'Výřez měkké účetní knihy otevřel poutnické postranní dveře pro Caldusův znak ticha — cestu, ne slevu.',
+  'Mara named the quieter chalk ferry approach when Green Hand brass still whispers at the river.':
+    'Mara pojmenovala tišší křídovou cestu k přívozu, když mosaz Zelené ruky stále šeptá u řeky.',
   'Echo Ward offer': 'Nabídka Ozvěnové stráže',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
     'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj přízrak, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',

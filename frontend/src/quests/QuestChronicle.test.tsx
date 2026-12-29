@@ -111,6 +111,42 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Pamatují si');
   });
 
+  it('keeps alternate Green Hand and Echo Ward milestones in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderQuest(
+      <QuestChronicle
+        character={{
+          ...hero(4),
+          location: 'The Shrine of the Forgotten',
+          quest_flags: {
+            green_hand_toll_persuaded: true,
+            green_hand_toll_paid: true,
+            green_hand_toll_fought: true,
+            green_hand_courier_met: true,
+            green_hand_vex_exposed: true,
+            green_hand_adventure_complete: true,
+            broken_moon_sera_exposed: true,
+            river_brass_scavenge_recovered: true,
+            green_hand_coda_ready: true,
+            echo_ward_quest_accepted: true,
+            echo_ward_complete: true,
+            echo_ward_bound: true,
+            echo_ward_fought: true,
+            echo_ward_silenced: true,
+            echo_charm_shrine_blessing: true,
+            soft_ledger_pilgrim_door: true,
+            mara_pilgrim_pier_tip: true,
+          },
+        } as Character}
+      />,
+    );
+    const body = document.body.textContent ?? '';
+    expect(body).toContain('Rell na Přístavišti zlomeného měsíce ustoupil');
+    expect(body).toContain('Přísahal jsi, že se postavíš Ozvěnové stráži');
+    expect(body).not.toContain('Rell folded at the Moonbroken Landing');
+    expect(body).not.toContain('You swore to face the Echo Ward');
+  });
+
   it('surfaces living campaign recall on quest continue path', () => {
     localStorage.setItem('app_locale', 'cs');
     const withRecall = {
