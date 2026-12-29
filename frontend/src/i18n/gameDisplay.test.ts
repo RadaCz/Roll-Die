@@ -24,6 +24,29 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine("You work the stone pins with thieves' tools.", 'cs'))
       .toBe('Zlodějským nářadím uvolňuješ kamenné pojistky.');
   });
+
+  it('localizes the vault reveal beat completely in Czech', () => {
+    expect(presentEngineEventLine(
+      'Caldus thanks you and warns that the bell thief fled toward The Vault of Echoes beneath the corridor. The Bell Warden still guards the pit.',
+      'cs',
+    )).toBe('Caldus ti poděkuje a varuje, že zloděj zvonu uprchl Potopenou chodbou ke Komnatě ozvěn. Strážce zvonu stále hlídá jámu.');
+    expect(presentEngineEventLine(
+      'He urges you to brave the vault first — you will need experience before the pit.',
+      'cs',
+    )).toBe('Naléhá, abys nejdřív prošel Komnatou ozvěn — před vstupem do jámy potřebuješ zkušenosti.');
+    expect(presentEngineEventLine(
+      'A rusted key ring near the bells holds a shrine tag — inspect it before the Pit costs more.',
+      'cs',
+    )).toBe('U zvonů leží zrezivělý svazek klíčů se svatynním štítkem — prohlédni ho, než tě vstup do Jámy vyjde dráž.');
+    expect(presentEngineEventLine(
+      "New discovery: A rusted key ring holds a shrine tag that reads 'return what was stolen'. You already returned the shrine brass — Caldus will still recognize this vault tag as proof.",
+      'cs',
+    )).toBe('Nový nález: Rezavý svazek klíčů nese štítek chrámu: „Vrať, co bylo ukradeno.“ Chrámovou mosaz už jsi vrátil — Caldus tento štítek z krypty stále uzná jako důkaz.');
+    expect(presentEngineEventLine(
+      'You already returned the shrine brass — Caldus will still recognize this vault tag as proof.',
+      'cs',
+    )).toBe('Chrámovou mosaz už jsi vrátil — Caldus tento štítek z krypty stále uzná jako důkaz.');
+  });
   it('localizes a mixed active and spent preparation summary without changing English', () => {
     const line = 'Level 3+ boss fight. Ready: Bell Chorus DC 11 once. Already resolved: earlier Bell Chorus preparation; Echo shard first-strike advantage; abandonment guilt tremor.';
     expect(presentEngineEventLine(line, 'en')).toBe(line);
@@ -32,6 +55,21 @@ describe('gameDisplay', () => {
     expect(cs).toContain('Už vyhodnoceno');
     expect(cs).toContain('výhoda při prvním úderu ze střepu ozvěny');
     expect(cs).not.toMatch(/Ready|resolved|earlier|guilt|advantage/);
+  });
+
+  it('localizes the Bell Warden follow-up objective and pit facts completely', () => {
+    expect(presentEngineEventLine(
+      'Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden when you are ready.',
+      'cs',
+    )).toBe('Prostuduj nápis s mýtem na stěně jámy kvůli nauce o Sboru zvonů a pak se postav Strážci zvonu, až budeš připraven.');
+    expect(presentEngineEventLine(
+      'The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready.',
+      'cs',
+    )).toBe('Rytina varovala, jak se Sbor živí zvukem — až budeš připraven, postav se Strážci zvonu.');
+    expect(presentEngineEventLine('Wall carving: Warden keeps tolls · carved', 'cs'))
+      .toBe('Rytina na stěně: Strážce vybírá mýto · prozkoumaná');
+    expect(presentEngineEventLine('Shackled bells rattle on rusted chains across the pit.', 'cs'))
+      .toBe('Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.');
   });
 
   it('localizes Mara’s undiscovered echo guidance without changing English', () => {

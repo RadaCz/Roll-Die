@@ -899,6 +899,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Gobliní kupec Nib tvrdí, že ukradený chrámový zvon se na tomto trhu prodal dál.',
   "A rusted key ring holds a shrine tag that reads 'return what was stolen'.":
     'Rezavý svazek klíčů nese štítek chrámu: „Vrať, co bylo ukradeno.“',
+  'You already returned the shrine brass — Caldus will still recognize this vault tag as proof.':
+    'Chrámovou mosaz už jsi vrátil — Caldus tento štítek z krypty stále uzná jako důkaz.',
+  "A rusted key ring holds a shrine tag that reads 'return what was stolen'. You already returned the shrine brass — Caldus will still recognize this vault tag as proof.":
+    'Rezavý svazek klíčů nese štítek chrámu: „Vrať, co bylo ukradeno.“ Chrámovou mosaz už jsi vrátil — Caldus tento štítek z krypty stále uzná jako důkaz.',
   "Carved into the wall: 'The Warden keeps tolls even in death.'":
     'Vyryto ve zdi: „Strážce vybírá mýto i po smrti.“',
   'A nameless sarcophagus lid bears claw marks from the inside.':
@@ -1664,6 +1668,26 @@ function leftoverActionCs(action: string): string | null {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  'Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden when you are ready.':
+    'Prostuduj nápis s mýtem na stěně jámy kvůli nauce o Sboru zvonů a pak se postav Strážci zvonu, až budeš připraven.',
+  'The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready.':
+    'Rytina varovala, jak se Sbor živí zvukem — až budeš připraven, postav se Strážci zvonu.',
+  "Return to the Bell Warden's Pit — you already studied the toll carving; face the Warden when ready.":
+    'Vrať se do Jámy strážce zvonu — nápis s mýtem už jsi prostudoval; až budeš připraven, postav se Strážci.',
+  'Face the Strážce zvonu when ready — the toll carving has already warned you of the Chorus.':
+    'Až budeš připraven, postav se Strážci zvonu — nápis s mýtem tě už varoval před Sborem.',
+  "Wall carving: Warden keeps tolls · carved":
+    'Rytina na stěně: Strážce vybírá mýto · prozkoumaná',
+  'Shackled bells rattle on rusted chains across the pit.':
+    'Spoutané zvony řinčí na zrezivělých řetězech napříč jámou.',
+  'New discovery: Carved into the wall: \'The Warden keeps tolls even in death.\'':
+    'Nový nález: Ve zdi je vyryto: „Strážce vybírá mýto i po smrti.“',
+  'A rusted key ring near the bells holds a shrine tag — inspect it before the Pit costs more.':
+    'U zvonů leží zrezivělý svazek klíčů se svatynním štítkem — prohlédni ho, než tě vstup do Jámy vyjde dráž.',
+  'Caldus thanks you and warns that the bell thief fled toward The Vault of Echoes beneath the corridor. The Bell Warden still guards the pit.':
+    'Caldus ti poděkuje a varuje, že zloděj zvonu uprchl Potopenou chodbou ke Komnatě ozvěn. Strážce zvonu stále hlídá jámu.',
+  'He urges you to brave the vault first — you will need experience before the pit.':
+    'Naléhá, abys nejdřív prošel Komnatou ozvěn — před vstupem do jámy potřebuješ zkušenosti.',
   "You leave the offering untouched. The shrine feels right somehow. Caldus's trust may buy pilgrim charity at Nib's market stall later.":
     'Necháš oběť nedotčenou. Svatyně působí správně. Caldusova důvěra ti později může u Nibova stánku přinést poutnický dar.',
   "You remind Nib that Caldus trusts pilgrims who leave the cracked altar alone.":

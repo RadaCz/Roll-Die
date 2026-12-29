@@ -2345,7 +2345,18 @@ const cs: Record<string, string> = {
   "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes.":
     'Caldus je připraven pojmenovat únikovou cestu zloděje — zeptej se na Komnatu ozvěn.',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
-  'Defeat the Bell Warden': 'Poraz Strazce zvonu',
+  'Reach level 3 before the Bell Warden': 'Dosáhni 3. úrovně před Zvonovým strážcem',
+  'Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — Caldus warned the Bell Warden needs experience before the pit.':
+    'Projdi Komnatou ozvěn, Zapomenutou kryptou s relikvií nebo Táborem loupežníků — Caldus varoval, že před vstupem do jámy Strážce zvonu potřebuješ zkušenosti.',
+  'Defeat the Bell Warden': 'Poraz Strážce zvonu',
+  "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a clue before you face the Warden.":
+    'Až budeš připraven, vydej se do Jámy Strážce zvonu — před střetem si prohlédni nápis s mýtem a získej nápovědu.',
+  'Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden when you are ready.':
+    'Prostuduj nápis s mýtem na stěně jámy kvůli nauce o Sboru zvonů a pak se postav Strážci zvonu, až budeš připraven.',
+  'The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready.':
+    'Rytina varovala, jak se Sbor živí zvukem — až budeš připraven, postav se Strážci zvonu.',
+  "Return to the Bell Warden's Pit — you already studied the toll carving; face the Warden when ready.":
+    'Vrať se do Jámy strážce zvonu — nápis s mýtem už jsi prostudoval; až budeš připraven, postav se Strážci.',
   Complete: 'Hotovo',
   'In progress or not started': 'Probíhá nebo ještě nezačalo',
   'Your story has not begun yet.': 'Příběh ještě nezacal.',

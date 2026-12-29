@@ -186,6 +186,7 @@ function localizeTalkTopic(topic: string): string {
     'the green hand toll': 'mýto Zelené ruky',
     'the green hand courier': 'běžci Zelené ruky',
     'ending the green hand brass war': 'ukončení mosazné války Zelené ruky',
+    'the vault of echoes': 'Komnatě ozvěn',
     'the echo ward': 'Ozvěnové stráži',
     'the toll price': 'ceně mýta',
     'crate hush price': 'cenu za umlčení bedny',

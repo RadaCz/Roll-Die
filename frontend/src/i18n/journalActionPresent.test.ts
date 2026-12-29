@@ -57,6 +57,9 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('ask Nib about the shrine bell; bluff', 'cs')).toBe(
       'Zeptat se Niba na chrámovém zvonu — blafovat',
     );
+    expect(presentJournalAction('talk to Caldus about the vault of echoes', 'cs')).toBe(
+      'Promluvit s Caldusem o Komnatě ozvěn',
+    );
   });
 });
 
