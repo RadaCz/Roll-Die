@@ -952,6 +952,40 @@ const cs: Record<string, string> = {
   'A courier lie opened the pier — prove the mark at Soft Ledger before Vex tests whether the introduction was true.':
     'Kurýrská lež otevřela přístaviště — prokaž znak ve Výřezu měkké účetní knihy, než Vex ověří, zda bylo představení pravdivé.',
   'Echo Ward offer': 'Nabídka Ozvěnové stráže',
+  'Pilgrim warning charm': 'Poutnický varovný amulet',
+  'Echo Ward bind': 'Spoutání Ozvěnové stráže',
+  'Echo Ward bind — shrine': 'Spoutání Ozvěnové stráže — svatyně',
+  'Muted brass crossing': 'Tichý přechod s mosazí',
+  'Echo Ward steel': 'Ocel proti Ozvěnové stráži',
+  'Echo Ward steel — shrine': 'Ocel proti Ozvěnové stráži — svatyně',
+  'Echo Ward silence': 'Umlčení Ozvěnové stráže',
+  'Echo Ward silence — shrine': 'Umlčení Ozvěnové stráže — svatyně',
+  'Echo Ward settled': 'Ozvěnová stráž vyřešena',
+  'Brass chalk trail cased': 'Mosazná křídová stopa odhalena',
+  'Caldus sealed the Echo warning charm into a pilgrim blessing — carry the hush-sign to the Soft Ledger for a side door, not a potion discount.':
+    'Caldus uzavřel ozvěnový varovný amulet do požehnání pro poutníky — dones znak ticha do Výřezu měkké účetní knihy kvůli postranním dveřím, ne kvůli slevě na lektvary.',
+  'You bound the Echo Ward with mercy — present the warning charm to Caldus at the shrine before the pilgrim road closes.':
+    'Svázal jsi Ozvěnovou stráž milosrdenstvím — předej varovný amulet Caldusovi ve svatyni, než se poutnická cesta uzavře.',
+  'You chose binding over silence — pilgrims may still hear a warning in the crypt brass unless you spend the charm at the shrine.':
+    'Zvolil jsi spoutání místo umlčení — poutníci stále mohou v mosazi krypty slyšet varování, dokud amulet nepoužiješ ve svatyni.',
+  'You broke the haunt in steel and spent the muted brass dust on one quiet crossing — market gossip still remembers the blade nick.':
+    'Rozbil jsi přízrak ocelí a utratil ztlumený mosazný prach za jeden tichý přechod — tržní klepy si stále pamatují ránu čepelí.',
+  'Steel ended the Echo Ward — the muted brass dust in your pack buys one Stealth advantage before the next watchful door.':
+    'Ocel ukončila Ozvěnovou stráž — ztlumený mosazný prach v batohu ti koupí jednu výhodu při Nenápadnosti před další hlídanou branou.',
+  'You gouged the haunt out in steel — pilgrims hear scavenger luck at market, not the warning hum bind would have left.':
+    'Vyřezal jsi přízrak ocelí — poutníci na trhu slyší o štěstí sběračů, ne varovné hučení, které by zanechalo spoutání.',
+  'You erased the crypt warning — muted brass dust carried the hush past bandit shadows when stealth had to stay mute.':
+    'Vymazal jsi varování krypty — ztlumený mosazný prach přenesl ticho kolem banditských stínů, když Nenápadnost nesměla zaznít.',
+  'The haunt went mute — use muted brass dust from your pack before the next Stealth check that must not echo.':
+    'Přízrak umlkl — použij ztlumený mosazný prach z batohu před další zkouškou Nenápadnosti, která nesmí zaznít.',
+  'You bound the haunt with mercy — Caldus sealed the warning charm, the Soft Ledger opened its pilgrim door, and Mara named the quieter ferry chalk.':
+    'Spoutal jsi přízrak milosrdenstvím — Caldus zapečetil varovný amulet, Výřez měkké účetní knihy otevřel poutnické dveře a Mara pojmenovala tišší křídovou cestu k přívozu.',
+  'Caldus blessed your warning charm at the shrine — carry the pilgrim hush-sign to the Soft Ledger on Play when brass rumors run hot.':
+    'Caldus požehnal tvému varovnému amuletu ve svatyni — dones poutnický znak ticha do Výřezu měkké účetní knihy přes kartu Hra, až mosazné klepy zesílí.',
+  'Binding left pilgrims a brass hum — at the Shrine of the Forgotten, present the Echo warning charm to Caldus on Play.':
+    'Spoutání zanechalo poutníkům mosazné hučení — ve Svatyni zapomenutých předej Caldusovi ozvěnový varovný amulet přes kartu Hra.',
+  'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
+    'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
     'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj přízrak, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
