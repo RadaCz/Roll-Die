@@ -70,7 +70,13 @@ def test_context_sync_exports_github_token_for_every_sync_step():
     assert "workflow_run:" in text
     assert "  push:" not in text
     assert "    env:\n      GH_TOKEN: ${{ github.token }}" in text
-    assert text.count("GH_TOKEN: ${{ github.token }}") == 1
+    assert text.count("GH_TOKEN: ${{ github.token }}") == 3
+    for step in (
+        "      - name: Sync CI row into AGENT_CONTEXT",
+        "      - name: Enqueue next worker dispatch (CI watcher bridge)",
+    ):
+        step_block = text.split(step, 1)[1].split("\n      - name:", 1)[0]
+        assert "GH_TOKEN: ${{ github.token }}" in step_block
 
 
 def test_heavy_jobs_require_successful_classification_and_contracts():
