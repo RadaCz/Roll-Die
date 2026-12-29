@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-29T00:00Z — active product truth re-baselined and current-state pointers aligned through `f8e3e87d`. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list; exact tip and CI remain evidence in STATE/GitHub, not in this index.
+**Last aligned:** 2026-12-29 — active product truth, GDD scope, process rules, queue detail, live evidence and historical boundaries reviewed together. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list; exact tip and CI remain evidence in STATE/GitHub, not in this index.
 
 ---
 
@@ -32,6 +32,8 @@
 Alpha Stage A–C Mini App slices and the later Green Hand/Echo continuity are evidence-backed product slices, not a claim that Telegram WebView or independent-player acceptance is complete. Friends-play blind spots stay human-gated.
 
 **Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*`, old handoffs, `ROADMAP.md`, `PROJECT_BRAIN.md`, and `docs/archive/**` may cite old HEAD/CI or old priorities. Prefer code/exact CI, STATE, CANONICAL_PRIORITY, and this map; do not mass-delete history.
+
+**Re-baseline result (2026-12-29):** The review covered the active GDD, AGENT_CONTRACT/AGENTS router, CANONICAL/CANONICAL_PRIORITY, STATE, altitude map, handoff template, RADA build inventory, ruleset/scoped SOTs, CI/deployment references, HISTORY_INDEX and the historical archive. Product decisions and scope stay in the GDD; execution stays only in CANONICAL_PRIORITY; live evidence stays in STATE/GitHub; RADA_BUILD_QUEUE is detail only; archive and docs-buffer cannot redirect an agent. The remaining open product truth is Phase 1 #4/#5 plus external WebView/deployment/human evidence, not a missing documentation system.
 
 ---
 

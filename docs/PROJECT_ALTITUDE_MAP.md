@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T00:00:00Z · **current tip:** Git HEAD / origin is authoritative · **last exact CI:** **#2044** success on `f8e3e87d`; product tip `f9032c0d` was green in **#2041**
+**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `079cfc52` (context-sync contract repair, CI not yet verified) · **local worktree:** unpushed level-up UX plus re-baseline edits; read Git HEAD directly · **last exact green:** **#2045** on `fc4d66a3`
 
-**Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is done at `f98b604b`, with current-state alignment in `b4787296` and `7cbbb2e5`; Phase 1 #1 is the next product slice. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
+**Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is being finalized in the current docs slice; Phase 1 #4/#5 are the next product rows after the process boundary. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Exact run **#2044** (`52452263456`) matches branch tip `f8e3e87d` and succeeded; product tip `f9032c0d` also succeeded in **#2041**. Phase 1 #1 remains the next product slice after this baseline.
+**CI (`ci.yml`):** Last exact green proof is **#2045** (`52453117393`) on `fc4d66a3`. The pushed context-sync repair `079cfc52` is awaiting its exact-SHA result; this is an infrastructure verification boundary, not a product-quality claim.
 
 ## Alive (ships / active)
 
@@ -15,7 +15,7 @@
 
 ## Dead / at risk
 
-- Treat exact CI #2041 on product tip `f9032c0d` as the current product green baseline; verify the docs-only tip separately before the next push. Do not replay resolved product slices without a new regression.
+- Treat `079cfc52` as unverified until its exact-SHA CI completes. Do not replay resolved product slices without a new regression.
 - Selecting work from historical phase rows or `.agent/docs-buffer/**` instead of the canonical priority.
 - Claiming CI green, Railway, Telegram WebView, human validation, or public alpha without direct evidence.
 - Staging dirty SOT, docs-buffer, caches, temporary E2E helpers, or competitor reference images.

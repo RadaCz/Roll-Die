@@ -1,6 +1,6 @@
 # CANONICAL.md — which document owns which topic
 
-**Updated:** 2026-12-28T22:08Z (active product/documentation re-baseline).
+**Updated:** 2026-12-29 (active product/documentation re-baseline reviewed against GDD, live state, queue detail and history).
 **Hierarchy:** code + exact-SHA CI are implementation/build truth. [`design/GDD.md`](design/GDD.md) owns product vision and scope. [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) is the only active execution list. [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) records current tip, CI and evidence; this file only names roles.
 
 ## 1) One source per topic
@@ -15,6 +15,7 @@
 | What runs **now** (queue SOT) | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) |
 | Live tip, CI, handoff (no duplicate queue order) | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) |
 | Active execution order | [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) only |
+| Player-facing blast-radius detail | [`docs/RADA_BUILD_QUEUE.md`](docs/RADA_BUILD_QUEUE.md) — detail only; its next-item text is not executable priority |
 | Blast-radius / operating detail | [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) and scoped rules; historical queue appendices cannot set priority |
 | Process / ladder history | [`docs/archive/historical/EXECUTION_SEQUENCE.md`](docs/archive/historical/EXECUTION_SEQUENCE.md) (stub: `docs/EXECUTION_SEQUENCE.md`) |
 | MERGED 1–10 detail (historical) | [`docs/archive/historical/MERGED_WORK_QUEUE.md`](docs/archive/historical/MERGED_WORK_QUEUE.md) |
