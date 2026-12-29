@@ -1179,6 +1179,18 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Nikdo tady na to neodpoví. Pojmenuj NPC (Caldus, Nib) nebo použij nabízený čip rozhovoru.',
   ],
   [
+    /^You cannot parley while blades are drawn\.?$/i,
+    'Během boje nelze vyjednávat.',
+  ],
+  [
+    /^([A-Za-z]+) is not here\. Try (The .+?)(?:\.)?$/i,
+    (npc, home) => `${npc} tu není. Zkus ${displayLocation(home, 'cs')}.`,
+  ],
+  [
+    /^No one answers\.?$/i,
+    'Nikdo neodpovídá.',
+  ],
+  [
     /^That quest step cannot be resolved here\.?$/i,
     'Tento krok úkolu tady nejde vyřešit.',
   ],

@@ -1512,7 +1512,13 @@ def resolve_npc_talk(
 ) -> TurnResult:
     """Engine-only dialogue; quest advances stay in quests.resolve_main_quest_step."""
     if character.in_combat:
-        return TurnResult(action, ["You cannot parley while blades are drawn."], False)
+        return TurnResult(
+            action,
+            ["You cannot parley while blades are drawn."],
+            False,
+            costs_adventure_mana=False,
+            action_rejected=True,
+        )
     home = NPC_HOME.get(npc_id)
     if home and character.location != home:
         return TurnResult(
@@ -1520,6 +1526,7 @@ def resolve_npc_talk(
             [f"{npc_id.title()} is not here. Try {home}."],
             False,
             costs_adventure_mana=False,
+            action_rejected=True,
         )
     flags = character.quest_flags
 
@@ -2250,4 +2257,10 @@ def resolve_npc_talk(
         memories = range(0) if asking_memory else range(answer_count, len(first_lines))
         return reply(first_lines, True, memories=memories)
 
-    return TurnResult(action, ["No one answers."], False, costs_adventure_mana=False)
+    return TurnResult(
+        action,
+        ["No one answers."],
+        False,
+        costs_adventure_mana=False,
+        action_rejected=True,
+    )

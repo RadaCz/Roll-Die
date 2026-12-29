@@ -246,3 +246,31 @@ def test_successful_combat_attack_still_journals_and_increments_turn_count(api_d
     assert asyncio.run(_count_events(character_id)) == before_events + 1
     assert asyncio.run(_turn_count(character_id)) == before_turns + 1
     assert any("attack" in line.casefold() for line in response.json().get("events", []))
+
+
+@pytest.mark.integration
+def test_absent_npc_talk_does_not_journal_or_increment_turn_count(api_db):
+    headers = _auth_headers("p1d-npc")
+    character_id = _new_character(headers)
+    _seed_hero(character_id, lambda h: setattr(h, "location", "The Shrine of the Forgotten"))
+    events = asyncio.run(_count_events(character_id))
+    turns = asyncio.run(_turn_count(character_id))
+
+    _assert_denial_persisted(
+        headers,
+        character_id,
+        "talk to Nib",
+        events_before=events,
+        turns_before=turns,
+    )
+
+    _seed_hero(character_id, _combat_seed)
+    events = asyncio.run(_count_events(character_id))
+    turns = asyncio.run(_turn_count(character_id))
+    _assert_denial_persisted(
+        headers,
+        character_id,
+        "talk to Caldus",
+        events_before=events,
+        turns_before=turns,
+    )

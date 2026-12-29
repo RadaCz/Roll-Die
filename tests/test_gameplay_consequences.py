@@ -55,6 +55,23 @@ def test_nib_talk_blocked_without_quest_and_responds_to_rumor(game):
     assert "caldus" in again.events[0].casefold()
 
 
+def test_talk_to_absent_npc_is_rejected_without_turn_or_cost(game):
+    hero = _hero(game, "The Shrine of the Forgotten")
+    result, _ = game.resolve_action(hero, "talk to Nib", None)
+    assert not result.state_changed
+    assert result.action_rejected
+    assert result.costs_adventure_mana is False
+
+
+def test_talk_during_combat_is_rejected_without_turn_or_cost(game):
+    hero = _hero(game)
+    hero.in_combat = True
+    result, _ = game.resolve_action(hero, "talk to Caldus", None)
+    assert not result.state_changed
+    assert result.action_rejected
+    assert result.costs_adventure_mana is False
+
+
 def test_mara_talk_sets_persistent_warning_once(game):
     hero = _hero(game, "The Sunken Corridor")
     first, _ = game.resolve_action(hero, "talk to Mara", None)

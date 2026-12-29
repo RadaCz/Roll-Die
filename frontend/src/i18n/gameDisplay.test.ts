@@ -250,6 +250,13 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/Nikdo tady/i);
+    expect(presentEngineEventLine('You cannot parley while blades are drawn.', 'cs')).toBe(
+      'Během boje nelze vyjednávat.',
+    );
+    expect(presentEngineEventLine('Nib is not here. Try The Goblin Market.', 'cs')).toBe(
+      'Nib tu není. Zkus Gobliní trh.',
+    );
+    expect(presentEngineEventLine('No one answers.', 'cs')).toBe('Nikdo neodpovídá.');
     expect(presentEngineEventLine('That quest step cannot be resolved here.', 'cs')).toMatch(/úkolu/i);
     expect(
       presentEngineEventLine('Nib keeps his distance. The shrine bell affair is closed.', 'cs'),
