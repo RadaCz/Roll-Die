@@ -231,6 +231,22 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/negotiate/i);
   });
 
+  it('uses the packaged Nib proof handoff in the core bell objective', () => {
+    const { active } = visibleQuestTimeline(
+      { bell_quest_accepted: true },
+      undefined,
+      {
+        main_quest_step_id: 'bell_acquired',
+        objective_label: 'Ask Nib to honor the proof',
+        objective_hint: 'Nib has seen your proof. Ask him to hand over the stolen shrine bell — no roll needed.',
+        objective_location: 'The Goblin Market',
+      },
+    );
+    expect(active?.label).toBe('Ask Nib to honor the proof');
+    expect(active?.hint).toMatch(/no roll needed/i);
+    expect(active?.location).toBe('The Goblin Market');
+  });
+
   it('shows vault descent after vault is unlocked', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

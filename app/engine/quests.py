@@ -956,7 +956,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             return {
                 "objective_label": "Ask Nib to honor the proof",
                 "objective_hint": (
-                    f"At the Goblin Market, show Nib {proof} and ask him to hand over the stolen shrine bell."
+                    "Nib has seen your proof. Ask him to hand over the stolen shrine bell — no roll needed."
                 ),
                 "objective_location": _MARKET,
             }

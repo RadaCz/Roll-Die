@@ -44,7 +44,7 @@ def test_bell_acquired_objective_after_proof_points_to_no_roll_handoff():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Ask Nib to honor the proof"
     assert overlay["objective_location"] == "The Goblin Market"
-    assert "broken-moon token" in overlay["objective_hint"]
+    assert "no roll needed" in overlay["objective_hint"]
 
 
 def test_return_bell_objective_after_nib_handoff():

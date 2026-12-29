@@ -461,9 +461,13 @@ export function visibleQuestTimeline(
     && typeof active.id === 'string'
     && isContinuationStep(active.id, resolvedSteps)
     && !continuationStepDone(active.id, quests);
+  const coreEngineOverlay =
+    enginePackagedObjective
+    && engineStepMatchesActive
+    && ['bell_acquired', 'bell_quest_complete', 'vault_hint_given'].includes(active.id);
   if (
     enginePackagedObjective
-    && (staleCaldusCoda || continuationEngineOverlay)
+    && (staleCaldusCoda || continuationEngineOverlay || coreEngineOverlay)
   ) {
     active = {
       ...active,

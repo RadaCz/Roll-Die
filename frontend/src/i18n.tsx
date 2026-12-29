@@ -2543,6 +2543,8 @@ const cs: Record<string, string> = {
   'Return the bell to Caldus': 'Vrať zvon Caldusovi',
   'Persuasion failed — bluff Nib, threaten Nib.':
     'Přesvědčování neuspělo — obelži Niba nebo mu pohroz.',
+  'Nib has seen your proof. Ask him to hand over the stolen shrine bell — no roll needed.':
+    'Nib už tvůj důkaz viděl. Požádej ho, aby ti vydal ukradený chrámový zvon — bez hodu.',
   'Give the stolen shrine bell back to Caldus at the altar.':
     'Vrať ukradený chrámový zvon Caldusovi na oltář.',
   'Return to the Shrine of the Forgotten and give the bell back to Caldus.':
