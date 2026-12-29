@@ -182,6 +182,7 @@ def race_feature_facts(character: CharacterState) -> dict:
             {
                 "id": t.trait_id,
                 "name": t.name,
+                "summary_en": t.summary_en,
                 "modeled": t.modeled and not t.deferred,
                 "deferred": t.deferred,
             }

@@ -296,7 +296,16 @@ describe('CharacterScreen V2', () => {
       race_features: {
         race: 'elf',
         darkvision_ft: 60,
-        traits: [{ id: 'darkvision', name: 'Darkvision', modeled: true, deferred: false }],
+        traits: [
+          { id: 'darkvision', name: 'Darkvision', summary_en: 'Ambient light data.', modeled: true, deferred: false },
+          {
+            id: 'trance',
+            name: 'Trance',
+            summary_en: 'Four-hour meditation replaces sleep.',
+            modeled: true,
+            deferred: false,
+          },
+        ],
       },
     };
     render(
@@ -307,5 +316,7 @@ describe('CharacterScreen V2', () => {
     expect(screen.getByTestId('char-darkvision-lead')).toHaveTextContent(
       'Vidění ve tmě: 18 m. Zatím jen v příběhu — pravidla vidění se neuplatňují.',
     );
+    expect(screen.getByText('Trans')).toBeInTheDocument();
+    expect(screen.getByText('Čtyřhodinová meditace nahrazuje spánek.')).toBeInTheDocument();
   });
 });

@@ -53,6 +53,10 @@ def test_enrich_character_dict_darkvision(game: GameEngine):
     dwarf = _fighter(game, "dwarf")
     payload = enrich_character_dict(dwarf)
     assert payload["race_features"]["darkvision_ft"] == 60
+    dwarf_traits = {trait["id"]: trait for trait in payload["race_features"]["traits"]}
+    assert dwarf_traits["dwarven_resilience"]["summary_en"] == (
+        "Advantage on poison saves; resistance to poison damage."
+    )
     human = _fighter(game, "human")
     assert enrich_character_dict(human)["race_features"]["darkvision_ft"] is None
 

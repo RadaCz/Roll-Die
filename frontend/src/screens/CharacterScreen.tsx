@@ -139,7 +139,7 @@ export function CharacterScreen({
       ? displayRaceTraits(
         characterRaceFeatureRows(character).map(trait => ({
           name: trait.name,
-          text: '',
+          text: trait.summary_en ?? '',
           trait_id: trait.id,
           modeled: trait.modeled,
           deferred: trait.deferred,
@@ -587,6 +587,7 @@ export function CharacterScreen({
                   <strong>{t(trait.name)}</strong>
                   <small>{raceTraitStatus(trait, t)}</small>
                 </div>
+                {trait.text && <p className="char-v2-spell-text">{t(trait.text)}</p>}
               </li>
             ))}
           </ul>

@@ -41,21 +41,22 @@ describe('raceTraits', () => {
       race_features: {
         race: 'elf',
         darkvision_ft: 60,
-        traits: [{ id: 'darkvision', name: 'Darkvision', modeled: true, deferred: false }],
+        traits: [{ id: 'darkvision', name: 'Darkvision', summary_en: 'Ambient light data.', modeled: true, deferred: false }],
       },
     } as never);
     expect(rows[0]?.name).toBe('Darkvision');
+    expect(rows[0]?.summary_en).toBe('Ambient light data.');
   });
 
   it('keeps deferred traits in engine rows but hides them from display lists', () => {
     const engineTraits = [
-      { id: 'lucky', name: 'Lucky', modeled: true, deferred: false },
-      { id: 'trance', name: 'Trance', modeled: false, deferred: true },
+      { id: 'lucky', name: 'Lucky', summary_en: 'Reroll natural 1s.', modeled: true, deferred: false },
+      { id: 'halfling_nimbleness', name: 'Halfling Nimbleness', summary_en: 'Move through larger creatures.', modeled: false, deferred: true },
     ];
     const rows = characterRaceFeatureRows({
-      race_features: { race: 'elf', traits: engineTraits },
+      race_features: { race: 'halfling', traits: engineTraits },
     } as never);
-    expect(rows.map(row => row.id)).toEqual(['lucky', 'trance']);
+    expect(rows.map(row => row.id)).toEqual(['lucky', 'halfling_nimbleness']);
     const visible = displayRaceTraits(
       rows.map(trait => ({
         name: trait.name,

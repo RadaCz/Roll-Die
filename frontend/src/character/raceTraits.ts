@@ -31,6 +31,6 @@ export function displayRaceTraits(traits: RaceTraitRow[] | undefined): RaceTrait
   return (traits ?? []).filter(trait => !trait.deferred);
 }
 
-export function characterRaceFeatureRows(character: Character): Array<{ id: string; name: string; modeled: boolean; deferred: boolean }> {
+export function characterRaceFeatureRows(character: Character): EngineRaceTrait[] {
   return character.race_features?.traits ?? [];
 }

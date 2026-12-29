@@ -95,7 +95,7 @@ export interface Character {
   race_features?: {
     race: string;
     darkvision_ft: number | null;
-    traits: Array<{ id: string; name: string; modeled: boolean; deferred: boolean }>;
+    traits: Array<{ id: string; name: string; summary_en?: string; modeled: boolean; deferred: boolean }>;
   };
   /** Engine-computed Nib stall buys/sells at The Goblin Market (Ekonomika krok 5). */
   nib_shop_offers?: NibShopOffer[];
