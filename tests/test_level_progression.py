@@ -122,6 +122,24 @@ def test_valid_level_up_choices_do_not_consume_adventure_turns():
     assert fighter.total_turns == 13
     assert fighter.turn_count == 9
 
+    rogue_game, rogue = _hero("rogue", seed=33)
+    _level_up_to(rogue_game, rogue, 5)
+    rogue.xp += XP_THRESHOLD
+    rogue_game._grant_xp(rogue, 0)
+    assert rogue.pending_expertise_choice is True
+    expertise_choices = remaining_expertise_candidates(rogue)[:2]
+    rogue.total_turns = 17
+    rogue.turn_count = 12
+    rogue_result, _ = rogue_game.resolve_action(
+        rogue,
+        f"Gain expertise in {expertise_choices[0]} and {expertise_choices[1]}",
+        None,
+    )
+    assert rogue_result.state_changed and not rogue_result.action_rejected
+    assert rogue_result.counts_as_turn is False
+    assert rogue.total_turns == 17
+    assert rogue.turn_count == 12
+
 
 def test_multistep_wizard_level_up_keeps_context_until_all_choices_are_done():
     game, wizard = _hero("wizard", seed=44)
@@ -147,24 +165,6 @@ def test_multistep_wizard_level_up_keeps_context_until_all_choices_are_done():
     ability_result, _ = game.resolve_action(wizard, "Improve Intelligence by 2", None)
     assert ability_result.state_changed
     assert wizard.pending_level_up_facts == {}
-
-    rogue_game, rogue = _hero("rogue", seed=33)
-    _level_up_to(rogue_game, rogue, 5)
-    rogue.xp += XP_THRESHOLD
-    rogue_game._grant_xp(rogue, 0)
-    assert rogue.pending_expertise_choice is True
-    expertise_choices = remaining_expertise_candidates(rogue)[:2]
-    rogue.total_turns = 17
-    rogue.turn_count = 12
-    rogue_result, _ = rogue_game.resolve_action(
-        rogue,
-        f"Gain expertise in {expertise_choices[0]} and {expertise_choices[1]}",
-        None,
-    )
-    assert rogue_result.state_changed and not rogue_result.action_rejected
-    assert rogue_result.counts_as_turn is False
-    assert rogue.total_turns == 17
-    assert rogue.turn_count == 12
 
 
 def test_wizard_spellbook_offer_can_finish_with_one_remaining_choice():

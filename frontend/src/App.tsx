@@ -675,7 +675,15 @@ function AppContent() {
     // Engine-owned choices survive a reload. Rehydrate the explanation that
     // accompanied the level-up so the player sees the reward context again,
     // not only the persisted buttons.
-    if (levelUpNotice || !character?.pending_level_up_facts) return;
+    const hasPendingChoice = Boolean(
+      character?.pending_ability_score_improvement
+      || character?.pending_expertise_choice
+      || character?.pending_spell_choice,
+    );
+    // A completed level-up summary is intentionally ephemeral. Only an
+    // unresolved engine choice needs rehydration; this prevents a stale local
+    // character snapshot from reopening a dismissed confirmation overlay.
+    if (levelUpNotice || !hasPendingChoice || !character?.pending_level_up_facts) return;
     const restored = noticeFromLevelUp(
       character,
       character,
