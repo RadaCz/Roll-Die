@@ -233,6 +233,11 @@ class CombatFlowSurface:
             events.append("You are already at the playable level cap.")
         else:
             events.append(f"{monster.name} is defeated. You gain {monster.reward_xp} XP.")
+        # Keep progression narration in the same chronological order as the XP
+        # grants. Story rewards below may cross another threshold, so deferring
+        # this list until the end made a single kill read as level 3 followed by
+        # level 2 even though the persisted character advanced 1 → 2 → 3.
+        events.extend(level_events)
         events.extend(game._chapter_one_boss_rewards(character, defeated_key))
         from .skill_challenges import bandit_captain_defeat_rewards, road_bandit_spare_crossbow
 
@@ -272,7 +277,6 @@ class CombatFlowSurface:
         from . import waterway_silt_breach as _waterway_silt_breach  # noqa: F401
 
         events.extend(note_all_story_fight_victory(character, defeated_key, game._level_up))
-        events.extend(level_events)
         events.extend(self.post_combat_recovery_hint(character))
         return level_up_facts
 

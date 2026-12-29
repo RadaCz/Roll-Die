@@ -176,6 +176,32 @@ def test_xp_budget_main_path_fighter():
     assert hero.level >= 3
 
 
+def test_vault_descent_level_up_events_follow_xp_order():
+    """A single descent beat must never narrate a later level before an earlier one."""
+    from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+
+    game = GameEngine(random.Random(42))
+    hero = game.create_character(1, "Order", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags = {"bell_found": True, "bell_acquired": True}
+    hero.inventory.append("Shrine bell")
+    resolve_main_quest_step(hero, "return", "return_bell", game._level_up)
+    hero.quest_flags["bell_quest_complete"] = True
+    resolve_main_quest_step(hero, "talk", "accept_caldus", game._level_up)
+    hero.location = "The Sunken Corridor"
+    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags["vault_hint_given"] = True
+    _, monster = game._travel(hero, "travel to The Vault of Echoes")
+    events: list[str] = []
+    while monster and monster.hp > 0:
+        result, monster = resolve_combat_action_for_simulation(
+            game, hero, f"attack {monster.name}", monster
+        )
+        events.extend(result.events)
+    level_events = [event for event in events if event.startswith("LEVEL UP!")]
+    assert [event.split(" You are now level ", 1)[1].split(".", 1)[0] for event in level_events] == ["2", "3"]
+
+
 def test_xp_budget_without_bandit_evidence_still_reaches_l3():
     """Refuse / skip-evidence paths must still hit L3 after descent — no survey grind."""
     from tests.combat_turn_helpers import resolve_combat_action_for_simulation
