@@ -275,7 +275,13 @@ export async function bindEchoWardPreserveWarning(
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     const s = await fetchCharacterState(request, token, characterId);
-    if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_bound) return;
+    if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_bound) {
+      // Binding can award XP and surface a level-up choice in the same stream.
+      // Finish that player choice before callers traverse the return graph.
+      await new Promise(resolve => setTimeout(resolve, 750));
+      await resolveAbilityChoiceIfPresent(page);
+      return;
+    }
     if (options.pinNextSkill !== false) {
       await pinNextE2eSkillSuccess(request, token, characterId);
     }
@@ -405,8 +411,14 @@ async function resolveEchoWardWizardFightViaEngine(
     }
     const prepared = state.prepared_spells ?? state.known_spells ?? [];
     const levelOneSlots = Number(state.spell_slots?.['1'] ?? state.spell_slots?.[1] ?? 0);
-    const strike = levelOneSlots > 0 && prepared.some(s => /Magic Missile/i.test(s))
-      ? 'cast Magic Missile'
+    const levelTwoSlots = Number(state.spell_slots?.['2'] ?? state.spell_slots?.[2] ?? 0);
+    const levelThreeSlots = Number(state.spell_slots?.['3'] ?? state.spell_slots?.[3] ?? 0);
+    const strike = levelThreeSlots > 0 && prepared.some(s => /Fireball/i.test(s))
+      ? 'cast Fireball'
+      : levelTwoSlots > 0 && prepared.some(s => /Scorching Ray/i.test(s))
+        ? 'cast Scorching Ray'
+        : levelOneSlots > 0 && prepared.some(s => /Magic Missile/i.test(s))
+          ? 'cast Magic Missile'
       : prepared.some(s => /Fire Bolt/i.test(s))
         ? 'cast Fire Bolt'
         : 'attack Shadow';

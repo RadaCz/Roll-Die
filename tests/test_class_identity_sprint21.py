@@ -279,6 +279,37 @@ def test_arcane_recovery_via_resolve_action_restores_to_cap():
     assert not again.state_changed
 
 
+def test_legacy_wizard_slot_capacity_rehydrates_spent_lower_levels():
+    wizard = hero("wizard", intelligence=16)
+    wizard.level = 7
+    wizard.spell_slots = {2: 3, 3: 3, 4: 1}
+    wizard.max_spell_slots = {2: 3, 3: 3, 4: 1}
+    wizard.arcane_recovery_available = True
+    wizard.arcane_recovery_ready = True
+
+    result, _ = GameEngine(random.Random(33)).resolve_action(wizard, "arcane recovery", None)
+    assert result.state_changed
+    assert result.class_facts["slots_restored"].get(1) == 4
+    assert wizard.max_spell_slots[1] == 4
+    assert wizard.spell_slots[1] == 4
+
+
+def test_arcane_recovery_is_not_swallowed_by_crypt_scene_narration():
+    wizard = hero("wizard", intelligence=16)
+    wizard.level = 7
+    wizard.location = "The Forgotten Crypt"
+    wizard.spell_slots = {2: 3, 3: 3, 4: 1}
+    wizard.max_spell_slots = {2: 3, 3: 3, 4: 1}
+    wizard.arcane_recovery_available = True
+    wizard.arcane_recovery_ready = True
+
+    result, _ = GameEngine(random.Random(34)).resolve_action(wizard, "arcane recovery", None)
+
+    assert result.state_changed
+    assert result.class_facts["kind"] == "arcane_recovery"
+    assert wizard.spell_slots[1] == 4
+
+
 def test_persistence_fields_survive_load():
     from dataclasses import asdict
     from app.engine.equipment import load_character_state

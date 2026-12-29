@@ -190,6 +190,20 @@ class ActionRouter:
         if intent.kind == IMBUE:
             return self._engine._imbue_gear(character, action), monster
 
+        # Scene-specific authored handlers must not turn a class feature into
+        # narrative-only flavor.  A wizard in the Forgotten Crypt can still
+        # spend a real Arcane Recovery action before inspecting the relic; the
+        # same rule applies to the other engine-owned class features.  `hide`
+        # stays below because the waterway scout beat intentionally owns that
+        # non-combat command before falling back to the generic feature path.
+        if intent.kind == CLASS_FEATURE and intent.class_feature != "hide":
+            return self._engine._resolve_class_feature(
+                character,
+                action,
+                intent.class_feature,
+                monster,
+            )
+
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 

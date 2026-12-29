@@ -78,6 +78,10 @@ test('Ch1 natural closure: wizard GH spine → Echo fight → Caldus steel + bra
 
   await travelEchoWardGraphToCrypt(page, request, token, characterId);
 
+  // The natural route can land on a persisted level-up choice at the next
+  // threshold. Resolve it through the real overlay before spending the short
+  // rest and Arcane Recovery action.
+  await resolveAbilityChoiceIfPresent(page);
   const streamRest = playStreamResponse(page);
   await page.getByRole('textbox').fill('take a short rest');
   await page.getByRole('textbox').press('Enter');
@@ -92,6 +96,20 @@ test('Ch1 natural closure: wizard GH spine → Echo fight → Caldus steel + bra
 
   const rested = await fetchCharacterState(request, token, characterId);
   expect((rested.hp ?? 0) / (rested.max_hp ?? 1)).toBeGreaterThan(0.85);
+
+  // The natural Chapter One + Green Hand route can spend every 1st-level slot.
+  // A wizard's short-rest recovery is the intended player decision before the
+  // Echo fight; exercise it through the live composer instead of mutating slots.
+  if (rested.arcane_recovery_available && rested.arcane_recovery_ready) {
+    const streamRecovery = playStreamResponse(page);
+    await page.getByRole('textbox').fill('arcane recovery');
+    await page.getByRole('textbox').press('Enter');
+    await streamRecovery;
+    await waitForAdventureComposerReady(page);
+    const recovered = await fetchCharacterState(request, token, characterId);
+    expect(Object.values(recovered.spell_slots ?? {}).some(value => Number(value) > 0)).toBeTruthy();
+    expect(Number(recovered.spell_slots?.['1'] ?? recovered.spell_slots?.[1] ?? 0)).toBeGreaterThan(0);
+  }
 
   const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
   if (await studyById.first().isVisible().catch(() => false)) {

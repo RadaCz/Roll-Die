@@ -672,6 +672,12 @@ def arcane_recovery_slot_levels(level: int) -> int:
 
 
 def use_arcane_recovery(character: CharacterState) -> tuple[bool, list[str], dict]:
+    # Class-feature actions can be the first post-reload action. Repair the
+    # authoritative spell capacity before calculating the recovery budget; a
+    # legacy payload may have retained only higher, currently non-empty levels.
+    from .spells import ensure_spellcasting
+
+    ensure_spellcasting(character)
     if character.in_combat:
         return False, ["Arcane Recovery cannot be used during combat."], {}
     if character.character_class != "wizard":

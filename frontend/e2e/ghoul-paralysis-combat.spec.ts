@@ -10,6 +10,7 @@ import {
   recoverForGhoulEncounter,
   refreshAdventureUiAfterFixtureMutation,
   refreshCombatUiAfterFixtureMutation,
+  resolveAbilityChoiceIfPresent,
   resolvePendingReactionForE2E,
   reviveIfFallen,
   startGhoulCombatForUi,
@@ -107,6 +108,11 @@ test('ghoul paralyzing claws apply paralysis through real combat and UI', async 
   const token = await apiTelegramToken(request, initData);
 
   await ensureLevelAtLeast(request, token, characterId!, 2, 28);
+  // Level 2 is a real wizard spellbook choice. The API prep above may have
+  // reached the threshold before the Mini App hydrated the persisted offer;
+  // resolve it through the same UI contract a player uses before travelling.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!);
+  await resolveAbilityChoiceIfPresent(page);
   await startGhoulCombatForUi(request, token, characterId!);
   // API opened ghoul combat — do not trust a stale Adventure Journal mount.
   await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);

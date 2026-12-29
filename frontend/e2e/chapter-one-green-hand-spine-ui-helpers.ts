@@ -53,11 +53,22 @@ async function clickOneShotSkillChip(
 
 export async function travelToGoblinMarket(page: Page) {
   await resolveAbilityChoiceIfPresent(page);
+  // A level-up overlay can hydrate a few frames after the streamed action has
+  // completed. Do not send travel into a still-pending growth choice.
+  const growthOverlay = page.locator('.turn-moment-overlay').first();
+  if (await growthOverlay.isVisible().catch(() => false)) {
+    await resolveAbilityChoiceIfPresent(page);
+  } else {
+    await growthOverlay.waitFor({ state: 'visible', timeout: 1_500 }).catch(() => undefined);
+    if (await growthOverlay.isVisible().catch(() => false)) {
+      await resolveAbilityChoiceIfPresent(page);
+    }
+  }
   const returnChip = page.locator('button.suggested-chip').filter({
-    hasText: /Return to the Goblin Market|Gobliní trh/i,
+    hasText: /Goblin Market|Gobliní trh/i,
   });
   if (await returnChip.first().isVisible().catch(() => false)) {
-    await clickSuggestedChip(page, /Return to the Goblin Market|Gobliní trh/i);
+    await clickSuggestedChip(page, /Goblin Market|Gobliní trh/i);
     return;
   }
   const stream = playStreamResponse(page);

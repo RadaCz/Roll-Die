@@ -12,6 +12,7 @@ import {
   bossLoopSnapshot,
   prepareBellWardenUiFight,
   refreshAdventureUiAfterFixtureMutation,
+  resolveAbilityChoiceIfPresent,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -92,7 +93,12 @@ async function runBellWardenClassKitFight(
   await completeBellQuestViaEngine(request, token, characterId!);
   await unlockVaultViaCaldusAfterBell(request, token, characterId!);
   await travelToLocation(request, token, characterId!, 'The Sunken Corridor');
-  await completeVaultDescentViaEngine(request, token, characterId!);
+  await completeVaultDescentViaEngine(request, token, characterId!, { requireLevelThree: false });
+  // The descent can grant the XP that crosses a wizard threshold. Complete the
+  // persisted spellbook choice before asserting the next level and opening the
+  // boss UI; API prep must not silently bypass that player decision.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!);
+  await resolveAbilityChoiceIfPresent(page);
   await leaveCombatIfNeeded(request, token, characterId!, 40);
 
   const preBoss = await fetchCharacterState(request, token, characterId!);

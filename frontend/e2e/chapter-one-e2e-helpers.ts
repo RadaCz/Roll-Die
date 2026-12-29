@@ -57,7 +57,11 @@ export async function resolvePendingReactionForE2E(
 }
 
 function hasPendingGrowthChoice(state: CharacterSnapshot): boolean {
-  return Boolean(state.pending_ability_score_improvement || state.pending_expertise_choice);
+  return Boolean(
+    state.pending_ability_score_improvement
+    || state.pending_expertise_choice
+    || state.pending_spell_choice,
+  );
 }
 
 /**
@@ -142,6 +146,15 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
         .not.toBe(submittedSignature);
       resolvedSpellChoice = true;
     }
+    // A wizard may cross another level threshold while applying a queued
+    // spellbook choice. Resolve the next visible growth card in the same UI
+    // pass instead of leaving a legitimate persisted choice behind on reload.
+    if (await abilityChoice.isVisible().catch(() => false)) {
+      const nextSpellVisible = await spellOptions.first().isVisible().catch(() => false);
+      if (!nextSpellVisible) {
+        return (await resolveAbilityChoiceIfPresent(page)) || resolvedSpellChoice;
+      }
+    }
     return resolvedSpellChoice;
   }
 
@@ -217,6 +230,19 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   await applyGrowth.scrollIntoViewIfNeeded();
   await expect(applyGrowth).toBeEnabled();
   await applyGrowth.click();
+  await waitForGameScreenIdle(page);
+  // Applying one level-up can immediately surface the next wizard spellbook
+  // choice. Treat that as a queued continuation, not as a failed close.
+  await expect
+    .poll(async () => {
+      if (!(await abilityChoice.isVisible().catch(() => false))) return 'closed';
+      if (await spellOptions.first().isVisible().catch(() => false)) return 'spell';
+      return 'hydrating';
+    }, { timeout: 60_000, intervals: [100, 300, 800] })
+    .not.toBe('hydrating');
+  if (await spellOptions.first().isVisible().catch(() => false)) {
+    return (await resolveAbilityChoiceIfPresent(page)) || true;
+  }
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
   const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
   // Victory and other turn moments may remain open on the same page. Only
@@ -416,6 +442,7 @@ export type CharacterSnapshot = {
   abilities?: Record<string, number>;
   pending_ability_score_improvement?: boolean;
   pending_expertise_choice?: boolean;
+  pending_spell_choice?: boolean;
   ability_drain?: Record<string, number>;
   /** Present when the character payload includes the live ScenePackage. */
   scene_package?: {
@@ -438,6 +465,41 @@ export function isMvpCombatDefeatRecovery(state: CharacterSnapshot): boolean {
   );
 }
 
+async function clearGhoulRouteEncounter(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  for (let round = 0; round < 48; round += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) return state;
+    if ((state.hp ?? 1) <= 0) {
+      await reviveIfFallen(request, token, characterId);
+      return fetchCharacterState(request, token, characterId);
+    }
+    if (reactionPending(state)) {
+      await postGameAction(request, token, characterId, 'decline reaction');
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      continue;
+    }
+    if (state.combat_flags?.action_used) {
+      await postGameAction(request, token, characterId, 'end turn');
+      continue;
+    }
+    const cantrip = state.prepared_spells?.some(spell => spell.toLowerCase() === 'fire bolt');
+    await postGameAction(
+      request,
+      token,
+      characterId,
+      cantrip ? 'cast Fire Bolt' : `attack ${state.combatant?.name ?? 'the foe'}`,
+    );
+  }
+  return fetchCharacterState(request, token, characterId);
+}
+
 /** After defeat or low HP: heal at safe hub, travel to Sunken Corridor, verify min HP. */
 export async function recoverForGhoulEncounter(
   request: APIRequestContext,
@@ -446,30 +508,37 @@ export async function recoverForGhoulEncounter(
   minHp = 8,
 ): Promise<CharacterSnapshot> {
   let state = await fetchCharacterState(request, token, characterId);
-  if ((state.hp ?? 1) <= 0) {
-    await reviveIfFallen(request, token, characterId);
+  const safeHub = /Whispering Cellar|Shrine of the Forgotten|Goblin Market/i;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    if ((state.hp ?? 1) <= 0) {
+      await reviveIfFallen(request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+    if (isMvpCombatDefeatRecovery(state) || (state.hp ?? 1) < minHp) {
+      if (safeHub.test(state.location ?? '')) {
+        await postGameAction(request, token, characterId, 'long rest');
+        state = await fetchCharacterState(request, token, characterId);
+      }
+    }
+    if (/Sunken Corridor|Potopená chodba|Potopen/i.test(state.location ?? '')) {
+      if ((state.hp ?? 0) < minHp) {
+        await postGameAction(request, token, characterId, 'short rest');
+        state = await fetchCharacterState(request, token, characterId);
+      }
+      expect(state.hp ?? 0).toBeGreaterThanOrEqual(minHp);
+      return state;
+    }
+
+    await postGameAction(request, token, characterId, 'travel to The Sunken Corridor');
     state = await fetchCharacterState(request, token, characterId);
-  }
-  if (isMvpCombatDefeatRecovery(state) || (state.hp ?? 1) < minHp) {
-    const safeHub = /Whispering Cellar|Shrine of the Forgotten|Goblin Market/i;
-    if (safeHub.test(state.location ?? '')) {
-      await postGameAction(request, token, characterId, 'long rest');
+    // Travel can open a real route encounter. Finish it through the engine,
+    // then recover and continue the route if the encounter defeats the hero.
+    if (state.in_combat) {
+      await clearGhoulRouteEncounter(request, token, characterId);
       state = await fetchCharacterState(request, token, characterId);
     }
   }
-  if (!/Sunken Corridor|Potopená chodba|Potopen/i.test(state.location ?? '')) {
-    await postGameAction(request, token, characterId, 'travel to The Sunken Corridor');
-    state = await fetchCharacterState(request, token, characterId);
-  }
-  if (!/Sunken Corridor|Potopen/i.test(state.location ?? '')) {
-    throw new Error(`Ghoul prep: expected Sunken Corridor, got ${state.location}`);
-  }
-  if ((state.hp ?? 0) < minHp) {
-    await postGameAction(request, token, characterId, 'short rest');
-    state = await fetchCharacterState(request, token, characterId);
-  }
-  expect(state.hp ?? 0).toBeGreaterThanOrEqual(minHp);
-  return state;
+  throw new Error(`Ghoul prep: expected Sunken Corridor, got ${state.location}`);
 }
 
 export async function reviveIfFallen(
@@ -3700,7 +3769,10 @@ export async function startGhoulCombatForUi(
     return state;
   }
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    await postCombatAttack(request, token, characterId, 'ghoul');
+    // Enter the authored encounter without spending the first player action.
+    // `attack ghoul` both opens combat and advances the turn, which can kill a
+    // low-level wizard before the UI combat contract gets control.
+    await postGameAction(request, token, characterId, 'engage the ghoul');
     state = await fetchCharacterState(request, token, characterId);
     if (state.in_combat && /ghoul/i.test(state.combatant?.name ?? '')) {
       await waitForPlayerCombatTurn(request, token, characterId);
@@ -3742,7 +3814,7 @@ export async function completeVaultDescentViaEngine(
   request: APIRequestContext,
   token: string,
   characterId: string,
-  options?: { requireStoryAward?: boolean },
+  options?: { requireStoryAward?: boolean; requireLevelThree?: boolean },
 ) {
   for (const step of ['travel to The Vault of Echoes']) {
     await postGameAction(request, token, characterId, step);
@@ -3764,7 +3836,9 @@ export async function completeVaultDescentViaEngine(
     await postGameAction(request, token, characterId, 'travel to The Vault of Echoes');
   }
   const final = await fetchCharacterState(request, token, characterId);
-  expect(final.level, `Vault descent should reach L3+ without survey grind, got L${final.level}`).toBeGreaterThanOrEqual(3);
+  if (options?.requireLevelThree !== false) {
+    expect(final.level, `Vault descent should reach L3+ without survey grind, got L${final.level}`).toBeGreaterThanOrEqual(3);
+  }
   if (options?.requireStoryAward !== false) {
     expect(final.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   }

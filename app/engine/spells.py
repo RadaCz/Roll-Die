@@ -475,6 +475,16 @@ def ensure_spellcasting(character: CharacterState) -> None:
     if not character.spellcasting_ability:
         initialize_spellcasting(character)
         return
+    # Older persisted payloads could lose lower, fully-spent slot levels while
+    # retaining the higher levels.  Keep current spend untouched, but restore
+    # the authoritative capacity map so long-rest recovery and Arcane Recovery
+    # still know that those levels exist.
+    expected_max = spell_slot_progression(character.character_class, character.level)
+    if expected_max:
+        character.max_spell_slots = {
+            level: max(int(character.max_spell_slots.get(level, 0)), int(capacity))
+            for level, capacity in expected_max.items()
+        }
     if not character.max_spell_slots and character.spell_slots:
         character.max_spell_slots = dict(character.spell_slots)
     # Legacy wizards stored the whole book in known_spells with empty prepared.
