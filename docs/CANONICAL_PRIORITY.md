@@ -3,9 +3,9 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together.
-**Latest pushed tip:** `d70a0cf0` (player-controlled safe-refuge spell preparation with API persistence and clean-path E2E proof; exact product CI result pending)
+**Latest pushed tip:** `49c72691` (level-up choices kept outside turn economy with Mini App reload proof; exact product CI result pending)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
-**Last exact green proof:** run **#2052** (`52469195969`) on `ecaec07c59083491cc6b2210051388d8c7c92a5e`, **success**. That run verifies the context-sync control-plane repair. Product tip `d70a0cf0` is pushed and awaiting its own exact CI result. These are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2054** (`52473185543`) on `abca2aff82ed916ecf5e59b5d3e201ef83479f5d`, **success**. Product tip `49c72691` is pushed and awaiting its own exact CI result. These are build proofs, not Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -31,8 +31,8 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 | 1 | Whole-path coherence from new character to existing campaign consequences | **automated path verified; human/WebView open** — exact CI #2034 passed the clean same-hero journey (the clean-first-run test makes no `/__e2e/` mutation calls) through Chapter One → Green Hand → Echo Ward with reload and persisted consequences. Do not call this human acceptance. |
 | 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
-| 4 | Truthful supported mechanics | **open, bounded** — deferred class features are surfaced honestly in the level-up UI in CZ/EN, and supported cleric preparation is now a real safe-refuge choice. Do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
-| 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation now persists a player choice without consuming a turn; Lite remains free and Normal charges only for delivered paid narration. The complete player-facing level-up and billing/fallback path still needs one integrated acceptance pass. |
+| 4 | Truthful supported mechanics | **open, bounded** — deferred class features are surfaced honestly in the level-up UI in CZ/EN, supported cleric preparation is a real safe-refuge choice, and valid level-up choices now avoid consuming a turn. Do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
+| 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free and Normal charges only for delivered paid narration. The complete player-facing level-up and billing/fallback path still needs one integrated acceptance pass. |
 
 ## What is actually done
 
@@ -40,6 +40,7 @@ Pending CI blocks a push, not safe local product work. Context-sync is bookkeepi
 - Chapter One, Green Hand, and Echo Ward content run on the same persistent engine. The nine Chapter One location plates are wired and covered by automated asset-load checks.
 - The known combat/inventory P0 family (invalid action spending, bolts, weapon properties, damage types, Spare the Dying, locked-route display, and progression turn sequencing) has targeted regression evidence; it is not a reason to reopen those slices without a new regression.
 - Safe-refuge spell preparation is now a modeled player choice for supported clerics: the same contract is exposed by intent, engine/API facts, mobile UI, persistence/reload, and CZ/EN tests; invalid choices do not spend a turn.
+- Valid wizard spellbook, ASI and rogue Expertise choices are configuration decisions rather than gameplay turns; engine, API counter behavior, and the real Mini App reload path now preserve `turn_count`.
 - Local frontend proof on the current worktree is **137 test files / 1277 tests passed**, plus typecheck, production build, and the clean-path evidence above. This proves automation, not human acceptance.
 
 ## Representative closed-alpha gate

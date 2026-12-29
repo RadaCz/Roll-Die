@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`d70a0cf0`** (`feat: make safe-refuge spell preparation player-controlled`); exact product CI is **pending**. The prerequisite context-sync repair `ecaec07c` is verified by exact CI **#2052 success**. |
-| **Product HEAD** | The latest pushed tip includes the player-controlled safe-refuge spell preparation slice plus the previously verified context-sync control-plane repair. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
+| **Origin tip** | **`49c72691`** (`fix: keep level-up choices outside turn economy`); exact product CI is **pending**. The prerequisite docs re-baseline `abca2aff` is verified by exact CI **#2054 success**. |
+| **Product HEAD** | The latest pushed tip includes the progression-economy correction on top of the player-controlled safe-refuge spell preparation slice and the verified context-sync control-plane repair. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Exact run **#2052** (`52469195969`) on `ecaec07c59083491cc6b2210051388d8c7c92a5e` is **success**. The current product tip `d70a0cf0` has been pushed and is not yet verified; do not call it green. |
+| **CI (exact SHA)** | Exact run **#2054** (`52473185543`) on `abca2aff82ed916ecf5e59b5d3e201ef83479f5d` is **success**. The current product tip `49c72691` has been pushed and is not yet verified; do not call it green. |
 | **Local CPE evidence** | Frontend **137 files / 1276 tests passed**, typecheck and production build passed; E2E harness validation reports **0 errors / 0 warnings**. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
@@ -25,6 +25,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 **Evidence:** targeted backend and frontend contracts passed; full local backend passed **4200**, **6 skipped** (the only warning came from deliberately disabling pytest's cache provider); frontend matrix passed **137 files / 1277 tests**, typecheck and production build passed; clean API/persistence E2E `cleric-prepared-spells.spec.ts` passed **1/1** with harness validation **0 errors / 0 warnings**. Exact CI for `d70a0cf0` remains pending.
 
 **Boundary:** this closes one supported progression mechanic, not the entire level-up system or all SRD spell catalog. Deferred mechanics remain explicitly deferred.
+
+### Current product slice — level-up choices and turn economy
+
+**Shipped locally and pushed:** wizard spellbook choices, fighter ASI and rogue Expertise are configuration decisions, not additional adventure turns. Valid choices still persist their mechanical result and journal confirmation, but do not increment `total_turns` or API `turn_count` and do not charge Adventure Mana. The existing Mini App ASI flow now asserts the same value after a cold reload.
+
+**Evidence:** focused progression/action suite **63 passed**; E2E typecheck passed; real Mini App level-up flow **1/1 passed** with harness validation **0 errors / 0 warnings**, including reload and unchanged `turn_count`. Exact CI for `49c72691` remains pending.
 
 **Authority boundary:** the historical entries below are chronology only. The only active order is [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); do not select work from old rows, old handoffs, or archive text.
 

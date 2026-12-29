@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T08:18:00Z · **origin tip:** `d70a0cf0` (safe-refuge spell preparation, exact product CI pending) · **local worktree:** user WIP remains unstaged; read Git HEAD directly · **last exact green:** **#2052** on `ecaec07c`
+**Last updated:** 2026-12-29T08:41:00Z · **origin tip:** `49c72691` (level-up choices outside turn economy, exact product CI pending) · **local worktree:** user WIP remains unstaged; read Git HEAD directly · **last exact green:** **#2054** on `abca2aff`
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is being finalized in the current docs slice; Phase 1 #4/#5 are the next product rows after the process boundary. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Exact run **#2052** (`52469195969`) on `ecaec07c` is green. Product tip `d70a0cf0` is pushed but its exact-SHA result is pending. This is build evidence, not a product-quality or Telegram acceptance claim.
+**CI (`ci.yml`):** Exact run **#2054** (`52473185543`) on `abca2aff` is green. Product tip `49c72691` is pushed but its exact-SHA result is pending. This is build evidence, not a product-quality or Telegram acceptance claim.
 
 ## Alive (ships / active)
 
@@ -13,6 +13,7 @@
 - Identity/narration (`1868d775`), mobile scene/risk first-fold repair (`34ba4d00`), and Quest Chronicle phase alignment (`9effd599`) are pushed and covered by exact-CI #2034 (`9801aafd`). The clean same-hero journey through Chapter One → Green Hand → Echo Ward is automated evidence only; WebView/human acceptance remains open.
 - Closed alpha remains Lite-first. Normal/provider, Railway, and physical Telegram evidence are not locally interchangeable with Chromium tests.
 - Supported cleric spell preparation is now modeled end-to-end through the safe-refuge path; broader level-up choices and deferred SRD mechanics remain open or deferred according to the canonical priority.
+- Wizard spellbook, fighter ASI and rogue Expertise choices now preserve turn economy through engine/API/UI/reload; broader progression and deferred SRD mechanics remain open or deferred according to the canonical priority.
 
 ## Dead / at risk
 
