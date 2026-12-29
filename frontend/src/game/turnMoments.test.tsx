@@ -410,4 +410,54 @@ describe('LevelUpModal rogue expertise', () => {
     expect(screen.getByText('Maximum HP increased by 5.')).toBeInTheDocument();
     expect(screen.getByText('New abilities: Expertise (choose two more proficient skills).')).toBeInTheDocument();
   });
+
+  it('explains how a newly gained modeled class feature works', () => {
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={{ level: 2, hpGained: 6, classFeatures: ['Action Surge'] }}
+          character={character({
+            character_class: 'fighter',
+            level: 2,
+            fighting_style: 'defense',
+            action_surge_available: true,
+          })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('region', { name: 'How the new abilities work' })).toBeInTheDocument();
+    expect(screen.getByText(/Take one additional action this turn \(once per short rest\)/)).toBeInTheDocument();
+    expect(screen.getByText('Ready')).toBeInTheDocument();
+  });
+
+  it('localizes the same modeled feature explanation in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    render(
+      <LocaleProvider>
+        <LevelUpModal
+          notice={{ level: 2, hpGained: 6, classFeatures: ['Action Surge'] }}
+          character={character({
+            character_class: 'fighter',
+            level: 2,
+            pending_ability_score_improvement: false,
+            fighting_style: 'defense',
+            action_surge_available: true,
+          })}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
+          onDismiss={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('region', { name: 'Jak nové schopnosti fungují' })).toBeInTheDocument();
+    expect(screen.getByText(/Proveď jednu další akci v tomto tahu/)).toBeInTheDocument();
+  });
 });

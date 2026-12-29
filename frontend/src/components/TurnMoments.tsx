@@ -12,6 +12,7 @@ import {
   abilityModifier,
   type AbilityKey,
 } from '../character/characterSheet';
+import { classFeatureLines } from '../character/classFeatures';
 import { displayCreature, presentEngineEventLine } from '../i18n/gameDisplay';
 import { displaySpellDescription, displaySpellName } from '../spells/spellDisplay';
 import { ShareButton } from './ShareButton';
@@ -94,6 +95,34 @@ export function LevelUpModal({
   const choiceScreenFeatures = notice?.classFeatures
     ?.filter(feature => feature !== 'Ability Score Improvement (choose +2 or +1/+1)')
     .map(feature => t(feature)) ?? [];
+  const modeledFeatureLines = classFeatureLines(character, value => value);
+  const gainedFeatureDetails = notice?.classFeatures
+    ?.map(feature => {
+      const baseFeature = feature.split(' (', 1)[0].trim();
+      const line = modeledFeatureLines
+        .find(candidate => candidate.label === baseFeature || feature.startsWith(`${candidate.label} (`));
+      if (!line || (!line.detail && !line.status)) return null;
+      return {
+        label: t(line.label),
+        detail: line.detail ? t(line.detail) : null,
+        status: line.status ? t(line.status) : null,
+      };
+    })
+    .filter((line): line is { label: string; detail: string | null; status: string | null } => line !== null) ?? [];
+  const gainedFeatureDetailsBlock = gainedFeatureDetails.length > 0 ? (
+    <div className="level-up-feature-details" role="region" aria-label={t('How the new abilities work')}>
+      <p className="turn-moment-feature-heading">{t('How the new abilities work')}</p>
+      <ul>
+        {gainedFeatureDetails.map(feature => (
+          <li key={feature.label}>
+            <strong>{feature.label}</strong>
+            {feature.detail ? ` — ${feature.detail}` : null}
+            {feature.status ? <span className="turn-moment-feature-status">{feature.status}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
 
   const changeMode = (nextMode: 'focused' | 'balanced') => {
     if (mode === nextMode) return;
@@ -207,6 +236,7 @@ export function LevelUpModal({
               {t('Spell slots: {summary}.').replace('{summary}', notice.spellSlotSummary)}
             </p>
           ) : null}
+          {gainedFeatureDetailsBlock}
           {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           {pendingFollowUpChoice && <p className="turn-moment-body turn-moment-muted">{pendingFollowUpChoice}</p>}
           <p className="ability-choice-progress" aria-live="polite">
@@ -270,6 +300,7 @@ export function LevelUpModal({
               {t('New abilities: {list}.').replace('{list}', choiceScreenFeatures.join(', '))}
             </p>
           )}
+          {gainedFeatureDetailsBlock}
           {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
           <p className="ability-choice-progress" aria-live="polite">
             {t('Choose two different skills.')} {selectedSkills.length}/2
@@ -322,6 +353,7 @@ export function LevelUpModal({
               {t('New abilities: {list}.').replace('{list}', choiceScreenFeatures.join(', '))}
             </p>
           )}
+          {gainedFeatureDetailsBlock}
           {newSpells.length > 0 && (
             <p className="turn-moment-body">
               {t(spellAcquisitionCopy).replace('{list}', newSpells.join(', '))}
@@ -470,6 +502,7 @@ export function LevelUpModal({
             {t('New abilities: {list}.').replace('{list}', classFeatures.join(', '))}
           </p>
         ) : null}
+        {gainedFeatureDetailsBlock}
         {deferredFeatureLine && <p className="turn-moment-body turn-moment-muted">{deferredFeatureLine}</p>}
         {newSpells.length > 0 && (
           <p className="turn-moment-body">

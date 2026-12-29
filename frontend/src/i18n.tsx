@@ -1606,6 +1606,7 @@ const cs: Record<string, string> = {
   'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v posledním bezpečném úkrytu.',
   'Maximum HP increased by {amount}.': 'Maximální životy se zvýšily o {amount}.',
   'New abilities: {list}.': 'Nové schopnosti: {list}.',
+  'How the new abilities work': 'Jak nové schopnosti fungují',
   'Not modeled in this alpha: {list}.': 'V této alfě bez modelu: {list}.',
   'Arcane Tradition': 'Tradice magie',
   'Coming later: {list}.': 'Připravuje se: {list}.',

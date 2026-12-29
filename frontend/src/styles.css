@@ -4442,6 +4442,43 @@ summary:focus-visible {
   line-height: 1.5;
 }
 
+.level-up-feature-details {
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+}
+
+.turn-moment-feature-heading {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.level-up-feature-details ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.level-up-feature-details li + li {
+  margin-top: 6px;
+}
+
+.level-up-feature-details strong {
+  color: var(--text);
+}
+
+.turn-moment-feature-status {
+  display: block;
+  color: var(--gold);
+  font-size: 0.82rem;
+}
+
 .turn-moment-card .primary {
   margin-top: 6px;
   width: 100%;

@@ -27,12 +27,14 @@ export function classFeatureLines(character: Character, t: (value: string) => st
     lines.push({
       key: 'second_wind',
       label: t('Second Wind'),
+      detail: t('Bonus action: recover 1d10 + level HP (once per rest).'),
       status: readyOrSpent(character.second_wind_available, t, 'Spent until rest'),
     });
     if (level >= 2) {
       lines.push({
         key: 'action_surge',
         label: t('Action Surge'),
+        detail: t('Take one additional action this turn (once per short rest).'),
         status: readyOrSpent(character.action_surge_available, t, 'Spent until short rest'),
       });
     }
