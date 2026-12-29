@@ -5,7 +5,7 @@ import {
   shouldReleaseRetainForVictoryJournal,
   type CombatVictoryRewards,
 } from '../combat/combatOutcome';
-import type { Character } from '../types';
+import type { Character, Spell } from '../types';
 import {
   ABILITY_KEYS,
   ABILITY_LABEL_KEYS,
@@ -13,7 +13,7 @@ import {
   type AbilityKey,
 } from '../character/characterSheet';
 import { displayCreature, presentEngineEventLine } from '../i18n/gameDisplay';
-import { displaySpellName } from '../spells/spellDisplay';
+import { displaySpellDescription, displaySpellName } from '../spells/spellDisplay';
 import { ShareButton } from './ShareButton';
 import {
   buildLevelUpShareMessage,
@@ -39,6 +39,7 @@ export function LevelUpModal({
   character,
   busy,
   choiceSaving,
+  spells = [],
   onChoose,
   onDismiss,
 }: {
@@ -46,6 +47,7 @@ export function LevelUpModal({
   character: Character;
   busy: boolean;
   choiceSaving: boolean;
+  spells?: Spell[];
   onChoose: (action: string) => void;
   onDismiss: () => void;
 }) {
@@ -68,6 +70,7 @@ export function LevelUpModal({
     ? t('Choose one spell.')
     : t('Choose two different spells.');
   const spellChoiceIdentity = `${spellChoicePending ? 'pending' : 'idle'}:${spellChoiceCount}:${spellChoiceOptions.join('\u0001')}`;
+  const spellReference = new Map(spells.map(spell => [spell.name, spell]));
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
@@ -212,20 +215,27 @@ export function LevelUpModal({
           <div className="ability-choice-grid" role="group" aria-label={t('New wizard spells')}>
             {spellChoiceOptions.map(spell => {
               const selectedSpell = selectedSpells.includes(spell);
+              const reference = spellReference.get(spell);
+              const displayedName = displaySpellName(spell, locale, t);
+              const description = reference
+                ? displaySpellDescription(reference.name, reference.text, locale)
+                : t('This spell has a modeled effect in the current alpha.');
               return (
                 <button
                   key={spell}
                   type="button"
                   className={`ability-choice-option${selectedSpell ? ' selected' : ''}`}
                   data-spell={spell}
+                  aria-label={displayedName}
                   aria-pressed={selectedSpell}
                   disabled={busy}
                   onClick={() => toggleSpell(spell)}
                 >
                   <span className="ability-choice-option-head">
-                    <span>{displaySpellName(spell, locale, t)}</span>
+                    <span>{displayedName}</span>
                     {selectedSpell ? <small>{t('Selected')}</small> : null}
                   </span>
+                  <span className="ability-choice-option-detail">{description}</span>
                 </button>
               );
             })}

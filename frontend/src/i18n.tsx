@@ -1556,6 +1556,8 @@ const cs: Record<string, string> = {
   'Choose one spell.':
     'Vyber jedno kouzlo.',
   'New wizard spells': 'Nová kouzla čaroděje',
+  'This spell has a modeled effect in the current alpha.':
+    'Toto kouzlo má v této alphě skutečný herní účinek.',
   'Apply spellbook choices': 'Potvrdit kouzla v grimoáru',
   'Apply expertise':
     'Použít odbornost',

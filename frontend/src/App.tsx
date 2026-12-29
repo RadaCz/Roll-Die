@@ -1700,6 +1700,7 @@ function AppContent() {
           character={character}
           busy={busy}
           choiceSaving={abilityChoiceSaving}
+          spells={spells}
           onChoose={action => { void takeAction(action); }}
           onDismiss={() => setLevelUpNotice(null)}
         />

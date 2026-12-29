@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { LevelUpModal } from '../components/TurnMoments';
-import type { Character } from '../types';
+import type { Character, Spell } from '../types';
 import { noticeFromLevelUp } from './turnMoments';
 
 const character = (overrides: Partial<Character> = {}): Character => ({
@@ -23,6 +23,13 @@ const character = (overrides: Partial<Character> = {}): Character => ({
   ...overrides,
 } as Character);
 
+const wizardSpellCatalog: Spell[] = [
+  { name: 'Magic Missile', level: 1, school: 'evocation', range: '120 feet', text: 'Three darts of magical force strike their targets.', effect_modeled: true },
+  { name: 'Shield', level: 1, school: 'abjuration', range: 'Self', text: 'A shimmering barrier protects you.', effect_modeled: true },
+  { name: 'Sleep', level: 1, school: 'enchantment', range: '90 feet', text: 'Creatures fall into a magical slumber.', effect_modeled: true },
+  { name: 'Mage Armor', level: 1, school: 'abjuration', range: 'Touch', text: 'Protective magic hardens your defenses.', effect_modeled: true },
+];
+
 function renderChoice(hero = character(), locale: 'en' | 'cs' = 'en') {
   localStorage.setItem('app_locale', locale);
   const onChoose = vi.fn();
@@ -34,6 +41,7 @@ function renderChoice(hero = character(), locale: 'en' | 'cs' = 'en') {
         character={hero}
         busy={false}
         choiceSaving={false}
+        spells={wizardSpellCatalog}
         onChoose={onChoose}
         onDismiss={onDismiss}
       />
@@ -158,6 +166,21 @@ describe('LevelUpModal ability improvement', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Potvrdit kouzla v grimoáru' }));
 
     expect(onChoose).toHaveBeenCalledWith('Nauč se kouzla: Magic Missile a Shield');
+  });
+
+  it('explains each offered wizard spell before the player commits', () => {
+    renderChoice(character({
+      character_class: 'wizard',
+      level: 2,
+      pending_ability_score_improvement: false,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Magic Missile', 'Shield', 'Sleep', 'Mage Armor'],
+      pending_spell_choice_count: 2,
+    }));
+
+    expect(screen.getByText('Three darts of magical force strike their targets.')).toBeInTheDocument();
+    expect(screen.getByText('A shimmering barrier protects you.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Magic Missile' })).toHaveAttribute('data-spell', 'Magic Missile');
   });
 
   it('explains the persisted follow-up choice when spellbook and ASI are both pending', () => {
