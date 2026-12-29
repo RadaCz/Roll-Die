@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-28T23:45:14Z |
-| **origin tip (`agent/nightly-development`)** | **`9801aafddb19b6067fda2854669402b92bfce922`** |
-| **local product tip** | **`9801aafddb19b6067fda2854669402b92bfce922`** (Quest Chronicle phase alignment + active state refresh) |
-| **CI (`ci.yml`)** | Run **#2034** — `head_sha` **`9801aafddb19b6067fda2854669402b92bfce922`** — **success** (run `52408349101`). |
+| **Last updated (UTC)** | 2026-12-29T00:00:00Z |
+| **origin tip (`agent/nightly-development`)** | **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** |
+| **local product tip** | **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** (state/schema authority alignment) |
+| **CI (`ci.yml`)** | Product tip **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** — run **#2041** success; docs tip **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** — exact run not yet recorded. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -52,12 +52,12 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 | Cite | Item | Status |
 |------|------|--------|
-| **Phase 0** | Documentation/product re-baseline | **done** — `f98b604b`; no parallel queue or authority was introduced |
+| **Phase 0** | Documentation/product re-baseline | **done** — `f98b604b`, `b4787296`, `7cbbb2e5`; no parallel queue or authority was introduced |
 | **Phase 1 #1** | Clean organic consequence path in the existing campaign | **automated evidence green; human/WebView open** — #2034 includes the clean same-hero journey through Chapter One → Green Hand → Echo Ward, with reload/consequence assertions and no harness mutation in its clean-first-run test |
 | **Phase 1 #2** | Onboarding identity and orientation | **done / CI-validated** — `1868d775` carries saved identity into the first Lite/Normal narration context; covered by #2033 |
 | **Phase 1 #3** | Mobile scene/action first-fold readability | **done / CI-validated** — `34ba4d00` keeps immediate risk in the short-phone first fold; covered by #2033 |
 | **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
-| cross | CI on origin tip | **#2033** on `34ba4d00` **success** (run `52404256346`) |
+| cross | CI on product tip | **#2041** on `f9032c0d` **success** (run `52444924337`); docs tip `7cbbb2e5` pending exact-SHA verification |
 | release | Railway + Telegram Android/iOS + unguided players | **not verified** — release evidence, not daily coding queue |
 
 ---
