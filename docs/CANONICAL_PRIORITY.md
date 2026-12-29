@@ -3,9 +3,10 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
-**Latest pushed tip:** `df24d936e030b2bdade84aa338ef4bee4f5a5840` (`fix: reject unavailable npc dialogue without turn cost`)
+**Latest pushed tip:** `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9` (`fix: prevent stale level-up overlay from reopening`)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative. This file is the only active execution list; live snapshots may retain chronology but cannot override it.
-**Last exact green proof:** run **#2065** (`52502361547`) on `df24d936e030b2bdade84aa338ef4bee4f5a5840`, **success**. These are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2068** (`52511814382`) on `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9`, **success**. These are build proofs, not Telegram or human acceptance.
+**Current CI boundary:** run **#2068** (`52511814382`) on `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9` is **terminal success**; this still does not prove Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -30,10 +31,10 @@ This is the single current classification. A source not listed as an active auth
 
 ### Re-baseline checks
 
-- **Reviewed for role and conflict:** `AGENTS.md`, `design/GDD.md`, `AGENT_CONTRACT.md`, `docs/RULESET_AUTHORITY.md`, `docs/CANONICAL.md`, `docs/DOC_TRUTH_MAP.md`, `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/RADA_BUILD_QUEUE.md`, scoped gameplay/UI/deployment SOTs, CI/context-sync workflows, and the historical archive/index.
+- **Reviewed for role and conflict:** `AGENTS.md`, `design/GDD.md`, `AGENT_CONTRACT.md`, `docs/RULESET_AUTHORITY.md`, `CANONICAL.md`, `docs/DOC_TRUTH_MAP.md`, `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/RADA_BUILD_QUEUE.md`, scoped gameplay/UI/deployment SOTs, CI/context-sync workflows, and the historical archive/index.
 - **Resolved authority conflict:** `CANONICAL_PRIORITY.md` is the only “what next” source. `RADA_BUILD_QUEUE.md`, old execution ladders, handoffs, sprint files, and docs-buffer are explicitly detail/history and cannot reorder work.
 - **Preserved durable lessons:** keep one engine and one persistent state; never let narrator text imply an unmodeled mechanic; invalid actions must not spend economy/history; every player-facing mechanic needs success/failure, reload, CZ/EN and UI truth; automated E2E is not Telegram or human acceptance; context-sync is bookkeeping, not a product gate.
-- **Current evidence boundary:** exact CI #2063 is green on the current tip. Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
+- **Current evidence boundary:** exact CI #2068 is green on `f0753acf`; Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
 
 ## Phase 0 — baseline and operating truth (required before new product features)
 
@@ -41,7 +42,7 @@ This is the single current classification. A source not listed as an active auth
 |---|---|---|
 | Reconcile active documentation and product state | **done** | The active roles, GDD scope, state/evidence, queue detail, and historical boundaries were reviewed together; this file remains the sole execution list. |
 | Preserve the single authoritative engine and persistent state | **done** | Existing engine/API/persistence contracts remain the implementation authority; no second engine or parallel memory system. |
-| Context-sync feedback loop | **closed / verified** | `079cfc52` covers the workflow's three `GH_TOKEN` exports, `df4d46cf` accepts the current context-table format, and `ecaec07c` removes automatic completion→dispatch looping. Exact CI **#2052** on that SHA and the current exact CI **#2056** are green. Keep it manual/bookkeeping-only; do not make it a product gate. |
+| Context-sync feedback loop | **closed / verified** | `079cfc52` covers the workflow's three `GH_TOKEN` exports, `df4d46cf` accepts the current context-table format, and `ecaec07c` removes automatic completion→dispatch looping. Exact CI **#2052** on that SHA and the later branch proof **#2056** were green. Keep it manual/bookkeeping-only; do not make it a product gate. |
 | Dirty local WIP and diagnostics | **protected** | Do not stage or delete user WIP, `.agent/docs-buffer/**`, temporary E2E files, caches, or competitor reference images. |
 
 ## Phase 1 — representative player experience (next after this baseline)
