@@ -2,10 +2,10 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together; current tip evidence refreshed after the progression slice.
-**Latest pushed tip:** `e70bcfeb301d4f4a62f3d8b041d98a683be5ecfd` (`docs: record progression economy baseline`)
+**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries reviewed together; current tip evidence refreshed through the progression and spell-clarity slices.
+**Latest pushed tip:** `1611c529667e742408d1b6505558cc879e27f995` (`feat: show spell effects in play picker`)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative; this docs-only snapshot does not self-chase its own commit SHA.
-**Last exact green proof:** run **#2056** (`52478182224`) on `e70bcfeb301d4f4a62f3d8b041d98a683be5ecfd`, **success**. These are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2060** (`52488056685`) on `1611c529667e742408d1b6505558cc879e27f995`, **success**. These are build proofs, not Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
