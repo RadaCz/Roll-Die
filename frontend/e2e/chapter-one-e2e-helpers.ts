@@ -399,6 +399,7 @@ export type CharacterSnapshot = {
   character_class?: string;
   level: number;
   xp?: number;
+  turn_count?: number;
   gold?: number;
   hp?: number;
   max_hp?: number;

@@ -211,6 +211,7 @@ class ProgressionSurface:
             True,
             level_up_facts=deferred_facts or choice_facts,
             costs_adventure_mana=False,
+            counts_as_turn=False,
         )
 
     def choose_ability_score_improvement(
@@ -340,6 +341,7 @@ class ProgressionSurface:
             True,
             level_up_facts=facts,
             costs_adventure_mana=False,
+            counts_as_turn=False,
         )
 
     def choose_expertise_skills(
@@ -419,6 +421,7 @@ class ProgressionSurface:
             True,
             level_up_facts=facts,
             costs_adventure_mana=False,
+            counts_as_turn=False,
         )
 
     def grant_xp(self, character: CharacterState, amount: int) -> tuple[list[str], dict]:

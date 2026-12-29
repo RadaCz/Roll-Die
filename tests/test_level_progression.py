@@ -87,6 +87,56 @@ def test_wizard_level_up_persists_a_real_spellbook_choice_and_blocks_other_turns
     assert any("grimoáru" in event for event in result.events)
 
 
+def test_valid_level_up_choices_do_not_consume_adventure_turns():
+    from app.engine.class_features import remaining_expertise_candidates
+
+    wizard_game, wizard = _hero("wizard", seed=31)
+    wizard.xp = XP_THRESHOLD
+    wizard_game._level_up(wizard)
+    wizard.total_turns = 11
+    wizard.turn_count = 7
+    wizard_choices = wizard.pending_spell_choice_options[:wizard.pending_spell_choice_count]
+    wizard_result, _ = wizard_game.resolve_action(
+        wizard,
+        f"Learn spells: {' and '.join(wizard_choices)}",
+        None,
+    )
+    assert wizard_result.state_changed and not wizard_result.action_rejected
+    assert wizard_result.counts_as_turn is False
+    assert wizard.total_turns == 11
+    assert wizard.turn_count == 7
+
+    fighter_game, fighter = _hero("fighter", seed=32)
+    fighter.xp = XP_THRESHOLD * 4
+    fighter_game._grant_xp(fighter, 0)
+    assert fighter.pending_ability_score_improvement is True
+    fighter.total_turns = 13
+    fighter.turn_count = 9
+    fighter_result, _ = fighter_game.resolve_action(fighter, "Improve Strength by 2", None)
+    assert fighter_result.state_changed and not fighter_result.action_rejected
+    assert fighter_result.counts_as_turn is False
+    assert fighter.total_turns == 13
+    assert fighter.turn_count == 9
+
+    rogue_game, rogue = _hero("rogue", seed=33)
+    _level_up_to(rogue_game, rogue, 5)
+    rogue.xp += XP_THRESHOLD
+    rogue_game._grant_xp(rogue, 0)
+    assert rogue.pending_expertise_choice is True
+    expertise_choices = remaining_expertise_candidates(rogue)[:2]
+    rogue.total_turns = 17
+    rogue.turn_count = 12
+    rogue_result, _ = rogue_game.resolve_action(
+        rogue,
+        f"Gain expertise in {expertise_choices[0]} and {expertise_choices[1]}",
+        None,
+    )
+    assert rogue_result.state_changed and not rogue_result.action_rejected
+    assert rogue_result.counts_as_turn is False
+    assert rogue.total_turns == 17
+    assert rogue.turn_count == 12
+
+
 def test_wizard_spellbook_offer_can_finish_with_one_remaining_choice():
     from app.engine.spells import offer_wizard_level_up_spells, unlocked_auto_spell_candidates
 

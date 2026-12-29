@@ -101,6 +101,7 @@ test('player chooses a level-four improvement in Mini App and it survives reload
   const before = await fetchCharacterState(request, token, characterId!);
   expect(before.level).toBeGreaterThanOrEqual(4);
   expect(before.pending_ability_score_improvement).toBe(true);
+  const turnsBeforeChoice = before.turn_count;
   const wisdomBefore = before.abilities?.wisdom ?? 10;
   const dexterityBefore = before.abilities?.dexterity ?? 10;
 
@@ -125,6 +126,7 @@ test('player chooses a level-four improvement in Mini App and it survives reload
   expect(applied.pending_ability_score_improvement).toBe(false);
   expect(applied.abilities?.wisdom).toBe(wisdomBefore + 1);
   expect(applied.abilities?.dexterity).toBe(dexterityBefore + 1);
+  expect(applied.turn_count).toBe(turnsBeforeChoice);
 
   await page.reload();
   await expect(page.locator('.ability-choice-card')).toHaveCount(0, { timeout: 60_000 });
@@ -132,4 +134,5 @@ test('player chooses a level-four improvement in Mini App and it survives reload
   expect(reloaded.pending_ability_score_improvement).toBe(false);
   expect(reloaded.abilities?.wisdom).toBe(wisdomBefore + 1);
   expect(reloaded.abilities?.dexterity).toBe(dexterityBefore + 1);
+  expect(reloaded.turn_count).toBe(turnsBeforeChoice);
 });
