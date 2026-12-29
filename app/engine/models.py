@@ -137,6 +137,9 @@ class TurnResult:
     costs_adventure_mana: bool = True
     # Combat/economy denial before a roll or spend — must not journal (spec B1 / audit N5).
     action_rejected: bool = False
+    # Configuration changes such as daily spell preparation are journaled but
+    # do not advance the adventure clock or campaign turn counters.
+    counts_as_turn: bool = True
 
 
 def combat_action_denied(action: str, events: list[str] | str, **kwargs) -> TurnResult:

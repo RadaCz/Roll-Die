@@ -50,6 +50,43 @@ const composerBase = {
   narrationStatus: null as 'narrated' | 'fallback' | null,
 };
 
+it('lets a caster choose a modeled prepared loadout at a safe refuge', () => {
+  const onAction = vi.fn();
+  const preparationHero: Character = {
+    ...hero,
+    spell_preparation: {
+      can_prepare: true,
+      class: 'wizard',
+      available: ['Magic Missile', 'Shield'],
+      selected: ['Magic Missile'],
+      budget: 1,
+      domain_always_prepared: [],
+    },
+  };
+  render(
+    <LocaleProvider>
+      <ActionComposer
+        {...composerBase}
+        character={preparationHero}
+        spells={[...spells, { ...spells[0], name: 'Shield' }]}
+        events={[]}
+        locations={[]}
+        busy={false}
+        onAction={onAction}
+        onOpenSheet={() => {}}
+      />
+    </LocaleProvider>,
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Play actions' }));
+  fireEvent.click(screen.getByRole('button', { name: /Prepare spells|Připravit kouzla/ }));
+  expect(screen.getByTestId('prepared-spell-picker')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Magic Missile/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Shield/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Save prepared spells|Uložit připravená kouzla/ }));
+  expect(onAction).toHaveBeenCalledWith('prepare spells: Shield');
+});
+
 function renderComposer(
   character: Character = { ...hero, spell_slots: { '1': 2 } },
   availableSpells: Spell[] = spells,

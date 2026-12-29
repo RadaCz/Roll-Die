@@ -551,7 +551,7 @@ class GameEngine:
     def resolve_action(self, character: CharacterState, action: str, monster: MonsterState | None) -> tuple[TurnResult, MonsterState | None]:
         self._begin_turn_resolution()
         result, out_monster = self._resolve_action_core(character, action, monster)
-        if result.state_changed:
+        if result.state_changed and result.counts_as_turn:
             character.total_turns = getattr(character, "total_turns", 0) + 1
         result = self._finalize_turn_result(result, character=character, monster=out_monster)
         return result, out_monster

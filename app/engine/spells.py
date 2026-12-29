@@ -168,6 +168,104 @@ def prepared_budget_count(character: CharacterState) -> int:
     )
 
 
+def spell_preparation_facts(character: CharacterState) -> dict:
+    """Return the bounded, player-facing daily preparation contract.
+
+    The list intentionally contains only spells the current engine can resolve.
+    Cantrips and cleric domain spells are not selectable daily slots: they stay
+    available as part of the class rules already implemented by the engine.
+    """
+    character_class = str(character.character_class or "").casefold()
+    can_prepare = character_class in PREPARED_CASTERS | SPELLBOOK_CASTERS and bool(
+        character.max_spell_slots
+    )
+    if not can_prepare:
+        return {
+            "can_prepare": False,
+            "class": character_class,
+            "available": [],
+            "selected": [],
+            "budget": 0,
+            "domain_always_prepared": [],
+        }
+
+    domain = _life_domain_prepared_names(character)
+    if character_class in SPELLBOOK_CASTERS:
+        pool = list(character.known_spells or [])
+        available = [
+            name for name in pool
+            if (spell_level(name) or 0) > 0 and spell_is_auto_playable(name)
+        ]
+        budget = wizard_prepared_limit(character)
+    else:
+        available = [
+            name for name in unlocked_auto_spell_candidates(character)
+            if (spell_level(name) or 0) > 0 and name not in domain
+        ]
+        budget = _prepared_spell_limit(character)
+
+    available = list(dict.fromkeys([*available, *(
+        name for name in (character.prepared_spells or [])
+        if (
+            (spell_level(name) or 0) > 0
+            and name not in domain
+            and spell_is_auto_playable(name)
+        )
+    )]))
+    selected = list(dict.fromkeys(
+        name for name in (character.prepared_spells or [])
+        if (
+            (spell_level(name) or 0) > 0
+            and name not in domain
+            and spell_is_auto_playable(name)
+        )
+    ))
+    return {
+        "can_prepare": True,
+        "class": character_class,
+        "available": available,
+        "selected": selected,
+        "budget": budget,
+        "domain_always_prepared": sorted(domain),
+    }
+
+
+def apply_prepared_spell_choice(
+    character: CharacterState,
+    choices: tuple[str, ...],
+) -> tuple[bool, str, dict]:
+    """Validate and persist a complete prepared list without spending a turn."""
+    facts = spell_preparation_facts(character)
+    if not facts["can_prepare"]:
+        return False, "This class does not prepare spells at a refuge.", facts
+
+    by_name = {str(name).casefold(): str(name) for name in facts["available"]}
+    canonical = [by_name.get(str(choice).casefold()) for choice in choices]
+    if any(name is None for name in canonical):
+        return False, "Choose only modeled spells from the available preparation list.", facts
+    if len(canonical) != int(facts["budget"]):
+        return (
+            False,
+            f"Choose exactly {facts['budget']} leveled spell(s) for this day's preparation.",
+            facts,
+        )
+    if len(set(canonical)) != len(canonical):
+        return False, "Each prepared spell can be chosen only once.", facts
+
+    cantrips = [name for name in (character.prepared_spells or []) if (spell_level(name) or 0) == 0]
+    desired = list(dict.fromkeys([
+        *cantrips,
+        *facts["domain_always_prepared"],
+        *(name for name in canonical if name is not None),
+    ]))
+    if desired == list(character.prepared_spells or []):
+        return False, "Those spells are already prepared.", facts
+
+    character.prepared_spells = desired
+    updated = spell_preparation_facts(character)
+    return True, "Your prepared spells are set for the next adventure.", updated
+
+
 def grant_srd_cantrips(character: CharacterState) -> list[str]:
     """Grant remaining modeled cantrips at cleric/wizard levels 4 and 10."""
     limit = cantrips_known_limit(character.character_class, character.level)

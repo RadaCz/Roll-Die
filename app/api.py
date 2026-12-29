@@ -39,6 +39,9 @@ from .time_utils import utc_now
 
 def character_api_payload(character: CharacterState) -> dict:
     payload = enrich_character_dict(character)
+    from .engine.spells import spell_preparation_facts
+
+    payload["spell_preparation"] = spell_preparation_facts(character)
     from .director.scene_package import build_scene_package
 
     package = build_scene_package(character)
@@ -1963,7 +1966,8 @@ async def commit_action_turn(
                 session.add(event)
                 await session.flush()
                 event_id = event.id
-                character.turn_count += 1
+                if result.counts_as_turn:
+                    character.turn_count += 1
                 from app.campaign_facts import stamp_campaign_fact_provenance
 
                 stamp_campaign_fact_provenance(character, event_id)

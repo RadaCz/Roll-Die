@@ -32,6 +32,14 @@ export interface Character {
   max_spell_slots: Record<string, number>;
   known_spells: string[];
   prepared_spells: string[];
+  spell_preparation?: {
+    can_prepare: boolean;
+    class: string;
+    available: string[];
+    selected: string[];
+    budget: number;
+    domain_always_prepared: string[];
+  };
   spellcasting_ability: string;
   invisible?: boolean;
   concentration_spell?: string;

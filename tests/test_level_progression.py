@@ -457,3 +457,56 @@ class TestRunSummaryAndHardcore:
         seed = today_seed()
         assert isinstance(seed, int)
         assert seed > 20200000
+
+
+def test_cleric_can_choose_a_modeled_prepared_loadout_only_at_a_safe_refuge():
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+    from app.engine.spells import spell_preparation_facts
+
+    game, hero = _hero("cleric")
+    facts = spell_preparation_facts(hero)
+    assert facts["can_prepare"] is True
+    assert facts["budget"] > 0
+    replacement = next(name for name in facts["available"] if name not in facts["selected"])
+
+    hero.location = "The Sunken Corridor"
+    before = list(hero.prepared_spells)
+    denied, _ = game.resolve_action(hero, f"prepare spells: {replacement}", None)
+    assert denied.action_rejected is True
+    assert hero.prepared_spells == before
+
+    hero.location = "The Whispering Cellar"
+    chosen = [replacement, *facts["selected"][: max(0, facts["budget"] - 1)]]
+    total_turns = hero.total_turns
+    turn_count = hero.turn_count
+    result, _ = game.resolve_action(hero, f"prepare spells: {' and '.join(chosen)}", None)
+    assert result.state_changed is True
+    assert result.action_rejected is False
+    assert result.costs_adventure_mana is False
+    assert result.counts_as_turn is False
+    assert hero.total_turns == total_turns
+    assert hero.turn_count == turn_count
+    assert result.spell_facts["selected"] == chosen
+
+    reloaded = load_character_state(asdict(hero))
+    assert reloaded.prepared_spells == hero.prepared_spells
+
+
+def test_invalid_prepared_spell_choice_does_not_mutate_or_spend_a_turn():
+    from app.engine.spells import spell_preparation_facts
+
+    game, hero = _hero("cleric")
+    hero.location = "The Shrine of the Forgotten"
+    hero.narration_language = "cs"
+    before = list(hero.prepared_spells)
+    turn_count = hero.turn_count
+    budget = spell_preparation_facts(hero)["budget"]
+    result, _ = game.resolve_action(hero, "prepare spells: not a real spell", None)
+    assert result.action_rejected is True
+    assert result.state_changed is False
+    assert hero.prepared_spells == before
+    assert hero.turn_count == turn_count
+    assert budget > 0
+    assert any("Vyber" in line for line in result.events)

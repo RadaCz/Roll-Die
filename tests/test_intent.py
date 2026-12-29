@@ -221,3 +221,15 @@ def test_spellbook_choice_intent_accepts_english_and_czech_choices():
     cs = parse_action_intent("Nauč se kouzla: Magic Missile a Shield")
     assert cs.kind == SPELL_CHOICE
     assert cs.spell_choices == ("magic missile", "shield")
+
+
+def test_safe_refuge_preparation_choice_is_distinct_from_level_up_learning():
+    from app.engine.intent import PREPARE_SPELLS
+
+    en = parse_action_intent("Prepare spells: Bless and Cure Wounds")
+    assert en.kind == PREPARE_SPELLS
+    assert en.spell_choices == ("bless", "cure wounds")
+
+    cs = parse_action_intent("Připrav kouzla: Bless a Cure Wounds")
+    assert cs.kind == PREPARE_SPELLS
+    assert cs.spell_choices == ("bless", "cure wounds")

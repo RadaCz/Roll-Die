@@ -24,6 +24,7 @@ from .intent import (
     HIDE_COMBAT_PATTERN,
     IMBUE,
     QUEST,
+    PREPARE_SPELLS,
     REJECTED,
     REST,
     SPELL_CHOICE,
@@ -45,7 +46,7 @@ from .service_player_text import (
     unresolved_action_message,
     unresolved_quest_message,
 )
-from .spells import ensure_spellcasting
+from .spells import apply_prepared_spell_choice, ensure_spellcasting
 
 from .service_intent_lexicon import FLEE_DC, HIT_DIE_VERBS, SHORT_REST_VERBS
 
@@ -359,6 +360,83 @@ class ActionRouter:
                 intent.class_feature,
                 monster,
             )
+
+        if intent.kind == PREPARE_SPELLS:
+            from .economy_balance import long_rest_allowed
+
+            cs = player_lang(character) == "cs"
+            if monster is not None or character.in_combat:
+                return TurnResult(
+                    action,
+                    [
+                        "Připravená kouzla nelze měnit během boje."
+                        if cs
+                        else "You cannot change prepared spells while a fight is still raging."
+                    ],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
+            if not long_rest_allowed(character):
+                return TurnResult(
+                    action,
+                    [
+                        (
+                            "Kouzla připravuj jen v bezpečném útočišti: Šeptající sklep, "
+                            "Svatyně nebo Nibův trh."
+                            if cs
+                            else "Prepare spells only at a safe refuge: the Whispering Cellar, "
+                            "the Shrine, or Nib's market."
+                        )
+                    ],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
+            changed, message, facts = apply_prepared_spell_choice(
+                character,
+                intent.spell_choices,
+            )
+            if not changed:
+                if cs:
+                    message = {
+                        "This class does not prepare spells at a refuge.":
+                            "Tato třída si kouzla v útočišti nepřipravuje.",
+                        "Choose only modeled spells from the available preparation list.":
+                            "Vyber jen podporovaná kouzla z dostupného seznamu.",
+                        "Each prepared spell can be chosen only once.":
+                            "Každé připravené kouzlo můžeš vybrat jen jednou.",
+                        "Those spells are already prepared.":
+                            "Tato kouzla už jsou připravená.",
+                    }.get(message, message.replace(
+                        "Choose exactly ", "Vyber přesně "
+                    ).replace(
+                        " leveled spell(s) for this day's preparation.",
+                        " kouzel vyšší úrovně pro dnešní přípravu.",
+                    ))
+                return TurnResult(
+                    action,
+                    [message],
+                    False,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                    spell_facts={"kind": "preparation", **facts},
+                ), monster
+            return TurnResult(
+                action,
+                [
+                    (
+                        "Připravená kouzla jsou nastavena na další výpravu."
+                        if cs
+                        else message
+                    )
+                ],
+                True,
+                costs_adventure_mana=False,
+                spell_facts={"kind": "preparation", **facts},
+                resolution={"intent_kind": PREPARE_SPELLS},
+                counts_as_turn=False,
+            ), monster
 
         if intent.kind == END_TURN:
             return self._engine._resolve_end_combat_turn(character, action, monster)

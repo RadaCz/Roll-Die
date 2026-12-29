@@ -10,6 +10,7 @@ import {
   isFallenError,
   actionRejectionCoach,
   playActionChips,
+  longRestChipAllowed,
   primaryPlayChipKey,
   resolveBackgroundFeatureChip,
   scoreClassCapabilityChip,
@@ -1109,6 +1110,8 @@ export function ActionComposer(props: PlayScreenProps) {
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [sceneActionsOpen, setSceneActionsOpen] = useState(false);
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
+  const [prepareSheetOpen, setPrepareSheetOpen] = useState(false);
+  const [selectedPreparedSpells, setSelectedPreparedSpells] = useState<string[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [pendingChipKey, setPendingChipKey] = useState('');
   const enemy = character.in_combat ? character.combatant : null;
@@ -1124,6 +1127,12 @@ export function ActionComposer(props: PlayScreenProps) {
     spell => !spellPickerBlockReasonKey(character, spell, busy),
   );
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
+  const preparation = character.spell_preparation;
+  const canOpenPreparation = Boolean(
+    preparation?.can_prepare
+    && !character.in_combat
+    && longRestChipAllowed(character.location),
+  );
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion, locale);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
   // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
@@ -1387,11 +1396,13 @@ export function ActionComposer(props: PlayScreenProps) {
   const closeSceneActions = useCallback(() => setSceneActionsOpen(false), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
   const closeSpellSheet = useCallback(() => setSpellSheetOpen(false), []);
+  const closePrepareSheet = useCallback(() => setPrepareSheetOpen(false), []);
 
   useOverlayDismiss(actionMenuOpen, closeActionMenu, menuToggleRef);
   useOverlayDismiss(sceneActionsOpen, closeSceneActions, menuToggleRef);
   useOverlayDismiss(helpOpen, closeHelp, menuToggleRef);
   useOverlayDismiss(spellSheetOpen, closeSpellSheet, menuToggleRef);
+  useOverlayDismiss(prepareSheetOpen, closePrepareSheet, menuToggleRef);
 
   useEffect(() => {
     if (spellSheetOpen && castablePickerSpells.length === 0) closeSpellSheet();
@@ -1406,6 +1417,7 @@ export function ActionComposer(props: PlayScreenProps) {
   useEffect(() => {
     setSceneActionsOpen(false);
     setSpellSheetOpen(false);
+    setPrepareSheetOpen(false);
     setActionMenuOpen(false);
     setHelpOpen(false);
   }, [character.location, character.scene_package?.scene_id]);
@@ -1429,6 +1441,19 @@ export function ActionComposer(props: PlayScreenProps) {
   const runMenuAction = (runner: () => void) => {
     closeActionMenu();
     runner();
+  };
+
+  const openPreparationPicker = () => {
+    if (!preparation || !canOpenPreparation) return;
+    setSelectedPreparedSpells([...preparation.selected]);
+    closeActionMenu();
+    setPrepareSheetOpen(true);
+  };
+
+  const submitPreparation = () => {
+    if (!preparation || selectedPreparedSpells.length !== preparation.budget || busy) return;
+    onAction(`prepare spells: ${selectedPreparedSpells.join(' and ')}`);
+    closePrepareSheet();
   };
 
   const rejection = error
@@ -1665,6 +1690,17 @@ export function ActionComposer(props: PlayScreenProps) {
                   </button>
                 </li>
               )}
+              {canOpenPreparation && (
+                <li>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => runMenuAction(openPreparationPicker)}
+                  >
+                    ◈ {t('Prepare spells')}
+                  </button>
+                </li>
+              )}
               {character.in_combat && hasPotion && (
                 <li>
                   <button type="button" disabled={busy} onClick={() => runMenuAction(() => onAction('use potion'))}>⚗ {t('Use potion')}</button>
@@ -1773,6 +1809,62 @@ export function ActionComposer(props: PlayScreenProps) {
                 </ul>
               </section>
             ) : null}
+          </div>
+        </>
+      )}
+      {prepareSheetOpen && preparation && (
+        <>
+          <button type="button" className="composer-sheet-backdrop" aria-label={t('Close')} onClick={closePrepareSheet} />
+          <div className="composer-spell-sheet" role="dialog" aria-modal="true" aria-label={t('Prepare spells')}>
+            <div className="composer-spell-sheet-head">
+              <div>
+                <p className="composer-action-sheet-title">{t('Prepare spells')}</p>
+                <p className="composer-spell-picker-help">
+                  {t('Choose')} {preparation.budget} {t('leveled spell(s) for your next adventure.')}
+                </p>
+              </div>
+              <button type="button" className="composer-help-close" aria-label={t('Close')} onClick={closePrepareSheet}>
+                ×
+              </button>
+            </div>
+            <ul className="composer-spell-sheet-list" data-testid="prepared-spell-picker">
+              {preparation.available.map(name => {
+                const selected = selectedPreparedSpells.includes(name);
+                const disabled = !selected && selectedPreparedSpells.length >= preparation.budget;
+                const spell = spells.find(candidate => candidate.name === name);
+                return (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      className={`spell-preparation-option${selected ? ' is-selected' : ''}`}
+                      aria-pressed={selected}
+                      disabled={busy || disabled}
+                      onClick={() => setSelectedPreparedSpells(current => (
+                        selected
+                          ? current.filter(item => item !== name)
+                          : [...current, name]
+                      ))}
+                    >
+                      <span>{displaySpellName(name, locale, t)}</span>
+                      <small>{spell ? `${t('Level')} ${spell.level}` : ''}</small>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {preparation.domain_always_prepared.length > 0 && (
+              <p className="composer-spell-picker-help">
+                {t('Always prepared')}: {preparation.domain_always_prepared.map(name => displaySpellName(name, locale, t)).join(', ')}
+              </p>
+            )}
+            <button
+              type="button"
+              className="composer-send composer-preparation-submit"
+              disabled={busy || selectedPreparedSpells.length !== preparation.budget}
+              onClick={submitPreparation}
+            >
+              {t('Save prepared spells')} ({selectedPreparedSpells.length}/{preparation.budget})
+            </button>
           </div>
         </>
       )}

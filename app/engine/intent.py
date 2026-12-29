@@ -31,6 +31,7 @@ DECLINE_REACTION = "decline_reaction"
 ABILITY_SCORE_IMPROVEMENT = "ability_score_improvement"
 EXPERTISE_CHOICE = "expertise_choice"
 SPELL_CHOICE = "spell_choice"
+PREPARE_SPELLS = "prepare_spells"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
@@ -519,6 +520,12 @@ _SPELL_CHOICE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+_PREPARE_SPELLS_PATTERN = re.compile(
+    r"^(?:prepare|select|set|priprav|vyber)\s+(?:(?:your|sva|sve)\s+)?"
+    r"(?:(?:prepared|pripravena)\s+)?(?:spells?|kouzla)\s*[:\-]\s*(.+)$",
+    re.IGNORECASE,
+)
+
 
 def _parse_expertise_choice(text: str) -> tuple[str, ...] | None:
     """Parse the bounded English/Czech action strings emitted by the rogue 6 choice UI."""
@@ -544,6 +551,24 @@ def _parse_spell_choice(text: str) -> tuple[str, ...] | None:
         return None
     spells = tuple(part.strip() for part in match.groups() if part and part.strip())
     if len(spells) not in {1, 2} or (len(spells) == 2 and spells[0] == spells[1]):
+        return None
+    return spells
+
+
+def _parse_prepare_spells(text: str) -> tuple[str, ...] | None:
+    """Parse an explicit prepared-spell loadout chosen at a safe refuge."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    folded = "".join(char for char in normalized if not unicodedata.combining(char))
+    folded = re.sub(r"\s+", " ", folded.strip())
+    match = _PREPARE_SPELLS_PATTERN.fullmatch(folded)
+    if not match:
+        return None
+    spells = tuple(
+        part.strip()
+        for part in re.split(r"\s+(?:and|a)\s+|,\s*", match.group(1))
+        if part.strip()
+    )
+    if not spells or len(spells) != len(set(spells)):
         return None
     return spells
 
@@ -829,6 +854,15 @@ def parse_action_intent(action: str) -> ActionIntent:
             text,
             confidence=1.0,
             spell_choices=spell_choices,
+        )
+
+    prepared_spells = _parse_prepare_spells(text)
+    if prepared_spells is not None:
+        return ActionIntent(
+            PREPARE_SPELLS,
+            text,
+            confidence=1.0,
+            spell_choices=prepared_spells,
         )
 
     raw_kinds = _matched_kinds(text)

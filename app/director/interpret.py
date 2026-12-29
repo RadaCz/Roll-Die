@@ -29,6 +29,7 @@ _MECHANICAL_PASSTHROUGH = frozenset(
         "decline_reaction",
         "ability_check",
         ABILITY_SCORE_IMPROVEMENT,
+        "prepare_spells",
     }
 )
 from app.engine.models import CharacterState
