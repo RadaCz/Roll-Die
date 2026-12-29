@@ -883,6 +883,10 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Souboj (+2 poškození).',
   "Scratches around a stone panel mark the cellar's hidden passage.":
     'Škrábance kolem kamenného panelu označují skrytý průchod sklepa.',
+  "You gain 15 XP for uncovering the cellar's hidden passage.":
+    'Získáváš 15 XP za objevení skrytého průchodu ve sklepě.',
+  "You work the stone pins with thieves' tools.":
+    'Zlodějským nářadím uvolňuješ kamenné pojistky.',
   'A brass token stamped with a broken moon lies in the silt.':
     'V bahně leží mosazná žetona s otiskem rozbitého měsíce.',
   'The broken moon is a Goblin Market fence mark — Mara knows the stamp, and Nib will flinch if you press him with it.':
@@ -1401,7 +1405,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
-    /^(Investigation|Athletics|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    /^(Investigation|Athletics|Stealth|Religion|History|Nature|Medicine|Survival|Animal Handling|Insight|Sleight of Hand|Arcana) check: (\d+) vs DC (\d+) [-—] (success|failure)\.?(.*)$/i,
     (skill, total, dc, outcome, detail) => {
       const skillName = {
         investigation: 'Pátrání',

@@ -13,6 +13,17 @@ import {
 } from './gameDisplay';
 
 describe('gameDisplay', () => {
+  it('keeps the cellar check and reward readable in Czech, including compact summaries', () => {
+    for (const ending of ['', '.']) {
+      const line = `Sleight of Hand check: 27 vs DC 12 — success${ending}`;
+      expect(presentEngineEventLine(line, 'cs')).toBe('Test Šikovnost: 27 proti ST 12 — úspěch.');
+      expect(presentEngineEventLine(line, 'en')).toBe(line);
+    }
+    expect(presentEngineEventLine("You gain 15 XP for uncovering the cellar's hidden passage.", 'cs'))
+      .toBe('Získáváš 15 XP za objevení skrytého průchodu ve sklepě.');
+    expect(presentEngineEventLine("You work the stone pins with thieves' tools.", 'cs'))
+      .toBe('Zlodějským nářadím uvolňuješ kamenné pojistky.');
+  });
   it('localizes a mixed active and spent preparation summary without changing English', () => {
     const line = 'Level 3+ boss fight. Ready: Bell Chorus DC 11 once. Already resolved: earlier Bell Chorus preparation; Echo shard first-strike advantage; abandonment guilt tremor.';
     expect(presentEngineEventLine(line, 'en')).toBe(line);
