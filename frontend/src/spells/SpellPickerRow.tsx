@@ -1,7 +1,7 @@
 import type { Locale } from '../i18n';
 import type { Character, Spell } from '../types';
 import { titleCase } from '../components/characterVitals';
-import { displaySpellName } from './spellDisplay';
+import { displaySpellDescription, displaySpellName } from './spellDisplay';
 import { spellPickerDamageBadge } from './spellbook';
 import { spellCombatTimingHint, spellPickerSlotBadge } from './spellPlayerCopy';
 
@@ -31,6 +31,7 @@ export function SpellPickerRow({
 }: Props) {
   const levelLabel = spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`);
   const schoolLabel = t(titleCase(spell.school));
+  const description = displaySpellDescription(spell.name, spell.text, locale);
   const timingHint = spellCombatTimingHint(spell, t);
   const subtitle = timingHint
     ? `${levelLabel} · ${schoolLabel} · ${timingHint}`
@@ -57,6 +58,7 @@ export function SpellPickerRow({
       <span className="composer-spell-picker-copy">
         <strong>{displaySpellName(spell.name, locale, t)}</strong>
         <small>{subtitle}</small>
+        {description ? <span className="composer-spell-picker-detail">{description}</span> : null}
         {blockMessage ? <span className="composer-spell-picker-block">{blockMessage}</span> : null}
       </span>
       {slotBadge || damageBadge ? (

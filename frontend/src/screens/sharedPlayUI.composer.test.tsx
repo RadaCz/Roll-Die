@@ -257,7 +257,7 @@ describe('ActionComposer mobile UX', () => {
   });
 
   it('groups cantrips with level monogram in the spell sheet at 320px', () => {
-    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation' };
+    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation', text: 'A bolt of fire.' };
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });
     window.dispatchEvent(new Event('resize'));
     renderComposer(
@@ -277,10 +277,36 @@ describe('ActionComposer mobile UX', () => {
     const fireBolt = within(sheet).getByRole('button', { name: /Fire Bolt/i });
     expect(fireBolt.querySelector('.composer-spell-picker-level')).toHaveTextContent('C');
     expect(fireBolt).toHaveTextContent(/Cantrip · Evocation/i);
+    expect(fireBolt).toHaveTextContent('A bolt of fire.');
     expect(fireBolt).toHaveTextContent('1d10');
     const magicMissile = within(sheet).getByRole('button', { name: /Magic Missile/i });
     expect(magicMissile).toHaveTextContent('Lv. 1 (2)');
     expect(magicMissile).toHaveTextContent('3d4+3');
+  });
+
+  it('localizes spell effect descriptions in the Czech spell sheet', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const fireBolt: Spell = {
+      ...spells[0],
+      name: 'Fire Bolt',
+      level: 0,
+      school: 'evocation',
+      text: 'A bolt of fire.',
+    };
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Fire Bolt'],
+        prepared_spells: ['Fire Bolt'],
+      },
+      [fireBolt],
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Herní akce|Play actions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Seslat|Cast spell/i }));
+    expect(within(screen.getByRole('dialog', { name: /Vyber kouzlo|Pick a spell/i }))
+      .getByRole('button', { name: /Ohnivá střela|Fire Bolt/i }))
+      .toHaveTextContent('Vrhneš plamen na tvora do 36 m; při zásahu způsobí 1k10 ohnivého zranění.');
+    localStorage.removeItem('app_locale');
   });
 
   it('does not open an empty spell sheet when main action is spent in combat', () => {
