@@ -190,7 +190,7 @@ describe('QuestChronicle Bell Warden objective', () => {
     } as Character;
     renderQuest(<QuestChronicle character={echo} />);
 
-    expect(screen.getByRole('heading', { level: 2, name: /Fáze kampaně: Ozvěnová bariéra/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Fáze kampaně: Ozvěnová stráž/i })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: /Ztracený chrámový zvon/i })).not.toBeInTheDocument();
   });
 });

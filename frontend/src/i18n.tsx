@@ -841,6 +841,11 @@ const cs: Record<string, string> = {
     'Vrácený zvon v Zapomenuté kryptě špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou stráž — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou stráž v Kryptě zapomenutých.',
+  'Caldus names the Echo Ward — ask him at the shrine, then descend to the Forgotten Crypt.':
+    'Caldus pojmenoval Ozvěnovou stráž — zeptej se ho ve svatyni a pak sestup do Zapomenuté krypty.',
+  'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.':
+    'Caldus uzavřel mosaznou válku Zelené ruky — svatyně teď v kryptě ukazuje na jinou hrozbu.',
+  'Echo Ward offer': 'Nabídka Ozvěnové stráže',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
     'Slíbil jsi čelit Ozvěnové stráži — projdi Potopeným koridorem a Podzemní řekou ke Kryptě zapomenutých, prostuduj přízrak, zneškodni glyfovou past a sváž nebo umlč ozvěnu.',
   'Campaign spine': 'Postup kampaně',
@@ -2407,6 +2412,7 @@ const cs: Record<string, string> = {
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
   'Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — Caldus warned the Bell Warden needs experience before the pit.':
     'Projdi Komnatou ozvěn, Zapomenutou kryptou s relikvií nebo Táborem loupežníků — Caldus varoval, že před vstupem do jámy Strážce zvonu potřebuješ zkušenosti.',
+  'Brave the Vault of Echoes': 'Projdi Komnatou ozvěn',
   'Defeat the Bell Warden': 'Poraz Strážce zvonu',
   "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a clue before you face the Warden.":
     'Až budeš připraven, vydej se do Jámy Strážce zvonu — před střetem si prohlédni nápis s mýtem a získej nápovědu.',
