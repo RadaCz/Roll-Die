@@ -8,6 +8,8 @@ export interface LevelUpNotice {
   classFeaturesDeferred?: string[];
   newSpells?: string[];
   spellAcquisitionMode?: 'spellbook' | 'prepared' | 'known';
+  spellChoiceOptions?: string[];
+  spellChoiceCount?: number;
   spellSlotSummary?: string;
   abilityScoreImprovements?: AbilityScoreImprovementFact[];
   expertiseAdded?: string[];
@@ -31,6 +33,8 @@ export interface LevelUpFacts {
   class_features_deferred?: string[];
   new_spells?: string[];
   spell_acquisition_mode?: 'spellbook' | 'prepared' | 'known';
+  spell_choice_options?: string[];
+  spell_choice_count?: number;
   max_spell_slots?: Record<string, number>;
   ability_score_improvements?: AbilityScoreImprovementFact[];
   expertise_added?: string[];
@@ -74,6 +78,10 @@ export function noticeFromLevelUp(
       : undefined;
     notice.newSpells = facts.new_spells?.length ? [...facts.new_spells] : undefined;
     notice.spellAcquisitionMode = facts.spell_acquisition_mode;
+    notice.spellChoiceOptions = facts.spell_choice_options?.length
+      ? [...facts.spell_choice_options]
+      : undefined;
+    notice.spellChoiceCount = facts.spell_choice_count;
     notice.spellSlotSummary = spellSlotSummary;
   } else if (hasLevelUp) {
     notice.spellSlotSummary = spellSlotSummary;

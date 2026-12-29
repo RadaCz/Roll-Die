@@ -26,6 +26,7 @@ from .intent import (
     QUEST,
     REJECTED,
     REST,
+    SPELL_CHOICE,
     is_spare_the_dying_action,
     SHOP,
     TALK,
@@ -79,9 +80,21 @@ class ActionRouter:
                 costs_adventure_mana=False,
             ), monster
         intent = parse_action_intent(action)
+        # A wizard can level into both a spellbook offer and another class
+        # choice (for example ASI at level 4). Resolve the persisted spell
+        # offer first so no other choice can accidentally bypass it.
+        if character.pending_spell_choice and intent.kind != SPELL_CHOICE:
+            return TurnResult(
+                action,
+                ["Choose your new wizard spells before taking another turn."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         if (
             character.pending_ability_score_improvement
             and intent.kind != ABILITY_SCORE_IMPROVEMENT
+            and not (character.pending_spell_choice and intent.kind == SPELL_CHOICE)
         ):
             return TurnResult(
                 action,
@@ -93,6 +106,7 @@ class ActionRouter:
         if (
             character.pending_expertise_choice
             and intent.kind != EXPERTISE_CHOICE
+            and not (character.pending_spell_choice and intent.kind == SPELL_CHOICE)
         ):
             return TurnResult(
                 action,
@@ -124,6 +138,13 @@ class ActionRouter:
                 character,
                 action,
                 intent.expertise_skills,
+            ), monster
+
+        if intent.kind == SPELL_CHOICE:
+            return self._engine._progression.choose_spellbook_spells(
+                character,
+                action,
+                intent.spell_choices,
             ), monster
 
         if intent.kind == AMBIGUOUS:

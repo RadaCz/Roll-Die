@@ -9,7 +9,16 @@ from .engine_constants import XP_THRESHOLD
 from .encounters import monster_allowed_for_character
 from .models import CharacterState, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
-from .spells import advance_spellcasting, ensure_spellcasting, learn_level_up_spells
+from .spells import (
+    advance_spellcasting,
+    ensure_spellcasting,
+    grant_srd_cantrips,
+    learn_level_up_spells,
+    offer_wizard_level_up_spells,
+    spell_is_auto_playable,
+    _normalize_spell_name,
+    _prepare_wizard_from_spellbook,
+)
 
 if TYPE_CHECKING:
     from .service import GameEngine
@@ -33,7 +42,11 @@ class ProgressionSurface:
             return [], {}
         if character.hp <= 0:
             return [], {}
-        if character.pending_ability_score_improvement or character.pending_expertise_choice:
+        if (
+            character.pending_ability_score_improvement
+            or character.pending_expertise_choice
+            or character.pending_spell_choice
+        ):
             return [], {}
         ensure_spellcasting(character)
         character.xp -= XP_THRESHOLD
@@ -45,8 +58,15 @@ class ProgressionSurface:
         character.mana += spec.mana
         character.max_mana = character.mana
         advance_spellcasting(character)
-        new_spells = learn_level_up_spells(character, self._engine.rng)
-        if new_spells:
+        spell_choice_options: list[str] = []
+        if character.character_class == "wizard":
+            new_spells = grant_srd_cantrips(character)
+            spell_choice_options = offer_wizard_level_up_spells(character, self._engine.rng)
+        else:
+            new_spells = learn_level_up_spells(character, self._engine.rng)
+        if character.pending_spell_choice:
+            spell_acquisition_mode = "spellbook"
+        elif new_spells:
             if character.character_class == "wizard":
                 spell_acquisition_mode = "spellbook"
             elif character.character_class in {"cleric", "druid", "paladin", "ranger"}:
@@ -65,6 +85,9 @@ class ProgressionSurface:
             "max_spell_slots": dict(character.max_spell_slots),
             "new_spells": new_spells,
             "spell_acquisition_mode": spell_acquisition_mode,
+            "spell_choice_options": spell_choice_options,
+            "spell_choice_count": character.pending_spell_choice_count,
+            "pending_spell_choice": character.pending_spell_choice,
             "class_features_gained": class_features_gained,
             "class_features_deferred": class_features_deferred,
             "pending_ability_score_improvement": character.pending_ability_score_improvement,
@@ -89,7 +112,14 @@ class ProgressionSurface:
             events.append(
                 "Choose two more proficient skills for Expertise. Those skills double your proficiency bonus."
             )
-        if new_spells:
+        if character.pending_spell_choice:
+            spell_choice_label = "one spell" if character.pending_spell_choice_count == 1 else "two spells"
+            events.append(
+                f"Choose {spell_choice_label} for your spellbook: "
+                + ", ".join(character.pending_spell_choice_options)
+                + "."
+            )
+        elif new_spells:
             spell_label = {
                 "spellbook": "New spells added to your spellbook",
                 "prepared": "New spells prepared",
@@ -97,6 +127,76 @@ class ProgressionSurface:
             }[spell_acquisition_mode]
             events.append(f"{spell_label}: {', '.join(new_spells)}.")
         return events, facts
+
+    def choose_spellbook_spells(
+        self,
+        character: CharacterState,
+        action: str,
+        choices: tuple[str, ...],
+    ) -> TurnResult:
+        """Apply the wizard's persisted level-up spellbook choice."""
+
+        def rejected(message: str) -> TurnResult:
+            return TurnResult(
+                action,
+                [message],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            )
+
+        if not character.pending_spell_choice or character.character_class != "wizard":
+            return rejected("There is no wizard spellbook choice waiting to be assigned.")
+        expected = max(1, int(character.pending_spell_choice_count or 2))
+        selected = tuple(item.strip() for item in (choices or ()) if item and item.strip())
+        if len(selected) != expected or len({_normalize_spell_name(item) for item in selected}) != expected:
+            return rejected(f"Choose exactly {expected} different spells from the offered spellbook list.")
+
+        offered = {
+            _normalize_spell_name(spell): spell
+            for spell in character.pending_spell_choice_options
+        }
+        resolved: list[str] = []
+        for raw in selected:
+            canonical = offered.get(_normalize_spell_name(raw))
+            if canonical is None or not spell_is_auto_playable(canonical):
+                return rejected(
+                    "Choose only spells shown in the current spellbook offer: "
+                    + ", ".join(character.pending_spell_choice_options)
+                    + "."
+                )
+            resolved.append(canonical)
+
+        known = {_normalize_spell_name(spell) for spell in character.known_spells}
+        if any(_normalize_spell_name(spell) in known for spell in resolved):
+            return rejected("A spell already in your spellbook cannot be learned twice.")
+
+        character.known_spells.extend(resolved)
+        _prepare_wizard_from_spellbook(character)
+        character.pending_spell_choice = False
+        character.pending_spell_choice_options = []
+        character.pending_spell_choice_count = 0
+        language = (character.narration_language or "en").lower().split("-")[0]
+        if language == "cs":
+            events = [f"Do grimoáru sis přidal: {', '.join(resolved)}."]
+        else:
+            events = [f"Added to your spellbook: {', '.join(resolved)}."]
+        deferred_events, deferred_facts = self.grant_xp(character, 0)
+        events.extend(deferred_events)
+        # If saved XP already crossed another threshold, surface that next
+        # level-up's facts and pending choice in the same response. Otherwise
+        # keep the confirmation facts for this spellbook choice.
+        choice_facts = {
+            "new_spells": resolved,
+            "spell_acquisition_mode": "spellbook",
+        }
+        return TurnResult(
+            action,
+            events,
+            True,
+            level_up_facts=deferred_facts or choice_facts,
+            costs_adventure_mana=False,
+        )
 
     def choose_ability_score_improvement(
         self,

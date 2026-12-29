@@ -9,6 +9,10 @@ export interface Character {
   pending_ability_score_improvement?: boolean;
   /** Engine-owned rogue 6 choice; absent on legacy payloads means false. */
   pending_expertise_choice?: boolean;
+  /** Engine-owned wizard level-up choice; options are persisted across reloads. */
+  pending_spell_choice?: boolean;
+  pending_spell_choice_options?: string[];
+  pending_spell_choice_count?: number;
   hp: number;
   max_hp: number;
   armor_class: number;

@@ -11,6 +11,7 @@ from app.engine.intent import (
     QUEST,
     REJECTED,
     REST,
+    SPELL_CHOICE,
     SHOP,
     TALK,
     UNKNOWN,
@@ -25,6 +26,12 @@ def test_intent_recognizes_attack_and_cast():
     assert parse_action_intent("cast Fire Bolt").kind == CAST
     assert parse_action_intent("Sesílám Ohnivou kouli na goblina").kind == CAST
     assert parse_action_intent("cast True Strike at goblin scout").kind == CAST
+
+
+def test_intent_accepts_a_single_remaining_spellbook_choice():
+    intent = parse_action_intent("Learn spells: Shield")
+    assert intent.kind == SPELL_CHOICE
+    assert intent.spell_choices == ("shield",)
 
 
 def test_intent_flags_negated_attack():
@@ -204,3 +211,13 @@ def test_ability_score_improvement_intent_accepts_bounded_english_and_czech_choi
     split = parse_action_intent("Zvyš moudrost a obratnost o 1")
     assert split.kind == ABILITY_SCORE_IMPROVEMENT
     assert split.ability_changes == (("wisdom", 1), ("dexterity", 1))
+
+
+def test_spellbook_choice_intent_accepts_english_and_czech_choices():
+    en = parse_action_intent("Learn spells: Magic Missile and Shield")
+    assert en.kind == SPELL_CHOICE
+    assert en.spell_choices == ("magic missile", "shield")
+
+    cs = parse_action_intent("Nauč se kouzla: Magic Missile a Shield")
+    assert cs.kind == SPELL_CHOICE
+    assert cs.spell_choices == ("magic missile", "shield")

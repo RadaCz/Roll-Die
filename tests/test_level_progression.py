@@ -17,6 +17,14 @@ def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
         hero.xp += XP_THRESHOLD
         events, _ = game._level_up(hero)
         assert hero.level <= target_level, f"Level jumped too far: {hero.level}"
+        if hero.pending_spell_choice:
+            options = list(hero.pending_spell_choice_options)
+            assert len(options) >= hero.pending_spell_choice_count
+            result, _ = game.resolve_action(
+                hero, f"Learn spells: {' and '.join(options[:hero.pending_spell_choice_count])}", None
+            )
+            assert result.state_changed
+            assert not hero.pending_spell_choice
         if hero.pending_ability_score_improvement:
             primary = {
                 "fighter": "strength",
@@ -46,6 +54,57 @@ def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
             assert result.state_changed
             assert not hero.pending_expertise_choice
             assert len(hero.expertise_skills) == 4
+
+
+def test_wizard_level_up_persists_a_real_spellbook_choice_and_blocks_other_turns():
+    from dataclasses import asdict
+
+    from app.engine.equipment import load_character_state
+
+    game, hero = _hero("wizard", seed=7)
+    known_before = list(hero.known_spells)
+    hero.xp = XP_THRESHOLD
+    events, facts = game._level_up(hero)
+
+    assert hero.level == 2
+    assert hero.known_spells == known_before
+    assert hero.pending_spell_choice is True
+    assert len(hero.pending_spell_choice_options) == 4
+    assert facts["spell_choice_options"] == hero.pending_spell_choice_options
+    assert any("Choose two spells" in event for event in events)
+
+    denied, _ = game.resolve_action(hero, "look around", None)
+    assert denied.action_rejected and not denied.state_changed
+
+    saved = load_character_state(asdict(hero))
+    assert saved.pending_spell_choice_options == hero.pending_spell_choice_options
+    chosen = saved.pending_spell_choice_options[:2]
+    saved.narration_language = "cs"
+    result, _ = game.resolve_action(saved, f"Nauč se kouzla: {chosen[0]} a {chosen[1]}", None)
+    assert result.state_changed and not result.action_rejected
+    assert saved.pending_spell_choice is False
+    assert set(chosen).issubset(set(saved.known_spells))
+    assert any("grimoáru" in event for event in result.events)
+
+
+def test_wizard_spellbook_offer_can_finish_with_one_remaining_choice():
+    from app.engine.spells import offer_wizard_level_up_spells, unlocked_auto_spell_candidates
+
+    game, hero = _hero("wizard", seed=11)
+    hero.max_spell_slots = {1: 2}
+    candidates = unlocked_auto_spell_candidates(hero)
+    assert len(candidates) >= 2
+    hero.known_spells = list(candidates[:-1])
+
+    options = offer_wizard_level_up_spells(hero, game.rng)
+
+    assert options == candidates[-1:]
+    assert hero.pending_spell_choice is True
+    assert hero.pending_spell_choice_count == 1
+    result, _ = game.resolve_action(hero, f"Learn spells: {options[0]}", None)
+    assert result.state_changed and not result.action_rejected
+    assert hero.pending_spell_choice is False
+    assert options[0] in hero.known_spells
 
 
 class TestLevelFourASI:
@@ -233,6 +292,8 @@ class TestLevelFourASI:
         hero.hp = hero.max_hp - 3
         hero.xp += XP_THRESHOLD
         game._grant_xp(hero, 0)
+        from tests.combat_turn_helpers import resolve_pending_spell_choice_for_test
+        resolve_pending_spell_choice_for_test(game, hero)
         before_max_hp = hero.max_hp
         before_hp = hero.hp
         before_dexterity = hero.abilities["dexterity"]
@@ -262,6 +323,8 @@ class TestLevelFourASI:
         _level_up_to(game, hero, 3)
         hero.xp += XP_THRESHOLD
         game._grant_xp(hero, 0)
+        from tests.combat_turn_helpers import resolve_pending_spell_choice_for_test
+        resolve_pending_spell_choice_for_test(game, hero)
         before_ac = hero.armor_class
 
         game.resolve_action(hero, "Improve Dexterity by 2", None)

@@ -145,11 +145,17 @@ def test_wizard_level_up_adds_hp_slot_and_two_new_spells():
     assert hero.hp == 7
     assert hero.max_spell_slots == {1: 3}
     assert hero.spell_slots == {1: 3}
-    assert len(facts["new_spells"]) == 2
-    assert set(facts["new_spells"]) <= set(hero.known_spells)
+    assert facts["new_spells"] == []
+    assert facts["spell_choice_options"] == hero.pending_spell_choice_options
+    assert facts["spell_choice_count"] == 2
+    assert hero.pending_spell_choice is True
     assert facts["spell_acquisition_mode"] == "spellbook"
     assert facts["new_level"] == 2
     assert "LEVEL UP!" in events[0]
+    chosen = hero.pending_spell_choice_options[:2]
+    result, _ = game.resolve_action(hero, f"Learn spells: {chosen[0]} and {chosen[1]}", None)
+    assert result.state_changed and not result.action_rejected
+    assert set(chosen) <= set(hero.known_spells)
 
 
 def test_level_up_increases_capacity_without_restoring_spent_slots():

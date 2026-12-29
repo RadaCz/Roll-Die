@@ -96,6 +96,11 @@ class CharacterState:
     pending_ability_score_improvement: bool = False
     # Rogue 6: two additional Expertise skills must be chosen before another turn.
     pending_expertise_choice: bool = False
+    # Wizard level-up spellbook choice. The options are persisted so a reload
+    # cannot silently replace the player's pending choice with a new roll.
+    pending_spell_choice: bool = False
+    pending_spell_choice_options: list[str] = field(default_factory=list)
+    pending_spell_choice_count: int = 0
     # L7–L10 core class features. Defaulted so legacy JSON saves still decode.
     evasion_available: bool = False
     indomitable_available: bool = False

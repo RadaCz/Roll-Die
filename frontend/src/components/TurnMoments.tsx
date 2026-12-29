@@ -53,8 +53,20 @@ export function LevelUpModal({
   const [mode, setMode] = useState<'focused' | 'balanced'>('focused');
   const [selected, setSelected] = useState<AbilityKey[]>([]);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedSpells, setSelectedSpells] = useState<string[]>([]);
   const choicePending = character.pending_ability_score_improvement === true;
   const expertisePending = character.pending_expertise_choice === true;
+  const spellChoicePending = character.pending_spell_choice === true;
+  const spellChoiceOptions = character.pending_spell_choice_options?.length
+    ? character.pending_spell_choice_options
+    : notice?.spellChoiceOptions ?? [];
+  const spellChoiceCount = character.pending_spell_choice_count || notice?.spellChoiceCount || 2;
+  const spellChoiceLabel = spellChoiceCount === 1
+    ? t('Choose one spell for your spellbook.')
+    : t('Choose two spells for your spellbook.');
+  const spellChoiceProgressLabel = spellChoiceCount === 1
+    ? t('Choose one spell.')
+    : t('Choose two different spells.');
   const level = notice?.level ?? character.level;
   const shareMessage = buildLevelUpShareMessage(character, level);
   const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
@@ -137,6 +149,75 @@ export function LevelUpModal({
       : `Gain expertise in ${selectedSkills[0]} and ${selectedSkills[1]}`;
     onChoose(action);
   };
+
+  const toggleSpell = (spell: string) => {
+    setSelectedSpells(current => {
+      if (current.includes(spell)) return current.filter(item => item !== spell);
+      return current.length >= spellChoiceCount ? current : [...current, spell];
+    });
+  };
+
+  const canApplySpells = spellChoicePending
+    && !choiceSaving
+    && selectedSpells.length === spellChoiceCount;
+
+  const submitSpells = () => {
+    if (!canApplySpells || busy) return;
+    const separator = locale === 'cs' ? ' a ' : ' and ';
+    const prefix = locale === 'cs' ? 'Nauč se kouzla: ' : 'Learn spells: ';
+    onChoose(`${prefix}${selectedSpells.join(separator)}`);
+  };
+
+  if (spellChoicePending) {
+    return (
+      <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
+        <div className="turn-moment-card level-up-card ability-choice-card">
+          <p className="eyebrow">{t('CHOOSE YOUR SPELLBOOK')}</p>
+          <h2 id="level-up-title">{t('You reached level {level}.').replace('{level}', String(level))}</h2>
+          <p className="turn-moment-body">
+            {spellChoiceLabel}
+          </p>
+          {notice && notice.levelUpGained !== false && notice.hpGained > 0 && (
+            <p className="turn-moment-body">
+              {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
+            </p>
+          )}
+          {notice?.spellSlotSummary ? (
+            <p className="turn-moment-body">
+              {t('Spell slots: {summary}.').replace('{summary}', notice.spellSlotSummary)}
+            </p>
+          ) : null}
+          <p className="ability-choice-progress" aria-live="polite">
+            {spellChoiceProgressLabel} {selectedSpells.length}/{spellChoiceCount}
+          </p>
+          <div className="ability-choice-grid" role="group" aria-label={t('New wizard spells')}>
+            {spellChoiceOptions.map(spell => {
+              const selectedSpell = selectedSpells.includes(spell);
+              return (
+                <button
+                  key={spell}
+                  type="button"
+                  className={`ability-choice-option${selectedSpell ? ' selected' : ''}`}
+                  data-spell={spell}
+                  aria-pressed={selectedSpell}
+                  disabled={busy}
+                  onClick={() => toggleSpell(spell)}
+                >
+                  <span className="ability-choice-option-head">
+                    <span>{displaySpellName(spell, locale, t)}</span>
+                    {selectedSpell ? <small>{t('Selected')}</small> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="primary" disabled={!canApplySpells || busy} onClick={submitSpells}>
+            {busy ? t('Saving choice…') : t('Apply spellbook choices')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (expertisePending) {
     return (

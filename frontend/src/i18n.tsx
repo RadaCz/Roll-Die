@@ -1527,6 +1527,7 @@ const cs: Record<string, string> = {
   'LEVEL UP': 'POSTUP NA VYŠŠÍ ÚROVEŇ',
   'Ability Score Improvement (choose +2 or +1/+1)': 'Zlepšení vlastností (zvol +2 nebo +1/+1)',
   'CHOOSE YOUR GROWTH': 'ZVOL SI RŮST',
+  'CHOOSE YOUR SPELLBOOK': 'ZVOL SI KOUZLA',
   'GROWTH APPLIED': 'RŮST DOKONČEN',
   'Growth applied': 'Růst dokončen',
   'Choose +2 for one ability, or +1 for two different abilities.':
@@ -1537,6 +1538,16 @@ const cs: Record<string, string> = {
     'U těchto dovedností se bonus odbornosti zdvojnásobí.',
   'Choose two different skills.':
     'Vyber dvě různé dovednosti.',
+  'Choose two spells for your spellbook.':
+    'Vyber dvě kouzla do svého grimoáru.',
+  'Choose one spell for your spellbook.':
+    'Vyber jedno kouzlo do svého grimoáru.',
+  'Choose two different spells.':
+    'Vyber dvě různá kouzla.',
+  'Choose one spell.':
+    'Vyber jedno kouzlo.',
+  'New wizard spells': 'Nová kouzla čaroděje',
+  'Apply spellbook choices': 'Potvrdit kouzla v grimoáru',
   'Apply expertise':
     'Použít odbornost',
   'Expertise (choose two more skills)':

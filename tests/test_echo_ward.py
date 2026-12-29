@@ -17,6 +17,7 @@ from app.engine.echo_ward import (
     ITEM_WARNING_CHARM,
 )
 from app.engine.service import GameEngine
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 
 def _echo_hero(game: GameEngine, cls: str = "cleric"):
@@ -713,6 +714,7 @@ def test_green_hand_level_ups_do_not_grant_wizard_guidance():
     for _ in range(3):
         hero.xp = 100
         game._level_up(hero)
+        resolve_pending_ability_choice_for_test(game, hero)
     assert hero.level == 4
     assert spell_is_castable(hero, "Mage Hand")
     assert not spell_is_castable(hero, "Guidance")

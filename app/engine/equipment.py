@@ -889,6 +889,16 @@ def load_character_state(data: dict) -> CharacterState:
     payload = dict(data)
     payload.setdefault("campaign_facts", [])
     character = CharacterState(**payload)
+    # A malformed/early experimental save cannot strand a wizard behind an
+    # empty spell offer. There is no player choice to preserve in that state,
+    # so clear the transient gate and let normal progression continue.
+    if character.pending_spell_choice and (
+        not character.pending_spell_choice_options
+        or character.pending_spell_choice_count <= 0
+    ):
+        character.pending_spell_choice = False
+        character.pending_spell_choice_options = []
+        character.pending_spell_choice_count = 0
     if character.hit_dice_spent is None:
         from .economy_balance import SHORT_REST_FLAG
 

@@ -767,7 +767,8 @@ function AppContent() {
     setRetainCombatSurface(false);
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
     const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true
-      || character.pending_expertise_choice === true;
+      || character.pending_expertise_choice === true
+      || character.pending_spell_choice === true;
     if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
       setError(t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.'));
       return;
@@ -1693,7 +1694,7 @@ function AppContent() {
         <BottomNav screen={screen} onNavigate={navigate} />
       )}
 
-      {character && (levelUpNotice || character.pending_ability_score_improvement || character.pending_expertise_choice || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
+      {character && (levelUpNotice || character.pending_ability_score_improvement || character.pending_expertise_choice || character.pending_spell_choice || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <LevelUpModal
           notice={levelUpNotice}
           character={character}

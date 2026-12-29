@@ -149,7 +149,7 @@ class TestFireballCast:
         for _ in range(4):
             hero.xp += XP_THRESHOLD
             game._level_up(hero)
-        resolve_pending_ability_choice_for_test(game, hero)
+            resolve_pending_ability_choice_for_test(game, hero)
         if "Fireball" not in hero.known_spells:
             hero.known_spells.append("Fireball")
         return game, hero
@@ -286,9 +286,7 @@ def test_known_caster_level_up_prioritizes_newly_unlocked_level_three_spells():
     for _ in range(4):
         hero.xp = XP_THRESHOLD
         game._level_up(hero)
-        # Level 4's ASI is a separate player choice; this test isolates spell
-        # progression so the next level can be reached deterministically.
-        hero.pending_ability_score_improvement = False
+        resolve_pending_ability_choice_for_test(game, hero)
 
     assert hero.level == 5
     assert {"Fireball", "Lightning Bolt"} <= set(hero.known_spells)

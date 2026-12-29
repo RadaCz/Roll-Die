@@ -32,11 +32,19 @@ def run_natural_chapter_closure(character_class: str, seed: int) -> tuple[GameEn
     hero = game.create_character(1, "Pilgrim", "human", character_class)
 
     def act(action):
-        if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
+        if (
+            hero.pending_ability_score_improvement
+            or getattr(hero, "pending_expertise_choice", False)
+            or getattr(hero, "pending_spell_choice", False)
+        ):
             resolve_pending_ability_choice_for_test(game, hero)
         result, monster = game.resolve_action(hero, action, monster_from_hero(hero))
         sync_combatant(hero, monster)
-        if hero.pending_ability_score_improvement or getattr(hero, "pending_expertise_choice", False):
+        if (
+            hero.pending_ability_score_improvement
+            or getattr(hero, "pending_expertise_choice", False)
+            or getattr(hero, "pending_spell_choice", False)
+        ):
             resolve_pending_ability_choice_for_test(game, hero)
         return result
 
@@ -108,11 +116,23 @@ def run_natural_chapter_closure(character_class: str, seed: int) -> tuple[GameEn
             ):
                 act("cast Healing Word")
             if character_class in ("cleric", "wizard"):
-                spell = (
-                    ("Guiding Bolt" if hero.spell_slots.get(1, 0) else "Sacred Flame")
+                from app.engine.spells import spell_level
+
+                prepared = list(hero.prepared_spells or [])
+                preferred_leveled = (
+                    ("Guiding Bolt", "Inflict Wounds", "Cure Wounds")
                     if character_class == "cleric"
-                    else ("Magic Missile" if hero.spell_slots.get(1, 0) else "Fire Bolt")
+                    else ("Magic Missile", "Burning Hands", "Thunderwave")
                 )
+                leveled = next((spell for spell in preferred_leveled if spell in prepared), None)
+                preferred_cantrips = (
+                    ("Sacred Flame", "Guidance")
+                    if character_class == "cleric"
+                    else ("Fire Bolt", "Ray of Frost", "Chill Touch")
+                )
+                cantrip = next((spell for spell in preferred_cantrips if spell in prepared), None)
+                cantrip = cantrip or ("Sacred Flame" if character_class == "cleric" else "Fire Bolt")
+                spell = leveled if hero.spell_slots.get(1, 0) and leveled else cantrip
                 act(f"cast {spell} at {name}")
                 if hero.in_combat and not has_pending_reaction(hero):
                     act("end turn")

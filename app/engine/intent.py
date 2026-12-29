@@ -30,6 +30,7 @@ DISENGAGE = "disengage"
 DECLINE_REACTION = "decline_reaction"
 ABILITY_SCORE_IMPROVEMENT = "ability_score_improvement"
 EXPERTISE_CHOICE = "expertise_choice"
+SPELL_CHOICE = "spell_choice"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
@@ -485,6 +486,7 @@ class ActionIntent:
     move_delta_ft: int = 0
     ability_changes: tuple[tuple[str, int], ...] = ()
     expertise_skills: tuple[str, ...] = ()
+    spell_choices: tuple[str, ...] = ()
 
 
 _ABILITY_NAME_ALIASES = {
@@ -512,6 +514,11 @@ _EXPERTISE_CHOICE_PATTERN = re.compile(
     r"(.+?)\s+(?:and|a)\s+(.+)$"
 )
 
+_SPELL_CHOICE_PATTERN = re.compile(
+    r"^(?:learn spells|choose spells|nauc se kouzla|vyber kouzla)\s*[:\-]?\s*(.+?)(?:\s+(?:and|a)\s+(.+))?$",
+    re.IGNORECASE,
+)
+
 
 def _parse_expertise_choice(text: str) -> tuple[str, ...] | None:
     """Parse the bounded English/Czech action strings emitted by the rogue 6 choice UI."""
@@ -525,6 +532,20 @@ def _parse_expertise_choice(text: str) -> tuple[str, ...] | None:
     if len(skills) != 2 or skills[0] == skills[1]:
         return None
     return skills
+
+
+def _parse_spell_choice(text: str) -> tuple[str, ...] | None:
+    """Parse the bounded English/Czech action emitted by the level-up modal."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    folded = "".join(char for char in normalized if not unicodedata.combining(char))
+    folded = re.sub(r"\s+", " ", folded.strip())
+    match = _SPELL_CHOICE_PATTERN.fullmatch(folded)
+    if not match:
+        return None
+    spells = tuple(part.strip() for part in match.groups() if part and part.strip())
+    if len(spells) not in {1, 2} or (len(spells) == 2 and spells[0] == spells[1]):
+        return None
+    return spells
 
 
 def _parse_ability_score_improvements(text: str) -> tuple[tuple[str, int], ...] | None:
@@ -799,6 +820,15 @@ def parse_action_intent(action: str) -> ActionIntent:
             text,
             confidence=1.0,
             expertise_skills=expertise_skills,
+        )
+
+    spell_choices = _parse_spell_choice(text)
+    if spell_choices is not None:
+        return ActionIntent(
+            SPELL_CHOICE,
+            text,
+            confidence=1.0,
+            spell_choices=spell_choices,
         )
 
     raw_kinds = _matched_kinds(text)

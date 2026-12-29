@@ -544,7 +544,9 @@ def test_wizard_prepares_to_srd_limit_after_asi_and_keeps_high_level_spells_on_r
     game, wizard = _hero("wizard", seed=47)
     _level_up_to(game, wizard, 10)
     known_leveled = [
-        name for name in wizard.known_spells if (spell_level(name) or 0) > 0
+        name
+        for name in wizard.known_spells
+        if (spell_level(name) or 0) > 0 and spell_is_castable(wizard, name)
     ]
     expected = min(wizard_prepared_count(wizard), len(known_leveled))
     assert prepared_budget_count(wizard) == expected

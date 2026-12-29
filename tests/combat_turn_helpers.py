@@ -126,6 +126,9 @@ def resolve_pending_ability_choice_for_test(
     hero: CharacterState,
 ) -> None:
     """Make deterministic legal ASI choices until the hero can act again (L4, L8, …)."""
+    # A wizard may have both a spellbook offer and an ASI after the same
+    # level-up. The spellbook offer is intentionally the first engine gate.
+    resolve_pending_spell_choice_for_test(game, hero)
     guard = 0
     while hero.pending_ability_score_improvement:
         guard += 1
@@ -155,6 +158,7 @@ def resolve_pending_ability_choice_for_test(
         if result.action_rejected:
             raise AssertionError(f"Simulation ability choice was rejected: {result.events!r}")
     resolve_pending_expertise_choice_for_test(game, hero)
+    resolve_pending_spell_choice_for_test(game, hero)
 
 
 def resolve_pending_expertise_choice_for_test(game: GameEngine, hero: CharacterState) -> None:
@@ -171,6 +175,23 @@ def resolve_pending_expertise_choice_for_test(game: GameEngine, hero: CharacterS
     )
     if result.action_rejected:
         raise AssertionError(f"Simulation Expertise choice was rejected: {result.events!r}")
+
+
+def resolve_pending_spell_choice_for_test(game: GameEngine, hero: CharacterState) -> None:
+    """Choose the first legal wizard offer so deterministic simulations can continue."""
+    if not getattr(hero, "pending_spell_choice", False):
+        return
+    options = list(getattr(hero, "pending_spell_choice_options", ()))
+    count = int(getattr(hero, "pending_spell_choice_count", 2) or 2)
+    if not options:
+        raise AssertionError("Pending wizard spell choice has no options")
+    if len(options) < count:
+        raise AssertionError("Pending wizard spell choice has fewer than two legal options")
+    selected = options[:count]
+    action = "Learn spells: " + (" and ".join(selected))
+    result, _ = game.resolve_action(hero, action, None)
+    if result.action_rejected:
+        raise AssertionError(f"Simulation spell choice was rejected: {result.events!r}")
 
 
 def resolve_action_with_pending_ability_choice(

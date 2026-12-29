@@ -142,6 +142,41 @@ describe('LevelUpModal ability improvement', () => {
     expect(screen.getByText('Nová kouzla přidaná do tvé knihy kouzel: Magická střela, Magický štít.')).toBeInTheDocument();
   });
 
+  it('lets a wizard choose the persisted spellbook offer in Czech', () => {
+    const { onChoose } = renderChoice(character({
+      character_class: 'wizard',
+      level: 2,
+      pending_ability_score_improvement: false,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Magic Missile', 'Shield', 'Sleep', 'Mage Armor'],
+      pending_spell_choice_count: 2,
+    }), 'cs');
+
+    expect(screen.getByRole('heading', { name: 'Nová úroveň 2' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Magická střela' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Magický štít' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Potvrdit kouzla v grimoáru' }));
+
+    expect(onChoose).toHaveBeenCalledWith('Nauč se kouzla: Magic Missile a Shield');
+  });
+
+  it('handles a final single-spell offer without asking for a second choice', () => {
+    const { onChoose } = renderChoice(character({
+      character_class: 'wizard',
+      level: 10,
+      pending_ability_score_improvement: false,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Cone of Cold'],
+      pending_spell_choice_count: 1,
+    }));
+
+    expect(screen.getByText('Choose one spell for your spellbook.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cone of Cold' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply spellbook choices' }));
+
+    expect(onChoose).toHaveBeenCalledWith('Learn spells: Cone of Cold');
+  });
+
   it('keeps new spells and slots visible while an ASI choice is still pending', () => {
     localStorage.setItem('app_locale', 'en');
     render(
@@ -202,6 +237,21 @@ describe('noticeFromLevelUp', () => {
   it('does not make a turn-moment notice for a pending choice alone', () => {
     const hero = character();
     expect(noticeFromLevelUp(hero, hero)).toBeNull();
+  });
+
+  it('carries the wizard spell offer into the level-up notice', () => {
+    const hero = character({ pending_ability_score_improvement: false });
+    const notice = noticeFromLevelUp(hero, { ...hero, level: 2 }, {
+      new_level: 2,
+      hp_gained: 6,
+      spell_acquisition_mode: 'spellbook',
+      spell_choice_options: ['Magic Missile', 'Shield'],
+      spell_choice_count: 2,
+    });
+    expect(notice).toMatchObject({
+      spellChoiceOptions: ['Magic Missile', 'Shield'],
+      spellChoiceCount: 2,
+    });
   });
 });
 

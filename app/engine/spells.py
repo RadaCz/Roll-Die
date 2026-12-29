@@ -529,6 +529,42 @@ def unlocked_auto_spell_candidates(character: CharacterState) -> list[str]:
     return [spell for spell in available if spell_is_auto_playable(spell)]
 
 
+def offer_wizard_level_up_spells(character: CharacterState, rng: random.Random) -> list[str]:
+    """Persist a bounded spellbook offer instead of silently randomising it.
+
+    Wizards learn two spells per level in this MVP. The engine chooses four
+    usable candidates (prioritising the newly unlocked tier) and persists the
+    offer so a reload cannot reroll the player's decision.
+    """
+    if character.character_class not in SPELLBOOK_CASTERS:
+        return []
+    known = {_normalize_spell_name(spell) for spell in character.known_spells}
+    candidates = [
+        spell for spell in unlocked_auto_spell_candidates(character)
+        if _normalize_spell_name(spell) not in known
+    ]
+    if not candidates:
+        character.pending_spell_choice = False
+        character.pending_spell_choice_options = []
+        character.pending_spell_choice_count = 0
+        return []
+
+    highest_level = max((spell_level(spell) or 0) for spell in candidates)
+    priority = [spell for spell in candidates if (spell_level(spell) or 0) == highest_level]
+    # Keep the offer deterministic and independent from combat RNG. A level-up
+    # choice must not change later attack/save rolls merely because the modal
+    # was opened; persistence stores the exact list anyway.
+    options = list(priority[:4])
+    if len(options) < 4:
+        remaining = [spell for spell in candidates if spell not in options]
+        options.extend(remaining[: 4 - len(options)])
+
+    character.pending_spell_choice = True
+    character.pending_spell_choice_options = options
+    character.pending_spell_choice_count = min(2, len(options))
+    return options
+
+
 def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list[str]:
     """Apply the class's level-up spell learning/preparation at its new level."""
     character_class = character.character_class
@@ -678,7 +714,11 @@ def reconcile_auto_prepared_spells(character: CharacterState) -> None:
     character_class = character.character_class
     grant_srd_cantrips(character)
     if character_class in SPELLBOOK_CASTERS:
-        if character.known_spells:
+        # A non-empty prepared list is already the player's persisted active
+        # spell set. Rebuilding it on every reload silently changes the
+        # character without an action. Only hydrate genuinely legacy saves
+        # that have a spellbook but no prepared list at all.
+        if character.known_spells and not character.prepared_spells:
             _prepare_wizard_from_spellbook(character)
         return
     if character_class not in PREPARED_CASTERS:

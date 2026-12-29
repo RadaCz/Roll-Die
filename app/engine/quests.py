@@ -404,6 +404,15 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": character.location or _SHRINE,
             }
+        if character.pending_spell_choice:
+            return {
+                "objective_label": "Choose spells for your spellbook",
+                "objective_hint": (
+                    "Your wizard training opened a new page — on Play, choose two offered spells "
+                    "for your spellbook before taking another turn."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
         from .waterway_silt_coda import silt_market_hush_pending, waterway_fence_line_pending
 
         if silt_market_hush_pending(flags):
