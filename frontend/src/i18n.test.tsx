@@ -49,5 +49,11 @@ describe('dynamic Czech UI translations', () => {
     )).toBe(
       'Cestuj do Podzemní řeky za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
     );
+    expect(translateDynamicCs('Press the Bandit Camp via Sunken Corridor')).toBe(
+      'Prozkoumej Tábor loupežníků přes Potopenou chodbu',
+    );
+    expect(translateDynamicCs('Seek the crypt relic via Underground River')).toBe(
+      'Hledej kryptovou relikvii přes Podzemní řeku',
+    );
   });
 });

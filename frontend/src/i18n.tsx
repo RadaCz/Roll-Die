@@ -3219,8 +3219,26 @@ interface I18nValue {
   t: (text: string) => string;
 }
 
+const LEVEL_GATE_PLACE_CS: Record<string, string> = {
+  'Vault of Echoes': 'Komnatu ozvěn',
+  'Sunken Corridor': 'Potopenou chodbu',
+  'Shrine of the Forgotten': 'Svatyni Zapomenutých',
+  'Goblin Market': 'Gobliní trh',
+  'Bandit Camp': 'Tábor loupežníků',
+  'Underground River': 'Podzemní řeku',
+  'Forgotten Crypt': 'Zapomenutou kryptu',
+  'Whispering Cellar': 'Šeptající sklep',
+};
+
 /** Localize authored Green Hand objective prose with variable toll amounts. */
 export function translateDynamicCs(text: string): string | undefined {
+  const levelGateChip = text.match(/^(Press the Bandit Camp|Seek the crypt relic) via (.+)$/);
+  if (levelGateChip) {
+    const place = LEVEL_GATE_PLACE_CS[levelGateChip[2]] ?? levelGateChip[2];
+    return levelGateChip[1] === 'Press the Bandit Camp'
+      ? `Prozkoumej Tábor loupežníků přes ${place}`
+      : `Hledej kryptovou relikvii přes ${place}`;
+  }
   const levelGateTravel = text.match(
     /^Travel to the (.+) toward the (Vault of Echoes|Bandit Camp|crypt relic) — (grow to level 3 before the Bell Warden|gather experience, then the Pit at level 3)\.$/,
   );
