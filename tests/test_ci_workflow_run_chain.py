@@ -65,16 +65,9 @@ def test_context_sync_paths_are_excluded_from_product_ci_pushes():
         assert f"      - {path}" in text
 
 
-def test_context_sync_is_manual_only_and_does_not_dispatch_workers():
-    text = (WORKFLOWS_DIR / "agent-context-ci-sync.yml").read_text(encoding="utf-8")
-    assert "workflow_run:" not in text
-    assert "workflow_dispatch:" in text
-    assert "  push:" not in text
-    assert "    env:\n      GH_TOKEN: ${{ github.token }}" in text
-    assert text.count("GH_TOKEN: ${{ github.token }}") == 2
-    assert "ci_dispatch_next_worker.py" not in text
-    assert ".agent/ci_dispatch.json" not in text
-    assert ".agent/docs-buffer/ci_dispatch_prompt.md" not in text
+def test_context_sync_workflow_is_retired():
+    """The bookkeeping bridge must not remain an available GitHub workflow."""
+    assert not (WORKFLOWS_DIR / "agent-context-ci-sync.yml").exists()
 
 
 def test_ci_evidence_does_not_schedule_or_block_workers():
