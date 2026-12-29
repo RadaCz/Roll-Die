@@ -106,6 +106,14 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
     const applySpells = growthOverlay.getByRole('button', {
       name: /Apply spellbook choices|Potvrdit kouzla v grimoáru/i,
     });
+    const spellChoiceSignature = async () => {
+      if (!(await abilityChoice.isVisible().catch(() => false))) return 'closed';
+      const progressText = (await growthOverlay.locator('.ability-choice-progress').textContent().catch(() => '')) ?? '';
+      const options = await abilityChoice.locator('button[data-spell]').evaluateAll(buttons =>
+        buttons.map(button => `${button.getAttribute('data-spell')}:${button.getAttribute('aria-pressed')}`).join('|'),
+      );
+      return `${progressText}::${options}`;
+    };
     let resolvedSpellChoice = false;
     // A single saved-XP response can immediately surface the next wizard
     // level-up. Resolve the real queued choices in order instead of requiring
@@ -121,6 +129,7 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
       for (let index = 0; index < selectCount; index += 1) {
         await spellOptions.nth(index).click();
       }
+      const submittedSignature = await spellChoiceSignature();
       await expect(applySpells, 'A pending wizard level-up must expose an enabled spellbook confirmation').toBeEnabled({
         timeout: 15_000,
       });
@@ -128,6 +137,9 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
       await applySpells.click();
       await streamDone;
       await waitForGameScreenIdle(page);
+      await expect
+        .poll(spellChoiceSignature, { timeout: 30_000, intervals: [100, 300, 800] })
+        .not.toBe(submittedSignature);
       resolvedSpellChoice = true;
     }
     return resolvedSpellChoice;

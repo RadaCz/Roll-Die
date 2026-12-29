@@ -107,6 +107,28 @@ def test_wizard_spellbook_offer_can_finish_with_one_remaining_choice():
     assert options[0] in hero.known_spells
 
 
+def test_stale_wizard_spellbook_offer_refreshes_without_stranding_the_player():
+    game, hero = _hero("wizard", seed=19)
+    hero.max_spell_slots = {1: 4, 2: 3, 3: 3, 4: 2}
+    hero.pending_spell_choice = True
+    hero.pending_spell_choice_options = ["Blight", "Greater Invisibility"]
+    hero.pending_spell_choice_count = 2
+    hero.known_spells.extend(hero.pending_spell_choice_options)
+
+    result, _ = game.resolve_action(
+        hero,
+        "Learn spells: Blight and Greater Invisibility",
+        None,
+    )
+
+    assert result.action_rejected
+    assert not result.state_changed
+    assert not any(
+        spell in hero.known_spells
+        for spell in hero.pending_spell_choice_options
+    )
+
+
 class TestLevelFourASI:
     def test_max_mvp_level_cap(self):
         assert MAX_MVP_LEVEL == 10

@@ -152,6 +152,22 @@ class ProgressionSurface:
         if len(selected) != expected or len({_normalize_spell_name(item) for item in selected}) != expected:
             return rejected(f"Choose exactly {expected} different spells from the offered spellbook list.")
 
+        known = {_normalize_spell_name(spell) for spell in character.known_spells}
+        current_offer = list(character.pending_spell_choice_options)
+        # A persisted offer is part of the player-facing contract, but old or
+        # concurrent saves can leave an offer pointing at spells that were
+        # already added to the book. Never strand the player on an impossible
+        # modal: refresh the offer from authoritative known_spells and reject
+        # this stale submission without spending a turn or a resource.
+        if any(_normalize_spell_name(spell) in known for spell in current_offer):
+            refreshed = offer_wizard_level_up_spells(character, self._engine.rng)
+            if refreshed != current_offer:
+                return rejected(
+                    "Your spellbook offer was refreshed. Choose from the newly available spells: "
+                    + ", ".join(refreshed)
+                    + "."
+                )
+
         offered = {
             _normalize_spell_name(spell): spell
             for spell in character.pending_spell_choice_options
@@ -167,7 +183,6 @@ class ProgressionSurface:
                 )
             resolved.append(canonical)
 
-        known = {_normalize_spell_name(spell) for spell in character.known_spells}
         if any(_normalize_spell_name(spell) in known for spell in resolved):
             return rejected("A spell already in your spellbook cannot be learned twice.")
 
