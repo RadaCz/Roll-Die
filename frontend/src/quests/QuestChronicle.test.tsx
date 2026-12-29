@@ -143,8 +143,10 @@ describe('QuestChronicle Bell Warden objective', () => {
     const body = document.body.textContent ?? '';
     expect(body).toContain('Rell na Přístavišti zlomeného měsíce ustoupil');
     expect(body).toContain('Přísahal jsi, že se postavíš Ozvěnové stráži');
+    expect(body).toContain('Tvůj poutnický řetězec varování je úplný');
     expect(body).not.toContain('Rell folded at the Moonbroken Landing');
     expect(body).not.toContain('You swore to face the Echo Ward');
+    expect(body).not.toContain('Your pilgrim warning chain is complete');
   });
 
   it('surfaces living campaign recall on quest continue path', () => {
