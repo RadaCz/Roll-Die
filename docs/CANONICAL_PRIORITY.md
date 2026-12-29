@@ -3,10 +3,10 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
-**Latest pushed tip:** `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9` (`fix: prevent stale level-up overlay from reopening`)
+**Latest pushed tip:** `4a2bf310368fed4aaa213b7c315c50b24d5793c3` (`feat: explain modeled racial traits on character sheet`)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative. This file is the only active execution list; live snapshots may retain chronology but cannot override it.
-**Last exact green proof:** run **#2068** (`52511814382`) on `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9`, **success**. These are build proofs, not Telegram or human acceptance.
-**Current CI boundary:** run **#2068** (`52511814382`) on `f0753acf2c6362b713ddfca52c0cd63bdda4fcf9` is **terminal success**; this still does not prove Telegram or human acceptance.
+**Last exact green proof:** run **#2070** (`52516494124`) on `4a2bf310368fed4aaa213b7c315c50b24d5793c3`, **success**. These are build proofs, not Telegram or human acceptance.
+**Current CI boundary:** run **#2070** (`52516494124`) on `4a2bf310368fed4aaa213b7c315c50b24d5793c3` is **terminal success**; this still does not prove Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -34,7 +34,7 @@ This is the single current classification. A source not listed as an active auth
 - **Reviewed for role and conflict:** `AGENTS.md`, `design/GDD.md`, `AGENT_CONTRACT.md`, `docs/RULESET_AUTHORITY.md`, `CANONICAL.md`, `docs/DOC_TRUTH_MAP.md`, `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/RADA_BUILD_QUEUE.md`, scoped gameplay/UI/deployment SOTs, CI/context-sync workflows, and the historical archive/index.
 - **Resolved authority conflict:** `CANONICAL_PRIORITY.md` is the only “what next” source. `RADA_BUILD_QUEUE.md`, old execution ladders, handoffs, sprint files, and docs-buffer are explicitly detail/history and cannot reorder work.
 - **Preserved durable lessons:** keep one engine and one persistent state; never let narrator text imply an unmodeled mechanic; invalid actions must not spend economy/history; every player-facing mechanic needs success/failure, reload, CZ/EN and UI truth; automated E2E is not Telegram or human acceptance; context-sync is bookkeeping, not a product gate.
-- **Current evidence boundary:** exact CI #2068 is green on `f0753acf`; Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
+- **Current evidence boundary:** exact CI #2070 is green on `4a2bf310`; Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
 
 ## Phase 0 — baseline and operating truth (required before new product features)
 
@@ -53,7 +53,7 @@ This is the single current classification. A source not listed as an active auth
 | 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
 | 4 | Truthful supported mechanics | **open, bounded** — deferred class features are surfaced honestly in the level-up UI in CZ/EN, supported cleric preparation is a real safe-refuge choice, and valid level-up choices now avoid consuming a turn. Do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
-| 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free; Normal charges delivered paid narration, including accepted `narrative_only` story moments, while rejected/clarification/no-op responses remain free and fallback refunds the hold. The complete player-facing level-up and billing/fallback path still needs one integrated acceptance pass. |
+| 5 | Progression and economy | **automated acceptance complete; human/WebView open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free; Normal charges delivered paid narration, including accepted `narrative_only` story moments, while rejected/clarification/no-op responses remain free and fallback refunds the hold. Exact CI #2068 covered the wizard path and #2066 covered billing; remaining evidence is a clean live player pass. |
 
 ## What is actually done
 
