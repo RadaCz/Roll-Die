@@ -352,6 +352,29 @@ def test_action_charges_energy_and_reports_balance(auth, monkeypatch):
     assert data["tier"] == "normal"
 
 
+def test_normal_charges_accepted_narrative_only_service(auth, monkeypatch):
+    async def narrated(_self, _context, **_kwargs):
+        return "The cellar answers with a quiet echo.", "narrated"
+
+    _mock_online_gateway(monkeypatch)
+    monkeypatch.setattr("app.narrator.Narrator.narrate_detailed", narrated)
+
+    assert client.post("/economy/tier", json={"tier": "normal"}, headers=auth).status_code == 200
+    character = client.post("/characters/presets/tank", headers=auth).json()
+    response = client.post(
+        f"/characters/{character['id']}/actions",
+        json={"action": "listen for movement"},
+        headers=auth,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["resolution"]["status"] == "narrative_only"
+    assert data["narration_status"] == "narrated"
+    assert data["energy_tenths"] == 990
+    assert data["energy_charged_tenths"] == 10
+    assert data["action_rejected"] is False
+
+
 def test_paid_narration_fallback_writes_refund_ledger(auth, monkeypatch):
     from app.db import EnergyTransaction
 

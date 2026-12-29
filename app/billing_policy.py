@@ -5,13 +5,24 @@ from __future__ import annotations
 from .engine import economy
 
 
-def narration_charge_applies(*, billing_tier: str, state_changed: bool) -> bool:
-    """Hold credits for any committed turn on paid tiers when a provider can narrate.
+def narration_charge_applies(
+    *,
+    billing_tier: str,
+    state_changed: bool,
+    action_rejected: bool = False,
+    outcome_status: str | None = None,
+) -> bool:
+    """Whether a committed response may hold paid narration credits.
 
-    Lite stays free. Rejected/no-op turns (state_changed=False) never trigger a hold,
-    so invalid actions do not reserve credits or call paid providers.
+    ``state_changed`` alone is not enough to classify a response.  An accepted
+    ``narrative_only`` story moment is journaled and sent to the paid narrator,
+    even though it deliberately changes no engine state.  It is therefore a
+    delivered Normal service and must be charged (and refunded if delivery
+    falls back).  Rejections, clarifications, and genuine no-ops remain free.
     """
-    if billing_tier == "lite" or not state_changed:
+    if billing_tier == "lite" or action_rejected:
+        return False
+    if not state_changed and outcome_status != "narrative_only":
         return False
     from .ai.registry import has_external_paid_narration_provider
     from .settings import get_settings

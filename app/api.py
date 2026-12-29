@@ -1937,6 +1937,8 @@ async def commit_action_turn(
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,
                 state_changed=result.state_changed,
+                action_rejected=result.action_rejected,
+                outcome_status=(result.resolution or {}).get("status"),
             )
             if bill_narration:
                 account = await require_energy(session, user.id, billing_tier)

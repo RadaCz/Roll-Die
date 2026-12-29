@@ -3,9 +3,9 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
-**Latest pushed tip:** `3ef73d0a8915c9bd7b0b2bb2953733448e7c6df0` (`feat: show zero-cost narrator outcomes`)
+**Latest pushed tip:** `df24d936e030b2bdade84aa338ef4bee4f5a5840` (`fix: reject unavailable npc dialogue without turn cost`)
 **Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative. This file is the only active execution list; live snapshots may retain chronology but cannot override it.
-**Last exact green proof:** run **#2063** (`52496328552`) on `3ef73d0a8915c9bd7b0b2bb2953733448e7c6df0`, **success**. These are build proofs, not Telegram or human acceptance.
+**Last exact green proof:** run **#2065** (`52502361547`) on `df24d936e030b2bdade84aa338ef4bee4f5a5840`, **success**. These are build proofs, not Telegram or human acceptance.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -52,7 +52,7 @@ This is the single current classification. A source not listed as an active auth
 | 2 | Onboarding and orientation | **implemented and CI-validated** — identity motivation, tone, humor, persisted story identity, and a bounded first Lite narration cue share one contract in `1868d775`, covered by exact CI #2033. |
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
 | 4 | Truthful supported mechanics | **open, bounded** — deferred class features are surfaced honestly in the level-up UI in CZ/EN, supported cleric preparation is a real safe-refuge choice, and valid level-up choices now avoid consuming a turn. Do not present deferred racial traits, Arcane Tradition, unmodeled spells, or unsupported opportunity-attack situations as complete. Either model a player-important mechanic across engine/API/UI/reload/CZ+EN or label it honestly and defer it. |
-| 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free and Normal charges only for delivered paid narration. The complete player-facing level-up and billing/fallback path still needs one integrated acceptance pass. |
+| 5 | Progression and economy | **partly implemented; product acceptance open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free; Normal charges delivered paid narration, including accepted `narrative_only` story moments, while rejected/clarification/no-op responses remain free and fallback refunds the hold. The complete player-facing level-up and billing/fallback path still needs one integrated acceptance pass. |
 
 ## What is actually done
 
@@ -61,7 +61,7 @@ This is the single current classification. A source not listed as an active auth
 - The known combat/inventory P0 family (invalid action spending, bolts, weapon properties, damage types, Spare the Dying, locked-route display, and progression turn sequencing) has targeted regression evidence; it is not a reason to reopen those slices without a new regression.
 - Safe-refuge spell preparation is now a modeled player choice for supported clerics: the same contract is exposed by intent, engine/API facts, mobile UI, persistence/reload, and CZ/EN tests; invalid choices do not spend a turn.
 - Valid wizard spellbook, ASI and rogue Expertise choices are configuration decisions rather than gameplay turns; engine, API counter behavior, and the real Mini App reload path now preserve `turn_count`.
-- Local frontend proof on the current worktree is **137 test files / 1277 tests passed**, plus typecheck, production build, and the clean-path evidence above. This proves automation, not human acceptance.
+- Local frontend proof on the current worktree is **137 test files / 1283 tests passed**, plus typecheck, production build, and the clean-path evidence above. This proves automation, not human acceptance.
 
 ## Representative closed-alpha gate
 

@@ -31,6 +31,24 @@ def test_narration_charge_applies_without_adventure_mana_flag():
     assert narration_charge_applies(billing_tier="normal", state_changed=False) is False
 
 
+def test_accepted_narrative_only_normal_service_is_billable_but_rejections_are_not(monkeypatch):
+    monkeypatch.setattr(
+        "app.ai.registry.has_external_paid_narration_provider",
+        lambda _settings: True,
+    )
+    assert narration_charge_applies(
+        billing_tier="normal",
+        state_changed=False,
+        outcome_status="narrative_only",
+    ) is True
+    assert narration_charge_applies(
+        billing_tier="normal",
+        state_changed=False,
+        action_rejected=True,
+        outcome_status="narrative_only",
+    ) is False
+
+
 def test_rng_isolated_per_character():
     a = CharacterState(id="a-rng", owner_id=1, name="A", race="human", character_class="fighter")
     b = CharacterState(id="b-rng", owner_id=2, name="B", race="human", character_class="fighter")

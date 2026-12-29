@@ -384,7 +384,10 @@ StructuredActionProposal
 
 - `TurnResult.state_changed = false`, `action_rejected` or dedicated `clarification=True` in resolution metadata (future).  
 - **No** `capture_engine_rng` advance unless a roll was actually made (no roll on clarification).  
-- **No** narrator billing: `narration_charge_applies(..., state_changed=False)` → false (`billing_policy.py`).
+- **No** narrator billing for rejected, clarification, or genuine no-op responses. An accepted
+  `narrative_only` story moment is different: it is journaled and sent to the paid Normal
+  narrator, so `narration_charge_applies(..., outcome_status="narrative_only")` may hold
+  credits and refund them if delivery falls back (`billing_policy.py`).
 
 ### 3.5 LLM permissions matrix
 
