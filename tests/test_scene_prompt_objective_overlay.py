@@ -33,6 +33,20 @@ def test_bell_acquired_objective_at_market_before_nib_roll():
     assert "Nib" in overlay["objective_hint"]
 
 
+def test_bell_acquired_objective_after_proof_points_to_no_roll_handoff():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "corridor_brass_moon_pressed_on_nib": True,
+        },
+        "The Sunken Corridor",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Nib to honor the proof"
+    assert overlay["objective_location"] == "The Goblin Market"
+    assert "broken-moon token" in overlay["objective_hint"]
+
+
 def test_return_bell_objective_after_nib_handoff():
     hero = _hero(
         {

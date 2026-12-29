@@ -59,11 +59,11 @@ describe('dynamic Czech UI translations', () => {
 
   it('localizes composed Nib fallback objectives after persuasion fails', () => {
     expect(translateDynamicCs(
-      'Persuasion failed — bluff Nib, threaten Nib, show proof from corridor, shrine, or Bandit Camp.',
+      'Persuasion failed — bluff Nib, threaten Nib, show proof from the corridor, shrine, or Bandit Camp.',
     )).toBe(
       'Přesvědčování neuspělo — obelži Niba, pohroz Nibovi, ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
     );
-    expect(translateDynamicCs('Persuasion failed — show proof from corridor, shrine, or Bandit Camp.')).toBe(
+    expect(translateDynamicCs('Persuasion failed — show proof from the corridor, shrine, or Bandit Camp.')).toBe(
       'Přesvědčování neuspělo — ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
     );
   });

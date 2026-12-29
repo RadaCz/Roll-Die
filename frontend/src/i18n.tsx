@@ -3235,6 +3235,7 @@ export function translateDynamicCs(text: string): string | undefined {
   const nibPersuasionFailed = text.match(/^Persuasion failed — (.+)\.$/);
   if (nibPersuasionFailed) {
     const tail = nibPersuasionFailed[1]
+      .replace('show proof from the corridor, shrine, or Bandit Camp', 'ukaž důkaz z chodby, svatyně nebo Tábora loupežníků')
       .replace('show proof from corridor, shrine, or Bandit Camp', 'ukaž důkaz z chodby, svatyně nebo Tábora loupežníků')
       .replace('bluff Nib', 'obelži Niba')
       .replace('threaten Nib', 'pohroz Nibovi');

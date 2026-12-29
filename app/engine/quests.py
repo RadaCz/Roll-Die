@@ -951,6 +951,15 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         }
     step = main_quest_step_id(flags)
     if step == "bell_acquired" and not (flags.get("bell_acquired") or flags.get("bell_found")):
+        proof = nib_bell_proof(flags)
+        if proof:
+            return {
+                "objective_label": "Ask Nib to honor the proof",
+                "objective_hint": (
+                    f"At the Goblin Market, show Nib {proof} and ask him to hand over the stolen shrine bell."
+                ),
+                "objective_location": _MARKET,
+            }
         if nib_ledger_bargain_eligible(character):
             return {
                 "objective_label": "Obtain the bell from Nib",
