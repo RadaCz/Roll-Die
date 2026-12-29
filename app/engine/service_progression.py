@@ -24,6 +24,26 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 
+def _persist_pending_level_up_facts(character: CharacterState, facts: dict) -> None:
+    """Keep the persisted explanation aligned with the choice still pending."""
+    if not (
+        character.pending_ability_score_improvement
+        or character.pending_expertise_choice
+        or character.pending_spell_choice
+    ):
+        character.pending_level_up_facts = {}
+        return
+    summary = dict(facts or character.pending_level_up_facts)
+    summary.update(
+        pending_ability_score_improvement=character.pending_ability_score_improvement,
+        pending_expertise_choice=character.pending_expertise_choice,
+        pending_spell_choice=character.pending_spell_choice,
+        pending_spell_choice_options=list(character.pending_spell_choice_options),
+        pending_spell_choice_count=character.pending_spell_choice_count,
+    )
+    character.pending_level_up_facts = summary
+
+
 class ProgressionSurface:
     """XP and level-up orchestration — owned by GameEngine."""
 
@@ -93,6 +113,10 @@ class ProgressionSurface:
             "pending_ability_score_improvement": character.pending_ability_score_improvement,
             "pending_expertise_choice": character.pending_expertise_choice,
         }
+        # The actionable choice and its explanation are one persistent contract.
+        # Keep the summary only while the player still has a decision to make;
+        # completed level-ups do not create a stale modal after a later reload.
+        _persist_pending_level_up_facts(character, facts)
         events = [
             f"LEVEL UP! You are now level {character.level}. Your maximum and current HP increase by {hp_gained}."
         ]
@@ -186,6 +210,7 @@ class ProgressionSurface:
         if any(_normalize_spell_name(spell) in known for spell in resolved):
             return rejected("A spell already in your spellbook cannot be learned twice.")
 
+        previous_level_up_facts = dict(character.pending_level_up_facts)
         character.known_spells.extend(resolved)
         _prepare_wizard_from_spellbook(character)
         character.pending_spell_choice = False
@@ -205,6 +230,13 @@ class ProgressionSurface:
             "new_spells": resolved,
             "spell_acquisition_mode": "spellbook",
         }
+        if not deferred_facts and (
+            character.pending_ability_score_improvement
+            or character.pending_expertise_choice
+            or character.pending_spell_choice
+        ):
+            choice_facts = {**previous_level_up_facts, **choice_facts}
+        _persist_pending_level_up_facts(character, choice_facts)
         return TurnResult(
             action,
             events,
@@ -252,6 +284,7 @@ class ProgressionSurface:
         if any(ability not in allowed for ability, _ in selected):
             return rejected("Choose a listed ability: Strength, Dexterity, Constitution, Intelligence, Wisdom, or Charisma.")
 
+        previous_level_up_facts = dict(character.pending_level_up_facts)
         before_scores = {ability: character.abilities.get(ability, 10) for ability, _ in selected}
         if any(
             not isinstance(score, int)
@@ -335,6 +368,13 @@ class ProgressionSurface:
         deferred_events, deferred_facts = self.grant_xp(character, 0)
         events.extend(deferred_events)
         facts = {**deferred_facts, **facts}
+        if not deferred_facts and (
+            character.pending_ability_score_improvement
+            or character.pending_expertise_choice
+            or character.pending_spell_choice
+        ):
+            facts = {**previous_level_up_facts, **facts}
+        _persist_pending_level_up_facts(character, facts)
         return TurnResult(
             action,
             events,
@@ -374,6 +414,7 @@ class ProgressionSurface:
         if len(selected) != ROGUE_EXPERTISE_LEVEL_SIX_PICKS or len(set(selected)) != len(selected):
             return rejected("Choose two different proficient skills that do not already have Expertise.")
 
+        previous_level_up_facts = dict(character.pending_level_up_facts)
         candidates = remaining_expertise_candidates(character)
         resolved: list[str] = []
         for raw in selected:
@@ -415,6 +456,13 @@ class ProgressionSurface:
         deferred_events, deferred_facts = self.grant_xp(character, 0)
         events.extend(deferred_events)
         facts = {**deferred_facts, **facts}
+        if not deferred_facts and (
+            character.pending_ability_score_improvement
+            or character.pending_expertise_choice
+            or character.pending_spell_choice
+        ):
+            facts = {**previous_level_up_facts, **facts}
+        _persist_pending_level_up_facts(character, facts)
         return TurnResult(
             action,
             events,

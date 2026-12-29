@@ -71,6 +71,8 @@ def test_wizard_level_up_persists_a_real_spellbook_choice_and_blocks_other_turns
     assert hero.pending_spell_choice is True
     assert len(hero.pending_spell_choice_options) == 4
     assert facts["spell_choice_options"] == hero.pending_spell_choice_options
+    assert hero.pending_level_up_facts["new_level"] == 2
+    assert hero.pending_level_up_facts["max_spell_slots"] == facts["max_spell_slots"]
     assert any("Choose two spells" in event for event in events)
 
     denied, _ = game.resolve_action(hero, "look around", None)
@@ -78,11 +80,13 @@ def test_wizard_level_up_persists_a_real_spellbook_choice_and_blocks_other_turns
 
     saved = load_character_state(asdict(hero))
     assert saved.pending_spell_choice_options == hero.pending_spell_choice_options
+    assert saved.pending_level_up_facts["spell_choice_options"] == hero.pending_spell_choice_options
     chosen = saved.pending_spell_choice_options[:2]
     saved.narration_language = "cs"
     result, _ = game.resolve_action(saved, f"Nauč se kouzla: {chosen[0]} a {chosen[1]}", None)
     assert result.state_changed and not result.action_rejected
     assert saved.pending_spell_choice is False
+    assert saved.pending_level_up_facts == {}
     assert set(chosen).issubset(set(saved.known_spells))
     assert any("grimoáru" in event for event in result.events)
 
@@ -117,6 +121,32 @@ def test_valid_level_up_choices_do_not_consume_adventure_turns():
     assert fighter_result.counts_as_turn is False
     assert fighter.total_turns == 13
     assert fighter.turn_count == 9
+
+
+def test_multistep_wizard_level_up_keeps_context_until_all_choices_are_done():
+    game, wizard = _hero("wizard", seed=44)
+    wizard.level = 3
+    wizard.xp = XP_THRESHOLD
+
+    game._level_up(wizard)
+    assert wizard.pending_spell_choice is True
+    assert wizard.pending_ability_score_improvement is True
+
+    choices = wizard.pending_spell_choice_options[:wizard.pending_spell_choice_count]
+    spell_result, _ = game.resolve_action(
+        wizard,
+        f"Learn spells: {' and '.join(choices)}",
+        None,
+    )
+    assert spell_result.state_changed
+    assert wizard.pending_spell_choice is False
+    assert wizard.pending_ability_score_improvement is True
+    assert wizard.pending_level_up_facts["pending_spell_choice"] is False
+    assert wizard.pending_level_up_facts["pending_ability_score_improvement"] is True
+
+    ability_result, _ = game.resolve_action(wizard, "Improve Intelligence by 2", None)
+    assert ability_result.state_changed
+    assert wizard.pending_level_up_facts == {}
 
     rogue_game, rogue = _hero("rogue", seed=33)
     _level_up_to(rogue_game, rogue, 5)

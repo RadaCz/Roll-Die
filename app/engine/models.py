@@ -101,6 +101,9 @@ class CharacterState:
     pending_spell_choice: bool = False
     pending_spell_choice_options: list[str] = field(default_factory=list)
     pending_spell_choice_count: int = 0
+    # Player-facing level-up summary kept with an unresolved choice so a reload
+    # does not reduce the modal to an unexplained list of buttons.
+    pending_level_up_facts: dict = field(default_factory=dict)
     # L7–L10 core class features. Defaulted so legacy JSON saves still decode.
     evasion_available: bool = False
     indomitable_available: bool = False

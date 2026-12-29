@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Character } from '../types';
-import { isCombatDefeatRespawn, noticeFromLevelUp } from './turnMoments';
+import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './turnMoments';
 
 const baseCharacter = (overrides: Partial<Character> = {}): Character => ({
   id: 'c1',
@@ -50,6 +50,34 @@ describe('turnMoments', () => {
       level: 2,
       newSpells: ['Magic Missile', 'Shield'],
       spellAcquisitionMode: 'spellbook',
+    });
+  });
+
+  it('rebuilds the level-up context from a persisted pending choice after reload', () => {
+    const hero = baseCharacter({
+      level: 2,
+      max_hp: 18,
+      pending_spell_choice: true,
+      pending_spell_choice_options: ['Magic Missile', 'Shield'],
+      pending_level_up_facts: {
+        new_level: 2,
+        hp_gained: 8,
+        max_spell_slots: { 1: 3 },
+        spell_acquisition_mode: 'spellbook',
+        spell_choice_options: ['Magic Missile', 'Shield'],
+        spell_choice_count: 2,
+        class_features_deferred: ['Arcane Tradition'],
+      },
+    });
+
+    expect(noticeFromLevelUp(hero, hero, hero.pending_level_up_facts as LevelUpFacts)).toMatchObject({
+      level: 2,
+      hpGained: 8,
+      spellAcquisitionMode: 'spellbook',
+      spellChoiceOptions: ['Magic Missile', 'Shield'],
+      spellChoiceCount: 2,
+      spellSlotSummary: 'L1×3',
+      classFeaturesDeferred: ['Arcane Tradition'],
     });
   });
 });

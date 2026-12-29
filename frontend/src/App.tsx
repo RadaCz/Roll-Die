@@ -672,6 +672,19 @@ function AppContent() {
   }, [screen, character?.id, busy, refreshCharacter, refreshEvents]);
 
   useEffect(() => {
+    // Engine-owned choices survive a reload. Rehydrate the explanation that
+    // accompanied the level-up so the player sees the reward context again,
+    // not only the persisted buttons.
+    if (levelUpNotice || !character?.pending_level_up_facts) return;
+    const restored = noticeFromLevelUp(
+      character,
+      character,
+      character.pending_level_up_facts as LevelUpFacts,
+    );
+    if (restored) setLevelUpNotice(restored);
+  }, [character, levelUpNotice]);
+
+  useEffect(() => {
     const syncFromServer = () => {
       if (document.visibilityState !== 'visible' || screen !== 'game' || !character?.id || busy) return;
       void refreshCharacter(character.id);

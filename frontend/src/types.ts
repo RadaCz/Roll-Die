@@ -13,6 +13,8 @@ export interface Character {
   pending_spell_choice?: boolean;
   pending_spell_choice_options?: string[];
   pending_spell_choice_count?: number;
+  /** Persisted level-up explanation shown again when a choice survives reload. */
+  pending_level_up_facts?: Record<string, unknown>;
   hp: number;
   max_hp: number;
   armor_class: number;
