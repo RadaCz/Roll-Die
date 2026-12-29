@@ -323,16 +323,17 @@ async def interpret_with_llm(
     )
 
     for entry in gateway.providers:
+        provider_name = getattr(entry, "name", type(entry).__name__)
         take_provider_call_stats()
         try:
             raw = await entry.complete(request)
         except _RETRYABLE as exc:
             take_provider_call_stats()
-            logger.info("intent_llm_fallback: %s: %s", entry.name, exc)
+            logger.info("intent_llm_fallback: %s: %s", provider_name, exc)
             continue
         except Exception as exc:
             take_provider_call_stats()
-            logger.info("intent_llm_fallback: %s: %s", entry.name, exc)
+            logger.info("intent_llm_fallback: %s: %s", provider_name, exc)
             continue
         take_provider_call_stats()
         if not raw.strip():
@@ -340,5 +341,5 @@ async def interpret_with_llm(
         proposal = _proposal_from_llm_content(text, raw, allowed=allowed, package=package)
         if proposal is not None:
             return proposal
-        logger.info("intent_llm_fallback: %s returned unparseable intent JSON", entry.name)
+        logger.info("intent_llm_fallback: %s returned unparseable intent JSON", provider_name)
     return None

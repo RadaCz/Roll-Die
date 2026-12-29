@@ -473,6 +473,41 @@ def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):
     assert calls == ["fake"]
 
 
+def test_normal_interpreter_falls_through_unnamed_provider(monkeypatch):
+    calls: list[str] = []
+
+    class _UnnamedFailingProvider:
+        async def complete(self, _request):
+            calls.append("unnamed")
+            raise RuntimeError("temporary provider failure")
+
+    class _NamedProvider:
+        name = "FallbackTest"
+
+        async def complete(self, _request):
+            calls.append("named")
+            return '{"interaction_id":"shrine.talk_caldus_bell","confidence":0.9}'
+
+    class _FakeGateway:
+        has_online_providers = True
+        providers = [_UnnamedFailingProvider(), _NamedProvider()]
+
+    monkeypatch.setattr(
+        "app.director.normal_interpreter.narration_gateway_for",
+        lambda _settings: _FakeGateway(),
+    )
+    _, hero = _hero(SHRINE)
+    pkg = build_scene_package(hero)
+    assert pkg
+
+    proposal = asyncio.run(
+        interpret_with_llm("ask caldus", pkg, settings=get_settings())
+    )
+
+    assert proposal and proposal.interaction_id == "shrine.talk_caldus_bell"
+    assert calls == ["unnamed", "named"]
+
+
 @pytest.mark.asyncio
 async def test_normal_llm_non_social_binding_uses_canonical_engine_action(monkeypatch):
     game, hero = _hero("The Whispering Cellar")
