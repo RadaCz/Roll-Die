@@ -2,20 +2,20 @@
 
 Live operational handoff. Vision, scope, and development order: [`design/GDD.md`](../design/GDD.md). This file records the branch tip and what is verified. It does not restate the GDD.
 
-## Snapshot — reconciled 2026-12-28T23:45Z
+## Snapshot — reconciled 2026-12-29
 
 | Field | Value |
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`9801aafddb19b6067fda2854669402b92bfce922`** |
-| **Product HEAD** | **`9801aafddb19b6067fda2854669402b92bfce922`** (Quest Chronicle campaign-phase alignment + active state refresh) |
+| **Origin tip** | **`b4787296`** (docs-only authority refresh; CI pending) |
+| **Product HEAD** | **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** (deferred class-feature truth UI; exact CI #2041 green) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Run **#2034** (`52408349101`) on exact `9801aafd` is **success**; chapter-one spine and responsive jobs also succeeded. |
-| **Local CPE evidence** | Frontend **137 files / 1267 tests passed**, typecheck passed; onboarding targeted tests and action-layout tests passed. Prior backend proof was **4186 passed, 6 skipped** with ResourceWarnings promoted to errors. Current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
+| **CI (exact SHA)** | Product tip `f9032c0d` is covered by run **#2041** (`52444924337`), **success**. The docs-only branch tip `b4787296` has a separate CI run pending. |
+| **Local CPE evidence** | Frontend **137 files / 1273 tests passed**, typecheck and production build passed. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
-| **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
+| **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
 | **WebView / Railway** | Physical Telegram Android/iOS WebView **not tested**. Railway runtime SHA and real `MINI_APP_URL` **not verified**. These block release claims, not local coding. |
 
 **Authority boundary:** the historical entries below are chronology only. The only active order is [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md); do not select work from old rows, old handoffs, or archive text.

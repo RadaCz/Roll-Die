@@ -4,7 +4,8 @@
 
 **Reconciled:** 2026-12-29
 **Latest pushed product tip:** `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`
-**Exact CI:** run **#2041** (`52444924337`) on exact SHA `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`, **success**. The full gate reached terminal success; this is build evidence, not Telegram or human acceptance.
+**Latest branch tip:** `b4787296` (docs-only authority refresh; its CI is pending)
+**Exact CI:** run **#2041** (`52444924337`) on exact product SHA `f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`, **success**. The full gate reached terminal success; this is build evidence, not Telegram or human acceptance.
 
 ## Operating rule
 

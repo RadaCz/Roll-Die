@@ -204,7 +204,7 @@ Migrations (clean database):
 alembic upgrade head
 ```
 
-Revision chain head is **`v006`** (`v005` timestamps NOT NULL; `v006` adds `events.resolution_json`).
+Revision chain head is **`v008`** (`v006` adds `events.resolution_json`; `v007` adds receipt billing settlement; `v008` adds Telegram Stars invoices).
 
 Set `PYTEST_DATABASE_URL` to the same URL when running concurrency tests against Postgres (as in CI).
 
