@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-29T00:00Z — active product truth re-baselined and current-state pointers aligned through `7cbbb2e5`. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list; exact tip and CI remain evidence in STATE/GitHub, not in this index.
+**Last aligned:** 2026-12-29T00:00Z — active product truth re-baselined and current-state pointers aligned through `f8e3e87d`. [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list; exact tip and CI remain evidence in STATE/GitHub, not in this index.
 
 ---
 

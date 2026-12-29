@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`7cbbb2e5`** (docs-only state/schema alignment; docs-tip CI not yet recorded) |
+| **Origin tip** | **`f8e3e87d`** (docs-only active-pointer alignment; CI #2044 green) |
 | **Product HEAD** | **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** (deferred class-feature truth UI; exact CI #2041 green) |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Product tip `f9032c0d` is covered by run **#2041** (`52444924337`), **success**. The docs-only branch tip `7cbbb2e5` has a separate exact-SHA run pending. |
+| **CI (exact SHA)** | Branch tip `f8e3e87d` is covered by run **#2044** (`52452263456`), **success**. Product tip `f9032c0d` is covered by run **#2041** (`52444924337`), **success**. |
 | **Local CPE evidence** | Frontend **137 files / 1273 tests passed**, typecheck and production build passed. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |

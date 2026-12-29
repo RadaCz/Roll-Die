@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `7cbbb2e5e751d1999f07984d8eb61453c332e7a3` · **local tip:** `7cbbb2e5e751d1999f07984d8eb61453c332e7a3` · **CI:** docs tip exact run not yet recorded; product tip `f9032c0d` was green in **#2041**
+**Last updated:** 2026-12-29T00:00:00Z · **origin tip:** `f8e3e87d1255c737eba6131923c33778a21bf5b6` · **local tip:** `f8e3e87d1255c737eba6131923c33778a21bf5b6` · **CI:** **#2044** success on exact SHA; product tip `f9032c0d` was green in **#2041**
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The documentation/product re-baseline is done at `f98b604b`, with current-state alignment in `b4787296` and `7cbbb2e5`; Phase 1 #1 is the next product slice. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Exact run **#2041** (`52444924337`) matches product tip `f9032c0d` and succeeded. The docs-only state/schema tip `7cbbb2e5` has a separate exact-SHA run pending; Phase 1 #1 remains the next product slice after this baseline.
+**CI (`ci.yml`):** Exact run **#2044** (`52452263456`) matches branch tip `f8e3e87d` and succeeded; product tip `f9032c0d` also succeeded in **#2041**. Phase 1 #1 remains the next product slice after this baseline.
 
 ## Alive (ships / active)
 

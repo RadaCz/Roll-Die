@@ -12,9 +12,9 @@
 | Field | Value |
 |-------|--------|
 | **Last updated (UTC)** | 2026-12-29T00:00:00Z |
-| **origin tip (`agent/nightly-development`)** | **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** |
-| **local product tip** | **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** (state/schema authority alignment) |
-| **CI (`ci.yml`)** | Product tip **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** — run **#2041** success; docs tip **`7cbbb2e5e751d1999f07984d8eb61453c332e7a3`** — exact run not yet recorded. |
+| **origin tip (`agent/nightly-development`)** | **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** |
+| **local product tip** | **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** (active-pointer alignment) |
+| **CI (`ci.yml`)** | Branch tip **`f8e3e87d1255c737eba6131923c33778a21bf5b6`** — run **#2044** success; product tip **`f9032c0db9ed8ad559d33ab2c6b2871f9c0f306b`** — run **#2041** success. |
 | **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -57,7 +57,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 | **Phase 1 #2** | Onboarding identity and orientation | **done / CI-validated** — `1868d775` carries saved identity into the first Lite/Normal narration context; covered by #2033 |
 | **Phase 1 #3** | Mobile scene/action first-fold readability | **done / CI-validated** — `34ba4d00` keeps immediate risk in the short-phone first fold; covered by #2033 |
 | **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
-| cross | CI on product tip | **#2041** on `f9032c0d` **success** (run `52444924337`); docs tip `7cbbb2e5` pending exact-SHA verification |
+| cross | CI on branch tip | **#2044** on `f8e3e87d` **success** (run `52452263456`); product tip `f9032c0d` remains green in #2041 |
 | release | Railway + Telegram Android/iOS + unguided players | **not verified** — release evidence, not daily coding queue |
 
 ---
