@@ -981,7 +981,7 @@ const cs: Record<string, string> = {
   'You bound the haunt with mercy — Caldus sealed the warning charm, the Soft Ledger opened its pilgrim door, and Mara named the quieter ferry chalk.':
     'Spoutal jsi přízrak milosrdenstvím — Caldus zapečetil varovný amulet, Výřez měkké účetní knihy otevřel poutnické dveře a Mara pojmenovala tišší křídovou cestu k přívozu.',
   'Caldus blessed your warning charm at the shrine — carry the pilgrim hush-sign to the Soft Ledger on Play when brass rumors run hot.':
-    'Caldus požehnal tvému varovnému amuletu ve svatyni — dones poutnický znak ticha do Výřezu měkké účetní knihy přes kartu Hra, až mosazné klepy zesílí.',
+    'Caldus ve svatyni požehnal tvému varovnému talismanu — dones poutnický znak ticha do Výřezu měkké účetní knihy přes kartu Hra, až mosazné klepy zesílí.',
   'Binding left pilgrims a brass hum — at the Shrine of the Forgotten, present the Echo warning charm to Caldus on Play.':
     'Spoutání zanechalo poutníkům mosazné hučení — ve Svatyni zapomenutých předej Caldusovi ozvěnový varovný amulet přes kartu Hra.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
