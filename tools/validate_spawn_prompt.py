@@ -39,7 +39,12 @@ _RE_AGENT_LAST_UPDATED = re.compile(
     r"\*\*Last updated \(UTC\)\*\*\s*\|\s*([^|\n]+)",
 )
 _RE_AGENT_ORIGIN_TIP = re.compile(
-    r"\*\*origin tip[^|]*\*\*\s*\|\s*\*\*`([0-9a-f]{7,40})`\*\*",
+    # The live table has had two compatible shapes over time: the older
+    # ``origin tip | **`sha`**`` cell and the current cell that says
+    # ``Git HEAD is authoritative; last recorded exact proof is `sha``.
+    # Parse the first SHA in the value cell instead of coupling the gate to
+    # one prose sentence.
+    r"\*\*origin tip[^|]*\*\*\s*\|[^\n]*?`([0-9a-f]{7,40})`",
     re.IGNORECASE,
 )
 _RE_ALTITUDE_LAST_UPDATED = re.compile(
