@@ -3,10 +3,7 @@
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
 **Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
-**Latest pushed tip:** `0bc2d92f45498ad0ca7099f937d7f7617bb97be0` (`docs: record exact green player-slice evidence`)
-**Current branch tip:** Git HEAD and `origin/agent/nightly-development` are authoritative. This file is the only active execution list; live snapshots may retain chronology but cannot override it.
-**Last exact green proof:** run **#2071** (`52518549468`) on `0bc2d92f45498ad0ca7099f937d7f7617bb97be0`, **success**. These are build proofs, not Telegram or human acceptance.
-**Current CI boundary:** run **#2071** (`52518549468`) on `0bc2d92f45498ad0ca7099f937d7f7617bb97be0` is **terminal success**; this still does not prove Telegram or human acceptance.
+**Live tip and CI evidence:** read `docs/NIGHTLY_DEVELOPMENT_STATE.md` and verify the exact `head_sha`/run in GitHub Actions. This file is the only active execution list; volatile tip/status text must not be copied here or used as a second queue.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
 
@@ -34,7 +31,7 @@ This is the single current classification. A source not listed as an active auth
 - **Reviewed for role and conflict:** `AGENTS.md`, `design/GDD.md`, `AGENT_CONTRACT.md`, `docs/RULESET_AUTHORITY.md`, `CANONICAL.md`, `docs/DOC_TRUTH_MAP.md`, `docs/AGENT_CONTEXT.md`, `docs/PROJECT_ALTITUDE_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/RADA_BUILD_QUEUE.md`, scoped gameplay/UI/deployment SOTs, CI/context-sync workflows, and the historical archive/index.
 - **Resolved authority conflict:** `CANONICAL_PRIORITY.md` is the only “what next” source. `RADA_BUILD_QUEUE.md`, old execution ladders, handoffs, sprint files, and docs-buffer are explicitly detail/history and cannot reorder work.
 - **Preserved durable lessons:** keep one engine and one persistent state; never let narrator text imply an unmodeled mechanic; invalid actions must not spend economy/history; every player-facing mechanic needs success/failure, reload, CZ/EN and UI truth; automated E2E is not Telegram or human acceptance; context-sync is bookkeeping, not a product gate.
-- **Current evidence boundary:** exact CI #2071 is green on `0bc2d92f`; targeted intent/consequence proof is 293/293 locally. Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done.
+- **Current evidence boundary:** targeted intent/consequence proof is 293/293 locally. Railway runtime SHA, real Mini App URL, physical WebView and independent-player evidence remain unverified and are not represented as done; exact CI evidence is maintained in `docs/NIGHTLY_DEVELOPMENT_STATE.md` and GitHub Actions.
 
 ## Phase 0 — baseline and operating truth (required before new product features)
 
