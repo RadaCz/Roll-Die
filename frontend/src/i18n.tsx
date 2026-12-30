@@ -2265,6 +2265,8 @@ const cs: Record<string, string> = {
   'Travel to the Soft Ledger Cut under the market. Show the courier mark or read the pages — how you dealt with Rell changes whether Vex hears a named fence or tests a lie.':
     'Vydej se pod trhem do Výřezu měkké účetní knihy. Ukaž kurýrní značku nebo pročti stránky — to, jak ses vypořádal s Rellem, určí, zda Vex uslyší jméno překupníka, nebo prověří tvou lež.',
   'Return to the Soft Ledger Cut': 'Zpět do Výřezu měkké účetní knihy',
+  'Return to the Goblin Market for the Broken Moon Wharf':
+    'Zpět na Gobliní trh k cestě na Molo zlomeného měsíce',
   'Return to the Moonbroken Landing': 'Zpět na Přístaviště zlomeného měsíce',
   'Return toward the shrine via Goblin Market': 'Zpět ke svatyni přes Gobliní trh',
   'Return toward the shrine via Sunken Corridor': 'Zpět ke svatyni přes Potopenou chodbu',

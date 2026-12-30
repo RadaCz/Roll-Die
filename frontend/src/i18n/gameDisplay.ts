@@ -1024,7 +1024,7 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     },
   ],
   [
-    /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure|úspěch|neúspěch)\.(.*)$/i,
+    /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure|úspěch|neúspěch)\.?(.*)$/i,
     (skill, total, dc, outcome, detail) => {
       const skillName = {
         persuasion: 'Přesvědčování',

@@ -329,6 +329,10 @@ describe('gameDisplay', () => {
       'cs',
     );
     expect(check).toBe('Test Přesvědčování: 7 proti ST 12 — neúspěch.');
+    expect(presentEngineEventLine(
+      'Persuasion check: 7 vs DC 14 — failure',
+      'cs',
+    )).toBe('Test Přesvědčování: 7 proti ST 14 — neúspěch.');
 
     expect(presentEngineEventLine(
       'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
