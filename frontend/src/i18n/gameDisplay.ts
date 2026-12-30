@@ -312,6 +312,26 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
   'Follow the waterway to the Underground River': 'Následovat tok vody do Podzemní řeky',
   "Rustic hospitality — Mara's bond eases the waterway stalker's lash (Dexterity / Perception DC −2 when you face it).":
     'Lidová pohostinnost — Marino pouto zmírňuje úder vodního otravce (ST Obratnost / Vnímání −2 při střetu).',
+  "Temple shelter — the shrine's network remembers the thief's route.":
+    'Útočiště chrámu — síť svatyně si pamatuje trasu zloděje.',
+  "Your underworld contact confirms the bell passed through Nib's stall.":
+    'Kontakt z podsvětí potvrzuje, že zvon prošel Nibovým stánkem.',
+  "Vault lore — the Warden's toll and the Bell Chorus are inscribed in the echoing stone.":
+    'Nauka o kryptě — mýto Strážce a Sbor zvonů jsou vyryté v kameni plném ozvěn.',
+  'Military bearing — camp layout softens sneaking past sentries (Stealth DC −2 while that layout holds).':
+    'Vojenský postoj — uspořádání tábora usnadňuje proplížení kolem stráží (ST Plížení −2, dokud plán platí).',
+  "Hermit insight — the river's broken chain softens Athletics / Acrobatics crossings (DC −2 while that memory holds).":
+    'Poustevnický vhled — zlomený říční řetěz usnadňuje přechody Atletikou / Akrobacií (ST −2, dokud vzpomínka trvá).',
+  "The vault's first descent tests every pilgrim. A kobold scout darts from the bell-chains — the vault still defends itself.":
+    'První sestup do krypty prověří každého poutníka. Z řetězů zvonů vyrazí koboldí průzkumník — krypta se stále brání.',
+  'A singed bounty notice offers gold for proof that bandits fenced shrine goods to the Goblin Market.':
+    'Ohořelý plakát nabízí zlato za důkaz, že loupežníci prodávali chrámové zboží na Gobliním trhu.',
+  "Mara's pilgrim pier ferry tip.":
+    'Marino doporučení k poutnickému molu.',
+  'A nameless sarcophagus lid bears claw marks from the inside. An echo shard glows behind brittle warding magic — you cannot simply grab it.':
+    'Víko bezejmenného sarkofágu nese stopy drápů zevnitř. Za křehkou ochrannou magií září střep ozvěny — nemůžeš ho jen tak popadnout.',
+  'An echo shard glows behind a cracked sarcophagus, sealed by brittle warding magic — you cannot simply grab it.':
+    'Za prasklým sarkofágem září střep ozvěny, uzavřený křehkou ochrannou magií — nemůžeš ho jen tak popadnout.',
   'A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage.': 'Neúspěšný pokus Atletikou nechá řetěz volný, ale nezpůsobí zranění. Uklouznutí při balancování způsobí zranění za 1k6.',
   'Your last attempt left the chain loose; Mara will remember the setback. A balancing slip costs 1d6 damage.': 'Po posledním pokusu zůstal řetěz volný; Mara si nezdar zapamatuje. Uklouznutí při balancování způsobí zranění za 1k6.',
   'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP.': 'Neúspěch Atletikou neubere životy; pokud neuspěješ bez Vedení, zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6.',

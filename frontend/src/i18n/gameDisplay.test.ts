@@ -44,6 +44,22 @@ describe('gameDisplay', () => {
       'New discovery: A brass token stamped with a broken moon lies in the silt.',
       'cs',
     )).toBe('Nový nález: V bahně leží mosazný žeton s otiskem rozbitého měsíce.');
+    expect(presentEngineEventLine(
+      "New discovery: Military bearing — camp layout softens sneaking past sentries (Stealth DC −2 while that layout holds).",
+      'cs',
+    )).toBe(
+      'Nový nález: Vojenský postoj — uspořádání tábora usnadňuje proplížení kolem stráží (ST Plížení −2, dokud plán platí).',
+    );
+    expect(presentEngineEventLine(
+      "New discovery: Your underworld contact confirms the bell passed through Nib's stall.",
+      'cs',
+    )).toBe('Nový nález: Kontakt z podsvětí potvrzuje, že zvon prošel Nibovým stánkem.');
+    expect(presentEngineEventLine(
+      'New discovery: An echo shard glows behind a cracked sarcophagus, sealed by brittle warding magic — you cannot simply grab it.',
+      'cs',
+    )).toBe(
+      'Nový nález: Za prasklým sarkofágem září střep ozvěny, uzavřený křehkou ochrannou magií — nemůžeš ho jen tak popadnout.',
+    );
   });
 
   it('localizes the vault reveal beat completely in Czech', () => {
