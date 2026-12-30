@@ -3,14 +3,31 @@ import { presentEngineEventLine } from './i18n/gameDisplay';
 import { presentNarrationProse } from './i18n/narrationPresent';
 import type { JournalEvent } from './types';
 
+/**
+ * Streaming turns can carry the same player-facing sentence twice: once as an
+ * engine event and once as the narrator's final sentence. Keep one copy in the
+ * journal while preserving genuinely different prose and facts.
+ */
+export function isDuplicateNarrationOfFacts(narration: string, facts: string): boolean {
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+  const target = normalize(narration);
+  if (!target) return false;
+  return facts
+    .split(/\r?\n/)
+    .map(normalize)
+    .some(line => line === target);
+}
+
 /** Journal result blob: story first; hide mechanics until narrator prose exists. */
 export function formatJournalStreamResult(
   narration: string,
   facts: string[],
   locale: Locale = 'en',
 ): string {
-  const prose = presentNarrationProse(narration.trim(), locale);
   const mechanics = facts.map(fact => presentEngineEventLine(fact.trim(), locale)).join('\n').trim();
+  const prose = isDuplicateNarrationOfFacts(narration, mechanics)
+    ? ''
+    : presentNarrationProse(narration.trim(), locale);
   // Show engine facts immediately even while narration is still empty so combat
   // miss/hit lines are visible before the storyteller finishes streaming.
   if (!prose) {

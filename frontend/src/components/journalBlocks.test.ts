@@ -141,6 +141,16 @@ describe('journalBlocks', () => {
     expect(parts.facts).toContain('Attack roll');
   });
 
+  it('does not show an engine consequence twice when it is also narrator prose', () => {
+    const line = 'The pins slip back into place — the panel remains closed. That approach is spent.';
+    expect(splitNarrationAndFacts(
+      `${line}\n\nDexterity check: 11 vs DC 12 — failure.\n${line}`,
+    )).toEqual({
+      narration: '',
+      facts: `Dexterity check: 11 vs DC 12 — failure.\n${line}`,
+    });
+  });
+
   it('localizes Czech mechanic lines', () => {
     const blocks = splitJournalResult(
       'Scéna.\n\nDexterity check: 14 vs DC 12 — success.',

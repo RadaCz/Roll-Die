@@ -3,6 +3,7 @@ import type { JournalEvent } from './types';
 import {
   dedupeJournalEvents,
   formatJournalStreamResult,
+  isDuplicateNarrationOfFacts,
   mergeJournalAfterRefresh,
   patchPendingJournalEvent,
 } from './journalFormat';
@@ -22,6 +23,15 @@ describe('formatJournalStreamResult', () => {
     const blob = formatJournalStreamResult('Tiše čekáš.', ['Exploration roll: 4 on a six-sided die.'], 'cs');
     expect(blob).toMatch(/Průzkum: 4/);
     expect(blob).not.toMatch(/Exploration roll/i);
+  });
+
+  it('keeps one copy when narrator prose repeats an engine fact', () => {
+    const line = 'The pins slip back into place — the panel remains closed. That approach is spent.';
+    expect(isDuplicateNarrationOfFacts(line, `Dexterity check: 11 vs DC 12 — failure.\n${line}`)).toBe(true);
+    expect(formatJournalStreamResult(line, [
+      'Dexterity check: 11 vs DC 12 — failure.',
+      line,
+    ])).toBe(`Dexterity check: 11 vs DC 12 — failure.\n${line}`);
   });
 
   it('localizes spell range denial facts in cs stream', () => {
