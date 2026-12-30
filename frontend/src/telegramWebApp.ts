@@ -20,6 +20,8 @@ type MainButtonApi = {
 };
 
 type TelegramChrome = {
+  version?: string;
+  isVersionAtLeast?: (version: string) => boolean;
   onEvent?: (event: string, handler: () => void) => void;
   offEvent?: (event: string, handler: () => void) => void;
   expand?: () => void;
@@ -54,7 +56,26 @@ let backButtonHandler: (() => void) | null = null;
 let backButtonRegistered = false;
 
 function backButtonApi(): BackButtonApi | undefined {
+  const chrome = telegramChrome();
+  if (!chrome) return undefined;
+  if (!telegramFeatureAvailable(chrome, '6.1')) return undefined;
   return window.Telegram?.WebApp?.BackButton as BackButtonApi | undefined;
+}
+
+function telegramFeatureAvailable(chrome: TelegramChrome, minimumVersion: string): boolean {
+  if (typeof chrome.isVersionAtLeast === 'function') {
+    return chrome.isVersionAtLeast(minimumVersion);
+  }
+  if (!chrome.version) return true;
+  const parse = (value: string) => value.split('.').map(part => Number.parseInt(part, 10) || 0);
+  const actual = parse(chrome.version);
+  const minimum = parse(minimumVersion);
+  for (let index = 0; index < minimum.length; index += 1) {
+    if ((actual[index] ?? 0) !== (minimum[index] ?? 0)) {
+      return (actual[index] ?? 0) > (minimum[index] ?? 0);
+    }
+  }
+  return true;
 }
 
 function ensureBackButtonHandler(back: BackButtonApi) {

@@ -188,6 +188,21 @@ describe('telegramWebApp', () => {
     expect(btn.show).toHaveBeenCalled();
   });
 
+  it('does not call BackButton APIs on Telegram clients before version 6.1', () => {
+    const btn = {
+      show: vi.fn(),
+      hide: vi.fn(),
+      onClick: vi.fn(),
+      offClick: vi.fn(),
+    };
+    window.Telegram = { WebApp: { version: '6.0', BackButton: btn } };
+
+    syncTelegramBackButton(() => {}, true);
+
+    expect(btn.show).not.toHaveBeenCalled();
+    expect(btn.onClick).not.toHaveBeenCalled();
+  });
+
   it('registers a single BackButton handler across sync calls', () => {
     const calls: string[] = [];
     const handlers: Array<() => void> = [];

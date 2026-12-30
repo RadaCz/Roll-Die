@@ -4,6 +4,8 @@ declare global {
   interface Window {
     Telegram?: {
       WebApp?: {
+        version?: string;
+        isVersionAtLeast?: (version: string) => boolean;
         initData?: string;
         initDataUnsafe?: {
           user?: { first_name?: string; language_code?: string };
