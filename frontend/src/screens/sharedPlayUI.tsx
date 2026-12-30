@@ -1371,7 +1371,14 @@ export function ActionComposer(props: PlayScreenProps) {
     ?.trim()
     .replace(/\s+/g, ' ')
     .toLowerCase();
-  const actionSpell = characterSpells.find(spell => spell.name.toLowerCase() === actionSpellName);
+  // The engine accepts both canonical English ids and the localized Czech
+  // spell name. Keep the composer warning on the same contract so a player
+  // typing "sesílám Ohnivá koule" gets the honest catalog-only message before
+  // submitting, just like the picker and the backend do.
+  const actionSpell = characterSpells.find(spell => (
+    spell.name.toLowerCase() === actionSpellName
+    || displaySpellName(spell.name, locale, t).toLowerCase() === actionSpellName
+  ));
   const spellWarning = actionSpell && !spellEffectModeledForPlay(character, actionSpell)
     ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.')
     : null;
