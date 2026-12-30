@@ -99,9 +99,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.lock
+          cache-dependency-path: requirements-docs.lock
       - name: Install test dependency
-        run: python -m pip install --require-hashes -r requirements-dev.lock
+        run: python -m pip install --require-hashes -r requirements-docs.lock
       - name: Validate documentation contracts
         run: |
           python -m pytest tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_ruleset_authority_contract.py -q

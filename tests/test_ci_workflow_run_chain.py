@@ -120,6 +120,10 @@ def test_heavy_jobs_require_classification_and_e2e_can_start_independently():
     assert "needs.e2e.result == 'success'" in text
     docs_contracts = re.split(r"\n  [\w-]+:\n", text.split("\n  docs-contracts:\n", 1)[1], maxsplit=1)[0]
     assert "needs.changes.outputs.docs_only == 'true'" in docs_contracts
+    assert "cache-dependency-path: requirements-docs.lock" in docs_contracts
+    assert "pip install --require-hashes -r requirements-docs.lock" in docs_contracts
+    assert "requirements-dev.lock" not in docs_contracts
+    assert (REPO / "requirements-docs.lock").is_file()
     contracts = re.split(r"\n  [\w-]+:\n", text.split("\n  contracts:\n", 1)[1], maxsplit=1)[0]
     assert "needs.changes.outputs.docs_only != 'true'" in contracts
     assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()
