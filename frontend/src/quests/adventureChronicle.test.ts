@@ -343,6 +343,22 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/deeper pulse/i);
   });
 
+  it('does not repeat Mara silt-heart coaching after the pilgrim pier tip', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          green_hand_campaign_complete: true,
+          echo_ward_complete: true,
+          echo_ward_bound: true,
+          echo_charm_shrine_blessing: true,
+          soft_ledger_pilgrim_door: true,
+          mara_pilgrim_pier_tip: true,
+        },
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.echo_waterway_silt')).toBe(false);
+  });
+
   it('marks silence path brass lead complete after dust spend', () => {
     const leads = optionalLeads(
       hero({

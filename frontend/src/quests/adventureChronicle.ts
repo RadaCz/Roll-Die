@@ -473,7 +473,7 @@ function echoWaterwayAftermathLead(flags: Record<string, boolean>): ChronicleCar
   if (!flags.green_hand_campaign_complete || !flags.echo_ward_complete) {
     return null;
   }
-  if (flags.waterway_silt_heart_named) {
+  if (flags.waterway_silt_heart_named || flags.mara_pilgrim_pier_tip) {
     return null;
   }
   return {
