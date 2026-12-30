@@ -582,6 +582,34 @@ def test_post_brass_market_read_defers_until_invent_one_shot_done():
     ) is None
 
 
+def test_post_brass_mara_read_accepts_czech_ui_wording(monkeypatch):
+    """The Czech objective wording must resolve as the same Mara free-text read."""
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Sunken Corridor"
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    result = try_post_brass_creative_intent(
+        game,
+        hero,
+        "zeptej se Mary, čeho se poutníci pořád bojí",
+    )
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_PILGRIM_FEAR_NAMED)
+
+
 def test_invent_scheme_class_skill_wizard(monkeypatch):
     """Non-rogue invent path must hit Investigation, not a narration dead end."""
     game, hero = _post_gossip_hero(

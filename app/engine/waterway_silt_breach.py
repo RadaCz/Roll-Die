@@ -743,11 +743,12 @@ def _is_post_brass_creative_river(folded: str) -> bool:
 
 
 def _is_post_brass_creative_mara(folded: str) -> bool:
-    if not re.search(r"\b(mara|pilgrim|shrine|ferry)\b", folded):
+    if not re.search(r"\b(mara|mary|pilgrim|poutník\w*|poutnik\w*|shrine|svatyn\w*|ferry|přívoz\w*|privoz\w*)\b", folded):
         return False
-    return bool(
-        re.search(r"\b(ask|what|fear|fright|dread|still|whisper|worry)\b", folded)
-    )
+    return bool(re.search(
+        r"\b(ask|what|fear|fright|dread|still|whisper|worry|zeptej\w*|pt\w*|strach\w*|boj\w*|obav\w*|děs\w*|des\w*|pořád|porad)\b",
+        folded,
+    ))
 
 
 def post_brass_market_read_matches(text: str) -> bool:
