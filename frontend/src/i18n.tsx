@@ -1107,12 +1107,12 @@ const cs: Record<string, string> = {
     '{dice} při útoku s výhodou nebo ve skrytu — nejdřív se schovej nebo získej výhodu.',
   'Extra damage from Sneak Attack already applied this turn.':
     'Extra poškození ze Sneak Attack už bylo v tomto tahu uplatněno.',
-  'Buy healing potion': 'Koupit lečivý lektvar',
-  'Sell healing potion': 'Prodat lečivý lektvar',
+  'Buy healing potion': 'Koupit léčivý lektvar',
+  'Sell healing potion': 'Prodat léčivý lektvar',
   'Buy & sell': 'Koupit a prodat',
   'Market trade': 'Obchod na trhu',
   'Trade healing potions with Nib at the Goblin Market.':
-    'Obchoduj s lečivými lektvary u Niba na Gobliním trhu.',
+    'Obchoduj s léčivými lektvary u Niba na Gobliním trhu.',
   'Buy potions or sell gear you carry — Nib trades at the Goblin Market.':
     'Kup lektvary nebo prodej vybavení z batohu — Nib obchoduje na Gobliním trhu.',
   Buy: 'Koupit',
@@ -1750,9 +1750,9 @@ const cs: Record<string, string> = {
   Dev: 'Dev',
   'Buy narrator credits': 'Koupit kredity vypravěče',
   'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
-  'Narrator credits purchase': 'Nákup narrator credits',
+  'Narrator credits purchase': 'Nákup kreditů vypravěče',
   'Stars are only for narrator credits — never for gold, HP, or spell slots.':
-    'Stars platí jen narrator credits — nikdy za zlato, HP ani spell sloty.',
+    'Stars platí jen za kredity vypravěče — nikdy za zlato, ŽP ani kouzelné sloty.',
   'Payment cancelled.': 'Platba zrušena.',
   'Payment failed. Try again or contact /paysupport in the bot.':
     'Platba selhala. Zkus znovu nebo kontaktuj /paysupport v botovi.',
@@ -1773,7 +1773,7 @@ const cs: Record<string, string> = {
   'Level 7 spells': 'Kouzla 7. úrovně',
   'Level 8 spells': 'Kouzla 8. úrovně',
   'Level 9 spells': 'Kouzla 9. úrovně',
-  'Rest unavailable during combat': 'Behem boje nelze odpocivat',
+  'Rest unavailable during combat': 'Během boje nelze odpočívat',
   'LEVEL UP': 'POSTUP NA VYŠŠÍ ÚROVEŇ',
   'Ability Score Improvement (choose +2 or +1/+1)': 'Zlepšení vlastností (zvol +2 nebo +1/+1)',
   'CHOOSE YOUR GROWTH': 'ZVOL SI RŮST',
@@ -2963,7 +2963,7 @@ const cs: Record<string, string> = {
   'Medium': 'Střední',
   'The thread of the weave has slipped.': 'Nit osudu se přetrhla.',
   'The storyteller lost its connection. Check narrator tier and connection, then try again.': 'Vypravěč ztratil spojení. Zkontroluj úroveň vypravěče a spojení a zkus to znovu.',
-  'Open settings': 'Otevřit nastavení',
+  'Open settings': 'Otevřít nastavení',
   'Try again': 'Zkusit znovu',
   Dismiss: 'Zavřít',
   'Action not performed': 'Akce nebyla provedena',

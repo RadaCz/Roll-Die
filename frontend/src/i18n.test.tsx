@@ -35,6 +35,18 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('disadvantage_next_attack')).toBe('Nevýhoda na další útok');
     expect(translateCs('The narrator is writing…')).toBe('Vypravěč píše…');
   });
+
+  it('keeps market and narrator-credit copy consistent in Czech', () => {
+    expect(translateCs('Buy healing potion')).toBe('Koupit léčivý lektvar');
+    expect(translateCs('Sell healing potion')).toBe('Prodat léčivý lektvar');
+    expect(translateCs('Trade healing potions with Nib at the Goblin Market.'))
+      .toBe('Obchoduj s léčivými lektvary u Niba na Gobliním trhu.');
+    expect(translateCs('Narrator credits purchase')).toBe('Nákup kreditů vypravěče');
+    expect(translateCs('Stars are only for narrator credits — never for gold, HP, or spell slots.'))
+      .toBe('Stars platí jen za kredity vypravěče — nikdy za zlato, ŽP ani kouzelné sloty.');
+    expect(translateCs('Rest unavailable during combat')).toBe('Během boje nelze odpočívat');
+    expect(translateCs('Open settings')).toBe('Otevřít nastavení');
+  });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
       'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay 8 gp, or cut the rope.',
