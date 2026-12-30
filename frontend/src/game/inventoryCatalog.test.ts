@@ -11,7 +11,9 @@ describe('inventoryItemCategory', () => {
 });
 
 describe('inventoryItemMeta echo residue', () => {
-  it('names Echo warning charm and muted brass dust for inventory use', () => {
+  it('names Echo shard, warning charm, and muted brass dust for inventory use', () => {
+    expect(inventoryItemMeta('Echo shard').nameKey).toBe('Echo shard');
+    expect(inventoryItemMeta('Echo shard').descriptionKey).toMatch(/Vault of Echoes/);
     expect(inventoryItemMeta('Echo warning charm').nameKey).toBe('Echo warning charm');
     expect(inventoryItemMeta('Muted brass dust').nameKey).toBe('Muted brass dust');
   });

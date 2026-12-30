@@ -54,6 +54,15 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     },
   },
   {
+    match: key => key === 'echo shard',
+    meta: {
+      icon: '🔹',
+      nameKey: 'Echo shard',
+      descriptionKey:
+        'Use once at the Vault of Echoes to reveal the Bell Warden\'s weakness, or at the Underground River to part the black water. The shard is consumed.',
+    },
+  },
+  {
     match: key => key.includes('echo warning charm') || key === 'echo warning charm',
     meta: {
       icon: '🪬',

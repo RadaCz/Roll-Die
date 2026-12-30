@@ -78,6 +78,9 @@ export function inventoryPackItemNote(label: string): string | null {
   if (key.includes('echo warning charm')) {
     return 'Present to Caldus from the Play tab when you are at the shrine — not from the pack.';
   }
+  if (key === 'echo shard') {
+    return 'Use from the Play tab at the Vault bells or the Underground River — not from the pack.';
+  }
   return 'Adventure gear — read the description above. No equip or use action on this item in chapter one.';
 }
 

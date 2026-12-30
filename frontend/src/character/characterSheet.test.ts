@@ -8,6 +8,7 @@ import {
   formatModifier,
   formatSavingThrowProficiencies,
   inventoryCounts,
+  inventoryPackItemNote,
   mutedBrassDustUseBlocked,
   potionUseBlocked,
   proficiencyBonus,
@@ -98,6 +99,11 @@ describe('characterSheet', () => {
 
   it('reads equipped weapon instance', () => {
     expect(equippedWeaponInstance(hero.item_instances)?.name).toBe('Longsword');
+  });
+
+  it('explains where an Echo shard is used instead of showing generic gear copy', () => {
+    expect(inventoryPackItemNote('Echo shard')).toMatch(/Vault bells|Underground River/);
+    expect(inventoryPackItemNote('Echo shard')).not.toMatch(/generic|Adventure gear/);
   });
 
   it('blocks potion when at full health', () => {

@@ -3238,6 +3238,8 @@ const cs: Record<string, string> = {
   'The consumed shard mapped a flaw in the Warden’s bells — your first attack against the Bell Warden has advantage.':
     'Spotřebovaný střep odhalil vadu ve zvonech Strážce — první útok proti Strážci zvonu má výhodu.',
   'Echo shard': 'Střep ozvěny',
+  'Use once at the Vault of Echoes to reveal the Bell Warden\'s weakness, or at the Underground River to part the black water. The shard is consumed.':
+    'Jednou jej použij v Komnatě ozvěn k odhalení slabiny Strážce zvonu, nebo v Podzemní řece k rozestoupení černé vody. Střep se spotřebuje.',
   'At the Vault of Echoes, use the echo shard once to reveal the Bell Warden’s bell weakness (the shard is consumed).':
     'V Komnatě ozvěn jednou použij střep ozvěny a odhal slabost zvonů Strážce (střep se spotřebuje).',
   'Freed vault scribe': 'Osvobozený písař z krypty',
