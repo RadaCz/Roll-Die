@@ -1,15 +1,15 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-30T19:44:32Z · **origin tip:** `3f11f687` · **last exact green:** [CI #2201](https://github.com/RadaCz/Roll-Die/actions/runs/52825248375) on `3f11f68781456171319dab101737f27144187944`
+**Last updated:** 2026-12-30T19:57:21Z · **origin tip:** `407d9a43` · **last exact green:** [CI #2203](https://github.com/RadaCz/Roll-Die/actions/runs/52827397861) on `407d9a4395f761f9b848feea2ae8d646a32cee0f`
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The bounded alpha path has no known internal P0/P1; the next evidence is the closed-alpha release pass. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Exact run **#2201** is green with all 30 jobs complete on the current tip. This is build evidence, not a product-quality or Telegram acceptance claim.
+**CI (`ci.yml`):** Exact run **#2203** is green with all 30 jobs complete on the current tip. This is build evidence, not a product-quality or Telegram acceptance claim.
 
 ## Alive (ships / active)
 
 - Existing engine, persistence, combat/action economy, inventory/equipment rules, Chapter One, Green Hand, Echo Ward, and location art are implemented with substantial automated evidence.
-- Local frontend proof is 137 files / 1283 tests passed, with typecheck/build and onboarding/action-layout targets green. The current backend migration regression `v003 → head` passes 5/5 on SQLite.
+- Local frontend proof is 140 files / 1389 tests passed, with typecheck/build and onboarding/action-layout targets green. The current backend migration regression `v003 → head` passes on SQLite.
 - The clean same-hero journey through Chapter One → Green Hand → Echo Ward and the waterway coda are automated evidence only; WebView/human acceptance remains open.
 - Closed alpha remains Lite-first. Normal/provider, Railway, and physical Telegram evidence are not locally interchangeable with Chromium tests.
 - Supported cleric spell preparation is now modeled end-to-end through the safe-refuge path; broader level-up choices and deferred SRD mechanics remain open or deferred according to the canonical priority.

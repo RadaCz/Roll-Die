@@ -8,15 +8,23 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`3f11f68781456171319dab101737f27144187944`**; exact product CI **#2201** is **success**. |
+| **Origin tip** | **`407d9a4395f761f9b848feea2ae8d646a32cee0f`**; exact product CI **#2203** is **success**. |
 | **Product HEAD** | The latest pushed tip keeps Quest and Play on the live quest timeline when a stale scene package repeats a completed step, while preserving intentional engine overlays. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Exact run **#2201** (`52825248375`) on `3f11f68781456171319dab101737f27144187944` is **success** across all 30 jobs. |
+| **CI (exact SHA)** | Exact run **#2203** (`52827397861`) on `407d9a4395f761f9b848feea2ae8d646a32cee0f` is **success** across all 30 jobs. |
 | **Local CPE evidence** | Frontend **140 files / 1389 tests passed**, typecheck passed, and the focused cross-screen quest proof is **72/72**. Exact CI #2201 covers the pushed branch tip; physical WebView remains separate evidence. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
 | **WebView / Railway** | Physical Telegram Android/iOS WebView **not tested**. Railway runtime SHA and real `MINI_APP_URL` **not verified**. These block release claims, not local coding. |
+
+### 2026-12-30 — docs-only dependency repair
+
+**Shipped:** the docs-only contract job now installs `pytest-asyncio`, which is imported by the shared test conftest. The previous docs sync run failed before test collection with `ModuleNotFoundError: pytest_asyncio`; the lockfile repair is isolated to `requirements-docs.lock`.
+
+**Evidence:** local docs contract bundle **23 passed**; exact CI **#2203** on `407d9a4395f761f9b848feea2ae8d646a32cee0f` succeeded across all 30 jobs.
+
+**Boundary:** this repairs CI dependency completeness only; it does not change gameplay or count as Telegram WebView / Railway acceptance.
 
 ### 2026-12-30 — stale scene objective coherence
 
