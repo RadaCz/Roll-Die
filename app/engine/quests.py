@@ -1111,13 +1111,14 @@ def opening_bell_objective(character: CharacterState) -> dict[str, str]:
         }
     if location and location != _CELLAR:
         return {
-            "objective_label": "Find out what happened to the shrine bell",
+            "objective_label": "Follow the trail toward the shrine",
             "objective_hint": "The cellar is behind you. Continue toward the shrine.",
             "objective_location": _SHRINE,
         }
     return {
-        "objective_label": "Find out what happened to the shrine bell",
-        "objective_hint": "Explore the cellar and follow clues deeper underground.",
+        "objective_label": "Explore the Whispering Cellar",
+        "objective_hint": "Inspect the stone panel and follow clues deeper underground.",
+        "objective_location": _CELLAR,
     }
 
 

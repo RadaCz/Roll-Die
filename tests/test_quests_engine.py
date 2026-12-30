@@ -5,6 +5,7 @@ from app.engine.models import CharacterState
 from app.engine.quests import (
     CHAPTER_ONE,
     CONTINUATION_STEPS,
+    opening_bell_objective,
     resolve_main_quest_step,
     quest_catalog,
 )
@@ -22,6 +23,30 @@ def test_quest_catalog_matches_chapter_one_steps():
     assert "Caldus" in vault_step.hint
     assert "Shrine of the Forgotten" in vault_step.location
     assert "Sunken Corridor" not in vault_step.hint
+
+
+def test_opening_objective_does_not_name_the_bell_before_the_shrine():
+    game = GameEngine(random.Random(2))
+    hero = game.create_character(1, "Arin", "human", "fighter")
+    cellar = opening_bell_objective(hero)
+    assert cellar["objective_label"] == "Explore the Whispering Cellar"
+    assert "bell" not in cellar["objective_label"].lower()
+    assert "stone panel" in cellar["objective_hint"].lower()
+
+    hero.location = "The Sunken Corridor"
+    hero.visited_locations = ["The Whispering Cellar", "The Sunken Corridor"]
+    trail = opening_bell_objective(hero)
+    assert trail["objective_label"] == "Follow the trail toward the shrine"
+    assert "bell" not in trail["objective_label"].lower()
+
+    hero.location = "The Shrine of the Forgotten"
+    hero.visited_locations = [
+        "The Whispering Cellar",
+        "The Sunken Corridor",
+        "The Shrine of the Forgotten",
+    ]
+    shrine = opening_bell_objective(hero)
+    assert shrine["objective_label"] == "Ask about the stolen shrine bell"
 
 
 def test_crypt_relic_pays_once_after_challenge(game=None):
