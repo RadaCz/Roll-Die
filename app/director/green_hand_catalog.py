@@ -677,10 +677,15 @@ def soft_ledger_interactions(
                 outcomes_summary="Confront Vex — end the Green Hand brass racket.",
             )
         )
+    return_market_label = (
+        "Return to the Goblin Market for the Broken Moon Wharf"
+        if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE)
+        else "Return to the Goblin Market"
+    )
     out.append(
         interaction_to_dict(
             interaction_id="soft_ledger.travel_market",
-            label="Return to the Goblin Market",
+            label=return_market_label,
             category="travel",
             suggested_action_text="travel to The Goblin Market",
             preconditions={"not_in_combat": True},

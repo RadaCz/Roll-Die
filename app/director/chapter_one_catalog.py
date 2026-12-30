@@ -5066,17 +5066,18 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
         )
     elif loc == LANDING:
         flags = character.quest_flags
+        rope_cut = bool(flags.get("green_hand_toll_fought"))
         rope_open = bool(
             flags.get("green_hand_toll_persuaded")
             or flags.get("green_hand_toll_paid")
-            or flags.get("green_hand_toll_fought")
+            or rope_cut
         )
         objects.append(
             {
                 "object_id": "landing_false_toll_rope",
                 "label": "Rope of cracked shrine bells",
                 "inspectable": True,
-                "state": "cut" if rope_open else "barring the pier",
+                "state": "cut" if rope_cut else "released" if rope_open else "barring the pier",
             }
         )
     elif loc == SOFT_LEDGER:

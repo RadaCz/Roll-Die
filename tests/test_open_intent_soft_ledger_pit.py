@@ -7,6 +7,7 @@ import pytest
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.green_hand_arc import FLAG_COURIER_MET, FLAG_NORTH_YARD_KNOWN, SOFT_LEDGER
+from app.engine.broken_moon_wharf import FLAG_WHARF_KNOWN
 from app.engine.service import GameEngine
 
 PIT = "The Bell Warden's Pit"
@@ -53,6 +54,14 @@ def test_soft_ledger_brass_yard_travel_when_known():
     proposal = lite_interpret("head to the North Brass Yard", pkg, language="en")
     assert proposal is not None
     assert proposal.interaction_id == "soft_ledger.travel_brass_yard"
+
+
+def test_soft_ledger_return_explains_market_handoff_to_wharf():
+    _, hero = _hero_soft_ledger()
+    hero.quest_flags[FLAG_WHARF_KNOWN] = True
+    pkg = build_scene_package(hero)
+    row = next(item for item in pkg["interactions"] if item["interaction_id"] == "soft_ledger.travel_market")
+    assert row["label"] == "Return to the Goblin Market for the Broken Moon Wharf"
 
 
 @pytest.mark.parametrize(

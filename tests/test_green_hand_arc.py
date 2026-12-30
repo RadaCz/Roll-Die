@@ -581,6 +581,26 @@ def test_scene_package_at_landing():
     assert any(risk.get("risk_id") == "landing_false_toll" for risk in package.get("risks") or [])
 
 
+def test_landing_rope_state_preserves_paid_vs_steel_consequence():
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine(random.Random(82))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.location = LANDING
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+
+    hero.quest_flags[FLAG_TOLL_PAID] = True
+    paid_package = build_scene_package(hero)
+    paid_rope = next(obj for obj in paid_package["objects"] if obj["object_id"] == "landing_false_toll_rope")
+    assert paid_rope["state"] == "released"
+
+    hero.quest_flags.pop(FLAG_TOLL_PAID)
+    hero.quest_flags[FLAG_TOLL_FOUGHT] = True
+    fought_package = build_scene_package(hero)
+    fought_rope = next(obj for obj in fought_package["objects"] if obj["object_id"] == "landing_false_toll_rope")
+    assert fought_rope["state"] == "cut"
+
+
 def test_caldus_follow_up_names_green_hand_road():
     game = GameEngine(random.Random(9))
     hero = _hero_after_chapter_one_coda(game)
