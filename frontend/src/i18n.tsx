@@ -3121,6 +3121,7 @@ const cs: Record<string, string> = {
   'Open world map': 'Otevřít mapu světa',
   'World map and travel': 'Mapa světa a cestování',
   'Scene coaching': 'Nápověda ke scéně',
+  'View current quest': 'Zobrazit aktuální úkol',
   'The Bell Warden requires at least level {minLevel}. You are level {level}. Gain experience through fights and exploration before you challenge the boss in the pit.':
     'Strážce zvonu vyžaduje alespoň {minLevel}. úroveň. Jsi na úrovni {level}. Získej zkušenost v bojích a průzkumu, než v jámě vyzveš bosse.',
   'CURRENT OBJECTIVE': 'AKTUÁLNÍ CÍL',
