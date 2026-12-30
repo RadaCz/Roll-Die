@@ -87,6 +87,27 @@ function labelIncludesState(label: string, state?: string | null): boolean {
   return label.toLowerCase().endsWith(`· ${state.toLowerCase()}`);
 }
 
+function localizeObjectPresentation(
+  label: string,
+  state: string | null | undefined,
+  locale: string,
+  t: (value: string) => string,
+  campaignRecall: ScenePackageCampaignRecallFact[],
+): { label: string; state: string | null } {
+  const localizedLabel = localizeFact(label, locale, t, campaignRecall);
+  if (!state || labelIncludesState(label, state)) {
+    return { label: localizedLabel, state: null };
+  }
+
+  const stateKey = STATE_LABELS[state] ?? state;
+  const combined = `${label} · ${stateKey}`;
+  const localizedCombined = localizeFact(combined, locale, t, campaignRecall);
+  if (localizedCombined !== combined) {
+    return { label: localizedCombined, state: null };
+  }
+  return { label: localizedLabel, state: t(stateKey) };
+}
+
 function SceneContextBody({
   view,
   busy,
@@ -158,12 +179,18 @@ function SceneContextBody({
           <p className="adventure-scene-section-label">{t('What you see')}</p>
           <ul className="adventure-scene-objects">
             {view.objects.map(object => {
-              const stateKey = STATE_LABELS[object.state] ?? object.state;
+              const presentation = localizeObjectPresentation(
+                object.label,
+                object.state,
+                locale,
+                t,
+                campaignRecall,
+              );
               return (
                 <li key={object.objectId} className="adventure-scene-object">
                   <div className="adventure-scene-object-copy">
-                    <strong>{presentFact(object.label)}</strong>
-                    {stateKey && !labelIncludesState(object.label, object.state) ? <span>{t(stateKey)}</span> : null}
+                    <strong>{presentation.label}</strong>
+                    {presentation.state ? <span>{presentation.state}</span> : null}
                   </div>
                   {object.inspectAction && onAction ? (
                     <button
@@ -320,8 +347,11 @@ export function AdventureSceneContext({
   const focalObject = view.objects[0] ?? null;
   const focalNpc = view.npcs[0] ?? null;
   // Priority: danger / NPC awaiting talk / sealed object — never restate location name.
-  const situationTitle = focalObject
-    ? `${localizeFact(focalObject.label, locale, t, campaignRecall)}${focalObject.state && !labelIncludesState(focalObject.label, focalObject.state) ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
+  const focalObjectPresentation = focalObject
+    ? localizeObjectPresentation(focalObject.label, focalObject.state, locale, t, campaignRecall)
+    : null;
+  const situationTitle = focalObjectPresentation
+    ? `${focalObjectPresentation.label}${focalObjectPresentation.state ? ` · ${focalObjectPresentation.state}` : ''}`
     : focalNpc
       ? t(focalNpc.name)
       : null;

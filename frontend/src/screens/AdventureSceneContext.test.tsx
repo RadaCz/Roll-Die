@@ -184,7 +184,7 @@ describe('AdventureSceneContext', () => {
         description_facts: ["The wall carving still warns: the Warden keeps tolls even in death."],
         objects: [{
           object_id: 'bell_warden_carving',
-          label: 'Wall carving: Warden keeps tolls · carved',
+          label: 'Wall carving: Warden keeps tolls',
           state: 'carved',
           inspectable: true,
         }],
