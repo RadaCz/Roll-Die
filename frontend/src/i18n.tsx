@@ -447,7 +447,7 @@ const cs: Record<string, string> = {
   'Chronicle of your adventure — newest entries at the bottom.': 'Kronika dobrodružství — nejnovější záznamy dole.',
   'No entries match this filter yet.': 'Žádné záznamy v tomto filtru.',
   'Main quest and progress': 'Hlavní úkol a postup',
-  'Open spell rules reference': 'Otevřit pravidla kouzel',
+  'Open spell rules reference': 'Otevřít pravidla kouzel',
   'This class does not cast spells. Fighters and Rogues use weapons and skills instead.':
     'Tato třída nečaruje. Bojovníci a zloději bojují zbraněmi a dovednostmi.',
   'Your hero has no prepared spells yet. Level up or learn spells as your adventure unlocks them.':
@@ -559,7 +559,7 @@ const cs: Record<string, string> = {
   Step: 'Krok',
   'Create character': 'Vytvořit postavu',
   Explore: 'Prozkoumat',
-  'Search the area for tracks or loot': 'Hledej stopy nebo unos',
+  'Search the area for tracks or loot': 'Hledej stopy nebo kořist',
   Talk: 'Mluvit',
   'Speak or persuade': 'Promluv nebo presvedc',
   Travel: 'Cestovat',
@@ -1136,7 +1136,7 @@ const cs: Record<string, string> = {
   'Pick your starting spells — they appear in combat and on your character sheet.':
     'Vyber počáteční kouzla — objeví se v boji i na listu postavy.',
   'Choose a spell to cast': 'Vyber kouzlo k seslání',
-  'Use potion': 'Pouzit lektvar',
+  'Use potion': 'Použít lektvar',
   'Use muted brass dust': 'Použít ztlumený mosazný prach',
   'Wait for your turn in combat before sifting muted brass dust.':
     'Počkej v boji na svůj tah, než použiješ ztlumený mosazný prach.',
@@ -1748,7 +1748,7 @@ const cs: Record<string, string> = {
   'Dev checkout applied — narrator credits added to your balance.':
     'Dev checkout proběhl — kredity vypravěče jsou na účtu.',
   Dev: 'Dev',
-  'Buy narrator credits': 'Koupit narrator credits',
+  'Buy narrator credits': 'Koupit kredity vypravěče',
   'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
   'Narrator credits purchase': 'Nákup narrator credits',
   'Stars are only for narrator credits — never for gold, HP, or spell slots.':
@@ -1880,8 +1880,8 @@ const cs: Record<string, string> = {
   'Sharing is not available in this browser': 'Sdílení v tomto prohlížeči není k dispozici',
   'Opening share…': 'Otevírám sdílení…',
   'View item details': 'Zobrazit detail předmětu',
-  'Healing potion': 'Lecivy lektvar',
-  'Healing potion: drink to restore 2d4+2 HP (one use).': 'Lecivy lektvar: po vypiti obnovis 2d4+2 ZP (jednorazove).',
+  'Healing potion': 'Léčivý lektvar',
+  'Healing potion: drink to restore 2d4+2 HP (one use).': 'Léčivý lektvar: po vypití obnovíš 2d4+2 ŽP (jednorázově).',
   'Shortsword +1': 'Krátký meč +1',
   'Shortsword +1: +1 to attack rolls. 1d6 piercing damage (finesse).': 'Krátký meč +1: +1 k hodům na útok. 1d6 bodného poškození (obratnost).',
   Shortsword: 'Krátký meč',
@@ -1919,18 +1919,18 @@ const cs: Record<string, string> = {
     'Oblečení, které formuje příběh. Třída obrany vychází z povolání a atributu.',
   'Equipment carried on the road. Details may unfold as the story progresses.':
     'Výbava na cestě. Detaily se mohou ukázat v příběhu.',
-  'Shield or buckler. Extra protection when equipped.': 'Štít nebo pavesa — další ochrana, když je vybaven.',
+  'Shield or buckler. Extra protection when equipped.': 'Štít nebo pavéza — další ochrana, když je vybaven.',
   'Condition': 'Stav',
   'Invisible': 'Neviditelný',
   'Concentration': 'Koncentrace',
   'Mage Armor active': 'Mage Armor aktivní',
   'attack & save bonus': 'k útokům a záchranným hodům',
   'next save': 'k příštímu záchrannému hodu',
-  'paralyzed': 'Paralyza',
+  'paralyzed': 'Paralýza',
   'dazed': 'Omámení',
   'The Silent Guardian': 'Tichý strážce',
   'The Bell Chorus': 'Sbor zvonů',
-  'disadvantage_next_attack': 'Nevyhoda na další útok',
+  'disadvantage_next_attack': 'Nevýhoda na další útok',
   'Foe within 5 ft — ranged attack at disadvantage': 'Nevýhoda: nepřítel je těsně u tebe.',
   'Heavy weapon — disadvantage for Small creatures': 'Těžká zbraň – nevýhoda pro malé postavy.',
   'Long range — disadvantage on attack': 'Dlouhý dostřel – útok s nevýhodou.',
@@ -2635,7 +2635,7 @@ const cs: Record<string, string> = {
   'Tap an item to read it. Equip weapons and armor, or drink a potion when wounded.':
     'Klepni na předmět a přečti si ho. Vyzbroj zbraně a zbroj, nebo vypij lektvar, když jsi zraněný.',
   'or describe anything': 'nebo popis vlastní akci',
-  'The narrator is writing…': 'Vypravěč pise…',
+  'The narrator is writing…': 'Vypravěč píše…',
   'What do you do?': 'Co uděláš?',
   'What will you do?': 'Co uděláš?',
   'What will you do? Describe it in your own words…': 'Co uděláš? Popiš to vlastními slovy…',

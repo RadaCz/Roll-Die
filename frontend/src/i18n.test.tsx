@@ -20,6 +20,21 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('This legacy character resource does not power spells or Adventure Mana.'))
       .toBe('Tento historický zdroj postavy nepohání kouzla ani dobrodružnou manu.');
   });
+
+  it('keeps common Chapter One actions and item states readable', () => {
+    expect(translateCs('Open spell rules reference')).toBe('Otevřít pravidla kouzel');
+    expect(translateCs('Search the area for tracks or loot')).toBe('Hledej stopy nebo kořist');
+    expect(translateCs('Use potion')).toBe('Použít lektvar');
+    expect(translateCs('Buy narrator credits')).toBe('Koupit kredity vypravěče');
+    expect(translateCs('Healing potion')).toBe('Léčivý lektvar');
+    expect(translateCs('Healing potion: drink to restore 2d4+2 HP (one use).'))
+      .toBe('Léčivý lektvar: po vypití obnovíš 2d4+2 ŽP (jednorázově).');
+    expect(translateCs('Shield or buckler. Extra protection when equipped.'))
+      .toBe('Štít nebo pavéza — další ochrana, když je vybaven.');
+    expect(translateCs('paralyzed')).toBe('Paralýza');
+    expect(translateCs('disadvantage_next_attack')).toBe('Nevýhoda na další útok');
+    expect(translateCs('The narrator is writing…')).toBe('Vypravěč píše…');
+  });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
       'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay 8 gp, or cut the rope.',
