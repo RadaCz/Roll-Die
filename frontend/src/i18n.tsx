@@ -1064,6 +1064,10 @@ const cs: Record<string, string> = {
     'Nibova lucerna k přívozu je připravená — zavěs ji na prasklý hák u Podzemní řeky.',
   'The ferry lantern is still missing — buy one from Nib or repair the snapped hook with scrap at the river.':
     'Lucerna u přívozu stále chybí — kup ji od Niba, nebo u řeky oprav prasklý hák šrotem.',
+  'The ferry lantern holds — the brass road is closed and the quiet crossing remains.':
+    'Lucerna u přívozu drží — mosazná stezka je uzavřená a tichý přechod zůstává.',
+  'The brass road is closed — empty ferry chains still worry pilgrims after you left the lantern unlit.':
+    'Mosazná stezka je uzavřená — prázdné řetězy u přívozu poutníky stále zneklidňují, když jsi lucernu nerozsvítil.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
     'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':

@@ -115,6 +115,12 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
       ) {
         return 'The ferry lantern is still missing — buy one from Nib or repair the snapped hook with scrap at the river.';
       }
+      if (flags.waterway_ferry_lantern_hung) {
+        return 'The ferry lantern holds — the brass road is closed and the quiet crossing remains.';
+      }
+      if (flags.waterway_ferry_lantern_refused) {
+        return 'The brass road is closed — empty ferry chains still worry pilgrims after you left the lantern unlit.';
+      }
     }
   }
   if (

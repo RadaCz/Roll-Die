@@ -203,6 +203,24 @@ describe('questStory', () => {
       waterway_ferry_lantern_asked: true,
       waterway_ferry_lantern_bought: true,
     })).toMatch(/hang it on the snapped hook/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_buyers_read: true,
+      waterway_post_brass_fence_cased: true,
+      waterway_ferry_lantern_asked: true,
+      waterway_ferry_lantern_hung: true,
+    })).toMatch(/brass road is closed/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_buyers_read: true,
+      waterway_post_brass_fence_cased: true,
+      waterway_ferry_lantern_asked: true,
+      waterway_ferry_lantern_refused: true,
+    })).toMatch(/empty ferry chains/i);
   });
 
   it('records Green Hand toll milestones for quest journal', () => {
