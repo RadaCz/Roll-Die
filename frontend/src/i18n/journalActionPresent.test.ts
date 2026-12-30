@@ -105,6 +105,7 @@ describe('presentJournalActionLabel', () => {
   });
 
   it.each([
+    ['talk to Caldus about the Bell Warden', 'Řekni Caldusovi, že Strážce padl'],
     ['talk to Caldus about the vault of echoes', 'Zeptat se Calduse na Komnatu ozvěn'],
     ['talk to Caldus about the bandit ledger', 'Předložit Caldusovi banditský doklad'],
     ['talk to Caldus about the brass manifests', 'Ukázat Caldusovi mosazné manifesty'],
@@ -114,6 +115,8 @@ describe('presentJournalActionLabel', () => {
     ['talk to Caldus about ending the Green Hand brass war', 'Uzavři válku Zelené ruky s Caldusem'],
     ['talk to Caldus about the Echo Ward', 'Zeptej se Calduse na Ozvěnovou stráž'],
     ['ask Caldus about the green hand tolls', 'Zeptej se Calduse na mýtné Zelené ruky'],
+    ['ask Caldus about the market brass rumor', 'Zeptej se Calduse na tržní mosazné klepy'],
+    ['ask Caldus about the vault tag', 'Zeptat se Calduse na štítek z Komnaty'],
     ['tell Caldus how you quelled the ferry silt breach', 'Řekni Caldusovi, že přívoz ztichl'],
     ['ask Caldus about the snapped ferry lantern', 'Zeptat se Calduse na zlomenou přívozní lucernu'],
     ['tell Caldus pilgrims can walk without a lantern', 'Říct Caldusovi, že poutníci můžou jít bez lucerny'],
@@ -121,8 +124,11 @@ describe('presentJournalActionLabel', () => {
     ['ask Nib about the shrine bell; persuade', 'Přesvědčit Niba'],
     ['ask Nib about the shrine bell; bluff', 'Obelhat Niba'],
     ['ask Nib about the shrine bell; threaten', 'Zastrašit Niba'],
+    ['trade the Shrine goods ledger to Nib for the shrine bell', 'Vyměnit banditskou účetní knihu za chrámový zvon'],
+    ['confront Nib with the broken-moon brass token', 'Konfrontovat Niba žetonem zlomeného měsíce'],
     ['present the Echo warning charm', 'Předložit Caldusovi varovný amulet ozvěny'],
     ['ask about the pilgrim hush', 'Předat poutnický znak ticha u účetní knihy'],
+    ['talk to Mara about the river crossing', 'Promluvit s Marou o přechodu řeky'],
   ])('keeps the journal action aligned with the authored chip for %s', (action, expected) => {
     expect(presentJournalActionLabel(action, 'cs', translateCs)).toBe(expected);
   });

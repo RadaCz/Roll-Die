@@ -5,6 +5,7 @@ import { CREATURE_CS, displayCreature, displayLocation, displayInventoryLabel } 
 const LOCATION_KEYS = Object.keys(chapterCatalog.locations);
 
 const CONVERSATION_ACTION_ALIASES: Array<{ pattern: RegExp; labelKey: string }> = [
+  { pattern: /^talk to caldus about the bell warden$/i, labelKey: 'Tell Caldus the Warden fell' },
   { pattern: /^talk to caldus about the vault(?: of echoes)?$/i, labelKey: 'Ask Caldus about the Vault' },
   { pattern: /^talk to caldus about the bandit ledger$/i, labelKey: 'Show the bandit ledger to Caldus' },
   { pattern: /^talk to caldus about the brass manifests$/i, labelKey: 'Show Caldus the brass manifests' },
@@ -14,6 +15,8 @@ const CONVERSATION_ACTION_ALIASES: Array<{ pattern: RegExp; labelKey: string }> 
   { pattern: /^talk to caldus about ending the green hand brass war$/i, labelKey: 'Close the Green Hand war with Caldus' },
   { pattern: /^talk to caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
   { pattern: /^ask caldus about the green hand tolls$/i, labelKey: 'Ask Caldus about the Green Hand tolls' },
+  { pattern: /^ask caldus about the market brass rumor$/i, labelKey: 'Ask Caldus about the market brass rumor' },
+  { pattern: /^ask caldus about the vault tag$/i, labelKey: 'Ask Caldus about the vault shrine tag' },
   { pattern: /^ask caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
   { pattern: /^tell caldus how you quelled the ferry silt breach$/i, labelKey: 'Tell Caldus the ferry is quiet' },
   { pattern: /^ask caldus about the snapped ferry lantern$/i, labelKey: 'Ask Caldus about the snapped ferry lantern' },
@@ -22,8 +25,11 @@ const CONVERSATION_ACTION_ALIASES: Array<{ pattern: RegExp; labelKey: string }> 
   { pattern: /^ask nib about the shrine bell;\s*persuade$/i, labelKey: 'Persuade Nib' },
   { pattern: /^ask nib about the shrine bell;\s*bluff$/i, labelKey: 'Bluff Nib' },
   { pattern: /^ask nib about the shrine bell;\s*threaten$/i, labelKey: 'Threaten Nib' },
+  { pattern: /^trade the shrine goods ledger to nib for the shrine bell$/i, labelKey: 'Trade the bandit ledger for the shrine bell' },
+  { pattern: /^confront nib with the broken-moon brass token$/i, labelKey: 'Confront Nib with the broken-moon token' },
   { pattern: /^present the echo warning charm$/i, labelKey: 'Present the Echo warning charm to Caldus' },
   { pattern: /^ask about the pilgrim hush$/i, labelKey: 'Give the pilgrim hush-sign at the ledger' },
+  { pattern: /^talk to mara about the river crossing$/i, labelKey: 'Talk to Mara about the river crossing' },
 ];
 
 function resolveLocationToken(token: string): string {
@@ -255,7 +261,7 @@ export function presentJournalActionLabel(
   // chip on one conversation contract (for example, both must say "mosazný
   // žeton", never the raw English topic "the brass token"). Travel and other
   // open-intent actions intentionally keep their established presenter below.
-  if (locale === 'cs' && /^(?:ask|talk|speak|tell|present)\s/i.test(raw)) {
+  if (locale === 'cs' && /^(?:ask|talk|speak|tell|present|trade|confront)\s/i.test(raw)) {
     const authoredKey = raw.charAt(0).toUpperCase() + raw.slice(1);
     const aliasKey = CONVERSATION_ACTION_ALIASES.find(({ pattern }) => pattern.test(raw))?.labelKey;
     for (const candidate of [aliasKey, authoredKey]) {
