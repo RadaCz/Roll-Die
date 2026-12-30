@@ -81,7 +81,7 @@ def test_ci_evidence_does_not_schedule_or_block_workers():
     assert "_ci_dispatch_pending_error" not in validator
 
 
-def test_heavy_jobs_require_successful_classification_and_contracts():
+def test_heavy_jobs_require_classification_and_e2e_can_start_independently():
     import re
 
     text = _text(CI_GATE)
@@ -91,15 +91,22 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
         block = re.split(r"\n  [\w-]+:\n", text.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
         condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
         assert "needs.changes.result == 'success'" in condition
-        if job != "e2e-deps":
+        if job not in ("e2e-deps", "e2e"):
             assert "needs.contracts.result == 'success'" in condition
         if job == "e2e":
             assert "needs.e2e-deps.result == 'success'" in condition
             assert "needs.frontend.result" not in condition
+            assert "needs.contracts.result" not in condition
 
     e2e_deps_needs = re.search(r"\n  e2e-deps:\n.*?needs: (\[[^\]]+\])", text, re.DOTALL)
     assert e2e_deps_needs and "frontend" not in e2e_deps_needs.group(1)
     assert "contracts" not in e2e_deps_needs.group(1)
+
+    e2e_needs = re.search(r"\n  e2e:\n.*?needs: (\[[^\]]+\])", text, re.DOTALL)
+    assert e2e_needs and "e2e-deps" in e2e_needs.group(1)
+    assert "contracts" not in e2e_needs.group(1)
+    assert "e2e-installed-${{ hashFiles('requirements-dev.lock', 'frontend/package-lock.json') }}" in text
+    assert ".venv-e2e" in text
 
     assert "needs.e2e.result == 'success'" in text
     assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()

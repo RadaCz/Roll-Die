@@ -397,7 +397,9 @@ jobs:
     timeout-minutes: 12
     # Dependency/browser preparation is independent from contracts and the
     # frontend build. Start the cache-warm job as soon as the change classifier
-    # allows it; the E2E matrix still requires both this job and contracts.
+    # allows it. The installed E2E environment is shared with every matrix
+    # shard, so a spine shard does not spend its first 20–35s reinstalling the
+    # same Python and Node trees.
     needs: [changes]
     if: |
       always() && needs.changes.result == 'success' &&
@@ -426,11 +428,24 @@ jobs:
           key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-playwright-chromium-
+      - name: Cache installed E2E dependencies
+        id: e2e-deps-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .venv-e2e
+            frontend/node_modules
+          key: ${{ runner.os }}-e2e-installed-${{ hashFiles('requirements-dev.lock', 'frontend/package-lock.json') }}
       - name: Install E2E dependencies (cache warm)
+        if: steps.e2e-deps-cache.outputs.cache-hit != 'true'
         run: |
-          python -m pip install --require-hashes -r requirements-dev.lock
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
+          python -m venv .venv-e2e
+          .venv-e2e/bin/python -m pip install --require-hashes -r requirements-dev.lock
           cd frontend && npm ci
+      - name: Verify installed E2E dependencies
+        run: |
+          .venv-e2e/bin/python -c "import fastapi, uvicorn, importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
+          test -d frontend/node_modules
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: cd frontend && npx playwright install chromium
@@ -441,13 +456,14 @@ jobs:
   e2e:
     name: e2e (${{ matrix.label }})
     # Playwright runs the Vite source tree directly; it does not consume the
-    # frontend job's production bundle. Keep the unit/typecheck/build gate
-    # mandatory for promotion, but let the independent E2E matrix start as
-    # soon as its own dependencies and contract gates are ready.
-    needs: [contracts, changes, e2e-deps]
+    # frontend job's production bundle. Keep the unit/typecheck/build and
+    # contract gates mandatory for promotion, but let this independent matrix
+    # start as soon as its own dependency/harness gate is ready. A failing
+    # contract job still blocks promotion; it should not make a healthy E2E
+    # runner sit idle.
+    needs: [changes, e2e-deps]
     if: |
       always() && needs.changes.result == 'success' &&
-      needs.contracts.result == 'success' &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.e2e-deps.result == 'success'
     runs-on: ubuntu-latest
@@ -518,11 +534,24 @@ jobs:
           key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-playwright-chromium-
-      - name: Install dependencies
+      - name: Restore installed E2E dependencies
+        id: e2e-installed-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .venv-e2e
+            frontend/node_modules
+          key: ${{ runner.os }}-e2e-installed-${{ hashFiles('requirements-dev.lock', 'frontend/package-lock.json') }}
+      - name: Install dependencies (cache miss only)
+        if: steps.e2e-installed-cache.outputs.cache-hit != 'true'
         run: |
-          python -m pip install --require-hashes -r requirements-dev.lock
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
+          python -m venv .venv-e2e
+          .venv-e2e/bin/python -m pip install --require-hashes -r requirements-dev.lock
           cd frontend && npm ci
+      - name: Verify installed E2E dependencies
+        run: |
+          .venv-e2e/bin/python -c "import fastapi, uvicorn, importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
+          test -d frontend/node_modules
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: cd frontend && npx playwright install chromium
@@ -533,7 +562,7 @@ jobs:
           echo "E2E suite: ${{ matrix.suite }}"
       - name: Playwright E2E suite
         env:
-          E2E_PYTHON: python
+          E2E_PYTHON: ../.venv-e2e/bin/python
           E2E_JOB_SUITE: ${{ matrix.suite }}
           E2E_SKIP_HARNESS_VALIDATE: '1'
           E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual-play-screen' && '1' || '' }}
