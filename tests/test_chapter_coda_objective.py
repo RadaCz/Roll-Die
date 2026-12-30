@@ -46,6 +46,22 @@ def test_closed_green_hand_war_does_not_reopen_the_toll_quest():
     assert ctx.get("objective_location") == "The Forgotten Crypt"
 
 
+def test_echo_ward_resolution_closes_unclaimed_crypt_relic_side_quest():
+    """The alternate Echo Ward branch must not leave an impossible relic quest active."""
+    _game, hero = _hero_after_warden(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+    )
+    hero.location = "The Forgotten Crypt"
+
+    ctx = build_quest_context(hero)
+
+    assert ctx["active_side_quests"] == []
+    assert "crypt.revisit_claw_marks_after_echo" in {
+        ix["interaction_id"] for ix in build_available_interactions(hero)
+    }
+
+
 def test_non_shrine_offers_coda_travel_chip():
     _game, hero = _hero_after_warden()
     hero.location = "The Vault of Echoes"

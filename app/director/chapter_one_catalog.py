@@ -5588,7 +5588,15 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     context: dict[str, Any] = {
         "main_quest_step_id": main_quest_step_id(flags),
         "completed_step_ids": completed_chapter_one_step_ids(flags),
-        "active_side_quests": ["crypt_relic"] if not flags.get("crypt_relic_claimed") else [],
+        # The Echo Ward is an explicit alternate resolution of the crypt beat.
+        # Once it is complete, the relic niche is spent and the scene package
+        # intentionally removes every relic action.  Do not keep advertising
+        # that side quest as active in the journal/context after that branch.
+        "active_side_quests": (
+            ["crypt_relic"]
+            if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete")
+            else []
+        ),
         "completed_flags": [
             k
             for k, v in flags.items()
