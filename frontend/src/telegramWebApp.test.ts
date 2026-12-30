@@ -203,6 +203,25 @@ describe('telegramWebApp', () => {
     expect(btn.onClick).not.toHaveBeenCalled();
   });
 
+  it('does not call theme color APIs on Telegram clients before version 6.1', () => {
+    const setHeaderColor = vi.fn();
+    const setBackgroundColor = vi.fn();
+    window.Telegram = {
+      WebApp: {
+        version: '6.0',
+        themeParams: { bg_color: '#101810' },
+        setHeaderColor,
+        setBackgroundColor,
+      },
+    };
+
+    applyTelegramTheme();
+
+    expect(setHeaderColor).not.toHaveBeenCalled();
+    expect(setBackgroundColor).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.telegramUiTone).toBe('native');
+  });
+
   it('registers a single BackButton handler across sync calls', () => {
     const calls: string[] = [];
     const handlers: Array<() => void> = [];

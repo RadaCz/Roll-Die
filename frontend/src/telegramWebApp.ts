@@ -240,8 +240,10 @@ export function applyTelegramTheme() {
   root.style.setProperty('--tg-button', button);
   root.classList.add('telegram-themed');
   root.dataset.telegramUiTone = telegramLooksLight ? 'locked-dark' : 'native';
-  tg.setHeaderColor?.(bg);
-  tg.setBackgroundColor?.(bg);
+  if (telegramFeatureAvailable(tg, '6.1')) {
+    tg.setHeaderColor?.(bg);
+    tg.setBackgroundColor?.(bg);
+  }
 }
 
 let themeChangedHandler: (() => void) | null = null;
