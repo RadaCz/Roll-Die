@@ -53,9 +53,15 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Bell quest complete')).toBe('Zvonkový úkol splněn');
     expect(translateCs('Open character sheet')).toBe('Otevřít kartu postavy');
     expect(translateCs('Rest')).toBe('Odpočinout si');
+    expect(translateCs('Look around')).toBe('Rozhlédnout se');
+    expect(translateCs('You have fallen. The cellar falls quiet around you.'))
+      .toBe('Padl jsi. Kolem tebe se sklep ponořil do ticha.');
     expect(translateCs(
       'Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.',
-    )).toContain('kredity vypravěče');
+    )).toContain('hází');
+    expect(translateCs(
+      'Action words guide ability checks: strength for force, dexterity for stealth, constitution to endure, intelligence to inspect, wisdom to notice, and charisma to persuade.',
+    )).toContain('síla pro silové akce');
   });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
