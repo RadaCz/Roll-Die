@@ -33,6 +33,19 @@ describe('gameDisplay', () => {
       .toBe('Zlodějským nářadím uvolňuješ kamenné pojistky.');
   });
 
+  it('localizes dynamic Chapter One discoveries instead of leaking English mechanics', () => {
+    expect(presentEngineEventLine(
+      "New discovery: Rustic hospitality — Mara's bond eases the waterway stalker's lash (Dexterity / Perception DC −2 when you face it).",
+      'cs',
+    )).toBe(
+      'Nový nález: Lidová pohostinnost — Marino pouto zmírňuje úder vodního otravce (ST Obratnost / Vnímání −2 při střetu).',
+    );
+    expect(presentEngineEventLine(
+      'New discovery: A brass token stamped with a broken moon lies in the silt.',
+      'cs',
+    )).toBe('Nový nález: V bahně leží mosazný žeton s otiskem rozbitého měsíce.');
+  });
+
   it('localizes the vault reveal beat completely in Czech', () => {
     expect(presentEngineEventLine(
       'Caldus thanks you and warns that the bell thief fled toward The Vault of Echoes beneath the corridor. The Bell Warden still guards the pit.',

@@ -310,6 +310,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Part the water with the Echo shard': 'Rozestoupit vodu střepem ozvěny',
   'Follow the waterway to the Underground River': 'Následovat tok vody do Podzemní řeky',
+  "Rustic hospitality — Mara's bond eases the waterway stalker's lash (Dexterity / Perception DC −2 when you face it).":
+    'Lidová pohostinnost — Marino pouto zmírňuje úder vodního otravce (ST Obratnost / Vnímání −2 při střetu).',
   'A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage.': 'Neúspěšný pokus Atletikou nechá řetěz volný, ale nezpůsobí zranění. Uklouznutí při balancování způsobí zranění za 1k6.',
   'Your last attempt left the chain loose; Mara will remember the setback. A balancing slip costs 1d6 damage.': 'Po posledním pokusu zůstal řetěz volný; Mara si nezdar zapamatuje. Uklouznutí při balancování způsobí zranění za 1k6.',
   'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP.': 'Neúspěch Atletikou neubere životy; pokud neuspěješ bez Vedení, zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6.',
@@ -938,7 +940,7 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
   "You work the stone pins with thieves' tools.":
     'Zlodějským nářadím uvolňuješ kamenné pojistky.',
   'A brass token stamped with a broken moon lies in the silt.':
-    'V bahně leží mosazná žetona s otiskem rozbitého měsíce.',
+    'V bahně leží mosazný žeton s otiskem rozbitého měsíce.',
   'The broken moon is a Goblin Market fence mark — Mara knows the stamp, and Nib will flinch if you press him with it.':
     'Zlomený měsíc je značka plotu na Gobliním trhu — Mara zná pečeť a Nib ucukne, když ho s ní zatlačíš.',
   'Ask Mara about the brass token, or follow the mark toward the Goblin Market.':

@@ -63,6 +63,17 @@ export function presentJournalAction(action: string, locale: Locale): string {
     return `${verb}: ${displayLocation(placeKey, locale)}`;
   }
 
+  // ScenePackage keeps authored intent in English, but these Chapter One
+  // investigation beats are shown as journal actions as well. Keep the
+  // player-facing action label localized even when the event predates the
+  // newer catalog-label path.
+  if (folded === 'inspect the wet footprints' || folded === 'study the wet footprints') {
+    return 'Prozkoumat mokré stopy';
+  }
+  if (folded === 'inspect the brass token in the silt' || folded === 'study the brass token in the silt') {
+    return 'Prozkoumat mosazný žeton v bahně';
+  }
+
   const attackMatch = raw.match(/^(attack|strike|hit)\s+(?:the\s+)?(.+)$/i);
   if (attackMatch) {
     const target = attackMatch[2].trim();

@@ -18,7 +18,7 @@ describe('latestStoryBeatForOverview', () => {
     expect(beat).not.toMatch(/Exploration roll/i);
     expect(beat).not.toMatch(/six-sided die/i);
     expect(beat).not.toMatch(/brass token stamped/i);
-    expect(beat).toMatch(/Nový nález|mosazná žetona|měsíce/i);
+    expect(beat).toMatch(/Nový nález|mosazný žeton|měsíce/i);
   });
 
   it('prefers narrator prose over fact lines', () => {

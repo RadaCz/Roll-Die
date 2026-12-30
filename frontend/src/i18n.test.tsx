@@ -19,6 +19,9 @@ describe('dynamic Czech UI translations', () => {
       .toBe('Hra nastaví tvé počáteční vlastnosti, výbavu, naučená nebo připravená kouzla a sloty. Skutečný efekt má zatím jen malá skupina kouzel.');
     expect(translateCs('This legacy character resource does not power spells or Adventure Mana.'))
       .toBe('Tento historický zdroj postavy nepohání kouzla ani dobrodružnou manu.');
+    expect(translateCs(
+      'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.',
+    )).toMatch(/protivník obvykle odpoví automaticky.*Konec tahu/);
   });
 
   it('keeps common Chapter One actions and item states readable', () => {

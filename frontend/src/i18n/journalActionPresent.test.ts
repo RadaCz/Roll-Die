@@ -12,6 +12,14 @@ describe('presentJournalAction', () => {
     expect(presentJournalAction('attack Kobold skirmisher', 'cs')).toMatch(/Koboldí záškodník/);
   });
 
+  it('localizes Chapter One investigation actions in the journal', () => {
+    expect(presentJournalAction('inspect the wet footprints', 'cs')).toBe('Prozkoumat mokré stopy');
+    expect(presentJournalAction('study the wet footprints', 'cs')).toBe('Prozkoumat mokré stopy');
+    expect(presentJournalAction('inspect the brass token in the silt', 'cs')).toBe(
+      'Prozkoumat mosazný žeton v bahně',
+    );
+  });
+
   it('passes through EN', () => {
     expect(presentJournalAction('search The Forgotten Crypt', 'en')).toBe('search The Forgotten Crypt');
   });

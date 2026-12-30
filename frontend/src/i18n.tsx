@@ -160,7 +160,7 @@ const cs: Record<string, string> = {
   'Explore tip': 'Tip k průzkumu okolí',
   'Combat tip': 'Tip k boji',
   'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
-    'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
+    'Klepnutím na Útok nebo kouzlo provedeš akci. Po hlavní akci protivník obvykle odpoví automaticky; po samotném pohybu nebo bonusové akci klepni na Konec tahu. Bonusové akce jako Druhý dech mají vlastní tlačítko.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
@@ -217,9 +217,9 @@ const cs: Record<string, string> = {
   'Your criminal contact confirmed Nib fenced the shrine bell — persuade him while bluff and threats stay unspent.':
     'Kontakt z podsvětí potvrdil, že Nib pašuje zvon — přesvědč ho, dokud blaf a výhrůžky nejsou utracené.',
   'Rustic hospitality earns Mara\'s warning — call on it before the waterway stalker closes in.':
-    'Lidová pohostinnost ti vyslouží Marino varování — volej ji, než se vodní otravce uzavře.',
+    'Lidová pohostinnost ti vyslouží Marino varování — využij ji, než se vodní otravce přiblíží.',
   'Mara\'s bond softens the waterway stalker — listen, Light, or a careful approach land easier.':
-    'Mara ti ulehčí vodního otravce — poslech, Světlo nebo opatrný přístup teď dopadnou lépe.',
+    'Marino pouto zmírní útok vodního otravce — naslouchej, použij Světlo nebo postupuj opatrně.',
   'Your hermit discovery lights the ferry chain — share it before Athletics or Acrobatics crossings spend.':
     'Poustevnické zjevení osvětlí přívozní řetěz — sdílej je, než vyčerpáš Atletiku nebo Akrobacii.',
   'Hermit insight steadies the broken chain grip — Athletics and Acrobatics crossings run softer here.':
@@ -2709,7 +2709,7 @@ const cs: Record<string, string> = {
   'Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).':
     'Odmítnuté nebo upřesňující tahy nestojí kredity vypravěče, předměty ani štěstí. Slova v akci stále pomáhají u hodů: síla, plížení (obratnost), výdrž (odolnost), prohlížení (inteligence), všímání (moudrost), přesvědčování (charisma).',
   'In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.':
-    'V boji klepni na Útok nebo kouzlo a po utracení hlavní akce na Ukončit tah. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířeném AI vyprávění.',
+    'V boji klepni na Útok nebo kouzlo; po hlavní akci protivník obvykle odpoví automaticky. Konec tahu použij po pohybu nebo bonusové akci. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířeném AI vyprávění.',
   Map: 'Mapa',
   Journal: 'Deník',
   'You are here': 'Jsi tady',
