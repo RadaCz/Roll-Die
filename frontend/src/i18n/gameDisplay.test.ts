@@ -137,6 +137,138 @@ describe('gameDisplay', () => {
     )).toContain('Mýtné lano ochable visí');
   });
 
+  it('localizes every Broken Moon Wharf atmosphere state after the player changes it', () => {
+    const cases: Array<[string, string]> = [
+      [
+        "Black water slaps pilings under a faded broken-moon mark. Sera's crate is gone — the last Green Hand pier run closed.",
+        'Černá voda pleská do pilot pod vybledlou značkou zlomeného měsíce.',
+      ],
+      [
+        'Wax seals match the Soft Ledger scrap in your notes. The warehouse crate waits for Caldus unless you already reported.',
+        'Voskové pečeti odpovídají útržku z měkké účetní knihy v poznámkách.',
+      ],
+      [
+        'Wet boot prints circle the warehouse door. Ambush steel already met you — Sera still guards the last crate by pay, words, or proof.',
+        'Mokré stopy bot obkružují dveře skladu.',
+      ],
+      [
+        'Sera keeps her hand on the crate nails. Persuasion failed — pay pier gold, investigate seals, or fight for the broken-moon proof.',
+        'Sera drží ruku na hřebících bedny.',
+      ],
+      [
+        'Broken-moon chalk marks a warehouse above black water. Sera heard the landing was threatened — her crate price and patience both run harder.',
+        'Křída zlomeného měsíce značí sklad nad černou vodou.',
+      ],
+      [
+        'Broken-moon chalk marks a warehouse above black water. Sera has heard a courier story from the landing and will test it before she bargains.',
+        'Křída zlomeného měsíce značí sklad nad černou vodou.',
+      ],
+    ];
+    for (const [english, czech] of cases) {
+      expect(presentEngineEventLine(english, 'cs')).toContain(czech);
+      expect(presentEngineEventLine(english, 'cs')).not.toMatch(/(?:seals|warehouse|prints|Persuasion|Broken-moon|Sera heard)/i);
+    }
+  });
+
+  it('localizes the Broken Moon Wharf report reward for every resolution path', () => {
+    const paths: Array<[string, string]> = [
+      ['bought', 'vykoupením'],
+      ['exposed', 'odhalením'],
+      ['paid', 'zaplacením'],
+      ['fought', 'bojem'],
+    ];
+    for (const [path, label] of paths) {
+      const line = `You gain 50 XP for closing the Broken Moon Wharf crate (${path}).`;
+      expect(presentEngineEventLine(line, 'cs')).toBe(`Získáváš 50 ZK za uzavření bedny na Mole zlomeného měsíce (${label}).`);
+      expect(presentEngineEventLine(line, 'cs')).not.toMatch(/closing|crate|Broken Moon Wharf|bought|exposed|paid|fought/);
+    }
+  });
+
+  it('localizes every Bandit Camp atmosphere branch used by the Green Hand fallout', () => {
+    const cases: Array<[string, string]> = [
+      [
+        'Ash cools in abandoned cookfires. The runner you spared is long gone — only the empty drill-yard remembers that mercy after the Bell Warden fell.',
+        'Popel v opuštěných ohništích chladne.',
+      ],
+      [
+        'Ash cools where hard justice left a colder camp. The corner that held a wounded runner stays empty under the quiet after the Vault.',
+        'Popel chladne tam, kde tvrdá spravedlnost zanechala ještě chladnější tábor.',
+      ],
+      [
+        "Cookfires are dead. The ledger is gone from this yard — the market and shrine already felt that theft, and the Warden's silence seals the chapter.",
+        'Ohniště vyhasla.',
+      ],
+      [
+        "The bandit yard is quiet under the chapter's end. Wind picks at cold ash where drills once rattled.",
+        'Loupežnické cvičiště je pod koncem kapitoly tiché.',
+      ],
+      [
+        "Cookfires smolder untended. The captain's drill-yard is empty — a false-bottom cot still waits if you returned for the abandoned stash.",
+        'Ohniště bez dozoru doutnají.',
+      ],
+      [
+        "Cookfires smolder untended. The captain's drill-yard is empty — whoever held the shrine ledger is gone, and the camp knows it.",
+        'Ohniště bez dozoru doutnají.',
+      ],
+      [
+        'Sentries pace with drawn steel. Rough laughter has thinned — the camp knows an outsider slipped through.',
+        'Hlídky přecházejí s tasenou ocelí.',
+      ],
+      [
+        "The captain's tent is still watched. Soft approaches already failed — steel may be the only way left to the shrine goods ledger.",
+        'Kapitánův stan je pořád hlídaný.',
+      ],
+    ];
+    for (const [english, czech] of cases) {
+      expect(presentEngineEventLine(english, 'cs')).toContain(czech);
+      expect(presentEngineEventLine(english, 'cs')).not.toMatch(/(?:cookfires|drill-yard|ledger|Sentries|captain's tent|bandit yard)/i);
+    }
+  });
+
+  it('localizes the Bandit Camp deal reward as one coherent Czech result', () => {
+    expect(presentEngineEventLine('You gain 10 gp from the deal.', 'cs'))
+      .toBe('Získáváš 10 zl za dohodu.');
+    expect(presentEngineEventLine('You gain 40 XP for settling the Bandit Camp Green Hand fallout (deal).', 'cs'))
+      .toBe('Získáváš 40 ZK za vyřízení dopadů Zelené ruky v Táboře loupežníků (dohodou).');
+    expect(presentEngineEventLine('You gain 40 XP for settling Tábor loupežníků Green Hand fallout (deal).', 'cs'))
+      .toBe('Získáváš 40 ZK za vyřízení dopadů Zelené ruky v Táboře loupežníků (dohodou).');
+    expect(presentEngineEventLine('You gain 40 XP for settling Tábor loupežníků Green Hand fallout (deal).', 'cs'))
+      .not.toMatch(/gain|settling|fallout|deal|Bandit Camp/);
+  });
+
+  it('localizes every river scavenger resolution reward', () => {
+    const paths: Array<[string, string]> = [
+      ['deal', 'dohodou'],
+      ['paid', 'zaplacením'],
+      ['fought', 'bojem'],
+      ['recovered', 'vyzvednutím'],
+    ];
+    for (const [path, label] of paths) {
+      const line = `You gain 35 XP for settling the river brass scavengers (${path}).`;
+      expect(presentEngineEventLine(line, 'cs')).toBe(`Získáváš 35 ZK za vyřízení říčních sběračů mosazi (${label}).`);
+    }
+    expect(presentEngineEventLine('You gain 6 gp from the shared silt purse.', 'cs'))
+      .toBe('Získáváš 6 zl ze společného měšce z nánosu.');
+    expect(presentEngineEventLine('You gain 12 gp from the river cache.', 'cs'))
+      .toBe('Získáváš 12 zl z říční skrýše.');
+  });
+
+  it('localizes the Echo Ward crypt instruction block before the player commits', () => {
+    expect(presentEngineEventLine('Echo Ward haunt · warded', 'cs'))
+      .toBe('Ozvěnová stráž · ochráněná');
+    expect(presentEngineEventLine(
+      "A brass-fed glyph trap rings under the ward. Disarm it with thieves' tools, Mage Hand, or careful hands before you bind, silence, or fight the haunt.",
+      'cs',
+    )).toBe('Pod Ozvěnovou stráží zní mosazí živená glyfová past. Než ozvěnu svážeš, umlčíš nebo vyzveš v boji, zneškodni ji zlodějským nářadím, Mágovou rukou nebo opatrnými rukama.');
+    expect(presentEngineEventLine(
+      'Study the Echo Ward in the niche — Investigation or Arcana before you touch the glyph trap.',
+      'cs',
+    )).toBe('Prostuduj Ozvěnovou stráž ve výklenku — Pátrání nebo Mystika, než se dotkneš glyfové pasti.');
+    expect(presentEngineEventLine('Echo Ward haunt · tamed', 'cs')).toBe('Ozvěnová stráž · zneškodněná');
+    expect(presentEngineEventLine('Zkouška (Dexterity) — tvůj pokus dopadne úspěšně.', 'cs'))
+      .toBe('Zkouška (Obratnost) — tvůj pokus dopadne úspěšně.');
+  });
+
   it('localizes the combined long-rest recovery summary', () => {
     expect(presentEngineEventLine(
       'You take a long rest and recover 15 HP. Long rest restores 1 Hit Die. Hit Dice left: 3 of 3.',

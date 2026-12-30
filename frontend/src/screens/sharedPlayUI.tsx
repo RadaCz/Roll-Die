@@ -16,6 +16,7 @@ import {
   scoreClassCapabilityChip,
   scorePlayChip,
   isAuthoredContinuationPlayChip,
+  isEchoWardResolutionPlayChip,
   isGreenHandPlayChip,
   isMoralAftermathPlayChip,
   isPersistentMoralAftermathPlayChip,
@@ -1264,6 +1265,29 @@ export function ActionComposer(props: PlayScreenProps) {
     return key === 'shrine.altar_take' || key === 'shrine.altar_respect';
   });
   const currentSceneObjectiveChip = rankedContextChips.find(chip => isGreenHandPlayChip(chip));
+  // After the glyph is disarmed, bind/silence are the actual story choice.
+  // Keep the canonical verbs on the primary row; skill-specific variants stay
+  // in More actions so the player sees a clear two-way decision instead of
+  // being left with only attack/inspect.
+  const echoWardCanonicalChips = rankedContextChips.filter(isEchoWardResolutionPlayChip);
+  const echoWardBindChip = rankedContextChips.find(
+    chip => chip.key.toLowerCase() === 'crypt.bind_echo_ward',
+  ) ?? echoWardCanonicalChips.find(
+    chip => chip.key.toLowerCase().startsWith('crypt.bind_echo_'),
+  ) ?? rankedContextChips.find(
+    chip => chip.key.toLowerCase().startsWith('crypt.bind_echo_'),
+  );
+  const echoWardSilenceChip = rankedContextChips.find(
+    chip => chip.key.toLowerCase() === 'crypt.silence_echo_ward',
+  ) ?? echoWardCanonicalChips.find(
+    chip => chip.key.toLowerCase().startsWith('crypt.silence_echo_'),
+  ) ?? rankedContextChips.find(
+    chip => chip.key.toLowerCase().startsWith('crypt.silence_echo_'),
+  );
+  const echoWardResolutionChips = [echoWardBindChip, echoWardSilenceChip]
+    .filter((chip, index, all): chip is NonNullable<typeof chip> =>
+      Boolean(chip) && all.findIndex(candidate => candidate?.key === chip?.key) === index,
+    );
   // Corridor token / camp bounty / ledger proof are the current bell objective.
   // They must stay on the primary row even when stall sell and class threats
   // would otherwise fill the three scene slots.
@@ -1305,6 +1329,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const roleContextChips = [
     ...pendingMoralChoiceChips,
     currentSceneObjectiveChip,
+    ...echoWardResolutionChips,
     ...currentQuestProofChips,
     ...currentMoralAftermathChips,
     ...currentPersistentConsequenceChips,
@@ -1321,6 +1346,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const mustKeepContextCount = [
     ...pendingMoralChoiceChips,
     currentSceneObjectiveChip,
+    ...echoWardResolutionChips,
     ...currentQuestProofChips,
     ...currentMoralAftermathChips,
     ...currentPersistentConsequenceChips,

@@ -131,6 +131,19 @@ describe('dynamic Czech UI translations', () => {
     expect(translateDynamicCs('You gain 60 XP for resolving the Echo Ward (silenced).')).toBe(
       'Získáváš 60 ZK za vyřešení Ozvěnové stráže (umlčením).',
     );
+    expect(translateCs('Study the Echo Ward in the niche — Investigation or Arcana before you touch the glyph trap.')).toBe(
+      'Prostuduj Ozvěnovou stráž ve výklenku — Pátrání nebo Mystika, než se dotkneš glyfové pasti.',
+    );
+    expect(translateCs("Disarm the glyph trap — Dexterity, thieves' tools, or careful magic. Failure may spawn the brass shadow.")).toBe(
+      'Zneškodni glyfovou past — Obratnost, zlodějské nářadí nebo opatrná magie. Neúspěch může vyvolat mosazný stín.',
+    );
+    expect(translateCs('tamed')).toBe('zneškodněná');
+    expect(translateCs('Zkouška (Dexterity) — tvůj pokus dopadne úspěšně.')).toBe(
+      'Zkouška (Obratnost) — tvůj pokus dopadne úspěšně.',
+    );
+    expect(translateCs('Bind the echo to preserve the warning, silence it to erase the memory — or attack if you will not bargain with the haunt.')).toBe(
+      'Spoutej ozvěnu a zachovej varování, umlč ji a vymaž paměť — nebo zaútoč, pokud s přízrakem nechceš smlouvat.',
+    );
   });
 
   it('localizes every level-gate travel direction emitted by the planner', () => {

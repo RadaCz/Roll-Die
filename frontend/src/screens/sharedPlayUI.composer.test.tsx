@@ -2247,6 +2247,46 @@ describe('PlayCoachingStrip class capability', () => {
     )).not.toBeNull();
   });
 
+  it('keeps Echo Ward bind and silence choices visible after the glyph is disarmed', () => {
+    const cryptHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Forgotten Crypt',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_trap_disarmed: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_forgotten_crypt.default',
+        location_id: 'The Forgotten Crypt',
+        quest_context: {
+          main_quest_step_id: 'echo_ward_resolution',
+          objective_label: 'Face the Echo Ward',
+          objective_hint: 'Bind the echo or silence it.',
+          objective_location: 'The Forgotten Crypt',
+        },
+        ui_suggestions: [
+          { interaction_id: 'crypt.fight_echo_ward', label_key: 'Attack the Echo Ward', action: 'attack the brass echo', priority: 100 },
+          { interaction_id: 'crypt.bind_echo_ward', label_key: 'Bind the echo (keep the warning)', action: 'bind the echo ward', priority: 95, category: 'skill' },
+          { interaction_id: 'crypt.silence_echo_ward', label_key: 'Silence the echo (erase the memory)', action: 'silence the echo ward', priority: 94, category: 'skill' },
+          { interaction_id: 'crypt.bind_echo_history', label_key: 'Bind with History', action: 'bind the echo ward with History', priority: 93, category: 'skill' },
+          { interaction_id: 'crypt.silence_echo_arcana', label_key: 'Silence with Arcana', action: 'silence the echo ward with Arcana', priority: 92, category: 'skill' },
+        ],
+      },
+    };
+    renderComposer(cryptHero, []);
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="crypt.bind_echo_ward"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="crypt.silence_echo_ward"]',
+    )).not.toBeNull();
+  });
+
   it('keeps the authored Echo river route primary when the corridor also offers the waterway follow', () => {
     const corridorHero: Character = {
       ...hero,

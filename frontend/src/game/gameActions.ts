@@ -1178,6 +1178,16 @@ export function isAuthoredContinuationPlayChip(chip: { key: string }): boolean {
   );
 }
 
+/** Echo Ward resolution verbs are the player's explicit post-trap choice. */
+export function isEchoWardResolutionPlayChip(chip: { key: string }): boolean {
+  const key = chip.key.toLowerCase();
+  return (
+    key === 'crypt.bind_echo_ward'
+    || key === 'crypt.silence_echo_ward'
+    || key === 'crypt.fight_echo_ward'
+  );
+}
+
 /** ScenePackage NPC verbs stay executable even when the suggestion cap is tight. */
 export function isNpcScenePlayChip(chip: {
   key: string;
@@ -1207,7 +1217,11 @@ function survivesSceneSuggestionCap(
   character: Character,
   chip: { key: string; action?: string; label?: string; category?: string },
 ): boolean {
-  if (isAuthoredContinuationPlayChip(chip) || isNpcScenePlayChip(chip)) return true;
+  if (
+    isAuthoredContinuationPlayChip(chip)
+    || isEchoWardResolutionPlayChip(chip)
+    || isNpcScenePlayChip(chip)
+  ) return true;
   return scoreClassCapabilityChip(character, {
     key: chip.key,
     label: chip.label ?? chip.key,

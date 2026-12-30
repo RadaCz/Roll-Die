@@ -428,6 +428,10 @@ const cs: Record<string, string> = {
   'Reaction: halve the damage from this attack.': 'Reakce: sniž poškození z tohoto útoku na polovinu.',
   'Take the full hit without Uncanny Dodge.': 'Přijmi plný zásah bez Neuvěřitelného úhybu.',
   spent: 'spotřebováno',
+  tamed: 'zneškodněná',
+  bound: 'spoutaná',
+  silenced: 'umlčená',
+  mapped: 'zmapovaná',
   'You already used your action this turn.': 'V tomto kole jsi už použil hlavní akci.',
   'You already used your bonus action this turn.': 'V tomto kole jsi už použil bonusovou akci.',
   'You already used your reaction this round.': 'V tomto kole jsi už použil reakci.',
@@ -979,10 +983,22 @@ const cs: Record<string, string> = {
     'Ozvěnová stráž čeká v Zapomenuté kryptě — prostuduj ji, zneškodni glyf a pak zvol spoutání nebo umlčení.',
   'The Echo Ward hums in the niche. Study it — Investigation or Arcana — before you touch the glyph trap.':
     'Ozvěnová stráž v nice bzučí. Prostuduj ji — Pátráním nebo Mystikou — než se dotkneš glyfové pasti.',
+  'Study the Echo Ward in the niche — Investigation or Arcana before you touch the glyph trap.':
+    'Prostuduj Ozvěnovou stráž ve výklenku — Pátrání nebo Mystika, než se dotkneš glyfové pasti.',
   "You know the ward's shape. Disarm the glyph trap — Dexterity, thieves' tools, or careful magic — or steel may answer instead.":
     'Znáš tvar stráže. Zneškodni glyfovou past — Obratností, zlodějským nářadím nebo opatrnou magií — jinak může odpovědět ocel.',
+  "Disarm the glyph trap — Dexterity, thieves' tools, or careful magic. Failure may spawn the brass shadow.":
+    'Zneškodni glyfovou past — Obratnost, zlodějské nářadí nebo opatrná magie. Neúspěch může vyvolat mosazný stín.',
+  "Disarm the glyph trap — Dexterity, thieves' tools, or careful magic — or steel may answer instead.":
+    'Zneškodni glyfovou past — Obratnost, zlodějské nářadí nebo opatrná magie — jinak může odpovědět ocel.',
   'The trap is handled. Bind the echo to keep the warning, silence it to erase the memory — or attack if you will not bargain with the haunt.':
     'Past je vyřešená. Spoutej ozvěnu a zachovej varování, nebo ji umlč a vymaž paměť — případně zaútoč, pokud s přízrakem nechceš smlouvat.',
+  'Zkouška (Dexterity) — tvůj pokus dopadne úspěšně.':
+    'Zkouška (Obratnost) — tvůj pokus dopadne úspěšně.',
+  'Zkouška (Dexterity) dopadne neúspěšně.':
+    'Zkouška (Obratnost) dopadne neúspěšně.',
+  'Bind the echo to preserve the warning, silence it to erase the memory — or attack if you will not bargain with the haunt.':
+    'Spoutej ozvěnu a zachovej varování, umlč ji a vymaž paměť — nebo zaútoč, pokud s přízrakem nechceš smlouvat.',
   'Caldus needs the Warden’s fall in his own words before he names what still stirs at the Landing.':
     'Caldus potřebuje slyšet o pádu Strážce tvými slovy, než pojmenuje, co se ještě hýbe na přístavišti.',
   'The charge is accepted — Moonbroken Landing waits past the Goblin Market.':
