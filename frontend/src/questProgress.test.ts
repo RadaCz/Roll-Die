@@ -308,6 +308,26 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe("The Bell Warden's Pit");
   });
 
+  it('uses the packaged Green Hand offer after reporting the Warden', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: false,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'caldus_warden_victory_reported',
+        objective_label: 'Take the Green Hand toll quest',
+        objective_hint: 'Ask Caldus what still stirs — he names false Green Hand tolls at the Moonbroken Landing beyond the Goblin Market.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+      3,
+    );
+    expect(active?.label).toBe('Take the Green Hand toll quest');
+    expect(active?.hint).toMatch(/false Green Hand tolls/i);
+    expect(active?.location).toBe('The Shrine of the Forgotten');
+  });
+
   it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

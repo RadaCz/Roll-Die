@@ -3100,6 +3100,8 @@ const cs: Record<string, string> = {
     'Poselská lež otevřela Přístaviště. Ukaž znak u Soft Ledgeru, ale Vex ověří, jestli doporučení bylo pravé.',
   'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
     'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
+  'Ask Caldus what still stirs — he names false Green Hand tolls at the Moonbroken Landing beyond the Goblin Market.':
+    'Zeptej se Calduse, co ještě víří — pojmenuje falešné mýto Zelené ruky na Přístavišti zlomeného měsíce za Gobliním trhem.',
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
     'Sklep může znovu dýchat — řekni Caldusovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
