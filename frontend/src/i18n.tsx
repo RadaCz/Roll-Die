@@ -3447,6 +3447,14 @@ const cs: Record<string, string> = {
     'Přísahal jsi, že se postavíš Ozvěnové stráži — projdi Potopenou chodbou do Zapomenuté krypty, prostuduj přízrak, zneškodni jeho glyf a pak ozvěnu spoutej nebo umlč (nejde o další úplatek za mlčení).',
   'You traded the ledger to Nib for the bell — Bell Chorus coaching from those pages is no longer available.':
     'Vyměnil jsi účetní knihu s Nibem za zvon — rady ke Sboru zvonů z těch stran už nejsou dostupné.',
+  'You traded the ledger to Nib for the shrine bell. Caldus cannot study those pages for Bell Chorus prep.':
+    'Vyměnil jsi účetní knihu s Nibem za chrámový zvon. Caldus tyto stránky nemůže použít k přípravě na Sbor zvonů.',
+  'You traded this ledger to Nib for the shrine bell — Caldus cannot study it for Bell Chorus prep.':
+    'Tuto účetní knihu jsi vyměnil s Nibem za chrámový zvon — Caldus ji nemůže použít k přípravě na Sbor zvonů.',
+  'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.':
+    'Caldus tě poslal k Přístavišti zlomeného měsíce — prozkoumej molo kvůli Rellovu falešnému mýtu, než kurýr Zelené ruky zmizí.',
+  'Caldus unsealed the route from the shrine. On Play, use the Travel chip to descend into the Vault of Echoes — explore for optional prep before you face the Bell Warden at level 3.':
+    'Caldus odpečetil cestu ze svatyně. Ve Hře použij cestovní čip a sestup do Komnaty ozvěn — prozkoumej ji kvůli nepovinné přípravě, než se na 3. úrovni postavíš Strážci zvonu.',
 };
 
 interface I18nValue {
@@ -3552,6 +3560,9 @@ export function translateDynamicCs(text: string): string | undefined {
   }
   if (text === 'Sera already refused persuasion at the pier. Investigate the crate seals or fight — words will not work again.') {
     return 'Sera už u mola odmítla přesvědčování. Prozkoumej pečeti beden, nebo bojuj — slova už podruhé nezaberou.';
+  }
+  if (text === 'Vex already refused persuasion at the North Brass Yard. Investigate the manifests or fight — words will not work again.') {
+    return 'Vex už na Severním mosazném dvoře odmítl přesvědčování. Prozkoumej manifesty, nebo bojuj — slova už podruhé nezaberou.';
   }
   const banditLowPurse = text.match(/^Bandit runners already refused a brass deal and your purse holds only (\d+) gp — fight at the camp or wait until you have (\d+) gp heat gold\.$/);
   if (banditLowPurse) {

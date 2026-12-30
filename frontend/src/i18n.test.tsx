@@ -218,5 +218,17 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs(
       'The Broken Moon Wharf holds Green Hand crate seals under Sera\'s pier mark. Investigate the seals, negotiate, pay hush, or fight — Caldus wants that proof next.',
     )).toMatch(/Molo zlomeného měsíce.*Serinou značkou/);
+    expect(translateDynamicCs(
+      'Vex already refused persuasion at the North Brass Yard. Investigate the manifests or fight — words will not work again.',
+    )).toMatch(/Vex už.*Prozkoumej manifesty.*bojuj/);
+    expect(translateCs(
+      'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.',
+    )).toMatch(/Caldus tě poslal.*Přístavišti zlomeného měsíce/);
+    expect(translateCs(
+      'Caldus unsealed the route from the shrine. On Play, use the Travel chip to descend into the Vault of Echoes — explore for optional prep before you face the Bell Warden at level 3.',
+    )).toMatch(/Caldus odpečetil.*Komnaty ozvěn/);
+    expect(translateCs(
+      'You traded the ledger to Nib for the shrine bell. Caldus cannot study those pages for Bell Chorus prep.',
+    )).toMatch(/Vyměnil jsi účetní knihu.*přípravě na Sbor zvonů/);
   });
 });
