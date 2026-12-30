@@ -284,6 +284,30 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/grow strong enough|level 3/i);
   });
 
+  it('uses the packaged Bell Warden objective after the level gate is cleared', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+        vault_first_descent_story_awarded: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'chapter_one_complete',
+        objective_label: 'Defeat the Bell Warden',
+        objective_hint: "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a clue before you face the Warden.",
+        objective_location: "The Bell Warden's Pit",
+      },
+      3,
+    );
+    expect(active?.label).toBe('Defeat the Bell Warden');
+    expect(active?.hint).toMatch(/study the toll carving/i);
+    expect(active?.location).toBe("The Bell Warden's Pit");
+  });
+
   it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

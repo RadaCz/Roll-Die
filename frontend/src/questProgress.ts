@@ -464,7 +464,8 @@ export function visibleQuestTimeline(
   const coreEngineOverlay =
     enginePackagedObjective
     && engineStepMatchesActive
-    && ['bell_acquired', 'bell_quest_complete', 'vault_hint_given', 'vault_first_descent'].includes(active.id);
+    && ['bell_acquired', 'bell_quest_complete', 'vault_hint_given', 'vault_first_descent', 'chapter_one_complete'].includes(active.id)
+    && (active.id !== 'chapter_one_complete' || level >= 3);
   if (
     enginePackagedObjective
     && (staleCaldusCoda || continuationEngineOverlay || coreEngineOverlay)
