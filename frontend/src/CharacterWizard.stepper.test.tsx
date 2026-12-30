@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CharacterWizard } from './CharacterWizard';
 import { LocaleProvider } from './i18n';
@@ -33,5 +33,36 @@ describe('CharacterWizard stepper labels', () => {
     expect(numberLabels).toContain('01');
     expect(numberLabels).toContain('10');
     expect(labels).not.toContain('010');
+  });
+
+  it('hides the Spells step for a fighter and keeps a nine-step path', () => {
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <CharacterWizard
+          catalog={catalog}
+          presets={[]}
+          spells={[]}
+          busy={false}
+          error={null}
+          onCreate={() => {}}
+          onPreset={() => {}}
+          onCancel={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /step-by-step wizard/i }));
+    fireEvent.click(screen.getByRole('button', { name: /human/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /fighter/i }));
+    const progress = document.querySelector('.wizard-progress');
+    expect(progress).toBeTruthy();
+    expect(progress).toHaveAttribute('aria-label', expect.stringMatching(/of 9/i));
+    expect(screen.queryByText(/^Spells$/i)).not.toBeInTheDocument();
+    const labels = Array.from(progress!.querySelectorAll('.wizard-progress-step > span')).map(
+      node => node.textContent?.trim() ?? '',
+    );
+    expect(labels).toContain('09');
+    expect(labels).not.toContain('10');
   });
 });

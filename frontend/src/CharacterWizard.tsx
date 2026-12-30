@@ -204,6 +204,9 @@ export function CharacterWizard({
   }, [classKey, backgroundKey, meta, characterClass?.primary]);
 
   const spellCaster = Boolean(meta?.spell_pick_limits[classKey]);
+  const showSpellStep = !classKey || spellCaster;
+  const visibleSteps = showSpellStep ? STEPS : STEPS.filter(label => label !== 'Spells');
+  const visibleStepIndex = Math.max(0, visibleSteps.indexOf(STEPS[step] ?? visibleSteps[0]));
   const abilityScores = assignedAbilities(abilityMap);
   const reviewRows = useMemo(() => {
     if (!abilityScores || !race) return [];
@@ -352,10 +355,10 @@ export function CharacterWizard({
         </button>
         <span>{t('CHARACTER CREATION')}</span>
       </div>
-      <div className="wizard-progress" aria-label={`${t('Step')} ${step + 1} ${t('of')} ${STEPS.length}`}>
-        {STEPS.map((item, index) => (
-          <div className={`wizard-progress-step ${index <= step ? 'active' : ''}`} key={item}>
-            <span>{index < step ? '✓' : String(index + 1).padStart(2, '0')}</span>
+      <div className="wizard-progress" aria-label={`${t('Step')} ${visibleStepIndex + 1} ${t('of')} ${visibleSteps.length}`}>
+        {visibleSteps.map((item, index) => (
+          <div className={`wizard-progress-step ${index <= visibleStepIndex ? 'active' : ''}`} key={item}>
+            <span>{index < visibleStepIndex ? '✓' : String(index + 1).padStart(2, '0')}</span>
             <small>{t(item)}</small>
           </div>
         ))}
