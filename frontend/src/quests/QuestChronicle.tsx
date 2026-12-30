@@ -56,6 +56,17 @@ export function QuestChronicle({
   const why = active ? questObjectiveWhy(active, flags) : '';
   const sideQuest = questCatalog?.side_quests?.[0];
   const sideComplete = sideQuest ? Boolean(flags[sideQuest.reward_flag]) : false;
+  // The catalog is static, but the engine closes the unclaimed crypt relic
+  // branch when Echo Ward is resolved.  Prefer the scene package's active-side
+  // list when present so Quests never advertises an impossible action; keep a
+  // flag-only fallback for legacy packages and unit fixtures without context.
+  const activeSideQuestIds = character.scene_package?.quest_context?.active_side_quests;
+  const sideQuestActive = sideQuest
+    ? activeSideQuestIds
+      ? activeSideQuestIds.includes(sideQuest.id) || activeSideQuestIds.includes('crypt_relic')
+      : !flags.echo_ward_complete
+    : false;
+  const showSideQuest = Boolean(sideQuest && (sideComplete || sideQuestActive));
   const atNextLocation = active?.location && character.location === active.location;
   const journalSnippets = questJournalSnippets(journalEvents);
   const leads = optionalLeads(character);
@@ -241,7 +252,7 @@ export function QuestChronicle({
           </ul>
         </section>
       )}
-      {sideQuest && (
+      {showSideQuest && sideQuest && (
         <article className={`quest-next-card ${sideComplete ? 'done' : ''}`}>
           <p className="eyebrow">{t('SIDE QUEST')}</p>
           <h2>{t(sideQuest.title)}</h2>

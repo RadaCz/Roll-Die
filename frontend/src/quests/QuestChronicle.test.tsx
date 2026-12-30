@@ -46,6 +46,19 @@ function withQuestContext(
   };
 }
 
+const cryptRelicCatalog = {
+  campaigns: [],
+  side_quests: [
+    {
+      id: 'crypt_echo_relic',
+      title: 'Echo of the Forgotten',
+      hint: 'At the Forgotten Crypt, inspect the sarcophagus, then claim the echo relic with History or Investigation.',
+      location: 'The Forgotten Crypt',
+      reward_flag: 'crypt_relic_claimed',
+    },
+  ],
+};
+
 describe('QuestChronicle Bell Warden objective', () => {
   it('shows the level-prep goal and level gate for a level-2 hero', () => {
     renderQuest(<QuestChronicle character={hero(2)} />);
@@ -131,6 +144,48 @@ describe('QuestChronicle Bell Warden objective', () => {
     );
     expect(screen.getAllByText(/vyslechni na Gobliním trhu, co šeptají Nib a běžci/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/uzavři říční účetní knihu/i)).not.toBeInTheDocument();
+  });
+
+  it('does not advertise the unclaimed crypt relic after Echo Ward closes that branch', () => {
+    renderQuest(
+      <QuestChronicle
+        character={withQuestContext(
+          {
+            ...hero(4),
+            location: 'The Forgotten Crypt',
+            quest_flags: {
+              green_hand_campaign_complete: true,
+              echo_ward_complete: true,
+            },
+          } as Character,
+          { active_side_quests: [] },
+        )}
+        questCatalog={cryptRelicCatalog}
+      />,
+    );
+    expect(screen.queryByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps a genuinely claimed crypt relic visible as completed history', () => {
+    renderQuest(
+      <QuestChronicle
+        character={withQuestContext(
+          {
+            ...hero(4),
+            location: 'The Forgotten Crypt',
+            quest_flags: {
+              green_hand_campaign_complete: true,
+              echo_ward_complete: true,
+              crypt_relic_claimed: true,
+            },
+          } as Character,
+          { active_side_quests: [] },
+        )}
+        questCatalog={cryptRelicCatalog}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).toBeInTheDocument();
+    expect(screen.getByText(/Relic secured in the Forgotten Crypt|Relikvie je zajištěna/i)).toBeInTheDocument();
   });
 
   it('keeps alternate Green Hand and Echo Ward milestones in Czech', () => {
