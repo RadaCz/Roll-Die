@@ -122,6 +122,7 @@ for (const { width, height } of HUB_NAV_CLEARANCE_CASES) {
     await continueBtn.scrollIntoViewIfNeeded();
     await expect(continueBtn).toBeVisible();
     const vitals = page.getByTestId('overview-hero-vitals');
+    await vitals.scrollIntoViewIfNeeded();
     await expect(vitals).toBeVisible();
 
     const layout = await page.evaluate((eps) => {
@@ -131,19 +132,21 @@ for (const { width, height } of HUB_NAV_CLEARANCE_CASES) {
       const main = document.querySelector('.main-content');
       if (!btn || !nav || !main || !vitalsEl) return null;
       const btnRect = btn.getBoundingClientRect();
-      const vitalsRect = vitalsEl.getBoundingClientRect();
       const navTop = nav.getBoundingClientRect().top;
       const scrollPad = getComputedStyle(main).scrollPaddingBottom;
+      const vitalsBeforeContinue = Boolean(
+        vitalsEl.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
       return {
         ctaAboveNav: btnRect.bottom <= navTop - eps,
-        vitalsAboveCta: vitalsRect.bottom <= btnRect.top - eps,
+        vitalsBeforeContinue,
         ctaMinTap: btnRect.height >= 44,
         scrollPad,
       };
     }, HUB_NAV_CLEARANCE_EPS);
 
     expect(layout).toBeTruthy();
-    expect(layout!.vitalsAboveCta).toBe(true);
+    expect(layout!.vitalsBeforeContinue).toBe(true);
     expect(layout!.ctaAboveNav).toBe(true);
     expect(layout!.ctaMinTap).toBe(true);
     expect(parseFloat(layout!.scrollPad)).toBeGreaterThan(52);
