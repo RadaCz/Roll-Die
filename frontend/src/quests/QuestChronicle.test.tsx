@@ -111,6 +111,28 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Pamatují si');
   });
 
+  it('keeps the waterway main card on the market beat after the ledger closes', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderQuest(
+      <QuestChronicle
+        character={{
+          ...hero(4),
+          location: 'The Sunken Corridor',
+          quest_flags: {
+            green_hand_campaign_complete: true,
+            echo_ward_complete: true,
+            silt_heart_echo_settled: true,
+            waterway_river_ledger_closed: true,
+            waterway_pilgrim_watch_named: true,
+            waterway_pilgrim_watch_complete: true,
+          },
+        } as Character}
+      />,
+    );
+    expect(screen.getByText(/vyslechni na Gobliním trhu, co šeptají Nib a běžci/i)).toBeInTheDocument();
+    expect(screen.queryByText(/uzavři říční účetní knihu/i)).not.toBeInTheDocument();
+  });
+
   it('keeps alternate Green Hand and Echo Ward milestones in Czech', () => {
     localStorage.setItem('app_locale', 'cs');
     renderQuest(
