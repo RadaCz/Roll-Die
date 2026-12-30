@@ -78,6 +78,20 @@ describe('questStory', () => {
     }
   });
 
+  it('keeps the objective explanation aligned with proof handoff', () => {
+    const proofBranches: Array<[
+      'green_hand_north_yard_known' | 'broken_moon_wharf_known' | 'river_brass_scavenge_known',
+      Record<string, boolean>,
+    ]> = [
+      ['green_hand_north_yard_known', { green_hand_vex_exposed: true, green_hand_adventure_complete: false }],
+      ['broken_moon_wharf_known', { broken_moon_sera_exposed: true, broken_moon_wharf_complete: false }],
+      ['river_brass_scavenge_known', { river_brass_scavenge_recovered: true, river_brass_scavenge_complete: false }],
+    ];
+    for (const [id, flags] of proofBranches) {
+      expect(questObjectiveWhy({ id, label: '', hint: '' }, flags)).toMatch(/return to Caldus/i);
+    }
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,

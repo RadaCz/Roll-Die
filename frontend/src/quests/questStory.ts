@@ -203,10 +203,16 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
     case 'green_hand_courier_met':
       return 'The courier’s tip opens the Soft Ledger Cut — the north route is on paper now.';
     case 'green_hand_north_yard_known':
+      if (flags.green_hand_vex_exposed && !flags.green_hand_adventure_complete) {
+        return 'The manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.';
+      }
       return 'Vex prices hush from how you silenced Rell — read the ledger before the North Brass Yard.';
     case 'green_hand_adventure_complete':
       return 'Yard quiet is not war’s end — ledger scrap still names the Broken Moon pier.';
     case 'broken_moon_wharf_known':
+      if (flags.broken_moon_sera_exposed && !flags.broken_moon_wharf_complete) {
+        return 'Sera’s crate seals are proof enough — return to Caldus at the Shrine of the Forgotten before camp heat rises.';
+      }
       return 'Soft Ledger scrap points to Sera’s last shrine-brass crate under a broken moon.';
     case 'broken_moon_wharf_complete':
       return 'The pier crate is settled — bandit camp heat is the next brass knot.';
@@ -215,6 +221,9 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
     case 'green_hand_camp_fallout_complete':
       return 'The camp heat cooled — river silt still washes stolen shrine metal.';
     case 'river_brass_scavenge_known':
+      if (flags.river_brass_scavenge_recovered && !flags.river_brass_scavenge_complete) {
+        return 'The river seals are proof enough — return to Caldus at the Shrine of the Forgotten to close the brass ledger.';
+      }
       return 'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.';
     case 'river_brass_scavenge_complete':
       return 'River silt is cleared — Caldus at the shrine closes the brass war with how you walked it.';
