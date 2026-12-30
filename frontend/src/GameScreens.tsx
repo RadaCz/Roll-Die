@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
-import type { TurnPhase } from './pendingTurn';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppScreen,
   Character,
@@ -7,7 +6,6 @@ import type {
   HeroPreset,
   JournalEvent,
   ReferenceCatalog,
-  LocationReference,
   QuestCatalog,
   Spell,
 } from './types';
@@ -23,15 +21,10 @@ import {
 } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
-import { isPlayerVisibleJournalEvent } from './journal/chronicle';
 import { combatInterruptView } from './combat/combatInterruptCopy';
-import { type JournalFilter } from './journalCategories';
 import { InviteShareCard } from './components/InviteShareCard';
-import { JournalChronicle } from './journal/JournalChronicle';
-import { QuestChronicle } from './quests/QuestChronicle';
 import { formatExperienceDisplay, isAtMaxMvpLevel } from './character/characterSheet';
 import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
-import { GameScreenRouter } from './screens/GameScreenRouter';
 import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
 import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
@@ -339,38 +332,7 @@ export function HomeScreen({
   );
 }
 
-export function GameScreen(props: {
-  character: Character;
-  economy?: Economy | null;
-  events: JournalEvent[];
-  spells: Spell[];
-  locations: LocationReference[];
-  busy: boolean;
-  turnPhase?: TurnPhase;
-  error: string | null;
-  narrationStatus: 'narrated' | 'fallback' | null;
-  economyOutcome?: {
-    charged_tenths: number;
-    refunded_tenths: number;
-  } | null;
-  turnDelta?: string | null;
-  actionFeedback?: import('./screens/sharedPlayUI').ActionOutcomeFeedback | null;
-  questToast?: string | null;
-  onAction: (action: string) => void;
-  onResumePending?: () => void;
-  onOpenSheet: () => void;
-  onOpenMap?: () => void;
-  onOpenSettings?: () => void;
-  onOpenQuests?: () => void;
-  onOpenJournal?: () => void;
-  onOpenFeedback?: () => void;
-  onCancelTurn?: () => void;
-  onRetryError?: () => void;
-  onDismissActionFeedback?: () => void;
-  retainCombatSurface?: boolean;
-}) {
-  return <GameScreenRouter {...props} turnPhase={props.turnPhase ?? 'idle'} />;
-}
+export { GameScreen } from './screens/AdventureGameScreen';
 
 export { CharacterScreen } from './screens/CharacterScreen';
 
@@ -486,178 +448,8 @@ export function CampaignScreen({ onOpenSettings }: { onOpenSettings: () => void 
 }
 
 export { ToolsScreen } from './screens/ToolsScreen';
-
-export { MapScreen } from './map/MapScreen';
-
-export function QuestPanel(props: ComponentProps<typeof QuestChronicle>) {
-  return <QuestChronicle {...props} />;
-}
-
-export function QuestScreen({
-  character,
-  questCatalog,
-  journalEvents,
-  onOpenJournal,
-  onOpenMap,
-  onContinueAdventure,
-}: {
-  character: Character | null;
-  questCatalog?: QuestCatalog;
-  journalEvents?: JournalEvent[];
-  onOpenJournal?: () => void;
-  onOpenMap?: (location?: string) => void;
-  onContinueAdventure?: () => void;
-}) {
-  const { t } = useI18n();
-  if (!character) {
-    return <section className="screen"><p>{t('Choose or create an adventurer to track quests.')}</p></section>;
-  }
-  return (
-    <section className="screen quest-screen quest-screen-v2">
-      <QuestChronicle
-        character={character}
-        questCatalog={questCatalog}
-        journalEvents={journalEvents}
-        onOpenJournal={onOpenJournal}
-        onOpenMap={onOpenMap}
-        onContinueAdventure={onContinueAdventure}
-      />
-    </section>
-  );
-}
-
-export function JournalScreen({
-  events,
-  character,
-  onContinueAdventure,
-}: {
-  events: JournalEvent[];
-  character: Character | null;
-  /** Return to Play after an interrupt — journal alone is not enough orientation. */
-  onContinueAdventure?: () => void;
-}) {
-  const { t, locale } = useI18n();
-  const [filter, setFilter] = useState<JournalFilter>('all');
-  const filters: Array<{ id: JournalFilter; label: string }> = [
-    { id: 'all', label: t('All beats') },
-    { id: 'story', label: t('Story') },
-    { id: 'talk', label: t('Talk & NPCs') },
-    { id: 'discover', label: t('Discoveries') },
-    { id: 'combat', label: t('Combat') },
-    { id: 'quest', label: t('Quest beats') },
-    { id: 'rewards', label: t('Rewards & consequences') },
-  ];
-  const questTimeline = character
-    ? visibleQuestTimelineForCharacter(character)
-    : null;
-  const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
-  const resumePlace = character ? displayLocation(character.location, locale) : '';
-  const hasVisibleJournalEvents = events.some(isPlayerVisibleJournalEvent);
-  const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
-  const fight = character ? combatInterruptView(character) : null;
-  return (
-    <section className="screen journal-screen journal-screen-v2 journal-fantasy-screen" data-testid="journal-fantasy-screen">
-      <div className="page-title">
-        <p className="eyebrow">{t('HISTORY')}</p>
-        <h1>{t('Journal')}</h1>
-        <p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p>
-        {hasVisibleJournalEvents && (
-          <a className="journal-latest-link" href="#journal-latest-entry">
-            {t('Jump to latest entry')} <span aria-hidden="true">↓</span>
-          </a>
-        )}
-      </div>
-      {character ? (
-        <article
-          className="journal-resume-card"
-          aria-labelledby="journal-resume-title"
-          data-testid="journal-resume-card"
-        >
-          <p className="eyebrow">{t('Resume where you left off')}</p>
-          <h2 id="journal-resume-title" data-testid="journal-resume-location">{resumePlace}</h2>
-          {fight ? (
-            <div
-              className="journal-resume-combat"
-              data-testid="journal-combat-interrupt"
-              data-in-combat="true"
-              role="status"
-            >
-              <p className="eyebrow">{t('Combat in progress')}</p>
-              <p>
-                {fight.enemyName
-                  ? (
-                    <>
-                      <strong>{t(fight.enemyName)}</strong>
-                      {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
-                    </>
-                  )
-                  : t('A fight is still open — return to Play to finish it.')}
-              </p>
-              <p className="journal-resume-combat-turn">
-                {fight.playerTurn
-                  ? t('Your turn — return to Play to choose an action.')
-                  : t('Enemy turn — return to Play to see the next beat.')}
-              </p>
-            </div>
-          ) : null}
-          {questTimeline?.active ? (
-            <div
-              className="journal-resume-goal"
-              data-testid="journal-still-open-objective"
-              data-still-open="true"
-              data-what-next="true"
-            >
-              <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
-              <p>
-                <strong>{t(questTimeline.active.label)}</strong>
-                <span> — {t(questTimeline.active.hint)}</span>
-              </p>
-            </div>
-          ) : null}
-          {memoryEcho ? (
-            <p className="journal-resume-echo" data-testid="journal-resume-echo">
-              <span className="eyebrow">{t('They remember')}</span>
-              {memoryEcho}
-            </p>
-          ) : null}
-          {lastBeat ? (
-            <blockquote className="journal-resume-beat" data-testid="journal-resume-last-beat">
-              <p className="eyebrow">{t('LAST STORY BEAT')}</p>
-              <p>{lastBeat}</p>
-            </blockquote>
-          ) : null}
-          {onContinueAdventure ? (
-            <button
-              type="button"
-              className="primary journal-resume-continue"
-              data-testid="journal-continue-adventure"
-              data-action={fight ? 'return-to-fight' : 'continue-adventure'}
-              onClick={onContinueAdventure}
-            >
-              {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
-              <span aria-hidden="true">→</span>
-            </button>
-          ) : null}
-        </article>
-      ) : null}
-      <div className="journal-filter-row" role="tablist" aria-label={t('Filter journal')}>
-        {filters.map(item => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={filter === item.id}
-            className={filter === item.id ? 'journal-filter active' : 'journal-filter'}
-            onClick={() => setFilter(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <JournalChronicle events={events} character={character} filter={filter} mode="page" />
-    </section>
-  );
-}
+export { JournalScreen } from './screens/JournalScreen';
+export { QuestPanel, QuestScreen } from './screens/QuestScreen';
 
 export type AccountAuthPresentation = 'telegram' | 'browser' | 'browser_pending_telegram';
 

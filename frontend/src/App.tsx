@@ -3,17 +3,13 @@ import type { CharacterDraft } from './CharacterWizard';
 import {
   BottomNav,
   CampaignScreen,
-  CharacterScreen,
-  GameScreen,
   HomeScreen,
   JournalScreen,
-  MapScreen,
   MoreScreen,
   QuestScreen,
   SettingsScreen,
   ToolsScreen,
 } from './GameScreens';
-import { PlaytestFeedbackScreen } from './screens/PlaytestFeedbackScreen';
 import type {
   AppScreen,
   Character,
@@ -75,7 +71,6 @@ import {
 } from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
-import { PrivacyScreen } from './screens/PrivacyScreen';
 import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
 import {
   applyTelegramViewport,
@@ -117,6 +112,30 @@ import './styles.css';
 const CharacterWizard = lazy(async () => {
   const module = await import('./CharacterWizard');
   return { default: module.CharacterWizard };
+});
+// Keep the first Mini App paint focused on Home and the current adventure shell.
+// The engine, character sheet, map, and account-adjacent utility screens are
+// loaded only when their navigation branch is opened, so a new session does not
+// pay for the heaviest secondary screen code up front.
+const GameScreen = lazy(async () => {
+  const module = await import('./screens/AdventureGameScreen');
+  return { default: module.GameScreen };
+});
+const CharacterScreen = lazy(async () => {
+  const module = await import('./screens/CharacterScreen');
+  return { default: module.CharacterScreen };
+});
+const MapScreen = lazy(async () => {
+  const module = await import('./map/MapScreen');
+  return { default: module.MapScreen };
+});
+const PrivacyScreen = lazy(async () => {
+  const module = await import('./screens/PrivacyScreen');
+  return { default: module.PrivacyScreen };
+});
+const PlaytestFeedbackScreen = lazy(async () => {
+  const module = await import('./screens/PlaytestFeedbackScreen');
+  return { default: module.PlaytestFeedbackScreen };
 });
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -1555,36 +1574,38 @@ function AppContent() {
           />
         )}
         {screen === 'game' && character && character.hp > 0 && (
-          <GameScreen
-            character={character}
-            economy={economy}
-            events={events}
-            spells={spells}
-            locations={catalog?.locations ?? []}
-            busy={busy}
-            turnPhase={turnPhase}
-            error={error}
-            turnDelta={turnDelta}
-            actionFeedback={actionFeedback}
-            questToast={questToast}
-            narrationStatus={narrationStatus}
-            economyOutcome={economyOutcome}
-            onAction={takeAction}
-            onResumePending={resumePendingTurn}
-            onOpenSheet={() => navigate('character')}
-            onOpenMap={() => navigate('map')}
-            onOpenSettings={() => navigate('settings')}
-            onOpenQuests={() => navigate('quests')}
-            onOpenJournal={() => navigate('journal')}
-            onOpenFeedback={() => navigate('feedback')}
-            onDismissActionFeedback={() => setActionFeedback(null)}
-            retainCombatSurface={retainCombatSurface}
-            onRetryError={
-              lastRetryableTurn
-                ? () => { if (!busy) void takeAction(lastRetryableTurn.action, lastRetryableTurn); }
-                : undefined
-            }
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading the adventure…')} />}>
+            <GameScreen
+              character={character}
+              economy={economy}
+              events={events}
+              spells={spells}
+              locations={catalog?.locations ?? []}
+              busy={busy}
+              turnPhase={turnPhase}
+              error={error}
+              turnDelta={turnDelta}
+              actionFeedback={actionFeedback}
+              questToast={questToast}
+              narrationStatus={narrationStatus}
+              economyOutcome={economyOutcome}
+              onAction={takeAction}
+              onResumePending={resumePendingTurn}
+              onOpenSheet={() => navigate('character')}
+              onOpenMap={() => navigate('map')}
+              onOpenSettings={() => navigate('settings')}
+              onOpenQuests={() => navigate('quests')}
+              onOpenJournal={() => navigate('journal')}
+              onOpenFeedback={() => navigate('feedback')}
+              onDismissActionFeedback={() => setActionFeedback(null)}
+              retainCombatSurface={retainCombatSurface}
+              onRetryError={
+                lastRetryableTurn
+                  ? () => { if (!busy) void takeAction(lastRetryableTurn.action, lastRetryableTurn); }
+                  : undefined
+              }
+            />
+          </Suspense>
         )}
         {screen === 'more' && (
           <MoreScreen
@@ -1594,22 +1615,24 @@ function AppContent() {
           />
         )}
         {screen === 'map' && (
-          <MapScreen
-            character={character}
-            locations={catalog?.locations ?? []}
-            busy={busy}
-            onTravel={(action, interactionId) => {
-              // Land on Adventure (not Overview) after map travel so the journal
-              // and quest chips remain the primary play surface.
-              navStackRef.current = [];
-              navigate('game');
-              void takeAction(action, interactionId ?? null);
-            }}
-            onOpenQuests={() => navigate('quests')}
-            onOpenJournal={() => navigate('journal')}
-            onContinueAdventure={() => continueToAdventure(navigate)}
-            questCatalog={catalog?.quests}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading the world map…')} />}>
+            <MapScreen
+              character={character}
+              locations={catalog?.locations ?? []}
+              busy={busy}
+              onTravel={(action, interactionId) => {
+                // Land on Adventure (not Overview) after map travel so the journal
+                // and quest chips remain the primary play surface.
+                navStackRef.current = [];
+                navigate('game');
+                void takeAction(action, interactionId ?? null);
+              }}
+              onOpenQuests={() => navigate('quests')}
+              onOpenJournal={() => navigate('journal')}
+              onContinueAdventure={() => continueToAdventure(navigate)}
+              questCatalog={catalog?.quests}
+            />
+          </Suspense>
         )}
         {screen === 'quests' && (
           <QuestScreen
@@ -1629,22 +1652,24 @@ function AppContent() {
           />
         )}
         {screen === 'character' && (
-          <CharacterScreen
-            character={character}
-            characters={characters}
-            spells={spells}
-            maxLevel={catalog?.ruleset?.max_level ?? MVP_RULESET_DISPLAY_FALLBACK.maxLevel}
-            xpPerLevel={catalog?.ruleset?.xp_per_level ?? MVP_RULESET_DISPLAY_FALLBACK.xpPerLevel}
-            onSelect={selectCharacter}
-            onCreate={() => navigate('create')}
-            onOpenTools={() => navigate('tools')}
-            onContinueAdventure={() => continueToAdventure(navigate)}
-            busy={busy}
-            error={screen === 'character' && error && !busy ? error : undefined}
-            onInventoryAction={action => {
-              void takeAction(action);
-            }}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading character sheet…')} />}>
+            <CharacterScreen
+              character={character}
+              characters={characters}
+              spells={spells}
+              maxLevel={catalog?.ruleset?.max_level ?? MVP_RULESET_DISPLAY_FALLBACK.maxLevel}
+              xpPerLevel={catalog?.ruleset?.xp_per_level ?? MVP_RULESET_DISPLAY_FALLBACK.xpPerLevel}
+              onSelect={selectCharacter}
+              onCreate={() => navigate('create')}
+              onOpenTools={() => navigate('tools')}
+              onContinueAdventure={() => continueToAdventure(navigate)}
+              busy={busy}
+              error={screen === 'character' && error && !busy ? error : undefined}
+              onInventoryAction={action => {
+                void takeAction(action);
+              }}
+            />
+          </Suspense>
         )}
         {screen === 'campaign' && (
           <CampaignScreen onOpenSettings={() => navigate('settings')} />
@@ -1696,17 +1721,21 @@ function AppContent() {
           />
         )}
         {screen === 'privacy' && (
-          <PrivacyScreen
-            onBack={() => navigate('settings')}
-            onOpenFeedback={() => navigate('feedback')}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading privacy…')} />}>
+            <PrivacyScreen
+              onBack={() => navigate('settings')}
+              onOpenFeedback={() => navigate('feedback')}
+            />
+          </Suspense>
         )}
         {screen === 'feedback' && (
-          <PlaytestFeedbackScreen
-            character={character}
-            authToken={sessionToken}
-            onBack={() => navigate(character ? 'game' : 'settings')}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading feedback…')} />}>
+            <PlaytestFeedbackScreen
+              character={character}
+              authToken={sessionToken}
+              onBack={() => navigate(character ? 'game' : 'settings')}
+            />
+          </Suspense>
         )}
         {screen === 'game' && !character && <div className="empty-screen"><p role="alert">{t('Choose or create an adventurer before beginning the story.')}</p><button className="primary" onClick={() => navigate('home')}>{t('Back to home')}</button></div>}
       </main>
