@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Character } from '../types';
 import { useI18n } from '../i18n';
+import { campaignOverviewEyebrow } from '../questProgress';
 
 export function FallenScreen({
   character,
@@ -15,10 +16,11 @@ export function FallenScreen({
 }) {
   const { t } = useI18n();
   const [reviving, setReviving] = useState(false);
+  const campaignEyebrow = campaignOverviewEyebrow(character.quest_flags ?? {});
   return (
     <section className="screen fallen-screen" role="alert">
       <article className="fallen-card" aria-labelledby="fallen-title">
-        <p className="eyebrow">{t('CHAPTER ONE')}</p>
+        <p className="eyebrow">{t(campaignEyebrow)}</p>
         <h1 id="fallen-title">{t('You have fallen')}</h1>
         <p>{t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}</p>
         <p className="fallen-meta">
