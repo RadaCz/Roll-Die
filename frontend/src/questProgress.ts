@@ -450,7 +450,24 @@ export function visibleQuestTimeline(
   const scannedNext = findEngineNextStepId(flags, resolvedSteps, completedStepIds);
   const engineStep = engineStepId ? steps.find(step => step.id === engineStepId) : null;
   const ignoreStaleEngineStep = isStaleOpeningObjective(objectiveSource, flags);
-  const nextId = engineStep && !ignoreStaleEngineStep
+  // A scene package can outlive the flag transition that produced it. Never
+  // let that stale package reopen a step the canonical timeline already marks
+  // complete; the scanned timeline is the safe fallback for the next action.
+  // A completed step may still carry a deliberate engine overlay (for example,
+  // a post-Echo river objective using the old coda slot), so only suppress a
+  // completed package when it repeats the catalog copy verbatim.
+  const packagedObjectiveMatchesCompletedStep = Boolean(
+    engineStep?.status === 'done'
+    && objectiveSource?.objective_label?.trim() === engineStep.label
+    && objectiveSource?.objective_hint?.trim() === engineStep.hint,
+  );
+  const packagedStepIsOpen = engineStep?.status === 'open'
+    || (
+      engineStep?.status === 'done'
+      && !packagedObjectiveMatchesCompletedStep
+      && !ignoreStaleEngineStep
+    );
+  const nextId = packagedStepIsOpen && !ignoreStaleEngineStep
     ? engineStepId
     : scannedNext?.id ?? null;
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
@@ -460,6 +477,7 @@ export function visibleQuestTimeline(
     if (
       objectiveSource?.objective_label?.trim()
       && objectiveSource?.objective_hint?.trim()
+      && !packagedObjectiveMatchesCompletedStep
       && !isStaleOpeningObjective(objectiveSource, flags)
     ) {
       return {

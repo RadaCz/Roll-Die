@@ -419,6 +419,26 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe('The Shrine of the Forgotten');
   });
 
+  it('does not reopen a completed continuation step from a stale scene package', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'green_hand_quest_accepted',
+        objective_label: 'Take the Green Hand toll quest',
+        objective_hint: 'After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+      3,
+    );
+    expect(active?.id).toBe('green_hand_quest_complete');
+    expect(active?.label).toBe('Silence the false tolls');
+    expect(active?.location).toBe('The Moonbroken Landing');
+  });
+
   it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,
