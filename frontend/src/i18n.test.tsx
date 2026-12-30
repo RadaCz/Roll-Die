@@ -67,4 +67,13 @@ describe('dynamic Czech UI translations', () => {
       'Přesvědčování neuspělo — ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
     );
   });
+
+  it('localizes low-purse Rell objective and optional-lead variants', () => {
+    expect(translateDynamicCs(
+      'Rell already refused persuasion at Moonbroken Landing. Cut the false toll rope with steel — the 8 gp buy-in waits until you have coin.',
+    )).toMatch(/vstupní cena 8 zl počká/);
+    expect(translateDynamicCs(
+      'Rell already refused persuasion and your purse holds only 2 gp — cut the false toll rope with steel; the 8 gp buy-in waits until you have coin.',
+    )).toMatch(/v měšci máš jen 2 zl.*vstupní cena 8 zl/);
+  });
 });

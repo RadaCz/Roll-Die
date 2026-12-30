@@ -3289,6 +3289,14 @@ export function translateDynamicCs(text: string): string | undefined {
   if (refused) {
     return `Rell už na Přístavišti zlomeného měsíce odmítl přesvědčování. Zaplať mýto ${refused[1]} zl, nebo přeřízni falešné mýtné lano ocelí — slova už podruhé nezaberou.`;
   }
+  const lowRell = text.match(/^Rell already refused persuasion at Moonbroken Landing\. Cut the false toll rope with steel — the (\d+) gp buy-in waits until you have coin\.$/);
+  if (lowRell) {
+    return `Rell už na Přístavišti zlomeného měsíce odmítl přesvědčování. Přeřízni falešné mýtné lano ocelí — vstupní cena ${lowRell[1]} zl počká, až budeš mít mince.`;
+  }
+  const lowRellLead = text.match(/^Rell already refused persuasion and your purse holds only (\d+) gp — cut the false toll rope with steel; the (\d+) gp buy-in waits until you have coin\.$/);
+  if (lowRellLead) {
+    return `Rell už odmítl přesvědčování a v měšci máš jen ${lowRellLead[1]} zl — přeřízni falešné mýtné lano ocelí; vstupní cena ${lowRellLead[2]} zl počká, až budeš mít mince.`;
+  }
   const vexRefused = text.match(/^Vex already refused persuasion at the North Brass Yard\. Pay (\d+) gp hush, investigate the manifests, or fight — words will not work again\.$/);
   if (vexRefused) {
     return `Vex už na Severním mosazném dvoře odmítl přesvědčování. Zaplať ${vexRefused[1]} zl za mlčení, prozkoumej manifesty, nebo bojuj — slova už podruhé nezaberou.`;
