@@ -256,6 +256,26 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
   });
 
+  it('warns before submitting an unmodeled spell written with a natural Czech cast verb', () => {
+    const catalogOnly: Spell = {
+      ...spells[0],
+      name: 'Fireball',
+      effect_modeled: false,
+    };
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Fireball'],
+        prepared_spells: ['Fireball'],
+      },
+      [catalogOnly],
+    );
+    const action = screen.getByLabelText(/Your action/i);
+    fireEvent.change(action, { target: { value: 'sesílám Fireball na skřeta' } });
+    expect(screen.getByRole('status')).toHaveTextContent(/no modeled effect yet/i);
+    expect(screen.getByRole('button', { name: /Send action/i })).toBeDisabled();
+  });
+
   it('groups cantrips with level monogram in the spell sheet at 320px', () => {
     const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation', text: 'A bolt of fire.' };
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });

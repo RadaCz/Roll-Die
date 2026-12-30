@@ -1362,7 +1362,15 @@ export function ActionComposer(props: PlayScreenProps) {
     chip => !visibleSceneChips.some(visibleChip => visibleChip.key === chip.key),
   );
 
-  const actionSpellName = action.match(/^(?:cast|kouzli(?:t)?)\s+(.+?)(?:\s+at\s+.+)?$/i)?.[1]?.trim().replace(/\s+/g, ' ').toLowerCase();
+  // Mirror the engine's Czech cast-verb roots so free text gets the same
+  // honest catalog-only warning as the canonical picker action. Players
+  // naturally type forms such as "sesílám" or "zakouzlím", not only
+  // infinitive "kouzlit".
+  const actionSpellName = action
+    .match(/^(?:cast|kouzl\S*|ses[íi]l\S*|zak(?:ou)?zl\S*)\s+(.+?)(?:\s+(?:at|na|proti)\s+.+)?$/i)?.[1]
+    ?.trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
   const actionSpell = characterSpells.find(spell => spell.name.toLowerCase() === actionSpellName);
   const spellWarning = actionSpell && !spellEffectModeledForPlay(character, actionSpell)
     ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.')
