@@ -1,6 +1,6 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-30T20:22:38Z · **origin tip:** `0aad7b78` · **last exact green:** [CI #2208](https://github.com/RadaCz/Roll-Die/actions/runs/52832558291) on `0aad7b78c3a777510291fed188a5bd6849dacf1d`
+**Last updated:** 2026-12-30T21:28:29Z · **origin tip:** `cf24f352` · **CI:** run **#2215** on `cf24f352` **success**
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The bounded alpha path has no known internal P0/P1; the next evidence is the closed-alpha release pass. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
