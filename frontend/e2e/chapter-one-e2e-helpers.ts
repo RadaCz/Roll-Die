@@ -125,6 +125,11 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
       name: /Apply spellbook choices|Potvrdit kouzla v grimoáru/i,
     });
     const spellChoiceSignature = async () => {
+      // Applying a spellbook can immediately surface the next level-up
+      // confirmation. That is a valid state transition even when the stale
+      // choice card has not unmounted yet, so stop polling the old spell
+      // signature as soon as the new level-up is visible.
+      if (await levelUpDialog.isVisible().catch(() => false)) return 'level-up';
       if (!(await abilityChoice.isVisible().catch(() => false))) return 'closed';
       const progressText = (await growthOverlay.locator('.ability-choice-progress').textContent().catch(() => '')) ?? '';
       const options = await abilityChoice.locator('button[data-spell]').evaluateAll(buttons =>
