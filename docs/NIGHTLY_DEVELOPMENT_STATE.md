@@ -2,21 +2,29 @@
 
 Live operational handoff. Vision, scope, and development order: [`design/GDD.md`](../design/GDD.md). This file records the branch tip and what is verified. It does not restate the GDD.
 
-## Snapshot — reconciled 2026-12-29
+## Snapshot — reconciled 2026-12-30
 
 | Field | Value |
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`49c72691`** (`fix: keep level-up choices outside turn economy`); exact product CI is **pending**. The prerequisite docs re-baseline `abca2aff` is verified by exact CI **#2054 success**. |
-| **Product HEAD** | The latest pushed tip includes the progression-economy correction on top of the player-controlled safe-refuge spell preparation slice and the verified context-sync control-plane repair. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
+| **Origin tip** | **`3f11f68781456171319dab101737f27144187944`**; exact product CI **#2201** is **success**. |
+| **Product HEAD** | The latest pushed tip keeps Quest and Play on the live quest timeline when a stale scene package repeats a completed step, while preserving intentional engine overlays. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Exact run **#2054** (`52473185543`) on `abca2aff82ed916ecf5e59b5d3e201ef83479f5d` is **success**. The current product tip `49c72691` has been pushed and is not yet verified; do not call it green. |
-| **Local CPE evidence** | Frontend **137 files / 1276 tests passed**, typecheck and production build passed; E2E harness validation reports **0 errors / 0 warnings**. Prior backend proof was **4196 passed, 6 skipped**; current local backend environment is polluted by an unrelated broken `voice-pro` package and is not a product-failure signal. |
+| **CI (exact SHA)** | Exact run **#2201** (`52825248375`) on `3f11f68781456171319dab101737f27144187944` is **success** across all 30 jobs. |
+| **Local CPE evidence** | Frontend **140 files / 1389 tests passed**, typecheck passed, and the focused cross-screen quest proof is **72/72**. Exact CI #2201 covers the pushed branch tip; physical WebView remains separate evidence. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
 | **WebView / Railway** | Physical Telegram Android/iOS WebView **not tested**. Railway runtime SHA and real `MINI_APP_URL` **not verified**. These block release claims, not local coding. |
+
+### 2026-12-30 — stale scene objective coherence
+
+**Shipped:** Quest timeline no longer reopens a completed catalog step from a stale scene package; deliberate custom engine overlays remain available. Scene Context now applies the same live-timeline decision, so Questy and Play cannot disagree after a continuation flag is persisted. The crypt relic side quest also stays hidden until discovery and closes cleanly after the Echo Ward branch.
+
+**Evidence:** frontend unit suite **140 files / 1389 tests passed**, focused quest/scene-context/cross-screen suite **72/72**, typecheck passed; exact CI **#2201** on `3f11f68781456171319dab101737f27144187944` succeeded across all 30 jobs.
+
+**Boundary:** this repairs stale-state presentation, not the physical Telegram WebView / Railway invite gate. Those remain unverified and are not represented as accepted.
 
 ### Current product slice — safe-refuge spell preparation
 
