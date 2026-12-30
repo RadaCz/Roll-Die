@@ -257,13 +257,20 @@ jobs:
           path: reports/junit-postgres.xml
           if-no-files-found: ignore
           retention-days: 7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Expose GitHub Actions cache runtime
+        uses: crazy-max/ghaction-github-runtime@v3
       - name: Build API Docker image
         run: |
           set -eu
           build_api() {
-            docker build \
+            docker buildx build \
               --build-arg NODE_IMAGE="$1" \
               --build-arg PYTHON_IMAGE="$2" \
+              --cache-from type=gha,scope=roll-die-api \
+              --cache-to type=gha,scope=roll-die-api,mode=max,ignore-error=true \
+              --load \
               -t doupe-api:ci .
           }
           for attempt in 1 2 3; do
@@ -281,10 +288,13 @@ jobs:
         run: |
           set -eu
           build_fe() {
-            docker build \
+            docker buildx build \
               --build-arg NODE_IMAGE="$1" \
               --build-arg NGINX_IMAGE="$2" \
               -f frontend/Dockerfile \
+              --cache-from type=gha,scope=roll-die-frontend \
+              --cache-to type=gha,scope=roll-die-frontend,mode=max,ignore-error=true \
+              --load \
               -t doupe-frontend:ci .
           }
           for attempt in 1 2 3; do

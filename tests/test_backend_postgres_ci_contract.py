@@ -24,6 +24,13 @@ def test_backend_postgres_job_runs_fast_layer_on_postgres():
     assert "Create isolated DB for runtime-image Alembic" in postgres_block
     assert "Billing settlement 37.4 (Postgres)" in postgres_block
     assert "test_sprint37_4_billing_settlement.py" in postgres_block
+    assert "docker/setup-buildx-action@v3" in postgres_block
+    assert "crazy-max/ghaction-github-runtime@v3" in postgres_block
+    assert "--cache-from type=gha,scope=roll-die-api" in postgres_block
+    assert "--cache-to type=gha,scope=roll-die-api,mode=max,ignore-error=true" in postgres_block
+    assert "--cache-from type=gha,scope=roll-die-frontend" in postgres_block
+    assert "--cache-to type=gha,scope=roll-die-frontend,mode=max,ignore-error=true" in postgres_block
+    assert "docker buildx build" in postgres_block
 
 
 def test_docker_base_images_default_to_ecr_public_mirror():
