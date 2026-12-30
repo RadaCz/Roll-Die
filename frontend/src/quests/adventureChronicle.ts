@@ -886,6 +886,16 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
+    if (!flags.broken_moon_wharf_known) {
+      return {
+        id: 'lead.green_hand_brass_proof',
+        titleKey,
+        bodyKey:
+          "Vex's yard is quiet — return to Caldus or the Soft Ledger for the Broken Moon Wharf tip.",
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
     const hushGp = scenePayPriceGp(character, 'wharf.buy_hush');
     const gold = character.gold ?? 0;
     if (flags.broken_moon_sera_persuade_failed) {

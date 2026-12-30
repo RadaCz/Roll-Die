@@ -645,6 +645,7 @@ describe('optionalLeads Green Hand brass proof', () => {
         quest_flags: {
           ...ghBase,
           green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
           broken_moon_sera_persuade_failed: true,
         },
       }, ghPayChip('wharf.buy_hush', 16, 5))),
@@ -653,6 +654,19 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/investigate the crate seals or draw steel/i);
     expect(lead?.bodyKey).toMatch(/only 5 gp/i);
     expect(lead?.bodyKey).toMatch(/16 gp hush/i);
+  });
+
+  it('uses the Caldus or Soft Ledger fallback when an older save lacks the wharf tip', () => {
+    const leads = optionalLeads(hero({
+      quest_flags: {
+        ...ghBase,
+        green_hand_adventure_complete: true,
+      },
+    }));
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/return to Caldus or the Soft Ledger/i);
+    expect(lead?.bodyKey).not.toMatch(/Broken Moon Wharf holds|Sera/i);
   });
 
   it('surfaces north yard paths when manifests are still hidden', () => {
