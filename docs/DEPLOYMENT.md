@@ -252,7 +252,7 @@ Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md)
 1. `changes` → optional `docs-buffer-gate` (docs-only nightly pushes only)
 2. `contracts` — harness validate, contract pytest bundle
 3. In parallel after contracts: `backend`, `backend-postgres`, `backend-slow`, `frontend`
-4. `e2e-deps` after **`frontend` success** (Playwright/npm warm)
+4. `e2e-deps` in parallel with **`frontend`** (Playwright/npm warm; the E2E matrix waits for both)
 5. `e2e` matrix (**14** shards: chapter one critical/spine/rogue/fighter/cleric/wizard/alternate, regression combat-saves/open-intent/class-cellar/resume-inventory, responsive layout, visual play screen, extended smoke)
 
 **Concurrency:** on `agent/nightly-development`, `cancel-in-progress: true` cancels stale runs; `main` keeps `cancel-in-progress: false`.
@@ -264,7 +264,7 @@ Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md)
 | `backend-slow` | pytest slow layer (`-m slow`) |
 | `backend-postgres` | Postgres, Alembic, Docker image checks |
 | `frontend` | Vitest, typecheck, production build |
-| `e2e-deps` | npm/Python/Playwright cache warm (after frontend) |
+| `e2e-deps` | npm/Python/Playwright cache warm (parallel with frontend) |
 | `e2e` | Playwright matrix via `e2e/run-tests.mjs` |
 
 **Promote:** optional job `promote-main` inside `ci.yml` runs only after **workflow success** on the full gate — all required jobs including every `e2e` shard on non–docs-only pushes. Post-CI deploy is **manual** (no `post-ci-deploy.yml`).

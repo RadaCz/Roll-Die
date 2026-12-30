@@ -78,6 +78,9 @@ test('A green-crafted longsword takes magic weapon from the pack', async ({ page
   await expect(pack.getByRole('button', { name: /Longsword/i })).toBeVisible();
   await expect(pack.getByRole('button', { name: /Green shard/i })).toBeVisible();
   await pack.getByRole('button', { name: /Longsword/i }).click();
+  await page.getByRole('button', { name: /^Equip$|^Nasadit$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  await pack.getByRole('button', { name: /Longsword/i }).click();
   await page.getByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i }).click();
   await waitForCharacterInventoryIdle(page);
 
