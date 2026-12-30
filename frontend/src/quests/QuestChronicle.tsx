@@ -48,6 +48,11 @@ export function QuestChronicle({
   const mainQuestDescription = continuationStarted
     ? stakes
     : 'Return Caldus’s stolen bell and quiet the Vault of Echoes.';
+  const completedEyebrow = continuationStarted ? 'CAMPAIGN' : 'CHAPTER ONE';
+  const completedTitle = continuationStarted ? mainQuestTitle : 'Bell quest complete';
+  const completedDescription = continuationStarted
+    ? mainQuestDescription
+    : 'The shrine bell is home and the Bell Warden is defeated.';
   const why = active ? questObjectiveWhy(active, flags) : '';
   const sideQuest = questCatalog?.side_quests?.[0];
   const sideComplete = sideQuest ? Boolean(flags[sideQuest.reward_flag]) : false;
@@ -182,9 +187,9 @@ export function QuestChronicle({
         </article>
       ) : (
         <article className="quest-next-card done">
-          <p className="eyebrow">{t('CHAPTER ONE')}</p>
-          <h2>{t('Bell quest complete')}</h2>
-          <p>{t('The shrine bell is home and the Bell Warden is defeated.')}</p>
+          <p className="eyebrow">{t(completedEyebrow)}</p>
+          <h2>{t(completedTitle)}</h2>
+          <p>{t(completedDescription)}</p>
         </article>
       )}
       {teaser && <p className="quest-teaser">{t(teaser)}</p>}

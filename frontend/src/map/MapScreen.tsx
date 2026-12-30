@@ -18,7 +18,11 @@ import {
 } from '../chapterOneMap';
 import { combatInterruptView } from '../combat/combatInterruptCopy';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
-import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
+import {
+  campaignOverviewEyebrow,
+  questStepsFromCatalog,
+  visibleQuestTimelineForCharacter,
+} from '../questProgress';
 import {
   buildTravelAction,
   isQuestDestination,
@@ -64,11 +68,14 @@ export function MapScreen({
     );
   }
 
+  const quests = character.quest_flags ?? {};
+  const campaignEyebrow = campaignOverviewEyebrow(quests);
+
   if (locations.length === 0) {
     return (
       <section className="screen map-screen map-screen-v2 map-fantasy-screen" data-testid="map-fantasy-screen">
         <div className="page-title">
-          <p className="eyebrow">{t('CHAPTER ONE')}</p>
+          <p className="eyebrow">{t(campaignEyebrow)}</p>
           <h1>{t('Map')}</h1>
         </div>
         <p className="map-empty-state">{t('Location data is not available yet. Continue your adventure and try again.')}</p>
@@ -81,7 +88,6 @@ export function MapScreen({
     );
   }
 
-  const quests = character.quest_flags ?? {};
   const exploredCount = new Set([
     ...(character.visited_locations ?? []),
     character.location,
@@ -186,7 +192,7 @@ export function MapScreen({
   return (
     <section className="screen map-screen map-screen-v2 map-fantasy-screen" data-testid="map-fantasy-screen">
       <div className="page-title">
-        <p className="eyebrow">{t('CHAPTER ONE')}</p>
+        <p className="eyebrow">{t(campaignEyebrow)}</p>
         <h1>{t('Map')}</h1>
       </div>
 

@@ -76,6 +76,25 @@ describe('MapScreen', () => {
     expect(within(lockedRoutes).getByRole('button', { name: /Moonbroken Landing.*Locked route/ })).toBeInTheDocument();
   });
 
+  it('keeps the map eyebrow aligned with the later campaign chapter', () => {
+    renderMap(
+      <MapScreen
+        character={{
+          ...hero,
+          quest_flags: {
+            green_hand_campaign_complete: true,
+            echo_ward_complete: true,
+            waterway_river_ledger_closed: true,
+          },
+        } as Character}
+        locations={locations}
+        onTravel={() => undefined}
+      />,
+    );
+    expect(screen.getByText('YOUR NEXT CHAPTER')).toBeInTheDocument();
+    expect(screen.queryByText('CHAPTER ONE')).not.toBeInTheDocument();
+  });
+
   it('orients the player before the map and keeps reference details secondary', () => {
     renderMap(
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
