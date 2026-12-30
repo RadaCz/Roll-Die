@@ -1028,6 +1028,22 @@ const cs: Record<string, string> = {
     'Bahenní srdce je utišené — vrať se ke Caldusovi do svatyně a uzavři říční účetní knihu.',
   'The silt-heart is settled — collect the Soft Ledger hush at Nib\'s stall before returning to the river ledger.':
     'Bahenní srdce je utišené — vyzvedni u Nibova stánku ticho z Výřezu měkké účetní knihy, než se vrátíš k říční účetní knize.',
+  'Caldus closed the river ledger — walk the pilgrim watch in the Sunken Corridor before market rumors harden.':
+    'Caldus uzavřel říční účetní knihu — projdi poutnickou hlídku v Potopené chodbě, než tržní fámy zatvrdnou.',
+  'The pilgrim watch is complete — collect the Soft Ledger hush at Nib\'s stall before the market rumor beat.':
+    'Poutnická hlídka je hotová — vyzvedni u Nibova stánku ticho z Výřezu měkké účetní knihy, než začne tržní fáze s fámami.',
+  'The pilgrim watch is complete — hear what Nib and the runners whisper at the Goblin Market.':
+    'Poutnická hlídka je hotová — vyslechni na Gobliním trhu, co šeptají Nib a běžci.',
+  'The fence line points behind Nib\'s stall — recover the wet brass chalk before the rumor hardens.':
+    'Plotová linie ukazuje za Nibův stánek — získej mokrou mosaznou křídu, než fáma zatvrdne.',
+  'The wet brass chalk is proof — return to Caldus at the shrine and seal the market gossip.':
+    'Mokrá mosazná křída je důkaz — vrať se ke Caldusovi do svatyně a zapečeť tržní fámy.',
+  'Burning the gossip chalk stirred claws under the ferry stones — ask Caldus what woke in the silt.':
+    'Spálení fámové křídy probudilo pod přívozními kameny drápy — zeptej se Calduse, co se v bahně probudilo.',
+  'Caldus named the ferry threat — scout the silt breach under the chain at the Underground River.':
+    'Caldus pojmenoval hrozbu u přívozu — prozkoumej bahenní průlom pod řetězem u Podzemní řeky.',
+  'The kobold tunnel is exposed — quell the ferry silt breach before pilgrims cross.':
+    'Koboldí tunel je odhalený — utiš bahenní průlom u přívozu, než poutníci přejdou.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
     'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':

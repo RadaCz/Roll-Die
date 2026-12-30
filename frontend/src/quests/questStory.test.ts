@@ -122,6 +122,41 @@ describe('questStory', () => {
     })).toMatch(/warning chain is complete/i);
   });
 
+  it('projects the post-ledger watch and ferry-breach sequence', () => {
+    const base = { waterway_river_ledger_closed: true };
+    expect(questStakesMessage({ ...base, waterway_pilgrim_watch_named: true })).toMatch(/walk the pilgrim watch/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_pilgrim_watch_named: true,
+      waterway_pilgrim_watch_complete: true,
+      soft_ledger_silt_crossing_hush: true,
+    })).toMatch(/collect the Soft Ledger hush/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_pilgrim_watch_complete: true,
+    })).toMatch(/hear what Nib/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_market_fence_line_heard: true,
+    })).toMatch(/recover the wet brass chalk/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_fence_chalk_secured: true,
+    })).toMatch(/seal the market gossip/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_market_gossip_sealed: true,
+    })).toMatch(/ask Caldus what woke/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_silt_breach_known: true,
+    })).toMatch(/scout the silt breach/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_silt_breach_scouted: true,
+    })).toMatch(/quell the ferry silt breach/i);
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,

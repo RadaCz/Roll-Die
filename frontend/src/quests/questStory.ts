@@ -42,6 +42,36 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
 }
 
 export function questStakesMessage(flags: Record<string, boolean> = {}): string {
+  if (flags.waterway_river_ledger_closed) {
+    if (flags.waterway_pilgrim_watch_named && !flags.waterway_pilgrim_watch_complete) {
+      return 'Caldus closed the river ledger — walk the pilgrim watch in the Sunken Corridor before market rumors harden.';
+    }
+    if (
+      flags.waterway_pilgrim_watch_complete
+      && flags.soft_ledger_silt_crossing_hush
+      && !flags.soft_ledger_silt_market_hush_collected
+    ) {
+      return 'The pilgrim watch is complete — collect the Soft Ledger hush at Nib\'s stall before the market rumor beat.';
+    }
+    if (flags.waterway_pilgrim_watch_complete && !flags.waterway_market_fence_line_heard) {
+      return 'The pilgrim watch is complete — hear what Nib and the runners whisper at the Goblin Market.';
+    }
+    if (flags.waterway_market_fence_line_heard && !flags.waterway_fence_chalk_secured) {
+      return 'The fence line points behind Nib\'s stall — recover the wet brass chalk before the rumor hardens.';
+    }
+    if (flags.waterway_fence_chalk_secured && !flags.waterway_market_gossip_sealed) {
+      return 'The wet brass chalk is proof — return to Caldus at the shrine and seal the market gossip.';
+    }
+    if (flags.waterway_market_gossip_sealed && !flags.waterway_silt_breach_known) {
+      return 'Burning the gossip chalk stirred claws under the ferry stones — ask Caldus what woke in the silt.';
+    }
+    if (flags.waterway_silt_breach_known && !flags.waterway_silt_breach_scouted) {
+      return 'Caldus named the ferry threat — scout the silt breach under the chain at the Underground River.';
+    }
+    if (flags.waterway_silt_breach_scouted && !flags.waterway_silt_breach_complete) {
+      return 'The kobold tunnel is exposed — quell the ferry silt breach before pilgrims cross.';
+    }
+  }
   if (
     flags.mara_pilgrim_pier_tip
     && flags.echo_charm_shrine_blessing
