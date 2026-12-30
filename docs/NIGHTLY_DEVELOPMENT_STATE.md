@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Representative Lite-first closed-alpha preparation**. One complete player slice at a time; no parallel queue. |
 | **Branch** | `agent/nightly-development` |
-| **Origin tip** | **`e8d68f0dd7ff545fba788d08919e3aef99786c90`**; exact product CI **#2205** is **success**. |
-| **Product HEAD** | The latest pushed tip keeps Quest and Play on the live quest timeline when a stale scene package repeats a completed step, while preserving intentional engine overlays; docs-only contracts now avoid product conftest bootstrap. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
+| **Origin tip** | **`8e50195b9cb64a91688f074558ffe1ccaa551b0b`**; exact product CI **#2207** is **success**. |
+| **Product HEAD** | The latest pushed tip keeps Quest and Play on the live quest timeline when a stale scene package repeats a completed step, while preserving intentional engine overlays; docs-only contracts now run with `--noconftest` and avoid product bootstrap. User-owned local WIP remains unstaged; read Git HEAD directly rather than copying a snapshot SHA. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **CI (exact SHA)** | Exact run **#2205** (`52829260576`) on `e8d68f0dd7ff545fba788d08919e3aef99786c90` is **success** across all 30 jobs. |
+| **CI (exact SHA)** | Exact run **#2207** (`52831163176`) on `8e50195b9cb64a91688f074558ffe1ccaa551b0b` is **success** across all 30 jobs. |
 | **Local CPE evidence** | Frontend **140 files / 1389 tests passed**, typecheck passed, and the focused cross-screen quest proof is **72/72**. Exact CI #2201 covers the pushed branch tip; physical WebView remains separate evidence. |
 | **Queue order** | **Not here** — [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) only. |
 | **Alembic** | `v008` head (`v007` receipt billing settlement; `v008` Telegram Stars invoices) |
@@ -20,9 +20,9 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 ### 2026-12-30 — docs-only dependency repair
 
-**Shipped:** the docs-only contract job now runs with `--confcutdir=docs`, so repository-file contracts do not import the product `tests/conftest.py` or initialize API/database dependencies. The lock remains intentionally minimal.
+**Shipped:** the docs-only contract job now runs with `--noconftest`, so repository-file contracts do not import the product `tests/conftest.py` or initialize API/database dependencies. The lock remains intentionally minimal.
 
-**Evidence:** local docs contract bundle **23 passed** with the same confcutdir; exact CI **#2205** on `e8d68f0dd7ff545fba788d08919e3aef99786c90` succeeded across all 30 jobs.
+**Evidence:** local docs contract bundle **23 passed** with the same no-conftest mode; exact CI **#2207** on `8e50195b9cb64a91688f074558ffe1ccaa551b0b` succeeded across all 30 jobs.
 
 **Boundary:** this repairs CI dependency completeness only; it does not change gameplay or count as Telegram WebView / Railway acceptance.
 
