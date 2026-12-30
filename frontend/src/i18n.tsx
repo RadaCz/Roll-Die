@@ -3092,6 +3092,8 @@ const cs: Record<string, string> = {
     'Falešné mýto Zelené ruky stále zní u Přístaviště — zeptej se na cenu, přesvědč, zaplať, nebo přeřízni lano.',
   'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, talk him down, bluff or threaten once, pay, or cut the rope.':
     'Falešné mýto Zelené ruky stále zní u Přístaviště — zeptej se na cenu, přemluv ho, jednou zkus bluf nebo hrozbu, zaplať, nebo přeřízni lano.',
+  'Persuasion is spent at the Moonbroken Landing — pay the toll or cut the false toll rope with steel.':
+    'Přesvědčování je u Přístaviště zlomeného měsíce vyčerpané — zaplať mýto, nebo přeřízni falešné mýtné lano ocelí.',
   'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay the toll, or cut the rope.':
     'Rell drží falešné mýto Zelené ruky u Přístaviště. Zeptej se na cenu, přemluv ho, jednou zkus bluf nebo hrozbu, zaplať mýto, nebo přeřízni lano.',
   'Fear opened the Moonbroken pier. Show the courier mark at Soft Ledger or Vex, but Green Hand fences remember the threat.':
@@ -3296,6 +3298,9 @@ export function translateDynamicCs(text: string): string | undefined {
   const lowRellLead = text.match(/^Rell already refused persuasion and your purse holds only (\d+) gp — cut the false toll rope with steel; the (\d+) gp buy-in waits until you have coin\.$/);
   if (lowRellLead) {
     return `Rell už odmítl přesvědčování a v měšci máš jen ${lowRellLead[1]} zl — přeřízni falešné mýtné lano ocelí; vstupní cena ${lowRellLead[2]} zl počká, až budeš mít mince.`;
+  }
+  if (text === 'Rell already refused persuasion at Moonbroken Landing. Pay the toll or cut the false toll rope with steel — words will not work again.') {
+    return 'Rell už na Přístavišti zlomeného měsíce odmítl přesvědčování. Zaplať mýto, nebo přeřízni falešné mýtné lano ocelí — slova už podruhé nezaberou.';
   }
   const vexRefused = text.match(/^Vex already refused persuasion at the North Brass Yard\. Pay (\d+) gp hush, investigate the manifests, or fight — words will not work again\.$/);
   if (vexRefused) {

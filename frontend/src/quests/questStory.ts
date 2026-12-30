@@ -118,6 +118,9 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'The false toll is quiet — follow the courier, ledger, and yard before the wharf.';
   }
   if (flags.green_hand_quest_accepted) {
+    if (flags.green_hand_toll_persuade_failed) {
+      return 'Persuasion is spent at the Moonbroken Landing — pay the toll or cut the false toll rope with steel.';
+    }
     return 'False Green Hand tolls still ring at the Moonbroken Landing — ask the price, talk him down, bluff or threaten once, pay, or cut the rope.';
   }
   if (flags.caldus_warden_victory_reported) {
