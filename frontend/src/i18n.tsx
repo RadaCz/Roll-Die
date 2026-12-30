@@ -2215,6 +2215,7 @@ const cs: Record<string, string> = {
   'Take the river route toward the Echo Ward': 'Vydat se říční cestou k Ozvěnové stráži',
   'Cross to the Forgotten Crypt': 'Přejít do Zapomenuté krypty',
   'Show Caldus the river silt seals': 'Ukázat Caldusovi pečetě z říčního nánosu',
+  'Show Caldus the broken-moon crate seals': 'Ukázat Caldusovi pečeti beden zlomeného měsíce',
   'Travel toward the Underground River': 'Směr k Podzemní řece',
   'Reach the Underground River via the shrine': 'K Podzemní řece přes svatyni',
   'Return to the Goblin Market': 'Zpět na Gobliní trh',

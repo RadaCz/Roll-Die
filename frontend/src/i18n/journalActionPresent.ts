@@ -4,6 +4,19 @@ import { CREATURE_CS, displayCreature, displayLocation, displayInventoryLabel } 
 
 const LOCATION_KEYS = Object.keys(chapterCatalog.locations);
 
+const CONVERSATION_ACTION_ALIASES: Array<{ pattern: RegExp; labelKey: string }> = [
+  { pattern: /^talk to caldus about the vault(?: of echoes)?$/i, labelKey: 'Ask Caldus about the Vault' },
+  { pattern: /^talk to caldus about the bandit ledger$/i, labelKey: 'Show the bandit ledger to Caldus' },
+  { pattern: /^talk to caldus about the crate seals$/i, labelKey: 'Show Caldus the broken-moon crate seals' },
+  { pattern: /^talk to caldus about the silt-heart stilled$/i, labelKey: 'Tell Caldus the silt-heart stilled' },
+  { pattern: /^talk to caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
+  { pattern: /^ask caldus about the green hand tolls$/i, labelKey: 'Ask Caldus about the Green Hand tolls' },
+  { pattern: /^ask caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
+  { pattern: /^ask nib about the shrine bell;\s*persuade$/i, labelKey: 'Persuade Nib' },
+  { pattern: /^ask nib about the shrine bell;\s*bluff$/i, labelKey: 'Bluff Nib' },
+  { pattern: /^ask nib about the shrine bell;\s*threaten$/i, labelKey: 'Threaten Nib' },
+];
+
 function resolveLocationToken(token: string): string {
   const trimmed = token.trim();
   for (const key of LOCATION_KEYS) {
@@ -235,8 +248,12 @@ export function presentJournalActionLabel(
   // open-intent actions intentionally keep their established presenter below.
   if (locale === 'cs' && /^(?:ask|talk|speak)\s/i.test(raw)) {
     const authoredKey = raw.charAt(0).toUpperCase() + raw.slice(1);
-    const authoredLabel = translate(authoredKey);
-    if (authoredLabel !== authoredKey) return authoredLabel;
+    const aliasKey = CONVERSATION_ACTION_ALIASES.find(({ pattern }) => pattern.test(raw))?.labelKey;
+    for (const candidate of [aliasKey, authoredKey]) {
+      if (!candidate) continue;
+      const authoredLabel = translate(candidate);
+      if (authoredLabel !== candidate) return authoredLabel;
+    }
   }
   const presented = presentJournalAction(raw, locale);
   const key = presented.charAt(0).toUpperCase() + presented.slice(1);

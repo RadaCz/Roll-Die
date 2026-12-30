@@ -103,4 +103,18 @@ describe('presentJournalActionLabel', () => {
       presentJournalActionLabel('ask Mara about the brass token', 'cs', translateCs),
     ).toBe('Zeptat se Mary na mosazný žeton');
   });
+
+  it.each([
+    ['talk to Caldus about the vault of echoes', 'Zeptat se Calduse na Komnatu ozvěn'],
+    ['talk to Caldus about the bandit ledger', 'Předložit Caldusovi banditský doklad'],
+    ['talk to Caldus about the crate seals', 'Ukázat Caldusovi pečeti beden zlomeného měsíce'],
+    ['talk to Caldus about the silt-heart stilled', 'Řekni Caldusovi, že bahenní srdce utichlo'],
+    ['talk to Caldus about the Echo Ward', 'Zeptej se Calduse na Ozvěnovou stráž'],
+    ['ask Caldus about the green hand tolls', 'Zeptej se Calduse na mýtné Zelené ruky'],
+    ['ask Nib about the shrine bell; persuade', 'Přesvědčit Niba'],
+    ['ask Nib about the shrine bell; bluff', 'Obelhat Niba'],
+    ['ask Nib about the shrine bell; threaten', 'Zastrašit Niba'],
+  ])('keeps the journal action aligned with the authored chip for %s', (action, expected) => {
+    expect(presentJournalActionLabel(action, 'cs', translateCs)).toBe(expected);
+  });
 });
