@@ -11,6 +11,15 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Combat hint: reaction — cast Shield for +5 AC or decline.'))
       .toBe('Reakce — seslat Magický štít (+5 k OČ) nebo odmítnout.');
   });
+
+  it('keeps onboarding and character-sheet Czech copy fully readable', () => {
+    expect(translateCs('hit die')).toBe('kostka života');
+    expect(translateCs('No spells known yet.')).toBe('Zatím neznáš žádná kouzla.');
+    expect(translateCs('The game engine sets your starting abilities, equipment, known or prepared spells and spell slots. Only a small set of spell effects is modeled so far.'))
+      .toBe('Hra nastaví tvé počáteční vlastnosti, výbavu, naučená nebo připravená kouzla a sloty. Skutečný efekt má zatím jen malá skupina kouzel.');
+    expect(translateCs('This legacy character resource does not power spells or Adventure Mana.'))
+      .toBe('Tento historický zdroj postavy nepohání kouzla ani dobrodružnou manu.');
+  });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
       'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay 8 gp, or cut the rope.',
