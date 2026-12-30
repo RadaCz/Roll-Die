@@ -569,6 +569,26 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/will not work again/i);
   });
 
+  it('returns to the Goblin Market before offering the locked Soft Ledger route', () => {
+    const leads = optionalLeads(hero({ quest_flags: ghBase }));
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/Goblin Market|Green Hand courier/i);
+    expect(lead?.bodyKey).not.toMatch(/Soft Ledger or Vex|north brass yard/i);
+  });
+
+  it('keeps the courier handoff route after the courier has been met', () => {
+    const leads = optionalLeads(hero({
+      quest_flags: {
+        ...ghBase,
+        green_hand_courier_met: true,
+      },
+    }));
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/Soft Ledger|north brass yard/i);
+    expect(lead?.bodyKey).not.toMatch(/Goblin Market|Green Hand courier/i);
+  });
+
   it('surfaces steel-only toll lead when persuade failed and purse is short', () => {
     const leads = optionalLeads(
       hero(withGhPayStubs({
