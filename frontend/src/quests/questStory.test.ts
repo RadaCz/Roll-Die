@@ -223,6 +223,19 @@ describe('questStory', () => {
     })).toMatch(/empty ferry chains/i);
   });
 
+  it('does not let the chapter-two spine explanation reopen an earlier waterway beat', () => {
+    const why = questObjectiveWhy(
+      { id: 'chapter_two_pilgrim_epilogue', label: 'Ask Mara about the deeper pulse', hint: '' },
+      {
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_named: true,
+        waterway_pilgrim_watch_complete: true,
+      },
+    );
+    expect(why).toMatch(/hear what Nib/i);
+    expect(why).not.toMatch(/close the river ledger/i);
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,

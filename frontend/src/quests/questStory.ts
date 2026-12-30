@@ -343,7 +343,10 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
     case 'echo_ward_complete':
       return 'The haunt is settled — pilgrims and shrine mercy still echo how you bound or silenced it.';
     case 'chapter_two_pilgrim_epilogue':
-      return 'Walk the ferry pilgrim watch and close the river ledger with Caldus at the shrine.';
+      // The engine keeps this spine id while its packaged objective advances
+      // through the waterway coda; reuse the same projection as the banner so
+      // the explanatory line never reopens an earlier beat.
+      return questStakesMessage(flags);
     default:
       return '';
   }
