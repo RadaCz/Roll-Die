@@ -3240,6 +3240,11 @@ const cs: Record<string, string> = {
   'Echo shard': 'Střep ozvěny',
   'Use once at the Vault of Echoes to reveal the Bell Warden\'s weakness, or at the Underground River to part the black water. The shard is consumed.':
     'Jednou jej použij v Komnatě ozvěn k odhalení slabiny Strážce zvonu, nebo v Podzemní řece k rozestoupení černé vody. Střep se spotřebuje.',
+  'White shard': 'Bílý střep',
+  'Crafting material from dismantled spare gear. Five white shards fuse into one green shard.':
+    'Materiál z rozebrané výbavy. Pět bílých střepů složíš v jeden zelený střep.',
+  'Collect five White shards, then use Fuse white shards from the pack.':
+    'Nasbírej pět bílých střepů a pak v batohu použij Složit bílé střepy.',
   'At the Vault of Echoes, use the echo shard once to reveal the Bell Warden’s bell weakness (the shard is consumed).':
     'V Komnatě ozvěn jednou použij střep ozvěny a odhal slabost zvonů Strážce (střep se spotřebuje).',
   'Freed vault scribe': 'Osvobozený písař z krypty',

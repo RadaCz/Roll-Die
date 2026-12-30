@@ -81,6 +81,9 @@ export function inventoryPackItemNote(label: string): string | null {
   if (key === 'echo shard') {
     return 'Use from the Play tab at the Vault bells or the Underground River — not from the pack.';
   }
+  if (key === 'white shard') {
+    return 'Collect five White shards, then use Fuse white shards from the pack.';
+  }
   return 'Adventure gear — read the description above. No equip or use action on this item in chapter one.';
 }
 

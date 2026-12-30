@@ -106,6 +106,11 @@ describe('characterSheet', () => {
     expect(inventoryPackItemNote('Echo shard')).not.toMatch(/generic|Adventure gear/);
   });
 
+  it('explains the five-white-to-one-green crafting step in the pack', () => {
+    expect(inventoryPackItemNote('White shard')).toMatch(/five White shards/i);
+    expect(inventoryPackItemNote('White shard')).toMatch(/Fuse white shards/i);
+  });
+
   it('blocks potion when at full health', () => {
     expect(potionUseBlocked({ ...hero, hp: 12 })).toBe('You are already at full health.');
   });

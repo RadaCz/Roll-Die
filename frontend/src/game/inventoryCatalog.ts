@@ -63,6 +63,15 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     },
   },
   {
+    match: key => key === 'white shard',
+    meta: {
+      icon: '▫️',
+      nameKey: 'White shard',
+      descriptionKey:
+        'Crafting material from dismantled spare gear. Five white shards fuse into one green shard.',
+    },
+  },
+  {
     match: key => key.includes('echo warning charm') || key === 'echo warning charm',
     meta: {
       icon: '🪬',
