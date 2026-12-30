@@ -26,23 +26,38 @@ def _backfill_nulls(connection) -> None:
         )
 
 
+def _set_timestamp_nullability(*, nullable: bool) -> None:
+    """Apply the timestamp constraint on both PostgreSQL and SQLite.
+
+    SQLite has no native ``ALTER COLUMN`` support.  Alembic's batch mode
+    recreates each table with the requested constraint while preserving its
+    rows, indexes, and defaults.
+    """
+    connection = op.get_bind()
+    if connection.dialect.name == "sqlite":
+        for table, column in _TIMESTAMP_COLUMNS:
+            with op.batch_alter_table(table) as batch_op:
+                batch_op.alter_column(
+                    column,
+                    existing_type=sa.DateTime(),
+                    nullable=nullable,
+                )
+        return
+
+    for table, column in _TIMESTAMP_COLUMNS:
+        op.alter_column(
+            table,
+            column,
+            existing_type=sa.DateTime(),
+            nullable=nullable,
+        )
+
+
 def upgrade() -> None:
     connection = op.get_bind()
     _backfill_nulls(connection)
-    for table, column in _TIMESTAMP_COLUMNS:
-        op.alter_column(
-            table,
-            column,
-            existing_type=sa.DateTime(),
-            nullable=False,
-        )
+    _set_timestamp_nullability(nullable=False)
 
 
 def downgrade() -> None:
-    for table, column in _TIMESTAMP_COLUMNS:
-        op.alter_column(
-            table,
-            column,
-            existing_type=sa.DateTime(),
-            nullable=True,
-        )
+    _set_timestamp_nullability(nullable=True)
