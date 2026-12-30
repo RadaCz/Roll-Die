@@ -574,6 +574,7 @@ describe('optionalLeads Green Hand brass proof', () => {
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.status).toBe('actionable');
     expect(lead?.bodyKey).toMatch(/Goblin Market|Green Hand courier/i);
+    expect(lead?.bodyKey).toMatch(/honest words|coin|steel/i);
     expect(lead?.bodyKey).not.toMatch(/Soft Ledger or Vex|north brass yard/i);
   });
 
