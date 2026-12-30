@@ -172,6 +172,17 @@ export function HomeScreen({
             </div>
           )}
           <HpBar character={character} />
+          <div className="hero-card-footer" data-testid="overview-hero-vitals">
+            <span>{t('AC')} {character.armor_class}</span>
+            <span>
+              {formatExperienceDisplay(
+                character.xp,
+                xpPerLevel,
+                isAtMaxMvpLevel(character.level, maxLevel),
+                t,
+              )}
+            </span>
+          </div>
           {character.hp <= 0 && (
             <p className="home-fallen-banner" role="status" data-testid="overview-fallen-banner">
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
@@ -249,17 +260,6 @@ export function HomeScreen({
               </blockquote>
             )}
           </article>
-          <div className="hero-card-footer">
-            <span>{t('AC')} {character.armor_class}</span>
-            <span>
-              {formatExperienceDisplay(
-                character.xp,
-                xpPerLevel,
-                isAtMaxMvpLevel(character.level, maxLevel),
-                t,
-              )}
-            </span>
-          </div>
           {character.hp <= 0 ? (
             <button
               type="button"
