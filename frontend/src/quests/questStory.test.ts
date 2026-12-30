@@ -115,6 +115,11 @@ describe('questStory', () => {
       silt_heart_echo_settled: true,
       soft_ledger_silt_crossing_hush: true,
     })).toMatch(/collect the Soft Ledger hush/i);
+    expect(questStakesMessage({
+      mara_pilgrim_pier_tip: true,
+      echo_charm_shrine_blessing: true,
+      waterway_river_ledger_closed: true,
+    })).toMatch(/warning chain is complete/i);
   });
 
   it('records Green Hand toll milestones for quest journal', () => {

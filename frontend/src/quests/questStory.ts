@@ -42,7 +42,11 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
 }
 
 export function questStakesMessage(flags: Record<string, boolean> = {}): string {
-  if (flags.mara_pilgrim_pier_tip && flags.echo_charm_shrine_blessing) {
+  if (
+    flags.mara_pilgrim_pier_tip
+    && flags.echo_charm_shrine_blessing
+    && flags.waterway_river_ledger_closed
+  ) {
     return 'Your pilgrim warning chain is complete — shrine blessing, Soft Ledger hush, and Mara\'s ferry chalk still ride the river.';
   }
   if (flags.echo_charm_shrine_blessing && !flags.soft_ledger_pilgrim_door) {
