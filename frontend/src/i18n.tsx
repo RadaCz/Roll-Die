@@ -2985,6 +2985,14 @@ const cs: Record<string, string> = {
   'Choose a class': 'Vyber povolání',
   'Your class shapes your strengths, defenses and place in a fight.': 'Povolání určuje tvé silné stránky, obranu a roli v boji.',
   'Primary:': 'Hlavní vlastnost:',
+  'Second Wind and a fighting style you can use in the first fight.':
+    'Druhý dech a bojový styl, které použiješ už v prvním souboji.',
+  'Sneak Attack and Expertise on the skills you choose.':
+    'Kradmý útok a Odbornost v dovednostech, které si vybereš.',
+  'Healing, Bless, and Life Domain support in a fight.':
+    'Léčení, Bless a podpora Domény života v boji.',
+  'Cantrips and a small spellbook for the first adventure.':
+    'Triky a malá kniha kouzel pro první dobrodružství.',
   'armor': 'zbroj',
   'SRD path:': 'Cesta SRD:',
   'Saving throws:': 'Záchranné hody:',

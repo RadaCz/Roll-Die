@@ -52,6 +52,7 @@ describe('CharacterWizard continue gate', () => {
     expect(continueButton()).toBeDisabled();
     expect(screen.queryByRole('heading', { name: /choose a background/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /fighter/i }));
+    expect(screen.getByText(/Second Wind and a fighting style/i)).toBeInTheDocument();
     expect(continueButton()).toBeEnabled();
   });
 
@@ -60,6 +61,8 @@ describe('CharacterWizard continue gate', () => {
     fireEvent.click(screen.getByRole('button', { name: /quick generate/i }));
 
     expect(screen.getByRole('heading', { name: /name and campaign tone/i })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/\d+ \([+-]\d+\)/);
+    expect(screen.getByRole('status')).not.toHaveTextContent(/\+\d{2}/);
     expect(screen.getByRole('group', { name: /hero motivation/i })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /hero motivation/i })).toHaveTextContent(/Protect someone/i);
     expect(screen.getByText('Narrative tone')).toBeInTheDocument();

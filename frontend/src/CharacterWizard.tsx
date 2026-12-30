@@ -61,6 +61,13 @@ interface CharacterWizardProps {
   onCancel: () => void;
 }
 
+const CLASS_PLAY_PITCH: Record<string, string> = {
+  fighter: 'Second Wind and a fighting style you can use in the first fight.',
+  rogue: 'Sneak Attack and Expertise on the skills you choose.',
+  cleric: 'Healing, Bless, and Life Domain support in a fight.',
+  wizard: 'Cantrips and a small spellbook for the first adventure.',
+};
+
 const STEPS = [
   'Path',
   'Race',
@@ -623,7 +630,9 @@ export function CharacterWizard({
           {race && characterClass && background && (
             <p className="wizard-note" role="status">
               {t(race.name)} · {t(characterClass.name)} · {t(background.name)}
-              {abilityText(abilityScores ?? {}) ? ` · ${abilityText(abilityScores ?? {})}` : ''}
+              {reviewRows.length
+                ? ` · ${reviewRows.map(row => `${t(row.key)} ${row.total} (${row.modifier})`).join(' · ')}`
+                : ''}
             </p>
           )}
           <label className="field-label" htmlFor="hero-name">{t('Character name')}</label>
@@ -847,6 +856,7 @@ function ClassGrid({
         >
           <span className="card-title-row"><strong>{t(item.name)}</strong><small>d{item.hit_die}</small></span>
           <span className="card-stat">{t('Primary:')} {t(item.primary)}</span>
+          {CLASS_PLAY_PITCH[item.key] ? <small>{t(CLASS_PLAY_PITCH[item.key])}</small> : null}
         </button>
       ))}
     </div>
