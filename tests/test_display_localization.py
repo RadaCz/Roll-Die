@@ -40,6 +40,20 @@ def test_spell_presentation_cs():
     assert display_spell("Fire Bolt", "en") == "Fire Bolt"
 
 
+def test_spell_onboarding_copy_cs_uses_canonical_diacritics():
+    assert display_ui_chip_label("Choose a known or prepared spell", "cs") == "Vyber naučené nebo připravené kouzlo"
+    assert display_ui_chip_label("Choose a spell to cast", "cs") == "Vyber kouzlo k seslání"
+    assert display_ui_chip_label("No spells known yet.", "cs") == "Zatím neznáš žádná kouzla."
+    assert display_ui_chip_label(
+        "The game engine sets your starting abilities, equipment, known or prepared spells and spell slots. Only a small set of spell effects is modeled so far.",
+        "cs",
+    ) == "Hra nastaví tvé počáteční vlastnosti, výbavu, naučená nebo připravená kouzla a sloty. Skutečný efekt má zatím jen malá skupina kouzel."
+    assert display_ui_chip_label(
+        "This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.",
+        "cs",
+    ) == "Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádný slot se nespotřebuje."
+
+
 def test_chapter_relic_item_labels_cs():
     assert display_item("Muted brass dust", "cs") == "ztlumený mosazný prach"
     assert display_item("spark residue", "cs") == "jiskrový zbytek"
