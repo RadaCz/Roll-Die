@@ -2066,6 +2066,8 @@ const cs: Record<string, string> = {
   'Reach the Underground River via the shrine': 'K Podzemní řece přes svatyni',
   'Return to the Goblin Market': 'Zpět na Gobliní trh',
   'Seek the Green Hand courier': 'Najít kurýra Zelené ruky',
+  'Press the Soft Ledger for the north brass route. How you silenced Rell changes what the pages give you.':
+    'Prohledej Výřez měkké účetní knihy kvůli severní trase mosazi. To, jak jsi umlčel Rella, mění to, co stránky prozradí.',
   'Survey the Moonbroken Landing': 'Prozkoumat Přístaviště zlomeného měsíce',
   'Travel to the Moonbroken Landing past the Goblin Market. Persuade Rell, pay the toll gold, or cut the rope in a fight — Chapter One choices change how hard Rell is to move.':
     'Vydej se na Přístaviště zlomeného měsíce za Gobliním trhem. Přemluv Rella, zaplať mýto, nebo v boji přeřízni lano — volby z první kapitoly mění, jak těžké bude Rella pohnout.',
