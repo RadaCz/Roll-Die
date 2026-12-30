@@ -50,6 +50,12 @@ describe('dynamic Czech UI translations', () => {
 
   it('localizes the complete waterway chronicle, not only its active objective', () => {
     const milestones = [
+      'Mara named the deeper silt-heart pulse where Green Hand brass still washes.',
+      'You cleared the Green Hand brass from the river silt — the deeper silt-heart can answer now.',
+      'You answered the silt-heart with bound Echo memory; its warning hum still rides the ferry stones.',
+      'You quieted the silt-heart without steel; the muted crossing carries on.',
+      'You ended the silt-heart remnant with steel; the river still remembers the noise.',
+      'The silt-heart is settled — the last Green Hand river pulse is quiet.',
       'The pilgrim watch is complete — hear what Nib and the runners whisper at the Goblin Market.',
       'The Soft Ledger hush reached Nib\'s stall — the crossing now has a quieter market price.',
       'Nib\'s fence line exposed the wet brass chalk still feeding pilgrim rumors.',

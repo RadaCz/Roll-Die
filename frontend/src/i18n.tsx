@@ -1064,6 +1064,18 @@ const cs: Record<string, string> = {
     'Výřez měkké účetní knihy otevřel poutnické postranní dveře — v Potopené chodbě se zeptej Mary na tišší přístup k přívozu.',
   'Mara named the quieter ferry approach — ask her about the deeper pulse where Green Hand brass still washes.':
     'Mara pojmenovala tišší přístup k přívozu — zeptej se jí na hlubší tep tam, kde se pořád smývá mosaz Zelené ruky.',
+  'Mara named the deeper silt-heart pulse where Green Hand brass still washes.':
+    'Mara pojmenovala hlubší tep bahenního srdce tam, kde se pořád smývá mosaz Zelené ruky.',
+  'You cleared the Green Hand brass from the river silt — the deeper silt-heart can answer now.':
+    'Vyčistil jsi mosaz Zelené ruky z říčního bahna — hlubší bahenní srdce teď může odpovědět.',
+  'You answered the silt-heart with bound Echo memory; its warning hum still rides the ferry stones.':
+    'Odpověděl jsi bahennímu srdci svázanou ozvěnovou vzpomínkou; jeho varovné hučení stále putuje po kamenech přívozu.',
+  'You quieted the silt-heart without steel; the muted crossing carries on.':
+    'Utišil jsi bahenní srdce bez oceli; tichý přechod pokračuje.',
+  'You ended the silt-heart remnant with steel; the river still remembers the noise.':
+    'Ukončil jsi zbytek bahenního srdce ocelí; řeka si ten hluk stále pamatuje.',
+  'The silt-heart is settled — the last Green Hand river pulse is quiet.':
+    'Bahenní srdce je utišené — poslední říční tep Zelené ruky ztichl.',
   'The deeper pulse is named — clear the Green Hand brass silt at the Underground River.':
     'Hlubší tep je pojmenovaný — vyčisti mosazné bahno Zelené ruky u Podzemní řeky.',
   'The river brass is cleared — answer the silt-heart pulse at the Underground River.':

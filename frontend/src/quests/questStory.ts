@@ -22,6 +22,12 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'broken_moon_sera_exposed', messageKey: 'You lifted broken-moon crate seals at the pier — Caldus needs them before camp heat spikes.' },
   { flag: 'broken_moon_wharf_complete', messageKey: 'Sera\'s last Green Hand crate at the pier is settled.' },
   { flag: 'river_brass_scavenge_recovered', messageKey: 'River silt yielded shrine-marked seals — one Caldus report closes the last brass ledger.' },
+  { flag: 'waterway_silt_heart_named', messageKey: 'Mara named the deeper silt-heart pulse where Green Hand brass still washes.' },
+  { flag: 'river_brass_scavenge_complete', messageKey: 'You cleared the Green Hand brass from the river silt — the deeper silt-heart can answer now.' },
+  { flag: 'silt_heart_echo_memory', messageKey: 'You answered the silt-heart with bound Echo memory; its warning hum still rides the ferry stones.' },
+  { flag: 'silt_heart_echo_quiet', messageKey: 'You quieted the silt-heart without steel; the muted crossing carries on.' },
+  { flag: 'silt_heart_echo_steel', messageKey: 'You ended the silt-heart remnant with steel; the river still remembers the noise.' },
+  { flag: 'silt_heart_echo_settled', messageKey: 'The silt-heart is settled — the last Green Hand river pulse is quiet.' },
   {
     flag: 'green_hand_coda_ready',
     messageKey: 'The brass road ends at the river — Caldus at the shrine will judge how you walked it.',

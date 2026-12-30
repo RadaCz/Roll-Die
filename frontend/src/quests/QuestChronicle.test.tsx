@@ -182,7 +182,10 @@ describe('QuestChronicle Bell Warden objective', () => {
           quest_flags: {
             green_hand_campaign_complete: true,
             echo_ward_complete: true,
+            waterway_silt_heart_named: true,
+            river_brass_scavenge_complete: true,
             silt_heart_echo_settled: true,
+            silt_heart_echo_memory: true,
             waterway_river_ledger_closed: true,
             waterway_pilgrim_watch_complete: true,
             soft_ledger_silt_market_hush_collected: true,
@@ -207,6 +210,8 @@ describe('QuestChronicle Bell Warden objective', () => {
       />,
     );
     const body = document.body.textContent ?? '';
+    expect(body).toContain('Mara pojmenovala hlubší tep bahenního srdce');
+    expect(body).toContain('Odpověděl jsi bahennímu srdci svázanou ozvěnovou vzpomínkou');
     expect(body).toContain('Caldus spálil tržní fámy');
     expect(body).toContain('Zmapoval jsi koboldí tunel');
     expect(body).toContain('Ochraňoval jsi ústí přívozu');
