@@ -3057,6 +3057,14 @@ const cs: Record<string, string> = {
   'The sarcophagus yielded a lead. Investigate further in the Forgotten Crypt to secure the relic.':
     'Sarkofág dal stopu. V Zapomenuté kryptě pokračuj v pátrání, abys relikvii zajistil.',
   'Vault prisoner': 'Vězeň v kryptě',
+  'You are inside Caldus’s vault — search for optional prep, then reach level 3 before the Bell Warden’s Pit.':
+    'Jsi uvnitř Caldusovy krypty — hledej nepovinnou přípravu a pak dosáhni 3. úrovně před vstupem do Jámy Zvonového strážce.',
+  'You lifted silt-stained crate seals from the Underground River. Report them to Caldus at the Shrine of the Forgotten — shrine coin and the coda follow the proof.':
+    'Získal jsi z Podzemní řeky pečetě beden potřísněné bahnem. Oznam je Caldusovi ve Svatyni Zapomenutých — důkaz přinese svatynní odměnu a coda.',
+  'Caldus has your river seals on record — return to the Shrine of the Forgotten to close the Green Hand brass war and hear what still hums wrong in the crypt.':
+    'Caldus má říční pečetě zaznamenané — vrať se do Svatyně Zapomenutých, uzavři mosaznou válku Zelené ruky a zjisti, co v kryptě stále zní špatně.',
+  'You erased the crypt warning — Caldus keeps a hollow quiet at the shrine; muted brass dust already bought your hushed steps downstream.':
+    'Vymazal jsi varování krypty — Caldus ve svatyni drží duté ticho; ztlumený mosazný prach už koupil tvé tiché kroky po proudu.',
   'You freed the chained scribe in the Vault of Echoes.': 'Osvobodil jsi spoutaného písaře v Komnatě ozvěn.',
   'You left the chained figure in the Vault of Echoes.': 'Nechal jsi spoutanou postavu v Komnatě ozvěn.',
   'A hooded prisoner is chained in the Vault of Echoes. Free them or move on — the choice is still open at the vault.':
