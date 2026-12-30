@@ -47,6 +47,16 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Rest unavailable during combat')).toBe('Během boje nelze odpočívat');
     expect(translateCs('Open settings')).toBe('Otevřít nastavení');
   });
+
+  it('keeps Chapter One status labels consistent in Czech', () => {
+    expect(translateCs('Bell Warden')).toBe('Strážce zvonu');
+    expect(translateCs('Bell quest complete')).toBe('Zvonkový úkol splněn');
+    expect(translateCs('Open character sheet')).toBe('Otevřít kartu postavy');
+    expect(translateCs('Rest')).toBe('Odpočinout si');
+    expect(translateCs(
+      'Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.',
+    )).toContain('kredity vypravěče');
+  });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
       'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay 8 gp, or cut the rope.',
