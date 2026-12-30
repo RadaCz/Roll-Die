@@ -144,7 +144,7 @@ function specsInSuite(suite) {
 }
 
 const failures = [];
-for (const suite of ['regression-combat-saves', 'regression-open-intent', 'regression-class-cellar', 'regression-resume-inventory', 'extended-smoke']) {
+for (const suite of ['regression-combat-saves', 'regression-open-intent-a', 'regression-open-intent-b', 'regression-class-cellar', 'regression-resume-inventory', 'extended-smoke']) {
   const specs = specsInSuite(suite);
   const withNav = [...specs].filter(specUsesNav);
   if (withNav.length === 0) {

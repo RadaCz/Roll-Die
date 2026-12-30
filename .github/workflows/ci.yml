@@ -586,8 +586,10 @@ jobs:
             label: chapter one alternate
           - suite: regression-combat-saves
             label: combat saves
-          - suite: regression-open-intent
-            label: open intent rooms
+          - suite: regression-open-intent-a
+            label: open intent rooms (A)
+          - suite: regression-open-intent-b
+            label: open intent rooms (B)
           - suite: regression-class-cellar
             label: class cellar spells
           - suite: regression-resume-inventory

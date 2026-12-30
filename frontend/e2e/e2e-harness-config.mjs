@@ -26,7 +26,8 @@ export const CI_E2E_MATRIX_SUITES = [
   'chapter-one-wizard',
   'chapter-one-alternate',
   'regression-combat-saves',
-  'regression-open-intent',
+  'regression-open-intent-a',
+  'regression-open-intent-b',
   'regression-class-cellar',
   'regression-resume-inventory',
   'responsive-layout',
@@ -528,6 +529,18 @@ export const REGRESSION_OPEN_INTENT_PHASES = [
   CONTINUE_MAP_QUESTS_NAV_PHASE,
   ...REGRESSION_OPEN_INTENT_BODY,
 ];
+// Open Intent contains many isolated phases. Keep the local aggregate suite,
+// but split the CI copy so the server/database restart cost is paid in parallel
+// instead of making one regression runner the wall-clock bottleneck.
+const REGRESSION_OPEN_INTENT_SPLIT = Math.ceil(REGRESSION_OPEN_INTENT_BODY.length / 2);
+export const REGRESSION_OPEN_INTENT_PHASES_A = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_OPEN_INTENT_BODY.slice(0, REGRESSION_OPEN_INTENT_SPLIT),
+];
+export const REGRESSION_OPEN_INTENT_PHASES_B = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_OPEN_INTENT_BODY.slice(REGRESSION_OPEN_INTENT_SPLIT),
+];
 
 /** Class spell/shadow slices + shard craft regression. */
 const REGRESSION_CLASS_SLICES_BODY = [
@@ -693,6 +706,8 @@ export const SUITE_PHASES = {
   journeys: JOURNEY_PHASES,
   'regression-combat-saves': REGRESSION_COMBAT_PHASES,
   'regression-open-intent': REGRESSION_OPEN_INTENT_PHASES,
+  'regression-open-intent-a': REGRESSION_OPEN_INTENT_PHASES_A,
+  'regression-open-intent-b': REGRESSION_OPEN_INTENT_PHASES_B,
   'regression-class-cellar': REGRESSION_CLASS_SLICES_PHASES,
   'regression-resume-inventory': REGRESSION_COUPLING_SMOKE_PHASES,
   // Local convenience — full regression in one sequential run.
