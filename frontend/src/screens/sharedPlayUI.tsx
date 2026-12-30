@@ -46,7 +46,7 @@ import {
   spellPickerBlockReasonKey,
   spellsForPlayPicker,
 } from '../spells/spellbook';
-import { displaySpellName } from '../spells/spellDisplay';
+import { displaySpellName, spellNameMatchesPlayerText } from '../spells/spellDisplay';
 import { SpellPickerRow } from '../spells/SpellPickerRow';
 import {
   dismissExploreDiceCoach,
@@ -1376,8 +1376,8 @@ export function ActionComposer(props: PlayScreenProps) {
   // typing "sesílám Ohnivá koule" gets the honest catalog-only message before
   // submitting, just like the picker and the backend do.
   const actionSpell = characterSpells.find(spell => (
-    spell.name.toLowerCase() === actionSpellName
-    || displaySpellName(spell.name, locale, t).toLowerCase() === actionSpellName
+    actionSpellName != null
+    && spellNameMatchesPlayerText(actionSpellName, spell.name, locale, t)
   ));
   const spellWarning = actionSpell && !spellEffectModeledForPlay(character, actionSpell)
     ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.')

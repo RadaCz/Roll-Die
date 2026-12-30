@@ -297,6 +297,27 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('button', { name: /Send action|Odeslat akci/i })).toBeDisabled();
   });
 
+  it('warns before submitting an unmodeled spell written with Czech inflection', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const catalogOnly: Spell = {
+      ...spells[0],
+      name: 'Fireball',
+      effect_modeled: false,
+    };
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Fireball'],
+        prepared_spells: ['Fireball'],
+      },
+      [catalogOnly],
+    );
+    const action = screen.getByLabelText(/Your action|Tvoje akce/i);
+    fireEvent.change(action, { target: { value: 'sesílám Ohnivou kouli na skřeta' } });
+    expect(screen.getByRole('status')).toHaveTextContent(/nemá herní efekt|no modeled effect yet/i);
+    expect(screen.getByRole('button', { name: /Send action|Odeslat akci/i })).toBeDisabled();
+  });
+
   it('groups cantrips with level monogram in the spell sheet at 320px', () => {
     const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0, school: 'evocation', text: 'A bolt of fire.' };
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 320 });

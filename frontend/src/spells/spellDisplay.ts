@@ -78,6 +78,38 @@ export function displaySpellName(name: string, locale: Locale, t: (label: string
   return catalogName ?? name;
 }
 
+/** Match a player-entered spell name to the engine id, including Czech inflection. */
+export function spellNameMatchesPlayerText(
+  playerName: string,
+  canonicalName: string,
+  locale: Locale,
+  t: (label: string) => string,
+): boolean {
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase(locale);
+  const normalizedPlayer = normalize(playerName);
+  if (normalizedPlayer === normalize(canonicalName)) return true;
+  const localized = displaySpellName(canonicalName, locale, t);
+  if (normalizedPlayer === normalize(localized)) return true;
+  if (locale !== 'cs') return false;
+
+  // Keep the same conservative stem behavior as the backend spell matcher:
+  // it accepts forms such as "ohnivou koulí" without turning arbitrary text
+  // into a spell name.
+  const stem = (token: string): string => {
+    const folded = token.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const suffix of ['ami', 'emi', 'ymi', 'ou', 'om', 'em', 'um', 'u', 'a', 'e', 'i', 'o', 'y']) {
+      if (folded.length > suffix.length + 2 && folded.endsWith(suffix)) {
+        return folded.slice(0, -suffix.length);
+      }
+    }
+    return folded;
+  };
+  const playerTokens = normalizedPlayer.split(' ');
+  const localizedTokens = normalize(localized).split(' ');
+  return playerTokens.length === localizedTokens.length
+    && playerTokens.every((token, index) => stem(token) === stem(localizedTokens[index]));
+}
+
 export function shieldSpellI18nKey(): string {
   return SHIELD_SPELL_I18N_KEY;
 }
