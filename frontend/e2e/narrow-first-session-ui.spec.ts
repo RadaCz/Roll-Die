@@ -131,7 +131,8 @@ for (const width of WIDTHS) {
     const currentObjective = page.getByTestId('play-top-quest').or(
       scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i }),
     ).first();
-    await expect(currentObjective).toContainText(/Zjisti, co se stalo|Find out what happened/i);
+    await expect(currentObjective).toContainText(/Prozkoumej Šeptající sklep|Explore the Whispering Cellar/i);
+    await expect(currentObjective).not.toContainText(/zvon|bell/i);
     await expect(currentObjective).toBeVisible();
     await scene.locator('button[aria-expanded="false"]').click();
     const collapse = scene.locator('button[aria-expanded="true"]');

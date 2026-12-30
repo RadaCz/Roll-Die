@@ -84,7 +84,9 @@ export async function playChapterOneCompleteUiJourney(
       await expect(mapGraph).toBeVisible();
       await currentMapNode.scrollIntoViewIfNeeded();
       await expect(currentMapNode).toBeVisible();
-      expect(await currentMapNode.getAttribute('aria-label')).toMatch(/· (You are here|Jsi tady)$/i);
+      expect(await currentMapNode.getAttribute('aria-label')).toMatch(
+        /· (You are here|Jsi tady)(?: · (?:Quest destination|Cíl questu))?$/i,
+      );
       const graphBox = await mapGraph.boundingBox();
       expect(graphBox, `Map graph should render at ${width}px`).not.toBeNull();
       expect(graphBox!.x).toBeGreaterThanOrEqual(0);
@@ -112,7 +114,7 @@ export async function playChapterOneCompleteUiJourney(
     await expect(page.getByTestId('map-resume-location')).toContainText(/Sunken Corridor|Potopen/i);
     await expect(page.getByTestId('map-node-current')).toHaveAttribute(
       'aria-label',
-      /· (You are here|Jsi tady)$/i,
+      /· (You are here|Jsi tady)(?: · (?:Quest destination|Cíl questu))?$/i,
     );
     await backToAdventure(page);
   }
