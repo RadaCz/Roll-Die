@@ -920,3 +920,9 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Code: crash/ErrorBoundary, onboarding, privacy/deletion, tutorials (workers assigned).
 - Repo hygiene later: temp backups, ledger SHA, LOG append, ECONOMY_MODEL pointer.
 
+## 2026-12-29 — The captain's stash makes the first enchantment reachable
+
+- The existing Bandit Camp return payoff now contains one `Green shard` beneath the captain's coins. This is a discovered stash item, not an enemy encounter drop, so the five-white-to-green craft ladder and the Echo shard contract remain unchanged.
+- The event tells the player what the shard is for: five greens still fuse into a catalog item, while one green plus the first shadow's `spark residue` can imbue a carried weapon. The stash flag, inventory row, and shard survive reload and a second search is idempotent.
+- Proof: `tests/test_bandit_leave_return_stash.py`, `frontend/src/i18n/gameDisplay.test.ts`. Playwright and Telegram WebView remain external evidence, not claimed here.
+

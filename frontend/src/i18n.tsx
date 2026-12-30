@@ -2009,8 +2009,8 @@ const cs: Record<string, string> = {
   'Bandit proof of stolen shrine goods. Nib or Caldus can still use these pages.':
     'Banditský doklad o ukradeném svatynním zboží. Nib nebo Caldus s těmito stránkami ještě mohou pracovat.',
   'Green shard': 'Zelený střep',
-  'Crafted from spare gear. Five green shards fuse into a catalog item; one green shard or spark residue can imbue green-forged gear.':
-    'Vyrobený z náhradní výbavy. Pět zelených střepů složí katalogový předmět; jeden zelený střep nebo jiskrový zbytek očaruje výbavu vykovanou ze zelených střepů.',
+  'Found in the captain\'s stash or crafted from spare gear. Five green shards fuse into a catalog item; one green shard and spark residue can imbue a weapon you already carry.':
+    'Nalezený v kapitánově skrýši nebo vyrobený z náhradní výbavy. Pět zelených střepů složí katalogový předmět; jeden zelený střep a jiskrový zbytek mohou očarovat zbraň, kterou už neseš.',
   'Adventuring gear': 'Dobrodružná výbava',
   'Worn gear that shapes your look in the story. Armor class comes from class and stats.':
     'Oblečení, které formuje příběh. Třída obrany vychází z povolání a atributu.',

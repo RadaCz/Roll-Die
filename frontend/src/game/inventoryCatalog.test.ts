@@ -16,3 +16,11 @@ describe('inventoryItemMeta echo residue', () => {
     expect(inventoryItemMeta('Muted brass dust').nameKey).toBe('Muted brass dust');
   });
 });
+
+describe('inventoryItemMeta green shard', () => {
+  it('explains both the stash source and the actual weapon cost', () => {
+    expect(inventoryItemMeta('Green shard').descriptionKey).toBe(
+      "Found in the captain's stash or crafted from spare gear. Five green shards fuse into a catalog item; one green shard and spark residue can imbue a weapon you already carry.",
+    );
+  });
+});

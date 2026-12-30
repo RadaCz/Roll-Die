@@ -91,7 +91,7 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     meta: {
       icon: '💚',
       nameKey: 'Green shard',
-      descriptionKey: 'Crafted from spare gear. Five green shards fuse into a catalog item; one green shard or spark residue can imbue green-forged gear.',
+      descriptionKey: 'Found in the captain\'s stash or crafted from spare gear. Five green shards fuse into a catalog item; one green shard and spark residue can imbue a weapon you already carry.',
     },
   },
   {
