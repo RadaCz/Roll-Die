@@ -748,6 +748,18 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/12 gp heat gold/i);
   });
 
+  it('bridges from the quiet wharf to the Bandit Camp fallout', () => {
+    const leads = optionalLeads(hero({
+      quest_flags: {
+        ...ghBase,
+        broken_moon_wharf_complete: true,
+      },
+    }));
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/market or Bandit Camp|missing brass/i);
+  });
+
   it('surfaces river seal report before campaign coda', () => {
     const leads = optionalLeads(
       hero({

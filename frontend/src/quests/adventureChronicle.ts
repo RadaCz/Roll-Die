@@ -854,6 +854,21 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (
+    flags.broken_moon_wharf_complete
+    && !flags.green_hand_camp_fallout_known
+    && !flags.green_hand_camp_fallout_complete
+  ) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'The pier is quiet — return to the market or Bandit Camp; runners already whisper about missing brass.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (
     flags.green_hand_north_yard_known
     && !greenHandVexResolved(flags)
     && !flags.green_hand_adventure_complete
