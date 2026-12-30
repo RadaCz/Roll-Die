@@ -101,7 +101,11 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
     await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
-    await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+    const sceneIllustration = page.getByTestId('play-scene-illustration');
+    await expect(sceneIllustration).toBeInViewport({ ratio: 0.8 });
+    const illustrationLabel = await sceneIllustration.getAttribute('aria-label');
+    expect(illustrationLabel, 'painted scene must expose its atmosphere to assistive technology')
+      .toMatch(/\.\s+.+/);
     await expect(page.getByTestId('explore-dice-chip')).toBeInViewport({ ratio: 0.99 });
     const opening = page.getByTestId('play-opening-narration');
     if (await opening.isVisible().catch(() => false)) {
@@ -221,7 +225,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       await page.screenshot({ path: testInfo.outputPath('wide-type.png'), scale: 'css' });
       await alignPlayCompactOpeningStake(page, { keepPlateGlance: false });
       await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
-      await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+      await expect(sceneIllustration).toBeInViewport();
       assertComposerGroundTruth(await page.evaluate(collectComposerGroundTruthSource), viewport.width);
       await fallback.evaluate(style => { style.parentNode?.removeChild(style); });
     }

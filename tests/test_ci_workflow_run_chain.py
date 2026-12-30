@@ -91,13 +91,15 @@ def test_heavy_jobs_require_successful_classification_and_contracts():
         block = re.split(r"\n  [\w-]+:\n", text.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
         condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
         assert "needs.changes.result == 'success'" in condition
-        assert "needs.contracts.result == 'success'" in condition
+        if job != "e2e-deps":
+            assert "needs.contracts.result == 'success'" in condition
         if job == "e2e":
             assert "needs.e2e-deps.result == 'success'" in condition
             assert "needs.frontend.result" not in condition
 
     e2e_deps_needs = re.search(r"\n  e2e-deps:\n.*?needs: (\[[^\]]+\])", text, re.DOTALL)
     assert e2e_deps_needs and "frontend" not in e2e_deps_needs.group(1)
+    assert "contracts" not in e2e_deps_needs.group(1)
 
     assert "needs.e2e.result == 'success'" in text
     assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()

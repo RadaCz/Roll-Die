@@ -587,6 +587,7 @@ const cs: Record<string, string> = {
   'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',
   'No class abilities ready this turn.': 'Tento tah nemáš připravené třídní schopnosti.',
   'Spine phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
+  'Spine phase: Return to Caldus': 'Fáze kampaně: návrat za Caldousem',
   'Spine phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
   'Spine phase: Echo Ward': 'Fáze kampaně: Ozvěnová stráž',
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
@@ -2729,7 +2730,7 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně zapomenutých a odevzdej zvon Caldusovi.',
   "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes.":
     'Caldus je připraven pojmenovat únikovou cestu zloděje — zeptej se na Komnatu ozvěn.',
-  'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
+  'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozvěn',
   'Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — Caldus warned the Bell Warden needs experience before the pit.':
     'Projdi Komnatou ozvěn, Zapomenutou kryptou s relikvií nebo Táborem loupežníků — Caldus varoval, že před vstupem do jámy Strážce zvonu potřebuješ zkušenosti.',
   'Brave the Vault of Echoes': 'Projdi Komnatou ozvěn',

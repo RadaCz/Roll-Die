@@ -147,7 +147,11 @@ test.describe('text-first mobile layout', () => {
     expect(layout!.sceneDominant).toBe(true);
     if (!layout!.journalLog) {
       expect(layout!.peekHeight, 'do not reserve space for a missing event').toBe(0);
-      await expect(page.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+      const illustration = page.getByTestId('play-scene-illustration');
+      await expect(illustration).toBeInViewport({ ratio: 0.8 });
+      const illustrationLabel = await illustration.getAttribute('aria-label');
+      expect(illustrationLabel, 'painted scene must expose its atmosphere to assistive technology')
+        .toMatch(/\.\s+.+/);
     } else {
       expect(layout!.peekHeight).toBeGreaterThan(0);
     }

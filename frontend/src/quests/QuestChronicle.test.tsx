@@ -290,6 +290,21 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.queryByRole('heading', { level: 2, name: /The lost shrine bell/i })).not.toBeInTheDocument();
   });
 
+  it('keeps the post-victory handoff visible until the Warden is reported to Caldus', () => {
+    const pendingReport = {
+      ...hero(3),
+      location: 'The Bell Warden\'s Pit',
+      quest_flags: {
+        chapter_one_complete: true,
+      },
+    } as Character;
+    renderQuest(<QuestChronicle character={pendingReport} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: /Spine phase: Return to Caldus/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Tell Caldus the Warden fell/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /Spine phase: Green Hand war/i })).not.toBeInTheDocument();
+  });
+
   it('keeps the active campaign phase localized after Green Hand closes', () => {
     localStorage.setItem('app_locale', 'cs');
     const echo = {

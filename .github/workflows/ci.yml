@@ -395,13 +395,12 @@ jobs:
     name: e2e browser deps
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    # Dependency/browser preparation is independent from frontend unit tests.
-    # Keep both as gates for the matrix, but do not make this cache-warm job
-    # wait for the full frontend build first.
-    needs: [contracts, changes]
+    # Dependency/browser preparation is independent from contracts and the
+    # frontend build. Start the cache-warm job as soon as the change classifier
+    # allows it; the E2E matrix still requires both this job and contracts.
+    needs: [changes]
     if: |
       always() && needs.changes.result == 'success' &&
-      needs.contracts.result == 'success' &&
       needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4

@@ -86,6 +86,7 @@ describe('dynamic Czech UI translations', () => {
 
   it('keeps Chapter One status labels consistent in Czech', () => {
     expect(translateCs('Bell Warden')).toBe('Strážce zvonu');
+    expect(translateCs('Learn about the Vault of Echoes')).toBe('Zjisti cestu do Komnaty ozvěn');
     expect(translateCs('Bell quest complete')).toBe('Zvonkový úkol splněn');
     expect(translateCs('Open character sheet')).toBe('Otevřít kartu postavy');
     expect(translateCs('Rest')).toBe('Odpočinout si');

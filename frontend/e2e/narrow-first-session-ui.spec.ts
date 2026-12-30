@@ -70,31 +70,30 @@ for (const width of WIDTHS) {
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
     await expect(scene).toHaveClass(/play-situation/);
-    // The atmosphere, focal object, cost/risk and objective are readable before the player acts.
+    // The painted atmosphere, focal object, cost/risk and objective are readable before the player acts.
     const situationTitle = scene.getByTestId('play-situation-title');
-    const situationAtmosphere = scene.getByTestId('play-situation-atmosphere');
     const situationRisk = scene.getByTestId('play-situation-risk');
+    const illustration = page.getByTestId('play-scene-illustration');
     await expect(situationTitle).toContainText(/Kamenná deska|stone panel/i);
-    await expect(situationAtmosphere).toContainText(
-      /Studený průvan obtéká staré kamenné schody|A cold draft curls around the old stone stairs/i,
+    await expect(illustration).toHaveAttribute(
+      'aria-label',
+      /\.\s+(Studený průvan|A cold draft)/i,
     );
     await expect(situationRisk).toContainText(/neúspěch.*vyčerpá.*hluk.*hrozbu|miss.*spends.*noise.*threat/i);
-    await expect(situationAtmosphere).toBeInViewport();
+    await expect(illustration).toBeInViewport();
     await expect(situationRisk).toBeInViewport();
     const firstGlanceBounds = await scene.evaluate(el => {
       const main = el.closest('.play-chapter-main');
       const stage = el.closest('.play-world-stage');
       const title = el.querySelector('[data-testid="play-situation-title"]');
-      const atmosphere = el.querySelector('[data-testid="play-situation-atmosphere"]');
       const risk = el.querySelector('[data-testid="play-situation-risk"]');
       const details = el.querySelector('.play-situation-toggle-sole');
       const illustration = stage?.querySelector('[data-testid="play-scene-illustration"]');
-      if (!main || !stage || !title || !atmosphere || !risk || !details || !illustration) return null;
+      if (!main || !stage || !title || !risk || !details || !illustration) return null;
       const mainRect = main.getBoundingClientRect();
       const stageRect = stage.getBoundingClientRect();
       const illustrationRect = illustration.getBoundingClientRect();
       const titleRect = title.getBoundingClientRect();
-      const atmosphereRect = atmosphere.getBoundingClientRect();
       const riskRect = risk.getBoundingClientRect();
       const detailsRect = details.getBoundingClientRect();
       const sceneRect = el.getBoundingClientRect();
@@ -106,8 +105,6 @@ for (const width of WIDTHS) {
         titleTop: titleRect.top,
         titleRight: titleRect.right,
         titleBottom: titleRect.bottom,
-        atmosphereTop: atmosphereRect.top,
-        atmosphereBottom: atmosphereRect.bottom,
         riskTop: riskRect.top,
         riskBottom: riskRect.bottom,
         detailsLeft: detailsRect.left,
@@ -123,8 +120,7 @@ for (const width of WIDTHS) {
     expect(firstGlanceBounds!.detailsLeft).toBeGreaterThanOrEqual(firstGlanceBounds!.titleRight);
     expect(firstGlanceBounds!.detailsRight).toBeLessThanOrEqual(firstGlanceBounds!.sceneRight);
     expect(firstGlanceBounds!.detailsScrollWidth).toBeLessThanOrEqual(firstGlanceBounds!.detailsClientWidth);
-    expect(firstGlanceBounds!.atmosphereTop).toBeGreaterThanOrEqual(firstGlanceBounds!.illustrationBottom - 1);
-    expect(firstGlanceBounds!.titleTop).toBeGreaterThanOrEqual(firstGlanceBounds!.atmosphereBottom);
+    expect(firstGlanceBounds!.titleTop).toBeGreaterThanOrEqual(firstGlanceBounds!.illustrationBottom - 1);
     expect(firstGlanceBounds!.riskTop).toBeGreaterThanOrEqual(
       Math.max(firstGlanceBounds!.detailsBottom, firstGlanceBounds!.titleBottom),
     );

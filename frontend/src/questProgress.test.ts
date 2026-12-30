@@ -53,7 +53,8 @@ describe('campaignOverviewEyebrow', () => {
     expect(campaignOverviewEyebrow({ bell_quest_accepted: true })).toBe('CHAPTER ONE');
   });
 
-  it('opens the next-chapter label after Warden report or Green Hand', () => {
+  it('keeps the Warden handoff in Chapter One until Caldus hears the report', () => {
+    expect(campaignOverviewEyebrow({ chapter_one_complete: true })).toBe('CHAPTER ONE');
     expect(campaignOverviewEyebrow({ caldus_warden_victory_reported: true })).toBe('YOUR NEXT CHAPTER');
     expect(campaignOverviewEyebrow({ green_hand_quest_accepted: true })).toBe('YOUR NEXT CHAPTER');
   });
@@ -79,6 +80,11 @@ describe('campaignSpineProgress', () => {
       caldus_warden_victory_reported: true,
     });
     expect(progress.phaseKey).toBe('Spine phase: Green Hand war');
+  });
+
+  it('shows the Caldus handoff phase after the Warden falls but before the report', () => {
+    const progress = campaignSpineProgress({ chapter_one_complete: true });
+    expect(progress.phaseKey).toBe('Spine phase: Return to Caldus');
   });
 });
 

@@ -211,8 +211,7 @@ export function chapterOneQuestProgress(
 /** Overview banner eyebrow — Chapter One vs post–Bell Warden continuation (Green Hand / Echo Ward). */
 export function campaignOverviewEyebrow(flags: Record<string, boolean> = {}): string {
   if (
-    flags.chapter_one_complete
-    || flags.caldus_warden_victory_reported
+    flags.caldus_warden_victory_reported
     || hasPostBellProgress(flags)
   ) {
     return 'YOUR NEXT CHAPTER';
@@ -237,8 +236,10 @@ export function campaignSpineProgress(
     phaseKey = 'Spine phase: Pilgrim epilogue';
   } else if (flags.green_hand_campaign_complete || flags.echo_ward_quest_accepted) {
     phaseKey = 'Spine phase: Echo Ward';
-  } else if (flags.chapter_one_complete || flags.caldus_warden_victory_reported) {
+  } else if (flags.caldus_warden_victory_reported) {
     phaseKey = 'Spine phase: Green Hand war';
+  } else if (flags.chapter_one_complete) {
+    phaseKey = 'Spine phase: Return to Caldus';
   }
   const ratio = total > 0 ? done / total : 0;
   return { done, total, phaseKey, ratio };
