@@ -42,7 +42,7 @@ flowchart TD
   CLASSIFY --> ONEPUSH
   ONEPUSH -->|code push| CONTRACTS
   CLASSIFY -->|docs_only=true| DOCS_CONTRACTS
-  ONEPUSH -->|skipped if docs_only| CONTRACTS
+  ONEPUSH -->|skipped if docs_only| DOCS_CONTRACTS
   CONTRACTS --> MATRIX
   CLASSIFY -->|code push| E2EDEPS
   E2EDEPS -->|E2E only| MATRIX
@@ -82,6 +82,10 @@ flowchart TD
 **Contracts bundle** (representative): harness validate, `backend-surface`, coordinator fixture validate, pytest including `test_agent_gates`, `test_ci_autoadvance_execution_sequence`, `test_one_push_policy`, journey/harness contract tests, and **Chapter One game-design gates** (§7 below). It is deliberately skipped for a docs-only push. `docs-contracts` still checks the documentation invariants, docs-buffer policy, and ruleset authority without installing or running the product/harness bundle. The E2E matrix is deliberately not downstream of the product bundle: `e2e-deps` validates the E2E harness and restores the pinned Python/Node installation cache, so Playwright can start while contracts finish. Promotion still requires `contracts`, all backend/frontend jobs, and every E2E shard on code pushes. The PostgreSQL runtime-image proof is a separate `runtime-image-proof` job started in parallel with the Postgres pytest layer. It keeps its ECR/Docker Hub retry path and uses separate BuildKit GitHub-cache scopes for the API and frontend images; cache export is best-effort, so a cache outage cannot turn into a false product failure. Promotion requires both jobs.
 
 **Concurrency:** `cancel-in-progress: true` on **`agent/nightly-development`** (avoid queue jams); `false` on **`main`**. **No fast-only nightly CI** — nightly and main share the full gate in `.github/workflows/ci.yml` (code pushes).
+
+### 2.1 Measured E2E wall time
+
+Do not treat the whole workflow wall time as the duration of the Chapter One spine. In the green run #2185, the primary same-hero spine was **131 s**, the critical Chapter One shard **177 s**, and the alternate journey shard **184 s**. Those shards already ran in parallel; the remaining workflow wall time came from the slowest concurrent shard plus GitHub runner availability and the backend/Postgres jobs. When a run looks like an eleven-minute wait, inspect the exact job's `Total duration` and queue timestamps first. Raising a journey timeout without that evidence only hides the real bottleneck.
 
 ---
 
