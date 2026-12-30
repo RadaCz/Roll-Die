@@ -54,6 +54,31 @@ def test_spell_onboarding_copy_cs_uses_canonical_diacritics():
     ) == "Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádný slot se nespotřebuje."
 
 
+def test_common_chapter_copy_cs_matches_frontend_wording():
+    expected = {
+        "Buy healing potion": "Koupit léčivý lektvar",
+        "Buy narrator credits": "Koupit kredity vypravěče",
+        "Defeat the Bell Warden": "Poraz Strážce zvonu",
+        "Drink a healing potion": "Vypij léčivý lektvar",
+        "Give your story a tone": "Vyber tón příběhu",
+        "Hard": "Těžká",
+        "Head to": "Směr:",
+        "Healing potion": "Léčivý lektvar",
+        "Open spell rules reference": "Otevřít pravidla kouzel",
+        "Opening share…": "Otevírám sdílení…",
+        "Search the area for tracks or loot": "Hledej stopy nebo kořist",
+        "Sharing is not available in this browser": "Sdílení v tomto prohlížeči není k dispozici",
+        "Shield or buckler. Extra protection when equipped.": "Štít nebo pavéza — další ochrana, když je vybaven.",
+        "The narrator is writing…": "Vypravěč píše…",
+        "The shrine bell is home and the Bell Warden is defeated.": "Chrámový zvon je doma a Strážce zvonu padl.",
+        "Use potion": "Použít lektvar",
+        "disadvantage_next_attack": "Nevýhoda na další útok",
+        "paralyzed": "Paralýza",
+    }
+    for source, translation in expected.items():
+        assert display_ui_chip_label(source, "cs") == translation
+
+
 def test_chapter_relic_item_labels_cs():
     assert display_item("Muted brass dust", "cs") == "ztlumený mosazný prach"
     assert display_item("spark residue", "cs") == "jiskrový zbytek"
