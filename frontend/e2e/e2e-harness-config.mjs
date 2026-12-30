@@ -417,11 +417,11 @@ export const CRITICAL_PHASES = [
  * Do not fold back into regression (wall-clock).
  */
 export const JOURNEY_SPINE_PHASES = [
-  dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0', '--grep=^continuous same hero:'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0', '--grep=continuous same hero:'),
   dedicatedSpecPhase(
     DEDICATED_SPECS.campaignContinuousSameHeroClean,
     '--retries=0',
-    '--grep=^clean first run:',
+    '--grep=clean first run:',
   ),
 ];
 const JOURNEY_SPINE_ALL_PHASES = [
