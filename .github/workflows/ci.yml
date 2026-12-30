@@ -104,7 +104,9 @@ jobs:
         run: python -m pip install --require-hashes -r requirements-docs.lock
       - name: Validate documentation contracts
         run: |
-          python -m pytest tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_ruleset_authority_contract.py -q
+          # Keep docs-only CI independent from the product test conftest; these
+          # contracts read repository files and do not need API/database setup.
+          python -m pytest tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_ruleset_authority_contract.py -q --confcutdir=docs
 
   contracts:
     name: contract gates
