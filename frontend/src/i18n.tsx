@@ -3418,6 +3418,35 @@ const cs: Record<string, string> = {
   'User not found': 'Uživatel nenalezen.',
   'Invalid Telegram credentials:': 'Neplatné Telegram přihlášení:',
   'Unknown narrator tier.': 'Neznámá úroveň vypravěče.',
+  'Echo Ward charge': 'Úkol s Ozvěnovou stráží',
+  'Echo warning charm': 'Ozvěnový varovný amulet',
+  'Ferry rumormonger': 'Trhovec s fámami o přívozu',
+  'Green Hand brass proof': 'Důkaz o mosazi Zelené ruky',
+  'Green Hand brass war': 'Mosazná válka Zelené ruky',
+  'Pilgrim warning chain': 'Poutnický řetězec varování',
+  'Vault of Echoes': 'Komnata ozvěn',
+  'shrine goods ledger': 'Účetní kniha svatynního zboží',
+  'muted brass dust': 'ztlumený mosazný prach',
+  'Green Hand collapse hit the Bandit Camp — cut a brass deal, pay heat gold, or fight before the river silt wakes.':
+    'Kolaps Zelené ruky zasáhl Tábor loupežníků — domluv mosazný obchod, zaplať táborové výpalné, nebo bojuj, než se probudí říční bahno.',
+  'Kobold scavengers guard Green Hand brass in the Underground River silt — bargain once, buy them off, recover shrine seals for Caldus, or fight.':
+    'Koboldí sběrači střeží mosaz Zelené ruky v bahně Podzemní řeky — jednou smlouvej, zaplať jim, získej svatynní pečeti pro Calduse, nebo bojuj.',
+  'Rogues at fifth rank weaponize the claw grease you memorized — sting the hawker behind Nib\'s fence before fake ferry fright taxes pilgrims again.':
+    'Tuláci na páté úrovni využijí mastnotu z drápů, kterou sis zapamatoval — odhal kramáře za Nibovým plotem, než falešný strach z přívozu znovu zdaní poutníky.',
+  'The Broken Moon Wharf holds Green Hand crate seals under Sera\'s pier mark. Investigate the seals, negotiate, pay hush, or fight — Caldus wants that proof next.':
+    'Molo zlomeného měsíce ukrývá pečeti beden Zelené ruky pod Serinou značkou. Prozkoumej pečeti, vyjednávej, zaplať za mlčení, nebo bojuj — Caldus chce tento důkaz jako další.',
+  'Vex still hides north brass manifests behind stacked bells. Investigate again, pay his hush gold, talk him down, or break his enforcers — then take proof to Caldus at the shrine.':
+    'Vex stále skrývá severní mosazné manifesty za hromadou zvonů. Prozkoumej je znovu, zaplať za mlčení, přemluv ho, nebo zlom jeho ozbrojence — pak odnes důkaz Caldusovi do svatyně.',
+  'You chose binding over silence — talk to Caldus at the shrine; the returned bell still carries the warning steel would have killed.':
+    'Zvolil jsi spoutání místo umlčení — promluv si s Caldusem ve svatyni; vrácený zvon stále nese varování, které by ocel zabila.',
+  'You copied Vex\'s north brass manifests. Return to the Shrine of the Forgotten and report to Caldus — standing, deals, and the wharf tip follow the proof.':
+    'Opsal jsi Vexovy severní mosazné manifesty. Vrať se do Svatyně zapomenutých a podej zprávu Caldusovi — postavení, dohody a tip na molo se odvíjejí od důkazu.',
+  'You copied the broken-moon crate seals at the pier. Caldus at the Shrine of the Forgotten needs them before camp runners price your silence.':
+    'Opsal jsi pečeti beden zlomeného měsíce na přístavišti. Caldus ve Svatyni zapomenutých je potřebuje dřív, než táboroví běžci ocení tvé mlčení.',
+  'You swore to face the Echo Ward — travel through the Sunken Corridor to the Forgotten Crypt, study the haunt, disarm its glyph, then bind or silence the echo (not another hush-gold beat).':
+    'Přísahal jsi, že se postavíš Ozvěnové stráži — projdi Potopenou chodbou do Zapomenuté krypty, prostuduj přízrak, zneškodni jeho glyf a pak ozvěnu spoutej nebo umlč (nejde o další úplatek za mlčení).',
+  'You traded the ledger to Nib for the bell — Bell Chorus coaching from those pages is no longer available.':
+    'Vyměnil jsi účetní knihu s Nibem za zvon — rady ke Sboru zvonů z těch stran už nejsou dostupné.',
 };
 
 interface I18nValue {
@@ -3439,6 +3468,12 @@ const LEVEL_GATE_PLACE_CS: Record<string, string> = {
 
 /** Localize authored Green Hand objective prose with variable toll amounts. */
 export function translateDynamicCs(text: string): string | undefined {
+  const ledgerTail = '. Present the ledger to Caldus at the Shrine when you are ready.';
+  if (text.endsWith(ledgerTail)) {
+    const base = text.slice(0, -ledgerTail.length);
+    const localizedBase = cs[base] ?? base;
+    return `${localizedBase} Předlož knihu Caldusovi ve svatyni, až budeš připraven.`;
+  }
   const nibPersuasionFailed = text.match(/^Persuasion failed — (.+)\.$/);
   if (nibPersuasionFailed) {
     const tail = nibPersuasionFailed[1]
@@ -3529,9 +3564,9 @@ export function translateDynamicCs(text: string): string | undefined {
   if (text === 'Bandit runners already refused a brass deal. Fight at the camp — words will not work again.') {
     return 'Banditští běžci už odmítli mosazný obchod. Bojuj v táboře — slova už podruhé nezaberou.';
   }
-  const scavengerLowPurse = text.match(/^Scavengers already refused a bargain and your purse holds only (\d+) gp — recover seals for Caldus or draw steel; the (\d+) gp payoff waits until you have coin\.$/);
+  const scavengerLowPurse = text.match(/^River scavengers already refused a bargain and your purse holds only (\d+) gp — recover seals for Caldus or draw steel; the (\d+) gp payoff waits until you have coin\.$/);
   if (scavengerLowPurse) {
-    return `Sběrači už odmítli smlouvání a v měšci máš jen ${scavengerLowPurse[1]} zl — získej pečeti pro Calduse, nebo tas ocel; odměna ${scavengerLowPurse[2]} zl počká, až budeš mít mince.`;
+    return `Říční sběrači už odmítli smlouvání a v měšci máš jen ${scavengerLowPurse[1]} zl — získej pečeti pro Calduse, nebo tas ocel; odměna ${scavengerLowPurse[2]} zl počká, až budeš mít mince.`;
   }
   const scavengerRefused = text.match(/^River scavengers already refused a bargain\. Pay (\d+) gp, recover seals for Caldus, or fight — words will not work again\.$/);
   if (scavengerRefused) {

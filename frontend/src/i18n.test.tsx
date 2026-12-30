@@ -196,4 +196,27 @@ describe('dynamic Czech UI translations', () => {
       'Rell already refused persuasion and your purse holds only 2 gp — cut the false toll rope with steel; the 8 gp buy-in waits until you have coin.',
     )).toMatch(/v měšci máš jen 2 zl.*vstupní cena 8 zl/);
   });
+
+  it('localizes optional Chronicle titles and composed lead copy', () => {
+    for (const title of [
+      'Echo Ward charge',
+      'Echo warning charm',
+      'Ferry rumormonger',
+      'Green Hand brass proof',
+      'Green Hand brass war',
+      'Pilgrim warning chain',
+      'Vault of Echoes',
+    ]) {
+      expect(translateCs(title), title).not.toBe(title);
+    }
+    expect(translateCs(
+      'You carry proof and the Shrine goods ledger. Confront Nib at the Goblin Market to settle the theft. Present the ledger to Caldus at the Shrine when you are ready.',
+    )).toContain('Předlož knihu Caldusovi ve svatyni');
+    expect(translateCs(
+      'River scavengers already refused a bargain and your purse holds only 3 gp — recover seals for Caldus or draw steel; the 8 gp payoff waits until you have coin.',
+    )).toMatch(/Říční sběrači.*jen 3 zl.*odměna 8 zl/);
+    expect(translateCs(
+      'The Broken Moon Wharf holds Green Hand crate seals under Sera\'s pier mark. Investigate the seals, negotiate, pay hush, or fight — Caldus wants that proof next.',
+    )).toMatch(/Molo zlomeného měsíce.*Serinou značkou/);
+  });
 });
