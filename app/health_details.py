@@ -64,7 +64,10 @@ async def probe_ollama_reachable() -> bool | None:
         async with httpx.AsyncClient(timeout=httpx.Timeout(3.0)) as client:
             response = await client.get(url)
             return response.status_code < 500
-    except httpx.HTTPError:
+    # Health is a fail-safe signal.  In particular, httpx can raise an
+    # ImportError when a configured SOCKS proxy lacks optional support before
+    # a request is even created; that must not turn /health into a 500.
+    except (httpx.HTTPError, ImportError, OSError, ValueError, RuntimeError):
         return False
 
 
