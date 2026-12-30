@@ -223,6 +223,34 @@ function echoWardFaceHint(
   );
 }
 
+function continuationProofHandoff(
+  flags: Record<string, boolean>,
+  nextId: string,
+): Pick<QuestStep, 'label' | 'hint' | 'location'> | null {
+  if (nextId === 'green_hand_adventure_complete' && flags.green_hand_vex_exposed) {
+    return {
+      label: 'Bring brass proof to Caldus',
+      hint: 'You copied Vex\'s manifests — return to the Shrine of the Forgotten and report to Caldus.',
+      location: SHRINE,
+    };
+  }
+  if (nextId === 'broken_moon_wharf_complete' && flags.broken_moon_sera_exposed) {
+    return {
+      label: 'Bring crate seals to Caldus',
+      hint: 'You copied the broken-moon crate seals — report to Caldus at the Shrine of the Forgotten.',
+      location: SHRINE,
+    };
+  }
+  if (nextId === 'river_brass_scavenge_complete' && flags.river_brass_scavenge_recovered) {
+    return {
+      label: 'Bring river seals to Caldus',
+      hint: 'You recovered silt-stained seals — report to Caldus at the Shrine of the Forgotten.',
+      location: SHRINE,
+    };
+  }
+  return null;
+}
+
 /** Play / Quest coaching after Green Hand coda — mirrors Campaign chronicle, no Quests tab required. */
 export function greenHandEchoTransitionCoaching(
   flags: Record<string, boolean> = {},
@@ -436,9 +464,14 @@ export function visibleQuestTimeline(
       location: target.location,
     };
   } else {
-    const echoCoach = greenHandEchoTransitionCoaching(quests, objectiveSource?.location);
-    if (echoCoach) {
-      active = { ...next, ...echoCoach };
+    const proofHandoff = continuationProofHandoff(quests, next.id);
+    if (proofHandoff) {
+      active = { ...next, ...proofHandoff };
+    } else {
+      const echoCoach = greenHandEchoTransitionCoaching(quests, objectiveSource?.location);
+      if (echoCoach) {
+        active = { ...next, ...echoCoach };
+      }
     }
   }
   const packagedOverlay = openingBellCopy(objectiveSource);

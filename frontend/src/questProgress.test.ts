@@ -231,6 +231,67 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/negotiate/i);
   });
 
+  it('hands every recovered brass proof back to Caldus without a stale bargain prompt', () => {
+    const cases: Array<{ flags: Record<string, boolean>; id: string; label: string }> = [
+      {
+        flags: {
+          chapter_one_complete: true,
+          caldus_warden_victory_reported: true,
+          green_hand_quest_accepted: true,
+          green_hand_quest_complete: true,
+          green_hand_courier_met: true,
+          green_hand_north_yard_known: true,
+          green_hand_vex_exposed: true,
+        },
+        id: 'green_hand_adventure_complete',
+        label: 'Bring brass proof to Caldus',
+      },
+      {
+        flags: {
+          chapter_one_complete: true,
+          caldus_warden_victory_reported: true,
+          green_hand_quest_accepted: true,
+          green_hand_quest_complete: true,
+          green_hand_courier_met: true,
+          green_hand_north_yard_known: true,
+          green_hand_adventure_complete: true,
+          broken_moon_wharf_known: true,
+          broken_moon_sera_exposed: true,
+        },
+        id: 'broken_moon_wharf_complete',
+        label: 'Bring crate seals to Caldus',
+      },
+      {
+        flags: {
+          chapter_one_complete: true,
+          caldus_warden_victory_reported: true,
+          green_hand_quest_accepted: true,
+          green_hand_quest_complete: true,
+          green_hand_courier_met: true,
+          green_hand_north_yard_known: true,
+          green_hand_adventure_complete: true,
+          broken_moon_wharf_known: true,
+          broken_moon_wharf_complete: true,
+          green_hand_camp_fallout_known: true,
+          green_hand_camp_fallout_complete: true,
+          river_brass_scavenge_known: true,
+          river_brass_scavenge_recovered: true,
+        },
+        id: 'river_brass_scavenge_complete',
+        label: 'Bring river seals to Caldus',
+      },
+    ];
+
+    for (const scenario of cases) {
+      const { active } = visibleQuestTimeline(scenario.flags);
+      expect(active?.id).toBe(scenario.id);
+      expect(active?.label).toBe(scenario.label);
+      expect(active?.hint).toMatch(/report to Caldus/i);
+      expect(active?.location).toBe('The Shrine of the Forgotten');
+      expect(active?.hint).not.toMatch(/negotiate|pay|fight|bargain/i);
+    }
+  });
+
   it('uses the packaged Nib proof handoff in the core bell objective', () => {
     const { active } = visibleQuestTimeline(
       { bell_quest_accepted: true },
