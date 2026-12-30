@@ -306,7 +306,7 @@ NPC_CALDUS: Final[dict[str, tuple[str, ...]]] = {
         "Vrátil jste nám kus naší víry.",
     ),
     "vault": (
-        "Pod námi je Komnata ozvěn. A v ní Strážce zvonu. Buďte opatrný.",
+        "Pod námi je Komnata ozvěn. A v ní Strážce zvonu. Dávej pozor.",
         "Cesta ke Komnatě ozvěn vede skrz kryptu — buďte připraven.",
         "Strážce zvonu čeká hlouběji; cestu vám teď mohu naznačit.",
         "Komnata ozvěn skrývá nebezpečí — postupujte tiše a s rozvahou.",
@@ -344,7 +344,7 @@ NPC_MARA: Final[dict[str, tuple[str, ...]]] = {
     "warned": (
         "Už jsem tě varovala. Voda si pamatuje.",
         "Drž se varování — po proudu to není bezpečnější.",
-        "Slyšela jsi mě. Teď je na tobě, jestli půjdeš dál.",
+        "Už víš, co jsem říkala. Teď je na tobě, jestli půjdeš dál.",
         "Neptám se znovu. Víš, co jde po vodě.",
     ),
     "impressed": (

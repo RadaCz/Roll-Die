@@ -69,6 +69,13 @@ def test_ac17_1_npc_voice_pools_have_four_variants():
             assert len(variants) >= 4, f"NPC pool {rel} má jen {len(variants)} variant"
 
 
+def test_ac17_1_chapter_one_npc_lines_are_player_gender_neutral():
+    assert "Buďte opatrný." not in NPC_CALDUS["vault"]
+    assert any("Dávej pozor." in line for line in NPC_CALDUS["vault"])
+    assert "Slyšela jsi mě." not in NPC_MARA["warned"]
+    assert any("Už víš" in line for line in NPC_MARA["warned"])
+
+
 def test_ac17_1_deterministic_choose_with_seed():
     options = BATTLE_CATEGORIES["B2"]
     ctx_a = _ctx(events=("Attack roll: 10 vs AC 12 — hit.",), action="útok")
