@@ -125,17 +125,17 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
       name: /Apply spellbook choices|Potvrdit kouzla v grimoáru/i,
     });
     const spellChoiceSignature = async () => {
-      // Applying a spellbook can immediately surface the next level-up
-      // confirmation. That is a valid state transition even when the stale
-      // choice card has not unmounted yet, so stop polling the old spell
-      // signature as soon as the new level-up is visible.
-      if (await levelUpDialog.isVisible().catch(() => false)) return 'level-up';
       if (!(await abilityChoice.isVisible().catch(() => false))) return 'closed';
+      // Consecutive queued wizard choices can expose the same number of
+      // slots and even the same spell list. Include the authored level/title
+      // so applying one choice is still observable when the next card has an
+      // otherwise identical shape.
+      const levelTitle = (await abilityChoice.locator('h2').textContent().catch(() => '')) ?? '';
       const progressText = (await growthOverlay.locator('.ability-choice-progress').textContent().catch(() => '')) ?? '';
       const options = await abilityChoice.locator('button[data-spell]').evaluateAll(buttons =>
         buttons.map(button => `${button.getAttribute('data-spell')}:${button.getAttribute('aria-pressed')}`).join('|'),
       );
-      return `${progressText}::${options}`;
+      return `${levelTitle}::${progressText}::${options}`;
     };
     let resolvedSpellChoice = false;
     // A single saved-XP response can immediately surface the next wizard
