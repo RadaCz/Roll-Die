@@ -15,6 +15,7 @@ import {
   fetchCharacterEvents,
   fetchCharacterState,
   journalHasResolutionBeat,
+  syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeBellQuestViaUi,
@@ -29,8 +30,10 @@ import {
   apiTelegramToken,
   completeCharacterWizard,
   mockTelegramWebApp,
+  playStreamResponse,
   reloadAndSyncTelegramToken,
   signedTelegramInitData,
+  waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -155,6 +158,32 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     ).toBeTruthy();
     phase('evidence');
 
+    // The emptied camp is part of the same player path: the stash should be
+    // discoverable in Scene Context, and its crafting material must be real
+    // inventory state before the hero leaves for Caldus.
+    await syncPlayScreen(page);
+    const stashChip = page.locator('[data-interaction-id="bandit.search_captain_stash"]');
+    if (await stashChip.isVisible().catch(() => false)) {
+      const stashStream = playStreamResponse(page);
+      await stashChip.click();
+      await stashStream;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      await submitAdventureAction(page, "search the captain's abandoned stash");
+    }
+    await expect.poll(async () => {
+      const stashState = await fetchCharacterState(request, token, characterId!);
+      return Boolean(
+        stashState.quest_flags?.bandit_captain_stash_looted
+          && stashState.inventory?.some(item => /green shard/i.test(String(item))),
+      );
+    }, { timeout: 30_000 }).toBe(true);
+    await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
+      /green shard|zelený střep/i,
+      { timeout: 45_000 },
+    );
+    phase('crafting-stash');
+
     const events = await fetchCharacterEvents(request, token, characterId!, 100);
     const skillSuccess = journalHasResolutionBeat(events, BANDIT_SOCIAL_SKILL_SUCCESS_BEAT);
     expect(
@@ -198,6 +227,7 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     expect(reloaded.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(reloaded.quest_flags?.vault_briefed_bandits).toBe(true);
     expect(reloaded.inventory?.some((item) => /shrine goods ledger/i.test(String(item)))).toBeTruthy();
+    expect(reloaded.inventory?.some((item) => /green shard/i.test(String(item)))).toBeTruthy();
     await expect(page.locator('[data-interaction-id="corridor.press_vault_chorus_tip"]')).toBeVisible({
       timeout: 20_000,
     });

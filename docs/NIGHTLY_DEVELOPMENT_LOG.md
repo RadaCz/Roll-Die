@@ -926,3 +926,8 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - The event tells the player what the shard is for: five greens still fuse into a catalog item, while one green plus the first shadow's `spark residue` can imbue a carried weapon. The stash flag, inventory row, and shard survive reload and a second search is idempotent.
 - Proof: `tests/test_bandit_leave_return_stash.py`, `frontend/src/i18n/gameDisplay.test.ts`. Playwright and Telegram WebView remain external evidence, not claimed here.
 
+## 2026-12-30 — The organic Bandit path now proves the stash in Play
+
+- The existing no-seed `bandit-camp-open-intent.spec.ts` journey now searches the captain's stash through the Mini App after earning shrine evidence, asserts the Green shard in the journal and inventory, and checks that the shard remains after the existing reload step.
+- The E2E contract typechecks. The local runner was not executed here because this workspace has no safe `.venv-e2e` Python; exact CI remains the authoritative browser-run proof. Telegram WebView is still external evidence.
+
