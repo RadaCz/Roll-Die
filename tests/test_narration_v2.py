@@ -12,6 +12,21 @@ def test_infer_talk_scene_for_caldus_dialogue():
     assert kind == "talk"
 
 
+def test_infer_explore_scene_for_cellar_inspect_and_listen():
+    inspect = infer_scene_kind(
+        "inspect the stone panel",
+        ("Scratches ring a heavy stone panel set into the wall.",),
+        in_combat=False,
+    )
+    listen = infer_scene_kind(
+        "poslouchám u spáry",
+        ("You pause to watch and listen.",),
+        in_combat=False,
+    )
+    assert inspect == "explore"
+    assert listen == "explore"
+
+
 def test_short_term_beats_exclude_mechanics_block():
     journal = "Caldus nods slowly.\n\nCharisma check: 14 vs DC 12 — success."
     beats = narration_beats_from_journal([journal])

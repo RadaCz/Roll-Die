@@ -13,6 +13,10 @@ _TALK = re.compile(
     re.IGNORECASE,
 )
 _REST = re.compile(r"\b(rest|sleep|odpocin|odpocinej|spat)\b", re.IGNORECASE)
+_EXPLORE = re.compile(
+    r"\b(inspect|examine|listen|search|look|watch|prohl[eé]d\w*|poslouch\w*|prozkoum\w*|hledej|pod[ií]v\w*)\b",
+    re.IGNORECASE,
+)
 
 
 def infer_scene_kind(
@@ -47,6 +51,11 @@ def infer_scene_kind(
         return "travel"
     if _TALK.search(action):
         return "talk"
-    if "exploration roll" in joined or "look around" in action.casefold():
+    if (
+        "exploration roll" in joined
+        or "look around" in action.casefold()
+        or "new discovery" in joined
+        or _EXPLORE.search(action)
+    ):
         return "explore"
     return "general"
