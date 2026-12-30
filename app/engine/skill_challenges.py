@@ -493,7 +493,8 @@ def _is_captain_stash_search(folded: str) -> bool:
 def try_bandit_captain_stash(character, action: str) -> TurnResult | None:
     """Leave/return payoff: after the ledger is taken, the emptied camp still hides a stash.
 
-    Gold plus an optional Bell Chorus rhythm scrap — vault prep without a second Caldus trip.
+    Gold, a green crafting shard, plus an optional Bell Chorus rhythm scrap —
+    vault prep and a reachable first enchantment without a second Caldus trip.
     """
     if character.location != BANDIT_CAMP or character.in_combat:
         return None
@@ -521,6 +522,7 @@ def try_bandit_captain_stash(character, action: str) -> TurnResult | None:
 
     from app.campaign_facts import record_fact_for_quest_flag
     from .chapter_one_prep import FLAG_CAMP_CHORUS_TIP, chorus_prep_active
+    from .equipment import add_carried_item, GREEN_SHARD_LABEL
 
     flags[FLAG_CAPTAIN_STASH_LOOTED] = True
     character.gold += CAPTAIN_STASH_GOLD_GP
@@ -528,7 +530,10 @@ def try_bandit_captain_stash(character, action: str) -> TurnResult | None:
     events = [
         "Returning to the emptied drill-yard, you pry open a false bottom in the captain's cot.",
         f"You take {CAPTAIN_STASH_GOLD_GP} gp from a cloth wrap.",
+        "A green shard rests under the coins. Five green shards can become a catalog item; "
+        "one green shard and a shadow's spark residue can imbue a weapon you already carry.",
     ]
+    add_carried_item(character, GREEN_SHARD_LABEL)
     if not chorus_prep_active(flags):
         flags[FLAG_CAMP_CHORUS_TIP] = True
         record_fact_for_quest_flag(character, FLAG_CAMP_CHORUS_TIP)

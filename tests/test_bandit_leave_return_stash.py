@@ -30,14 +30,21 @@ def test_return_stash_grants_gold_chorus_tip_and_reloads(monkeypatch):
     assert hero.quest_flags.get(FLAG_CAPTAIN_STASH_LOOTED)
     assert hero.quest_flags.get(FLAG_CAMP_CHORUS_TIP)
     assert hero.gold == gold_before + CAPTAIN_STASH_GOLD_GP
+    assert hero.inventory.count("Green shard") == 1
     assert chorus_prep_active(hero.quest_flags)
     assert any("chorus" in line.casefold() for line in result.events)
+    assert any("green shard" in line.casefold() for line in result.events)
 
     payload = encode_character_state(asdict(hero))
     restored = load_character_state(decode_character_state(payload))
     assert restored.quest_flags.get(FLAG_CAPTAIN_STASH_LOOTED)
     assert restored.quest_flags.get(FLAG_CAMP_CHORUS_TIP)
     assert chorus_prep_active(restored.quest_flags)
+    assert restored.inventory.count("Green shard") == 1
+
+    again, _ = game.resolve_action(restored, "search the captain's abandoned stash", None)
+    assert not again.state_changed
+    assert restored.inventory.count("Green shard") == 1
 
     for _ in range(3):
         game._grant_xp(restored, 100)
