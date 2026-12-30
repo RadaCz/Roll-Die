@@ -76,6 +76,18 @@ describe('dynamic Czech UI translations', () => {
     );
   });
 
+  it('localizes refused Green Hand bargain cards with variable prices', () => {
+    expect(translateDynamicCs(
+      'Sera already refused persuasion and your purse holds only 3 gp — investigate the crate seals or draw steel; the 8 gp hush waits until you have coin.',
+    )).toMatch(/Sera už odmítla.*jen 3 zl.*8 zl/);
+    expect(translateDynamicCs(
+      'Bandit runners already refused a brass deal. Pay 12 gp camp heat or fight — words will not work again.',
+    )).toMatch(/Banditští běžci.*12 zl.*bojuj/);
+    expect(translateDynamicCs(
+      'River scavengers already refused a bargain. Recover seals for Caldus or fight — words will not work again.',
+    )).toMatch(/Říční sběrači.*Získej pečeti pro Calduse.*bojuj/);
+  });
+
   it('localizes low-purse Rell objective and optional-lead variants', () => {
     expect(translateDynamicCs(
       'Rell already refused persuasion at Moonbroken Landing. Cut the false toll rope with steel — the 8 gp buy-in waits until you have coin.',

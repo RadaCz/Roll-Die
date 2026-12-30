@@ -3446,6 +3446,39 @@ export function translateDynamicCs(text: string): string | undefined {
   if (lowPurse) {
     return `Vex už odmítl přesvědčování a v měšci máš jen ${lowPurse[1]} zl — prozkoumej severní mosazné manifesty, nebo tas ocel; ticho za ${lowPurse[2]} zl počká, až budeš mít mince.`;
   }
+  const seraLowPurse = text.match(/^Sera already refused persuasion and your purse holds only (\d+) gp — investigate the crate seals or draw steel; the (\d+) gp hush waits until you have coin\.$/);
+  if (seraLowPurse) {
+    return `Sera už odmítla přesvědčování a v měšci máš jen ${seraLowPurse[1]} zl — prozkoumej pečeti beden, nebo tas ocel; mlčení za ${seraLowPurse[2]} zl počká, až budeš mít mince.`;
+  }
+  const seraRefused = text.match(/^Sera already refused persuasion at the pier\. Pay (\d+) gp crate hush, investigate the seals, or fight — words will not work again\.$/);
+  if (seraRefused) {
+    return `Sera už u mola odmítla přesvědčování. Zaplať ${seraRefused[1]} zl za mlčení u bedny, prozkoumej pečeti, nebo bojuj — slova už podruhé nezaberou.`;
+  }
+  if (text === 'Sera already refused persuasion at the pier. Investigate the crate seals or fight — words will not work again.') {
+    return 'Sera už u mola odmítla přesvědčování. Prozkoumej pečeti beden, nebo bojuj — slova už podruhé nezaberou.';
+  }
+  const banditLowPurse = text.match(/^Bandit runners already refused a brass deal and your purse holds only (\d+) gp — fight at the camp or wait until you have (\d+) gp heat gold\.$/);
+  if (banditLowPurse) {
+    return `Banditští běžci už odmítli mosazný obchod a v měšci máš jen ${banditLowPurse[1]} zl — bojuj v táboře, nebo počkej na ${banditLowPurse[2]} zl výpalného.`;
+  }
+  const banditRefused = text.match(/^Bandit runners already refused a brass deal\. Pay (\d+) gp camp heat or fight — words will not work again\.$/);
+  if (banditRefused) {
+    return `Banditští běžci už odmítli mosazný obchod. Zaplať ${banditRefused[1]} zl táborového výpalného, nebo bojuj — slova už podruhé nezaberou.`;
+  }
+  if (text === 'Bandit runners already refused a brass deal. Fight at the camp — words will not work again.') {
+    return 'Banditští běžci už odmítli mosazný obchod. Bojuj v táboře — slova už podruhé nezaberou.';
+  }
+  const scavengerLowPurse = text.match(/^Scavengers already refused a bargain and your purse holds only (\d+) gp — recover seals for Caldus or draw steel; the (\d+) gp payoff waits until you have coin\.$/);
+  if (scavengerLowPurse) {
+    return `Sběrači už odmítli smlouvání a v měšci máš jen ${scavengerLowPurse[1]} zl — získej pečeti pro Calduse, nebo tas ocel; odměna ${scavengerLowPurse[2]} zl počká, až budeš mít mince.`;
+  }
+  const scavengerRefused = text.match(/^River scavengers already refused a bargain\. Pay (\d+) gp, recover seals for Caldus, or fight — words will not work again\.$/);
+  if (scavengerRefused) {
+    return `Říční sběrači už odmítli smlouvání. Zaplať ${scavengerRefused[1]} zl, získej pečeti pro Calduse, nebo bojuj — slova už podruhé nezaberou.`;
+  }
+  if (text === 'River scavengers already refused a bargain. Recover seals for Caldus or fight — words will not work again.') {
+    return 'Říční sběrači už odmítli smlouvání. Získej pečeti pro Calduse, nebo bojuj — slova už podruhé nezaberou.';
+  }
   const seraQuote = text.match(/^Sera names crate hush: (\d+) gp\. Say you pay if you agree\.$/);
   if (seraQuote) {
     return `Sera určí cenu za mlčení u bedny: ${seraQuote[1]} zl. Řekni, že zaplatíš, pokud souhlasíš.`;
