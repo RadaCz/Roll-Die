@@ -143,10 +143,32 @@ function continuationStepDone(id: string, flags: Record<string, boolean>): boole
     case 'echo_ward_complete':
       return Boolean(flags.echo_ward_complete);
     case 'chapter_two_pilgrim_epilogue':
-      return Boolean(flags.waterway_river_ledger_closed);
+      return waterwayContinuationComplete(flags);
     default:
       return Boolean(flags[id]);
   }
+}
+
+/** Mirrors the engine's terminal predicate for the existing post-Echo river arc. */
+function waterwayContinuationComplete(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.waterway_river_ledger_closed
+      && flags.green_hand_campaign_complete
+      && flags.echo_ward_complete
+      && flags.silt_heart_echo_settled
+      && flags.waterway_market_gossip_sealed
+      && flags.waterway_silt_breach_complete
+      && flags.waterway_ferry_quiet_standing_acknowledged
+      && flags.waterway_ferry_rumormonger_stung
+      && flags.waterway_brass_invent_scheme_done
+      && flags.waterway_pilgrim_fear_named
+      && flags.waterway_post_brass_fence_cased
+      && flags.waterway_post_brass_buyers_read
+      && (
+        flags.waterway_ferry_lantern_hung
+        || flags.waterway_ferry_lantern_refused
+      ),
+  );
 }
 
 function isContinuationStep(id: string, steps: QuestStep[]): boolean {

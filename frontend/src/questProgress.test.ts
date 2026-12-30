@@ -187,7 +187,7 @@ describe('visibleQuestTimeline', () => {
     expect(active?.label).not.toMatch(/pilgrim river epilogue/i);
   });
 
-  it('shows packaged objective after continuation spine is complete', () => {
+  it('shows packaged objective after the continuation spine is terminal', () => {
     const { active } = visibleQuestTimeline(
       {
         chapter_one_complete: true,
@@ -208,6 +208,15 @@ describe('visibleQuestTimeline', () => {
         waterway_river_ledger_closed: true,
         waterway_pilgrim_watch_complete: true,
         soft_ledger_silt_crossing_hush: true,
+        waterway_market_gossip_sealed: true,
+        waterway_silt_breach_complete: true,
+        waterway_ferry_quiet_standing_acknowledged: true,
+        waterway_ferry_rumormonger_stung: true,
+        waterway_brass_invent_scheme_done: true,
+        waterway_pilgrim_fear_named: true,
+        waterway_post_brass_fence_cased: true,
+        waterway_post_brass_buyers_read: true,
+        waterway_ferry_lantern_hung: true,
       },
       undefined,
       {
@@ -218,6 +227,43 @@ describe('visibleQuestTimeline', () => {
     );
     expect(active?.label).toMatch(/Soft Ledger hush/i);
     expect(active?.hint).toMatch(/Nib/i);
+  });
+
+  it('keeps the river continuation open after the ledger until the lantern choice', () => {
+    const { steps, next } = chapterOneQuestProgress({
+      chapter_one_complete: true,
+      caldus_warden_victory_reported: true,
+      green_hand_campaign_complete: true,
+      echo_ward_complete: true,
+      silt_heart_echo_settled: true,
+      waterway_river_ledger_closed: true,
+    });
+    const epilogue = steps.find(step => step.id === 'chapter_two_pilgrim_epilogue');
+    expect(epilogue?.status).toBe('open');
+    expect(next?.id).toBe('chapter_two_pilgrim_epilogue');
+  });
+
+  it('closes the river continuation only after the lantern decision', () => {
+    const { steps, next } = chapterOneQuestProgress({
+      chapter_one_complete: true,
+      caldus_warden_victory_reported: true,
+      green_hand_campaign_complete: true,
+      echo_ward_complete: true,
+      silt_heart_echo_settled: true,
+      waterway_river_ledger_closed: true,
+      waterway_market_gossip_sealed: true,
+      waterway_silt_breach_complete: true,
+      waterway_ferry_quiet_standing_acknowledged: true,
+      waterway_ferry_rumormonger_stung: true,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_fence_cased: true,
+      waterway_post_brass_buyers_read: true,
+      waterway_ferry_lantern_refused: true,
+    });
+    const epilogue = steps.find(step => step.id === 'chapter_two_pilgrim_epilogue');
+    expect(epilogue?.status).toBe('done');
+    expect(next).toBeNull();
   });
 
   it('does not resurrect the opening bell objective for a post-bell save', () => {
@@ -235,7 +281,8 @@ describe('visibleQuestTimeline', () => {
         objective_location: 'The Shrine of the Forgotten',
       },
     );
-    expect(active).toBeNull();
+    expect(active?.id).toBe('chapter_two_pilgrim_epilogue');
+    expect(active?.label).not.toMatch(/shrine bell|cellar|warden fell/i);
   });
 
   it('prefers ScenePackage objective copy over the cellar fallback', () => {
