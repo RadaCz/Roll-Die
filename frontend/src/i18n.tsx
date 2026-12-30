@@ -843,6 +843,14 @@ const cs: Record<string, string> = {
     'Caldus pojmenoval Ozvěnovou stráž — zeptej se ho ve svatyni a pak sestup do Zapomenuté krypty.',
   'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — svatyně teď v kryptě ukazuje na jinou hrozbu.',
+  'Caldus closed the Green Hand brass war and named you a quiet hand — Nib softens, the shrine bounty is paid, and the pilgrim draught is in your pack.':
+    'Caldus uzavřel mosaznou válku Zelené ruky a označil tě za klidnou ruku — Nib změkne, svatynní odměna je vyplacená a poutnický nápoj máš v batohu.',
+  'Caldus closed the Green Hand brass war after a steel-heavy road — camp heat and market wariness linger, but the false tolls are dead.':
+    'Caldus uzavřel mosaznou válku Zelené ruky po cestě plné oceli — táborové výpalné a nedůvěra trhu trvají, ale falešná mýta jsou mrtvá.',
+  'Caldus closed the Green Hand brass war on a mixed ledger — quiet deals and steel both show in shrine standing and the bounty he paid.':
+    'Caldus uzavřel mosaznou válku Zelené ruky se smíšenou účetní knihou — klidné dohody i ocel se odrážejí v postavení u svatyně a vyplacené odměně.',
+  'Caldus closed the Green Hand brass war — false tolls and shrine-brass smuggling end at the river.':
+    'Caldus uzavřel mosaznou válku Zelené ruky — falešná mýta a pašování svatynní mosazi končí u řeky.',
   'Rell folded at the Moonbroken Landing — the false toll went quiet without steel.':
     'Rell na Přístavišti zlomeného měsíce ustoupil — falešné mýto utichlo bez oceli.',
   'You paid Rell\'s Green Hand toll to buy a quiet passage at the Landing.':
