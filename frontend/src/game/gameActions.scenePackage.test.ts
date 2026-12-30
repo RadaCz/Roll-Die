@@ -1483,6 +1483,56 @@ describe('playActionChips quest priority contract', () => {
     );
   });
 
+  it('follows each post-brass leftover objective location from the ScenePackage', () => {
+    const graph: LocationReference[] = [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor'] },
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten', 'The Underground River'] },
+      { name: 'The Underground River', connections: ['The Sunken Corridor'] },
+    ];
+    const completedSpine = [
+      'chapter_one_complete',
+      'caldus_warden_victory_reported',
+      'green_hand_quest_accepted',
+      'green_hand_quest_complete',
+      'green_hand_courier_met',
+      'green_hand_north_yard_known',
+      'green_hand_adventure_complete',
+      'broken_moon_wharf_known',
+      'broken_moon_wharf_complete',
+      'green_hand_camp_fallout_known',
+      'green_hand_camp_fallout_complete',
+      'river_brass_scavenge_known',
+      'river_brass_scavenge_complete',
+      'green_hand_coda_ready',
+      'green_hand_campaign_complete',
+      'echo_ward_quest_accepted',
+      'echo_ward_complete',
+      'chapter_two_pilgrim_epilogue',
+    ];
+    const cases = [
+      ['The Goblin Market', 'Ask Mara what pilgrims still fear', 'The Sunken Corridor', 'travel to The Shrine of the Forgotten'],
+      ['The Goblin Market', 'Search for leftover brass buyers', 'The Underground River', 'travel to The Shrine of the Forgotten'],
+      ['The Sunken Corridor', "Case Nib's fence for runner gossip", 'The Goblin Market', 'travel to The Shrine of the Forgotten'],
+    ] as const;
+    for (const [location, label, objectiveLocation, expectedAction] of cases) {
+      const character = stub({
+        location,
+        quest_flags: { chapter_one_complete: true, caldus_warden_victory_reported: true },
+        scene_package: {
+          ...pkgFor(location, []),
+          quest_context: {
+            completed_step_ids: completedSpine,
+            objective_label: label,
+            objective_hint: `Travel to ${objectiveLocation}.`,
+            objective_location: objectiveLocation,
+          },
+        },
+      });
+      expect(resolveQuestTravelAction(character, graph, t)?.action).toBe(expectedAction);
+    }
+  });
+
   const echoLiveGraph: LocationReference[] = [
     { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'] },
     { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },

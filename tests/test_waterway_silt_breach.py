@@ -546,7 +546,7 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert invent is not None and hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
     assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay["objective_label"] == "The brass road is closed"
+    assert overlay["objective_label"] == "Ask Mara what pilgrims still fear"
     assert "Mara" in overlay["objective_hint"]
 
 
@@ -736,7 +736,7 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     assert not any("bounty notice" in line for line in market.events)
 
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay["objective_label"] == "The brass road is closed"
+    assert overlay["objective_label"] == "Ask Mara what pilgrims still fear"
     assert "Mara" in overlay["objective_hint"]
     assert hero.quest_flags.get(FLAG_POST_BRASS_BUYERS_READ)
     assert "search the river" not in overlay["objective_hint"].casefold()
@@ -778,13 +778,18 @@ def test_post_brass_leftover_overlay_points_to_first_unresolved_read():
     hero.location = MARKET
 
     overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara what pilgrims still fear"
     assert overlay["objective_location"] == CORRIDOR
 
     hero.quest_flags[FLAG_PILGRIM_FEAR_NAMED] = True
-    assert chapter_one_objective_overlay(hero)["objective_location"] == RIVER
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Search for leftover brass buyers"
+    assert overlay["objective_location"] == RIVER
 
     hero.quest_flags[FLAG_POST_BRASS_BUYERS_READ] = True
-    assert chapter_one_objective_overlay(hero)["objective_location"] == MARKET
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Case Nib's fence for runner gossip"
+    assert overlay["objective_location"] == MARKET
 
 
 def test_shrine_hides_stale_warden_report_while_breach_report_pending():
