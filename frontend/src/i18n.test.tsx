@@ -48,6 +48,36 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Open settings')).toBe('Otevřít nastavení');
   });
 
+  it('localizes the complete waterway chronicle, not only its active objective', () => {
+    const milestones = [
+      'The pilgrim watch is complete — hear what Nib and the runners whisper at the Goblin Market.',
+      'The Soft Ledger hush reached Nib\'s stall — the crossing now has a quieter market price.',
+      'Nib\'s fence line exposed the wet brass chalk still feeding pilgrim rumors.',
+      'You recovered the wet brass chalk as proof before the rumor could harden.',
+      'Caldus burned the market gossip so pilgrims would stop paying rumor tax.',
+      'The burned chalk revealed claws under the ferry stones.',
+      'You mapped the kobold tunnel beneath the ferry chain.',
+      'You warded the ferry mouth with bound Echo memory instead of feeding the claws coin or steel.',
+      'You hushed the ferry tunnel with stealth and left the kobolds no new story to sell.',
+      'You paid the kobolds to leave the ferry silt alone.',
+      'You fought the kobolds beneath the ferry chain and cleared the crossing by force.',
+      'The ferry silt breach is quiet and the crossing is safe to report.',
+      'Caldus sealed the ferry breach report in the pilgrim ledger.',
+      'You stood watch at the quiet ferry and read what the crossing still feared.',
+      'You exposed the hawker selling false claw rumors at the market.',
+      'You invented a new move after the brass smuggler arc closed.',
+      'Mara named what pilgrims still fear at the ferry.',
+      'You searched the river and mapped the leftover brass buyers.',
+      'You cased Nib\'s fence for the last runner gossip.',
+      'Caldus told you about the snapped ferry lantern and the empty chains.',
+      'You hung a lantern on the ferry hook and left pilgrims a visible crossing.',
+      'You left the ferry lantern unlit, keeping the crossing honest but unsettling.',
+    ];
+    for (const milestone of milestones) {
+      expect(translateCs(milestone)).not.toBe(milestone);
+    }
+  });
+
   it('keeps Chapter One status labels consistent in Czech', () => {
     expect(translateCs('Bell Warden')).toBe('Strážce zvonu');
     expect(translateCs('Bell quest complete')).toBe('Zvonkový úkol splněn');

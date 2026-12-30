@@ -895,6 +895,48 @@ const cs: Record<string, string> = {
     'Mara pojmenovala tišší křídovou cestu k přívozu, když mosaz Zelené ruky stále šeptá u řeky.',
   'Your pilgrim warning chain is complete — shrine blessing, Soft Ledger hush, and Mara\'s ferry chalk still ride the river.':
     'Tvůj poutnický řetězec varování je úplný — požehnání svatyně, ticho Výřezu měkké účetní knihy a Mařina křídová mapa stále putují po řece.',
+  'The Soft Ledger hush reached Nib\'s stall — the crossing now has a quieter market price.':
+    'Ticho z Výřezu měkké účetní knihy dorazilo k Nibovu stánku — přechod teď má klidnější tržní cenu.',
+  'Nib\'s fence line exposed the wet brass chalk still feeding pilgrim rumors.':
+    'Nibova plotová linie odhalila mokrou mosaznou křídu, která stále živila poutnické fámy.',
+  'You recovered the wet brass chalk as proof before the rumor could harden.':
+    'Získal jsi mokrou mosaznou křídu jako důkaz, než mohla fáma zatvrdnout.',
+  'Caldus burned the market gossip so pilgrims would stop paying rumor tax.':
+    'Caldus spálil tržní fámy, aby poutníci přestali platit fámovou daň.',
+  'The burned chalk revealed claws under the ferry stones.':
+    'Spálená křída odhalila pod přívozními kameny drápy.',
+  'You mapped the kobold tunnel beneath the ferry chain.':
+    'Zmapoval jsi koboldí tunel pod přívozním řetězem.',
+  'You warded the ferry mouth with bound Echo memory instead of feeding the claws coin or steel.':
+    'Ochraňoval jsi ústí přívozu svázanou ozvěnovou vzpomínkou, místo abys drápům krmil mince nebo ocel.',
+  'You hushed the ferry tunnel with stealth and left the kobolds no new story to sell.':
+    'Utišil jsi přívozní tunel nenápadností a koboldům nezbyl nový příběh k prodeji.',
+  'You paid the kobolds to leave the ferry silt alone.':
+    'Zaplatil jsi koboldům, aby nechali přívozní bahno na pokoji.',
+  'You fought the kobolds beneath the ferry chain and cleared the crossing by force.':
+    'Bojoval jsi s koboldy pod přívozním řetězem a vyčistil přechod silou.',
+  'The ferry silt breach is quiet and the crossing is safe to report.':
+    'Bahenní průlom u přívozu je tichý a přechod je bezpečné nahlásit.',
+  'Caldus sealed the ferry breach report in the pilgrim ledger.':
+    'Caldus zapečetil hlášení o průlomu u přívozu v poutnické knize.',
+  'You stood watch at the quiet ferry and read what the crossing still feared.':
+    'Držel jsi hlídku u tichého přívozu a zjistil, čeho se přechod stále bojí.',
+  'You exposed the hawker selling false claw rumors at the market.':
+    'Odhalil jsi na trhu kramáře, který prodával falešné fámy o drápech.',
+  'You invented a new move after the brass smuggler arc closed.':
+    'Po uzavření mosazné pašerácké linie jsi vymyslel nový tah.',
+  'Mara named what pilgrims still fear at the ferry.':
+    'Mara pojmenovala, čeho se poutníci u přívozu stále bojí.',
+  'You searched the river and mapped the leftover brass buyers.':
+    'Prohledal jsi řeku a zmapoval zbývající kupce mosazi.',
+  'You cased Nib\'s fence for the last runner gossip.':
+    'Prozkoumal jsi Nibův plot kvůli posledním klepům běžců.',
+  'Caldus told you about the snapped ferry lantern and the empty chains.':
+    'Caldus ti řekl o prasklé přívozní lucerně a prázdných řetězech.',
+  'You hung a lantern on the ferry hook and left pilgrims a visible crossing.':
+    'Zavěsil jsi lucernu na přívozní hák a nechal poutníkům viditelný přechod.',
+  'You left the ferry lantern unlit, keeping the crossing honest but unsettling.':
+    'Nechal jsi přívozní lucernu zhasnutou — přechod zůstal poctivý, ale znepokojivý.',
   'Carry Caldus\'s pilgrim hush-sign to the Soft Ledger — the side door opens paths, not potion discounts.':
     'Dones Caldusův poutnický znak ticha do Výřezu měkké účetní knihy — postranní dveře otevírají cesty, ne slevy na lektvary.',
   'Present the Echo warning charm to Caldus — binding left pilgrims a hum that shrine mercy can still shape.':

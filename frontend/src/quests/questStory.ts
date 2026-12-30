@@ -35,6 +35,32 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'echo_charm_shrine_blessing', messageKey: 'Caldus sealed your Echo warning charm into a pilgrim blessing at the shrine.' },
   { flag: 'soft_ledger_pilgrim_door', messageKey: 'The Soft Ledger opened a pilgrim side door for Caldus\'s hush-sign — a path, not a price cut.' },
   { flag: 'mara_pilgrim_pier_tip', messageKey: 'Mara named the quieter chalk ferry approach when Green Hand brass still whispers at the river.' },
+  // The waterway continuation is a real campaign arc, not an invisible postscript.
+  // Keep its durable milestones in the same chronicle so the player can see the
+  // consequences of the choices they made after Echo Ward.
+  { flag: 'waterway_river_ledger_closed', messageKey: 'Caldus closed the river ledger — walk the pilgrim watch in the Sunken Corridor before market rumors harden.' },
+  { flag: 'waterway_pilgrim_watch_complete', messageKey: 'The pilgrim watch is complete — hear what Nib and the runners whisper at the Goblin Market.' },
+  { flag: 'soft_ledger_silt_market_hush_collected', messageKey: 'The Soft Ledger hush reached Nib\'s stall — the crossing now has a quieter market price.' },
+  { flag: 'waterway_market_fence_line_heard', messageKey: 'Nib\'s fence line exposed the wet brass chalk still feeding pilgrim rumors.' },
+  { flag: 'waterway_fence_chalk_secured', messageKey: 'You recovered the wet brass chalk as proof before the rumor could harden.' },
+  { flag: 'waterway_market_gossip_sealed', messageKey: 'Caldus burned the market gossip so pilgrims would stop paying rumor tax.' },
+  { flag: 'waterway_silt_breach_known', messageKey: 'The burned chalk revealed claws under the ferry stones.' },
+  { flag: 'waterway_silt_breach_scouted', messageKey: 'You mapped the kobold tunnel beneath the ferry chain.' },
+  { flag: 'waterway_silt_breach_warded', messageKey: 'You warded the ferry mouth with bound Echo memory instead of feeding the claws coin or steel.' },
+  { flag: 'waterway_silt_breach_hushed', messageKey: 'You hushed the ferry tunnel with stealth and left the kobolds no new story to sell.' },
+  { flag: 'waterway_silt_breach_paid', messageKey: 'You paid the kobolds to leave the ferry silt alone.' },
+  { flag: 'waterway_silt_breach_fought', messageKey: 'You fought the kobolds beneath the ferry chain and cleared the crossing by force.' },
+  { flag: 'waterway_silt_breach_complete', messageKey: 'The ferry silt breach is quiet and the crossing is safe to report.' },
+  { flag: 'waterway_silt_breach_reported_caldus', messageKey: 'Caldus sealed the ferry breach report in the pilgrim ledger.' },
+  { flag: 'waterway_ferry_quiet_standing_acknowledged', messageKey: 'You stood watch at the quiet ferry and read what the crossing still feared.' },
+  { flag: 'waterway_ferry_rumormonger_stung', messageKey: 'You exposed the hawker selling false claw rumors at the market.' },
+  { flag: 'waterway_brass_invent_scheme_done', messageKey: 'You invented a new move after the brass smuggler arc closed.' },
+  { flag: 'waterway_pilgrim_fear_named', messageKey: 'Mara named what pilgrims still fear at the ferry.' },
+  { flag: 'waterway_post_brass_buyers_read', messageKey: 'You searched the river and mapped the leftover brass buyers.' },
+  { flag: 'waterway_post_brass_fence_cased', messageKey: 'You cased Nib\'s fence for the last runner gossip.' },
+  { flag: 'waterway_ferry_lantern_asked', messageKey: 'Caldus told you about the snapped ferry lantern and the empty chains.' },
+  { flag: 'waterway_ferry_lantern_hung', messageKey: 'You hung a lantern on the ferry hook and left pilgrims a visible crossing.' },
+  { flag: 'waterway_ferry_lantern_refused', messageKey: 'You left the ferry lantern unlit, keeping the crossing honest but unsettling.' },
 ];
 
 export function questLearnedFromFlags(flags: Record<string, boolean> = {}): string[] {

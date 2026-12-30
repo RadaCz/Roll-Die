@@ -129,7 +129,7 @@ describe('QuestChronicle Bell Warden objective', () => {
         } as Character}
       />,
     );
-    expect(screen.getByText(/vyslechni na Gobliním trhu, co šeptají Nib a běžci/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/vyslechni na Gobliním trhu, co šeptají Nib a běžci/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/uzavři říční účetní knihu/i)).not.toBeInTheDocument();
   });
 
@@ -170,6 +170,49 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(body).not.toContain('Rell folded at the Moonbroken Landing');
     expect(body).not.toContain('You swore to face the Echo Ward');
     expect(body).not.toContain('Your pilgrim warning chain is complete');
+  });
+
+  it('shows the full waterway aftermath as learned campaign milestones', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderQuest(
+      <QuestChronicle
+        character={{
+          ...hero(5),
+          location: 'The Goblin Market',
+          quest_flags: {
+            green_hand_campaign_complete: true,
+            echo_ward_complete: true,
+            silt_heart_echo_settled: true,
+            waterway_river_ledger_closed: true,
+            waterway_pilgrim_watch_complete: true,
+            soft_ledger_silt_market_hush_collected: true,
+            waterway_market_fence_line_heard: true,
+            waterway_fence_chalk_secured: true,
+            waterway_market_gossip_sealed: true,
+            waterway_silt_breach_known: true,
+            waterway_silt_breach_scouted: true,
+            waterway_silt_breach_warded: true,
+            waterway_silt_breach_complete: true,
+            waterway_silt_breach_reported_caldus: true,
+            waterway_ferry_quiet_standing_acknowledged: true,
+            waterway_ferry_rumormonger_stung: true,
+            waterway_brass_invent_scheme_done: true,
+            waterway_pilgrim_fear_named: true,
+            waterway_post_brass_buyers_read: true,
+            waterway_post_brass_fence_cased: true,
+            waterway_ferry_lantern_asked: true,
+            waterway_ferry_lantern_hung: true,
+          },
+        } as Character}
+      />,
+    );
+    const body = document.body.textContent ?? '';
+    expect(body).toContain('Caldus spálil tržní fámy');
+    expect(body).toContain('Zmapoval jsi koboldí tunel');
+    expect(body).toContain('Ochraňoval jsi ústí přívozu');
+    expect(body).toContain('Zavěsil jsi lucernu na přívozní hák');
+    expect(body).not.toContain('Caldus burned the market gossip');
+    expect(body).not.toContain('You mapped the kobold tunnel');
   });
 
   it('surfaces living campaign recall on quest continue path', () => {
