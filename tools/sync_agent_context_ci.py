@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sync CI gate status for origin tip into docs/AGENT_CONTEXT.md (harness-ci / docs-rules).
 
-Read-only regarding game code. Safe to run locally or from agent-context-ci-sync.yml after CI test gate completes.
+Read-only regarding game code. Run manually when exact-SHA evidence needs to be recorded after CI test gate completes.
 """
 
 from __future__ import annotations
@@ -146,7 +146,7 @@ def _machine_block(polled_utc: str, tip_short: str, local_short: str, ci_row: st
 | **origin tip (`{BRANCH}`)** | **`{tip_short}`** — see latest commit on branch |
 | **local HEAD** | **`{local_short}`** |
 | **CI (`ci.yml`)** | {ci_row} |
-| **CI row maintainer** | `tools/sync_agent_context_ci.py` + `.github/workflows/agent-context-ci-sync.yml` |
+| **CI row maintainer** | Manual `tools/sync_agent_context_ci.py`; no GitHub workflow runs it. |
 
 Poll: `gh run list --branch {BRANCH} --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
 {_MARKER_END}"""
