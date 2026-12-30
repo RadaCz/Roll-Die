@@ -171,6 +171,34 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('localizes authored wall-carving object labels in the scene context', () => {
+    const character = characterStub({
+      id: 'bell-warden-carving-cs',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: "The Bell Warden's Pit",
+      scene_package: {
+        ...shrinePkg(),
+        scene_id: 'the_bell_wardens_pit.default',
+        location_id: "The Bell Warden's Pit",
+        description_facts: ["The wall carving still warns: the Warden keeps tolls even in death."],
+        objects: [{
+          object_id: 'bell_warden_carving',
+          label: 'Wall carving: Warden keeps tolls · carved',
+          state: 'carved',
+          inspectable: true,
+        }],
+        interactions: [],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} />);
+
+    const context = screen.getByTestId('adventure-scene-context');
+    expect(context).toHaveTextContent('Rytina na stěně: Strážce vybírá mýto');
+    expect(context).not.toHaveTextContent('Wall carving: Warden keeps tolls');
+  });
+
   it('localizes corridor brass-token focal title and silt state for CS', () => {
     const character = characterStub({
       id: 'corridor-brass-cs',

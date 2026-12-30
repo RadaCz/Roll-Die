@@ -47,6 +47,23 @@ describe('formatResolutionStakes', () => {
     );
   });
 
+  it('localizes a skill name when the engine beat has no translated message', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'check',
+          skill: 'Persuasion',
+          dc: 12,
+          success: true,
+          outcome: 'success',
+          roll: { natural: 15, modifier: 2, total: 17 },
+        },
+      ],
+    };
+    expect(formatResolutionStakes(resolution, 'cs')).toBe('Přesvědčování 17 proti ST 12 — úspěch');
+  });
+
   it('surfaces attack roll vs AC when check beats are absent', () => {
     const resolution: TurnResolution = {
       status: 'resolved',

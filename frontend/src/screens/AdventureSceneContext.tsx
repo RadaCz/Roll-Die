@@ -37,6 +37,7 @@ const STATE_LABELS: Record<string, string> = {
   full: 'full',
   empty: 'empty',
   respected: 'respected',
+  carved: 'carved',
   studied: 'studied',
   closed: 'closed',
   loose: 'loose',
@@ -79,6 +80,11 @@ function roughlySameFact(a: string, b: string): boolean {
     if (overlap >= 2) return true;
   }
   return false;
+}
+
+function labelIncludesState(label: string, state?: string | null): boolean {
+  if (!state) return false;
+  return label.toLowerCase().endsWith(`· ${state.toLowerCase()}`);
 }
 
 function SceneContextBody({
@@ -156,8 +162,8 @@ function SceneContextBody({
               return (
                 <li key={object.objectId} className="adventure-scene-object">
                   <div className="adventure-scene-object-copy">
-                    <strong>{t(object.label)}</strong>
-                    {stateKey ? <span>{t(stateKey)}</span> : null}
+                    <strong>{presentFact(object.label)}</strong>
+                    {stateKey && !labelIncludesState(object.label, object.state) ? <span>{t(stateKey)}</span> : null}
                   </div>
                   {object.inspectAction && onAction ? (
                     <button
@@ -315,7 +321,7 @@ export function AdventureSceneContext({
   const focalNpc = view.npcs[0] ?? null;
   // Priority: danger / NPC awaiting talk / sealed object — never restate location name.
   const situationTitle = focalObject
-    ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
+    ? `${localizeFact(focalObject.label, locale, t, campaignRecall)}${focalObject.state && !labelIncludesState(focalObject.label, focalObject.state) ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
     : focalNpc
       ? t(focalNpc.name)
       : null;

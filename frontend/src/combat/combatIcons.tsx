@@ -1,5 +1,3 @@
-import { useI18n } from '../i18n';
-
 export type CombatIconName =
   | 'attack'
   | 'defend'
@@ -157,16 +155,71 @@ export function resolveEnemyPortraitKind(foeType: string, templateKey?: string |
   return 'humanoid';
 }
 
-/** Empty plate. Commissioned foe art is not in the game yet — say so instead of drawing a stand-in. */
-export function EnemyPortraitArt(_props: {
+/** Small, readable in-game portraits that keep combat legible before final illustration assets land. */
+export function EnemyPortraitArt({ foeType, templateKey }: {
   foeType: string;
   templateKey?: string | null;
 }) {
-  const { t } = useI18n();
+  const kind = resolveEnemyPortraitKind(foeType, templateKey);
+  const palette = {
+    goblin: { skin: '#9ac56b', shadow: '#385b32', accent: '#e5c46b' },
+    kobold: { skin: '#c9824c', shadow: '#6f382d', accent: '#f0d18a' },
+    wolf: { skin: '#c4b8aa', shadow: '#635a59', accent: '#e8d5a3' },
+    ghoul: { skin: '#a8c49a', shadow: '#4e6b57', accent: '#d8e6c6' },
+    bandit: { skin: '#bd8b72', shadow: '#513c43', accent: '#d5a95d' },
+    boss: { skin: '#d6b36b', shadow: '#70435b', accent: '#f6df9e' },
+    humanoid: { skin: '#bd8b72', shadow: '#513c43', accent: '#d5a95d' },
+  }[kind];
+
   return (
-    <p className="combat-enemy-portrait-pending" data-testid="combat-enemy-portrait-pending">
-      {t('Final painted art pending')}
-    </p>
+    <svg
+      className="combat-enemy-portrait-art"
+      data-testid="combat-enemy-portrait-art"
+      data-kind={kind}
+      viewBox="0 0 100 120"
+      role="img"
+      aria-label={foeType}
+    >
+      <defs>
+        <linearGradient id={`portrait-${kind}-body`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={palette.accent} stopOpacity="0.92" />
+          <stop offset="1" stopColor={palette.shadow} stopOpacity="0.9" />
+        </linearGradient>
+      </defs>
+      <path d="M18 112c3-24 17-34 32-34s29 10 32 34" fill={palette.shadow} opacity="0.9" />
+      {kind === 'wolf' ? (
+        <>
+          <path d="M21 57 16 24l23 18c5-3 17-3 22 0l23-18-5 33c3 9-5 21-29 21S18 66 21 57Z" fill={palette.skin} stroke={palette.accent} strokeWidth="3" />
+          <path d="M31 59c7 5 31 5 38 0" fill="none" stroke={palette.shadow} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="38" cy="52" r="3" fill={palette.shadow} /><circle cx="62" cy="52" r="3" fill={palette.shadow} />
+          <path d="M46 66h8" stroke={palette.shadow} strokeWidth="3" strokeLinecap="round" />
+        </>
+      ) : kind === 'ghoul' ? (
+        <>
+          <path d="M25 73c-5-14-2-36 8-47 8-8 26-9 34 0 10 11 13 33 8 47-8 12-42 12-50 0Z" fill={palette.skin} stroke={palette.accent} strokeWidth="3" />
+          <path d="M28 34 20 18l16 8M72 34l8-16-16 8" fill={palette.shadow} stroke={palette.accent} strokeWidth="3" />
+          <circle cx="39" cy="49" r="4" fill="#d95757" /><circle cx="61" cy="49" r="4" fill="#d95757" />
+          <path d="M38 66c8 4 16 4 24 0" fill="none" stroke={palette.shadow} strokeWidth="4" strokeLinecap="round" />
+        </>
+      ) : kind === 'boss' ? (
+        <>
+          <path d="M25 79c-5-20-2-40 8-50 8-8 26-8 34 0 10 10 13 30 8 50Z" fill="url(#portrait-boss-body)" stroke={palette.accent} strokeWidth="3" />
+          <path d="M25 37 17 11l21 13M75 37l8-26-21 13" fill={palette.shadow} stroke={palette.accent} strokeWidth="3" />
+          <path d="M35 49h10M55 49h10" stroke={palette.accent} strokeWidth="4" strokeLinecap="round" />
+          <path d="M39 68c7 5 15 5 22 0" fill="none" stroke={palette.accent} strokeWidth="4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <path d="M24 74c-4-17 1-37 12-46 8-6 20-6 28 0 11 9 16 29 12 46-9 13-43 13-52 0Z" fill={palette.skin} stroke={palette.accent} strokeWidth="3" />
+          {kind === 'kobold' && <path d="M27 37 14 17l22 10M73 37l13-20-22 10" fill={palette.shadow} stroke={palette.accent} strokeWidth="3" />}
+          {kind === 'goblin' && <path d="M25 38 12 23l24 5M75 38l13-15-24 5" fill={palette.shadow} stroke={palette.accent} strokeWidth="3" />}
+          <path d="M34 46 43 43M57 43 66 46" fill="none" stroke={palette.shadow} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="39" cy="51" r="3.5" fill={palette.shadow} /><circle cx="61" cy="51" r="3.5" fill={palette.shadow} />
+          <path d="M37 67h26M42 67l3 6 3-6M52 67l3 6 3-6" fill="none" stroke={palette.shadow} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      <path d="M31 96h38" stroke={palette.accent} strokeWidth="3" strokeLinecap="round" opacity="0.72" />
+    </svg>
   );
 }
 

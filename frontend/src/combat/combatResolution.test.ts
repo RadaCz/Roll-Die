@@ -1079,6 +1079,6 @@ describe('AC16-4 resolution chips', () => {
       label: 'Athletics 14 vs DC 12 — success',
       tone: 'hit',
     });
-    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Athletics 14 proti ST 12 — úspěch');
+    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Atletika 14 proti ST 12 — úspěch');
   });
 });

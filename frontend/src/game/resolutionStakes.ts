@@ -20,6 +20,30 @@ function abilityLabel(ability: string | undefined, locale: Locale): string {
   return cs[key] ?? ability;
 }
 
+function skillLabel(skill: string, locale: Locale): string {
+  if (locale !== 'cs') return skill;
+  const cs: Record<string, string> = {
+    persuasion: 'Přesvědčování',
+    deception: 'Klamání',
+    intimidation: 'Zastrašování',
+    perception: 'Vnímání',
+    investigation: 'Pátrání',
+    athletics: 'Atletika',
+    acrobatics: 'Akrobacie',
+    stealth: 'Plížení',
+    insight: 'Vhled',
+    survival: 'Přežití',
+    medicine: 'Lékařství',
+    history: 'Historie',
+    nature: 'Příroda',
+    religion: 'Náboženství',
+    arcana: 'Mystika',
+    'animal handling': 'Zacházení se zvířaty',
+    'sleight of hand': 'Lehkost ruky',
+  };
+  return cs[skill.trim().toLowerCase()] ?? skill;
+}
+
 function toneWord(success: boolean | undefined, outcome: string | undefined, locale: Locale): string {
   const fail = success === false || /fail|miss/i.test(String(outcome || ''));
   if (fail) return locale === 'cs' ? 'neúspěch' : 'failure';
@@ -35,7 +59,7 @@ export function formatCheckBeat(beat: TurnResolutionBeat, locale: Locale): strin
   const dc = beat.dc ?? beat.target_ac;
   const skill = typeof beat.skill === 'string' ? beat.skill : undefined;
   const label = skill
-    ? skill
+    ? skillLabel(skill, locale)
     : abilityLabel(typeof beat.ability === 'string' ? beat.ability : undefined, locale);
   const verdict = toneWord(
     typeof beat.success === 'boolean' ? beat.success : undefined,

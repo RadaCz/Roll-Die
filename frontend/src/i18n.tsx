@@ -338,6 +338,7 @@ const cs: Record<string, string> = {
   full: 'plná',
   empty: 'prázdná',
   respected: 'uctěná',
+  carved: 'vytesaná',
   studied: 'prozkoumaná',
   closed: 'zavřený',
   loose: 'uvolněná',
