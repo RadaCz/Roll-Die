@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CombatVictoryOverlay, DefeatOverlay } from './TurnMoments';
+import { CombatVictoryOverlay, DefeatOverlay, HardcoreDefeatOverlay } from './TurnMoments';
+import type { Character } from '../types';
 
 vi.mock('../i18n', () => ({
   useI18n: () => ({
@@ -91,5 +92,26 @@ describe('AC16-3 combat outcome overlays', () => {
     render(<DefeatOverlay onDismiss={() => undefined} />);
     expect(screen.getByRole('heading', { name: 'You have been defeated' })).toBeInTheDocument();
     expect(screen.getByText(/try the fight again/i)).toBeInTheDocument();
+  });
+
+  it('shows the actual campaign phase on a hardcore death after Chapter One', () => {
+    const character = {
+      name: 'Vela',
+      race: 'human',
+      character_class: 'fighter',
+      level: 4,
+      gold: 12,
+      total_turns: 37,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+      },
+      hardcore_mode: true,
+    } as unknown as Character;
+
+    render(<HardcoreDefeatOverlay character={character} onNewGame={() => undefined} />);
+
+    expect(screen.getByText('Spine phase: Echo Ward')).toBeInTheDocument();
+    expect(screen.queryByText('Chapter One: completed')).not.toBeInTheDocument();
   });
 });

@@ -57,6 +57,12 @@ describe('campaignOverviewEyebrow', () => {
     expect(campaignOverviewEyebrow({ caldus_warden_victory_reported: true })).toBe('YOUR NEXT CHAPTER');
     expect(campaignOverviewEyebrow({ green_hand_quest_accepted: true })).toBe('YOUR NEXT CHAPTER');
   });
+
+  it('recognizes every continuation flag family instead of a short allowlist', () => {
+    expect(campaignOverviewEyebrow({ green_hand_courier_met: true })).toBe('YOUR NEXT CHAPTER');
+    expect(campaignOverviewEyebrow({ soft_ledger_silt_market_hush_collected: true })).toBe('YOUR NEXT CHAPTER');
+    expect(campaignOverviewEyebrow({ mara_pilgrim_pier_tip: true })).toBe('YOUR NEXT CHAPTER');
+  });
 });
 
 describe('campaignSpineProgress', () => {

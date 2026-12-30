@@ -16,6 +16,7 @@ import { classFeatureLines } from '../character/classFeatures';
 import { displayCreature, presentEngineEventLine } from '../i18n/gameDisplay';
 import { displaySpellDescription, displaySpellName } from '../spells/spellDisplay';
 import { ShareButton } from './ShareButton';
+import { campaignSpineProgress } from '../questProgress';
 import {
   buildLevelUpShareMessage,
   buildDeathCardMessage,
@@ -677,6 +678,9 @@ export function HardcoreDefeatOverlay({
   const shareMessage = buildHardcoreDeathMessage(character);
   const runLabel = character.run_label ?? null;
   const summaryMessage = buildRunSummaryMessage(character, runLabel);
+  const campaignMilestone = character.quest_flags?.chapter_one_complete
+    ? campaignSpineProgress(character.quest_flags).phaseKey
+    : null;
 
   return (
     <div
@@ -696,8 +700,8 @@ export function HardcoreDefeatOverlay({
         <ul className="combat-victory-rewards" role="list">
           <li>{t('Final level: {level}').replace('{level}', String(character.level))}</li>
           <li>{t('Gold carried: {gold} gp').replace('{gold}', String(character.gold))}</li>
-          {character.quest_flags?.chapter_one_complete && (
-            <li>{t('Chapter One: completed')}</li>
+          {campaignMilestone && (
+            <li>{t(campaignMilestone)}</li>
           )}
         </ul>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>

@@ -213,12 +213,7 @@ export function campaignOverviewEyebrow(flags: Record<string, boolean> = {}): st
   if (
     flags.chapter_one_complete
     || flags.caldus_warden_victory_reported
-    || flags.green_hand_quest_accepted
-    || flags.green_hand_campaign_complete
-    || flags.echo_ward_quest_accepted
-    || flags.echo_ward_complete
-    || flags.waterway_silt_heart_named
-    || flags.waterway_river_ledger_closed
+    || hasPostBellProgress(flags)
   ) {
     return 'YOUR NEXT CHAPTER';
   }
