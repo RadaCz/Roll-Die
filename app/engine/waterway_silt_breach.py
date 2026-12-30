@@ -379,7 +379,7 @@ def _class_ferry_standing_line(character: CharacterState, flags: dict) -> str:
             "you memorized for the next rumormonger."
         )
         if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
-            tail += " Normal narrator can weave quieter schemes here; Lite keeps to prepared chips."
+            tail += " Prepared chips stay available; you can also describe a quieter scheme in free text."
         return tail
     if cls == "fighter":
         return (
@@ -460,8 +460,8 @@ def try_quiet_ferry_standing(
     ]
     if (character.level or 1) >= 4:
         events.append(
-            "The campaign stays open — keep playing with free text on Normal if you want the narrator "
-            "to braid class strengths into what you invent next."
+            "The campaign stays open — keep using prepared chips or describe a class-shaped approach "
+            "in free text; the engine will resolve it."
         )
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
@@ -637,7 +637,7 @@ def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str)
 def try_invent_post_brass_scheme(
     engine: "GameEngine", character: CharacterState, action: str
 ) -> TurnResult | None:
-    """One-shot post-coda invent — Normal free text maps to a class skill in the existing market world."""
+    """One-shot post-coda invent — free text maps to a class skill in the existing market world."""
     if character.in_combat:
         return None
     flags = character.quest_flags
@@ -767,7 +767,7 @@ def post_brass_river_read_matches(text: str) -> bool:
 def try_post_brass_creative_intent(
     engine: "GameEngine", character: CharacterState, action: str
 ) -> TurnResult | None:
-    """Repeatable Normal free text after the brass coda — skill checks, not one-shot flags."""
+    """Repeatable free text after the brass coda — skill checks, not one-shot flags."""
     if character.in_combat:
         return None
     flags = character.quest_flags

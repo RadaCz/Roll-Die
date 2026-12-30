@@ -1018,7 +1018,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     "quest_flags_absent": ["waterway_ferry_quiet_standing_acknowledged"],
                 },
                 resolution={"type": "engine_intent", "intent_kind": "explore"},
-                outcomes_summary="Class-shaped guard beat — rogues read claw grease; Normal free text can go further.",
+                outcomes_summary=(
+                    "Class-shaped guard beat — rogues read claw grease; chips and free text use the "
+                    "same engine resolution."
+                ),
             )
         )
 

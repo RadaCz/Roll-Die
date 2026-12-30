@@ -774,17 +774,27 @@ const cs: Record<string, string> = {
   'Stand watch at the quiet ferry': 'Stůj hlídku u tichého přívozu',
   'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator braid your class into what you invent.':
     'Na Podzemní řece jednou ohlídej přechod — zloději čtou mastnotu drápů, bojovníci ukážou ocel, kněží požehnají poutníkům. V režimu Normal volný text nechá vypravěče vplést tvou třídu do toho, co vymyslíš.',
+  'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. Use a chip or describe your approach in free text; the engine resolves the class-shaped beat.':
+    'Na Podzemní řece jednou ohlídej přechod — zloději čtou mastnotu drápů, bojovníci ukážou ocel, kněží požehnají poutníkům. Použij čip nebo popiš svůj přístup volným textem; engine vyřeší tah podle třídy.',
   'Quiet ferry watch': 'Hlídka u tichého přívozu',
   'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.':
     'Stůj jednu poctivou hlídku u Podzemní řeky — tvá třída čte kameny jinak. Volný text v režimu Normal nechá vypravěče vplést to, co vymyslíš.',
+  'Stand one honest watch at the Underground River — your class reads the stones differently. Use a chip or describe the approach in free text; the engine resolves the same beat.':
+    'Stůj jednu poctivou hlídku u Podzemní řeky — tvá třída čte kameny jinak. Použij čip nebo popiš přístup volným textem; engine vyřeší stejný tah.',
+  'Class-shaped guard beat — rogues read claw grease; chips and free text use the same engine resolution.':
+    'Tah podle třídy — zloději čtou mastnotu drápů; čipy i volný text používají stejné vyhodnocení enginu.',
   'At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus sealed gossip — class skills apply; rogues at fifth rank read the grease scrape.':
     'Na Gobliním trhu postav se šiřiteli, který pořád prodává přívozní klepy o drápech, když Caldus klepy zapečetil — platí dovednosti třídy; zloději od páté úrovně čtou mastnou škrábanici.',
   'At the Goblin Market, sting the hawker selling fake claw fright — your ferry-watch grease read counts as real L5 expertise on Stealth or Deception.':
     'Na Gobliním trhu udeř na šiřitele falešného strachu z drápů — tvé čtení mastnoty z přívozní hlídky platí jako skutečná odbornost 5. úrovně na Nenápadnost nebo Klamání.',
   "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib's fence or map a hush angle. Normal free text still resolves the same class skill check.":
     'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text v režimu Normal pořád vyřeší stejný hod dovednosti třídy.',
+  "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib's fence or map a hush angle. Free text resolves the same class skill check as the chip.":
+    'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text vyřeší stejný hod dovednosti třídy jako čip.',
   "You mapped the runner cache behind Nib's fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes on Normal; travel chips stay honest.":
     'Zmapoval jsi skrýš běžců za Nibovým plotem — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece kupce mosazi, nebo dál vymýšlej plány v režimu Normal; cestovní čipy zůstávají poctivé.',
+  "You mapped the runner cache behind Nib's fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes in free text; travel chips stay honest.":
+    'Zmapoval jsi skrýš běžců za Nibovým plotem — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece kupce mosazi, nebo dál vymýšlej plány volným textem; cestovní čipy zůstávají poctivé.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Lite and Normal both resolve free text through the engine.":

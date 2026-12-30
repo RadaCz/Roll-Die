@@ -861,6 +861,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Opřeš se o zahřátý kámen, kde už ocel zvonila — poutníci věří přechodu, protože tvá hlídka je vidět, ne schovaná.',
   'Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger.':
     'Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám.',
+  'Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape you memorized for the next rumormonger. Prepared chips stay available; you can also describe a quieter scheme in free text.':
+    'Tvá odbornost čte mastnotu drápů na třetím článku řetězu — poutníci nikdy neuvidí škrábanici, kterou sis zapamatoval pro dalšího šiřitele fám. Připravené čipy zůstávají k dispozici; tišší plán můžeš také popsat volným textem.',
   'You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon.':
     'Zamumláš poutnické požehnání nad mokrou křídou — povinnost zpevní řetěz víc než další kázání.',
   'You chalk three runes under the ferry lip — proof for yourself that the nest\'s echo stayed asleep.':
@@ -869,6 +871,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Jednou projdeš kameny — přechod drží, protože někdo živý ho pořád hlídá.',
   'The campaign stays open — keep playing with free text on Normal if you want the narrator to braid class strengths into what you invent next.':
     'Kampaň zůstává otevřená — hraj dál volným textem v režimu Normal, pokud chceš, aby vypravěč vplétal silné stránky třídy do toho, co vymyslíš dál.',
+  'The campaign stays open — keep using prepared chips or describe a class-shaped approach in free text; the engine will resolve it.':
+    'Kampaň zůstává otevřená — používej připravené čipy, nebo popiš přístup podle své třídy volným textem; engine ho vyhodnotí.',
   'Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin (18 gp) and the fence goes cold on claw talk.':
     'Ocel v hlase mu vyprázdní křídový tác — Nib ti vyplatí zabavené fámové mince (18 zl) a plot ztichne od řečí o drápech.',
   'The hawker ducks behind Nib\'s boards — you still know the grease scrape from the ferry watch; try again.':

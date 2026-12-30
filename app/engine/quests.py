@@ -539,8 +539,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_label": "Stand watch at the quiet ferry",
                 "objective_hint": (
                     "At the Underground River, guard the crossing once — rogues read claw grease, "
-                    "fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator "
-                    "braid your class into what you invent."
+                    "fighters show steel, clerics bless pilgrims. Use a chip or describe your approach "
+                    "in free text; the engine resolves the class-shaped beat."
                 ),
                 "objective_location": "The Underground River",
             }
@@ -567,8 +567,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "objective_label": "Invent your next move",
                     "objective_hint": (
                         "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk "
-                        "smugglers — trace runners at Nib's fence or map a hush angle. Normal free text "
-                        "still resolves the same class skill check."
+                        "smugglers — trace runners at Nib's fence or map a hush angle. Free text resolves "
+                        "the same class skill check as the chip."
                     ),
                     "objective_location": _MARKET,
                 }

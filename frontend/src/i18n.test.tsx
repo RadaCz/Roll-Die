@@ -87,6 +87,15 @@ describe('dynamic Czech UI translations', () => {
     }
   });
 
+  it('keeps waterway tier guidance aligned with the engine', () => {
+    expect(translateCs(
+      'At the Underground River, guard the crossing once — rogues read claw grease, fighters show steel, clerics bless pilgrims. Use a chip or describe your approach in free text; the engine resolves the class-shaped beat.',
+    )).toContain('Použij čip nebo popiš svůj přístup volným textem');
+    expect(translateCs(
+      'Class-shaped guard beat — rogues read claw grease; chips and free text use the same engine resolution.',
+    )).toContain('čipy i volný text používají stejné vyhodnocení enginu');
+  });
+
   it('keeps Chapter One status labels consistent in Czech', () => {
     expect(translateCs('Bell Warden')).toBe('Strážce zvonu');
     expect(translateCs('Learn about the Vault of Echoes')).toBe('Zjisti cestu do Komnaty ozvěn');

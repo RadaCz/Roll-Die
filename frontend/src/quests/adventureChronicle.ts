@@ -599,7 +599,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           id: 'lead.waterway_ferry_watch',
           titleKey: 'Quiet ferry watch',
           bodyKey:
-            'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.',
+            'Stand one honest watch at the Underground River — your class reads the stones differently. Use a chip or describe the approach in free text; the engine resolves the same beat.',
           status: 'actionable',
           statusLabelKey: STATUS_LABEL.actionable,
         };
@@ -619,7 +619,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           id: 'lead.waterway_brass_invent',
           titleKey: 'Brass chalk trail cased',
           bodyKey:
-            'You mapped the runner cache behind Nib\'s fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes on Normal; travel chips stay honest.',
+            'You mapped the runner cache behind Nib\'s fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes in free text; travel chips stay honest.',
           status: 'complete',
           statusLabelKey: STATUS_LABEL.complete,
         };
@@ -628,7 +628,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
         id: 'lead.waterway_brass_invent_pending',
         titleKey: 'Invent your next move',
         bodyKey:
-          'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.',
+          'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Free text resolves the same class skill check as the chip.',
         status: 'actionable',
         statusLabelKey: STATUS_LABEL.actionable,
       };
