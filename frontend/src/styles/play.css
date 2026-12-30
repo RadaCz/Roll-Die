@@ -7501,11 +7501,12 @@
   }
 }
 
-/* After a beat on phones: keep a plate glance, then give the latest outcome the remaining story band. */
+/* After a beat on phones: keep a plate glance, then keep the stakes card
+   tall enough for the current objective. The middle column scrolls if needed. */
 @media (max-width: 430px) {
   .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage {
-    max-height: min(36vh, 260px);
-    overflow: hidden;
+    max-height: none;
+    overflow: visible;
   }
 
   .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-scene-illustration {
@@ -7513,12 +7514,19 @@
   }
 
   .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation.is-collapsed.play-situation-compact-closed {
-    max-height: min(16dvh, 108px);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-objective-hint-collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
   }
 
   .adventure-screen.play-chapter-one-layout.play-has-story-beat .game-play-story.game-play-story-peek {
-    min-height: min(34vh, 240px);
+    min-height: min(28vh, 200px);
   }
 }
 
@@ -7624,8 +7632,8 @@
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
-    max-height: min(22dvh, 118px);
-    overflow: hidden;
+    max-height: none;
+    overflow: visible;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
@@ -7661,8 +7669,8 @@
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-world-stage .play-situation.is-collapsed.play-situation-compact-closed {
-    max-height: min(20dvh, 108px);
-    overflow: hidden;
+    max-height: none;
+    overflow: visible;
   }
 
   .game-screen.text-first.adventure-screen.play-chapter-one-layout.play-has-story-beat .play-situation-compact-closed .play-situation-atmosphere-line {
