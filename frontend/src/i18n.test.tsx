@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { translateCs, translateDynamicCs } from './i18n';
 
 describe('dynamic Czech UI translations', () => {
+  it('keeps Czech spell feedback readable and uses canonical slot terminology', () => {
+    expect(translateCs('Choose a known or prepared spell')).toBe('Vyber naučené nebo připravené kouzlo');
+    expect(translateCs('Choose a spell to cast')).toBe('Vyber kouzlo k seslání');
+    expect(translateCs('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.'))
+      .toBe('Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádný slot se nespotřebuje.');
+    expect(translateCs('Combat hint: reaction — cast Shield for +5 AC or decline.'))
+      .toBe('Reakce — seslat Magický štít (+5 k OČ) nebo odmítnout.');
+  });
   it('localizes Green Hand toll objective prose with variable prices', () => {
     expect(translateDynamicCs(
       'Rell holds a false Green Hand toll at Moonbroken Landing. Ask the price, talk him down, bluff or threaten once, pay 8 gp, or cut the rope.',

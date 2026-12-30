@@ -1135,7 +1135,7 @@ const cs: Record<string, string> = {
   'Not ready': 'Nepřipraveno',
   'Pick your starting spells — they appear in combat and on your character sheet.':
     'Vyber počáteční kouzla — objeví se v boji i na listu postavy.',
-  'Choose a spell to cast': 'Vyber kouzlo k seslani',
+  'Choose a spell to cast': 'Vyber kouzlo k seslání',
   'Use potion': 'Pouzit lektvar',
   'Use muted brass dust': 'Použít ztlumený mosazný prach',
   'Wait for your turn in combat before sifting muted brass dust.':
@@ -1937,11 +1937,11 @@ const cs: Record<string, string> = {
   'Spell slots power casting for spellcaster classes. They are separate from Adventure Mana, which pays only for story turns.': 'Kouzelné sloty pohánějí sesílání u sesílačích povolání. Jsou oddělené od dobrodružné many, které platí pouze za herní tahy.',
   'None': 'Žádné',
   'Cast a spell': 'Seslat kouzlo',
-  'Choose a known or prepared spell': 'Vyber naucene nebo pripravene kouzlo',
+  'Choose a known or prepared spell': 'Vyber naučené nebo připravené kouzlo',
   'Cantrips': 'Triky',
   'Leveled spells': 'Kouzla vyšší úrovně',
   'Level 1 spells': 'Kouzla 1. úrovně',
-  'This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.': 'Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádná pozice se nespotrebuje.',
+  'This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.': 'Toto kouzlo zatím nemá herní efekt. Nebude odesláno a žádný slot se nespotřebuje.',
   'Spell rejected, effect not yet modeled': 'Kouzlo bylo odmítnuto, jeho efekt zatím není implementován',
   'Your wizard training does not include heavy armor.': 'Tvé čarodějné výcvik nezahrnuje těžkou zbroj.',
   'You are not proficient with shields.': 'Nejsi vyškolen na štíty.',
@@ -2576,15 +2576,15 @@ const cs: Record<string, string> = {
   'Combat hint: disengage uses your action.':
     'Odpojení spotřebuje hlavní akci.',
   'Combat hint: reaction — cast Shield for +5 AC or decline.':
-    'Reakce — seslat Shield (+5 AC) nebo odmítnout.',
+    'Reakce — seslat Magický štít (+5 k OČ) nebo odmítnout.',
   'Combat hint: reaction shield detail — spends a spell slot and your reaction.':
-    'Shield spotřebuje kouzlo (slot 1+) i tvou reakci v tomto kole.',
+    'Magický štít spotřebuje slot kouzla (úrovně 1+) i tvou reakci v tomto kole.',
   'Combat hint: reaction — Shield unavailable; decline to let the attack through.':
-    'Reakce — Shield nelze; odmítni a nech útok projít.',
+    'Reakce — Magický štít nelze použít; odmítni a nech útok projít.',
   'Combat hint: reaction shield blocked detail — need Shield prepared and a level 1+ slot.':
-    'Shield vyžaduje připravené kouzlo a volný slot úrovně 1+.',
+    'Magický štít vyžaduje připravené kouzlo a volný slot úrovně 1+.',
   'Combat hint: reaction already spent — attack resolves without Shield.':
-    'Reakce už je spotřebovaná — útok proběhne bez Shieldu.',
+    'Reakce už je spotřebovaná — útok proběhne bez Magického štítu.',
   'Combat hint: reaction — halve this hit with Uncanny Dodge or decline.':
     'Reakce — poloviční zásah přes Neuvěřitelný úhyb, nebo odmítni.',
   'Combat hint: reaction uncanny detail — spends your one reaction this round.':
