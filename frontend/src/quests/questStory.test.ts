@@ -155,6 +155,23 @@ describe('questStory', () => {
       ...base,
       waterway_silt_breach_scouted: true,
     })).toMatch(/quell the ferry silt breach/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_silt_breach_complete: true,
+    })).toMatch(/report to Caldus/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_silt_breach_complete: true,
+      waterway_silt_breach_reported_caldus: true,
+    })).toMatch(/stand watch/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_ferry_quiet_standing_acknowledged: true,
+    })).toMatch(/sting the hawker/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_ferry_rumormonger_stung: true,
+    })).toMatch(/invent your next move/i);
   });
 
   it('records Green Hand toll milestones for quest journal', () => {

@@ -71,6 +71,27 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     if (flags.waterway_silt_breach_scouted && !flags.waterway_silt_breach_complete) {
       return 'The kobold tunnel is exposed — quell the ferry silt breach before pilgrims cross.';
     }
+    if (flags.waterway_silt_breach_complete && !flags.waterway_silt_breach_reported_caldus) {
+      return 'The ferry breach is quiet — report to Caldus at the shrine so pilgrims stop paying rumor tax.';
+    }
+    if (
+      flags.waterway_silt_breach_reported_caldus
+      && !flags.waterway_ferry_quiet_standing_acknowledged
+    ) {
+      return 'Caldus sealed the breach report — stand watch at the quiet ferry in the Underground River.';
+    }
+    if (
+      flags.waterway_ferry_quiet_standing_acknowledged
+      && !flags.waterway_ferry_rumormonger_stung
+    ) {
+      return 'The ferry watch is logged — sting the hawker still selling claw rumors at the Goblin Market.';
+    }
+    if (
+      flags.waterway_ferry_rumormonger_stung
+      && !flags.waterway_brass_invent_scheme_done
+    ) {
+      return 'The rumor hawker is exposed — invent your next move at the Goblin Market or shrine.';
+    }
   }
   if (
     flags.mara_pilgrim_pier_tip
