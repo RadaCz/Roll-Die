@@ -18,6 +18,7 @@ import {
   apiTelegramToken,
   completeCharacterWizard,
   mockTelegramWebApp,
+  playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
   waitForCharacterInventoryIdle,
@@ -78,10 +79,14 @@ test('A green-crafted longsword takes magic weapon from the pack', async ({ page
   await expect(pack.getByRole('button', { name: /Longsword/i })).toBeVisible();
   await expect(pack.getByRole('button', { name: /Green shard/i })).toBeVisible();
   await pack.getByRole('button', { name: /Longsword/i }).click();
+  const equipStream = playStreamResponse(page);
   await page.getByRole('button', { name: /^Equip$|^Nasadit$/i }).click();
+  await equipStream;
   await waitForCharacterInventoryIdle(page);
   await pack.getByRole('button', { name: /Longsword/i }).click();
+  const imbueStream = playStreamResponse(page);
   await page.getByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i }).click();
+  await imbueStream;
   await waitForCharacterInventoryIdle(page);
 
   state = await fetchCharacterState(request, token, characterId!);

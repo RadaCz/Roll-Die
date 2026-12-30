@@ -625,5 +625,11 @@ export async function playStreamResponse(page: Page, timeoutMs = 120_000) {
 }
 
 export async function waitForCharacterInventoryIdle(page: Page) {
+  // Inventory actions are dispatched from a synchronous click handler, while
+  // React paints the busy marker on the next render turn.  A hidden-status
+  // assertion made in the same turn can therefore pass before the SSE request
+  // even exists, and a following API assertion can read the pre-action state.
+  // Yield once so the marker (or the completed state) is observable.
+  await page.waitForTimeout(0);
   await expect(page.getByRole('status', { name: SENDING_ACTION_STATUS })).toBeHidden({ timeout: 60_000 });
 }
