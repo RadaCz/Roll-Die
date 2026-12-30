@@ -342,6 +342,36 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
 
     flags = character.quest_flags or {}
+    # A level-up choice is a real player-facing gate, not a background detail.
+    # Keep it ahead of campaign objectives so a modal/pending configuration step
+    # never tells the player to travel to the next scene before finishing it.
+    if character.pending_ability_score_improvement:
+        return {
+            "objective_label": "Claim your level training",
+            "objective_hint": (
+                "Your road earned a rank — on Play, choose an ability score improvement "
+                "before the next serious fight."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
+    if character.pending_expertise_choice:
+        return {
+            "objective_label": "Choose two more Expertise skills",
+            "objective_hint": (
+                "Your rogue training deepened — on Play, pick two proficient skills "
+                "that do not already double your proficiency bonus."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
+    if character.pending_spell_choice:
+        return {
+            "objective_label": "Choose spells for your spellbook",
+            "objective_hint": (
+                "Your wizard training opened a new page — on Play, choose two offered spells "
+                "for your spellbook before taking another turn."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
     if (
         flags.get("green_hand_campaign_complete")
         and flags.get("echo_ward_complete")
@@ -376,33 +406,6 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "and runner gossip before the fence rumor hardens at the Goblin Market."
                 ),
                 "objective_location": "The Sunken Corridor",
-            }
-        if character.pending_ability_score_improvement:
-            return {
-                "objective_label": "Claim your level training",
-                "objective_hint": (
-                    "Your road earned a rank — on Play, choose an ability score improvement "
-                    "before the next serious fight."
-                ),
-                "objective_location": character.location or _SHRINE,
-            }
-        if character.pending_expertise_choice:
-            return {
-                "objective_label": "Choose two more Expertise skills",
-                "objective_hint": (
-                    "Your rogue training deepened — on Play, pick two proficient skills "
-                    "that do not already double your proficiency bonus."
-                ),
-                "objective_location": character.location or _SHRINE,
-            }
-        if character.pending_spell_choice:
-            return {
-                "objective_label": "Choose spells for your spellbook",
-                "objective_hint": (
-                    "Your wizard training opened a new page — on Play, choose two offered spells "
-                    "for your spellbook before taking another turn."
-                ),
-                "objective_location": character.location or _SHRINE,
             }
         from .waterway_silt_coda import silt_market_hush_pending, waterway_fence_line_pending
 

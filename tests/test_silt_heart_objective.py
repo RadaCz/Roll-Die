@@ -1,5 +1,7 @@
 """Quest overlay after the silt-heart echo settles — no dead objective screen."""
 
+import pytest
+
 from app.director.chapter_one_catalog import build_quest_context
 from app.engine.quests import chapter_one_objective_overlay
 from app.engine.service import GameEngine
@@ -178,3 +180,28 @@ def test_quest_context_not_empty_after_full_campaign_and_silt():
     )
     ctx = build_quest_context(hero)
     assert ctx.get("objective_label") == "Collect the Soft Ledger hush at Nib's stall"
+
+
+@pytest.mark.parametrize(
+    ("pending_field", "expected_label"),
+    [
+        ("pending_ability_score_improvement", "Claim your level training"),
+        ("pending_expertise_choice", "Choose two more Expertise skills"),
+        ("pending_spell_choice", "Choose spells for your spellbook"),
+    ],
+)
+def test_pending_level_choice_precedes_late_waterway_objective(
+    pending_field, expected_label
+):
+    """A required level-up choice must not be hidden behind the next quest beat."""
+    _game, hero = _post_echo_hero(
+        waterway_river_ledger_closed=True,
+        soft_ledger_pilgrim_door=True,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    setattr(hero, pending_field, True)
+
+    overlay = chapter_one_objective_overlay(hero)
+
+    assert overlay["objective_label"] == expected_label
+    assert overlay["objective_location"] == hero.location
