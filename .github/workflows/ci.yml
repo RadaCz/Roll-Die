@@ -13,10 +13,10 @@ on:
   push:
     # main = stable baseline / Railway intent; agent/nightly-development = unattended work (never auto-merge).
     branches: [main, agent/nightly-development]
-    # The context watcher writes only these machine-maintained files after a
-    # completed gate.  Do not let that bookkeeping commit start another full
-    # product matrix (and another watcher cycle). Any product/config change
-    # outside this exact set still runs the normal CI gate.
+    # Manual CI bookkeeping may touch only these machine-maintained files.
+    # Do not let those documentation-only edits start another full product
+    # matrix. Any product/config change outside this exact set still runs the
+    # normal CI gate.
     paths-ignore:
       - docs/AGENT_CONTEXT.md
       - docs/PROJECT_ALTITUDE_MAP.md
