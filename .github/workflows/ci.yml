@@ -454,7 +454,15 @@ jobs:
           - suite: chapter-one-critical
             label: chapter one critical
           - suite: chapter-one-spine
-            label: chapter one spine
+            label: chapter one spine (primary)
+          - suite: chapter-one-spine-captive
+            label: chapter one spine (captive)
+          - suite: chapter-one-spine-cellar
+            label: chapter one spine (cellar)
+          - suite: chapter-one-spine-market
+            label: chapter one spine (market)
+          - suite: chapter-one-spine-finale
+            label: chapter one spine (finale)
           - suite: chapter-one-rogue
             label: chapter one rogue
           - suite: chapter-one-fighter

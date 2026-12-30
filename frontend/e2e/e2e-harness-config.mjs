@@ -15,6 +15,10 @@ export const E2E_EXPECTED_APP_ENV = 'test';
 export const CI_E2E_MATRIX_SUITES = [
   'chapter-one-critical',
   'chapter-one-spine',
+  'chapter-one-spine-captive',
+  'chapter-one-spine-cellar',
+  'chapter-one-spine-market',
+  'chapter-one-spine-finale',
   'chapter-one-rogue',
   'chapter-one-fighter',
   'chapter-one-cleric',
@@ -411,6 +415,9 @@ export const CRITICAL_PHASES = [
  */
 export const JOURNEY_SPINE_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0'),
+];
+const JOURNEY_SPINE_ALL_PHASES = [
+  ...JOURNEY_SPINE_PHASES,
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),
@@ -458,7 +465,7 @@ export const JOURNEY_ALT_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.echoWardFight, '--retries=0'),
 ];
 export const JOURNEY_PHASES = [
-  ...JOURNEY_SPINE_PHASES,
+  ...JOURNEY_SPINE_ALL_PHASES,
   ...JOURNEY_ROGUE_PHASES,
   ...JOURNEY_FIGHTER_PHASES,
   ...JOURNEY_CLERIC_PHASES,
@@ -664,6 +671,10 @@ export const EXTENDED_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...extendedSmokeP
 export const SUITE_PHASES = {
   'chapter-one-critical': CRITICAL_PHASES,
   'chapter-one-spine': JOURNEY_SPINE_PHASES,
+  'chapter-one-spine-captive': [JOURNEY_SPINE_ALL_PHASES[1]],
+  'chapter-one-spine-cellar': [JOURNEY_SPINE_ALL_PHASES[2]],
+  'chapter-one-spine-market': [JOURNEY_SPINE_ALL_PHASES[3]],
+  'chapter-one-spine-finale': [JOURNEY_SPINE_ALL_PHASES[4]],
   'chapter-one-rogue': JOURNEY_ROGUE_PHASES,
   'chapter-one-fighter': JOURNEY_FIGHTER_PHASES,
   'chapter-one-cleric': JOURNEY_CLERIC_PHASES,
@@ -683,7 +694,7 @@ export const SUITE_PHASES = {
   'extended-smoke': EXTENDED_PHASES,
   // Legacy matrix slugs (pre-48ad4d17) — local runners only; CI uses plain-language keys above.
   critical: CRITICAL_PHASES,
-  'journey-spine': JOURNEY_SPINE_PHASES,
+  'journey-spine': JOURNEY_SPINE_ALL_PHASES,
   'journey-rogue': JOURNEY_ROGUE_PHASES,
   'journey-fighter': JOURNEY_FIGHTER_PHASES,
   'journey-cleric': JOURNEY_CLERIC_PHASES,
