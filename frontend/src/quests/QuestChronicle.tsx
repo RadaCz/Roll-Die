@@ -61,8 +61,12 @@ export function QuestChronicle({
   // list when present so Quests never advertises an impossible action; keep a
   // flag-only fallback for legacy packages and unit fixtures without context.
   const activeSideQuestIds = character.scene_package?.quest_context?.active_side_quests;
+  const sideQuestDiscovered = sideQuest?.id === 'crypt_echo_relic'
+    ? Boolean(flags.crypt_sarcophagus_inspected || sideComplete)
+    : true;
   const sideQuestActive = sideQuest
-    ? !flags.echo_ward_complete
+    ? sideQuestDiscovered
+      && !flags.echo_ward_complete
       && (activeSideQuestIds
         ? activeSideQuestIds.includes(sideQuest.id) || activeSideQuestIds.includes('crypt_relic')
         : true)

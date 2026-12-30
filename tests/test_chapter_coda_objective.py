@@ -62,6 +62,15 @@ def test_echo_ward_resolution_closes_unclaimed_crypt_relic_side_quest():
     }
 
 
+def test_crypt_relic_side_quest_opens_only_after_sarcophagus_is_inspected():
+    _game, hero = _hero_after_warden()
+    assert build_quest_context(hero)["active_side_quests"] == []
+
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+
+    assert build_quest_context(hero)["active_side_quests"] == ["crypt_relic"]
+
+
 def test_non_shrine_offers_coda_travel_chip():
     _game, hero = _hero_after_warden()
     hero.location = "The Vault of Echoes"

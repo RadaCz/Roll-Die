@@ -5594,7 +5594,11 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
         # that side quest as active in the journal/context after that branch.
         "active_side_quests": (
             ["crypt_relic"]
-            if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete")
+            if (
+                flags.get("crypt_sarcophagus_inspected")
+                and not flags.get("crypt_relic_claimed")
+                and not flags.get("echo_ward_complete")
+            )
             else []
         ),
         "completed_flags": [

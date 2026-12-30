@@ -166,6 +166,40 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.queryByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).not.toBeInTheDocument();
   });
 
+  it('keeps the undiscovered crypt relic out of the early quest screen', () => {
+    renderQuest(
+      <QuestChronicle
+        character={withQuestContext(
+          {
+            ...hero(2),
+            location: 'The Shrine of the Forgotten',
+            quest_flags: {},
+          } as Character,
+          { active_side_quests: ['crypt_relic'] },
+        )}
+        questCatalog={cryptRelicCatalog}
+      />,
+    );
+    expect(screen.queryByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).not.toBeInTheDocument();
+  });
+
+  it('reveals the crypt relic after the sarcophagus has been inspected', () => {
+    renderQuest(
+      <QuestChronicle
+        character={withQuestContext(
+          {
+            ...hero(2),
+            location: 'The Forgotten Crypt',
+            quest_flags: { crypt_sarcophagus_inspected: true },
+          } as Character,
+          { active_side_quests: ['crypt_relic'] },
+        )}
+        questCatalog={cryptRelicCatalog}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).toBeInTheDocument();
+  });
+
   it('lets the terminal Echo Ward flag beat a stale scene package side-quest list', () => {
     renderQuest(
       <QuestChronicle
