@@ -73,7 +73,7 @@ describe('combatDecisionRangeStatus', () => {
     const deck = buildCombatActionDeck(wizard, [{ name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true }], t, 'cs');
     const line = combatDecisionRangeStatus(wizard, 'abilities', deck, 'cs', t);
     expect(line).toContain(formatWizardSpeedFt(121, 'cs'));
-    expect(line).toMatch(/ohnivý paprsek|Fire Bolt/i);
+    expect(line).toMatch(/ohnivá střela|Fire Bolt/i);
   });
 
   it('hides spell denial when at least one spell is castable', () => {
