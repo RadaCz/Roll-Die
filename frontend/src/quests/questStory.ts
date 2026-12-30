@@ -87,6 +87,9 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
   if (flags.green_hand_coda_ready && !flags.green_hand_campaign_complete) {
     return 'The brass road ends at the river — Caldus at the shrine will judge how you walked it.';
   }
+  if (flags.river_brass_scavenge_recovered && !flags.river_brass_scavenge_complete) {
+    return 'The river seals are proof enough — return to Caldus at the Shrine of the Forgotten to close the brass ledger.';
+  }
   if (flags.river_brass_scavenge_known && !flags.river_brass_scavenge_complete) {
     return 'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.';
   }
@@ -94,10 +97,16 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'Bandit runners want their cut of the Green Hand brass that used to cross their camp.';
   }
   if (flags.broken_moon_wharf_known && !flags.broken_moon_wharf_complete) {
+    if (flags.broken_moon_sera_exposed) {
+      return 'Sera\'s crate seals are proof enough — return to Caldus at the Shrine of the Forgotten before camp heat rises.';
+    }
     return 'The Broken Moon Wharf holds the last shrine-brass crate — negotiate with Sera or cut the pier fight short.';
   }
   if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
     return 'Soft Ledger scrap names the Broken Moon Wharf — the pier is the next brass knot.';
+  }
+  if (flags.green_hand_vex_exposed && !flags.green_hand_adventure_complete) {
+    return 'Vex\'s manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.';
   }
   if (flags.green_hand_quest_complete && !flags.green_hand_adventure_complete) {
     if (flags.green_hand_toll_intimidated) {

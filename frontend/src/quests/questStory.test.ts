@@ -66,6 +66,18 @@ describe('questStory', () => {
     ).toMatch(/courier lie/i);
   });
 
+  it('turns the campaign stakes into a Caldus report after each proof branch', () => {
+    const proofBranches: Record<string, boolean>[] = [
+      { green_hand_vex_exposed: true, green_hand_adventure_complete: false },
+      { broken_moon_wharf_known: true, broken_moon_sera_exposed: true, broken_moon_wharf_complete: false },
+      { river_brass_scavenge_known: true, river_brass_scavenge_recovered: true, river_brass_scavenge_complete: false },
+    ];
+    for (const flags of proofBranches) {
+      expect(questStakesMessage(flags)).toMatch(/return to Caldus/i);
+      expect(questStakesMessage(flags)).not.toMatch(/negotiate|pay|fight|bargain/i);
+    }
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,
