@@ -119,7 +119,7 @@ describe('CharacterScreen V2', () => {
     expect(screen.getByText(/The Underground River/)).toBeInTheDocument();
     expect(screen.getByTestId('character-still-open-objective')).toHaveAttribute('data-still-open', 'true');
     expect(screen.getByTestId('character-still-open-objective')).toHaveTextContent(
-      /Find out what happened to the shrine bell/i,
+      /Follow the trail toward the shrine/i,
     );
     expect(screen.getByText(/ability scores/i)).toBeInTheDocument();
     expect(screen.getAllByText('Mace').length).toBeGreaterThanOrEqual(1);

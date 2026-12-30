@@ -242,7 +242,8 @@ describe('AC15 scene intro and quest toast helpers', () => {
       quest_flags: {},
     });
     renderCs(<PlaySceneIntroCard character={hero} locations={locations} />);
-    expect(screen.getByText(/chrámovým zvonem|shrine bell/i)).toBeInTheDocument();
+    expect(screen.getByText(/Prozkoumej Šeptající sklep|Explore the Whispering Cellar/i)).toBeInTheDocument();
+    expect(screen.getByText(/kamennou desku|stone panel/i)).toBeInTheDocument();
   });
 
   it('does not duplicate turn-delta when the bell quest is only accepted', () => {

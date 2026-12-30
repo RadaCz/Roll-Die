@@ -107,9 +107,9 @@ describe('visibleQuestTimeline', () => {
   it('hides Nib/Caldus spoilers before the quest is accepted', () => {
     const { active, done, teaser } = visibleQuestTimeline({});
     expect(done).toHaveLength(0);
-    expect(active?.label).toMatch(/shrine bell/i);
-    expect(active?.label).not.toMatch(/Nib|Caldus/i);
-    expect(active?.hint).toMatch(/cellar|underground/i);
+    expect(active?.label).toBe('Explore the Whispering Cellar');
+    expect(active?.label).not.toMatch(/Nib|Caldus|bell/i);
+    expect(active?.hint).toMatch(/stone panel|underground/i);
     expect(teaser).toBeTruthy();
   });
 

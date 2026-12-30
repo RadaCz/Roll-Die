@@ -464,14 +464,14 @@ function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 
   }
   if (place && place !== CELLAR) {
     return {
-      label: 'Find out what happened to the shrine bell',
+      label: 'Follow the trail toward the shrine',
       hint: 'The cellar is behind you. Continue toward the shrine.',
       location: SHRINE,
     };
   }
   return {
-    label: 'Find out what happened to the shrine bell',
-    hint: 'Explore the cellar and follow clues deeper underground.',
+    label: 'Explore the Whispering Cellar',
+    hint: 'Inspect the stone panel and follow clues deeper underground.',
   };
 }
 

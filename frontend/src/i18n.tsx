@@ -2608,6 +2608,10 @@ const cs: Record<string, string> = {
     'Do Jámy strážce zvonu se vydej, až dosáhneš alespoň 3. úrovně. Potom se Strážci postav.',
   'Explore the cellar and follow clues deeper underground.':
     'Prozkoumej sklep a sleduj stopy hlouběji pod zem.',
+  'Explore the Whispering Cellar': 'Prozkoumej Šeptající sklep',
+  'Inspect the stone panel and follow clues deeper underground.':
+    'Prohlédni kamennou desku a sleduj stopy hlouběji pod zem.',
+  'Follow the trail toward the shrine': 'Sleduj stopu ke svatyni',
   'Ask about the stolen shrine bell': 'Zeptej se na ukradený zvon',
   'You reached the shrine. Ask what happened to the bell.': 'Jsi u svatyně. Zeptej se na zvon.',
   'The cellar is behind you. Continue toward the shrine.': 'Sklep je za tebou. Pokračuj ke svatyni.',

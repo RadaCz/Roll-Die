@@ -18,9 +18,9 @@ const newHero = {
 describe('cross-screen quest consistency', () => {
   it('Overview, Quest and Adventure share spoiler-safe first objective', () => {
     const timeline = visibleQuestTimelineForCharacter(newHero, questStepsFromCatalog());
-    expect(timeline.active?.label).toBe('Find out what happened to the shrine bell');
-    expect(timeline.active?.label).not.toMatch(/Caldus|Nib/i);
-    expect(timeline.active?.hint).toMatch(/cellar|underground/i);
+    expect(timeline.active?.label).toBe('Explore the Whispering Cellar');
+    expect(timeline.active?.label).not.toMatch(/Caldus|Nib|bell/i);
+    expect(timeline.active?.hint).toMatch(/cellar|underground|stone panel/i);
   });
 
   it('replaces the cellar objective after the hero reaches the shrine', () => {

@@ -96,7 +96,7 @@ describe('Fantasy first screenshot hierarchy (fresh CS cellar)', () => {
     ).toBeTruthy();
 
     expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(
-      /Prozkoumej sklep|Explore the cellar/i,
+      /Prozkoumej Šeptající sklep|Explore the Whispering Cellar|kamennou desku|stone panel/i,
     );
     expect(screen.getByTestId('play-situation-risk')).toBeInTheDocument();
   });

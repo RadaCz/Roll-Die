@@ -5,7 +5,7 @@ import { questStakesMessage } from '../quests/questStory';
 describe('Overview quest pulse', () => {
   it('shows spoiler-safe first objective aligned with Quest V2', () => {
     const { active } = visibleQuestTimeline({});
-    expect(active?.label).toBe('Find out what happened to the shrine bell');
+    expect(active?.label).toBe('Explore the Whispering Cellar');
     expect(questStakesMessage({})).toBeTruthy();
   });
 

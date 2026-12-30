@@ -553,8 +553,8 @@ describe('buildSceneContextView', () => {
       actionVerb: 'inspect',
     });
     expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
-    expect(view?.objective?.label).toMatch(/shrine bell/i);
-    expect(view?.objective?.hint).toMatch(/cellar|underground/i);
+    expect(view?.objective?.label).toBe('Explore the Whispering Cellar');
+    expect(view?.objective?.hint).toMatch(/stone panel|underground/i);
   });
 
   it('wires shrine bowl and market stall inspect actions from package objects', () => {
