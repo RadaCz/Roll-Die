@@ -216,6 +216,8 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(body).toContain('Zmapoval jsi koboldí tunel');
     expect(body).toContain('Ochraňoval jsi ústí přívozu');
     expect(body).toContain('Zavěsil jsi lucernu na přívozní hák');
+    expect(body).not.toContain('Zjisti, co se stalo se chrámovým zvonem');
+    expect(body).not.toContain('Sklep je za tebou. Pokračuj ke svatyni.');
     expect(body).not.toContain('Caldus burned the market gossip');
     expect(body).not.toContain('You mapped the kobold tunnel');
   });

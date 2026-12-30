@@ -193,6 +193,24 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/Nib/i);
   });
 
+  it('does not resurrect the opening bell objective for a post-bell save', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        waterway_river_ledger_closed: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'bell_quest_accepted',
+        objective_label: 'Find out what happened to the shrine bell',
+        objective_hint: 'The cellar is behind you. Continue toward the shrine.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+    );
+    expect(active).toBeNull();
+  });
+
   it('prefers ScenePackage objective copy over the cellar fallback', () => {
     const { active } = visibleQuestTimeline({}, undefined, {
       location: 'The Shrine of the Forgotten',

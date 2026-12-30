@@ -39,6 +39,55 @@ function resolveStepSource(stepSource?: QuestStep[]): QuestStep[] {
 
 const CHAPTER_ONE_CORE_LAST = 'caldus_warden_victory_reported';
 
+const OPENING_BELL_STEP_IDS = new Set([
+  'bell_quest_accepted',
+  'bell_acquired',
+  'bell_quest_complete',
+  'vault_hint_given',
+  'vault_first_descent',
+  'chapter_one_complete',
+  'caldus_warden_victory_reported',
+]);
+
+/** A continuation save proves the opening bell objective is no longer actionable. */
+function hasPostBellProgress(flags: Record<string, boolean>): boolean {
+  const continuationPrefixes = [
+    'green_hand_',
+    'broken_moon_',
+    'river_brass_',
+    'echo_ward_',
+    'waterway_',
+    'silt_heart_',
+    'soft_ledger_',
+    'mara_pilgrim_',
+  ];
+  return Object.entries(flags).some(
+    ([id, value]) => value && continuationPrefixes.some(prefix => id.startsWith(prefix)),
+  );
+}
+
+function isStaleOpeningObjective(
+  source: QuestObjectiveSource | null | undefined,
+  flags: Record<string, boolean>,
+): boolean {
+  if (!hasPostBellProgress(flags)) return false;
+  if (
+    source?.main_quest_step_id
+    && OPENING_BELL_STEP_IDS.has(source.main_quest_step_id)
+    && source.main_quest_step_id !== 'caldus_warden_victory_reported'
+  ) {
+    return true;
+  }
+  const copy = `${source?.objective_label ?? ''} ${source?.objective_hint ?? ''}`.toLowerCase();
+  return (
+    copy.includes('shrine bell')
+    || copy.includes('cellar')
+    || copy.includes('stolen bell')
+    || copy.includes('warden fell')
+    || copy.includes('bell warden')
+  );
+}
+
 /** Mirrors ``quest_step_is_complete`` for post–Chapter One continuation steps. */
 function continuationStepDone(id: string, flags: Record<string, boolean>): boolean {
   if (
@@ -102,8 +151,14 @@ function stepDone(
   steps?: QuestStep[],
 ) {
   if (completedStepIds?.includes(id)) return true;
+  if (hasPostBellProgress(flags) && OPENING_BELL_STEP_IDS.has(id)) {
+    return true;
+  }
   if (id === 'caldus_warden_victory_reported') {
-    return Boolean(flags.caldus_warden_victory_reported);
+    return Boolean(flags.caldus_warden_victory_reported || hasPostBellProgress(flags));
+  }
+  if (id === 'chapter_one_complete' && hasPostBellProgress(flags)) {
+    return true;
   }
   if (steps && isContinuationStep(id, steps)) {
     return continuationStepDone(id, flags);
@@ -126,7 +181,11 @@ function findEngineNextStepId(
   steps: QuestStep[],
   completedStepIds?: string[] | null,
 ): QuestStep | null {
-  if (flags.chapter_one_complete && !flags.caldus_warden_victory_reported) {
+  if (
+    flags.chapter_one_complete
+    && !flags.caldus_warden_victory_reported
+    && !hasPostBellProgress(flags)
+  ) {
     return steps.find(step => step.id === 'caldus_warden_victory_reported') ?? null;
   }
   for (const step of steps) {
@@ -393,12 +452,20 @@ export function visibleQuestTimeline(
   const { steps } = chapterOneQuestProgress(flags, resolvedSteps, completedStepIds);
   const engineStepId = objectiveSource?.main_quest_step_id;
   const scannedNext = findEngineNextStepId(flags, resolvedSteps, completedStepIds);
-  const nextId = engineStepId ?? scannedNext?.id ?? null;
+  const engineStep = engineStepId ? steps.find(step => step.id === engineStepId) : null;
+  const ignoreStaleEngineStep = isStaleOpeningObjective(objectiveSource, flags);
+  const nextId = engineStep && !ignoreStaleEngineStep
+    ? engineStepId
+    : scannedNext?.id ?? null;
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
   const done = steps.filter(step => step.status === 'done');
   if (!next) {
     const packaged = openingBellCopy(objectiveSource);
-    if (objectiveSource?.objective_label?.trim() && objectiveSource?.objective_hint?.trim()) {
+    if (
+      objectiveSource?.objective_label?.trim()
+      && objectiveSource?.objective_hint?.trim()
+      && !isStaleOpeningObjective(objectiveSource, flags)
+    ) {
       return {
         done,
         active: {
@@ -419,6 +486,7 @@ export function visibleQuestTimeline(
   if (
     !quests.bell_quest_accepted
     && !quests.chapter_one_complete
+    && !hasPostBellProgress(quests)
     && next.id !== 'caldus_warden_victory_reported'
   ) {
     const opening = openingBellCopy(objectiveSource);
