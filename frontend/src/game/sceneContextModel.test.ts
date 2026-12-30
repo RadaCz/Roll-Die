@@ -637,6 +637,36 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('keeps Play on the live next step when a continuation scene package is stale', () => {
+    const character = characterStub({
+      id: 'stale-continuation-objective',
+      name: 'Hero',
+      character_class: 'fighter',
+      level: 3,
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+      },
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        quest_context: {
+          main_quest_step_id: 'green_hand_quest_accepted',
+          active_side_quests: [],
+          completed_flags: [],
+          objective_label: 'Take the Green Hand toll quest',
+          objective_hint: 'After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective).toMatchObject({
+      id: 'green_hand_quest_complete',
+      label: 'Silence the false tolls',
+      location: 'The Moonbroken Landing',
+    });
+  });
+
   it('surfaces post-Echo optional lead on scene objective when engine timeline is idle', () => {
     const character = characterStub({
       id: '1',

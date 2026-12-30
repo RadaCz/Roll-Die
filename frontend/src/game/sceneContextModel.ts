@@ -7,6 +7,7 @@ import type {
   ScenePackageRisk,
 } from '../types';
 import {
+  ENGINE_CHAPTER_ONE_QUEST_STEPS,
   greenHandEchoTransitionCoaching,
   questObjectiveSource,
   visibleQuestTimelineForCharacter,
@@ -313,6 +314,12 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
       ...plannedObjective,
       id: stepId ?? plannedObjective.id,
     };
+  }
+  const packagedStep = stepId
+    ? ENGINE_CHAPTER_ONE_QUEST_STEPS.find(step => step.id === stepId)
+    : undefined;
+  if (packagedStep && plannedObjective && plannedObjective.id !== stepId) {
+    return plannedObjective;
   }
   const engineLabel = engineObjective.objective_label?.trim();
   const engineHint = engineObjective.objective_hint?.trim();
