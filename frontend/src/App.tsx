@@ -4,11 +4,8 @@ import {
   BottomNav,
   CampaignScreen,
   HomeScreen,
-  JournalScreen,
   MoreScreen,
-  QuestScreen,
   SettingsScreen,
-  ToolsScreen,
 } from './GameScreens';
 import type {
   AppScreen,
@@ -121,6 +118,18 @@ const CharacterWizard = lazy(async () => {
 const CharacterScreen = lazy(async () => {
   const module = await import('./screens/CharacterScreen');
   return { default: module.CharacterScreen };
+});
+const JournalScreen = lazy(async () => {
+  const module = await import('./screens/JournalScreen');
+  return { default: module.JournalScreen };
+});
+const QuestScreen = lazy(async () => {
+  const module = await import('./screens/QuestScreen');
+  return { default: module.QuestScreen };
+});
+const ToolsScreen = lazy(async () => {
+  const module = await import('./screens/ToolsScreen');
+  return { default: module.ToolsScreen };
 });
 const MapScreen = lazy(async () => {
   const module = await import('./map/MapScreen');
@@ -1632,21 +1641,25 @@ function AppContent() {
           </Suspense>
         )}
         {screen === 'quests' && (
-          <QuestScreen
-            character={character}
-            questCatalog={catalog?.quests}
-            journalEvents={events}
-            onOpenJournal={() => navigate('journal')}
-            onOpenMap={() => navigate('map')}
-            onContinueAdventure={() => continueToAdventure(navigate)}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading quests…')} />}>
+            <QuestScreen
+              character={character}
+              questCatalog={catalog?.quests}
+              journalEvents={events}
+              onOpenJournal={() => navigate('journal')}
+              onOpenMap={() => navigate('map')}
+              onContinueAdventure={() => continueToAdventure(navigate)}
+            />
+          </Suspense>
         )}
         {screen === 'journal' && (
-          <JournalScreen
-            events={events}
-            character={character}
-            onContinueAdventure={() => continueToAdventure(navigate)}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading journal…')} />}>
+            <JournalScreen
+              events={events}
+              character={character}
+              onContinueAdventure={() => continueToAdventure(navigate)}
+            />
+          </Suspense>
         )}
         {screen === 'character' && (
           <Suspense fallback={<LoadingScreen message={t('Loading character sheet…')} />}>
@@ -1672,20 +1685,22 @@ function AppContent() {
           <CampaignScreen onOpenSettings={() => navigate('settings')} />
         )}
         {screen === 'tools' && (
-          <ToolsScreen
-            character={character}
-            catalog={catalog!}
-            spells={spells}
-            calculating={calculating}
-            calculation={calculation}
-            error={calculating ? null : error}
-            busy={busy}
-            actionError={screen === 'tools' && error && !busy ? error : undefined}
-            onCalculate={calculateEncounter}
-            onCastAction={action => {
-              void takeAction(action);
-            }}
-          />
+          <Suspense fallback={<LoadingScreen message={t('Loading tools…')} />}>
+            <ToolsScreen
+              character={character}
+              catalog={catalog!}
+              spells={spells}
+              calculating={calculating}
+              calculation={calculation}
+              error={calculating ? null : error}
+              busy={busy}
+              actionError={screen === 'tools' && error && !busy ? error : undefined}
+              onCalculate={calculateEncounter}
+              onCastAction={action => {
+                void takeAction(action);
+              }}
+            />
+          </Suspense>
         )}
         {screen === 'settings' && (
           <SettingsScreen
