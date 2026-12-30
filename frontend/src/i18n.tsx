@@ -1052,6 +1052,18 @@ const cs: Record<string, string> = {
     'Hlídka u přívozu je zapsaná — nachytej na Gobliním trhu kramáře, který pořád prodává fámy o drápech.',
   'The rumor hawker is exposed — invent your next move at the Goblin Market or shrine.':
     'Kramář s fámami je odhalený — vymysli další tah na Gobliním trhu nebo ve svatyni.',
+  'The brass smuggler arc is closed — ask Mara what pilgrims still fear at the ferry.':
+    'Mosazná pašerácká linie je uzavřená — zeptej se Mary, čeho se poutníci u přívozu stále bojí.',
+  'Mara named the lingering fear — search the Underground River for leftover brass buyers.':
+    'Mara pojmenovala přetrvávající strach — prohledej Podzemní řeku kvůli zbylým kupcům mosazi.',
+  'The river buyers are mapped — case Nib\'s fence for leftover runner gossip.':
+    'Říční kupci jsou zmapovaní — prozkoumej Nibův plot kvůli zbylým klepům běžců.',
+  'The last runner gossip points to empty chains — ask Caldus about the snapped ferry lantern.':
+    'Poslední klepy běžců ukazují na prázdné řetězy — zeptej se Calduse na prasklou lucernu u přívozu.',
+  'Nib\'s ferry lantern is ready — hang it on the snapped hook at the Underground River.':
+    'Nibova lucerna k přívozu je připravená — zavěs ji na prasklý hák u Podzemní řeky.',
+  'The ferry lantern is still missing — buy one from Nib or repair the snapped hook with scrap at the river.':
+    'Lucerna u přívozu stále chybí — kup ji od Niba, nebo u řeky oprav prasklý hák šrotem.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
     'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':

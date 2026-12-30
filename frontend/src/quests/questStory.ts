@@ -92,6 +92,30 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     ) {
       return 'The rumor hawker is exposed — invent your next move at the Goblin Market or shrine.';
     }
+    if (flags.waterway_brass_invent_scheme_done) {
+      if (!flags.waterway_pilgrim_fear_named) {
+        return 'The brass smuggler arc is closed — ask Mara what pilgrims still fear at the ferry.';
+      }
+      if (!flags.waterway_post_brass_buyers_read) {
+        return 'Mara named the lingering fear — search the Underground River for leftover brass buyers.';
+      }
+      if (!flags.waterway_post_brass_fence_cased) {
+        return 'The river buyers are mapped — case Nib\'s fence for leftover runner gossip.';
+      }
+      if (!flags.waterway_ferry_lantern_asked) {
+        return 'The last runner gossip points to empty chains — ask Caldus about the snapped ferry lantern.';
+      }
+      if (flags.waterway_ferry_lantern_bought && !flags.waterway_ferry_lantern_hung) {
+        return 'Nib\'s ferry lantern is ready — hang it on the snapped hook at the Underground River.';
+      }
+      if (
+        !flags.waterway_ferry_lantern_bought
+        && !flags.waterway_ferry_lantern_hung
+        && !flags.waterway_ferry_lantern_refused
+      ) {
+        return 'The ferry lantern is still missing — buy one from Nib or repair the snapped hook with scrap at the river.';
+      }
+    }
   }
   if (
     flags.mara_pilgrim_pier_tip

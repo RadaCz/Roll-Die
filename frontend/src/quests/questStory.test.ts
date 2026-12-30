@@ -172,6 +172,37 @@ describe('questStory', () => {
       ...base,
       waterway_ferry_rumormonger_stung: true,
     })).toMatch(/invent your next move/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+    })).toMatch(/ask Mara what pilgrims still fear/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+    })).toMatch(/search the Underground River/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_buyers_read: true,
+    })).toMatch(/case Nib/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_buyers_read: true,
+      waterway_post_brass_fence_cased: true,
+    })).toMatch(/ask Caldus about the snapped ferry lantern/i);
+    expect(questStakesMessage({
+      ...base,
+      waterway_brass_invent_scheme_done: true,
+      waterway_pilgrim_fear_named: true,
+      waterway_post_brass_buyers_read: true,
+      waterway_post_brass_fence_cased: true,
+      waterway_ferry_lantern_asked: true,
+      waterway_ferry_lantern_bought: true,
+    })).toMatch(/hang it on the snapped hook/i);
   });
 
   it('records Green Hand toll milestones for quest journal', () => {
