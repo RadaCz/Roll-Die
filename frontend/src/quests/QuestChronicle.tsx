@@ -62,9 +62,10 @@ export function QuestChronicle({
   // flag-only fallback for legacy packages and unit fixtures without context.
   const activeSideQuestIds = character.scene_package?.quest_context?.active_side_quests;
   const sideQuestActive = sideQuest
-    ? activeSideQuestIds
-      ? activeSideQuestIds.includes(sideQuest.id) || activeSideQuestIds.includes('crypt_relic')
-      : !flags.echo_ward_complete
+    ? !flags.echo_ward_complete
+      && (activeSideQuestIds
+        ? activeSideQuestIds.includes(sideQuest.id) || activeSideQuestIds.includes('crypt_relic')
+        : true)
     : false;
   const showSideQuest = Boolean(sideQuest && (sideComplete || sideQuestActive));
   const atNextLocation = active?.location && character.location === active.location;

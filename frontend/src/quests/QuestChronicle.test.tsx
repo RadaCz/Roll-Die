@@ -166,6 +166,26 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.queryByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).not.toBeInTheDocument();
   });
 
+  it('lets the terminal Echo Ward flag beat a stale scene package side-quest list', () => {
+    renderQuest(
+      <QuestChronicle
+        character={withQuestContext(
+          {
+            ...hero(4),
+            location: 'The Forgotten Crypt',
+            quest_flags: {
+              green_hand_campaign_complete: true,
+              echo_ward_complete: true,
+            },
+          } as Character,
+          { active_side_quests: ['crypt_relic'] },
+        )}
+        questCatalog={cryptRelicCatalog}
+      />,
+    );
+    expect(screen.queryByRole('heading', { name: /Echo of the Forgotten|Ozvěna zapomenutých/i })).not.toBeInTheDocument();
+  });
+
   it('keeps a genuinely claimed crypt relic visible as completed history', () => {
     renderQuest(
       <QuestChronicle
