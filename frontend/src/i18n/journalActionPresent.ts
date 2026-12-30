@@ -7,14 +7,23 @@ const LOCATION_KEYS = Object.keys(chapterCatalog.locations);
 const CONVERSATION_ACTION_ALIASES: Array<{ pattern: RegExp; labelKey: string }> = [
   { pattern: /^talk to caldus about the vault(?: of echoes)?$/i, labelKey: 'Ask Caldus about the Vault' },
   { pattern: /^talk to caldus about the bandit ledger$/i, labelKey: 'Show the bandit ledger to Caldus' },
+  { pattern: /^talk to caldus about the brass manifests$/i, labelKey: 'Show Caldus the brass manifests' },
   { pattern: /^talk to caldus about the crate seals$/i, labelKey: 'Show Caldus the broken-moon crate seals' },
+  { pattern: /^talk to caldus about the river seals$/i, labelKey: 'Show Caldus the river silt seals' },
   { pattern: /^talk to caldus about the silt-heart stilled$/i, labelKey: 'Tell Caldus the silt-heart stilled' },
+  { pattern: /^talk to caldus about ending the green hand brass war$/i, labelKey: 'Close the Green Hand war with Caldus' },
   { pattern: /^talk to caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
   { pattern: /^ask caldus about the green hand tolls$/i, labelKey: 'Ask Caldus about the Green Hand tolls' },
   { pattern: /^ask caldus about the echo ward$/i, labelKey: 'Ask Caldus about the Echo Ward' },
+  { pattern: /^tell caldus how you quelled the ferry silt breach$/i, labelKey: 'Tell Caldus the ferry is quiet' },
+  { pattern: /^ask caldus about the snapped ferry lantern$/i, labelKey: 'Ask Caldus about the snapped ferry lantern' },
+  { pattern: /^tell caldus pilgrims can walk without a lantern$/i, labelKey: 'Tell Caldus pilgrims can walk without a lantern' },
+  { pattern: /^ask caldus about the kobold threat under the ferry stones$/i, labelKey: 'Ask Caldus about the ferry threat' },
   { pattern: /^ask nib about the shrine bell;\s*persuade$/i, labelKey: 'Persuade Nib' },
   { pattern: /^ask nib about the shrine bell;\s*bluff$/i, labelKey: 'Bluff Nib' },
   { pattern: /^ask nib about the shrine bell;\s*threaten$/i, labelKey: 'Threaten Nib' },
+  { pattern: /^present the echo warning charm$/i, labelKey: 'Present the Echo warning charm to Caldus' },
+  { pattern: /^ask about the pilgrim hush$/i, labelKey: 'Give the pilgrim hush-sign at the ledger' },
 ];
 
 function resolveLocationToken(token: string): string {
@@ -246,7 +255,7 @@ export function presentJournalActionLabel(
   // chip on one conversation contract (for example, both must say "mosazný
   // žeton", never the raw English topic "the brass token"). Travel and other
   // open-intent actions intentionally keep their established presenter below.
-  if (locale === 'cs' && /^(?:ask|talk|speak)\s/i.test(raw)) {
+  if (locale === 'cs' && /^(?:ask|talk|speak|tell|present)\s/i.test(raw)) {
     const authoredKey = raw.charAt(0).toUpperCase() + raw.slice(1);
     const aliasKey = CONVERSATION_ACTION_ALIASES.find(({ pattern }) => pattern.test(raw))?.labelKey;
     for (const candidate of [aliasKey, authoredKey]) {
