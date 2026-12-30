@@ -136,6 +136,7 @@ describe('QuestChronicle Bell Warden objective', () => {
             echo_charm_shrine_blessing: true,
             soft_ledger_pilgrim_door: true,
             mara_pilgrim_pier_tip: true,
+            waterway_river_ledger_closed: true,
           },
         } as Character}
       />,

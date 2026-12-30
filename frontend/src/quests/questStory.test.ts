@@ -106,6 +106,17 @@ describe('questStory', () => {
     expect(message).not.toMatch(/talk to Caldus/i);
   });
 
+  it('keeps the waterway stakes moving after Mara names the deeper pulse', () => {
+    expect(questStakesMessage({ mara_pilgrim_pier_tip: true })).toMatch(/deeper pulse/i);
+    expect(questStakesMessage({ waterway_silt_heart_named: true })).toMatch(/clear the Green Hand brass silt/i);
+    expect(questStakesMessage({ river_brass_scavenge_complete: true })).toMatch(/answer the silt-heart pulse/i);
+    expect(questStakesMessage({ silt_heart_echo_settled: true })).toMatch(/close the river ledger/i);
+    expect(questStakesMessage({
+      silt_heart_echo_settled: true,
+      soft_ledger_silt_crossing_hush: true,
+    })).toMatch(/collect the Soft Ledger hush/i);
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,

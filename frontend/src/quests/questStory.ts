@@ -55,6 +55,21 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
   ) {
     return 'The Soft Ledger opened the pilgrim side door — ask Mara in the Sunken Corridor about the quieter ferry approach.';
   }
+  if (flags.mara_pilgrim_pier_tip && !flags.waterway_silt_heart_named) {
+    return 'Mara named the quieter ferry approach — ask her about the deeper pulse where Green Hand brass still washes.';
+  }
+  if (flags.waterway_silt_heart_named && !flags.river_brass_scavenge_complete) {
+    return 'The deeper pulse is named — clear the Green Hand brass silt at the Underground River.';
+  }
+  if (flags.river_brass_scavenge_complete && !flags.silt_heart_echo_settled) {
+    return 'The river brass is cleared — answer the silt-heart pulse at the Underground River.';
+  }
+  if (flags.silt_heart_echo_settled && !flags.waterway_river_ledger_closed) {
+    if (flags.soft_ledger_silt_crossing_hush) {
+      return 'The silt-heart is settled — collect the Soft Ledger hush at Nib\'s stall before returning to the river ledger.';
+    }
+    return 'The silt-heart is settled — return to Caldus at the shrine and close the river ledger.';
+  }
   if (flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
     return 'Present the Echo warning charm to Caldus — binding left pilgrims a hum that shrine mercy can still shape.';
   }

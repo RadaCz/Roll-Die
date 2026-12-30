@@ -1018,6 +1018,16 @@ const cs: Record<string, string> = {
     'Svatynní požehnání stále putuje po značce mlčení z Výřezu měkké účetní knihy — v Potopené chodbě se zeptej Mary na tip k poutnickému přívozu.',
   'The Soft Ledger opened the pilgrim side door — ask Mara in the Sunken Corridor about the quieter ferry approach.':
     'Výřez měkké účetní knihy otevřel poutnické postranní dveře — v Potopené chodbě se zeptej Mary na tišší přístup k přívozu.',
+  'Mara named the quieter ferry approach — ask her about the deeper pulse where Green Hand brass still washes.':
+    'Mara pojmenovala tišší přístup k přívozu — zeptej se jí na hlubší tep tam, kde se pořád smývá mosaz Zelené ruky.',
+  'The deeper pulse is named — clear the Green Hand brass silt at the Underground River.':
+    'Hlubší tep je pojmenovaný — vyčisti mosazné bahno Zelené ruky u Podzemní řeky.',
+  'The river brass is cleared — answer the silt-heart pulse at the Underground River.':
+    'Říční mosaz je vyčištěná — odpověz tepu bahenního srdce u Podzemní řeky.',
+  'The silt-heart is settled — return to Caldus at the shrine and close the river ledger.':
+    'Bahenní srdce je utišené — vrať se ke Caldusovi do svatyně a uzavři říční účetní knihu.',
+  'The silt-heart is settled — collect the Soft Ledger hush at Nib\'s stall before returning to the river ledger.':
+    'Bahenní srdce je utišené — vyzvedni u Nibova stánku ticho z Výřezu měkké účetní knihy, než se vrátíš k říční účetní knize.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
     'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':
