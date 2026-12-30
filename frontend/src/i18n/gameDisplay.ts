@@ -975,6 +975,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Pojmenované bahenní srdce se pod přechodem pořád točí — něco v bahně si pamatuje tvůj obřad ozvěny.',
   'The shadow leaves a pinch of spark residue. Together with one green shard, it can imbue a weapon you already carry.':
     'Stín po sobě zanechá špetku jiskrového zbytku. Spolu s jedním zeleným střepem jím lze očarovat zbraň, kterou už neseš.',
+  "A green shard rests under the coins. Five green shards can become a catalog item; one green shard and a shadow's spark residue can imbue a weapon you already carry.":
+    'Pod mincemi leží zelený střep. Pět zelených střepů může vytvořit katalogový předmět; jeden zelený střep a jiskrový zbytek ze stínu mohou očarovat zbraň, kterou už neseš.',
   'Dueling (+2 damage).':
     'Souboj (+2 poškození).',
   "Scratches around a stone panel mark the cellar's hidden passage.":

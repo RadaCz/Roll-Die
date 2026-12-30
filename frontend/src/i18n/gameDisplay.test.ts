@@ -422,8 +422,18 @@ describe('gameDisplay', () => {
     expect(displayInventoryLabel('shortbow', 'cs')).toBe('krátký luk');
     expect(displayInventoryLabel('Muted brass dust', 'cs')).toBe('ztlumený mosazný prach');
     expect(displayInventoryLabel('spark residue', 'cs')).toBe('jiskrový zbytek');
+    expect(displayInventoryLabel('Green shard', 'cs')).toBe('zelený střep');
     expect(displayInventoryLabel('Shrine goods ledger', 'cs')).toBe('účetní kniha svatynního zboží');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');
+  });
+
+  it('localizes the captain stash crafting payoff', () => {
+    expect(presentEngineEventLine(
+      "A green shard rests under the coins. Five green shards can become a catalog item; one green shard and a shadow's spark residue can imbue a weapon you already carry.",
+      'cs',
+    )).toBe(
+      'Pod mincemi leží zelený střep. Pět zelených střepů může vytvořit katalogový předmět; jeden zelený střep a jiskrový zbytek ze stínu mohou očarovat zbraň, kterou už neseš.',
+    );
   });
 
   it('localizes attack fact lines without changing numbers', () => {
