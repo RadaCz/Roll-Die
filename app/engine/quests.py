@@ -243,7 +243,10 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
         "The Forgotten Crypt",
     ),
-    # Chapter Two epilogue — pilgrim river / silt-heart (overlay lived here without spine ids).
+    # Chapter Two epilogue — the single spine step covers the whole existing
+    # pilgrim-river continuation, not only the first ledger handoff.  The
+    # objective overlay supplies the authored sub-beats until the ferry lantern
+    # gives the arc a real ending.
     QuestStepPublic(
         "chapter_two_pilgrim_epilogue",
         "Walk the pilgrim river epilogue",
@@ -1163,6 +1166,34 @@ def quest_catalog() -> dict:
     }
 
 
+def waterway_continuation_complete(flags: dict[str, bool]) -> bool:
+    """Return true only when the authored post-Echo river arc is actually closed.
+
+    ``waterway_river_ledger_closed`` is an important handoff, but it is not the
+    end of the continuation: the existing content still includes the pilgrim
+    watch, market/fence fallout, the silt breach, the quiet-ferry beats, the
+    brass scheme, leftover reads, and the lantern choice.  Keeping this
+    predicate here makes the quest spine and the persisted engine step agree
+    without inventing parallel quest IDs for those already-authored beats.
+    """
+    from .waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_HUNG,
+        FLAG_FERRY_LANTERN_REFUSED,
+        leftover_post_brass_complete,
+        waterway_brass_road_closed,
+    )
+
+    return bool(
+        flags.get("waterway_river_ledger_closed")
+        and waterway_brass_road_closed(flags)
+        and leftover_post_brass_complete(flags)
+        and (
+            flags.get(FLAG_FERRY_LANTERN_HUNG)
+            or flags.get(FLAG_FERRY_LANTERN_REFUSED)
+        )
+    )
+
+
 def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
     """Whether a chapter-one or continuation step is done — API / director / UI contract."""
     if step_id == "caldus_warden_victory_reported":
@@ -1221,7 +1252,7 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
     if step_id == "echo_ward_complete":
         return bool(flags.get("echo_ward_complete"))
     if step_id == "chapter_two_pilgrim_epilogue":
-        return bool(flags.get("waterway_river_ledger_closed"))
+        return waterway_continuation_complete(flags)
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
@@ -1345,7 +1376,7 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
         )
     if step_id == "chapter_two_pilgrim_epilogue":
         return bool(
-            flags.get("echo_ward_complete") and not flags.get("waterway_river_ledger_closed")
+            flags.get("echo_ward_complete") and not waterway_continuation_complete(flags)
         )
     if flags.get("chapter_one_complete"):
         return False
@@ -1369,7 +1400,7 @@ def main_quest_step_id(flags: dict[str, bool]) -> str | None:
 
 
 def completed_chapter_one_step_ids(flags: dict[str, bool]) -> list[str]:
-    """Completed main-spine steps (Chapter One + Green Hand + Echo Ward) for Quest UI."""
+    """Completed main-spine steps through the authored waterway continuation for Quest UI."""
     spine = CHAPTER_ONE_STEPS + CONTINUATION_STEPS
     return [step.id for step in spine if quest_step_is_complete(step.id, flags)]
 

@@ -234,7 +234,7 @@ def test_frontend_chapter_one_quest_steps_match_catalog():
                 "echo_ward_complete": True,
                 "waterway_river_ledger_closed": True,
             },
-            None,
+            "chapter_two_pilgrim_epilogue",
         ),
     ],
 )
