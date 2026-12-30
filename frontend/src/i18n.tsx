@@ -839,6 +839,12 @@ const cs: Record<string, string> = {
     'Vrácený zvon v Zapomenuté kryptě špatně bzučí. Ve Svatyni zapomenutých použij Zeptej se Calduse na Ozvěnovou stráž — jde o magii a paměť, ne o mince Zelené ruky.',
   'Caldus closed the Green Hand brass war — false tolls end at the river. Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.':
     'Caldus uzavřel mosaznou válku Zelené ruky — falešné mýtné končí u řeky. Zůstaň ve svatyni, dokud nezmíní Ozvěnovou stráž v Kryptě zapomenutých.',
+  'Caldus closed the Green Hand brass war and named you a quiet hand — bounty and pilgrim draught are yours. The returned bell still hums wrong; listen for him to name the Echo Ward.':
+    'Caldus uzavřel mosaznou válku Zelené ruky a označil tě za klidnou ruku — odměna i poutnický nápoj jsou tvoje. Vrácený zvon stále zní špatně; poslouchej, až pojmenuje Ozvěnovou stráž.',
+  'Caldus closed the Green Hand brass war after a steel-heavy road — false tolls are dead. Stay at the shrine until he names the Echo Ward beneath the crypt.':
+    'Caldus uzavřel mosaznou válku Zelené ruky po cestě plné oceli — falešná mýta jsou mrtvá. Zůstaň ve svatyni, dokud nepojmenuje Ozvěnovou stráž pod kryptou.',
+  'Caldus closed the Green Hand brass war on a mixed ledger — quiet deals and steel both show in shrine standing. Listen for what still hums wrong beneath the crypt.':
+    'Caldus uzavřel mosaznou válku Zelené ruky se smíšenou účetní knihou — klidné dohody i ocel se odrážejí v postavení u svatyně. Poslouchej, co pod kryptou stále zní špatně.',
   'Caldus names the Echo Ward — ask him at the shrine, then descend to the Forgotten Crypt.':
     'Caldus pojmenoval Ozvěnovou stráž — zeptej se ho ve svatyni a pak sestup do Zapomenuté krypty.',
   'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.':
@@ -911,6 +917,12 @@ const cs: Record<string, string> = {
     'Kryptová stráž je vyřešená — promluv si s Caldusem ve Svatyni zapomenutých o tom, jak se změnila ozvěna zvonu.',
   'The Echo Ward waits in the Forgotten Crypt — study it, disarm the glyph, then choose bind or silence.':
     'Ozvěnová stráž čeká v Zapomenuté kryptě — prostuduj ji, zneškodni glyf a pak zvol spoutání nebo umlčení.',
+  'The Echo Ward hums in the niche. Study it — Investigation or Arcana — before you touch the glyph trap.':
+    'Ozvěnová stráž v nice bzučí. Prostuduj ji — Pátráním nebo Mystikou — než se dotkneš glyfové pasti.',
+  "You know the ward's shape. Disarm the glyph trap — Dexterity, thieves' tools, or careful magic — or steel may answer instead.":
+    'Znáš tvar stráže. Zneškodni glyfovou past — Obratností, zlodějským nářadím nebo opatrnou magií — jinak může odpovědět ocel.',
+  'The trap is handled. Bind the echo to keep the warning, silence it to erase the memory — or attack if you will not bargain with the haunt.':
+    'Past je vyřešená. Spoutej ozvěnu a zachovej varování, nebo ji umlč a vymaž paměť — případně zaútoč, pokud s přízrakem nechceš smlouvat.',
   'Caldus needs the Warden’s fall in his own words before he names what still stirs at the Landing.':
     'Caldus potřebuje slyšet o pádu Strážce tvými slovy, než pojmenuje, co se ještě hýbe na přístavišti.',
   'The charge is accepted — Moonbroken Landing waits past the Goblin Market.':
