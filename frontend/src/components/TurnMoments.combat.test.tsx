@@ -111,7 +111,7 @@ describe('AC16-3 combat outcome overlays', () => {
 
     render(<HardcoreDefeatOverlay character={character} onNewGame={() => undefined} />);
 
-    expect(screen.getByText('Spine phase: Echo Ward')).toBeInTheDocument();
+    expect(screen.getByText('Campaign phase: Echo Ward')).toBeInTheDocument();
     expect(screen.queryByText('Chapter One: completed')).not.toBeInTheDocument();
   });
 });

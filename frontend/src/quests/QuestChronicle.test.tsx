@@ -394,7 +394,7 @@ describe('QuestChronicle Bell Warden objective', () => {
     } as Character;
     renderQuest(<QuestChronicle character={continued} />);
 
-    expect(screen.getByRole('heading', { level: 2, name: /Spine phase: Green Hand war/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Campaign phase: Green Hand war/i })).toBeInTheDocument();
     expect(screen.getByText(/Caldus named the next road/i)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: /The lost shrine bell/i })).not.toBeInTheDocument();
   });
@@ -409,9 +409,9 @@ describe('QuestChronicle Bell Warden objective', () => {
     } as Character;
     renderQuest(<QuestChronicle character={pendingReport} />);
 
-    expect(screen.getByRole('heading', { level: 2, name: /Spine phase: Return to Caldus/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Campaign phase: Return to Caldus/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Tell Caldus the Warden fell/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: /Spine phase: Green Hand war/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /Campaign phase: Green Hand war/i })).not.toBeInTheDocument();
   });
 
   it('keeps the active campaign phase localized after Green Hand closes', () => {

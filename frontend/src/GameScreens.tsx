@@ -156,7 +156,7 @@ export function HomeScreen({
             >
               <p className="eyebrow home-campaign-spine-eyebrow">
                 <span className="home-campaign-spine-title">{t('Campaign')}</span>
-                <span className="home-campaign-spine-phase">{t(spineProgress.phaseKey)}</span>
+                <span className="home-campaign-spine-phase">{t(spineProgress.phaseLabelKey)}</span>
                 <span className="home-campaign-spine-fraction" aria-hidden="true">
                   {spineProgress.done}/{spineProgress.total}
                 </span>

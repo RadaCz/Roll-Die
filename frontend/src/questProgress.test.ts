@@ -82,6 +82,7 @@ describe('campaignSpineProgress', () => {
   it('starts in Bell and vault phase with zero completed spine steps', () => {
     const progress = campaignSpineProgress({});
     expect(progress.phaseKey).toBe('Spine phase: Bell and vault');
+    expect(progress.phaseLabelKey).toBe('Campaign phase: Bell and vault');
     expect(progress.done).toBe(0);
     expect(progress.total).toBeGreaterThan(10);
   });
@@ -92,11 +93,13 @@ describe('campaignSpineProgress', () => {
       caldus_warden_victory_reported: true,
     });
     expect(progress.phaseKey).toBe('Spine phase: Green Hand war');
+    expect(progress.phaseLabelKey).toBe('Campaign phase: Green Hand war');
   });
 
   it('shows the Caldus handoff phase after the Warden falls but before the report', () => {
     const progress = campaignSpineProgress({ chapter_one_complete: true });
     expect(progress.phaseKey).toBe('Spine phase: Return to Caldus');
+    expect(progress.phaseLabelKey).toBe('Campaign phase: Return to Caldus');
   });
 });
 

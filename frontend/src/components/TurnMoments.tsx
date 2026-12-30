@@ -679,7 +679,7 @@ export function HardcoreDefeatOverlay({
   const runLabel = character.run_label ?? null;
   const summaryMessage = buildRunSummaryMessage(character, runLabel);
   const campaignMilestone = character.quest_flags?.chapter_one_complete
-    ? campaignSpineProgress(character.quest_flags).phaseKey
+    ? campaignSpineProgress(character.quest_flags).phaseLabelKey
     : null;
 
   return (

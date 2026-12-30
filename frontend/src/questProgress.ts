@@ -241,19 +241,25 @@ export function campaignSpineProgress(
   const done = steps.filter(step => step.status === 'done').length;
   const total = steps.length;
   let phaseKey = 'Spine phase: Bell and vault';
+  let phaseLabelKey = 'Campaign phase: Bell and vault';
   if (flags.waterway_river_ledger_closed) {
     phaseKey = 'Spine phase: River ledger closed';
+    phaseLabelKey = 'Campaign phase: River ledger closed';
   } else if (flags.echo_ward_complete || flags.waterway_silt_heart_named) {
     phaseKey = 'Spine phase: Pilgrim epilogue';
+    phaseLabelKey = 'Campaign phase: Pilgrim epilogue';
   } else if (flags.green_hand_campaign_complete || flags.echo_ward_quest_accepted) {
     phaseKey = 'Spine phase: Echo Ward';
+    phaseLabelKey = 'Campaign phase: Echo Ward';
   } else if (flags.caldus_warden_victory_reported) {
     phaseKey = 'Spine phase: Green Hand war';
+    phaseLabelKey = 'Campaign phase: Green Hand war';
   } else if (flags.chapter_one_complete) {
     phaseKey = 'Spine phase: Return to Caldus';
+    phaseLabelKey = 'Campaign phase: Return to Caldus';
   }
   const ratio = total > 0 ? done / total : 0;
-  return { done, total, phaseKey, ratio };
+  return { done, total, phaseKey, phaseLabelKey, ratio };
 }
 
 const CELLAR = 'The Whispering Cellar';

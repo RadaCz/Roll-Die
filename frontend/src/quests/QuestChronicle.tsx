@@ -44,7 +44,7 @@ export function QuestChronicle({
   const learned = questLearnedFromFlags(flags);
   const stakes = questStakesMessage(flags);
   const continuationStarted = spine.phaseKey !== 'Spine phase: Bell and vault';
-  const mainQuestTitle = continuationStarted ? spine.phaseKey : 'The lost shrine bell';
+  const mainQuestTitle = continuationStarted ? spine.phaseLabelKey : 'The lost shrine bell';
   const mainQuestDescription = continuationStarted
     ? stakes
     : 'Return Caldus’s stolen bell and quiet the Vault of Echoes.';
