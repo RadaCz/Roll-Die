@@ -105,11 +105,22 @@ export function CharacterInventoryPanel({
     (sum, row) => sum + (/^white shard$/i.test(row.label) ? row.count : 0),
     0,
   );
+  const greenShardCount = rows.reduce(
+    (sum, row) => sum + (/^green shard$/i.test(row.label) ? row.count : 0),
+    0,
+  );
   const canFuseWhites = Boolean(
     onInventoryAction
     && activeLabel
     && /^white shard$/i.test(activeLabel)
     && whiteShardCount >= 5
+    && !character.in_combat,
+  );
+  const canFuseGreens = Boolean(
+    onInventoryAction
+    && activeLabel
+    && /^green shard$/i.test(activeLabel)
+    && greenShardCount >= 5
     && !character.in_combat,
   );
   const carriedCount = (needle: string) => rows.reduce(
@@ -126,9 +137,11 @@ export function CharacterInventoryPanel({
     && activeLabel
     && equippedSlot === 'weapon'
     && activeKind === 'weapon'
-    && carriedCount('green shard') >= 1
-    && carriedCount('spark residue') >= 1
-    && !wornWeapon?.crafted_from_green
+    && (
+      wornWeapon?.crafted_from_green
+        ? carriedCount('green shard') >= 1 || carriedCount('spark residue') >= 1
+        : carriedCount('green shard') >= 1 && carriedCount('spark residue') >= 1
+    )
     && !wornWeapon?.enchantment?.spell
     && !character.in_combat,
   );
@@ -308,6 +321,17 @@ export function CharacterInventoryPanel({
                   onClick={() => fire('fuse the white shards')}
                 >
                   {t('Fuse white shards')}
+                </button>
+              )}
+              {canFuseGreens && (
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  aria-busy={busy && lastSent === 'fuse the green shards' ? true : undefined}
+                  onClick={() => fire('fuse the green shards')}
+                >
+                  {t('Fuse green shards')}
                 </button>
               )}
               {canDismantle && (

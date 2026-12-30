@@ -118,7 +118,7 @@ SHA and branch. The player problem. What the player can newly do. Systems touche
 
 ## Now
 
-The pack offers the craft steps the engine already resolves. A spare weapon, armor, or shield sends `dismantle the …`. Five white shards on the card send `fuse the white shards` and become one green shard. A worn mundane weapon, with one green shard and one spark residue in the pack, sends `imbue the … with magic weapon` and spends both. Fewer than five whites, a missing reagent, a green-crafted piece, and an already enchanted weapon do not offer that button. The Echo shard stays. Five greens for a catalog weapon stay scarce. Do not add a green drop.
+The pack offers the craft steps the engine already resolves. A spare weapon, armor, or shield sends `dismantle the …`. Five white shards on the card send `fuse the white shards` and become one green shard; five green shards send `fuse the green shards` and become one signed catalog item. A worn mundane weapon, with one green shard and one spark residue in the pack, sends `imbue the … with magic weapon` and spends both. A green-forged weapon can use one green shard or one spark residue for the same imbue. Fewer than five shards, a missing reagent, and an already enchanted weapon do not offer the relevant button. The Echo shard stays. No encounter adds a green drop, so five greens for a catalog weapon remain scarce.
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 

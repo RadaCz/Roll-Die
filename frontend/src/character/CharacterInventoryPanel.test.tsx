@@ -128,6 +128,24 @@ describe('CharacterInventoryPanel', () => {
     expect(screen.queryByRole('button', { name: /^Fuse white shards$|^Složit bílé střepy$/i })).not.toBeInTheDocument();
   });
 
+  it('fuses five green shards from the pack and hides the button when short', () => {
+    const onAction = vi.fn();
+    const ready = {
+      ...base,
+      inventory: ['Green shard', 'Green shard', 'Green shard', 'Green shard', 'Green shard'],
+    };
+    wrap(<CharacterInventoryPanel character={ready} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /Green shard/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Fuse green shards$/i }));
+    expect(onAction).toHaveBeenCalledWith('fuse the green shards');
+
+    cleanup();
+    const short = { ...base, inventory: ['Green shard', 'Green shard', 'Green shard', 'Green shard'] };
+    wrap(<CharacterInventoryPanel character={short} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /Green shard/i }));
+    expect(screen.queryByRole('button', { name: /^Fuse green shards$/i })).not.toBeInTheDocument();
+  });
+
   it('imbues a worn shortsword from the pack when a green shard and spark residue are carried', () => {
     const onAction = vi.fn();
     const ready = {
@@ -168,20 +186,6 @@ describe('CharacterInventoryPanel', () => {
           },
         ],
       },
-      {
-        ...ready,
-        item_instances: [
-          {
-            instance_id: '1',
-            definition_id: 'shortsword',
-            name: 'shortsword',
-            equipped_slot: 'weapon' as const,
-            equipped: true,
-            attack_bonus: 0,
-            crafted_from_green: true,
-          },
-        ],
-      },
     ];
     for (const character of hidden) {
       cleanup();
@@ -189,6 +193,28 @@ describe('CharacterInventoryPanel', () => {
       fireEvent.click(screen.getByRole('button', { name: /shortsword/i }));
       expect(screen.queryByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i })).not.toBeInTheDocument();
     }
+
+    cleanup();
+    const craftedAction = vi.fn();
+    const crafted = {
+      ...ready,
+      inventory: ['shortsword', 'Green shard'],
+      item_instances: [
+        {
+          instance_id: '1',
+          definition_id: 'shortsword',
+          name: 'shortsword',
+          equipped_slot: 'weapon' as const,
+          equipped: true,
+          attack_bonus: 0,
+          crafted_from_green: true,
+        },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={crafted} onInventoryAction={craftedAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /shortsword/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i }));
+    expect(craftedAction).toHaveBeenCalledWith('imbue the shortsword with magic weapon');
   });
 
   it('sheathes a wielded weapon through the pack', () => {

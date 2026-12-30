@@ -1250,6 +1250,7 @@ const cs: Record<string, string> = {
   'Sheathe weapon': 'Zasunout zbraň',
   'Dismantle': 'Rozebrat',
   'Fuse white shards': 'Složit bílé střepy',
+  'Fuse green shards': 'Složit zelené střepy',
   'Imbue magic weapon': 'Očarovat magickou zbraň',
   'Resolve the incoming attack before using items.': 'Nejdřív vyřeš příchozí útok, než použiješ předmět.',
   'Resolve the incoming attack before changing equipment.':
@@ -1966,8 +1967,8 @@ const cs: Record<string, string> = {
   'Bandit proof of stolen shrine goods. Nib or Caldus can still use these pages.':
     'Banditský doklad o ukradeném svatynním zboží. Nib nebo Caldus s těmito stránkami ještě mohou pracovat.',
   'Green shard': 'Zelený střep',
-  'Crafted from spare gear. One green shard and one spark residue imbue a carried weapon.':
-    'Vyrobený z náhradní výbavy. Jeden zelený střep a jeden jiskrový zbytek očarují nesenou zbraň.',
+  'Crafted from spare gear. Five green shards fuse into a catalog item; one green shard or spark residue can imbue green-forged gear.':
+    'Vyrobený z náhradní výbavy. Pět zelených střepů složí katalogový předmět; jeden zelený střep nebo jiskrový zbytek očaruje výbavu vykovanou ze zelených střepů.',
   'Adventuring gear': 'Dobrodružná výbava',
   'Worn gear that shapes your look in the story. Armor class comes from class and stats.':
     'Oblečení, které formuje příběh. Třída obrany vychází z povolání a atributu.',
