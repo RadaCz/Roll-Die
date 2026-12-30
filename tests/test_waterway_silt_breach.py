@@ -1330,6 +1330,34 @@ def test_ferry_lantern_scrap_repair_without_buying(monkeypatch):
     assert seen == [("Survival", 13)]
 
 
+def test_ferry_lantern_accepts_common_czech_finite_verbs(monkeypatch):
+    from app.engine.waterway_silt_breach import (
+        FLAG_FERRY_LANTERN_ASKED,
+        FLAG_FERRY_LANTERN_BOUGHT,
+        FLAG_FERRY_LANTERN_HUNG,
+        try_ferry_lantern_arc,
+    )
+    from types import SimpleNamespace
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    game, hero = _lantern_pending_hero()
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+
+    hero.location = "The Shrine of the Forgotten"
+    asked = try_ferry_lantern_arc(game, hero, "řekni Caldusovi o lucerně u přívozu")
+    assert asked is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_ASKED)
+
+    hero.location = "The Goblin Market"
+    bought = try_ferry_lantern_arc(game, hero, "koupím lucernu od Niba")
+    assert bought is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_BOUGHT)
+
+    hero.location = "The Underground River"
+    hung = try_ferry_lantern_arc(game, hero, "zavěs lucernu na zlomený hák")
+    assert hung is not None and hero.quest_flags.get(FLAG_FERRY_LANTERN_HUNG)
+
+
 def test_ferry_lantern_buy_refuses_without_gold():
     from app.engine.waterway_silt_breach import (
         FLAG_FERRY_LANTERN_BOUGHT,

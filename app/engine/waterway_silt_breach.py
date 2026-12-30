@@ -1523,7 +1523,7 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
 _LANTERN_OBJECT = re.compile(
     r"\b(lantern|lamp|lucern\w*|ferry hook|snapped hook|hák|hak)\b"
 )
-_LANTERN_BUY_VERBS = ("buy", "purchase", "pay", "koupit", "kup")
+_LANTERN_BUY_VERBS = ("buy", "purchase", "pay", "koupit", "koup", "kup")
 _LANTERN_HANG_VERBS = (
     "hang",
     "lash",
@@ -1532,6 +1532,8 @@ _LANTERN_HANG_VERBS = (
     "light",
     "zavesit",
     "zavěsit",
+    "zaves",
+    "zavěs",
     "opravit",
 )
 _LANTERN_ASK_VERBS = (
@@ -1547,6 +1549,8 @@ _LANTERN_ASK_VERBS = (
     "rict",
     "řeknu",
     "reknu",
+    "řekni",
+    "rekni",
 )
 
 
@@ -1645,7 +1649,7 @@ def try_ferry_lantern_arc(
         )
 
     if character.location == MARKET and re.search(
-        r"\b(buy|purchase|pay|koupit|kup)\b", folded
+        r"\b(buy|purchase|pay|koup\w*|kup\w*)\b", folded
     ) and re.search(r"\b(lantern|lamp|lucern\w*)\b", folded):
         if _negated(folded, _LANTERN_BUY_VERBS) or _negated(
             folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
@@ -1694,7 +1698,7 @@ def try_ferry_lantern_arc(
         )
 
     if character.location == RIVER and re.search(
-        r"\b(hang|lash|repair|fix|light|zavesit|zavěsit|opravit)\b", folded
+        r"\b(hang|lash|repair|fix|light|zaves\w*|zavěs\w*|opravit)\b", folded
     ) and re.search(r"\b(lantern|lamp|hook|lucern\w*|hak|hák)\b", folded):
         if _negated(folded, _LANTERN_HANG_VERBS) or _negated(
             folded, ("lantern", "lamp", "lucerna", "lucernu", "lucerny")
