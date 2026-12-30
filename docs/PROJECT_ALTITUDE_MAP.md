@@ -1,10 +1,10 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-30T19:57:21Z · **origin tip:** `407d9a43` · **last exact green:** [CI #2203](https://github.com/RadaCz/Roll-Die/actions/runs/52827397861) on `407d9a4395f761f9b848feea2ae8d646a32cee0f`
+**Last updated:** 2026-12-30T20:10:11Z · **origin tip:** `e8d68f0d` · **last exact green:** [CI #2205](https://github.com/RadaCz/Roll-Die/actions/runs/52829260576) on `e8d68f0dd7ff545fba788d08919e3aef99786c90`
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The bounded alpha path has no known internal P0/P1; the next evidence is the closed-alpha release pass. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
 
-**CI (`ci.yml`):** Exact run **#2203** is green with all 30 jobs complete on the current tip. This is build evidence, not a product-quality or Telegram acceptance claim.
+**CI (`ci.yml`):** Exact run **#2205** is green with all 30 jobs complete on the current tip. This is build evidence, not a product-quality or Telegram acceptance claim.
 
 ## Alive (ships / active)
 
