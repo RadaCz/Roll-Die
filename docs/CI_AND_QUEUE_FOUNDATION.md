@@ -27,6 +27,7 @@ flowchart TD
   CLASSIFY[Job: changes — docs_only?]
   ONEPUSH[Job: one-commit-per-push]
   CONTRACTS[Job: contracts — pytest bundle + harness]
+  E2EDEPS[Job: e2e-deps — harness + installed E2E cache]
   MATRIX[Verify matrix: backend … e2e x19]
   SUCCESS{Workflow conclusion success?}
   MATRIX_OK{Full matrix on tip OR docs_only + ancestor basis?}
@@ -42,6 +43,8 @@ flowchart TD
   CLASSIFY -->|docs_only=true| CONTRACTS
   ONEPUSH -->|skipped if docs_only| CONTRACTS
   CONTRACTS --> MATRIX
+  CLASSIFY -->|code push| E2EDEPS
+  E2EDEPS -->|E2E only| MATRIX
   CLASSIFY -->|docs_only=true| SKIP_MATRIX[Matrix jobs skipped]
   CONTRACTS --> SUCCESS
   MATRIX --> SUCCESS
@@ -71,9 +74,9 @@ flowchart TD
 | Contracts | `contracts` | **Runs** (always after classify) | **Runs** |
 | Verify anchor | `backend` | **Skipped** | **Runs** — success ⇒ full matrix considered executed |
 | Heavy matrix | `backend`, `backend-postgres`, `backend-slow`, `frontend`, `e2e-deps` (parallel with `frontend`) | **Skipped** | **Runs** |
-| E2E | `e2e` matrix (**19** suites) | **Skipped** | **Runs** |
+| E2E | `e2e` matrix (**19** suites) | **Skipped** | **Runs after `e2e-deps`; independent of the full contracts bundle** |
 
-**Contracts bundle** (representative): harness validate, `backend-surface`, coordinator fixture validate, pytest including `test_agent_gates`, `test_ci_autoadvance_execution_sequence`, `test_one_push_policy`, `test_docs_invariants`, journey/harness contract tests, and **Chapter One game-design gates** (§7 below).
+**Contracts bundle** (representative): harness validate, `backend-surface`, coordinator fixture validate, pytest including `test_agent_gates`, `test_ci_autoadvance_execution_sequence`, `test_one_push_policy`, `test_docs_invariants`, journey/harness contract tests, and **Chapter One game-design gates** (§7 below). The E2E matrix is deliberately not downstream of this bundle: `e2e-deps` validates the E2E harness and restores the pinned Python/Node installation cache, so Playwright can start while contracts finish. Promotion still requires `contracts`, all backend/frontend jobs, and every E2E shard.
 
 **Concurrency:** `cancel-in-progress: true` on **`agent/nightly-development`** (avoid queue jams); `false` on **`main`**. **No fast-only nightly CI** — nightly and main share the full gate in `.github/workflows/ci.yml` (code pushes).
 
