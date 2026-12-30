@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-30T20:20:33Z |
-| **origin tip (`agent/nightly-development`)** | **`8e50195b9cb64a91688f074558ffe1ccaa551b0b`** |
-| **local product tip** | **`8e50195b9cb64a91688f074558ffe1ccaa551b0b`** |
-| **CI (`ci.yml`)** | Exact branch proof **#2207** on `8e50195b9cb64a91688f074558ffe1ccaa551b0b` — **success**. |
+| **Last updated (UTC)** | 2026-12-30T20:22:38Z |
+| **origin tip (`agent/nightly-development`)** | **`0aad7b78c3a777510291fed188a5bd6849dacf1d`** |
+| **local product tip** | **`0aad7b78c3a777510291fed188a5bd6849dacf1d`** |
+| **CI (`ci.yml`)** | Exact branch proof **#2208** on `0aad7b78c3a777510291fed188a5bd6849dacf1d` — **success**. |
 | **CI row maintainer** | Manual `tools/sync_agent_context_ci.py` when exact-SHA evidence is needed; no GitHub workflow runs it. |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
