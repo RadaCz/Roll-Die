@@ -8,6 +8,7 @@
 |-----|------------------------|
 | `backend` | `app/**`, `tests/test_*.py` (fast), `scripts/secret_scan.py`, `requirements*.txt` |
 | `backend-postgres` | `app/**`, `alembic/**`, **full fast layer** `pytest -q -m "not slow"` on Postgres (same selector as `backend`; item **10**), plus `DOUPE_LIVE_HTTP=1` live HTTP — **`alembic upgrade` + `alembic check`** before pytest |
+| `runtime-image-proof` | `Dockerfile`, `frontend/Dockerfile`, `app/**`, `alembic/**`, `localization/**` — builds both runtime images, verifies the chapter display catalog, and runs **runtime-image `alembic upgrade` + `alembic check`** on an isolated Postgres DB |
 | `backend-slow` | `tests/**` with `@pytest.mark.slow` |
 | `docker-alembic` | `Dockerfile`, `alembic/**`, `localization/**` |
 | `frontend` | `frontend/src/**`, `frontend/package.json`, `frontend/tsconfig*.json`, vitest tests |

@@ -251,7 +251,7 @@ Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md)
 
 1. `changes` → optional `docs-buffer-gate` (docs-only nightly pushes only)
 2. `contracts` — harness validate, contract pytest bundle
-3. In parallel after contracts: `backend`, `backend-postgres`, `backend-slow`, `frontend`
+3. In parallel after contracts: `backend`, `backend-postgres`, `runtime-image-proof`, `backend-slow`, `frontend`
 4. `e2e-deps` in parallel with **`frontend`** (Playwright/npm warm; the E2E matrix waits for both)
 5. `e2e` matrix (**19** shards: chapter one critical/spine primary/spine clean first run/spine captive/spine cellar/spine market/spine finale/rogue/fighter/cleric/wizard/alternate, regression combat-saves/open-intent/class-cellar/resume-inventory, responsive layout, visual play screen, extended smoke)
 
@@ -262,7 +262,8 @@ Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md)
 | `contracts` | Contract bundle + game-design gate pytest subset |
 | `backend` | `secret_scan.py` + pytest fast layer (`-m "not slow"`) |
 | `backend-slow` | pytest slow layer (`-m slow`) |
-| `backend-postgres` | Postgres, Alembic, Docker image checks |
+| `backend-postgres` | Postgres, Alembic, full fast-layer and billing checks |
+| `runtime-image-proof` | Docker API/frontend images, catalog smoke, runtime-image Alembic upgrade/check |
 | `frontend` | Vitest, typecheck, production build |
 | `e2e-deps` | npm/Python/Playwright cache warm (parallel with frontend) |
 | `e2e` | Playwright matrix via `e2e/run-tests.mjs` |

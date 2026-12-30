@@ -87,7 +87,15 @@ def test_heavy_jobs_require_classification_and_e2e_can_start_independently():
     text = _text(CI_GATE)
     assert "needs: [changes, docs-buffer-gate]" in text
     assert "needs.contracts.result == 'skipped'" not in text
-    for job in ("backend", "backend-postgres", "backend-slow", "frontend", "e2e-deps", "e2e"):
+    for job in (
+        "backend",
+        "backend-postgres",
+        "runtime-image-proof",
+        "backend-slow",
+        "frontend",
+        "e2e-deps",
+        "e2e",
+    ):
         block = re.split(r"\n  [\w-]+:\n", text.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
         condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
         assert "needs.changes.result == 'success'" in condition

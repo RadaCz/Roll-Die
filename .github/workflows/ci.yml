@@ -257,6 +257,57 @@ jobs:
           path: reports/junit-postgres.xml
           if-no-files-found: ignore
           retention-days: 7
+
+  # Keep the runtime image proof mandatory, but do not serialize its Docker
+  # builds behind the full Postgres pytest layer. Both jobs start after the
+  # same contract gate and therefore share the same product-change boundary.
+  runtime-image-proof:
+    name: runtime image proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [contracts, changes]
+    if: |
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL (ECR mirror, retry image pull)
+        run: |
+          set -eu
+          IMG=""
+          for candidate in public.ecr.aws/docker/library/postgres:16 postgres:16; do
+            for attempt in 1 2 3; do
+              if docker pull "$candidate"; then
+                IMG="$candidate"
+                break
+              fi
+              echo "::warning::PostgreSQL pull ${candidate} attempt ${attempt} failed"
+              sleep $((attempt * 5))
+            done
+            [ -n "$IMG" ] && break
+          done
+          if [ -z "$IMG" ]; then
+            echo "::error::PostgreSQL image pull failed (ECR and Docker Hub)"
+            exit 1
+          fi
+          docker rm -f ci-postgres-runtime 2>/dev/null || true
+          docker run -d --name ci-postgres-runtime \
+            -e POSTGRES_USER=doupe \
+            -e POSTGRES_PASSWORD=doupe \
+            -e POSTGRES_DB=doupedraka \
+            -p 5432:5432 \
+            "$IMG"
+          for i in $(seq 1 30); do
+            if docker exec ci-postgres-runtime pg_isready -U doupe -d doupedraka >/dev/null 2>&1; then
+              echo "PostgreSQL ready after ${i} check(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::PostgreSQL did not become ready"
+          docker logs ci-postgres-runtime 2>&1 | tail -n 50 || true
+          exit 1
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Expose GitHub Actions cache runtime
@@ -620,7 +671,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Full CI gate only — never promote on contracts/fast tier; all e2e matrix shards must succeed.
-    needs: [changes, contracts, backend, backend-postgres, backend-slow, frontend, e2e]
+    needs: [changes, contracts, backend, backend-postgres, runtime-image-proof, backend-slow, frontend, e2e]
     if: |
       vars.NIGHTLY_PROMOTE_ENABLED == 'true' &&
       github.event_name == 'push' &&
@@ -629,6 +680,7 @@ jobs:
       needs.contracts.result == 'success' &&
       needs.backend.result == 'success' &&
       needs.backend-postgres.result == 'success' &&
+      needs.runtime-image-proof.result == 'success' &&
       needs.backend-slow.result == 'success' &&
       needs.frontend.result == 'success' &&
       needs.e2e.result == 'success' &&
