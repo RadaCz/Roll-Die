@@ -59,6 +59,8 @@ def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
     [
         ("Prohlédnu si škrábance kolem desky.", "inspect"),
         ("podívat se na škrábance", "inspect"),
+        ("Podívám se do spáry, jestli tam něco uvízlo.", "inspect"),
+        ("Prohlédnu spáru.", "inspect"),
         ("look at the scratches", "inspect"),
         ("I examine the scratches around the panel.", "inspect"),
         ("Přiložím ucho ke škvíře.", "listen"),
@@ -867,6 +869,34 @@ def test_api_czech_listen_and_force_roundtrip(auth):
     pkg = after.get("scene_package") or {}
     assert any(o.get("object_id") == "cellar_stone_panel" for o in (pkg.get("objects") or []))
     assert after.get("quest_flags", {}).get("cellar_panel_marked")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase,language,approach",
+    [
+        ("Poslouchám u kamenné desky, jestli za ní někdo je.", "cs", "listen"),
+        ("Podívám se do spáry, jestli tam něco uvízlo.", "cs", "inspect"),
+        ("I listen at the stone panel to see if anyone is behind it.", "en", "listen"),
+    ],
+)
+async def test_embedded_whether_question_still_commits_cellar_look_or_listen(
+    phrase, language, approach
+):
+    game, hero = _hero(marked=False)
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal and interpreted.proposal.approach == approach
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert turn.state_changed
+    joined = " ".join(turn.events).casefold()
+    assert "draft" in joined or "passage" in joined or "drip" in joined or "scratch" in joined or "panel" in joined or "desk" in joined or "průvan" in joined or "spár" in joined
 
 
 @pytest.mark.asyncio

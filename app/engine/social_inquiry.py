@@ -25,6 +25,30 @@ _CONDITIONAL_INTENT_RE = re.compile(
     r"\b(if|unless|whether|only\s+if|provided|pokud|jestli|jestliže|jestlize|když|kdyz|až\s+když|az\s+kdyz)\b",
     re.I,
 )
+_STARTS_WITH_CONDITIONAL_RE = re.compile(
+    r"^(?:if|unless|whether|only\s+if|provided|pokud|jestli|jestliže|jestlize|když|kdyz|až\s+když|az\s+kdyz)\b",
+    re.I,
+)
+# Perception / inquiry verbs make "jestli/if/whether" an embedded question, not a delayed plan.
+_INQUIRY_VERB_RE = re.compile(
+    r"\b(?:"
+    r"listen(?:ing|s|ed)?|hear(?:ing|s|d)?|look(?:ing|s|ed)?|"
+    r"inspect(?:ing|s|ed)?|examin(?:e|es|ing|ed)|check(?:ing|s|ed)?|"
+    r"see(?:ing|s)?|watch(?:ing|es|ed)?|peer(?:ing|s|ed)?|peek(?:ing|s|ed)?|"
+    r"ask(?:ing|s|ed)?|"
+    r"poslouch\w*|naslouch\w*|zaposlouch\w*|"
+    r"podív\w*|podiv\w*|prohléd\w*|prohled\w*|prohlíž\w*|prohliz\w*|"
+    r"zkoum\w*|prozkoum\w*|zjist\w*|ověř\w*|overim|overím|overit|"
+    r"zkontrol\w*|zept\w*|nahléd\w*|nahled\w*|koukn\w*"
+    r")\b",
+    re.I,
+)
+_DEFERRED_AFTER_MARKER_RE = re.compile(
+    r"\b(?:if|unless|whether|pokud|jestli|jestliže|jestlize|když|kdyz)\b.{0,100}"
+    r"(?:,\s*(?:i\s+|já\s+)?(?:will|budu|budem|půjdu|pujdu|otevř\w*|otevr\w*|zaplat\w*|search|prohled\w*|go\b)|"
+    r"\bthen\b|\bpak\b|\bi will\b|\bi'll\b)",
+    re.I,
+)
 
 _REFUSE_PAY_RE = re.compile(
     r"\b(do\s+not|don't|dont|refuse|refuses|refused|refusing|won't|wont|"
@@ -76,8 +100,26 @@ def is_ask_price_inquiry(folded: str, *, subject_re: re.Pattern[str]) -> bool:
 
 
 def is_conditional_intent(folded: str) -> bool:
-    """True when the player hedges with if/unless — not yet a committed act."""
-    return bool(_CONDITIONAL_INTENT_RE.search(folded or ""))
+    """True when the player hedges with if/unless — not yet a committed act.
+
+    Czech ``jestli`` and English ``if/whether`` also introduce embedded questions
+    after a committed look/listen/ask. Those stay actions, unless the same line
+    postpones a later consequence.
+    """
+    text = folded or ""
+    marker = _CONDITIONAL_INTENT_RE.search(text)
+    if not marker:
+        return False
+    if _STARTS_WITH_CONDITIONAL_RE.search(text):
+        return True
+    inquiry = _INQUIRY_VERB_RE.search(text)
+    if (
+        inquiry
+        and inquiry.start() < marker.start()
+        and not _DEFERRED_AFTER_MARKER_RE.search(text)
+    ):
+        return False
+    return True
 
 
 def is_explicit_pay_consent(folded: str, *, subject_re: re.Pattern[str]) -> bool:

@@ -6,6 +6,7 @@ from app.engine.social_inquiry import (
     TOLL_SUBJECT_RE,
     fold_social_text,
     is_ask_price_inquiry,
+    is_conditional_intent,
     is_explicit_pay_consent,
     is_refuse_pay_at_scene,
     is_shared_social_attempt,
@@ -40,7 +41,29 @@ def test_shared_pay_consent_landing_phrases():
 
 def test_conditional_pay_is_not_consent():
     folded = fold_social_text("I will pay Rell's toll if he drops the rope first")
+    assert is_conditional_intent(folded)
     assert not is_explicit_pay_consent(folded, subject_re=TOLL_SUBJECT_RE)
+
+
+def test_embedded_question_is_not_a_conditional_hedge():
+    committed = (
+        "Poslouchám u kamenné desky, jestli za ní někdo je.",
+        "Podívám se do spáry, jestli tam něco uvízlo.",
+        "I listen at the stone panel to see if anyone is behind it.",
+        "ask Caldus if he knows where the bell is",
+        "zeptám se Calduse, jestli ví o zvonu",
+    )
+    hedges = (
+        "if the door is locked I will search the walls",
+        "když jsou dveře zamčené, prohledám zdi",
+        "jestli najdu stopu, půjdu dál",
+        "I will pay Rell's toll if he drops the rope first",
+        "look at the panel, if it is safe I will open it",
+    )
+    for phrase in committed:
+        assert not is_conditional_intent(fold_social_text(phrase)), phrase
+    for phrase in hedges:
+        assert is_conditional_intent(fold_social_text(phrase)), phrase
 
 
 def test_czech_refuse_pay_is_not_consent():

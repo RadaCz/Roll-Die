@@ -38,7 +38,8 @@ _CELLAR_AMBIENT_SEARCH_RE = re.compile(
 _PANEL_RE = re.compile(
     r"(?:panel|desku|deska|desk(?:ou|ou|y)?|kamen|stone|"
     r"škráb\w*|škrab\w*|skrab\w*|scratch(?:es|ed)?|"
-    r"škvír|skvir|crack|slit|passage|průchod|pruchod)",
+    r"škvír|skvir|crack|slit|gap|spár\w*|"
+    r"passage|průchod|pruchod)",
     re.I,
 )
 _NEGATE_OPEN_RE = re.compile(
@@ -234,7 +235,7 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
             return None
     about_panel = bool(_PANEL_RE.search(folded))
     about_crack = any(
-        t in folded for t in ("škvír", "škvíř", "skvir", "crack", "slit", "spárau", "spar")
+        t in folded for t in ("škvír", "škvíř", "skvir", "crack", "slit", "gap", "spár", "spar")
     )
     listen_hit = bool(_LISTEN_RE.search(folded))
     # Do not treat bare open/otevř as actionable without panel nouns.
