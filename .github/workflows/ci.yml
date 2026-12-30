@@ -441,12 +441,16 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.label }})
-    needs: [contracts, changes, frontend, e2e-deps]
+    # Playwright runs the Vite source tree directly; it does not consume the
+    # frontend job's production bundle. Keep the unit/typecheck/build gate
+    # mandatory for promotion, but let the independent E2E matrix start as
+    # soon as its own dependencies and contract gates are ready.
+    needs: [contracts, changes, e2e-deps]
     if: |
       always() && needs.changes.result == 'success' &&
       needs.contracts.result == 'success' &&
       needs.changes.outputs.docs_only != 'true' &&
-      needs.frontend.result == 'success' && needs.e2e-deps.result == 'success'
+      needs.e2e-deps.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
