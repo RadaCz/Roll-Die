@@ -917,10 +917,10 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
     const bodyKey = !flags.green_hand_courier_met
       ? 'Return to the Goblin Market and seek the Green Hand courier — honest words, a frightened brand, a courier lie, coin, or steel each change the welcome.'
       : flags.green_hand_toll_intimidated
-        ? 'Fear opened the Moonbroken pier. Show the courier mark at Soft Ledger or Vex, but Green Hand fences remember the threat.'
+        ? 'Fear opened the Moonbroken pier — show the courier mark at Soft Ledger before Green Hand fences forget the threat.'
         : flags.green_hand_toll_deceived
-          ? 'A courier lie opened the Moonbroken pier. Show the mark at Soft Ledger, but Vex will test whether the introduction was true.'
-          : 'The Moonbroken toll is quiet but the courier and Soft Ledger still name the north brass yard. Read the ledger cut, then break Vex\'s racket with proof or a deal.';
+          ? 'A courier lie opened the pier — prove the mark at Soft Ledger before Vex tests whether the introduction was true.'
+          : 'Travel to the Soft Ledger Cut under the market. Show the courier mark or read the pages — how you dealt with Rell changes whether Vex hears a named fence or tests a lie.';
     return {
       id: 'lead.green_hand_brass_proof',
       titleKey,

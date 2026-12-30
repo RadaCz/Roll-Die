@@ -588,6 +588,22 @@ describe('optionalLeads Green Hand brass proof', () => {
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/Soft Ledger|north brass yard/i);
     expect(lead?.bodyKey).not.toMatch(/Goblin Market|Green Hand courier/i);
+    expect(lead?.bodyKey).not.toMatch(/Soft Ledger or Vex|break Vex/i);
+  });
+
+  it('keeps intimidation and deception routes at Soft Ledger before Vex', () => {
+    for (const outcome of ['green_hand_toll_intimidated', 'green_hand_toll_deceived']) {
+      const leads = optionalLeads(hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_courier_met: true,
+          [outcome]: true,
+        },
+      }));
+      const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+      expect(lead?.bodyKey).toMatch(/Soft Ledger/i);
+      expect(lead?.bodyKey).not.toMatch(/Soft Ledger or Vex|north brass yard/i);
+    }
   });
 
   it('surfaces steel-only toll lead when persuade failed and purse is short', () => {
