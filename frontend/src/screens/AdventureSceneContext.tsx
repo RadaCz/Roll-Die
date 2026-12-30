@@ -89,6 +89,7 @@ function SceneContextBody({
   locale,
   campaignRecall,
   skipObjective,
+  atmosphereOnIllustration,
 }: {
   view: SceneContextView;
   busy: boolean;
@@ -97,11 +98,12 @@ function SceneContextBody({
   locale: string;
   campaignRecall: ScenePackageCampaignRecallFact[];
   skipObjective?: boolean;
+  atmosphereOnIllustration?: boolean;
 }) {
   const presentFact = (text: string) => localizeFact(text, locale, t, campaignRecall);
   return (
     <>
-      {view.atmosphere ? (
+      {view.atmosphere && !atmosphereOnIllustration ? (
         <p className="adventure-scene-atmosphere" data-testid="scene-full-atmosphere">
           {presentFact(view.atmosphere)}
         </p>
@@ -267,7 +269,7 @@ export function AdventureSceneContext({
   autoExpandOnArrive?: boolean;
   /** Adventure play layout: objective lives in the top bar; collapsed shows only a Details affordance. */
   playerFacingCompact?: boolean;
-  /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
+  /** When Play already paints atmosphere on the scene band, keep it out of the text card. */
   atmosphereOnIllustration?: boolean;
   /** Combat scene mode: show stakes only — no inline scene actions. */
   readOnly?: boolean;
@@ -328,7 +330,7 @@ export function AdventureSceneContext({
     ? rawFact
     : null;
   const hasPrioritySignal = Boolean(riskSummary || echoSummary || view.objective || factSummary || situationTitle);
-  const hasExpandableDetails = Boolean(view.atmosphere)
+  const hasExpandableDetails = Boolean(view.atmosphere && !atmosphereOnIllustration)
     || view.npcs.length > 0
     || view.objects.length > 0
     || view.extraFacts.length > 0
@@ -357,7 +359,7 @@ export function AdventureSceneContext({
                 {focalNpc.role ? ` · ${t(ROLE_LABELS[focalNpc.role] ?? focalNpc.role)}` : ''}
               </p>
             ) : null}
-            {view.atmosphere ? (
+            {view.atmosphere && !atmosphereOnIllustration ? (
               <p className="play-situation-atmosphere-line" data-testid="play-situation-atmosphere">
                 {localizeFact(view.atmosphere, locale, t, campaignRecall)}
               </p>
@@ -506,6 +508,7 @@ export function AdventureSceneContext({
             locale={locale}
             campaignRecall={campaignRecall}
             skipObjective
+            atmosphereOnIllustration={atmosphereOnIllustration}
           />
           {onOpenQuests && view.objective ? (
             <button type="button" className="text-button adventure-scene-quest-link" onClick={onOpenQuests}>

@@ -94,7 +94,8 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.getByTestId('play-world-shortcuts')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mapa|Map/i })).toBeInTheDocument();
-    expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute(
+    const plate = screen.getByTestId('play-scene-illustration');
+    expect(plate).toHaveAttribute(
       'data-location',
       'The Whispering Cellar',
     );
@@ -103,8 +104,12 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(scene).toHaveTextContent(/Kamenná deska|Stone panel/i);
     expect(scene).toHaveTextContent(/Noise may draw|hluk|hroz/i);
     expect(screen.getByPlaceholderText(/Co uděláš\?|What will you do\?/i)).toBeInTheDocument();
-    expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute('data-scene-kind', 'cellar');
-    expect(screen.getByTestId('play-scene-atmosphere')).toBeInTheDocument();
+    expect(plate).toHaveAttribute('data-scene-kind', 'cellar');
+    const illustratedAtmosphere = screen.getByTestId('play-scene-atmosphere');
+    expect(illustratedAtmosphere).toBeInTheDocument();
+    expect(plate).toHaveAttribute('aria-label', expect.stringContaining(illustratedAtmosphere.textContent ?? ''));
+    expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
+    expect(screen.queryByTestId('play-situation-atmosphere')).toBeNull();
     expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
     expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();

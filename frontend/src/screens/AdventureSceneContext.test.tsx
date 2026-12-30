@@ -574,7 +574,7 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/Nib/i);
   });
 
-  it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {
+  it('does not repeat illustrated atmosphere while keeping scene actions accessible', () => {
     const onAction = vi.fn();
     const pkg = cellarPkg();
     pkg.risks = [];
@@ -594,11 +594,9 @@ describe('AdventureSceneContext', () => {
       </LocaleProvider>,
     );
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
-    expect(screen.getByTestId('play-situation-atmosphere')).toHaveTextContent(
-      'Damp stone and a sealed panel wait in the dark.',
-    );
+    expect(screen.queryByTestId('play-situation-atmosphere')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
-    expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent('Damp stone and a sealed panel wait in the dark.');
+    expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
     expect(onAction).toHaveBeenCalledWith('inspect the stone panel', 'cellar.inspect_panel');
     fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));

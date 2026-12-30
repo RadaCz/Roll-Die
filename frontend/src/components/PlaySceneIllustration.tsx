@@ -385,7 +385,7 @@ export function PlaySceneIllustration({
       data-scene-kind={kind}
       data-has-photo={hasPhoto ? 'true' : 'false'}
       role="img"
-      aria-label={place}
+      aria-label={atmosphere ? `${place}. ${atmosphere}` : place}
     >
       {hasPhoto && plateSrc ? (
         <img
