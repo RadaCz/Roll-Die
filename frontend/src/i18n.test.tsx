@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { translateDynamicCs } from './i18n';
+import { translateCs, translateDynamicCs } from './i18n';
 
 describe('dynamic Czech UI translations', () => {
   it('localizes Green Hand toll objective prose with variable prices', () => {
@@ -65,6 +65,14 @@ describe('dynamic Czech UI translations', () => {
     );
     expect(translateDynamicCs('Persuasion failed — show proof from the corridor, shrine, or Bandit Camp.')).toBe(
       'Přesvědčování neuspělo — ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
+    );
+  });
+
+  it('localizes the completed waterway invent lead without an English fallback', () => {
+    expect(translateCs(
+      "You mapped the runner cache behind Nib's fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes on Normal; travel chips stay honest.",
+    )).toBe(
+      'Zmapoval jsi skrýš běžců za Nibovým plotem — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece kupce mosazi, nebo dál vymýšlej plány v režimu Normal; cestovní čipy zůstávají poctivé.',
     );
   });
 

@@ -765,6 +765,8 @@ const cs: Record<string, string> = {
     'Na Gobliním trhu udeř na šiřitele falešného strachu z drápů — tvé čtení mastnoty z přívozní hlídky platí jako skutečná odbornost 5. úrovně na Nenápadnost nebo Klamání.',
   "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib's fence or map a hush angle. Normal free text still resolves the same class skill check.":
     'Na Gobliním trhu nebo ve svatyni použij čip vymyslet plán proti pašerákům mosazné křídy — sleduj běžce u Nibova plotu, nebo zmapuj tichý úhel. Volný text v režimu Normal pořád vyřeší stejný hod dovednosti třídy.',
+  "You mapped the runner cache behind Nib's fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes on Normal; travel chips stay honest.":
+    'Zmapoval jsi skrýš běžců za Nibovým plotem — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece kupce mosazi, nebo dál vymýšlej plány v režimu Normal; cestovní čipy zůstávají poctivé.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves skill checks; Lite uses prepared chips only.":
     'Oblouk pašeráků mosazi je hotový — zeptej se Mary, čeho se poutníci pořád bojí, hledej na řece zbylé kupce mosazi, nebo vymýšlej u Nibova plotu volným textem. Normal řeší hody dovedností; Lite používá jen připravené čipy.',
   "The brass smuggler arc is done — ask Mara what pilgrims still fear, search the river for leftover brass buyers, or scheme at Nib's fence in free text. Lite and Normal both resolve free text through the engine.":
@@ -3491,6 +3493,11 @@ export function translateDynamicCs(text: string): string | undefined {
   return undefined;
 }
 
+/** Resolve authored and dynamic Czech copy through the same path used by the UI. */
+export function translateCs(text: string): string {
+  return applyCzechDiacritics(cs[text] ?? translateDynamicCs(text) ?? text);
+}
+
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
@@ -3510,8 +3517,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setLocale,
     t: (text: string) => {
       if (locale !== 'cs') return text;
-      const translated = cs[text] ?? translateDynamicCs(text) ?? text;
-      return applyCzechDiacritics(translated);
+      return translateCs(text);
     },
   }), [locale]);
 
