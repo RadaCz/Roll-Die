@@ -15,6 +15,7 @@ export const E2E_EXPECTED_APP_ENV = 'test';
 export const CI_E2E_MATRIX_SUITES = [
   'chapter-one-critical',
   'chapter-one-spine',
+  'chapter-one-spine-clean',
   'chapter-one-spine-captive',
   'chapter-one-spine-cellar',
   'chapter-one-spine-market',
@@ -134,6 +135,8 @@ export const DEDICATED_SPECS = {
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
   /** Main RC: one session UI Chapter One → Green Hand → Echo Ward bind → shrine continue (no story-seed). */
   campaignContinuousSameHero: 'e2e/chapter-one-same-hero-ui.spec.ts',
+  /** Clean first-run half of the main RC proof; split from the pinned same-hero half for CI parallelism. */
+  campaignContinuousSameHeroClean: 'e2e/chapter-one-same-hero-ui.spec.ts',
   /** Chapter One natural closure → Green Hand spine → Echo Ward accept → crypt bind. */
   campaignCh1Entry: 'e2e/chapter-one-rogue-entry-ui.spec.ts',
   /** Chapter One closure → Green Hand spine → Echo Ward silence → Caldus recall + muted brass economy. */
@@ -414,7 +417,16 @@ export const CRITICAL_PHASES = [
  * Do not fold back into regression (wall-clock).
  */
 export const JOURNEY_SPINE_PHASES = [
-  dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0'),
+  dedicatedSpecPhase(
+    DEDICATED_SPECS.campaignContinuousSameHero,
+    '--retries=0',
+    '--grep=^continuous same hero:',
+  ),
+  dedicatedSpecPhase(
+    DEDICATED_SPECS.campaignContinuousSameHeroClean,
+    '--retries=0',
+    '--grep=^clean first run:',
+  ),
 ];
 const JOURNEY_SPINE_ALL_PHASES = [
   ...JOURNEY_SPINE_PHASES,
@@ -670,11 +682,12 @@ export const EXTENDED_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...extendedSmokeP
 
 export const SUITE_PHASES = {
   'chapter-one-critical': CRITICAL_PHASES,
-  'chapter-one-spine': JOURNEY_SPINE_PHASES,
-  'chapter-one-spine-captive': [JOURNEY_SPINE_ALL_PHASES[1]],
-  'chapter-one-spine-cellar': [JOURNEY_SPINE_ALL_PHASES[2]],
-  'chapter-one-spine-market': [JOURNEY_SPINE_ALL_PHASES[3]],
-  'chapter-one-spine-finale': [JOURNEY_SPINE_ALL_PHASES[4]],
+  'chapter-one-spine': [JOURNEY_SPINE_PHASES[0]],
+  'chapter-one-spine-clean': [JOURNEY_SPINE_PHASES[1]],
+  'chapter-one-spine-captive': [JOURNEY_SPINE_ALL_PHASES[2]],
+  'chapter-one-spine-cellar': [JOURNEY_SPINE_ALL_PHASES[3]],
+  'chapter-one-spine-market': [JOURNEY_SPINE_ALL_PHASES[4]],
+  'chapter-one-spine-finale': [JOURNEY_SPINE_ALL_PHASES[5]],
   'chapter-one-rogue': JOURNEY_ROGUE_PHASES,
   'chapter-one-fighter': JOURNEY_FIGHTER_PHASES,
   'chapter-one-cleric': JOURNEY_CLERIC_PHASES,

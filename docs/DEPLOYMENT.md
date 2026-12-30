@@ -253,7 +253,7 @@ Canonical status: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md)
 2. `contracts` — harness validate, contract pytest bundle
 3. In parallel after contracts: `backend`, `backend-postgres`, `backend-slow`, `frontend`
 4. `e2e-deps` in parallel with **`frontend`** (Playwright/npm warm; the E2E matrix waits for both)
-5. `e2e` matrix (**14** shards: chapter one critical/spine/rogue/fighter/cleric/wizard/alternate, regression combat-saves/open-intent/class-cellar/resume-inventory, responsive layout, visual play screen, extended smoke)
+5. `e2e` matrix (**19** shards: chapter one critical/spine primary/spine clean first run/spine captive/spine cellar/spine market/spine finale/rogue/fighter/cleric/wizard/alternate, regression combat-saves/open-intent/class-cellar/resume-inventory, responsive layout, visual play screen, extended smoke)
 
 **Concurrency:** on `agent/nightly-development`, `cancel-in-progress: true` cancels stale runs; `main` keeps `cancel-in-progress: false`.
 

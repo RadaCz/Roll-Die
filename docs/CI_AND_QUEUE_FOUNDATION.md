@@ -27,7 +27,7 @@ flowchart TD
   CLASSIFY[Job: changes — docs_only?]
   ONEPUSH[Job: one-commit-per-push]
   CONTRACTS[Job: contracts — pytest bundle + harness]
-  MATRIX[Verify matrix: backend … e2e x14]
+  MATRIX[Verify matrix: backend … e2e x19]
   SUCCESS{Workflow conclusion success?}
   MATRIX_OK{Full matrix on tip OR docs_only + ancestor basis?}
   AUTO[ci_autoadvance_execution_sequence.py]
@@ -71,7 +71,7 @@ flowchart TD
 | Contracts | `contracts` | **Runs** (always after classify) | **Runs** |
 | Verify anchor | `backend` | **Skipped** | **Runs** — success ⇒ full matrix considered executed |
 | Heavy matrix | `backend`, `backend-postgres`, `backend-slow`, `frontend`, `e2e-deps` (parallel with `frontend`) | **Skipped** | **Runs** |
-| E2E | `e2e` matrix (**14** suites) | **Skipped** | **Runs** |
+| E2E | `e2e` matrix (**19** suites) | **Skipped** | **Runs** |
 
 **Contracts bundle** (representative): harness validate, `backend-surface`, coordinator fixture validate, pytest including `test_agent_gates`, `test_ci_autoadvance_execution_sequence`, `test_one_push_policy`, `test_docs_invariants`, journey/harness contract tests, and **Chapter One game-design gates** (§7 below).
 

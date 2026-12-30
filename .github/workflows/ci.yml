@@ -457,6 +457,8 @@ jobs:
             label: chapter one critical
           - suite: chapter-one-spine
             label: chapter one spine (primary)
+          - suite: chapter-one-spine-clean
+            label: chapter one spine (clean first run)
           - suite: chapter-one-spine-captive
             label: chapter one spine (captive)
           - suite: chapter-one-spine-cellar
