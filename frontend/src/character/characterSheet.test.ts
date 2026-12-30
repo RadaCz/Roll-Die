@@ -111,6 +111,17 @@ describe('characterSheet', () => {
     expect(inventoryPackItemNote('White shard')).toMatch(/Fuse white shards/i);
   });
 
+  it('explains the action path for every special non-consumable pack item', () => {
+    expect(inventoryPackItemNote('Shrine bell')).toMatch(/Return it to Caldus.*Play tab/i);
+    expect(inventoryPackItemNote('Shrine goods ledger')).toMatch(/Goblin Market.*Caldus/i);
+    expect(inventoryPackItemNote('Green shard')).toMatch(/five Green shards.*Imbue magic weapon/i);
+    expect(inventoryPackItemNote('spark residue')).toMatch(/Green shard.*Imbue magic weapon/i);
+    expect(inventoryPackItemNote('Shrine bell')).not.toMatch(/no equip or use action/i);
+    expect(inventoryPackItemNote('Shrine goods ledger')).not.toMatch(/no equip or use action/i);
+    expect(inventoryPackItemNote('Green shard')).not.toMatch(/no equip or use action/i);
+    expect(inventoryPackItemNote('spark residue')).not.toMatch(/no equip or use action/i);
+  });
+
   it('blocks potion when at full health', () => {
     expect(potionUseBlocked({ ...hero, hp: 12 })).toBe('You are already at full health.');
   });

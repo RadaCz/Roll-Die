@@ -78,11 +78,23 @@ export function inventoryPackItemNote(label: string): string | null {
   if (key.includes('echo warning charm')) {
     return 'Present to Caldus from the Play tab when you are at the shrine — not from the pack.';
   }
+  if (key.includes('shrine bell')) {
+    return 'Return it to Caldus from the Play tab at the Shrine of the Forgotten — not from the pack.';
+  }
+  if (key.includes('shrine goods ledger')) {
+    return 'Use from the Play tab at the Goblin Market to confront Nib or at the Shrine to present it to Caldus — not from the pack.';
+  }
   if (key === 'echo shard') {
     return 'Use from the Play tab at the Vault bells or the Underground River — not from the pack.';
   }
   if (key === 'white shard') {
     return 'Collect five White shards, then use Fuse white shards from the pack.';
+  }
+  if (key.includes('green shard')) {
+    return 'Collect five Green shards to fuse a catalog item, or select an equipped weapon and use Imbue magic weapon with Spark residue.';
+  }
+  if (key.includes('spark residue')) {
+    return 'Carry it with a Green shard, then select an equipped weapon and use Imbue magic weapon from the pack.';
   }
   return 'Adventure gear — read the description above. No equip or use action on this item in chapter one.';
 }

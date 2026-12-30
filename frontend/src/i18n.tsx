@@ -3245,6 +3245,14 @@ const cs: Record<string, string> = {
     'Materiál z rozebrané výbavy. Pět bílých střepů složíš v jeden zelený střep.',
   'Collect five White shards, then use Fuse white shards from the pack.':
     'Nasbírej pět bílých střepů a pak v batohu použij Složit bílé střepy.',
+  'Return it to Caldus from the Play tab at the Shrine of the Forgotten — not from the pack.':
+    'Vrať ho Caldusovi na kartě Hrát u Svatyně zapomenutých — ne z batohu.',
+  'Use from the Play tab at the Goblin Market to confront Nib or at the Shrine to present it to Caldus — not from the pack.':
+    'Použij ho na kartě Hrát na Gobliním tržišti ke konfrontaci Niba nebo u Svatyně k předání Caldusovi — ne z batohu.',
+  'Collect five Green shards to fuse a catalog item, or select an equipped weapon and use Imbue magic weapon with Spark residue.':
+    'Nasbírej pět zelených střepů a slož katalogový předmět, nebo vyber nasazenou zbraň a s jiskrovým zbytkem použij Očarovat magickou zbraní.',
+  'Carry it with a Green shard, then select an equipped weapon and use Imbue magic weapon from the pack.':
+    'Měj ho u sebe se zeleným střepem, pak vyber nasazenou zbraň a v batohu použij Očarovat magickou zbraní.',
   'At the Vault of Echoes, use the echo shard once to reveal the Bell Warden’s bell weakness (the shard is consumed).':
     'V Komnatě ozvěn jednou použij střep ozvěny a odhal slabost zvonů Strážce (střep se spotřebuje).',
   'Freed vault scribe': 'Osvobozený písař z krypty',
