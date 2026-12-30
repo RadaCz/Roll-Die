@@ -606,6 +606,11 @@ const cs: Record<string, string> = {
   'Spine phase: Pilgrim epilogue': 'Fáze kampaně: pouťní epilog',
   'Spine phase: River ledger closed': 'Fáze kampaně: říční účetní kniha uzavřena',
   'Campaign phase: Bell and vault': 'Fáze kampaně: zvon a krypta',
+  'Campaign phase: Whispering Cellar': 'Fáze kampaně: Šeptající sklep',
+  'Campaign phase: Toward the shrine': 'Fáze kampaně: cesta ke svatyni',
+  'Campaign phase: The stolen bell': 'Fáze kampaně: ukradený zvon',
+  'Toward the shrine': 'Ke svatyni',
+  'The stolen bell': 'Ukradený zvon',
   'Campaign phase: Return to Caldus': 'Fáze kampaně: návrat za Caldousem',
   'Campaign phase: Green Hand war': 'Fáze kampaně: válka Zelené ruky',
   'Campaign phase: Echo Ward': 'Fáze kampaně: Ozvěnová stráž',
@@ -3391,6 +3396,8 @@ const cs: Record<string, string> = {
     'První kapitola je hotová. Jdi do svatyně a řekni Caldusovi, že Strážce padl.',
   'Someone below the shrine needs answers before the echoes spill into the village.':
     'Někdo pod svatyní potřebuje odpovědi dřív, než se ozvěny rozlijí do vesnice.',
+  'The Whispering Cellar still holds its secrets — inspect the stone, listen, and follow what you find.':
+    'Šeptající sklep stále skrývá svá tajemství — prohlédni kámen, poslouchej a sleduj, co najdeš.',
   'Without the bell, Caldus cannot quiet the Vault — and the echoes will spread.':
     'Bez zvonu Caldus neutlumí Komnatu — ozvěny se rozšíří.',
   'The bell is home, but Caldus still owes you the truth about what lies beneath.':
@@ -3401,6 +3408,8 @@ const cs: Record<string, string> = {
     'Sklep zase dýchá — ale hlubší chodby stále šeptají.',
   'Learn who stole the bell and who in the cellar can point you forward.':
     'Zjisti, kdo zvon ukradl a kdo ve sklepě ukáže další směr.',
+  'The stone panel and the dark beyond it are the first things this cellar will answer.':
+    'Kamenná deska a tma za ní jsou první věci, na které tenhle sklep odpoví.',
   'Caldus trusts you to recover sacred metal before the echoes worsen.':
     'Caldus ti věří, že vrátíš posvátný kov dřív, než ozvěny zesílí.',
   'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.':

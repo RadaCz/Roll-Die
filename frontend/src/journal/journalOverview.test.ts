@@ -7,6 +7,7 @@ describe('Overview quest pulse', () => {
     const { active } = visibleQuestTimeline({});
     expect(active?.label).toBe('Explore the Whispering Cellar');
     expect(questStakesMessage({})).toBeTruthy();
+    expect(questStakesMessage({})).not.toMatch(/bell|vault/i);
   });
 
   it('keeps Tell Caldus active until the chapter coda is reported', () => {

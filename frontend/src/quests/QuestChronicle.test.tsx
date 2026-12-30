@@ -383,6 +383,22 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.queryByText(/Enter the Bell Warden's Pit/i)).not.toBeInTheDocument();
   });
 
+  it('keeps the cellar main quest free of the stolen-bell spoiler', () => {
+    const cellar = {
+      id: 'cellar-1',
+      name: 'Vela',
+      level: 1,
+      location: 'The Whispering Cellar',
+      visited_locations: ['The Whispering Cellar'],
+      quest_flags: {},
+    } as unknown as Character;
+    renderQuest(<QuestChronicle character={cellar} />);
+    expect(screen.getByRole('heading', { level: 2, name: /^Whispering Cellar$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Explore the Whispering Cellar/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /The lost shrine bell/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/stolen bell|Vault of Echoes/i)).not.toBeInTheDocument();
+  });
+
   it('moves the main quest banner into the Green Hand phase after the Warden report', () => {
     const continued = {
       ...hero(3),

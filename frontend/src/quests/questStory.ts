@@ -1,6 +1,6 @@
 import type { JournalEvent } from '../types';
 import { classifyJournalCategory, type JournalCategory } from '../journalCategories';
-import type { QuestStep } from '../questProgress';
+import type { CampaignOpeningPlace, QuestStep } from '../questProgress';
 
 const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'bell_quest_accepted', messageKey: 'Caldus told you the shrine bell was stolen — the Vault of Echoes grows louder every night.' },
@@ -73,7 +73,10 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
   return LEARNED_MILESTONES.filter(item => Boolean(flags[item.flag])).map(item => item.messageKey);
 }
 
-export function questStakesMessage(flags: Record<string, boolean> = {}): string {
+export function questStakesMessage(
+  flags: Record<string, boolean> = {},
+  opening?: CampaignOpeningPlace | null,
+): string {
   if (flags.waterway_river_ledger_closed) {
     if (flags.waterway_pilgrim_watch_named && !flags.waterway_pilgrim_watch_complete) {
       return 'Caldus closed the river ledger — walk the pilgrim watch in the Sunken Corridor before market rumors harden.';
@@ -275,7 +278,16 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.';
   }
   if (!flags.bell_quest_accepted) {
-    return 'Someone below the shrine needs answers before the echoes spill into the village.';
+    const place = opening?.location?.trim() ?? '';
+    const visited = new Set(opening?.visitedLocations ?? []);
+    if (place) visited.add(place);
+    if (visited.has('The Shrine of the Forgotten')) {
+      return 'Someone below the shrine needs answers before the echoes spill into the village.';
+    }
+    if (place && place !== 'The Whispering Cellar') {
+      return 'The cellar is behind you. Continue toward the shrine.';
+    }
+    return 'The Whispering Cellar still holds its secrets — inspect the stone, listen, and follow what you find.';
   }
   if (!flags.bell_quest_complete) {
     return 'Without the bell, Caldus cannot quiet the Vault — and the echoes will spread.';
@@ -315,7 +327,7 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
       if (/behind you/i.test(active.hint)) {
         return 'The trail leaves the cellar. The shrine is the next place to ask.';
       }
-      return 'Learn who stole the bell and who in the cellar can point you forward.';
+      return 'The stone panel and the dark beyond it are the first things this cellar will answer.';
     case 'bell_acquired':
       return 'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.';
     case 'bell_quest_complete':

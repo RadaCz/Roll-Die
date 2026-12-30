@@ -252,11 +252,61 @@ export function campaignOverviewEyebrow(flags: Record<string, boolean> = {}): st
   return 'CHAPTER ONE';
 }
 
+const CELLAR = 'The Whispering Cellar';
+const SHRINE = 'The Shrine of the Forgotten';
+const FORGOTTEN_CRYPT = 'The Forgotten Crypt';
+
+export type CampaignOpeningPlace = {
+  location?: string | null;
+  visitedLocations?: string[] | null;
+};
+
+function openingVisitedPlaces(opening?: CampaignOpeningPlace | null): Set<string> {
+  const visited = new Set(opening?.visitedLocations ?? []);
+  const place = opening?.location?.trim();
+  if (place) visited.add(place);
+  return visited;
+}
+
+/** Spoiler-safe home/quest phase labels before Caldus names the stolen bell. */
+export function openingCampaignPhaseLabel(
+  flags: Record<string, boolean> = {},
+  opening?: CampaignOpeningPlace | null,
+): string | null {
+  if (
+    flags.bell_quest_accepted
+    || flags.bell_quest_complete
+    || flags.chapter_one_complete
+    || hasPostBellProgress(flags)
+  ) {
+    return null;
+  }
+  const place = opening?.location?.trim() ?? '';
+  if (!place) return null;
+  const visited = openingVisitedPlaces(opening);
+  if (visited.has(SHRINE)) return 'Campaign phase: The stolen bell';
+  if (place !== CELLAR) return 'Campaign phase: Toward the shrine';
+  return 'Campaign phase: Whispering Cellar';
+}
+
+/** Short opening quest titles for the Quests main card. */
+export function openingQuestTitle(
+  flags: Record<string, boolean> = {},
+  opening?: CampaignOpeningPlace | null,
+): string | null {
+  const phase = openingCampaignPhaseLabel(flags, opening);
+  if (phase === 'Campaign phase: Whispering Cellar') return 'Whispering Cellar';
+  if (phase === 'Campaign phase: Toward the shrine') return 'Toward the shrine';
+  if (phase === 'Campaign phase: The stolen bell') return 'The stolen bell';
+  return null;
+}
+
 /** Player-visible Chapter One spine completion for overview progress (quest catalog steps). */
 export function campaignSpineProgress(
   flags: Record<string, boolean> = {},
   stepSource?: QuestStep[],
   completedStepIds?: string[] | null,
+  opening?: CampaignOpeningPlace | null,
 ) {
   const source = resolveStepSource(stepSource);
   const { steps } = chapterOneQuestProgress(flags, source, completedStepIds);
@@ -279,14 +329,13 @@ export function campaignSpineProgress(
   } else if (flags.chapter_one_complete) {
     phaseKey = 'Spine phase: Return to Caldus';
     phaseLabelKey = 'Campaign phase: Return to Caldus';
+  } else {
+    const openingLabel = openingCampaignPhaseLabel(flags, opening);
+    if (openingLabel) phaseLabelKey = openingLabel;
   }
   const ratio = total > 0 ? done / total : 0;
   return { done, total, phaseKey, phaseLabelKey, ratio };
 }
-
-const CELLAR = 'The Whispering Cellar';
-const SHRINE = 'The Shrine of the Forgotten';
-const FORGOTTEN_CRYPT = 'The Forgotten Crypt';
 
 function echoWardFaceHint(
   flags: Record<string, boolean>,

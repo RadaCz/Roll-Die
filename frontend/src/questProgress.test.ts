@@ -87,6 +87,27 @@ describe('campaignSpineProgress', () => {
     expect(progress.total).toBeGreaterThan(10);
   });
 
+  it('keeps the cellar opening phase free of the stolen-bell spoiler', () => {
+    const cellar = campaignSpineProgress({}, undefined, undefined, {
+      location: 'The Whispering Cellar',
+      visitedLocations: ['The Whispering Cellar'],
+    });
+    expect(cellar.phaseKey).toBe('Spine phase: Bell and vault');
+    expect(cellar.phaseLabelKey).toBe('Campaign phase: Whispering Cellar');
+
+    const corridor = campaignSpineProgress({}, undefined, undefined, {
+      location: 'The Sunken Corridor',
+      visitedLocations: ['The Whispering Cellar', 'The Sunken Corridor'],
+    });
+    expect(corridor.phaseLabelKey).toBe('Campaign phase: Toward the shrine');
+
+    const shrine = campaignSpineProgress({}, undefined, undefined, {
+      location: 'The Shrine of the Forgotten',
+      visitedLocations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+    });
+    expect(shrine.phaseLabelKey).toBe('Campaign phase: The stolen bell');
+  });
+
   it('moves to Green Hand phase after the Warden report', () => {
     const progress = campaignSpineProgress({
       chapter_one_complete: true,

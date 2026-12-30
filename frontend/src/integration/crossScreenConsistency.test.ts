@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
+import { campaignSpineProgress, questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
+import { questStakesMessage } from '../quests/questStory';
 import { buildTravelAction, travelEligibility } from '../map/worldMap';
 import type { Character, LocationReference } from '../types';
 
@@ -21,6 +22,15 @@ describe('cross-screen quest consistency', () => {
     expect(timeline.active?.label).toBe('Explore the Whispering Cellar');
     expect(timeline.active?.label).not.toMatch(/Caldus|Nib|bell/i);
     expect(timeline.active?.hint).toMatch(/cellar|underground|stone panel/i);
+    const spine = campaignSpineProgress(newHero.quest_flags, undefined, undefined, {
+      location: newHero.location,
+      visitedLocations: newHero.visited_locations,
+    });
+    expect(spine.phaseLabelKey).toBe('Campaign phase: Whispering Cellar');
+    expect(questStakesMessage(newHero.quest_flags, {
+      location: newHero.location,
+      visitedLocations: newHero.visited_locations,
+    })).not.toMatch(/bell|vault|echo/i);
   });
 
   it('replaces the cellar objective after the hero reaches the shrine', () => {

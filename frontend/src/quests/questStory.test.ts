@@ -16,9 +16,30 @@ describe('questStory', () => {
   });
 
   it('changes stakes with progression', () => {
-    expect(questStakesMessage({})).toMatch(/shrine/i);
+    expect(questStakesMessage({})).toMatch(/cellar/i);
+    expect(questStakesMessage({})).not.toMatch(/bell|vault|echo/i);
+    expect(questStakesMessage({}, { location: 'The Whispering Cellar' })).toMatch(/cellar/i);
+    expect(questStakesMessage({}, {
+      location: 'The Shrine of the Forgotten',
+      visitedLocations: ['The Shrine of the Forgotten'],
+    })).toMatch(/shrine/i);
     expect(questStakesMessage({ bell_quest_accepted: true })).toMatch(/Without the bell/i);
     expect(questStakesMessage({ chapter_one_complete: true })).toMatch(/cellar/i);
+  });
+
+  it('keeps the cellar opening why-line free of the stolen bell', () => {
+    expect(
+      questObjectiveWhy(
+        { id: 'bell_quest_accepted', label: 'Explore the Whispering Cellar', hint: 'Inspect the stone panel and follow clues deeper underground.' },
+        {},
+      ),
+    ).toMatch(/stone panel/i);
+    expect(
+      questObjectiveWhy(
+        { id: 'bell_quest_accepted', label: 'Explore the Whispering Cellar', hint: 'Inspect the stone panel and follow clues deeper underground.' },
+        {},
+      ),
+    ).not.toMatch(/bell/i);
   });
 
   it('names Echo Ward after Green Hand campaign closes', () => {

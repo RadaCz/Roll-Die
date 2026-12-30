@@ -89,11 +89,14 @@ export function HomeScreen({
   const questTimeline = character
     ? visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog))
   : null;
+  const openingPlace = character
+    ? { location: character.location, visitedLocations: character.visited_locations }
+    : null;
   const spineProgress = character
-    ? campaignSpineProgress(flags, questStepsFromCatalog(questCatalog))
+    ? campaignSpineProgress(flags, questStepsFromCatalog(questCatalog), undefined, openingPlace)
     : null;
   const campaignEyebrow = campaignOverviewEyebrow(flags);
-  const questStakes = character ? questStakesMessage(flags) : '';
+  const questStakes = character ? questStakesMessage(flags, openingPlace) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const emptyJournalOverview = events.length === 0 && !lastBeat;
   const chapterOneFreshStart = Boolean(
@@ -157,9 +160,11 @@ export function HomeScreen({
               <p className="eyebrow home-campaign-spine-eyebrow">
                 <span className="home-campaign-spine-title">{t('Campaign')}</span>
                 <span className="home-campaign-spine-phase">{t(spineProgress.phaseLabelKey)}</span>
-                <span className="home-campaign-spine-fraction" aria-hidden="true">
-                  {spineProgress.done}/{spineProgress.total}
-                </span>
+                {spineProgress.done > 0 ? (
+                  <span className="home-campaign-spine-fraction" aria-hidden="true">
+                    {spineProgress.done}/{spineProgress.total}
+                  </span>
+                ) : null}
               </p>
               <div className="home-campaign-spine-track" aria-hidden="true">
                 <span style={{ width: `${Math.round(spineProgress.ratio * 100)}%` }} />

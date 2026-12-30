@@ -9,6 +9,7 @@ import { journalExcerpt } from '../share/adventureShare';
 import { splitJournalResult } from '../components/journalBlocks';
 import {
   campaignSpineProgress,
+  openingQuestTitle,
   questStepsFromCatalog,
   visibleQuestTimelineForCharacter,
 } from '../questProgress';
@@ -40,14 +41,31 @@ export function QuestChronicle({
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const stepSource = questStepsFromCatalog(questCatalog);
   const { done, active, teaser } = visibleQuestTimelineForCharacter(character, stepSource);
-  const spine = campaignSpineProgress(flags, stepSource);
+  const openingPlace = {
+    location: character.location,
+    visitedLocations: character.visited_locations,
+  };
+  const spine = campaignSpineProgress(flags, stepSource, undefined, openingPlace);
   const learned = questLearnedFromFlags(flags);
-  const stakes = questStakesMessage(flags);
+  const stakes = questStakesMessage(flags, openingPlace);
   const continuationStarted = spine.phaseKey !== 'Spine phase: Bell and vault';
-  const mainQuestTitle = continuationStarted ? spine.phaseLabelKey : 'The lost shrine bell';
+  const openingQuest = Boolean(
+    !continuationStarted
+    && !flags.bell_quest_accepted
+    && !flags.chapter_one_complete
+    && active,
+  );
+  const openingTitle = openingQuestTitle(flags, openingPlace);
+  const mainQuestTitle = continuationStarted
+    ? spine.phaseLabelKey
+    : openingQuest && openingTitle
+      ? openingTitle
+      : 'The lost shrine bell';
   const mainQuestDescription = continuationStarted
     ? stakes
-    : 'Return Caldus’s stolen bell and quiet the Vault of Echoes.';
+    : openingQuest
+      ? stakes
+      : 'Return Caldus’s stolen bell and quiet the Vault of Echoes.';
   const completedEyebrow = continuationStarted ? 'CAMPAIGN' : 'CHAPTER ONE';
   const completedTitle = continuationStarted ? mainQuestTitle : 'Bell quest complete';
   const completedDescription = continuationStarted
@@ -162,7 +180,7 @@ export function QuestChronicle({
         <p className="eyebrow">{t('MAIN QUEST')}</p>
         <h2>{t(mainQuestTitle)}</h2>
         <p>{t(mainQuestDescription)}</p>
-        {!continuationStarted && stakes && <p className="quest-stakes">{t(stakes)}</p>}
+        {!continuationStarted && !openingQuest && stakes && <p className="quest-stakes">{t(stakes)}</p>}
       </article>
       {active ? (
         <article
