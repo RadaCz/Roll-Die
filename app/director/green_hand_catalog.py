@@ -76,8 +76,7 @@ def waterway_ferry_breach_travel_routing(character: CharacterState) -> list[dict
     from app.engine.locations import first_hop_toward
     from app.engine.river_brass_scavenge import RIVER
     from app.engine.waterway_silt_breach import (
-        breach_needs_river_resolution,
-        breach_needs_scout,
+        breach_report_pending,
         ferry_standing_pending,
         silt_breach_eligible,
     )
@@ -85,11 +84,9 @@ def waterway_ferry_breach_travel_routing(character: CharacterState) -> list[dict
     flags = character.quest_flags
     if character.in_combat or character.location == RIVER:
         return []
-    if not silt_breach_eligible(flags):
-        return []
     if not (
-        breach_needs_scout(flags)
-        or breach_needs_river_resolution(flags)
+        silt_breach_eligible(flags)
+        or breach_report_pending(flags)
         or ferry_standing_pending(flags)
     ):
         return []

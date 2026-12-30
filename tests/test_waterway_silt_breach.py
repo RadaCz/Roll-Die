@@ -560,6 +560,26 @@ def test_market_routes_toward_river_when_ferry_breach_needs_scout():
     assert route["suggested_action_text"] == "travel to The Shrine of the Forgotten"
 
 
+def test_shrine_routes_toward_river_when_ferry_watch_is_pending():
+    """The living watch objective keeps a route chip after the breach was reported."""
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+        },
+    )
+    hero.location = "The Shrine of the Forgotten"
+    route = next(
+        ix
+        for ix in build_available_interactions(hero)
+        if ix["interaction_id"] == "waterway.travel_ferry_breach_route"
+    )
+    assert route["suggested_action_text"] == "travel to The Sunken Corridor"
+    assert "ferry crossing" in route["label"].casefold()
+
+
 def test_post_brass_market_read_defers_until_invent_one_shot_done():
     """Repeatable market reads must not swallow the one-shot invent scheme beat."""
     from app.engine.waterway_silt_breach import try_post_brass_creative_intent
