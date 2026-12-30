@@ -46,6 +46,18 @@ def _hero(location: str = "The Sunken Corridor", **flags: bool):
             None,
         ),
         (
+            "Reach the Goblin Market via the Shrine",
+            "en",
+            "corridor.follow_brass_token_to_market",
+            None,
+        ),
+        (
+            "Dojít na Gobliní trh přes Svatyni",
+            "cs",
+            "corridor.follow_brass_token_to_market",
+            None,
+        ),
+        (
             "Zeptat se Mary na mosazný žeton",
             "cs",
             "corridor.ask_mara_brass_token",
@@ -94,6 +106,18 @@ def test_inspect_brass_token_writes_fact_and_opens_mara_market_options():
     assert token["state"] == "logged"
     assert token["inspectable"] is False
     assert any("broken-moon" in fact.casefold() or "brass token" in fact.casefold() for fact in pkg["description_facts"])
+
+
+def test_broken_moon_route_label_matches_its_first_hop():
+    _, hero = _hero(disc_clue_sunken_corridor=True)
+    pkg = build_scene_package(hero)
+    route = next(
+        row
+        for row in pkg["interactions"]
+        if row["interaction_id"] == "corridor.follow_brass_token_to_market"
+    )
+    assert route["label"] == "Reach the Goblin Market via the Shrine"
+    assert route["suggested_action_text"] == "travel to The Shrine of the Forgotten"
 
 
 def test_ask_mara_and_caldus_notice_brass_token():

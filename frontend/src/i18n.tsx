@@ -1985,6 +1985,7 @@ const cs: Record<string, string> = {
   'Brass token stamped with a broken moon': 'Mosazný žeton s pečetí zlomeného měsíce',
   'Ask Mara about the brass token': 'Zeptat se Mary na mosazný žeton',
   'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
+  'Reach the Goblin Market via the Shrine': 'Dojít na Gobliní trh přes Svatyni',
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
   "Ask Caldus about the Warden's tolls": 'Zeptat se Calduse na mýto Strážce',

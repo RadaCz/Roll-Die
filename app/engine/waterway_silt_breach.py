@@ -979,12 +979,16 @@ def try_post_brass_creative_intent(
 def post_brass_leftover_objective(flags: dict) -> dict[str, str]:
     """Keep the closed-road overlay honest to leftover reads that already landed."""
     remaining: list[str] = []
+    next_location: str | None = None
     if not flags.get(FLAG_PILGRIM_FEAR_NAMED):
         remaining.append("ask Mara what pilgrims still fear")
+        next_location = CORRIDOR
     if not flags.get(FLAG_POST_BRASS_BUYERS_READ):
         remaining.append("search the river for leftover brass buyers")
+        next_location = next_location or RIVER
     if not flags.get(FLAG_POST_BRASS_FENCE_CASED):
         remaining.append("case Nib's fence for leftover runner gossip")
+        next_location = next_location or MARKET
     if remaining:
         if len(remaining) == 1:
             joined = remaining[0]
@@ -1006,10 +1010,13 @@ def post_brass_leftover_objective(flags: dict) -> dict[str, str]:
             "The ferry lantern holds. Travel chips stay honest; Lite and Normal both "
             "resolve free text through the engine."
         )
-    return {
+    objective = {
         "objective_label": "The brass road is closed",
         "objective_hint": hint,
     }
+    if next_location:
+        objective["objective_location"] = next_location
+    return objective
 
 
 def leftover_post_brass_complete(flags: dict) -> bool:

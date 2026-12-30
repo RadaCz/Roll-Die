@@ -10,6 +10,7 @@ from app.engine.waterway_silt_breach import (
     FLAG_BREACH_KNOWN,
     FLAG_BREACH_REPORTED,
     FLAG_BREACH_SCOUTED,
+    CORRIDOR,
     FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
     FLAG_INVENT_SCHEME_DONE,
@@ -17,6 +18,8 @@ from app.engine.waterway_silt_breach import (
     FLAG_POST_BRASS_BUYERS_READ,
     FLAG_POST_BRASS_FENCE_CASED,
     FLAG_RUMORMONGER_STUNG,
+    MARKET,
+    RIVER,
     try_post_brass_creative_intent,
     try_hush_silt_breach,
     INVENT_SCHEME_GP,
@@ -759,6 +762,29 @@ def test_post_brass_leftover_overlay_drops_finished_reads():
     assert "caldus" in hint
     assert "ask mara" not in hint
     assert "search the river" not in hint
+
+
+def test_post_brass_leftover_overlay_points_to_first_unresolved_read():
+    """The objective route follows the first remaining beat, not the current room."""
+    _game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = MARKET
+
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_location"] == CORRIDOR
+
+    hero.quest_flags[FLAG_PILGRIM_FEAR_NAMED] = True
+    assert chapter_one_objective_overlay(hero)["objective_location"] == RIVER
+
+    hero.quest_flags[FLAG_POST_BRASS_BUYERS_READ] = True
+    assert chapter_one_objective_overlay(hero)["objective_location"] == MARKET
 
 
 def test_shrine_hides_stale_warden_report_while_breach_report_pending():

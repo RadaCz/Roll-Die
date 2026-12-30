@@ -268,8 +268,8 @@ def corridor_open_intent_proposal(
             options.append("jít po vodní cestě k řece" if cs else "follow the waterway to the river")
         if _FOLLOW_BRASS_MARK in interactions:
             options.append(
-                "sledovat značku zlomeného měsíce k tržišti"
-                if cs else "follow the broken-moon mark toward the Market"
+                "dojít na Gobliní trh přes Svatyni"
+                if cs else "reach the Goblin Market via the Shrine"
             )
         if _PILGRIM_WATCH in interactions:
             options.append("projít poutnickou hlídku" if cs else "walk the pilgrim watch")

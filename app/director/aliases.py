@@ -696,7 +696,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "corridor.follow_brass_token_to_market",
         (
             re.compile(r"Follow the broken-moon mark toward the Market", re.I),
+            re.compile(r"Reach the Goblin Market via the Shrine", re.I),
             re.compile(r"Sledovat pečeť zlomeného měsíce k Tržišti", re.I),
+            re.compile(r"Dojít na Gobliní trh přes Svatyni", re.I),
             re.compile(
                 r"(?:follow|sleduj|sledovat).{0,40}"
                 r"(?:broken.?moon|brass|token|moon|pečeť|pecet|zlomen).{0,40}"

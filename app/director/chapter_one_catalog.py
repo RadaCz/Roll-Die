@@ -2606,7 +2606,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="corridor.follow_brass_token_to_market",
-                    label="Follow the broken-moon mark toward the Market",
+                    label="Reach the Goblin Market via the Shrine",
                     category="travel",
                     suggested_action_text="travel to The Shrine of the Forgotten",
                     preconditions={
