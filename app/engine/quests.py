@@ -349,15 +349,6 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     ):
         ledger_closed = flags.get("waterway_river_ledger_closed")
         if not ledger_closed:
-            if flags.get("soft_ledger_silt_crossing_hush"):
-                return {
-                    "objective_label": "Collect the Soft Ledger hush at Nib's stall",
-                    "objective_hint": (
-                        "Travel to the Goblin Market — healing potions should run 5 gp softer "
-                        "while the crossing hush rides your Soft Ledger mark."
-                    ),
-                    "objective_location": _MARKET,
-                }
             return {
                 "objective_label": "Tell Caldus the silt-heart stilled",
                 "objective_hint": (

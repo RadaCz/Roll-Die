@@ -114,7 +114,7 @@ describe('questStory', () => {
     expect(questStakesMessage({
       silt_heart_echo_settled: true,
       soft_ledger_silt_crossing_hush: true,
-    })).toMatch(/collect the Soft Ledger hush/i);
+    })).toMatch(/close the river ledger/i);
     expect(questStakesMessage({
       mara_pilgrim_pier_tip: true,
       echo_charm_shrine_blessing: true,

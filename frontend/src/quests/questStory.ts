@@ -150,9 +150,6 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     return 'The river brass is cleared — answer the silt-heart pulse at the Underground River.';
   }
   if (flags.silt_heart_echo_settled && !flags.waterway_river_ledger_closed) {
-    if (flags.soft_ledger_silt_crossing_hush) {
-      return 'The silt-heart is settled — collect the Soft Ledger hush at Nib\'s stall before returning to the river ledger.';
-    }
     return 'The silt-heart is settled — return to Caldus at the shrine and close the river ledger.';
   }
   if (flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {

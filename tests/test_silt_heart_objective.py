@@ -59,10 +59,11 @@ def test_silenced_echo_quell_hint_does_not_offer_bargain():
     assert "fight" in hint
 
 
-def test_settled_silt_points_at_nib_when_ledger_hush_active():
+def test_settled_silt_points_to_caldus_before_nib_hush_is_unlocked():
     _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay["objective_label"] == "Collect the Soft Ledger hush at Nib's stall"
+    assert overlay["objective_label"] == "Tell Caldus the silt-heart stilled"
+    assert overlay["objective_location"] == "The Shrine of the Forgotten"
     hero.quest_flags["waterway_river_ledger_closed"] = True
     hero.quest_flags["waterway_pilgrim_watch_complete"] = True
     overlay = chapter_one_objective_overlay(hero)
