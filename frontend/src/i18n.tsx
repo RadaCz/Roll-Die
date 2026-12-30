@@ -874,6 +874,8 @@ const cs: Record<string, string> = {
     'Vexův severní mosazný dvůr utichl — útržek účetní knihy pojmenoval Molo zlomeného měsíce.',
   'You lifted broken-moon crate seals at the pier — Caldus needs them before camp heat spikes.':
     'Na přístavišti jsi odhalil pečetě beden zlomeného měsíce — Caldus je potřebuje, než v táboře vzroste napětí.',
+  'Sera\'s last Green Hand crate at the pier is settled.':
+    'Serina poslední bedna Zelené ruky u přístaviště je vyřešená.',
   'River silt yielded shrine-marked seals — one Caldus report closes the last brass ledger.':
     'Říční nános vydal pečetě se znakem svatyně — jediné hlášení Caldusovi uzavře poslední mosaznou účetní knihu.',
   'The brass road ends at the river — Caldus at the shrine will judge how you walked it.':
@@ -3273,6 +3275,8 @@ const cs: Record<string, string> = {
     'Serainy pečetě beden jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vzroste žár tábora.',
   'Vex\'s manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.':
     'Vexovy manifesty jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vyrazíš po stopě mola.',
+  'The manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.':
+    'Manifesty jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vyrazíš po stopě mola.',
   'Vex’s manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.':
     'Vexovy manifesty jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vyrazíš po stopě mola.',
   'The false toll is quiet — follow the courier, ledger, and yard before the wharf.':
