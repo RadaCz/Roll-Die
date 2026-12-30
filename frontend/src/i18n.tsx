@@ -3154,6 +3154,16 @@ const cs: Record<string, string> = {
     'Ocel přeřízla falešné mýtné lano — sleduj kurýra a účetní knihu, než se dvůr dozví, jak hlasitý jsi byl.',
   'The toll is quiet but the courier and north yard still move stolen shrine metal.':
     'Mýto ztichlo, ale kurýr a severní dvůr pořád přesouvají ukradenou chrámovou mosaz.',
+  'The river seals are proof enough — return to Caldus at the Shrine of the Forgotten to close the brass ledger.':
+    'Říční pečetě jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých a uzavři mosaznou účetní knihu.',
+  'Sera\'s crate seals are proof enough — return to Caldus at the Shrine of the Forgotten before camp heat rises.':
+    'Serainy pečetě beden jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vzroste žár tábora.',
+  'Sera’s crate seals are proof enough — return to Caldus at the Shrine of the Forgotten before camp heat rises.':
+    'Serainy pečetě beden jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vzroste žár tábora.',
+  'Vex\'s manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.':
+    'Vexovy manifesty jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vyrazíš po stopě mola.',
+  'Vex’s manifests are proof enough — return to Caldus at the Shrine of the Forgotten before chasing the wharf lead.':
+    'Vexovy manifesty jsou dostatečným důkazem — vrať se ke Caldusovi do Svatyně zapomenutých, než vyrazíš po stopě mola.',
   'The false toll is quiet — follow the courier, ledger, and yard before the wharf.':
     'Falešné mýto ztichlo — sleduj kurýra, účetní knihu a dvůr, než dorazíš k molu.',
   'You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.':
