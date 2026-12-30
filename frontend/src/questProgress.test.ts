@@ -55,8 +55,20 @@ describe('campaignOverviewEyebrow', () => {
 
   it('keeps the Warden handoff in Chapter One until Caldus hears the report', () => {
     expect(campaignOverviewEyebrow({ chapter_one_complete: true })).toBe('CHAPTER ONE');
+    expect(campaignOverviewEyebrow({
+      chapter_one_complete: true,
+      green_hand_lore: true,
+    })).toBe('CHAPTER ONE');
     expect(campaignOverviewEyebrow({ caldus_warden_victory_reported: true })).toBe('YOUR NEXT CHAPTER');
     expect(campaignOverviewEyebrow({ green_hand_quest_accepted: true })).toBe('YOUR NEXT CHAPTER');
+  });
+
+  it('does not close the Warden report on a pre-report Green Hand clue', () => {
+    const { next } = chapterOneQuestProgress({
+      chapter_one_complete: true,
+      green_hand_lore: true,
+    });
+    expect(next?.id).toBe('caldus_warden_victory_reported');
   });
 
   it('recognizes every continuation flag family instead of a short allowlist', () => {
@@ -399,7 +411,7 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe("The Bell Warden's Pit");
   });
 
-  it('uses the packaged Green Hand offer after reporting the Warden', () => {
+  it('keeps the Caldus report actionable when a stale package offers Green Hand early', () => {
     const { active } = visibleQuestTimeline(
       {
         chapter_one_complete: true,
@@ -414,8 +426,9 @@ describe('visibleQuestTimeline', () => {
       },
       3,
     );
-    expect(active?.label).toBe('Take the Green Hand toll quest');
-    expect(active?.hint).toMatch(/false Green Hand tolls/i);
+    expect(active?.id).toBe('caldus_warden_victory_reported');
+    expect(active?.label).toMatch(/Tell Caldus/i);
+    expect(active?.hint).toMatch(/report the Bell Warden's fall/i);
     expect(active?.location).toBe('The Shrine of the Forgotten');
   });
 

@@ -51,6 +51,15 @@ const OPENING_BELL_STEP_IDS = new Set([
 
 /** A continuation save proves the opening bell objective is no longer actionable. */
 function hasPostBellProgress(flags: Record<string, boolean>): boolean {
+  // These are investigation breadcrumbs from Chapter One. They can exist
+  // before the Bell Warden falls (the player may study the Green Hand mark
+  // while still pursuing the bell), so they must not advance the campaign
+  // eyebrow or silently close the Caldus victory report.
+  const preReportGreenHandFlags = new Set([
+    'green_hand_lore',
+    'green_hand_smudged',
+    'green_hand_pressed_on_nib',
+  ]);
   const continuationPrefixes = [
     'green_hand_',
     'broken_moon_',
@@ -62,7 +71,9 @@ function hasPostBellProgress(flags: Record<string, boolean>): boolean {
     'mara_pilgrim_',
   ];
   return Object.entries(flags).some(
-    ([id, value]) => value && continuationPrefixes.some(prefix => id.startsWith(prefix)),
+    ([id, value]) => value
+      && !preReportGreenHandFlags.has(id)
+      && continuationPrefixes.some(prefix => id.startsWith(prefix)),
   );
 }
 
@@ -580,6 +591,12 @@ export function visibleQuestTimeline(
     enginePackagedObjective
     && engineStepMatchesActive
     && ['bell_acquired', 'bell_quest_complete', 'vault_hint_given', 'vault_first_descent', 'chapter_one_complete', 'caldus_warden_victory_reported'].includes(active.id)
+    // The Warden report is a real player action. A stale scene package may
+    // already contain the next Green Hand offer, but it must not replace the
+    // actionable handoff until Caldus has heard the victory.
+    && !(active.id === 'caldus_warden_victory_reported'
+      && quests.chapter_one_complete
+      && !quests.caldus_warden_victory_reported)
     && (active.id !== 'chapter_one_complete' || level >= 3);
   if (
     enginePackagedObjective
