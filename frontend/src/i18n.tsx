@@ -1016,6 +1016,8 @@ const cs: Record<string, string> = {
     'Caldus požehnal tvému varovnému talismanu ozvěny, Výřez měkké účetní knihy otevřel poutnické dveře a Mara pojmenovala tišší křídovou cestu — řeka tu milost stále nese v ozvěně.',
   'Your shrine blessing still rides the Soft Ledger hush-mark — ask Mara in the Sunken Corridor about the pilgrim pier ferry tip.':
     'Svatynní požehnání stále putuje po značce mlčení z Výřezu měkké účetní knihy — v Potopené chodbě se zeptej Mary na tip k poutnickému přívozu.',
+  'The Soft Ledger opened the pilgrim side door — ask Mara in the Sunken Corridor about the quieter ferry approach.':
+    'Výřez měkké účetní knihy otevřel poutnické postranní dveře — v Potopené chodbě se zeptej Mary na tišší přístup k přívozu.',
   'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.':
     'Kryptová stráž je vyřešená — vrať se do Svatyně zapomenutých a promluv si s Caldusem o tom, jak se změnila ozvěna zvonu.',
   'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo (not another hush-gold beat).':

@@ -48,6 +48,13 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
   if (flags.echo_charm_shrine_blessing && !flags.soft_ledger_pilgrim_door) {
     return 'Carry Caldus\'s pilgrim hush-sign to the Soft Ledger — the side door opens paths, not potion discounts.';
   }
+  if (
+    flags.echo_charm_shrine_blessing
+    && (flags.soft_ledger_pilgrim_door || flags.echo_pilgrim_hush_used)
+    && !flags.mara_pilgrim_pier_tip
+  ) {
+    return 'The Soft Ledger opened the pilgrim side door — ask Mara in the Sunken Corridor about the quieter ferry approach.';
+  }
   if (flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
     return 'Present the Echo warning charm to Caldus — binding left pilgrims a hum that shrine mercy can still shape.';
   }

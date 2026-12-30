@@ -92,6 +92,20 @@ describe('questStory', () => {
     }
   });
 
+  it('moves the pilgrim chain from Soft Ledger to Mara without reopening Caldus', () => {
+    const message = questStakesMessage({
+      green_hand_campaign_complete: true,
+      echo_ward_complete: true,
+      echo_ward_bound: true,
+      echo_charm_shrine_blessing: true,
+      soft_ledger_pilgrim_door: true,
+      mara_pilgrim_pier_tip: false,
+    });
+    expect(message).toMatch(/ask Mara/i);
+    expect(message).toMatch(/quieter ferry/i);
+    expect(message).not.toMatch(/talk to Caldus/i);
+  });
+
   it('records Green Hand toll milestones for quest journal', () => {
     const learned = questLearnedFromFlags({
       green_hand_quest_accepted: true,
