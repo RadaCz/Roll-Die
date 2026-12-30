@@ -8,7 +8,7 @@ describe('localizeCombatRangeDenialLine', () => {
     const en = 'Fire Bolt has a range of 120 ft. The enemy is 121 ft away.';
     const cs = localizeCombatRangeDenialLine(en, 'cs');
     expect(cs).toBe(
-      `Ohnivý paprsek má dosah ${formatWizardSpeedFt(120, 'cs')}. Nepřítel je ${formatWizardSpeedFt(121, 'cs')} daleko.`,
+      `Ohnivá střela má dosah ${formatWizardSpeedFt(120, 'cs')}. Nepřítel je ${formatWizardSpeedFt(121, 'cs')} daleko.`,
     );
     expect(presentEngineEventLine(en, 'cs')).toBe(cs);
   });

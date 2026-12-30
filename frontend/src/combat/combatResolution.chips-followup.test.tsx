@@ -77,7 +77,7 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
       enemy: { name: 'Goblin scout', hp_current: 2, hp_max: 7 },
     };
     const chips = beatToChips(beat, 'cs');
-    expect(chips.some(c => c.label.includes('Ohnivý paprsek'))).toBe(true);
+    expect(chips.some(c => c.label.includes('Ohnivá střela'))).toBe(true);
     expect(chips.some(c => c.label.includes('Gobliní zvěd'))).toBe(true);
     expect(foeDisplayName('Goblin scout', 'cs')).toBe('Gobliní zvěd');
 

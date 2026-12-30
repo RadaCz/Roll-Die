@@ -386,7 +386,7 @@ describe('AC16-4 resolution chips', () => {
     };
     expect(attackResolutionUsesSpellName(beat)).toBe(true);
     const chips = beatToChips(beat, 'cs');
-    expect(chips[0]?.label.startsWith('Ohnivý paprsek:')).toBe(true);
+    expect(chips[0]?.label.startsWith('Ohnivá střela:')).toBe(true);
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 

@@ -13,6 +13,15 @@ const SPELL_RANGE_WORD_CS: Record<string, string> = {
 const SPELL_DESC_CS: Record<string, string> =
   (chapterCatalog as { spell_descriptions_cs?: Record<string, string> }).spell_descriptions_cs ?? {};
 
+/** Canonical Czech spell labels shared by spellbook, combat and journal UI. */
+const SPELL_NAMES_CS_CANONICAL: Record<string, string> = {
+  'Burning Hands': 'Hořící ruce',
+  'Fire Bolt': 'Ohnivá střela',
+  'Magic Missile': 'Magická střela',
+  'Mage Armor': 'Mágova zbroj',
+  Shield: 'Magický štít',
+};
+
 /** SRD spell names localized in playtest-6 (engine actions stay EN). */
 export const SPELL_NAMES_CS_KEYS = [
   'Acid Splash',
@@ -74,8 +83,18 @@ export function displaySpellName(name: string, locale: Locale, t: (label: string
   const key = name === 'Shield' ? SHIELD_SPELL_I18N_KEY : name;
   const translated = t(key);
   if (translated !== key) return translated;
+  const canonicalName = SPELL_NAMES_CS_CANONICAL[name];
+  if (canonicalName) return canonicalName;
   const catalogName = (chapterCatalog as { spells?: Record<string, string> }).spells?.[name];
   return catalogName ?? name;
+}
+
+export function canonicalSpellNameCs(name: string): string {
+  const trimmed = name.trim();
+  const normalized = trimmed.replace(/\s+/g, ' ');
+  return SPELL_NAMES_CS_CANONICAL[normalized]
+    ?? (chapterCatalog as { spells?: Record<string, string> }).spells?.[normalized]
+    ?? trimmed;
 }
 
 /** Match a player-entered spell name to the engine id, including Czech inflection. */

@@ -6,6 +6,7 @@ import {
   displayLocationGen,
   displayLocationShort,
   displaySceneApproachesHeading,
+  displaySpell,
   localizeEmbeddedSceneNames,
   localizeMechanicsLine,
   presentEngineEventLine,
@@ -13,6 +14,13 @@ import {
 } from './gameDisplay';
 
 describe('gameDisplay', () => {
+  it('uses the same Czech spell labels in combat surfaces as the spellbook', () => {
+    expect(displaySpell('Fire Bolt', 'cs')).toBe('Ohnivá střela');
+    expect(displaySpell('Burning Hands', 'cs')).toBe('Hořící ruce');
+    expect(displaySpell('Magic Missile', 'cs')).toBe('Magická střela');
+    expect(displaySpell('Mage Armor', 'cs')).toBe('Mágova zbroj');
+    expect(displaySpell('Shield', 'cs')).toBe('Magický štít');
+  });
   it('keeps the cellar check and reward readable in Czech, including compact summaries', () => {
     for (const ending of ['', '.']) {
       const line = `Sleight of Hand check: 27 vs DC 12 — success${ending}`;

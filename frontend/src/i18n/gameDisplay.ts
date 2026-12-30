@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n';
 import { localizeCombatRangeDenialLine } from '../combat/combatRangeDenialJournal';
 import chapterCatalog from '../../../localization/chapter_one_display.json';
+import { canonicalSpellNameCs } from '../spells/spellDisplay';
 
 type LocationEntry = string | {
   nom: string;
@@ -257,12 +258,9 @@ export function displayInventoryLabel(canonical: string, locale: Locale): string
   return ITEM_LABEL_CS[key] ?? canonical;
 }
 
-const SPELL_CS: Record<string, string> = (chapterCatalog as { spells?: Record<string, string> }).spells ?? {};
-
 export function displaySpell(name: string, locale: Locale): string {
   if (locale !== 'cs') return name;
-  const trimmed = name.trim();
-  return SPELL_CS[trimmed] ?? SPELL_CS[trimmed.replace(/\s+/g, ' ')] ?? trimmed;
+  return canonicalSpellNameCs(name);
 }
 
 /** Weapon label from resolution beats (may include “thrown …” or English item keys). */
