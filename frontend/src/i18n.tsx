@@ -2068,6 +2068,36 @@ const cs: Record<string, string> = {
   'Seek the Green Hand courier': 'Najít kurýra Zelené ruky',
   'Press the Soft Ledger for the north brass route. How you silenced Rell changes what the pages give you.':
     'Prohledej Výřez měkké účetní knihy kvůli severní trase mosazi. To, jak jsi umlčel Rella, mění to, co stránky prozradí.',
+  'From the shrine, descend into the Vault of Echoes — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.':
+    'Ze svatyně sestup do Komnaty ozvěn — Caldus varoval před nebezpečím. Přežij první sestup a zesil alespoň na 3. úroveň před Zvonovým strážcem.',
+  'After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.':
+    'Po oznámení pádu Strážce se zeptej Calduse, co ještě neustalo — pojmenuje falešná mýta na Přístavišti zlomeného měsíce.',
+  'Travel past the Goblin Market to the Moonbroken Landing. Persuade Rell, pay the toll, or cut the rope in a fight.':
+    'Projdi za Gobliní trh na Přístaviště zlomeného měsíce. Přemluv Rella, zaplať mýto, nebo v boji přeřízni lano.',
+  'After the toll, seek the Green Hand courier at the Goblin Market — the Soft Ledger Cut opens from their tip.':
+    'Po mýtu hledej kurýra Zelené ruky na Gobliním trhu — jeho tip otevře Výřez měkké účetní knihy.',
+  'Travel to The North Brass Yard. Negotiate, buy hush, investigate for Caldus, or fight — Chapter One debts change the yard.':
+    'Cestuj do Severního mosazného dvora. Smlouvej, kup mlčení, pátrej pro Calduse, nebo bojuj — dluhy z první kapitoly mění poměry na dvoře.',
+  'After Vex, Soft Ledger scrap names The Broken Moon Wharf — the last shrine-brass crate under a broken moon.':
+    'Po Vexovi útržek z Výřezu měkké účetní knihy pojmenuje Přístaviště zlomeného měsíce — poslední bednu se svatynním mosazným kovem pod zlomeným měsícem.',
+  'At the Broken Moon Wharf negotiate with Sera, buy hush, investigate seals for Caldus, or fight — your Vex path changes the pier.':
+    'Na Přístavišti zlomeného měsíce smlouvej se Serou, kup mlčení, prozkoumej pečetě pro Calduse, nebo bojuj — tvoje cesta přes Vexe mění molo.',
+  'After the pier goes quiet, camp runners want a cut of the Green Hand brass that used to move through their tents.':
+    'Až molo ztichne, táboroví běžci chtějí podíl z mosazi Zelené ruky, která dřív procházela jejich stany.',
+  "At the Bandit Camp cut a deal, pay camp heat, or fight the captain's second — Ch1 mercy and pier steel change the tents.":
+    'V Táboře loupežníků uzavři dohodu, zaplať táborové výpalné, nebo bojuj s kapitánovým zástupcem — milost z první kapitoly a ocel z mola mění stany.',
+  'After the camp settles, scrap names Green Hand brass still washing The Underground River.':
+    'Po uklidnění tábora útržek pojmenuje mosaz Zelené ruky, která se stále valí Podzemní řekou.',
+  'At the Underground River bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and steel paths change the bank.':
+    'U Podzemní řeky smlouvej, vyplať sběrače, získej pečetě pro Calduse, nebo bojuj — přívozní řetěz a ocelové cesty mění břeh.',
+  'Return to the shrine. Caldus settles lasting consequences from how you walked the brass road — then names a different conflict.':
+    'Vrať se do svatyně. Caldus uzavře trvalé následky tvé cesty po mosazné stezce — a pak pojmenuje jiný konflikt.',
+  'Caldus closes the brass war with bounty, standing, and a pilgrim draught — not another smuggler ledger.':
+    'Caldus uzavře mosaznou válku odměnou, postavením a poutnickým nápojem — ne další pašeráckou účetní knihou.',
+  'After the Green Hand war closes, the returned bell hums wrong — accept the Echo Ward charge.':
+    'Po uzavření války Zelené ruky vrácený zvon zní nesprávně — přijmi úkol Ozvěnové stráže.',
+  'In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.':
+    'V Zapomenuté kryptě prostuduj stráž, zneškodni její glyf a pak ozvěnu spoutej nebo umlč — rozhoduje magie a svědomí, ne peníze za mlčení.',
   'Survey the Moonbroken Landing': 'Prozkoumat Přístaviště zlomeného měsíce',
   'Travel to the Moonbroken Landing past the Goblin Market. Persuade Rell, pay the toll gold, or cut the rope in a fight — Chapter One choices change how hard Rell is to move.':
     'Vydej se na Přístaviště zlomeného měsíce za Gobliním trhem. Přemluv Rella, zaplať mýto, nebo v boji přeřízni lano — volby z první kapitoly mění, jak těžké bude Rella pohnout.',
