@@ -71,6 +71,7 @@ import {
 } from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
+import { GameScreen } from './screens/AdventureGameScreen';
 import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
 import {
   applyTelegramViewport,
@@ -114,13 +115,9 @@ const CharacterWizard = lazy(async () => {
   return { default: module.CharacterWizard };
 });
 // Keep the first Mini App paint focused on Home and the current adventure shell.
-// The engine, character sheet, map, and account-adjacent utility screens are
-// loaded only when their navigation branch is opened, so a new session does not
-// pay for the heaviest secondary screen code up front.
-const GameScreen = lazy(async () => {
-  const module = await import('./screens/AdventureGameScreen');
-  return { default: module.GameScreen };
-});
+// Secondary screens are loaded only when their navigation branch is opened, so
+// a new session does not pay for the character sheet, map, or account utilities
+// up front. The adventure shell stays eager so Campaign navigation is instant.
 const CharacterScreen = lazy(async () => {
   const module = await import('./screens/CharacterScreen');
   return { default: module.CharacterScreen };
