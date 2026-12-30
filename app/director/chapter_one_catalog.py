@@ -1651,7 +1651,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 and int(character.level or 1) >= 5
             )
             sting_summary = (
-                "Stealth or Deception DC 12 — ferry grease Expertise proves the fake claw chalk; "
+                "Stealth or Deception — ferry grease Expertise proves the fake claw chalk; "
                 "coin and rumor heat move on success."
                 if rogue_l5
                 else "Class skill vs the hawker — rogues at fifth rank use the ferry grease read; "

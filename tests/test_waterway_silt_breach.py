@@ -988,6 +988,38 @@ def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
     assert sting is not None and captured.get("skill") == "Persuasion"
 
 
+def test_rogue_rumormonger_chip_uses_stealth_from_ferry_grease_read(monkeypatch):
+    """The Rogue chip must take the promised Expertise route, not fall back to Investigation."""
+    from types import SimpleNamespace
+    from app.engine.waterway_silt_breach import preferred_ferry_rumormonger_action
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+        },
+    )
+    hero.character_class = "rogue"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    captured: dict[str, str] = {}
+
+    def _capture(self, _character, skill, _dc):
+        captured["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    action = preferred_ferry_rumormonger_action(hero)
+    sting = try_sting_ferry_rumormonger(
+        game,
+        hero,
+        action,
+    )
+
+    assert sting is not None and captured.get("skill") == "Stealth"
+
+
 def test_post_brass_fence_cased_eases_river_read_dc(monkeypatch):
     from types import SimpleNamespace
 

@@ -275,7 +275,7 @@ def waterway_brass_road_closed(flags: dict) -> bool:
 def preferred_ferry_rumormonger_action(character: CharacterState) -> str:
     cls = (character.character_class or "").casefold()
     if cls == "rogue":
-        return "sting the rumormonger with the claw grease scrape from the ferry chain"
+        return "sneak past the rumormonger and use the claw grease scrape from the ferry chain"
     if cls == "fighter":
         return "intimidate the claw rumor hawker behind Nib's fence"
     if cls == "cleric":
