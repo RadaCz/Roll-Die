@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { presentJournalAction, presentJournalActionLabel } from './journalActionPresent';
+import { translateCs } from '../i18n';
 
 describe('presentJournalAction', () => {
   it('localizes explore/search with location', () => {
@@ -77,8 +78,13 @@ describe('presentJournalAction', () => {
 });
 
 describe('presentJournalActionLabel', () => {
-  const csTalk = (key: string) =>
-    key === 'Talk to Caldus about the shrine bell' ? 'Promluvit s Caldusem o chrámovém zvonu' : key;
+  const csTalk = (key: string) => {
+    const labels: Record<string, string> = {
+      'Talk to Caldus about the shrine bell': 'Promluvit s Caldusem o chrámovém zvonu',
+      'Ask Mara about the brass token': 'Zeptat se Mary na mosazný žeton',
+    };
+    return labels[key] ?? key;
+  };
 
   it('falls back to catalog labels for talk commands', () => {
     expect(
@@ -90,5 +96,11 @@ describe('presentJournalActionLabel', () => {
     expect(
       presentJournalActionLabel('travel to The Goblin Market', 'cs', csTalk),
     ).toBe('Cesta: Gobliní trh');
+  });
+
+  it('prefers the authored catalog label over an English topic fallback', () => {
+    expect(
+      presentJournalActionLabel('ask Mara about the brass token', 'cs', translateCs),
+    ).toBe('Zeptat se Mary na mosazný žeton');
   });
 });

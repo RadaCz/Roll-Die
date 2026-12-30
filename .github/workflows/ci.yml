@@ -79,6 +79,33 @@ jobs:
       - name: Reject STATE branch-tip-only changes
         run: python tools/agent_gates.py docs-buffer-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
 
+  docs-contracts:
+    name: docs-only contract checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Documentation still gets its own integrity check, but it must not pay
+    # for the product/harness contract bundle or any backend/frontend/E2E job.
+    needs: [changes, docs-buffer-gate]
+    if: |
+      always() && needs.changes.result == 'success' &&
+      needs.changes.outputs.docs_only == 'true' &&
+      (
+        needs.docs-buffer-gate.result == 'success' ||
+        needs.docs-buffer-gate.result == 'skipped'
+      )
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+      - name: Install test dependency
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Validate documentation contracts
+        run: |
+          python -m pytest tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_ruleset_authority_contract.py -q
+
   contracts:
     name: contract gates
     runs-on: ubuntu-latest
@@ -88,7 +115,7 @@ jobs:
       always() && needs.changes.result == 'success' && (
         needs.docs-buffer-gate.result == 'success' ||
         needs.docs-buffer-gate.result == 'skipped'
-      )
+      ) && needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
         with:

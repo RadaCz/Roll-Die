@@ -26,6 +26,7 @@ def test_gate_workflow_includes_light_and_heavy_jobs():
     assert "contracts:" in text
     assert "backend-postgres:" in text
     assert "needs.contracts.result" in text
+    assert "docs-contracts:" in text
     assert "push-range-meta:" not in text
 
 
@@ -117,6 +118,10 @@ def test_heavy_jobs_require_classification_and_e2e_can_start_independently():
     assert ".venv-e2e" in text
 
     assert "needs.e2e.result == 'success'" in text
+    docs_contracts = re.split(r"\n  [\w-]+:\n", text.split("\n  docs-contracts:\n", 1)[1], maxsplit=1)[0]
+    assert "needs.changes.outputs.docs_only == 'true'" in docs_contracts
+    contracts = re.split(r"\n  [\w-]+:\n", text.split("\n  contracts:\n", 1)[1], maxsplit=1)[0]
+    assert "needs.changes.outputs.docs_only != 'true'" in contracts
     assert not (REPO / ".github" / "workflows" / "ci-fast.yml").exists()
     assert "agent/nightly-development" in text
     assert "chapter-one-cleric" in text
