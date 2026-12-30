@@ -760,6 +760,18 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/market or Bandit Camp|missing brass/i);
   });
 
+  it('bridges from settled camp heat to the Underground River', () => {
+    const leads = optionalLeads(hero({
+      quest_flags: {
+        ...ghBase,
+        green_hand_camp_fallout_complete: true,
+      },
+    }));
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/Underground River|Camp heat is settled/i);
+  });
+
   it('surfaces river seal report before campaign coda', () => {
     const leads = optionalLeads(
       hero({

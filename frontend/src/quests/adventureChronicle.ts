@@ -869,6 +869,21 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (
+    flags.green_hand_camp_fallout_complete
+    && !flags.river_brass_scavenge_known
+    && !flags.river_brass_scavenge_complete
+  ) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'Camp heat is settled — scrap still names brass washing The Underground River.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (
     flags.green_hand_north_yard_known
     && !greenHandVexResolved(flags)
     && !flags.green_hand_adventure_complete
