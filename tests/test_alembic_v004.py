@@ -92,3 +92,45 @@ def test_sqlite_create_all_stamped_head_passes_alembic_check(tmp_path: Path) -> 
     asyncio.run(_create_all())
     _run_alembic(url, "stamp", "head")
     _run_alembic(url, "check")
+
+
+def test_sqlite_upgrade_from_v003_to_head_preserves_users_and_applies_lite_default(tmp_path: Path) -> None:
+    """A real legacy SQLite upgrade must cross v004 without ALTER COLUMN syntax errors."""
+    import sqlite3
+
+    db_file = tmp_path / "alembic_upgrade.db"
+    url = f"sqlite+aiosqlite:///{db_file.as_posix()}"
+
+    _run_alembic(url, "upgrade", "v003")
+    with sqlite3.connect(db_file) as connection:
+        connection.execute(
+            "INSERT INTO users (username, hashed_password) VALUES (?, ?)",
+            ("legacy-user", "legacy-hash"),
+        )
+        connection.commit()
+
+    _run_alembic(url, "upgrade", "head")
+    _run_alembic(url, "check")
+
+    with sqlite3.connect(db_file) as connection:
+        columns = {
+            row[1]: row
+            for row in connection.execute("PRAGMA table_info(users)")
+        }
+        assert columns["model_tier"][4].strip("'\"") == "lite"
+        assert connection.execute(
+            "SELECT model_tier FROM users WHERE username = ?",
+            ("legacy-user",),
+        ).fetchone() == ("normal",)
+        connection.execute(
+            "INSERT INTO users (username, hashed_password, created_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
+            ("new-user", "new-hash"),
+        )
+        assert connection.execute(
+            "SELECT model_tier FROM users WHERE username = ?",
+            ("new-user",),
+        ).fetchone() == ("lite",)
+        assert "ix_users_username" in {
+            row[1]
+            for row in connection.execute("PRAGMA index_list(users)")
+        }
