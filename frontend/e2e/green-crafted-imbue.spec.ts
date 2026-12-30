@@ -1,7 +1,7 @@
 /**
  * Controlled pack, not a Chapter One find.
  * The test places one longsword fused from green shards, and one green shard to pay.
- * The player types "imbue the longsword with magic weapon".
+ * The player opens the crafted weapon in the pack and chooses Imbue magic weapon.
  * The green shard is spent. Reload keeps the enchantment. No Echo shard is added or spent.
  * Spark residue is not granted. Five greens are still required to craft the weapon.
  * Playwright ≠ Telegram WebView.
@@ -13,7 +13,6 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
-  submitAdventureAction
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -26,7 +25,6 @@ import {
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 const HERO_NAME = 'Holt';
-const JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
 type GearRow = {
   name?: string;
@@ -44,7 +42,7 @@ function craftedLongsword(state: object): GearRow | undefined {
   return rows.find(row => row.name?.toLowerCase() === 'longsword' && row.crafted_from_green);
 }
 
-test('A green-crafted longsword takes magic weapon when the player says so', async ({ page, request }) => {
+test('A green-crafted longsword takes magic weapon from the pack', async ({ page, request }) => {
   test.setTimeout(120_000);
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.greenCraftedImbue);
   await mockTelegramWebApp(page, initData);
@@ -79,12 +77,9 @@ test('A green-crafted longsword takes magic weapon when the player says so', asy
   const pack = page.getByTestId('inventory-fantasy-pack');
   await expect(pack.getByRole('button', { name: /Longsword/i })).toBeVisible();
   await expect(pack.getByRole('button', { name: /Green shard/i })).toBeVisible();
-
-  await page.getByTestId('bottom-nav-campaign').click();
-  await waitForAdventureComposerReady(page);
-  await submitAdventureAction(page, 'imbue the longsword with magic weapon');
-  const journal = page.getByRole('log', { name: JOURNAL });
-  await expect(journal).toContainText(/imbue longsword with magic weapon/i);
+  await pack.getByRole('button', { name: /Longsword/i }).click();
+  await page.getByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i }).click();
+  await waitForCharacterInventoryIdle(page);
 
   state = await fetchCharacterState(request, token, characterId!);
   expect(countItem(state.inventory, 'Green shard')).toBe(0);
