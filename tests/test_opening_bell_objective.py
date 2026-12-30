@@ -27,9 +27,11 @@ def _context(hero: CharacterState) -> dict:
 def test_cellar_opening_objective_still_explores_the_cellar():
     ctx = _context(_hero("The Whispering Cellar"))
     assert ctx["main_quest_step_id"] == "bell_quest_accepted"
-    assert "cellar" in ctx["objective_hint"].casefold()
-    assert "explore the cellar" in ctx["objective_hint"].casefold()
-    assert "objective_location" not in ctx
+    assert ctx["objective_label"] == "Explore the Whispering Cellar"
+    assert "stone panel" in ctx["objective_hint"].casefold()
+    assert "bell" not in ctx["objective_label"].casefold()
+    assert "bell" not in ctx["objective_hint"].casefold()
+    assert ctx["objective_location"] == "The Whispering Cellar"
 
 
 def test_corridor_opening_objective_leaves_the_cellar_behind():
