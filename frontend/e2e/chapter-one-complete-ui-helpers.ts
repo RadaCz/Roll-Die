@@ -3115,7 +3115,13 @@ export async function defeatBellWardenViaUiOnly(
   phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
-  await syncPlayScreen(page);
+  // The killing blow leaves the combat section mounted while the authoritative
+  // snapshot has already moved to `in_combat=false`.  A generic sync sees that
+  // stale section and can re-enter the combat-recovery path indefinitely.  Use
+  // the same fixture-refresh contract as every other out-of-combat transition:
+  // the API state is the authority, and the Adventure surface is remounted from
+  // that state before we assert the player-visible victory journal.
+  await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });
