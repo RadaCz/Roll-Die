@@ -30,6 +30,8 @@ _HUSH_ID = "wharf.buy_hush"
 _INVESTIGATE_ID = "wharf.investigate"
 _FIGHT_ID = "wharf.fight_sera"
 _REPORT_ID = "wharf.report_caldus"
+_TRAVEL_LANDING_ID = "wharf.travel_landing"
+_TRAVEL_MARKET_ID = "wharf.travel_market"
 
 _ACTION_PERSUADE = "persuade Sera to release the crate"
 _ACTION_ASK_PRICE = "ask about crate hush price"
@@ -101,6 +103,34 @@ _WHARF_CONTEXT_RE = re.compile(
     re.I,
 )
 
+_SERA_OBSERVE_RE = re.compile(
+    r"(?:peek|look|watch|study|inspect|examine|check|"
+    r"kouk|podívat|podivat|prohl[eé]d|prohled).{0,32}(?:at\s+)?sera\b|"
+    r"\bsera\b.{0,24}(?:peek|look|watch|inspect|examine|kouk|prohl[eé]d)",
+    re.I,
+)
+
+_LOOK_CRATE_RE = re.compile(
+    r"(?:look|peek|check|examine|inspect|study|prohl[eé]d|kouk).{0,32}"
+    r"(?:at\s+)?(?:the\s+)?(?:crate|bedn|broken\s*moon\s+crate)|"
+    r"(?:crate|bedn).{0,24}(?:look|inspect|examine|check|seal|pečet|pecet)",
+    re.I,
+)
+
+_MARKET_TRAVEL_RE = re.compile(
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
+    r"(?:goblin\s+)?market|"
+    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet)",
+    re.I,
+)
+
+_LANDING_TRAVEL_RE = re.compile(
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
+    r"(?:moonbroken\s+)?landing|"
+    r"(?:landing|přístav|pristav).{0,24}(?:return|zpět|moonbroken)",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -115,8 +145,22 @@ def classify_wharf_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
+    if _MARKET_TRAVEL_RE.search(folded):
+        return "travel_market"
+    if _LANDING_TRAVEL_RE.search(folded):
+        return "travel_landing"
+
+    if _SERA_OBSERVE_RE.search(folded) and not _SOCIAL_VERB_RE.search(folded):
+        return "ambiguous"
+
+    if _LOOK_CRATE_RE.search(folded):
+        return "investigate"
+
     hits: list[str] = []
-    if _PRICE_RE.search(folded) and _SOCIAL_TARGET_RE.search(folded):
+    if _PRICE_RE.search(folded) and (
+        _SOCIAL_TARGET_RE.search(folded)
+        or re.search(r"\b(hush|vykup|vykupn|crate\s+hush)\b", folded)
+    ):
         hits.append("ask_price")
     if _BRIBE_RE.search(folded):
         hits.append("bribe")
@@ -200,6 +244,28 @@ def broken_moon_wharf_open_intent_proposal(
         )
 
     if approach is None:
+        return None
+
+    if approach == "travel_market":
+        row = interactions.get(_TRAVEL_MARKET_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_MARKET_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+        return None
+
+    if approach == "travel_landing":
+        row = interactions.get(_TRAVEL_LANDING_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_LANDING_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
         return None
 
     if approach == "ask_price":

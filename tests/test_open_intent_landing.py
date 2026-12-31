@@ -197,6 +197,8 @@ def test_toll_price_inquiry_binds_chip_not_clarify():
         ("kouknu na mýto", "cs", "landing.ask_toll_price", False),
         ("peek at Rell", "en", None, True),
         ("inspect Rell", "en", None, True),
+        ("go back to the market", "en", "landing.travel_market", False),
+        ("check the toll booth", "en", "explore.survey", False),
     ],
 )
 def test_landing_unauthored_phrases_bind_or_clarify(phrase, language, expect_id, expect_clarify):

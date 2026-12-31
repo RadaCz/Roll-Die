@@ -47,7 +47,7 @@ def _hero_at_wharf(klass: str = "rogue", **flags) -> tuple[GameEngine, object]:
         ("Zkusím tu něco se Serou.", "ambiguous"),
         ("How much does Sera's crate hush cost?", "ask_price"),
         ("Kolik stojí výkupné za bednu u Sery?", "ask_price"),
-        ("travel to The Goblin Market", None),
+        ("travel to The Goblin Market", "travel_market"),
     ],
 )
 def test_classify_wharf_approaches(phrase, approach):
@@ -151,6 +151,29 @@ def test_cold_stare_keeps_sera_method_and_intimidation():
     assert proposal.interaction_id == "wharf.persuade_sera"
     assert proposal.ability == "Intimidation"
     assert "cold stare" in (proposal.normalized_action or "").casefold()
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,expect_clarify",
+    [
+        ("look at the crate", "wharf.investigate", False),
+        ("how much for hush", "wharf.ask_crate_hush_price", False),
+        ("go back to market", "wharf.travel_market", False),
+        ("peek at Sera", None, True),
+    ],
+)
+def test_wharf_casual_phrases_bind_or_clarify(phrase, interaction_id, expect_clarify):
+    _, hero = _hero_at_wharf()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    if expect_clarify:
+        assert proposal.needs_clarification is True
+        assert proposal.interaction_id is None
+    else:
+        assert proposal.interaction_id == interaction_id
+        assert proposal.needs_clarification is False
 
 
 def test_ambiguous_wharf_clarifies_without_mutation():

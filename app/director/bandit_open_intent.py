@@ -140,7 +140,9 @@ def classify_fallout_approach(text: str) -> str | None:
         fight = False
     if deal and not topic and not re.search(r"\b(camp|tent|tábor|tabor)\b", folded):
         deal = False
-    if pay and not topic and not re.search(r"\b(camp|heat|tent|tábor|tabor|them|nich)\b", folded):
+    if pay and not topic and not re.search(
+        r"\b(camp|heat|tent|tábor|tabor|them|nich|heat\s+gold)\b", folded
+    ):
         pay = False
 
     hits = [name for name, on in (("deal", deal), ("pay", pay), ("fight", fight)) if on]

@@ -35,9 +35,11 @@ _BRASS_RE = re.compile(
 )
 
 _MARKET_RE = re.compile(
-    r"(?:return|travel|go|back|zpět|zpet|jdi).{0,32}"
+    r"(?:return|travel|go|back|zpět|zpet|jdi|head).{0,32}"
     r"(?:goblin\s+)?market|"
-    r"(?:trh|market).{0,24}(?:goblin|nib|return|zpět)",
+    r"(?:trh|market).{0,24}(?:goblin|nib|return|zpět|zpet|wharf|pier)|"
+    r"(?:return|back|zpět|zpet|jdi).{0,24}(?:wharf|pier|nábřež|nabrez|broken\s*moon)|"
+    r"(?:wharf|pier|nábřež|nabrez).{0,24}(?:return|market|trh|zpět|zpet)",
     re.I,
 )
 

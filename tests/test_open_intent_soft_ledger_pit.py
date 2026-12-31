@@ -73,6 +73,23 @@ def test_soft_ledger_brass_yard_travel_when_known():
     assert proposal.interaction_id == "soft_ledger.travel_brass_yard"
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "return to wharf",
+        "back to the pier",
+    ],
+)
+def test_soft_ledger_wharf_return_binds_market_travel(phrase):
+    _, hero = _hero_soft_ledger()
+    hero.quest_flags[FLAG_WHARF_KNOWN] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "soft_ledger.travel_market"
+    assert proposal.narrative_only is False
+
+
 def test_soft_ledger_return_explains_market_handoff_to_wharf():
     _, hero = _hero_soft_ledger()
     hero.quest_flags[FLAG_WHARF_KNOWN] = True
@@ -96,3 +113,19 @@ def test_pit_open_intent_binds(phrase, interaction_id):
     proposal = lite_interpret(phrase, pkg, language=lang)
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("return to vault", "travel.to_vault_of_echoes"),
+        ("go down and fight", "pit.attack_warden"),
+    ],
+)
+def test_pit_travel_and_fight_phrases_bind(phrase, interaction_id):
+    _, hero = _hero_pit_prep()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.narrative_only is False

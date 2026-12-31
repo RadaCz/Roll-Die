@@ -26,6 +26,8 @@ from app.engine.social_inquiry import (
 LANDING = "The Moonbroken Landing"
 
 _SURVEY_ID = "landing.survey"
+_TRAVEL_MARKET_ID = "landing.travel_market"
+_TRAVEL_WHARF_ID = "landing.travel_broken_moon_wharf"
 _INSPECT_ROPE_ID = "landing.inspect_toll_rope"
 _PERSUADE_ID = "landing.persuade_rell"
 _ASK_PRICE_ID = "landing.ask_toll_price"
@@ -121,6 +123,27 @@ _AMBIGUOUS_RE = re.compile(
     re.I,
 )
 
+_MARKET_TRAVEL_RE = re.compile(
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
+    r"(?:goblin\s+)?market|"
+    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet)",
+    re.I,
+)
+
+_WHARF_TRAVEL_RE = re.compile(
+    r"(?:travel|go|head|jdi|cest).{0,32}"
+    r"broken\s*moon\s*wharf|"
+    r"(?:wharf|nábřež|nabrez|pier|warehouse).{0,24}broken\s*moon",
+    re.I,
+)
+
+_BOOTH_SURVEY_RE = re.compile(
+    r"(?:check|look\s+at|inspect|examine|prohl[eé]d|kouk).{0,32}"
+    r"(?:booth|budk|collector\s+booth)|"
+    r"(?:false\s+)?toll\s+booth",
+    re.I,
+)
+
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
@@ -133,6 +156,14 @@ def classify_landing_approach(text: str) -> str | None:
 
     if _NEGATE_RE.search(folded):
         return "ambiguous"
+
+    if _MARKET_TRAVEL_RE.search(folded):
+        return "travel_market"
+    if _WHARF_TRAVEL_RE.search(folded):
+        return "travel_wharf"
+
+    if _BOOTH_SURVEY_RE.search(folded):
+        return "survey"
 
     if _RELL_OBSERVE_RE.search(folded) and not _SOCIAL_VERB_RE.search(folded):
         return "ambiguous"
@@ -228,6 +259,28 @@ def landing_open_intent_proposal(
         )
 
     if approach is None:
+        return None
+
+    if approach == "travel_market":
+        row = interactions.get(_TRAVEL_MARKET_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_MARKET_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+        return None
+
+    if approach == "travel_wharf":
+        row = interactions.get(_TRAVEL_WHARF_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_WHARF_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
         return None
 
     if approach == "ambiguous":

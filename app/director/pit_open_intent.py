@@ -50,14 +50,21 @@ _ATTACK_RE = re.compile(
     r"(?:bell\s+)?warden|"
     r"za[uú]to\w*.{0,32}str[aá]ž\w*.{0,24}(?:zvon|zvonu|zvonů)|"
     r"(?:warden|str[aá]ž\w*).{0,32}(?:attack|fight|face|za[uú]to|boj)|"
-    r"(?:enter|descend|sestup|jdi).{0,32}(?:pit|j[aá]m).{0,32}(?:fight|attack|warden)",
+    r"(?:enter|descend|go\s+down|sestup|jdi).{0,32}(?:pit|j[aá]m).{0,32}(?:fight|attack|warden)|"
+    r"(?:go\s+down|descend|sestup).{0,24}(?:and\s+)?(?:fight|attack)",
     re.I,
 )
 
 _VAULT_RE = re.compile(
-    r"(?:return|travel|go\s+back|zpět|zpet|jdi).{0,32}"
+    r"(?:return|travel|go\s+back|zpět|zpet|jdi|head).{0,32}"
     r"(?:vault|trezor|echo)",
     re.I,
+)
+
+_VAULT_TRAVEL_IDS = (
+    "travel.to_vault_of_echoes",
+    _VAULT_PREP,
+    _VAULT_CHALK,
 )
 
 _CALDUS_RE = re.compile(
@@ -88,7 +95,7 @@ def pit_open_intent_proposal(
     ]
 
     if _VAULT_RE.search(folded):
-        for iid in (_VAULT_PREP, _VAULT_CHALK):
+        for iid in _VAULT_TRAVEL_IDS:
             row = interactions.get(iid)
             if row:
                 return StructuredActionProposal(
