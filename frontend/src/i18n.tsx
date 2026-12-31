@@ -1264,7 +1264,7 @@ const cs: Record<string, string> = {
   'Campaign map': 'Mapa kampaně',
   'Current objective': 'Aktuální úkol',
   'Not started': 'Nezahajeno',
-  'Head to': 'Směr:',
+  'Head to': 'Směr',
   'You are at the right location.': 'Jsi na správném místě.',
   'Bell quest complete': 'Zvonkový úkol splněn',
   'The shrine bell is home and the Bell Warden is defeated.': 'Chrámový zvon je doma a Strážce zvonu padl.',
