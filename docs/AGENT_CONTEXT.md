@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-31T07:45:00Z |
-| **origin tip (`agent/nightly-development`)** | **`cd82c962`** — see latest commit on branch |
-| **local HEAD** | **`cd82c962`** |
-| **CI (`ci.yml`)** | Run **#2239** — `head_sha` **`cd82c962`** — **success** (owner-declared green this session; verify run # + SHA when claiming). |
+| **Last updated (UTC)** | 2026-12-31T09:45:00Z |
+| **origin tip (`agent/nightly-development`)** | **`9b9bb90a`** — see latest commit on branch |
+| **local HEAD** | **`9b9bb90a`** (repair in progress) |
+| **CI (`ci.yml`)** | Run **#2249** — `head_sha` **`9b9bb90a`** — **failure** (clean spine: North Brass Yard investigate chip). |
 | **CI row maintainer** | Manual `tools/sync_agent_context_ci.py`; no GitHub workflow runs it. |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`

@@ -5,7 +5,9 @@ alwaysApply: true
 
 # Game director mandate (standing — Rada, 2026-12-31)
 
-**Canonical prose:** [`design/GAME_DIRECTOR_MANDATE.md`](../../design/GAME_DIRECTOR_MANDATE.md) — read **in full at the start of every implementation session** (after [`design/GDD.md`](../../design/GDD.md) on product work). This rule is the Cursor mirror; do not fork a competing contract.
+**Canonical prose:** [`design/GAME_DIRECTOR_MANDATE.md`](../../design/GAME_DIRECTOR_MANDATE.md) — read **in full every turn** before queue/STATE docs (after [`design/GDD.md`](../../design/GDD.md) on product work). This rule is the Cursor mirror; do not fork a competing contract.
+
+**Session override (owner restates director mandate in chat):** Supersedes coordinator **spawn**, **Phase #k iteration**, and **seven-section chat handoff** to the owner. Work **inline** or one sequential worker only when unavoidable; prefer play → integrated fix → commit → push. Refresh [`docs/AGENT_CONTEXT.md`](../../docs/AGENT_CONTEXT.md) / [`docs/PROJECT_ALTITUDE_MAP.md`](../../docs/PROJECT_ALTITUDE_MAP.md) **only** when tip or CI changes for push — not as startup gate before playing. Do not report status between gaps; ship finished player wholes.
 
 **Authority:** Same tier as product vision — **below** [`AGENTS.md`](../../AGENTS.md) router and [`design/GDD.md`](../../design/GDD.md), **above** historical queues, audits, and `.agent/docs-buffer/**`.
 

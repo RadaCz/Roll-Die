@@ -1,6 +1,6 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-31T07:45:00Z · **origin tip:** `cd82c962` · **CI:** run **#2239** on `cd82c962` **success** (owner-declared; verify SHA)
+**Last updated:** 2026-12-31T09:45:00Z · **origin tip:** `9b9bb90a` · **CI:** run **#2249** on `9b9bb90a` **failure** (chapter-one-spine-clean: brass yard investigate chip)
 
 **Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 1 alpha contracts **done**; **Phase 2** director mandate (unauthored intents, GH handoff, class feel, mobile fantasy). Mandate: [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md).
 
