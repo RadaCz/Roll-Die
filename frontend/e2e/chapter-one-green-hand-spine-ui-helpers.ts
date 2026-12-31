@@ -6,7 +6,6 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
   clearStaleCombatViaUi,
-  ensureAdventureScreen,
   fetchCharacterState,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
@@ -248,14 +247,14 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
   await resolveAbilityChoiceIfPresent(page);
-  // Yard heat ambush only — never run the full combat loop when already in adventure mode.
   let yardState = await fetchCharacterState(request, token, characterId);
   if (yardState.in_combat) {
-    await clearStaleCombatViaUi(page, request, token, characterId, 36);
+    await clearStaleCombatViaUi(page, request, token, characterId, 10, { exitStrategy: 'leave' });
     yardState = await fetchCharacterState(request, token, characterId);
-    expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
+    if (yardState.in_combat) {
+      await clearStaleCombatViaUi(page, request, token, characterId, 14);
+    }
   }
-  await ensureAdventureScreen(page);
 
   const clickInvestigateChip = async (pinSkill = false) => {
     if (pinSkill) {
@@ -290,9 +289,18 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     await waitForAdventureComposerReady(page);
   };
 
+  const investigateReady = async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    if (s.in_combat) return false;
+    const chip = page.locator('button.suggested-chip[data-interaction-id="brass_yard.investigate"]');
+    return chip.first().isVisible().catch(() => false);
+  };
+
   if (natural) {
+    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await clickInvestigateChip(false);
   } else {
+    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await clickInvestigateChip(true);
     await expect.poll(async () => {
       const s = await fetchCharacterState(request, token, characterId);
