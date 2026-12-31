@@ -412,7 +412,16 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     });
   }
 
-  const campDeal = await clickOneShot(
+  state = await fetchCharacterState(request, token, characterId);
+  // The captain's-second ambush is a valid fallout resolution of its own.  It
+  // can complete the camp and reveal the river objective before a deal chip is
+  // ever rendered, so honor the authoritative flags instead of clicking a
+  // stale social action.
+  const campAlreadySettled = Boolean(
+    state.quest_flags?.green_hand_camp_fallout_complete
+    && state.quest_flags?.river_brass_scavenge_known,
+  );
+  const campDeal = campAlreadySettled || await clickOneShot(
     /Cut a Green Hand brass deal|brass deal|Vyjedná.*deal|fallout deal/i,
     async () => {
       const s = await fetchCharacterState(request, token, characterId);
