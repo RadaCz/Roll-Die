@@ -1278,6 +1278,9 @@ describe('ActionComposer mobile UX', () => {
     expect(document.querySelector(
       '.suggested-actions-row button[data-interaction-id="brass_yard.persuade_vex"]',
     )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="brass_yard.investigate"]',
+    )).not.toBeNull();
     expect(screen.getByTestId('suggested-actions-more')).toBeInTheDocument();
   });
 

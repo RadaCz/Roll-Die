@@ -1187,7 +1187,7 @@ function isGreenHandPayChip(key: string): boolean {
 }
 
 /** Proof, persuade, investigate, and shrine report beats — not gold hush paths. */
-function isGreenHandEvidenceChip(key: string): boolean {
+export function isGreenHandEvidenceChip(key: string): boolean {
   return (
     key === 'landing.survey'
     || key === 'landing.persuade_rell'
@@ -1235,6 +1235,39 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key === 'shrine.travel_echo_ward_corridor'
     || key === 'landing.travel_broken_moon_wharf'
   );
+}
+
+/** Next proof beat at the current Green Hand objective — not a leftover return or hush chip. */
+export function resolveGreenHandSceneObjectiveChip(
+  character: Character,
+  rankedChips: Array<{ key: string }>,
+): { key: string } | undefined {
+  const flags = character.quest_flags ?? {};
+  const loc = (character.location ?? '').toLowerCase();
+  const candidates: Array<{ key: string; active: boolean }> = [
+    {
+      key: 'soft_ledger.read',
+      active: Boolean(flags.green_hand_courier_met && !flags.green_hand_north_yard_known),
+    },
+    {
+      key: 'brass_yard.investigate',
+      active: Boolean(
+        loc.includes('north brass yard')
+        && flags.green_hand_north_yard_known
+        && !flags.green_hand_vex_exposed,
+      ),
+    },
+    {
+      key: 'shrine.report_brass_manifests',
+      active: Boolean(flags.green_hand_vex_exposed && !flags.green_hand_adventure_complete),
+    },
+  ];
+  for (const candidate of candidates) {
+    if (!candidate.active) continue;
+    const chip = rankedChips.find(row => row.key.toLowerCase() === candidate.key);
+    if (chip) return chip;
+  }
+  return rankedChips.find(chip => isGreenHandPlayChip(chip));
 }
 
 /** Authored continuation beats must survive the scene-package suggestion cap. */

@@ -18,6 +18,7 @@ import {
   isAuthoredContinuationPlayChip,
   isEchoWardResolutionPlayChip,
   isGreenHandPlayChip,
+  resolveGreenHandSceneObjectiveChip,
   isMoralAftermathPlayChip,
   isPersistentMoralAftermathPlayChip,
   isNpcScenePlayChip,
@@ -1286,7 +1287,7 @@ export function ActionComposer(props: PlayScreenProps) {
     const key = chip.key.toLowerCase();
     return key === 'shrine.altar_take' || key === 'shrine.altar_respect';
   });
-  const currentSceneObjectiveChip = rankedContextChips.find(chip => isGreenHandPlayChip(chip));
+  const currentSceneObjectiveChip = resolveGreenHandSceneObjectiveChip(character, rankedContextChips);
   // After the glyph is disarmed, bind/silence are the actual story choice.
   // Keep the canonical verbs on the primary row; skill-specific variants stay
   // in More actions so the player sees a clear two-way decision instead of
