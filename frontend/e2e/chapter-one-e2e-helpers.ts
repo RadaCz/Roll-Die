@@ -3520,18 +3520,24 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   // API mutations. Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
   // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
   if (await combatPlaySurfaceVisible(page)) {
-    await waitForCombatDeckReady(page).catch(() => undefined);
-    return 'combat' as const;
+    // A stale combat section can survive a fixture/API transition while the
+    // actual deck has already unmounted.  Treating that as synchronized made
+    // every following combat click wait on an impossible UI state.
+    if (await combatDeck.isVisible().catch(() => false)) {
+      await waitForCombatDeckReady(page);
+      return 'combat' as const;
+    }
+    return recoverPlaySurfaceThroughCharacter(page);
   }
   if (await combatDeck.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page);
     return 'combat' as const;
   }
   if (
     await combatScreen.isVisible().catch(() => false)
     || await combatTurnStatus.isVisible().catch(() => false)
   ) {
-    await waitForCombatDeckReady(page).catch(() => undefined);
-    return 'combat' as const;
+    return recoverPlaySurfaceThroughCharacter(page);
   }
   // Empty-DM first visit: journal/play-story-peek is intentionally absent — world stage is enough.
   if (await adventurePlaySurfaceVisible(page)) {
@@ -3586,15 +3592,56 @@ export async function syncCombatOrAdventurePlay(page: Page) {
 
 /** When API says in_combat, never run adventure sync (journal-only mount hung CI for 900s). */
 async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = false): Promise<void> {
-  if (inCombatHint || await combatPlaySurfaceVisible(page)) {
-    await waitForCombatDeckReady(page).catch(() => undefined);
-    return;
-  }
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
-  if (await combatDeck.isVisible().catch(() => false)) return;
-  if (await combatScreen.isVisible().catch(() => false)) return;
+  if (await combatDeck.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page);
+    return;
+  }
+  if (inCombatHint || await combatPlaySurfaceVisible(page) || await combatScreen.isVisible().catch(() => false)) {
+    const mode = await recoverPlaySurfaceThroughCharacter(page);
+    expect(
+      mode,
+      `Authoritative combat state had no usable combat deck after Character → Campaign recovery (inCombatHint=${inCombatHint})`,
+    ).toBe(inCombatHint ? 'combat' : 'adventure');
+    return;
+  }
   await syncPlayScreen(page);
+}
+
+/**
+ * Leave a stale Play/combat mount through Character and re-enter Campaign.
+ * App's transition effect then performs the authoritative character refresh.
+ * This is intentionally UI-only: it preserves the same player navigation and
+ * avoids a blind reload that can interrupt a live stream or combat turn.
+ */
+async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' | 'adventure'> {
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await expect(nav).toBeVisible({ timeout: 15_000 });
+  const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
+  if (await characterTab.isVisible().catch(() => false)) {
+    await characterTab.click({ timeout: 15_000 });
+  }
+  await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
+
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
+  await expect
+    .poll(
+      async () => {
+        if (await combatDeck.isVisible().catch(() => false)) return 'combat' as const;
+        if (await adventurePlaySurfaceVisible(page)) return 'adventure' as const;
+        return '' as const;
+      },
+      { timeout: 30_000, intervals: [200, 400, 800] },
+    )
+    .not.toBe('');
+
+  if (await combatDeck.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page);
+    return 'combat';
+  }
+  await waitForAdventureComposerReady(page);
+  return 'adventure';
 }
 
 export async function syncPlayScreen(page: Page) {
