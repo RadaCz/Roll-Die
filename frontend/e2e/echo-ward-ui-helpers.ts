@@ -43,12 +43,25 @@ export async function clickSuggestedChip(page: Page, pattern: RegExp) {
   await waitForAdventureComposerReady(page);
   await dismissExploreTipIfPresent(page);
   await dismissTurnMomentIfPresent(page);
-  const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
-  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
-  // River-seals report / coda chips can grant XP in the prior stream; growth may land after the chip paints.
   await resolveAbilityChoiceIfPresent(page);
   await dismissTurnMomentIfPresent(page);
+  const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
   const stream = playStreamResponse(page);
+  if (!(await chip.first().isVisible().catch(() => false))) {
+    const more = page.getByTestId('suggested-actions-more');
+    if (await more.isVisible().catch(() => false)) {
+      await more.click();
+      const dialog = page.getByRole('dialog', { name: /More actions|Další akce/i });
+      await expect(dialog).toBeVisible({ timeout: 10_000 });
+      const overflow = dialog.getByRole('button').filter({ hasText: pattern });
+      await expect(overflow.first()).toBeVisible({ timeout: 45_000 });
+      await overflow.first().click();
+      await stream;
+      await waitForAdventureComposerReady(page);
+      return;
+    }
+  }
+  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
   await chip.first().click();
   await stream;
   await waitForAdventureComposerReady(page);
