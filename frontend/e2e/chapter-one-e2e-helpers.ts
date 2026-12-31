@@ -1702,6 +1702,8 @@ export async function clearStaleCombatViaUi(
   options?: { exitStrategy?: 'win' | 'leave' },
 ): Promise<CharacterSnapshot> {
   const exitStrategy = options?.exitStrategy ?? 'win';
+  const wallStarted = Date.now();
+  const wallBudgetMs = 120_000;
   let boot = await fetchCharacterState(request, token, characterId);
   if (!boot.in_combat) {
     return boot;
@@ -1715,6 +1717,15 @@ export async function clearStaleCombatViaUi(
     await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
   }
   for (let round = 0; round < maxRounds; round += 1) {
+    if (Date.now() - wallStarted > wallBudgetMs) {
+      const timedOut = await fetchCharacterState(request, token, characterId);
+      const deckRows = await formatLiveCombatDeckRows(page).catch(() => []);
+      throw new Error(
+        `clearStaleCombatViaUi wall ${wallBudgetMs}ms exceeded. `
+        + `${bossLoopSnapshot(timedOut, round, 'clear_stale_wall')} `
+        + `deck=[${deckRows.join(' | ')}]`,
+      );
+    }
     let state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) {
       await dismissTurnMomentIfPresent(page);
@@ -1735,7 +1746,7 @@ export async function clearStaleCombatViaUi(
       continue;
     }
     if (state.combat_turn !== 'player') {
-      await waitForPlayerCombatTurn(request, token, characterId);
+      await waitForPlayerCombatTurn(request, token, characterId, 20_000);
       continue;
     }
     state = await settleCombatEconomyForMainAction(page, request, token, characterId);
@@ -1780,7 +1791,10 @@ export async function clearStaleCombatViaUi(
     if (acted) {
       continue;
     }
-    return leaveCombatIfNeeded(request, token, characterId, 12);
+    // A visible deck with no legal action means the client is showing a stale
+    // tab/snapshot, not that the engine has no move. Re-enter Campaign through
+    // the same navigation a player uses, then retry from authoritative state.
+    await recoverPlaySurfaceThroughCharacter(page);
   }
   const final = await fetchCharacterState(request, token, characterId);
   expect(final.in_combat, `clearStaleCombatViaUi exhausted ${maxRounds} rounds`).toBeFalsy();
