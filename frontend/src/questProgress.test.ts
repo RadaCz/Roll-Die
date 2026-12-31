@@ -131,6 +131,7 @@ describe('visibleQuestTimeline', () => {
     expect(active?.label).toBe('Explore the Whispering Cellar');
     expect(active?.label).not.toMatch(/Nib|Caldus|bell/i);
     expect(active?.hint).toMatch(/stone panel|underground/i);
+    expect(active?.location).toBe('The Whispering Cellar');
     expect(teaser).toBeTruthy();
   });
 

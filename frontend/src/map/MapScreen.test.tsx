@@ -126,7 +126,7 @@ describe('MapScreen', () => {
     expect(within(legend!).getByText('Toward the quest')).toBeVisible();
     expect(screen.getByTestId('map-node-current')).toHaveAttribute(
       'aria-label',
-      'The Whispering Cellar · You are here',
+      'The Whispering Cellar · You are here · Quest destination',
     );
   });
 

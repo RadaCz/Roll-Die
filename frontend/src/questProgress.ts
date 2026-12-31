@@ -521,6 +521,7 @@ function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 
   return {
     label: 'Explore the Whispering Cellar',
     hint: 'Inspect the stone panel and follow clues deeper underground.',
+    location: CELLAR,
   };
 }
 
