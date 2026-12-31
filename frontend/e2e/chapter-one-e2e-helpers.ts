@@ -1708,7 +1708,7 @@ export async function clearStaleCombatViaUi(
   if (!boot.in_combat) {
     return boot;
   }
-  await syncPlayScreenUnlessCombatVisible(page, true);
+  await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
   boot = await fetchCharacterState(request, token, characterId);
   if (
     boot.in_combat
@@ -1734,7 +1734,7 @@ export async function clearStaleCombatViaUi(
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
       await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
       state = await fetchCharacterState(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page, state.in_combat);
+      await syncPlayScreenUnlessCombatVisible(page, state.in_combat, { request, token, characterId });
       continue;
     }
     await dismissTurnMomentIfPresent(page);
@@ -2423,7 +2423,7 @@ export async function settleCombatEconomyForMainAction(
     return fetchCharacterState(request, token, characterId);
   }
   if (!initial.in_combat) return initial;
-  await syncPlayScreenUnlessCombatVisible(page, true);
+  await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
   for (let guard = 0; guard < 10; guard += 1) {
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) return state;
@@ -2438,23 +2438,23 @@ export async function settleCombatEconomyForMainAction(
     await expect(combatDeck).not.toHaveAttribute('data-busy', 'true', { timeout: 15_000 });
     if (isCombatReactionPending(state) || await page.getByRole('button', { name: DECLINE_REACTION }).isVisible().catch(() => false)) {
       if (await resolveCombatReactionViaUi(page)) {
-        await syncPlayScreenUnlessCombatVisible(page, true);
+        await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
         continue;
       }
       await resolvePendingReactionForE2E(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page, true);
+      await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
       continue;
     }
     if (state.combat_turn !== 'player') {
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page, true);
+      await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
       continue;
     }
     if (!state.combat_flags?.action_used) return state;
     if (await combatActionIdEnabled(page, 'end_turn')) {
       await clickCombatActionIdAwaitState(page, 'end_turn');
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page, true);
+      await syncPlayScreenUnlessCombatVisible(page, true, { request, token, characterId });
       continue;
     }
     return state;
@@ -3628,8 +3628,18 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   return 'adventure' as const;
 }
 
+type CombatSurfaceContext = {
+  request: APIRequestContext;
+  token: string;
+  characterId: string;
+};
+
 /** When API says in_combat, never run adventure sync (journal-only mount hung CI for 900s). */
-async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = false): Promise<void> {
+async function syncPlayScreenUnlessCombatVisible(
+  page: Page,
+  inCombatHint = false,
+  context?: CombatSurfaceContext,
+): Promise<void> {
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
   if (await combatDeck.isVisible().catch(() => false)) {
@@ -3637,6 +3647,19 @@ async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = fals
   }
   if (inCombatHint || await combatPlaySurfaceVisible(page) || await combatScreen.isVisible().catch(() => false)) {
     const mode = await recoverPlaySurfaceThroughCharacter(page);
+    if (inCombatHint && mode === 'adventure' && context) {
+      // Character → Campaign can briefly paint the adventure shell while the
+      // authoritative combat deck remounts. Re-check the same API snapshot
+      // that caused this recovery instead of treating that transient shell as
+      // proof that combat ended. Defeat/respawn is allowed to stay adventure;
+      // the caller will run the normal revive path on its next state poll.
+      const probe = await fetchCharacterState(context.request, context.token, context.characterId);
+      if (probe.in_combat && (probe.hp ?? 1) > 0 && !isMvpCombatDefeatRecovery(probe)) {
+        await expect(combatDeck).toBeVisible({ timeout: 15_000 });
+        return;
+      }
+      return;
+    }
     expect(
       mode,
       `Authoritative combat state had no usable combat deck after Character → Campaign recovery (inCombatHint=${inCombatHint})`,
