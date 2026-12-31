@@ -686,27 +686,14 @@ function AppContent() {
   /** Open Campaign play and pull combat/adventure mode from the authoritative GET. */
   const focusPlayScreen = useCallback(() => {
     // Entering Adventure is refreshed by the screen-transition effect below.
-    // Refresh directly only when the player is already there; otherwise the
-    // transition and the effect would issue two competing GETs.
-    if (screen !== 'game') {
-      continueToAdventure(navigate);
-      return;
-    }
-    const id = characterRef.current?.id;
-    if (id && !busyRef.current) {
-      void refreshCharacter(id);
-    }
-  }, [navigate, refreshCharacter, screen]);
+    // Do not issue a second refresh from the button handler: an active combat
+    // surface must never be replaced by a competing snapshot.
+    continueToAdventure(navigate);
+  }, [navigate]);
 
   const handleBottomNav = useCallback((next: AppScreen) => {
     navigate(next);
-    if (next === 'game' && screen === 'game') {
-      const id = characterRef.current?.id;
-      if (id && !busyRef.current) {
-        void refreshCharacter(id);
-      }
-    }
-  }, [navigate, refreshCharacter, screen]);
+  }, [navigate]);
 
   const prevScreenRef = useRef<AppScreen>(screen);
   useEffect(() => {
