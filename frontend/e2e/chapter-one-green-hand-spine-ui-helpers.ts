@@ -316,6 +316,21 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
 
+  // Travel can open a real road ambush after the location transition.  The
+  // Adventure journal may still be mounted alongside the combat screen, but
+  // crate-seal chips are not actionable until that authoritative combat is
+  // resolved through the live deck.
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    const combat = await resolveOpenCombatViaUi(page, request, token, characterId, 48);
+    token = combat.token;
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.in_combat, 'Broken Moon Wharf ambush must finish in UI before crate investigation').toBeFalsy();
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+      expectLocation: /Broken Moon Wharf|Rozbit/i,
+    });
+  }
+
   const crateSealsExposed = async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.broken_moon_sera_exposed);
