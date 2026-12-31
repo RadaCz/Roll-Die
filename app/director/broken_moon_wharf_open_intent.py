@@ -16,6 +16,7 @@ from .open_intent_engine import (
     meta_inquire_clarification_copy,
     should_meta_inquire_clarification,
 )
+from app.engine.intent import SCENE_SURVEY_PATTERN
 from app.engine.social_inquiry import (
     CRATE_HUSH_SUBJECT_RE,
     claimed_social_evidence,
@@ -131,13 +132,21 @@ _LANDING_TRAVEL_RE = re.compile(
     re.I,
 )
 
+_WHARF_SURVEY_RE = re.compile(
+    r"(?:survey|scout|search|look\s+around|prohl[eé]d|hledej|zkoum).{0,40}"
+    r"(?:wharf|pier|dock|nábřež|nabrez|warehouse|broken\s*moon)",
+    re.I,
+)
+
+_SURVEY_ID = "explore.survey"
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
 def classify_wharf_approach(text: str) -> str | None:
-    """Return social|bribe|ask_price|investigate|fight|report|ambiguous|None."""
+    """Return social|bribe|ask_price|investigate|fight|report|survey|travel_*|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -192,6 +201,8 @@ def classify_wharf_approach(text: str) -> str | None:
         return hits[0]
     if _AMBIGUOUS_RE.search(folded):
         return "ambiguous"
+    if SCENE_SURVEY_PATTERN.search(folded) or _WHARF_SURVEY_RE.search(folded):
+        return "survey"
     return None
 
 
@@ -265,6 +276,17 @@ def broken_moon_wharf_open_intent_proposal(
                 normalized_action=row.get("suggested_action_text") or text.strip(),
                 intent_kind="travel",
                 confidence=0.88,
+            )
+        return None
+
+    if approach == "survey":
+        row = interactions.get(_SURVEY_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_SURVEY_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="explore",
+                confidence=0.86,
             )
         return None
 

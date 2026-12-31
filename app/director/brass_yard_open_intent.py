@@ -25,6 +25,13 @@ _ACTION_PERSUADE = "persuade Vex to stop the brass wagons"
 _ACTION_HUSH = "pay Vex hush gold"
 _ACTION_INVESTIGATE = "investigate the brass manifests"
 _ACTION_FIGHT = "attack Vex"
+_TRAVEL_SOFT_LEDGER_ID = "brass_yard.travel_soft_ledger"
+
+_SOFT_LEDGER_TRAVEL_RE = re.compile(
+    r"(?:travel|go|return|head|back|jdi|zpět|zpet).{0,32}(?:soft[-\s]*)?ledger|"
+    r"(?:měkk|mekk).{0,24}(?:účetn|ucetn).{0,24}(?:knih|výřez|vyrez|cut)",
+    re.I,
+)
 
 _ALARM_RE = re.compile(
     r"(?:disable|disarm|sabotage|mute|silence|ztlum|ztlumím|ztlumim|"
@@ -184,6 +191,16 @@ def brass_yard_open_intent_proposal(
     cs = language == "cs"
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+
+    if _SOFT_LEDGER_TRAVEL_RE.search(folded):
+        row = interactions.get(_TRAVEL_SOFT_LEDGER_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_SOFT_LEDGER_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
 
     if _INQUIRE_RE.search(folded) and re.search(r"\b(vex|yard|brass|hush|alarm|fight)\b", folded):
         question = (

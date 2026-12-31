@@ -129,3 +129,29 @@ def test_pit_travel_and_fight_phrases_bind(phrase, interaction_id):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.narrative_only is False
+
+
+@pytest.mark.parametrize(
+    "extra_flags,phrase,interaction_id",
+    [
+        (
+            {"mc_abandoned_prisoner": True},
+            "look at the chains",
+            "pit.inspect_answering_chains",
+        ),
+        (
+            {"mc_freed_prisoner": True},
+            "study the chalk",
+            "pit.inspect_scribe_chalk_rim",
+        ),
+    ],
+)
+def test_pit_chalk_and_chains_bind_when_prep_chips_exist(extra_flags, phrase, interaction_id):
+    _, hero = _hero_pit_prep()
+    hero.quest_flags.update(extra_flags)
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.narrative_only is False

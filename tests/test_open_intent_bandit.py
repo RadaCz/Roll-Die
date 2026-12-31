@@ -80,6 +80,36 @@ def test_lite_maps_bandit_open_intent(phrase, interaction_id):
     )
 
 
+@pytest.mark.parametrize(
+    "phrase,expect_id",
+    [
+        ("scout the bounty notice", "bandit.read_bounty"),
+        ("look around camp", "explore.survey"),
+        ("read the wanted poster", "bandit.read_bounty"),
+    ],
+)
+def test_bandit_pre_fallout_scout_and_bounty_phrases_bind(phrase, expect_id):
+    _, hero = _hero_at_camp()
+    hero.quest_flags["vault_unlocked"] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == expect_id
+    assert proposal.narrative_only is False
+    assert not proposal.needs_clarification
+
+
+def test_bandit_pre_fallout_pay_heat_clarifies_not_narrative_only():
+    _, hero = _hero_at_camp()
+    hero.quest_flags["vault_unlocked"] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("pay heat gold", pkg, language="en")
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+
+
 def test_ambiguous_bandit_intent_asks_without_mutation():
     game, hero = _hero_at_camp()
     before_flags = dict(hero.quest_flags)

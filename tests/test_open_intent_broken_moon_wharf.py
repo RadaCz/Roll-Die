@@ -160,6 +160,7 @@ def test_cold_stare_keeps_sera_method_and_intimidation():
         ("how much for hush", "wharf.ask_crate_hush_price", False),
         ("go back to market", "wharf.travel_market", False),
         ("peek at Sera", None, True),
+        ("look around the wharf", "explore.survey", False),
     ],
 )
 def test_wharf_casual_phrases_bind_or_clarify(phrase, interaction_id, expect_clarify):

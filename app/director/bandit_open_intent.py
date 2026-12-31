@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.engine.intent import CAST, parse_action_intent
+from app.engine.intent import CAST, SCENE_SURVEY_PATTERN, parse_action_intent
 from app.engine.social_inquiry import skill_attempt_is_uncommitted
 
 from .models import StructuredActionProposal
@@ -26,6 +26,8 @@ _BLUFF_ID = "bandit.bluff_captain"
 _FALLOUT_DEAL_ID = "bandit.fallout_deal"
 _FALLOUT_PAY_ID = "bandit.fallout_pay"
 _FALLOUT_FIGHT_ID = "bandit.fallout_fight"
+_READ_BOUNTY_ID = "bandit.read_bounty"
+_SURVEY_ID = "explore.survey"
 
 _ACTION_STEALTH = "sneak past the bandit sentries"
 _ACTION_BLUFF = "bluff the bandit captain"
@@ -112,6 +114,18 @@ _FALLOUT_FIGHT_RE = re.compile(
 _FALLOUT_FIGHT_SECOND_RE = re.compile(
     r"(?:captain'?s?\s+second|second\s+at\s+the\s+camp|camp\s+second|"
     r"velitel[aů]v?\s+druh[yý])",
+    re.I,
+)
+
+_BOUNTY_READ_RE = re.compile(
+    r"(?:read|inspect|study|examine|check|prohl[eé]d|přečt|prect|scout|hledej).{0,32}"
+    r"(?:bounty|notice|plakát|plakat|reward|odměn|odmen|wanted)",
+    re.I,
+)
+
+_CAMP_SURVEY_RE = re.compile(
+    r"(?:survey|scout|search|look\s+around|prohl[eé]d|hledej|zkoum).{0,40}"
+    r"(?:camp|tent|tábor|tabor|bandit|lupič|lupic|stan)",
     re.I,
 )
 
@@ -221,6 +235,44 @@ def bandit_open_intent_proposal(
 
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     fallout_ids = (_FALLOUT_DEAL_ID, _FALLOUT_PAY_ID, _FALLOUT_FIGHT_ID)
+
+    fallout_shape = classify_fallout_approach(text)
+    if fallout_shape is not None and not any(iid in interactions for iid in fallout_ids):
+        question = (
+            "Camp fallout ještě není na stole — přečti odměnu, prohlédni tábor, "
+            "proplíž se kolem hlídek, nebo domluv s velitelem."
+            if cs
+            else "Camp fallout is not on the table yet — read the bounty, survey the camp, "
+            "sneak past sentries, or talk to the captain."
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+        )
+
+    if _BOUNTY_READ_RE.search(folded):
+        row = interactions.get(_READ_BOUNTY_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_READ_BOUNTY_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="inspect",
+                confidence=0.88,
+            )
+
+    if _CAMP_SURVEY_RE.search(folded) or SCENE_SURVEY_PATTERN.search(folded):
+        row = interactions.get(_SURVEY_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_SURVEY_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="explore",
+                confidence=0.86,
+            )
+
     if any(iid in interactions for iid in fallout_ids):
         fallout = classify_fallout_approach(text)
         if fallout == "ambiguous":

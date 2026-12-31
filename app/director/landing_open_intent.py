@@ -16,6 +16,7 @@ from .open_intent_engine import (
     meta_inquire_clarification_copy,
     should_meta_inquire_clarification,
 )
+from app.engine.intent import SCENE_SURVEY_PATTERN
 from app.engine.social_inquiry import (
     TOLL_SUBJECT_RE,
     claimed_social_evidence,
@@ -144,12 +145,29 @@ _BOOTH_SURVEY_RE = re.compile(
     re.I,
 )
 
+_SOFT_LEDGER_TRAVEL_RE = re.compile(
+    r"(?:travel|go|head|jdi|cest).{0,32}(?:soft[-\s]*)?ledger|"
+    r"(?:měkk|mekk).{0,24}(?:účetn|ucetn).{0,24}(?:knih|výřez|vyrez|cut)|"
+    r"(?:ledger|knih).{0,24}(?:cut|výřez|vyrez)",
+    re.I,
+)
+
+_LANDING_LOOK_AROUND_RE = re.compile(
+    r"\b(?:look\s+around|prohl[eé]d(?:nout|nu)?(?:\s+si)?(?:\s+okol(?:í|i))?)\b",
+    re.I,
+)
+
+_SOFT_LEDGER_TRAVEL_IDS = (
+    "market.travel_soft_ledger_cut",
+    "brass_yard.travel_soft_ledger",
+)
+
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
 def classify_landing_approach(text: str) -> str | None:
-    """Return inspect_rope|survey|social|pay|ask_price|fight|ambiguous|None."""
+    """Return inspect_rope|survey|social|pay|ask_price|fight|travel_*|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -157,6 +175,8 @@ def classify_landing_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
+    if _SOFT_LEDGER_TRAVEL_RE.search(folded):
+        return "travel_soft_ledger"
     if _MARKET_TRAVEL_RE.search(folded):
         return "travel_market"
     if _WHARF_TRAVEL_RE.search(folded):
@@ -209,6 +229,8 @@ def classify_landing_approach(text: str) -> str | None:
         return hits[0]
     if _AMBIGUOUS_RE.search(folded):
         return "ambiguous"
+    if SCENE_SURVEY_PATTERN.search(folded) or _LANDING_LOOK_AROUND_RE.search(folded):
+        return "survey"
     return None
 
 
@@ -259,6 +281,26 @@ def landing_open_intent_proposal(
         )
 
     if approach is None:
+        return None
+
+    if approach == "travel_soft_ledger":
+        for iid in _SOFT_LEDGER_TRAVEL_IDS:
+            row = interactions.get(iid)
+            if row:
+                return StructuredActionProposal(
+                    interaction_id=iid,
+                    normalized_action=row.get("suggested_action_text") or text.strip(),
+                    intent_kind="travel",
+                    confidence=0.88,
+                )
+        row = interactions.get(_TRAVEL_MARKET_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_MARKET_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.85,
+            )
         return None
 
     if approach == "travel_market":

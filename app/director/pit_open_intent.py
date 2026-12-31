@@ -32,15 +32,17 @@ _TOLL_RE = re.compile(
 )
 
 _CHALK_RIM_RE = re.compile(
-    r"(?:study|inspect|examine|read|prohl[eé]d).{0,40}"
-    r"(?:chalk|kříd|krid).{0,32}(?:rim|okraj|pit|j[aá]m)|"
+    r"(?:study|inspect|examine|read|look\s+at|prohl[eé]d|kouk).{0,40}"
+    r"(?:chalk|kříd|krid)|"
+    r"(?:chalk|kříd|krid).{0,32}(?:rim|okraj|pit|j[aá]m|scrap|stop)|"
     r"(?:scribe|písa[rř]|pisar).{0,32}(?:chalk|kříd|trail|stop)",
     re.I,
 )
 
 _ANSWERING_RE = re.compile(
-    r"(?:study|inspect|listen|prohl[eé]d|poslouchej).{0,40}"
-    r"(?:answer|chain|řet[eě]z|retez).{0,40}(?:vault|pit|j[aá]m)|"
+    r"(?:study|inspect|listen|look\s+at|examine|prohl[eé]d|poslouchej|kouk).{0,40}"
+    r"(?:answer|chain|chains|řet[eě]z|retez)|"
+    r"(?:answer|chain|chains|řet[eě]z|retez).{0,40}(?:vault|pit|j[aá]m)|"
     r"(?:abandon|left|zanech).{0,32}(?:prisoner|captive|v[eě]zn|zajatec)",
     re.I,
 )
