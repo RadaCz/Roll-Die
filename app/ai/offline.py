@@ -16,6 +16,7 @@ from .offline_variety import (
     choose_variety,
     generic_scene_prose,
     last_variant_from_memories,
+    prose_from_engine_discovery_events,
     prose_from_engine_travel_events,
     variety_seed,
 )
@@ -55,6 +56,9 @@ def _narrate_offline(context: NarrationContext) -> str:
     travel_prose = prose_from_engine_travel_events(context)
     if travel_prose is not None:
         return travel_prose
+    discovery_prose = prose_from_engine_discovery_events(context)
+    if discovery_prose is not None:
+        return discovery_prose
 
     if language == "cs":
         from ..display_localization import embed_catalog_names

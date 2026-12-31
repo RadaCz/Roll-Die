@@ -125,6 +125,14 @@ def _action_echoes_place(context: NarrationContext) -> bool:
     return bare in action or place in action
 
 
+def prose_from_engine_discovery_events(context: NarrationContext) -> str | None:
+    """When the engine already wrote discovery beats, do not stack generic explore filler."""
+    events = tuple(event.strip() for event in context.events if event and event.strip())
+    if not any(event.startswith("New discovery:") for event in events):
+        return None
+    return " ".join(events)
+
+
 def prose_from_engine_travel_events(context: NarrationContext) -> str | None:
     """When the engine already emitted travel + arrival facts, do not add generic travel variety.
 
