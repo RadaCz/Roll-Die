@@ -263,6 +263,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     yardState = await fetchCharacterState(request, token, characterId);
     expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
   }
+  const yardResolvedByCombat = Boolean(yardState.quest_flags?.green_hand_adventure_complete);
 
   // Travel can finish the server-side combat while the client still retains
   // the previous CombatScreen.  Re-enter Adventure through the normal tab
@@ -272,15 +273,21 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     expectLocation: /North Brass Yard|mosazn/i,
   });
 
-  if (natural) {
-    await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
-  } else {
-    await pinNextE2eSkillSuccess(request, token, characterId);
-    await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
-    await expect.poll(async () => {
-      const s = await fetchCharacterState(request, token, characterId);
-      return Boolean(s.quest_flags?.green_hand_vex_exposed);
-    }, { timeout: 120_000 }).toBe(true);
+  // The yard ambush is Vex's hobgoblin, not a disposable random foe. If the
+  // player legitimately wins it through the combat deck, the backend closes
+  // Green Hand immediately and the investigate chip must disappear. Keep the
+  // proof branch only for a still-unresolved Vex.
+  if (!yardResolvedByCombat) {
+    if (natural) {
+      await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
+    } else {
+      await pinNextE2eSkillSuccess(request, token, characterId);
+      await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
+      await expect.poll(async () => {
+        const s = await fetchCharacterState(request, token, characterId);
+        return Boolean(s.quest_flags?.green_hand_vex_exposed);
+      }, { timeout: 120_000 }).toBe(true);
+    }
   }
   state = await fetchCharacterState(request, token, characterId);
   if (natural && !state.quest_flags?.green_hand_vex_exposed) {
