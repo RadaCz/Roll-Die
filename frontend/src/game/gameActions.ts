@@ -427,6 +427,44 @@ export function preferredBanditSocialAction(character: Character): string {
   return 'bluff the bandit captain';
 }
 
+/** Moonbroken Landing first survey — mirrors engine `preferred_landing_survey_action`. */
+export function preferredLandingSurveyAction(character: Character): string {
+  const klass = String(character.character_class || '').toLowerCase();
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (klass === 'rogue') {
+    if (skills.has('Stealth')) return 'scout the landing from shadow for green-hand chalk';
+    return 'spot the green-hand chalk trail along the pier';
+  }
+  if (klass === 'fighter') return 'scan the pier for ambush positions';
+  if (klass === 'cleric') {
+    if (skills.has('Religion')) return 'read the desecrated shrine bells on the false toll';
+    return 'survey the landing for sacrilegious toll marks';
+  }
+  if (klass === 'wizard') {
+    if (skills.has('Arcana')) return 'study the arcane chalk brand on the toll booth';
+    return 'study the ferry chalk for stolen shrine resonance';
+  }
+  if (skills.has('Investigation')) return 'survey the landing for false toll marks';
+  return 'survey the area';
+}
+
+/** Moonbroken Rell social chip — mirrors engine `preferred_landing_persuade_rell_action`. */
+export function preferredLandingPersuadeRellAction(character: Character): string {
+  const klass = String(character.character_class || '').toLowerCase();
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (klass === 'fighter') return 'intimidate Rell to drop the false toll';
+  if (klass === 'rogue') return 'bluff Rell to drop the false toll';
+  if (klass === 'cleric') return 'persuade Rell to drop the false toll';
+  if (klass === 'wizard') {
+    if (skills.has('Deception')) return 'bluff Rell to drop the false toll';
+    return 'persuade Rell to drop the false toll';
+  }
+  if (skills.has('Intimidation')) return 'intimidate Rell to drop the false toll';
+  if (skills.has('Deception')) return 'bluff Rell to drop the false toll';
+  if (skills.has('Persuasion')) return 'persuade Rell to drop the false toll';
+  return 'persuade Rell to drop the toll';
+}
+
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -1771,6 +1809,16 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
     const preferred = preferredBanditSocialAction(character).toLowerCase();
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
+  }
+  const chipActionFold = (chip.action ?? chip.key).toLowerCase();
+  if (key === 'landing.survey' && chipActionFold === preferredLandingSurveyAction(character).toLowerCase()) {
+    return 922;
+  }
+  if (
+    key === 'landing.persuade_rell'
+    && chipActionFold === preferredLandingPersuadeRellAction(character).toLowerCase()
+  ) {
+    return 921;
   }
   const flagsBellPayoff = criminalContactBellPayoffActive(flags);
   if (flagsBellPayoff && nextNibBellApproachChipKey(character) === key) return 922;

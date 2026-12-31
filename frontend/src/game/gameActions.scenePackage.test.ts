@@ -9,6 +9,8 @@ import {
   explorationClassCapabilityHint,
   playActionChips,
   preferredBanditSocialAction,
+  preferredLandingPersuadeRellAction,
+  preferredLandingSurveyAction,
   preferredCryptRelicStudyAction,
   resolveBanditCampChips,
   resolveCryptRelicChips,
@@ -2751,6 +2753,45 @@ describe('playActionChips quest priority contract', () => {
     expect(preferredBanditSocialAction(fighter)).toBe('bluff the bandit captain');
     expect(scoreClassCapabilityChip(fighter, bluffChip)).toBe(921);
     expect(scoreClassCapabilityChip(fighter, intimidateChip)).toBe(0);
+  });
+
+  it('boosts Moonbroken Landing class survey and social chips when action matches preference', () => {
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The Moonbroken Landing',
+      skill_proficiencies: ['Stealth', 'Deception'],
+      quest_flags: { green_hand_quest_accepted: true },
+    });
+    const survey = {
+      key: 'landing.survey',
+      action: preferredLandingSurveyAction(rogue),
+      label: 'Survey',
+      afford: true,
+    };
+    const genericSurvey = {
+      key: 'landing.survey',
+      action: 'survey the area',
+      label: 'Survey',
+      afford: true,
+    };
+    expect(preferredLandingSurveyAction(rogue)).toMatch(/shadow/i);
+    expect(scoreClassCapabilityChip(rogue, survey)).toBe(922);
+    expect(scoreClassCapabilityChip(rogue, genericSurvey)).toBe(0);
+
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Moonbroken Landing',
+      skill_proficiencies: ['Athletics', 'Intimidation'],
+      quest_flags: { green_hand_quest_accepted: true },
+    });
+    const persuade = {
+      key: 'landing.persuade_rell',
+      action: preferredLandingPersuadeRellAction(fighter),
+      label: 'Talk Rell down',
+      afford: true,
+    };
+    expect(preferredLandingPersuadeRellAction(fighter)).toMatch(/intimidate/i);
+    expect(scoreClassCapabilityChip(fighter, persuade)).toBe(921);
   });
 
   it('coaches the unresolved wounded-runner choice before captain tactics', () => {
