@@ -2411,6 +2411,18 @@ export async function settleCombatEconomyForMainAction(
   token: string,
   characterId: string,
 ): Promise<CharacterSnapshot> {
+  // A lethal enemy response can leave the modal/authoritative state one tick
+  // behind the combat deck.  Handle that state before attempting Character →
+  // Campaign recovery; otherwise the recovery correctly lands on Adventure/
+  // FallenScreen and the old `inCombatHint=true` assertion reports a false
+  // navigation failure.
+  let initial = await fetchCharacterState(request, token, characterId);
+  if ((initial.hp ?? 1) <= 0) {
+    await dismissTurnMomentIfPresent(page);
+    await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
+    return fetchCharacterState(request, token, characterId);
+  }
+  if (!initial.in_combat) return initial;
   await syncPlayScreenUnlessCombatVisible(page, true);
   for (let guard = 0; guard < 10; guard += 1) {
     const state = await fetchCharacterState(request, token, characterId);
