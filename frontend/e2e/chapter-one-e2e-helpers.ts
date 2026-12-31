@@ -1743,21 +1743,27 @@ export async function clearStaleCombatViaUi(
       await dismissTurnMomentIfPresent(page);
       return state;
     }
-    const enabled = await discoverEnabledCombatActionIds(page);
-    const attackId = enabled.find(id => id.startsWith('attack'));
+    // The live deck is tabbed. `discoverEnabledCombatActionIds` only sees the
+    // selected tab, so an ambush at range could hide Attack and make the loop
+    // advance forever. Reveal each candidate through the same UI contract the
+    // player uses before ordering the legal actions.
+    const attackId = await combatActionIdEnabled(page, 'attack') ? 'attack' : null;
+    const advanceEnabled = await combatActionIdEnabled(page, 'advance');
+    const fleeEnabled = await combatActionIdEnabled(page, 'flee');
+    const endTurnEnabled = await combatActionIdEnabled(page, 'end_turn');
     const actionOrder =
       exitStrategy === 'leave'
         ? [
-            ...(enabled.includes('flee') ? (['flee'] as const) : []),
-            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+            ...(fleeEnabled ? (['flee'] as const) : []),
+            ...(endTurnEnabled ? (['end_turn'] as const) : []),
             ...(attackId ? [attackId] : []),
-            ...(enabled.includes('advance') ? (['advance'] as const) : []),
+            ...(advanceEnabled ? (['advance'] as const) : []),
           ]
         : [
             ...(attackId ? [attackId] : []),
-            ...(enabled.includes('advance') ? (['advance'] as const) : []),
-            ...(enabled.includes('flee') ? (['flee'] as const) : []),
-            ...(enabled.includes('end_turn') ? (['end_turn'] as const) : []),
+            ...(advanceEnabled ? (['advance'] as const) : []),
+            ...(fleeEnabled ? (['flee'] as const) : []),
+            ...(endTurnEnabled ? (['end_turn'] as const) : []),
           ];
     let acted = false;
     for (const actionId of actionOrder) {
@@ -2395,7 +2401,15 @@ export async function settleCombatEconomyForMainAction(
   for (let guard = 0; guard < 10; guard += 1) {
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) return state;
-    await waitForCombatDeckReady(page);
+    // The authoritative turn tells us whether an action may be chosen. Do not
+    // wait on the whole combat section's aria-busy flag here: during the enemy
+    // handoff it can outlive the API turn transition and turn this bounded
+    // recovery loop into a 45s wait per iteration.
+    await resolveAbilityChoiceIfPresent(page);
+    await dismissCombatBasicsCoachIfPresent(page);
+    const combatDeck = page.getByRole('group', { name: COMBAT_DECK });
+    await expect(combatDeck).toBeVisible({ timeout: 15_000 });
+    await expect(combatDeck).not.toHaveAttribute('data-busy', 'true', { timeout: 15_000 });
     if (isCombatReactionPending(state) || await page.getByRole('button', { name: DECLINE_REACTION }).isVisible().catch(() => false)) {
       if (await resolveCombatReactionViaUi(page)) {
         await syncPlayScreenUnlessCombatVisible(page, true);
