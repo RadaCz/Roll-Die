@@ -22,6 +22,7 @@ from app.engine.green_hand_arc import (
     SOFT_LEDGER,
     preferred_landing_persuade_rell_action,
     preferred_landing_survey_action,
+    preferred_soft_ledger_read_action,
 )
 from app.engine.bandit_camp_fallout import (
     CAMP as BANDIT_CAMP,
@@ -51,6 +52,7 @@ from app.engine.green_hand_brass_yard import (
     FLAG_ALARM_DISABLED,
     FLAG_VEX_EXPOSED,
     FLAG_VEX_PERSUADE_FAILED,
+    preferred_brass_yard_investigate_action,
     vex_resolved,
 )
 from app.engine.models import CharacterState
@@ -651,7 +653,7 @@ def soft_ledger_interactions(
                 interaction_id="soft_ledger.read",
                 label="Read the soft-bound ledger",
                 category="inspect",
-                suggested_action_text="read the soft ledger",
+                suggested_action_text=preferred_soft_ledger_read_action(character),
                 preconditions={
                     "not_in_combat": True,
                     "quest_flags_required": [FLAG_COURIER_MET],
@@ -751,7 +753,7 @@ def brass_yard_interactions(
                     interaction_id="brass_yard.investigate",
                     label="Investigate brass manifests",
                     category="inspect",
-                    suggested_action_text="investigate the brass manifests",
+                    suggested_action_text=preferred_brass_yard_investigate_action(character),
                     preconditions={"not_in_combat": True},
                     resolution={"type": "engine_intent", "intent_kind": "explore"},
                     outcomes_summary="Copy proof for Caldus — freed prisoner softens the DC.",

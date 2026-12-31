@@ -158,6 +158,27 @@ def preferred_landing_survey_action(character: CharacterState) -> str:
     return "survey the area"
 
 
+def preferred_soft_ledger_read_action(character: CharacterState) -> str:
+    """Chip text for reading the Soft Ledger — class-appropriate without a second engine."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue":
+        if "Investigation" in skills:
+            return "trace forged courier routes in the soft ledger"
+        return "pick out green-hand chalk routes in the soft ledger"
+    if klass == "fighter":
+        return "inspect the soft ledger for ambush tells"
+    if klass == "cleric":
+        if "Religion" in skills:
+            return "read desecrated shrine brass tallies in the soft ledger"
+        return "read sacrilegious tallies in the soft ledger"
+    if klass == "wizard":
+        if "Arcana" in skills:
+            return "study the arcane cipher in the soft ledger"
+        return "study stolen shrine resonance in the soft ledger"
+    return "read the soft ledger"
+
+
 def preferred_landing_persuade_rell_action(character: CharacterState) -> str:
     """Default social chip at Rell — explicit intimidate/bluff/persuade in free text still wins."""
     klass = (character.character_class or "").casefold()
@@ -180,6 +201,46 @@ def preferred_landing_persuade_rell_action(character: CharacterState) -> str:
     if "Persuasion" in skills:
         return "persuade Rell to drop the false toll"
     return "persuade Rell to drop the toll"
+
+
+def _soft_ledger_read_flavor_line(character: CharacterState, folded: str) -> str | None:
+    preferred = _folded(preferred_soft_ledger_read_action(character))
+    if folded != preferred and not any(
+        token in folded
+        for token in (
+            "trace",
+            "forged",
+            "chalk",
+            "ambush",
+            "desecrat",
+            "sacr",
+            "tallies",
+            "arcane",
+            "cipher",
+            "resonance",
+            "ledger",
+        )
+    ):
+        return None
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue" or "trace" in folded or "forged" in folded or "chalk" in folded:
+        return (
+            "Forged courier entries peel first — the north brass routes were never pilgrim law."
+        )
+    if klass == "fighter" or "ambush" in folded:
+        return (
+            "Stack depth and culvert echo say three blades could rise from the ledger nook — "
+            "you read with your back covered."
+        )
+    if klass == "cleric" or "desecrat" in folded or "sacr" in folded or "tallies" in folded:
+        return (
+            "Shrine brass is logged like scrap metal — the sacrilege is in the ink, not the margins."
+        )
+    if klass == "wizard" or "arcane" in folded or "cipher" in folded or "resonance" in folded:
+        return (
+            "The same chalk cipher repeats on every north route — fence magic dressed as pilgrim accounting."
+        )
+    return None
 
 
 def _landing_survey_flavor_line(character: CharacterState, folded: str) -> str | None:
@@ -873,7 +934,7 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
             action_rejected=True,
         )
     if not showing_mark and not re.search(
-        r"\b(read|inspect|study|open|ledger|soft\s*ledger|"
+        r"\b(read|inspect|study|open|trace|pick|ledger|soft\s*ledger|"
         r"threaten|draw|steel|negotiate|přečti|preceti|vyhrož)\b",
         folded,
     ):
@@ -937,6 +998,9 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
         events.append(
             "A side note marks camp mercy as safe passage — an old bandit debt softens the yard."
         )
+    flavor = _soft_ledger_read_flavor_line(character, folded)
+    if flavor:
+        events.append(flavor)
     events.append(
         "Objective: travel to The North Brass Yard and end Vex's brass racket — "
         "negotiate, buy hush, investigate for Caldus, or fight."

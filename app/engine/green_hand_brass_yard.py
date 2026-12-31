@@ -54,6 +54,63 @@ def _folded(action: str) -> str:
     return re.sub(r"\s+", " ", (action or "").casefold()).strip()
 
 
+def preferred_brass_yard_investigate_action(character: CharacterState) -> str:
+    """Chip text for yard manifest investigation — class-shaped read without a second engine."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue":
+        return "pick through the brass manifests for hidden fence marks"
+    if klass == "fighter":
+        return "inspect the brass manifests for green-hand ambush positions"
+    if klass == "cleric":
+        if "Religion" in skills:
+            return "read sacrilegious brass tallies on the manifests"
+        return "read desecrated shrine marks on the brass manifests"
+    if klass == "wizard":
+        if "Arcana" in skills:
+            return "study arcane fence marks on the brass manifests"
+        return "study the brass manifests for stolen shrine resonance"
+    return "investigate the brass manifests"
+
+
+def _brass_yard_investigate_flavor_line(character: CharacterState, folded: str) -> str | None:
+    preferred = _folded(preferred_brass_yard_investigate_action(character))
+    if folded != preferred and not any(
+        token in folded
+        for token in (
+            "pick",
+            "hidden",
+            "fence",
+            "ambush",
+            "desecrat",
+            "sacr",
+            "tallies",
+            "arcane",
+            "resonance",
+            "manifest",
+        )
+    ):
+        return None
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue" or "pick" in folded or "hidden" in folded:
+        return (
+            "False crate tallies peel where the chalk alarm was skipped — Vex's fence marks are not pilgrim seals."
+        )
+    if klass == "fighter" or "ambush" in folded:
+        return (
+            "Stack gaps and roof lines mark where enforcers wait — you copy manifests with steel already in mind."
+        )
+    if klass == "cleric" or "desecrat" in folded or "sacr" in folded or "tallies" in folded:
+        return (
+            "Shrine brass weights are logged like scrap — Caldus will read the sacrilege in these numbers."
+        )
+    if klass == "wizard" or "arcane" in folded or "resonance" in folded:
+        return (
+            "Stolen shrine resonance repeats on every north route — fence magic hiding in freight ink."
+        )
+    return None
+
+
 def green_hand_adventure_complete(flags: dict) -> bool:
     return bool(flags.get(FLAG_ADVENTURE_COMPLETE))
 
@@ -448,7 +505,7 @@ def try_investigate_brass_yard(
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\b",
+        r"\b(investigate|inspect|search|study|examine|read|pick|prohledej|prozkoumej)\b",
         folded,
     ):
         return None
@@ -496,9 +553,12 @@ def try_investigate_brass_yard(
         "Take the proof to Caldus at the Shrine of the Forgotten to seal this adventure.",
         "The same habits will make pier crate seals and river silt marks easier to lift for him later.",
     ]
+    flavor = _brass_yard_investigate_flavor_line(character, folded)
+    if flavor:
+        events.insert(2, flavor)
     if flags.get("mc_freed_prisoner"):
         events.insert(
-            1,
+            2,
             "The vault scribe's habits taught you how fences hide marks — the manifests unfold faster.",
         )
     return TurnResult(
