@@ -3560,6 +3560,13 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   // API mutations. Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
   // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
   if (await combatPlaySurfaceVisible(page)) {
+    // A lethal victory intentionally retains CombatScreen under the victory
+    // overlay so the player can read outcome chips and journal before
+    // continuing. It has no action deck by design, so keep this explicit
+    // outcome surface instead of classifying it as a stale combat mount.
+    if (await page.locator('.victory-moment-card').first().isVisible().catch(() => false)) {
+      return 'combat' as const;
+    }
     // A stale combat section can survive a fixture/API transition while the
     // actual deck has already unmounted.  Treating that as synchronized made
     // every following combat click wait on an impossible UI state.
