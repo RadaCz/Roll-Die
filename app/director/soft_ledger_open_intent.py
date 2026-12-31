@@ -15,11 +15,15 @@ _TRAVEL_BRASS = "soft_ledger.travel_brass_yard"
 _TRAVEL_MARKET = "soft_ledger.travel_market"
 
 _READ_RE = re.compile(
-    r"(?:read|study|open|inspect|examine|prohl[eé]d|přečt|prect|otevř|otevr).{0,40}"
+    r"(?:read|study|open|inspect|examine|look\s+at|browse|peek|"
+    r"prohl[eé]d|přečt|prect|otevř|otevr|kouk|podívat|podivat).{0,40}"
     r"(?:soft[-\s]*)?ledger|"
-    r"(?:přečt|prect|read|prohl[eé]d).{0,32}(?:měkk|mekk|soft).{0,32}(?:účetn|ucetn|knih|ledger)|"
+    r"(?:přečt|prect|read|prohl[eé]d|kouk).{0,32}(?:měkk|mekk|soft).{0,32}(?:účetn|ucetn|knih|ledger)|"
     r"(?:měkk|mekk).{0,24}(?:účetn|ucetn).{0,24}(?:knih|ledger)|"
-    r"(?:ledger|knih).{0,24}(?:soft|měkk|mekk)",
+    r"(?:ledger|knih).{0,24}(?:soft|měkk|mekk)|"
+    r"(?:browse|read|study|inspect|prohl[eé]d).{0,32}"
+    r"(?:manifest|manifesty|shipping\s+record|zápis|zapis)|"
+    r"(?:kouk|podívat|podivat|prohl[eé]d|přečt|prect).{0,24}(?:na\s+)?knih\w*",
     re.I,
 )
 

@@ -187,3 +187,27 @@ def test_toll_price_inquiry_binds_chip_not_clarify():
     assert proposal is not None
     assert proposal.interaction_id == "landing.ask_toll_price"
     assert proposal.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language,expect_id,expect_clarify",
+    [
+        ("survey the pier", "en", "explore.survey", False),
+        ("read the toll sign", "en", "landing.ask_toll_price", False),
+        ("kouknu na mýto", "cs", "landing.ask_toll_price", False),
+        ("peek at Rell", "en", None, True),
+        ("inspect Rell", "en", None, True),
+    ],
+)
+def test_landing_unauthored_phrases_bind_or_clarify(phrase, language, expect_id, expect_clarify):
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    if expect_clarify:
+        assert proposal.needs_clarification is True
+        assert proposal.interaction_id is None
+    else:
+        assert proposal.interaction_id == expect_id
+        assert proposal.needs_clarification is False

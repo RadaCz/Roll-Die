@@ -47,6 +47,23 @@ def test_soft_ledger_open_intent_binds(phrase, interaction_id):
     assert proposal.interaction_id == interaction_id
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("look at the ledger", "en"),
+        ("browse the manifests", "en"),
+        ("kouknu na knihu", "cs"),
+    ],
+)
+def test_soft_ledger_casual_read_phrases_bind(phrase, language):
+    _, hero = _hero_soft_ledger()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "soft_ledger.read"
+    assert proposal.narrative_only is False
+
+
 def test_soft_ledger_brass_yard_travel_when_known():
     _, hero = _hero_soft_ledger()
     hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True

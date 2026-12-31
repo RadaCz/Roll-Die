@@ -63,6 +63,27 @@ _PAY_RE = re.compile(
 
 _PRICE_RE = OPEN_INTENT_PRICE_RE
 
+_TOLL_SIGN_RE = re.compile(
+    r"(?:read|check|study|look\s+at|inspect|examine|"
+    r"přečt|prect|kouk|prohl[eé]d|prohled).{0,40}"
+    r"(?:toll\s+(?:sign|notice|board|plaque|tablet)|"
+    r"sign|notice|board|cedul).{0,24}(?:toll|mýt|myt|fee)|"
+    r"(?:toll|mýt|myto|fee).{0,32}(?:sign|notice|board|cedul|price|cena)",
+    re.I,
+)
+
+_RELL_OBSERVE_RE = re.compile(
+    r"(?:peek|look|watch|study|inspect|examine|check|"
+    r"kouk|podívat|podivat|prohl[eé]d|prohled).{0,32}(?:at\s+)?rell\b|"
+    r"\brell\b.{0,24}(?:peek|look|watch|inspect|examine|kouk|prohl[eé]d)",
+    re.I,
+)
+
+_CS_TOLL_GLANCE_RE = re.compile(
+    r"(?:kouk|podívat|podivat|prohl[eé]d|prohled).{0,24}(?:na\s+)?(?:mýt\w*|myt\w*)",
+    re.I,
+)
+
 _LANDING_CONTEXT_RE = re.compile(
     r"\b(rell|toll|mýt|myto|green\s*hand|persuade|pay|rope|fight|dc)\b",
     re.I,
@@ -113,10 +134,21 @@ def classify_landing_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
+    if _RELL_OBSERVE_RE.search(folded) and not _SOCIAL_VERB_RE.search(folded):
+        return "ambiguous"
+
+    if _TOLL_SIGN_RE.search(folded) or _CS_TOLL_GLANCE_RE.search(folded):
+        return "ask_price"
+
     hits: list[str] = []
     if _INSPECT_ROPE_RE.search(folded):
         hits.append("inspect_rope")
     elif _SURVEY_RE.search(folded):
+        if re.search(r"\brell\b", folded) and not re.search(
+            r"(?:pier|landing|dock|mooring|toll|rope|mýt|myt|přístav|pristav|booth)",
+            folded,
+        ):
+            return "ambiguous"
         hits.append("survey")
     if _PAY_RE.search(folded) or (
         is_conditional_intent(folded)
@@ -234,11 +266,12 @@ def landing_open_intent_proposal(
         )
 
     if approach == "survey":
-        row = interactions.get(_SURVEY_ID)
+        row = interactions.get(_SURVEY_ID) or interactions.get("explore.survey")
         if not row:
             return None
+        iid = row.get("interaction_id") or _SURVEY_ID
         return StructuredActionProposal(
-            interaction_id=_SURVEY_ID,
+            interaction_id=iid,
             normalized_action=row.get("suggested_action_text") or _ACTION_SURVEY,
             intent_kind="explore",
             confidence=0.88,
