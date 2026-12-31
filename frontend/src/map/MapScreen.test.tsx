@@ -141,6 +141,10 @@ describe('MapScreen', () => {
     expect(within(graph).getByRole('button', { name: /Dostupná cesta/i })).toBeInTheDocument();
     fireEvent.click(screen.getByText('Legenda mapy'));
     expect(screen.getByText('Směr k úkolu')).toBeVisible();
+    expect(screen.getByTestId('map-node-current')).toHaveAttribute(
+      'aria-label',
+      'Šeptající sklep · Jsi tady · Cíl questu',
+    );
   });
 
   it('keeps full accessible place names while using compact labels on the map', () => {
