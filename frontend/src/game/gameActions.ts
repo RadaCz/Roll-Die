@@ -1240,8 +1240,8 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
 /** Next proof beat at the current Green Hand objective — not a leftover return or hush chip. */
 export function resolveGreenHandSceneObjectiveChip(
   character: Character,
-  rankedChips: Array<{ key: string }>,
-): { key: string } | undefined {
+  rankedChips: PlayActionChip[],
+): PlayActionChip | undefined {
   const flags = character.quest_flags ?? {};
   const loc = (character.location ?? '').toLowerCase();
   const candidates: Array<{ key: string; active: boolean }> = [
