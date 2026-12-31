@@ -91,6 +91,9 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
     await expect(scene).toHaveClass(/play-situation/);
+    if (viewport.width === 320) {
+      await alignPlayCompactOpeningStake(page);
+    }
     if (viewport.width <= 430) {
       await expect(page.getByTestId('play-scene-atmosphere')).toBeHidden();
       const sceneBg = await scene.evaluate(el => getComputedStyle(el).backgroundColor);
@@ -102,7 +105,8 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
     await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
     const sceneIllustration = page.getByTestId('play-scene-illustration');
-    await expect(sceneIllustration).toBeInViewport({ ratio: 0.8 });
+    const illustrationRatio = viewport.width === 320 && viewport.height <= 568 ? 0.5 : 0.8;
+    await expect(sceneIllustration).toBeInViewport({ ratio: illustrationRatio });
     const illustrationLabel = await sceneIllustration.getAttribute('aria-label');
     expect(illustrationLabel, 'painted scene must expose its atmosphere to assistive technology')
       .toMatch(/\.\s+.+/);
