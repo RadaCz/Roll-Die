@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { campaignSpineProgress, questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
 import { questStakesMessage } from '../quests/questStory';
-import { buildTravelAction, travelEligibility } from '../map/worldMap';
+import { buildTravelAction, isQuestDestination, travelEligibility } from '../map/worldMap';
 import type { Character, LocationReference } from '../types';
 
 const locations: LocationReference[] = [
@@ -22,6 +22,8 @@ describe('cross-screen quest consistency', () => {
     expect(timeline.active?.label).toBe('Explore the Whispering Cellar');
     expect(timeline.active?.label).not.toMatch(/Caldus|Nib|bell/i);
     expect(timeline.active?.hint).toMatch(/cellar|underground|stone panel/i);
+    expect(timeline.active?.location).toBe('The Whispering Cellar');
+    expect(isQuestDestination(newHero.location, timeline.active)).toBe(true);
     const spine = campaignSpineProgress(newHero.quest_flags, undefined, undefined, {
       location: newHero.location,
       visitedLocations: newHero.visited_locations,
