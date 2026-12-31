@@ -12,6 +12,30 @@ def test_infer_talk_scene_for_caldus_dialogue():
     assert kind == "talk"
 
 
+def test_infer_travel_scene_when_shrine_arrival_mentions_bell():
+    kind = infer_scene_kind(
+        "travel to The Shrine of the Forgotten",
+        (
+            "You travel to The Shrine of the Forgotten.",
+            "A quiet caretaker named Caldus asks you to return a stolen shrine bell.",
+        ),
+        in_combat=False,
+    )
+    assert kind == "travel"
+
+
+def test_infer_travel_scene_when_market_flavor_mentions_bells_plural():
+    kind = infer_scene_kind(
+        "travel to The Goblin Market",
+        (
+            "You travel to The Goblin Market.",
+            "Goblin trader Nib watches from a stall of mismatched charms and stolen bells.",
+        ),
+        in_combat=False,
+    )
+    assert kind == "travel"
+
+
 def test_infer_explore_scene_for_cellar_inspect_and_listen():
     inspect = infer_scene_kind(
         "inspect the stone panel",

@@ -17,6 +17,14 @@ _EXPLORE = re.compile(
     r"\b(inspect|examine|listen|search|look|watch|prohl[eé]d\w*|poslouch\w*|prozkoum\w*|hledej|pod[ií]v\w*)\b",
     re.IGNORECASE,
 )
+_QUEST_STORY_MOMENT = re.compile(
+    r"\b(?:quest\b|recover the stolen shrine bell|shrine bell|return the shrine bell)\b",
+    re.IGNORECASE,
+)
+
+
+def _quest_story_moment_events(events: tuple[str, ...]) -> bool:
+    return any(_QUEST_STORY_MOMENT.search(event) for event in events)
 
 
 def infer_scene_kind(
@@ -33,10 +41,6 @@ def infer_scene_kind(
         return "story_moment"
     if resolved_talk:
         return "talk"
-    if any("quest" in event.casefold() or "bell" in event.casefold() for event in events):
-        if _TALK.search(action):
-            return "talk"
-        return "story_moment"
     if (
         _REST.search(action)
         or "short rest" in joined
@@ -49,6 +53,10 @@ def infer_scene_kind(
         return "explore"
     if _TRAVEL.search(action) or "you arrive" in joined or "you travel" in joined:
         return "travel"
+    if _quest_story_moment_events(events):
+        if _TALK.search(action):
+            return "talk"
+        return "story_moment"
     if _TALK.search(action):
         return "talk"
     if (
