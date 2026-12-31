@@ -117,6 +117,30 @@ def test_soft_ledger_return_explains_market_handoff_to_wharf():
 
 
 @pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Return to the Goblin Market for the Broken Moon Wharf", "en"),
+        ("Zpět na Gobliní trh k cestě na Molo zlomeného měsíce", "cs"),
+        ("Travel to the North Brass Yard", "en"),
+        ("Cesta na Severní mosazný dvůr", "cs"),
+    ],
+)
+def test_soft_ledger_travel_chip_labels_not_narrative_only(phrase, language):
+    _, hero = _hero_soft_ledger()
+    hero.quest_flags[FLAG_NORTH_YARD_KNOWN] = True
+    hero.quest_flags[FLAG_WHARF_KNOWN] = True
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id in {
+        "soft_ledger.travel_market",
+        "soft_ledger.travel_brass_yard",
+    }
+
+
+@pytest.mark.parametrize(
     "phrase,interaction_id",
     [
         ("study the toll carving on the wall", "pit.inspect_toll_carving"),
@@ -147,6 +171,23 @@ def test_pit_travel_and_fight_phrases_bind(phrase, interaction_id):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.narrative_only is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Travel to Vault of Echoes", "en"),
+        ("Cesta do Komnaty ozvěn", "cs"),
+    ],
+)
+def test_pit_vault_travel_chip_labels_not_narrative_only(phrase, language):
+    _, hero = _hero_pit_prep()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "travel.to_vault_of_echoes"
+    assert proposal.narrative_only is False
+    assert proposal.needs_clarification is False
 
 
 @pytest.mark.parametrize(

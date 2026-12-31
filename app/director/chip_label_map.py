@@ -104,6 +104,8 @@ _EXACT_CHIP_LABEL_TO_INTERACTION: dict[str, str] = {
     _fold("Zpět ke svatyni přes Podzemní řeku"): "coda.return_report_caldus",
     _fold("Return toward the shrine via Vault of Echoes"): "coda.return_report_caldus",
     _fold("Zpět ke svatyni přes Komnatu ozvěn"): "coda.return_report_caldus",
+    # Soft Ledger GH handoff — CS Mini App label (i18n.tsx) differs from location-embed fallback.
+    _fold("Zpět na Gobliní trh k cestě na Molo zlomeného měsíce"): "soft_ledger.travel_market",
 }
 
 # Nib stall buy/sell chips (Mini App ``resolveMarketShopChips`` — not ScenePackage rows).
