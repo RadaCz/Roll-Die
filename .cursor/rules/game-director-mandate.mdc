@@ -7,7 +7,13 @@ alwaysApply: true
 
 **Canonical prose:** [`design/GAME_DIRECTOR_MANDATE.md`](../../design/GAME_DIRECTOR_MANDATE.md) — read **in full at the start of every implementation session** (after [`design/GDD.md`](../../design/GDD.md) on product work). This rule is the Cursor mirror; do not fork a competing contract.
 
-**Authority:** Same tier as product vision — **below** [`AGENTS.md`](../../AGENTS.md) router and [`design/GDD.md`](../../design/GDD.md), **above** historical queues, audits, and `.agent/docs-buffer/**`. [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) remains the sole *execution order*; Phase 2 rows express the mandate on the engine you already have.
+**Authority:** Same tier as product vision — **below** [`AGENTS.md`](../../AGENTS.md) router and [`design/GDD.md`](../../design/GDD.md), **above** historical queues, audits, and `.agent/docs-buffer/**`.
+
+**Play-first execution (binding):** Before spawning a subagent or starting a product slice, the **coordinator** (or solo worker) opens the local Mini App (`127.0.0.1:5173` + API `8000`) at phone width, plays as an **unknown hero**, names the **single worst player-visible gap**, and ships **one integrated fix** (scene + text + engine + journal/UI) verified by **playing again**. Do **not** iterate Phase table rows as a checklist.
+
+[`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) **Phase 2+** is a **backlog inventory**, not spawn iteration order, when this mandate is active. A narrow Task prompt citing only `Phase N #k` or chip/OI sub-slices **without** a play-derived gap may be **refused** — widen to the player whole or play first.
+
+**No new queue documents.** Gaps live in chat handoff or `.agent/docs-buffer/play-gaps-*.md` only until fixed; do not add another master list.
 
 **Success metric:** Players want to return — not commit count, doc volume, or green CI alone.
 

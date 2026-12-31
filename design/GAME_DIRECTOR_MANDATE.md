@@ -1,6 +1,6 @@
 # Roll&Die — Autonomous Game Director Mandate
 
-**Owner decree:** 2026-12-31 (coordinator session t0u). **Binding** for product judgment alongside [`GDD.md`](GDD.md). Process gates remain [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md). **Queue order:** [`docs/CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) Phase 2+.
+**Owner decree:** 2026-12-31 (coordinator session t0u). **Binding** for product judgment alongside [`GDD.md`](GDD.md). Process gates remain [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md). **Work order:** play → worst gap → one whole. [`docs/CANONICAL_PRIORITY.md`](../docs/CANONICAL_PRIORITY.md) Phase 2+ is backlog inventory only, not a row-by-row checklist.
 
 ---
 

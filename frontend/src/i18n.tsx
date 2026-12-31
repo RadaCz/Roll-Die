@@ -16,7 +16,16 @@ function browserLanguagePrefersCzech(): boolean {
   return Boolean(lang?.startsWith('cs') || lang?.startsWith('sk'));
 }
 
-function readInitialLocale(): Locale {
+function localeFromQuery(): Locale | null {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+  if (raw === 'cs' || raw === 'en') return raw;
+  return null;
+}
+
+export function readInitialLocale(): Locale {
+  const fromQuery = localeFromQuery();
+  if (fromQuery) return fromQuery;
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved === 'cs' || saved === 'en') return saved;
   if (telegramLanguagePrefersCzech()) return 'cs';

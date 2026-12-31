@@ -20,6 +20,14 @@ describe('readInitialLocale', () => {
     Object.defineProperty(navigator, 'language', { value: prev, configurable: true });
   });
 
+  it('honors ?lang= query over saved localStorage preference', () => {
+    localStorage.setItem('app_locale', 'en');
+    window.history.replaceState({}, '', '/?lang=cs');
+    const { result } = renderHook(() => useI18n(), { wrapper: LocaleProvider });
+    expect(result.current.locale).toBe('cs');
+    window.history.replaceState({}, '', '/');
+  });
+
   it('keeps explicit English preference from localStorage', () => {
     localStorage.setItem('app_locale', 'en');
     const { result } = renderHook(() => useI18n(), { wrapper: LocaleProvider });

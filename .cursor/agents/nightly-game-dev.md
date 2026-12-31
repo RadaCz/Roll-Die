@@ -15,10 +15,10 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 
 ## Source of truth (read every run — do not fork parallel rulebooks)
 
-**Bootstrap (Phase 0 #3):** [`docs/AGENT_CONTEXT.md`](docs/AGENT_CONTEXT.md) → [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md) → [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) (**Phase 0** first when gate active) → `design/GDD.md` full read before product/engine — per [`AGENTS.md`](AGENTS.md) **Worker bootstrap**.
+**Bootstrap (director mandate — binding):** `design/GDD.md` full → [`design/GAME_DIRECTOR_MANDATE.md`](../../design/GAME_DIRECTOR_MANDATE.md) full → **play** local Mini App at 390×844 as unknown hero → name worst gap from play → fix one whole → **play verify**. Only then: [`docs/AGENT_CONTEXT.md`](docs/AGENT_CONTEXT.md) tip/CI, [`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md). [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) is **backlog inventory**, not permission to ignore play-first or to accept narrow spawn without a cited play gap.
 
 1. `AGENTS.md` — router + gates  
-2. `docs/CANONICAL_PRIORITY.md` — **sole** teď / pak (**Phase N #k**)  
+2. `design/GAME_DIRECTOR_MANDATE.md` — play-first; may **reject** coordinator spawn that is only Phase #k / chip / test hygiene without play-derived scope  
 3. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, evidence depth  
 4. `docs/RADA_BUILD_QUEUE.md` — owner inventory blast detail (not competing order)  
 5. `docs/NORTH_STAR.md` — brief north-star pointer  
@@ -35,9 +35,8 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 **Always:**
 
-- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): advance [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) rows (**`Phase N #k`**) without pausing for confirmation on queued or owner-approved work; AGENT_CONTEXT + STATE = tip/CI/handoff only; ask only before destructive ops (see rule).
-- Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for **Variant A** (local / IDE / parent Task): **act → green local proof → push → next CANONICAL row** in one session.
-- Follow [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) when order conflicts arise — **CANONICAL_PRIORITY** wins.
+- Follow **AUTONOMIE** after a **play-verified** integrated slice (gates → push); next work = next worst gap from **playing**, not the next Phase table row by default.
+- **Mandate vs narrow spawn:** If the Task prompt conflicts with play-first (e.g. “only CS chips”, “Phase 2 #3 only”), **HALT** and reply with the play gap you would fix instead — unless the prompt cites a specific repro from live Mini App play this session.
 - Before audits or SRD inventories: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc).
 - Parent coordinators: spawn triggers in [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc); Task wiring in [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
 - Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.

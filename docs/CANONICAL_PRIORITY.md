@@ -52,9 +52,11 @@ This is the single current classification. A source not listed as an active auth
 | 4 | Truthful supported mechanics | **automated alpha contract complete; human/WebView open** — deferred class features and racial traits are surfaced honestly, modeled racial traits have player-readable explanations, supported cleric preparation is a real safe-refuge choice, and valid level-up choices avoid consuming a turn. Unmodeled spells, Arcane Tradition and unsupported situations remain explicitly labeled/deferred rather than presented as complete. |
 | 5 | Progression and economy | **automated acceptance complete; human/WebView open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free; Normal charges delivered paid narration, including accepted `narrative_only` story moments, while rejected/clarification/no-op responses remain free and fallback refunds the hold. Exact CI #2068 covered the wizard path and #2066 covered billing; remaining evidence is a clean live player pass. |
 
-## Phase 2 — director mandate (living campaign & player fun)
+## Phase 2 — director mandate (backlog inventory — not spawn order)
 
-Finish **one integrated slice** across engine, directors, API, UI, persistence, and CS/EN before starting the next row. Rada inventory detail: [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) (#6a, #12a, #7a, #14).
+**Execution:** per [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md) — play local Mini App as unknown hero → worst gap → one integrated fix → play verify. Rows below are **inventory**, not a checklist to march `#1 → #5`. Rada detail: [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md).
+
+Finish **one integrated slice** across engine, directors, API, UI, persistence, and CS/EN before the next **play-discovered** gap.
 
 | Priority | Player problem | Status / acceptance |
 |---|---|---|
