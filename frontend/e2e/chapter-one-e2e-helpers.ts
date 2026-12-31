@@ -3524,13 +3524,11 @@ export async function syncCombatOrAdventurePlay(page: Page) {
     // actual deck has already unmounted.  Treating that as synchronized made
     // every following combat click wait on an impossible UI state.
     if (await combatDeck.isVisible().catch(() => false)) {
-      await waitForCombatDeckReady(page);
       return 'combat' as const;
     }
     return recoverPlaySurfaceThroughCharacter(page);
   }
   if (await combatDeck.isVisible().catch(() => false)) {
-    await waitForCombatDeckReady(page);
     return 'combat' as const;
   }
   if (
@@ -3595,7 +3593,6 @@ async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = fals
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
   if (await combatDeck.isVisible().catch(() => false)) {
-    await waitForCombatDeckReady(page);
     return;
   }
   if (inCombatHint || await combatPlaySurfaceVisible(page) || await combatScreen.isVisible().catch(() => false)) {
