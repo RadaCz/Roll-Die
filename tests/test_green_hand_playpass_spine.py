@@ -159,7 +159,8 @@ def test_inquire_investigate_yard_does_not_roll_skill():
 
 def test_green_hand_full_adventure_persuade_climax(monkeypatch):
     game = GameEngine(random.Random(42))
-    hero = game.create_character(1, "Pilgrim", "human", "rogue")
+    # Cleric default chip is persuade (not rogue bluff) so ledger read sets named fence.
+    hero = game.create_character(1, "Pilgrim", "human", "cleric")
     hero.level = 3
     hero.gold = 40
     hero.location = "The Shrine of the Forgotten"
