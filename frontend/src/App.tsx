@@ -469,8 +469,11 @@ function AppContent() {
         setEconomy(economyData);
         setSpells(spellList);
         const storedId = localStorage.getItem(ACTIVE_CHARACTER_KEY);
-        const active = characterList.find(item => item.id === storedId) ?? characterList[0] ?? null;
-        if (active) {
+        const activeSummary = characterList.find(item => item.id === storedId) ?? characterList[0] ?? null;
+        let bootCharacterId: string | null = null;
+        if (activeSummary) {
+          const active = await request<Character>(`/characters/${activeSummary.id}`);
+          bootCharacterId = active.id;
           setCharacter(active);
           localStorage.setItem(ACTIVE_CHARACTER_KEY, active.id);
           setEvents(await request<JournalEvent[]>(`/characters/${active.id}/events`));
@@ -485,7 +488,7 @@ function AppContent() {
           trackFunnelClientEvent('app_open', {
             token,
             apiUrl: API_URL,
-            characterId: active?.id ?? null,
+            characterId: bootCharacterId,
           });
         }
         return 'ok';
@@ -668,17 +671,36 @@ function AppContent() {
     if (pinnedHeroHp?.characterId === characterId) {
       fresh = clampSpuriousFullHeal(fresh, pinnedHeroHp.hp);
     }
-    if (!fresh.in_combat) {
-      if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
-        lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
-      } else {
-        lastCombatHeroHpRef.current = null;
-      }
+    if (fresh.in_combat) {
+      setRetainCombatSurface(false);
+    } else if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
+      lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
+    } else {
+      lastCombatHeroHpRef.current = null;
     }
     characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
   }, []);
+
+  /** Open Campaign play and pull combat/adventure mode from the authoritative GET. */
+  const focusPlayScreen = useCallback(() => {
+    continueToAdventure(navigate);
+    const id = characterRef.current?.id;
+    if (id && !busyRef.current) {
+      void refreshCharacter(id);
+    }
+  }, [navigate, refreshCharacter]);
+
+  const handleBottomNav = useCallback((next: AppScreen) => {
+    navigate(next);
+    if (next === 'game') {
+      const id = characterRef.current?.id;
+      if (id && !busyRef.current) {
+        void refreshCharacter(id);
+      }
+    }
+  }, [navigate, refreshCharacter]);
 
   const prevScreenRef = useRef<AppScreen>(screen);
   useEffect(() => {
@@ -1549,7 +1571,7 @@ function AppContent() {
             unfinishedTurn={Boolean(
               pendingTurn && character && pendingTurn.characterId === character.id,
             )}
-            onContinue={() => continueToAdventure(navigate)}
+            onContinue={focusPlayScreen}
             onCreate={() => navigate('create')}
             onPreset={createPreset}
             onOpenMap={() => navigate('map')}
@@ -1630,12 +1652,12 @@ function AppContent() {
                 // Land on Adventure (not Overview) after map travel so the journal
                 // and quest chips remain the primary play surface.
                 navStackRef.current = [];
-                navigate('game');
+                focusPlayScreen();
                 void takeAction(action, interactionId ?? null);
               }}
               onOpenQuests={() => navigate('quests')}
               onOpenJournal={() => navigate('journal')}
-              onContinueAdventure={() => continueToAdventure(navigate)}
+              onContinueAdventure={focusPlayScreen}
               questCatalog={catalog?.quests}
             />
           </Suspense>
@@ -1648,7 +1670,7 @@ function AppContent() {
               journalEvents={events}
               onOpenJournal={() => navigate('journal')}
               onOpenMap={() => navigate('map')}
-              onContinueAdventure={() => continueToAdventure(navigate)}
+              onContinueAdventure={focusPlayScreen}
             />
           </Suspense>
         )}
@@ -1657,7 +1679,7 @@ function AppContent() {
             <JournalScreen
               events={events}
               character={character}
-              onContinueAdventure={() => continueToAdventure(navigate)}
+              onContinueAdventure={focusPlayScreen}
             />
           </Suspense>
         )}
@@ -1672,7 +1694,7 @@ function AppContent() {
               onSelect={selectCharacter}
               onCreate={() => navigate('create')}
               onOpenTools={() => navigate('tools')}
-              onContinueAdventure={() => continueToAdventure(navigate)}
+              onContinueAdventure={focusPlayScreen}
               busy={busy}
               error={screen === 'character' && error && !busy ? error : undefined}
               onInventoryAction={action => {
@@ -1753,7 +1775,7 @@ function AppContent() {
       </main>
 
       {character && screen !== 'create' && (
-        <BottomNav screen={screen} onNavigate={navigate} />
+        <BottomNav screen={screen} onNavigate={handleBottomNav} />
       )}
 
       {character && (levelUpNotice || character.pending_ability_score_improvement || character.pending_expertise_choice || character.pending_spell_choice || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
