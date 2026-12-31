@@ -247,9 +247,14 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     const s = await fetchCharacterState(request, token, characterId);
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
-  // Heat from Chapter One / toll can ambush on yard arrival before investigation chips paint.
-  await clearStaleCombatViaUi(page, request, token, characterId);
   await resolveAbilityChoiceIfPresent(page);
+  // Yard heat ambush only — never run the full combat loop when already in adventure mode.
+  let yardState = await fetchCharacterState(request, token, characterId);
+  if (yardState.in_combat) {
+    await clearStaleCombatViaUi(page, request, token, characterId, 36);
+    yardState = await fetchCharacterState(request, token, characterId);
+    expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
+  }
   await ensureAdventureScreen(page);
 
   const clickInvestigateChip = async (pinSkill = false) => {

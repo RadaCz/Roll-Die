@@ -3494,12 +3494,17 @@ const COMBAT_ACTIONS = /combat actions|bojové akce/i;
 
 export async function syncCombatOrAdventurePlay(page: Page) {
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatScreen = page.locator('section.combat-screen').first();
   // Prefer the already-visible play surface — full reload mid-combat previously hung
   // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
   // NOTE: visible journal / world stage alone does NOT prove React state matches post-fixture
   // API mutations. Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
   // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
   if (await combatDeck.isVisible().catch(() => false)) {
+    return 'combat' as const;
+  }
+  if (await combatScreen.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page).catch(() => undefined);
     return 'combat' as const;
   }
   // Empty-DM first visit: journal/play-story-peek is intentionally absent — world stage is enough.
