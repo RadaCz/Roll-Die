@@ -323,12 +323,29 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
   }
   const engineLabel = engineObjective.objective_label?.trim();
   const engineHint = engineObjective.objective_hint?.trim();
+  const packagedPlace = engineObjective.objective_location?.trim();
+  const heroPlace = character.location?.trim();
+  const objectiveAwayFromHero = Boolean(
+    engineLabel
+    && engineHint
+    && packagedPlace
+    && heroPlace
+    && packagedPlace !== heroPlace,
+  );
+  if (objectiveAwayFromHero && plannedObjective) {
+    return {
+      id: stepId ?? plannedObjective.id,
+      label: plannedObjective.label,
+      hint: plannedObjective.hint,
+      location: plannedObjective.location,
+    };
+  }
   if (engineLabel && engineHint) {
     return {
       id: stepId ?? engineObjective.main_quest_step_id ?? 'engine_objective',
       label: engineLabel,
       hint: engineHint,
-      location: engineObjective.objective_location?.trim() || undefined,
+      location: packagedPlace || undefined,
     };
   }
   const echoCoach = greenHandEchoTransitionCoaching(

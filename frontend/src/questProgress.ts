@@ -499,6 +499,25 @@ function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 
   const packagedHint = source?.objective_hint?.trim();
   if (packagedLabel && packagedHint) {
     const place = source?.objective_location?.trim();
+    const hero = source?.location?.trim();
+    if (place && hero && place !== hero) {
+      const stepId = source?.main_quest_step_id;
+      const catalog = stepId
+        ? ENGINE_CHAPTER_ONE_QUEST_STEPS.find(step => step.id === stepId)
+        : undefined;
+      if (catalog) {
+        return {
+          label: catalog.label,
+          hint: catalog.hint,
+          location: catalog.location,
+        };
+      }
+      return {
+        label: packagedLabel,
+        hint: `Travel to ${place} — ${packagedHint}`,
+        location: place,
+      };
+    }
     return { label: packagedLabel, hint: packagedHint, location: place || undefined };
   }
   const place = source?.location ?? '';

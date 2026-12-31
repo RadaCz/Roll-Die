@@ -155,6 +155,24 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('uses catalog travel hint when engine objective targets another location', () => {
+    const { active } = visibleQuestTimeline(
+      { bell_quest_accepted: true },
+      undefined,
+      {
+        location: 'The Sunken Corridor',
+        visitedLocations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+        main_quest_step_id: 'bell_quest_accepted',
+        objective_label: 'Ask about the stolen shrine bell',
+        objective_hint: 'You reached the shrine. Ask what happened to the bell.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+    );
+    expect(active?.label).toBe('Recover the stolen shrine bell');
+    expect(active?.hint).toMatch(/Shrine of the Forgotten/i);
+    expect(active?.hint).not.toMatch(/You reached the shrine/i);
+  });
+
   it('prefers engine silt-heart objective over stale Caldus Warden coda on Overview', () => {
     const { active } = visibleQuestTimeline(
       {

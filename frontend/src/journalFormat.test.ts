@@ -34,6 +34,16 @@ describe('formatJournalStreamResult', () => {
     ])).toBe(`Dexterity check: 11 vs DC 12 — failure.\n${line}`);
   });
 
+  it('does not triple-stack travel when atmosphere is narrator and fact', () => {
+    const atmosphere =
+      'Fresh draft from the cellar panel cools the flooded passage; wet footprints still trail toward the shrine light ahead.';
+    const facts = ['You travel to The Sunken Corridor.', atmosphere];
+    const blob = formatJournalStreamResult(atmosphere, facts, 'en');
+    expect(blob.match(/Fresh draft from the cellar panel/g)?.length).toBe(1);
+    expect(blob).toContain('You travel to The Sunken Corridor.');
+    expect(blob).not.toMatch(/air smells of dust and stone/i);
+  });
+
   it('localizes spell range denial facts in cs stream', () => {
     const facts = ['Fire Bolt has a range of 120 ft. The enemy is 121 ft away.'];
     const blob = formatJournalStreamResult('Kouzlo se nedostane na dosah.', facts, 'cs');

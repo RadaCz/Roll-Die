@@ -637,6 +637,31 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('uses catalog objective copy when engine objective targets another location', () => {
+    const character = characterStub({
+      id: 'corridor-after-shrine',
+      name: 'Bran',
+      character_class: 'fighter',
+      location: 'The Sunken Corridor',
+      visited_locations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: fullPkg('The Sunken Corridor', {
+        quest_context: {
+          main_quest_step_id: 'bell_quest_accepted',
+          active_side_quests: [],
+          completed_flags: [],
+          objective_label: 'Ask about the stolen shrine bell',
+          objective_hint: 'You reached the shrine. Ask what happened to the bell.',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toBe('Recover the stolen shrine bell');
+    expect(view?.objective?.hint).toMatch(/Shrine of the Forgotten/i);
+    expect(view?.objective?.hint).not.toMatch(/You reached the shrine/i);
+  });
+
   it('keeps Play on the live next step when a continuation scene package is stale', () => {
     const character = characterStub({
       id: 'stale-continuation-objective',
