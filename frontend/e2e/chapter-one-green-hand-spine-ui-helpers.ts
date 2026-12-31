@@ -398,6 +398,20 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
 
+  // The camp leg can also open a road ambush.  Resolve it through the same
+  // live combat deck before asking for the fallout deal chip; Adventure may be
+  // visually mounted next to the combat surface during this transition.
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    const combat = await resolveOpenCombatViaUi(page, request, token, characterId, 48);
+    token = combat.token;
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.in_combat, 'Bandit Camp ambush must finish in UI before fallout deal').toBeFalsy();
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+      expectLocation: /Bandit Camp|Bandit/i,
+    });
+  }
+
   const campDeal = await clickOneShot(
     /Cut a Green Hand brass deal|brass deal|Vyjedná.*deal|fallout deal/i,
     async () => {
