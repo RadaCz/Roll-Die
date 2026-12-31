@@ -20,6 +20,8 @@ from app.engine.green_hand_arc import (
     MARKET,
     SHRINE,
     SOFT_LEDGER,
+    preferred_landing_persuade_rell_action,
+    preferred_landing_survey_action,
 )
 from app.engine.bandit_camp_fallout import (
     CAMP as BANDIT_CAMP,
@@ -1502,15 +1504,19 @@ def landing_interactions(
     flags = character.quest_flags
     out: list[dict[str, Any]] = []
     if not flags.get(FLAG_LANDING_SURVEYED) and not character.in_combat:
+        survey_action = preferred_landing_survey_action(character)
         out.append(
             interaction_to_dict(
                 interaction_id="landing.survey",
                 label="Survey the Moonbroken Landing",
                 category="explore",
-                suggested_action_text="survey the area",
+                suggested_action_text=survey_action,
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "explore"},
-                outcomes_summary="Find the false toll rope and Rell's booth.",
+                outcomes_summary=(
+                    "Find the false toll rope and Rell's booth — fighters scan ambushes, "
+                    "rogues read chalk, clerics spot desecration, wizards taste arcane fraud."
+                ),
             )
         )
     if (
@@ -1524,7 +1530,7 @@ def landing_interactions(
                     interaction_id="landing.persuade_rell",
                     label="Talk Rell down from the false toll",
                     category="talk",
-                    suggested_action_text="persuade Rell to drop the toll",
+                    suggested_action_text=preferred_landing_persuade_rell_action(character),
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": [FLAG_QUEST_ACCEPTED],

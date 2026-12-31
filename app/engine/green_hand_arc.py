@@ -135,6 +135,93 @@ def _toll_social_skill(folded: str) -> str:
     return resolve_social_skill(folded) or social_skill_from_intent(folded) or "Persuasion"
 
 
+def preferred_landing_survey_action(character: CharacterState) -> str:
+    """Chip text for the first Moonbroken survey — class-appropriate read without a second engine."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue":
+        if "Stealth" in skills:
+            return "scout the landing from shadow for green-hand chalk"
+        return "spot the green-hand chalk trail along the pier"
+    if klass == "fighter":
+        return "scan the pier for ambush positions"
+    if klass == "cleric":
+        if "Religion" in skills:
+            return "read the desecrated shrine bells on the false toll"
+        return "survey the landing for sacrilegious toll marks"
+    if klass == "wizard":
+        if "Arcana" in skills:
+            return "study the arcane chalk brand on the toll booth"
+        return "study the ferry chalk for stolen shrine resonance"
+    if "Investigation" in skills:
+        return "survey the landing for false toll marks"
+    return "survey the area"
+
+
+def preferred_landing_persuade_rell_action(character: CharacterState) -> str:
+    """Default social chip at Rell — explicit intimidate/bluff/persuade in free text still wins."""
+    klass = (character.character_class or "").casefold()
+    if klass == "fighter":
+        return "intimidate Rell to drop the false toll"
+    if klass == "rogue":
+        return "bluff Rell to drop the false toll"
+    if klass == "cleric":
+        return "persuade Rell to drop the false toll"
+    if klass == "wizard":
+        skills = {str(s) for s in (character.skill_proficiencies or [])}
+        if "Deception" in skills:
+            return "bluff Rell to drop the false toll"
+        return "persuade Rell to drop the false toll"
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    if "Intimidation" in skills:
+        return "intimidate Rell to drop the false toll"
+    if "Deception" in skills:
+        return "bluff Rell to drop the false toll"
+    if "Persuasion" in skills:
+        return "persuade Rell to drop the false toll"
+    return "persuade Rell to drop the toll"
+
+
+def _landing_survey_flavor_line(character: CharacterState, folded: str) -> str | None:
+    preferred = _folded(preferred_landing_survey_action(character))
+    if folded != preferred and not any(
+        token in folded
+        for token in (
+            "scout",
+            "shadow",
+            "scan",
+            "ambush",
+            "chalk",
+            "arcane",
+            "desecrat",
+            "sacr",
+            "posvát",
+            "posvat",
+            "resonance",
+            "brand",
+        )
+    ):
+        return None
+    klass = (character.character_class or "").casefold()
+    if klass == "rogue" or "scout" in folded or "shadow" in folded:
+        return (
+            "From the shadows you count two hired blades behind the booth before Rell speaks."
+        )
+    if klass == "fighter" or "ambush" in folded or "scan" in folded:
+        return (
+            "You mark the booth exit and the blade in the stacks — a straight fight favors steel at the rope."
+        )
+    if klass == "cleric" or "desecrat" in folded or "sacr" in folded or "posvát" in folded or "posvat" in folded:
+        return (
+            "The cracked bells were shrine ward-seals — ringing them for coin is sacrilege Rell cannot defend in daylight."
+        )
+    if klass == "wizard" or "arcane" in folded or "resonance" in folded or "brand" in folded:
+        return (
+            "The green-hand chalk hums with stolen resonance — the toll is a fence ritual, not pilgrim law."
+        )
+    return None
+
+
 def _echo_toll_success_tail(flags: dict) -> list[str]:
     if flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory"):
         return [
@@ -274,6 +361,9 @@ def try_inspect_landing_toll_rope(
         events.append(
             "A fence named Rell watches from a shuttered booth, weighing whether you are buyer or blade."
         )
+        flavor = _landing_survey_flavor_line(character, folded)
+        if flavor:
+            events.append(flavor)
     return TurnResult(action, events, first_look, costs_adventure_mana=False)
 
 
@@ -289,7 +379,8 @@ def try_survey_moonbroken_landing(
     ):
         return None
     if not re.search(
-        r"\b(survey|look\s+around|inspect|search|examine|prohlédni|prozkoumej)\b",
+        r"\b(survey|look\s+around|inspect|search|examine|scout|scan|spot|read|study|"
+        r"prohlédni|prozkoumej|hledej|hledám|hledam)\b",
         folded,
     ):
         return None
@@ -321,6 +412,9 @@ def try_survey_moonbroken_landing(
         events.append(
             "Rell's eyes flick to your purse — pilgrim-marked heat still clings to altar gold."
         )
+    flavor = _landing_survey_flavor_line(character, folded)
+    if flavor:
+        events.append(flavor)
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
