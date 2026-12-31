@@ -1963,9 +1963,12 @@ const OVERVIEW_RESUME_LOCATOR =
   '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
 
 /** Home/Tools → Campaign play after reload; prefers hub resume over bottom-nav role churn. */
-async function openCampaignPlayFromAppShell(page: Page): Promise<void> {
+async function openCampaignPlayFromAppShell(
+  page: Page,
+  options?: { resyncAuthoritativeState?: boolean },
+): Promise<void> {
   await dismissTurnMomentIfPresent(page);
-  if (await adventurePlaySurfaceVisible(page)) {
+  if (!options?.resyncAuthoritativeState && await adventurePlaySurfaceVisible(page)) {
     return;
   }
   // Scope to Overview resume card — Map/Journal/Quests CTAs share data-action but stay off-screen.
@@ -3739,7 +3742,7 @@ export async function refreshCombatUiAfterFixtureMutation(
     return fetchCharacterState(request, token, characterId);
   }
 
-  await openCampaignPlayFromAppShell(page);
+  await openCampaignPlayFromAppShell(page, { resyncAuthoritativeState: true });
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await continueBtn.click();

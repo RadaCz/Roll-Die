@@ -7,8 +7,6 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
   clearStaleCombatViaUi,
   fetchCharacterState,
-  leaveCombatIfNeeded,
-  refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -254,33 +252,17 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
   await resolveAbilityChoiceIfPresent(page);
 
-  // Yard heat ambush — try a short UI flee once, then finish via engine API (no /__e2e/ pins).
   let yardState = await fetchCharacterState(request, token, characterId);
   if (yardState.in_combat) {
-    await clearStaleCombatViaUi(page, request, token, characterId, 6, { exitStrategy: 'leave' });
+    await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
+    await clearStaleCombatViaUi(page, request, token, characterId, 48);
     yardState = await fetchCharacterState(request, token, characterId);
-    if (yardState.in_combat) {
-      yardState = await leaveCombatIfNeeded(request, token, characterId, 48);
-    }
-    expect(yardState.in_combat, 'North Brass Yard ambush must finish before investigate').toBeFalsy();
-    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-      expectLocation: /North Brass Yard|mosazn/i,
-    });
+    expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
   }
 
-  const investigateReady = async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    if (s.in_combat) return false;
-    const chip = page.locator('button.suggested-chip[data-interaction-id="brass_yard.investigate"]');
-    if (await chip.first().isVisible().catch(() => false)) return true;
-    return page.getByTestId('suggested-actions-more').isVisible().catch(() => false);
-  };
-
   if (natural) {
-    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
   } else {
-    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await pinNextE2eSkillSuccess(request, token, characterId);
     await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
     await expect.poll(async () => {
