@@ -944,12 +944,12 @@ export async function resolveOpenCombatViaUi(
     if (bellWardenPhaseTwo) {
       await maybeMarkBellWardenPhaseTwoOnUi(page, state, bellWardenPhaseTwo);
     }
-    if (state.quest_flags?.chapter_one_complete) {
-      return { token: activeToken, completedChapter: true };
-    }
     if (!state.in_combat) {
       await dismissTurnMomentIfPresent(page);
-      return { token: activeToken, completedChapter: false };
+      return {
+        token: activeToken,
+        completedChapter: Boolean(state.quest_flags?.chapter_one_complete),
+      };
     }
     if ((state.hp ?? 1) <= 0) {
       // The engine can keep the combat flag until the defeat transition is
