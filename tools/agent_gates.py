@@ -1337,6 +1337,7 @@ RED_TIP_FRONTEND_INTEGRATION_EXACT = frozenset(
     {
         "frontend/src/i18n.tsx",
         "frontend/src/game/gameActions.ts",
+        "frontend/src/questProgress.ts",
         "frontend/src/screens/sharedPlayUI.tsx",
     }
 )
