@@ -1,0 +1,24 @@
+---
+description: Owner game-director mandate — product fun, anti-slop, living DM; read each session
+alwaysApply: true
+---
+
+# Game director mandate (standing — Rada, 2026-12-31)
+
+**Canonical prose:** [`design/GAME_DIRECTOR_MANDATE.md`](../../design/GAME_DIRECTOR_MANDATE.md) — read **in full at the start of every implementation session** (after [`design/GDD.md`](../../design/GDD.md) on product work). This rule is the Cursor mirror; do not fork a competing contract.
+
+**Authority:** Same tier as product vision — **below** [`AGENTS.md`](../../AGENTS.md) router and [`design/GDD.md`](../../design/GDD.md), **above** historical queues, audits, and `.agent/docs-buffer/**`. [`docs/CANONICAL_PRIORITY.md`](../../docs/CANONICAL_PRIORITY.md) remains the sole *execution order*; Phase 2 rows express the mandate on the engine you already have.
+
+**Success metric:** Players want to return — not commit count, doc volume, or green CI alone.
+
+## Operator reflex
+
+1. **Director lens first:** fun, tension, consequence, class identity, living NPCs, honest mechanics — not harness churn or new process layers.
+2. **No AI slop:** narration without persistence, buttons without outcomes, catalog without play are defects.
+3. **One engine, one world:** extend Open Intent / resolvers; no parallel action engine or second memory store.
+4. **Integrated slices:** design + engine + API + UI + persistence + CS/EN before the next queue hop; avoid push-per-microfix.
+5. **Lite / Normal:** shared character and rules; Normal adds narration quality only, not mechanical advantage.
+
+**Pairs with:** [`.cursor/rules/continuous-product-until-complete.mdc`](continuous-product-until-complete.mdc) · [`.cursor/rules/verify-data-path-first.mdc`](verify-data-path-first.mdc) · [`.cursor/rules/open-intent-architecture.mdc`](open-intent-architecture.mdc) (on relevance).
+
+**Forbidden:** New master stages, governance registries, or duplicate agent contracts that restate this mandate.

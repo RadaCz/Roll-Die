@@ -6,7 +6,7 @@ It does not replace code, CI, or [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/N
 
 Chapter One reference briefs: [`chapter-1-requirements.md`](chapter-1-requirements.md), [`chapter-1-integrated-pass.md`](chapter-1-integrated-pass.md). They inform the design; they are not a competing product roadmap.
 
-Player loop one-pager: [`docs/CORE_LOOP.md`](../docs/CORE_LOOP.md). Chronology spine: [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md). Campaign content inventory: [`docs/CONTENT.md`](../docs/CONTENT.md).
+Player loop one-pager: [`docs/CORE_LOOP.md`](../docs/CORE_LOOP.md). Chronology spine: [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md). Campaign content inventory: [`docs/CONTENT.md`](../docs/CONTENT.md). **Owner game-director mandate (2026-12-31):** [`GAME_DIRECTOR_MANDATE.md`](GAME_DIRECTOR_MANDATE.md) — read after this file on product sessions; fun and anti-slop obligations, not a second queue.
 
 **Product vision alignment: 2026-12-09.** This GDD is the sole product bible. The owner’s Complete Game / Product / Development Specification (v1.0) is incorporated here — do **not** create `MASTER_PRODUCT_SPEC.md` or a competing mega-doc. Live operational tip: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). Code, exact-SHA CI, player-path verification, Telegram WebView checks, and human playtests remain different evidence levels; see “Current evidence snapshot” below.
 

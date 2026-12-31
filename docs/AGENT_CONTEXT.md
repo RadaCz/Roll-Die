@@ -11,10 +11,10 @@
 <!-- agent-context-ci-sync:start -->
 | Field | Value |
 |-------|--------|
-| **Last updated (UTC)** | 2026-12-30T21:28:29Z |
-| **origin tip (`agent/nightly-development`)** | **`cf24f352`** — see latest commit on branch |
-| **local HEAD** | **`cf24f352`** |
-| **CI (`ci.yml`)** | Run **#2215** — `head_sha` **`cf24f352`** — **success** (ci-as-truth: verify run # + SHA match). |
+| **Last updated (UTC)** | 2026-12-31T07:45:00Z |
+| **origin tip (`agent/nightly-development`)** | **`cd82c962`** — see latest commit on branch |
+| **local HEAD** | **`cd82c962`** |
+| **CI (`ci.yml`)** | Run **#2239** — `head_sha` **`cd82c962`** — **success** (owner-declared green this session; verify run # + SHA when claiming). |
 | **CI row maintainer** | Manual `tools/sync_agent_context_ci.py`; no GitHub workflow runs it. |
 
 Poll: `gh run list --branch agent/nightly-development --workflow ci.yml --limit 3 --json number,headSha,status,conclusion`
@@ -40,7 +40,7 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 
 - **Product:** Telegram Mini App SRD 5.1 adventure — **engine-first**, Open Intent on **existing** rooms, Complete Player Experience (GDD CPE mode).
 - **Branch:** `agent/nightly-development` only for agent commits; `main` = owner promote + Railway.
-- **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — the only active execution list. It now uses a short player-impact queue; historical phase rows do not order work.
+- **Queue authority:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — the only active execution list. **Phase 2** = [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md) on the existing engine (fun, unauthored intents, campaign depth).
 - **Phase order:** the current mandatory phase is the player-impact queue in `CANONICAL_PRIORITY.md`. Release evidence (Railway, Telegram WebView, human players) is separate from local coding and does not become a daily gate.
 - **Now running:** Phase 1 #1 has automated whole-path evidence from #2034; human/WebView acceptance remains open. Phase 1 #2 identity/narration and Phase 1 #3 mobile first-fold readability are pushed and exact-CI validated. Public alpha is not claimed.
 
@@ -56,8 +56,9 @@ Detail history: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) �
 | **Phase 1 #1** | Clean organic consequence path in the existing campaign | **automated evidence green; human/WebView open** — #2034 includes the clean same-hero journey through Chapter One → Green Hand → Echo Ward, with reload/consequence assertions and no harness mutation in its clean-first-run test |
 | **Phase 1 #2** | Onboarding identity and orientation | **done / CI-validated** — `1868d775` carries saved identity into the first Lite/Normal narration context; covered by #2033 |
 | **Phase 1 #3** | Mobile scene/action first-fold readability | **done / CI-validated** — `34ba4d00` keeps immediate risk in the short-phone first fold; covered by #2033 |
-| **Phase 1 #4** | Honest supported/deferred mechanic boundaries | **open, bounded** — model only player-important gaps |
-| cross | CI on branch tip | **#2044** on `f8e3e87d` **success** (run `52452263456`); product tip `f9032c0d` remains green in #2041 |
+| **Phase 1 #4–#5** | Honest mechanics + progression/billing | **automated complete** — see CANONICAL Phase 1 table |
+| **Phase 2 #1** | Unauthored realizable intents (OI + engine) | **open** — director mandate 2026-12-31 |
+| cross | CI on branch tip | **#2239** on **`cd82c962`** **success** (owner session t0u) |
 | release | Railway + Telegram Android/iOS + unguided players | **not verified** — release evidence, not daily coding queue |
 
 ---

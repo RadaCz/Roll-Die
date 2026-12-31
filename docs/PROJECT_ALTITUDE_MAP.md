@@ -1,25 +1,21 @@
 # Project altitude map (40k-foot)
 
-**Last updated:** 2026-12-30T21:28:29Z · **origin tip:** `cf24f352` · **CI:** run **#2215** on `cf24f352` **success**
+**Last updated:** 2026-12-31T07:45:00Z · **origin tip:** `cd82c962` · **CI:** run **#2239** on `cd82c962` **success** (owner-declared; verify SHA)
 
-**Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) is the only active execution list. The bounded alpha path has no known internal P0/P1; the next evidence is the closed-alpha release pass. Do not let historical phase rows, docs-buffer files, or old handoffs choose work.
+**Queue:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) — Phase 1 alpha contracts **done**; **Phase 2** director mandate (unauthored intents, GH handoff, class feel, mobile fantasy). Mandate: [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md).
 
-**CI (`ci.yml`):** Exact run **#2208** is green with all 30 jobs complete on the current tip. This is build evidence, not a product-quality or Telegram acceptance claim.
+**CI (`ci.yml`):** Tip green on `cd82c962` is build evidence, not Telegram acceptance or “fun” proof.
 
 ## Alive (ships / active)
 
-- Existing engine, persistence, combat/action economy, inventory/equipment rules, Chapter One, Green Hand, Echo Ward, and location art are implemented with substantial automated evidence.
-- Local frontend proof is 140 files / 1389 tests passed, with typecheck/build and onboarding/action-layout targets green. The current backend migration regression `v003 → head` passes on SQLite.
-- The clean same-hero journey through Chapter One → Green Hand → Echo Ward and the waterway coda are automated evidence only; WebView/human acceptance remains open.
-- Closed alpha remains Lite-first. Normal/provider, Railway, and physical Telegram evidence are not locally interchangeable with Chromium tests.
-- Supported cleric spell preparation is now modeled end-to-end through the safe-refuge path; broader level-up choices and deferred SRD mechanics remain open or deferred according to the canonical priority.
-- Wizard spellbook, fighter ASI and rogue Expertise choices now preserve turn economy through engine/API/UI/reload; broader progression and deferred SRD mechanics remain open or deferred according to the canonical priority.
+- One engine, persistent hero, Ch1 → Green Hand → Echo Ward with substantial automated journey evidence; Lite/Normal share rules.
+- Phase 2 focus: **realizable free-text** on existing rooms, **quest/journal coherence** on GH handoff, **class-distinct** early campaign, bounded **mobile fantasy** polish.
+- Closed-alpha **release evidence** (Railway, WebView, unguided players) remains human/ops — parallel to Phase 2 coding.
 
 ## Dead / at risk
 
-- The local CUA transport is currently closed, so physical Telegram WebView evidence cannot be claimed from this session.
-- Selecting work from historical phase rows or `.agent/docs-buffer/**` instead of the canonical priority.
-- Claiming CI green, Railway, Telegram WebView, human validation, or public alpha without direct evidence.
-- Staging dirty SOT, docs-buffer, caches, temporary E2E helpers, or competitor reference images.
+- Treating green CI or catalog size as “finished game”; new process/Master layers instead of player slices.
+- Parallel Open Intent engines, second memory stores, or narration that mutates state without engine.
+- Stale work from historical phase rows or `.agent/docs-buffer/**` instead of CANONICAL Phase 2.
 
-**Read next:** follow [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) for the next complete player slice. Do not replay resolved work or start another feature from historical documents.
+**Read next:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) Phase 2 #1 → implement integrated slice; load mandate each session.

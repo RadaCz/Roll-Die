@@ -2,7 +2,7 @@
 
 **Authority:** Player-facing **detail** (blast radius, sub-slices). **Single priority source (now / blocked-by):** [`docs/CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md). Process history: [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Auto-advance:** [`.cursor/rules/build-queue-auto-advance.mdc`](../.cursor/rules/build-queue-auto-advance.mdc).
 
-**Tip header:** `7a31a335` — **blocked-by:** [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) **Phase 1 #1–#4** before **Phase 2 #5** (#6a). CI **#1805** green on harness tip.
+**Tip header:** `cd82c962` — **blocked-by:** none for Phase 1; **Phase 2** in CANONICAL maps **#6a** → row 2, **#12a** → row 1. CI **#2239** green on tip (2026-12-31).
 
 **Source transcript:** [Full Rada game feature inventory](8768b2d9) (coordinator chat 2025-12-24). Infra/CI slices are a **secondary lane** after game-facing rows unless they block the gate.
 
@@ -72,4 +72,4 @@ Implementation workers on `agent/nightly-development` **must never** self-stop, 
 
 ## Next open agent item
 
-**Phase 2 #5** (Rada **#6a** green-hand-handoff) — **after** **Phase 1 #1–#4** mechanical spine. Parent **#5** closed after 5c. See [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md) and [`RENAME_MAP_PLAYER_FACING.md`](RENAME_MAP_PLAYER_FACING.md).
+**CANONICAL Phase 2 #1** (Rada **#12a** unauthored realizable intents) then **#2** (**#6a** green-hand-handoff). See [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md) and [`CANONICAL_PRIORITY.md`](CANONICAL_PRIORITY.md).

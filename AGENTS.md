@@ -39,7 +39,7 @@ Do not duplicate process prose in this file. Tooling and Cloud prompts may still
    - Also load [`.cursor/rules/main-agent-context.mdc`](.cursor/rules/main-agent-context.mdc) for single-writer and read-order pointers.
 1. [`.cursor/rules/project-altitude-map.mdc`](.cursor/rules/project-altitude-map.mdc) + **[`docs/PROJECT_ALTITUDE_MAP.md`](docs/PROJECT_ALTITUDE_MAP.md)** — ~1 min alive/dead/risk; refresh on tip/CI/queue/workflow change (step 0.2 if not already fresh).  
 2. [`docs/CANONICAL_PRIORITY.md`](docs/CANONICAL_PRIORITY.md) — **sole** *what to do next*; read **Phase 0** first, then active product phase rows.  
-3. [`design/GDD.md`](design/GDD.md) — mandatory full read before product/code.  
+3. [`design/GDD.md`](design/GDD.md) — mandatory full read before product/code; then [`design/GAME_DIRECTOR_MANDATE.md`](design/GAME_DIRECTOR_MANDATE.md) on product slices.  
 4. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — especially §1–§4 when claiming limits, CI, or verification.
 
 ## Worker bootstrap (before first code edit)

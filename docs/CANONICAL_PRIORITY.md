@@ -2,7 +2,7 @@
 
 **This is the only active product queue for `agent/nightly-development`.** It is not a second GDD, release report, or historical chronology. Product truth comes from code and tests; exact-SHA CI is build evidence; physical Telegram and human sessions are separate release evidence.
 
-**Reconciled:** 2026-12-29 — active docs, GDD, state/evidence, queue detail and historical role boundaries were semantically reviewed together; the active image below was refreshed after the level-up, spell-clarity, class-feature and narrator-economy slices.
+**Reconciled:** 2026-12-31 — aligned with [`design/GAME_DIRECTOR_MANDATE.md`](../design/GAME_DIRECTOR_MANDATE.md): Phase 1 representative alpha contracts complete; **Phase 2** is player-fun and living-campaign work on the existing engine (not new process layers).
 **Live tip and CI evidence:** read `docs/NIGHTLY_DEVELOPMENT_STATE.md` and verify the exact `head_sha`/run in GitHub Actions. This file is the only active execution list; volatile tip/status text must not be copied here or used as a second queue.
 
 **Re-baseline boundary:** `design/GDD.md` owns product scope and design decisions; `AGENT_CONTRACT.md` owns operating rules; `docs/NIGHTLY_DEVELOPMENT_STATE.md` and `docs/PROJECT_ALTITUDE_MAP.md` own live evidence and risk orientation; `docs/DOC_TRUTH_MAP.md` and `CANONICAL.md` own document roles. `docs/RADA_BUILD_QUEUE.md` is player-facing blast-radius detail only. Its historical or stale “next item” lines never override this list. Archived audits, handoffs, sprint files and `.agent/docs-buffer/**` are history or coordination material, not active priority.
@@ -20,7 +20,7 @@ This is the single current classification. A source not listed as an active auth
 | Classification | Current truth |
 |---|---|
 | **Done / preserve** | One authoritative engine and persistent world; Chapter One → Green Hand → Echo Ward on the same hero; combat/action economy/inventory/equipment P0 family; 13/13 painted location plates; safe-refuge cleric preparation; wizard spellbook, fighter ASI and rogue Expertise choices without turn consumption; spell effect, class-feature and modeled racial-trait explanations; truthful Lite/Normal narration billing states including fallback, refund, charged and zero-cost outcomes; clean automated journey/reload evidence. |
-| **Fix now** | No known internal P0/P1 in the bounded alpha path. Keep the existing contracts closed and fix only a newly reproduced regression; next active work is the closed-alpha release-evidence pass below. Deferred mechanics remain explicitly deferred rather than cosmetically implemented. |
+| **Fix now** | No known internal P0/P1 in the bounded alpha path. **Active coding:** Phase 2 rows below (director mandate). Fix regressions immediately; defer unmodeled SRD catalog until players can use it. |
 | **Closed-alpha evidence** | After the product slice is stable: deployed Railway SHA + health/readiness, real `/start` → Mini App URL, Telegram Android/iOS WebView smoke, clean first account, and 2–3 unguided players on one candidate build. These validate release readiness; they do not choose daily coding priority. |
 | **Beta / later** | Production-scale paid Normal/Stars and pricing validation, broad SRD catalog, additional campaign chapters and higher-level expansion, and other scale/content work after Lite-first closed-alpha evidence. |
 | **Out of scope for this alpha** | Second engine or memory store, generic adventure generator, five-tab/navigation rewrite, HoMM-style grid combat rewrite, copied competitor assets/UI, and historical queue ladders. |
@@ -51,6 +51,18 @@ This is the single current classification. A source not listed as an active auth
 | 3 | Mobile scene/action readability | **implemented and CI-validated** — the immediate risk stays in the first fold on short phones; primary authored actions remain visible and generic actions stay secondary in `34ba4d00`. |
 | 4 | Truthful supported mechanics | **automated alpha contract complete; human/WebView open** — deferred class features and racial traits are surfaced honestly, modeled racial traits have player-readable explanations, supported cleric preparation is a real safe-refuge choice, and valid level-up choices avoid consuming a turn. Unmodeled spells, Arcane Tradition and unsupported situations remain explicitly labeled/deferred rather than presented as complete. |
 | 5 | Progression and economy | **automated acceptance complete; human/WebView open** — level-up facts distinguish wizard spellbook, prepared cleric spells, and learned spells; cleric preparation and wizard/ASI/Expertise choices now preserve turn economy; Lite remains free; Normal charges delivered paid narration, including accepted `narrative_only` story moments, while rejected/clarification/no-op responses remain free and fallback refunds the hold. Exact CI #2068 covered the wizard path and #2066 covered billing; remaining evidence is a clean live player pass. |
+
+## Phase 2 — director mandate (living campaign & player fun)
+
+Finish **one integrated slice** across engine, directors, API, UI, persistence, and CS/EN before starting the next row. Rada inventory detail: [`RADA_BUILD_QUEUE.md`](RADA_BUILD_QUEUE.md) (#6a, #12a, #7a, #14).
+
+| Priority | Player problem | Status / acceptance |
+|---|---|---|
+| 1 | **Unauthored but realizable intents** on the existing campaign graph (look, brief manipulate/social, class-appropriate tactics) via Open Intent + engine — not narration fiction | **open** — Lite binds to real `interaction_id` or honest clarification; invalid input spends nothing |
+| 2 | **Green Hand handoff coherence** — quest/journal/objective truth from Chapter One exit through Moonbroken Landing (Rada **#6a**) | **open** — same hero; reload-stable flags; Quest vs Play timeline agree |
+| 3 | **Class-distinct play** in one shared campaign — Fighter/Rogue/Cleric/Wizard feel different in fight, scout, social, magic | **open** — bounded scenes; no second engine |
+| 4 | **Mobile fantasy readability** — first fold shows situation + risk + honest chips; journal does not hide the scene on 390×844 | **open / bounded** — presentation layer unless engine fact is wrong |
+| 5 | **Closed-alpha release evidence** | **human / ops** — Railway SHA, real Mini App URL, Telegram WebView, 2–3 unguided players; does not block Phase 2 coding |
 
 ## What is actually done
 
