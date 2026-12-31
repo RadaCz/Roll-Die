@@ -56,9 +56,14 @@ def _narrate_offline(context: NarrationContext) -> str:
     travel_prose = prose_from_engine_travel_events(context)
     if travel_prose is not None:
         return travel_prose
-    discovery_prose = prose_from_engine_discovery_events(context)
-    if discovery_prose is not None:
-        return discovery_prose
+    # Discovery events are authored in English because they are persisted
+    # engine facts.  Keep the raw fact-backed prose for EN, but let the Czech
+    # narrator's fact-locked branches produce Czech instead of returning an
+    # English body with only a translated ``New discovery`` prefix.
+    if language != "cs":
+        discovery_prose = prose_from_engine_discovery_events(context)
+        if discovery_prose is not None:
+            return discovery_prose
 
     if language == "cs":
         from ..display_localization import embed_catalog_names
