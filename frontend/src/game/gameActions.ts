@@ -531,6 +531,19 @@ export function resolveQuestTravelAction(
       return null;
     }
   }
+  if (
+    destination === character.location
+    && !quests.bell_quest_accepted
+    && character.location === 'The Whispering Cellar'
+  ) {
+    destination = 'The Sunken Corridor';
+  } else if (
+    destination === character.location
+    && !quests.bell_quest_accepted
+    && character.location === 'The Sunken Corridor'
+  ) {
+    destination = 'The Shrine of the Forgotten';
+  }
   if (destination === character.location) return null;
   const node = locations.find(item => item.name === character.location);
   if (!node) {
