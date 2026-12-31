@@ -1706,7 +1706,7 @@ export async function clearStaleCombatViaUi(
   if (!boot.in_combat) {
     return boot;
   }
-  await syncPlayScreenUnlessCombatVisible(page);
+  await syncPlayScreenUnlessCombatVisible(page, true);
   boot = await fetchCharacterState(request, token, characterId);
   if (
     boot.in_combat
@@ -1722,7 +1722,8 @@ export async function clearStaleCombatViaUi(
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
       await reviveIfFallen(request, token, characterId, { mvpDefeatLongRest: false });
-      await syncPlayScreen(page);
+      state = await fetchCharacterState(request, token, characterId);
+      await syncPlayScreenUnlessCombatVisible(page, state.in_combat);
       continue;
     }
     await dismissTurnMomentIfPresent(page);
@@ -2387,30 +2388,30 @@ export async function settleCombatEconomyForMainAction(
   token: string,
   characterId: string,
 ): Promise<CharacterSnapshot> {
-  await syncPlayScreenUnlessCombatVisible(page);
+  await syncPlayScreenUnlessCombatVisible(page, true);
   for (let guard = 0; guard < 10; guard += 1) {
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) return state;
     await waitForCombatDeckReady(page);
     if (isCombatReactionPending(state) || await page.getByRole('button', { name: DECLINE_REACTION }).isVisible().catch(() => false)) {
       if (await resolveCombatReactionViaUi(page)) {
-        await syncPlayScreenUnlessCombatVisible(page);
+        await syncPlayScreenUnlessCombatVisible(page, true);
         continue;
       }
       await resolvePendingReactionForE2E(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page);
+      await syncPlayScreenUnlessCombatVisible(page, true);
       continue;
     }
     if (state.combat_turn !== 'player') {
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page);
+      await syncPlayScreenUnlessCombatVisible(page, true);
       continue;
     }
     if (!state.combat_flags?.action_used) return state;
     if (await combatActionIdEnabled(page, 'end_turn')) {
       await clickCombatActionIdAwaitState(page, 'end_turn');
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreenUnlessCombatVisible(page);
+      await syncPlayScreenUnlessCombatVisible(page, true);
       continue;
     }
     return state;
@@ -3580,8 +3581,12 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   return 'adventure' as const;
 }
 
-/** Avoid page.reload mid-fight when the combat deck is already mounted. */
-async function syncPlayScreenUnlessCombatVisible(page: Page): Promise<void> {
+/** When API says in_combat, never run adventure sync (journal-only mount hung CI for 900s). */
+async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = false): Promise<void> {
+  if (inCombatHint || await combatPlaySurfaceVisible(page)) {
+    await waitForCombatDeckReady(page).catch(() => undefined);
+    return;
+  }
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
   if (await combatDeck.isVisible().catch(() => false)) return;
