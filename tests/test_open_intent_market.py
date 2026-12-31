@@ -24,6 +24,24 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
     return game, hero
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("survey the market", "en"),
+        ("look around", "en"),
+        ("what can I see here", "en"),
+    ],
+)
+def test_market_survey_phrases_bind_explore_chip(phrase, language):
+    _, hero = _hero_at_market(mc_helped_bandit=True)
+    pkg = build_scene_package(hero)
+    assert "explore.survey" in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert proposal.narrative_only is False
+
+
 @pytest.mark.asyncio
 async def test_buy_question_is_held_before_shop_passthrough():
     _, hero = _hero_at_market()

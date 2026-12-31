@@ -5,8 +5,25 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.intent import SCENE_SURVEY_PATTERN
 from app.engine.skill_challenges import social_skill_from_intent
 from app.engine.social_inquiry import fold_social_text, is_ask_price_inquiry
+
+_EXPLORE_SURVEY_ID = "explore.survey"
+
+_LOOK_AROUND_RE = re.compile(
+    r"\b(?:look\s+around|prohl[eé]d(?:nout|nu)?(?:\s+si)?(?:\s+okol(?:í|i))?)\b",
+    re.I,
+)
+
+_LOCATION_SCENE_SURVEY_RE = re.compile(
+    r"(?:\bsurvey\b|\bscout\b).{0,40}"
+    r"(?:market|trh|yard|dv[uů]r|brass|mosaz|ledger|knih|cut|výřez|vyrez|"
+    r"wharf|nábřež|nabrez|landing|přístav|pristav|pier|dock)|"
+    r"(?:market|trh|yard|brass|ledger|cut|wharf|landing|dv[uů]r).{0,32}(?:survey|scout)|"
+    r"prohl[eé]d.{0,24}(?:dv[uů]r|okol)",
+    re.I,
+)
 
 # Mechanical allowlist — must match files under app/director/*_open_intent.py
 OPEN_INTENT_HOOK_ALLOWLIST = frozenset(
@@ -34,6 +51,33 @@ OPEN_INTENT_HOOK_SUFFIX = "_open_intent.py"
 
 def fold_open_intent_text(text: str) -> str:
     return fold_social_text(text)
+
+
+def propose_explore_survey(
+    text: str,
+    interactions: dict[str, Any],
+):
+    """Bind survey / look-around phrasing when explore.survey is on the scene."""
+    from .models import StructuredActionProposal
+
+    row = interactions.get(_EXPLORE_SURVEY_ID)
+    if not row:
+        return None
+    folded = fold_open_intent_text(text)
+    if not folded:
+        return None
+    if not (
+        SCENE_SURVEY_PATTERN.search(folded)
+        or _LOOK_AROUND_RE.search(folded)
+        or _LOCATION_SCENE_SURVEY_RE.search(folded)
+    ):
+        return None
+    return StructuredActionProposal(
+        interaction_id=_EXPLORE_SURVEY_ID,
+        normalized_action=row.get("suggested_action_text") or text.strip(),
+        intent_kind="explore",
+        confidence=0.86,
+    )
 
 
 OPEN_INTENT_PRICE_RE = re.compile(

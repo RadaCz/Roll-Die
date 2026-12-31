@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
-from .open_intent_engine import classify_social_skill
+from .open_intent_engine import classify_social_skill, propose_explore_survey
 
 BRASS_YARD = "The North Brass Yard"
 
@@ -220,6 +220,9 @@ def brass_yard_open_intent_proposal(
 
     approach = classify_brass_yard_approach(text)
     if approach is None:
+        survey = propose_explore_survey(text, interactions)
+        if survey:
+            return survey
         return None
 
     if approach == "ambiguous":

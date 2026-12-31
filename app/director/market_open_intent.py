@@ -15,7 +15,7 @@ from app.engine.skill_challenges import social_skill_from_intent
 from app.engine.waterway_silt_breach import post_brass_market_read_matches
 
 from .models import StructuredActionProposal
-from .open_intent_engine import matches_brass_invent_open_intent
+from .open_intent_engine import matches_brass_invent_open_intent, propose_explore_survey
 
 MARKET = "The Goblin Market"
 
@@ -618,6 +618,9 @@ def market_open_intent_proposal(
 
     approach = classify_market_approach(text)
     if approach is None:
+        survey = propose_explore_survey(text, interactions)
+        if survey:
+            return survey
         return None
 
     cs = language == "cs"

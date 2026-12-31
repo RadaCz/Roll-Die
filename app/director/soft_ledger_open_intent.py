@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
-from .open_intent_engine import fold_open_intent_text
+from .open_intent_engine import fold_open_intent_text, propose_explore_survey
 
 SOFT_LEDGER = "The Soft Ledger Cut"
 
@@ -86,4 +86,7 @@ def soft_ledger_open_intent_proposal(
                 confidence=0.85,
             )
 
+    survey = propose_explore_survey(text, interactions)
+    if survey:
+        return survey
     return None

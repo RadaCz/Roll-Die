@@ -83,6 +83,24 @@ def test_lite_maps_brass_yard_open_intent(phrase, interaction_id, language):
     assert proposal.narrative_only is False
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("survey the yard", "en"),
+        ("look around", "en"),
+        ("prohlédnu dvůr", "cs"),
+    ],
+)
+def test_brass_yard_survey_phrases_bind_explore_chip(phrase, language):
+    _, hero = _hero_at_yard()
+    pkg = build_scene_package(hero)
+    assert "explore.survey" in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert proposal.narrative_only is False
+
+
 def test_ambiguous_brass_yard_clarifies_without_mutation():
     game, hero = _hero_at_yard()
     before = dict(hero.quest_flags)

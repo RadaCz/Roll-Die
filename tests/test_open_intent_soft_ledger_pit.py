@@ -90,6 +90,24 @@ def test_soft_ledger_wharf_return_binds_market_travel(phrase):
     assert proposal.narrative_only is False
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("survey the cut", "en"),
+        ("look around", "en"),
+        ("what can I see here", "en"),
+    ],
+)
+def test_soft_ledger_survey_phrases_bind_explore_chip(phrase, language):
+    _, hero = _hero_soft_ledger()
+    pkg = build_scene_package(hero)
+    assert "explore.survey" in {row["interaction_id"] for row in pkg["interactions"]}
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert proposal.narrative_only is False
+
+
 def test_soft_ledger_return_explains_market_handoff_to_wharf():
     _, hero = _hero_soft_ledger()
     hero.quest_flags[FLAG_WHARF_KNOWN] = True
