@@ -3723,6 +3723,24 @@ export function translateCs(text: string): string {
   return applyCzechDiacritics(cs[text] ?? translateDynamicCs(text) ?? text);
 }
 
+/** Freeform typing keeps engine casing in the journal even when a title-case chip exists in catalog. */
+const JOURNAL_ENGINE_ACTION_CASING = new Set([
+  'look around',
+  'inspect the room',
+]);
+
+/** English UI chip label for a stored engine action string, when catalog defines one. */
+export function englishAuthoredActionLabel(action: string): string | null {
+  const trimmed = action.trim();
+  if (!trimmed) return null;
+  const folded = trimmed.toLocaleLowerCase('en');
+  if (JOURNAL_ENGINE_ACTION_CASING.has(folded)) return null;
+  for (const key of Object.keys(cs)) {
+    if (key.toLocaleLowerCase('en') === folded) return key;
+  }
+  return null;
+}
+
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {

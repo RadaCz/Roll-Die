@@ -100,25 +100,16 @@ describe('presentJournalActionLabel', () => {
 
   const enIdentity = (key: string) => key;
 
-  it('uses catalog chip labels and title case for English journal actions', () => {
-  const enCatalog = (key: string) => {
-    const labels: Record<string, string> = {
-      'Inspect the stone panel': 'Inspect the stone panel',
-      'Talk to Mara': 'Talk to Mara',
-    };
-    return labels[key] ?? key;
-  };
+  it('uses catalog chip labels for English scene actions without title-casing freeform text', () => {
     expect(
       presentJournalActionLabel('inspect the stone panel', 'en', enIdentity),
     ).toBe('Inspect the stone panel');
+    expect(presentJournalActionLabel('talk to Mara', 'en', enIdentity)).toBe('Talk to Mara');
     expect(
-      presentJournalActionLabel('talk to Mara', 'en', enCatalog),
-    ).toBe('Talk to Mara');
-    expect(
-      presentJournalActionLabel('work the panel mechanism', 'en', (key) =>
-        key === 'Work the panel mechanism' ? 'Work the panel mechanism' : key,
-      ),
+      presentJournalActionLabel('work the panel mechanism', 'en', enIdentity),
     ).toBe('Work the panel mechanism');
+    expect(presentJournalActionLabel('look around', 'en', enIdentity)).toBe('look around');
+    expect(presentJournalActionLabel('inspect the room', 'en', enIdentity)).toBe('inspect the room');
   });
 
   it('prefers the authored catalog label over an English topic fallback', () => {

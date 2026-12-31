@@ -1,4 +1,4 @@
-import type { Locale } from '../i18n';
+import { englishAuthoredActionLabel, type Locale } from '../i18n';
 import chapterCatalog from '../../../localization/chapter_one_display.json';
 import { CREATURE_CS, displayCreature, displayLocation, displayInventoryLabel } from './gameDisplay';
 
@@ -255,6 +255,10 @@ export function presentJournalActionLabel(
   translate: (key: string) => string,
 ): string {
   const raw = action.trim();
+  if (locale === 'en') {
+    const authoredEn = englishAuthoredActionLabel(raw);
+    if (authoredEn) return authoredEn;
+  }
   // ScenePackage NPC actions are stored in English, but many of them also have
   // an authored catalog label in i18n. Prefer that exact label before the
   // generic presenter parses the topic. This keeps the journal and the action
@@ -274,6 +278,5 @@ export function presentJournalActionLabel(
   const key = presented.charAt(0).toUpperCase() + presented.slice(1);
   const chipLabel = translate(key);
   if (chipLabel !== key) return chipLabel;
-  if (presented === raw && key !== raw) return key;
   return presented;
 }
