@@ -6869,8 +6869,12 @@
   }
 
   .play-chapter-foot-coaching .play-coaching-text {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
     overflow-wrap: anywhere;
     hyphens: auto;
+    line-height: 1.38;
   }
 }
 
