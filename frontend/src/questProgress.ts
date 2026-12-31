@@ -675,7 +675,6 @@ export function visibleQuestTimeline(
       }
     }
   }
-  const packagedOverlay = openingBellCopy(objectiveSource);
   const enginePackagedObjective =
     Boolean(objectiveSource?.objective_label?.trim())
     && Boolean(objectiveSource?.objective_hint?.trim());
@@ -712,9 +711,9 @@ export function visibleQuestTimeline(
   ) {
     active = {
       ...active,
-      label: packagedOverlay.label,
-      hint: packagedOverlay.hint,
-      location: packagedOverlay.location ?? active.location,
+      label: objectiveSource!.objective_label!.trim(),
+      hint: objectiveSource!.objective_hint!.trim(),
+      location: objectiveSource!.objective_location?.trim() ?? active.location,
     };
   }
   return { done, active, teaser };
