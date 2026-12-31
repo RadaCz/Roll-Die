@@ -6148,6 +6148,13 @@
     text-align: center;
   }
 
+  .home-fantasy-screen .home-resume-goal-place {
+    margin: 4px 0 0;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 82%, var(--muted));
+  }
+
   .home-fantasy-screen .hero-card-footer {
     margin-top: 6px;
     margin-bottom: 6px;

@@ -244,6 +244,13 @@ export function HomeScreen({
                   <strong>{t(questTimeline.active.label)}</strong>
                   <span> — {t(questTimeline.active.hint)}</span>
                 </p>
+                {questTimeline.active.location ? (
+                  <p className="home-resume-goal-place" data-testid="overview-objective-location">
+                    {character.location === questTimeline.active.location
+                      ? t('Quest focus: here')
+                      : `${t('Head toward')}: ${displayLocation(questTimeline.active.location, locale)}`}
+                  </p>
+                ) : null}
               </div>
             )}
             {memoryEcho ? (

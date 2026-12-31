@@ -2160,7 +2160,7 @@ export function explorationClassCapabilityHint(
 }
 
 /** Class-shaped first glance — what this hero's tools mean before the shrine quest opens. */
-function classOpeningAbilityHint(
+export function classOpeningAbilityHint(
   character: Character,
   t: (value: string) => string,
 ): string | null {

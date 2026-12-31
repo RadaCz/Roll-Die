@@ -26,6 +26,7 @@ import {
   resolveNpcTalkAction,
   resolveQuestTravelAction,
   resolveNpcTopicChips,
+  classOpeningAbilityHint,
   explorationClassCapabilityHint,
   firstSessionPlayCoaching,
   scenePrompt,
@@ -643,13 +644,22 @@ export function PlayCoachingStrip({
     ? firstSessionPlayCoaching(character, t)
     : null;
   const classCapability = explorationClassCapabilityHint(character, t);
+  const persistentClassTip = suppressScenePrompt && !character.in_combat
+    ? classOpeningAbilityHint(character, t)
+    : null;
+  const secondaryCapability = suppressScenePrompt
+    && classCapability
+    && classCapability !== persistentClassTip
+    ? classCapability
+    : null;
   const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
   const prompt = sceneLine
     ?? (firstCoaching ? firstCoaching.sceneHint : null)
-    ?? (suppressScenePrompt ? classCapability : null);
-  if (!prompt && !levelNotice) return null;
+    ?? secondaryCapability
+    ?? null;
+  if (!prompt && !levelNotice && !firstCoaching?.classHint && !persistentClassTip) return null;
   const showQuestLink = Boolean(
     onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
   );
@@ -664,13 +674,18 @@ export function PlayCoachingStrip({
           {firstCoaching.classHint}
         </p>
       ) : null}
+      {persistentClassTip && events.length > 0 ? (
+        <p className="play-coaching-text play-coaching-class-tip" data-testid="play-class-capability-hint">
+          {persistentClassTip}
+        </p>
+      ) : null}
       {prompt ? (
         <p
           className="play-coaching-text"
           data-testid={
             events.length === 0
               ? 'play-first-turn-hint'
-              : classCapability && !sceneLine && suppressScenePrompt
+              : secondaryCapability && !sceneLine && suppressScenePrompt
                 ? 'play-class-capability-hint'
                 : undefined
           }

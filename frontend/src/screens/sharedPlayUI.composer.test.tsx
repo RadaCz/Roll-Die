@@ -2058,6 +2058,40 @@ describe('ActionComposer mobile UX', () => {
 });
 
 describe('PlayCoachingStrip class capability', () => {
+  it('shows fighter panel class tip on its own line after the first cellar beat', () => {
+    const character: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      quest_flags: {},
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'cellar.panel_force',
+            label_key: 'Force panel',
+            action: 'force the panel',
+            priority: 60,
+          },
+        ],
+      },
+    };
+    const events: JournalEvent[] = [
+      { id: 1, action: 'inspect', result: 'Scratches mark a sealed stone panel.', created_at: '2025-01-01T00:00:00Z' },
+    ];
+    render(
+      <LocaleProvider>
+        <PlayCoachingStrip character={character} events={events} suppressScenePrompt />
+      </LocaleProvider>,
+    );
+    const classTip = screen.getByTestId('play-class-capability-hint');
+    expect(classTip).toHaveTextContent(/Fighter can use Strength/i);
+    expect(classTip).not.toHaveTextContent(/sealed stone panel waits/i);
+  });
+
   it('shows wizard crypt hint when persistent scene suppresses scene prompt', () => {
     const character: Character = {
       ...hero,
