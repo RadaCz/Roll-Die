@@ -155,4 +155,9 @@ def narrate_offline_cs(context: NarrationContext) -> str:
             return flee
     if "check:" in facts:
         return skill_check_prose(context, language="cs")
+    from .offline_variety import prose_from_engine_travel_events
+
+    travel_prose = prose_from_engine_travel_events(context)
+    if travel_prose is not None:
+        return travel_prose
     return generic_scene_prose(context, language="cs")

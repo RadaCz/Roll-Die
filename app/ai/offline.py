@@ -16,6 +16,7 @@ from .offline_variety import (
     choose_variety,
     generic_scene_prose,
     last_variant_from_memories,
+    prose_from_engine_travel_events,
     variety_seed,
 )
 
@@ -51,6 +52,10 @@ def _narrate_offline(context: NarrationContext) -> str:
             f"Darkness swallows you. You wake in {location} with a single breath left — "
             "the fight ended before you could fall for good."
         )
+    travel_prose = prose_from_engine_travel_events(context)
+    if travel_prose is not None:
+        return travel_prose
+
     if language == "cs":
         from ..display_localization import embed_catalog_names
         from .offline_cs import narrate_offline_cs

@@ -125,6 +125,21 @@ def _action_echoes_place(context: NarrationContext) -> bool:
     return bare in action or place in action
 
 
+def prose_from_engine_travel_events(context: NarrationContext) -> str | None:
+    """When the engine already emitted travel + arrival facts, do not add generic travel variety.
+
+    Returns empty string if only the ``You travel to …`` banner is present (journal shows facts).
+    Returns follow-up lines (e.g. location atmosphere) as the sole narrator prose.
+    """
+    events = tuple(event.strip() for event in context.events if event and event.strip())
+    if not any(event.startswith("You travel to ") for event in events):
+        return None
+    extras = [event for event in events if not event.startswith("You travel to ")]
+    if extras:
+        return " ".join(extras)
+    return ""
+
+
 def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
     """Fallback when no fact-specific offline branch matched — sensory, no meta-game voice."""
     from ..display_localization import (
