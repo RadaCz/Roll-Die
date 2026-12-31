@@ -693,7 +693,20 @@ function AppContent() {
 
   const handleBottomNav = useCallback((next: AppScreen) => {
     navigate(next);
-  }, [navigate]);
+    // Fixture-driven resyncs use the active Campaign tab while the client is
+    // still showing the pre-mutation scene. Preserve that refresh, but never
+    // overwrite a combat surface that already has the authoritative combat
+    // state in memory.
+    if (
+      next === 'game'
+      && screen === 'game'
+      && !characterRef.current?.in_combat
+      && !busyRef.current
+    ) {
+      const id = characterRef.current?.id;
+      if (id) void refreshCharacter(id);
+    }
+  }, [navigate, refreshCharacter, screen]);
 
   const prevScreenRef = useRef<AppScreen>(screen);
   useEffect(() => {
