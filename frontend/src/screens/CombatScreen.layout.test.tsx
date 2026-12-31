@@ -3,12 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Character, JournalEvent } from '../types';
 import { CombatScreen } from './CombatScreen';
 
-vi.mock('../i18n', () => ({
-  useI18n: () => ({
-    t: (key: string) => key,
-    locale: 'en' as const,
-  }),
-}));
+vi.mock('../i18n', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../i18n')>();
+  return {
+    ...actual,
+    useI18n: () => ({
+      t: (key: string) => key,
+      locale: 'en' as const,
+    }),
+  };
+});
 
 const character: Character = {
   id: '1',
