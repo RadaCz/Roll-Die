@@ -261,7 +261,7 @@ export function presentJournalActionLabel(
   // chip on one conversation contract (for example, both must say "mosazný
   // žeton", never the raw English topic "the brass token"). Travel and other
   // open-intent actions intentionally keep their established presenter below.
-  if (locale === 'cs' && /^(?:ask|talk|speak|tell|present|trade|confront)\s/i.test(raw)) {
+  if (/^(?:ask|talk|speak|tell|present|trade|confront)\s/i.test(raw)) {
     const authoredKey = raw.charAt(0).toUpperCase() + raw.slice(1);
     const aliasKey = CONVERSATION_ACTION_ALIASES.find(({ pattern }) => pattern.test(raw))?.labelKey;
     for (const candidate of [aliasKey, authoredKey]) {
@@ -272,6 +272,8 @@ export function presentJournalActionLabel(
   }
   const presented = presentJournalAction(raw, locale);
   const key = presented.charAt(0).toUpperCase() + presented.slice(1);
-  const translated = locale === 'cs' && presented === raw ? translate(key) : key;
-  return translated === key ? presented : translated;
+  const chipLabel = translate(key);
+  if (chipLabel !== key) return chipLabel;
+  if (presented === raw && key !== raw) return key;
+  return presented;
 }

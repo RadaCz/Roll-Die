@@ -98,6 +98,29 @@ describe('presentJournalActionLabel', () => {
     ).toBe('Cesta: Gobliní trh');
   });
 
+  const enIdentity = (key: string) => key;
+
+  it('uses catalog chip labels and title case for English journal actions', () => {
+  const enCatalog = (key: string) => {
+    const labels: Record<string, string> = {
+      'Inspect the stone panel': 'Inspect the stone panel',
+      'Talk to Mara': 'Talk to Mara',
+    };
+    return labels[key] ?? key;
+  };
+    expect(
+      presentJournalActionLabel('inspect the stone panel', 'en', enIdentity),
+    ).toBe('Inspect the stone panel');
+    expect(
+      presentJournalActionLabel('talk to Mara', 'en', enCatalog),
+    ).toBe('Talk to Mara');
+    expect(
+      presentJournalActionLabel('work the panel mechanism', 'en', (key) =>
+        key === 'Work the panel mechanism' ? 'Work the panel mechanism' : key,
+      ),
+    ).toBe('Work the panel mechanism');
+  });
+
   it('prefers the authored catalog label over an English topic fallback', () => {
     expect(
       presentJournalActionLabel('ask Mara about the brass token', 'cs', translateCs),
