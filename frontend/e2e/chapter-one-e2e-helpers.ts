@@ -3729,15 +3729,15 @@ export async function refreshCombatUiAfterFixtureMutation(
   if (await combatDeck.isVisible().catch(() => false)) {
     return auth;
   }
+  if (await combatPlaySurfaceVisible(page)) {
+    await waitForCombatDeckReady(page);
+    return fetchCharacterState(request, token, characterId);
+  }
 
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await openCampaignPlayFromAppShell(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await expect(nav).toBeVisible({ timeout: 15_000 });
-    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
 
   try {
