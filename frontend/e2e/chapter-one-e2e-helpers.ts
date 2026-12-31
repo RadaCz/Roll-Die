@@ -212,7 +212,7 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   }
   // After reload, bootstrap may lag — but never block combat-only polls on nav when no choice shows.
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   await expect
     .poll(async () => {
       if (await abilityChoice.isVisible().catch(() => false)) return true;
@@ -1706,7 +1706,7 @@ export async function clearStaleCombatViaUi(
   if (!boot.in_combat) {
     return boot;
   }
-  await syncPlayScreen(page);
+  await syncPlayScreenUnlessCombatVisible(page);
   boot = await fetchCharacterState(request, token, characterId);
   if (
     boot.in_combat
@@ -2007,8 +2007,20 @@ export function playLocationHeading(page: Page, name?: RegExp | string) {
 }
 
 /** Empty-DM first visit hides the journal; world stage + composer still mean Play is mounted. */
-export async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+const COMBAT_ACTIONS_LABEL = /combat actions|bojové akce/i;
+
+export async function combatPlaySurfaceVisible(page: Page): Promise<boolean> {
   if (await page.getByTestId('combat-fantasy-screen').isVisible().catch(() => false)) return true;
+  if (await page.locator('section.combat-screen').first().isVisible().catch(() => false)) return true;
+  if (await page.getByRole('group', { name: COMBAT_ACTIONS_LABEL }).isVisible().catch(() => false)) return true;
+  if (await page.getByRole('status', { name: /Your turn|Tvůj tah|Enemy turn|Nepřítel/i }).isVisible().catch(() => false)) {
+    return true;
+  }
+  return false;
+}
+
+export async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+  if (await combatPlaySurfaceVisible(page)) return false;
   if (await page.getByTestId('play-world-stage').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-story-peek').isVisible().catch(() => false)) return true;
   if (await page.getByRole('log', { name: ADVENTURE_JOURNAL }).isVisible().catch(() => false)) return true;
@@ -3494,17 +3506,19 @@ export async function ensureLevelAtLeast(
   expect(final.level, `Expected level >= ${minLevel}, got ${final.level}`).toBeGreaterThanOrEqual(minLevel);
 }
 
-const COMBAT_ACTIONS = /combat actions|bojové akce/i;
-
 export async function syncCombatOrAdventurePlay(page: Page) {
-  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
-  const combatTurnStatus = page.getByRole('status', { name: /Your turn|Tvůj tah/i });
+  const combatTurnStatus = page.getByRole('status', { name: /Your turn|Tvůj tah|Enemy turn|Nepřítel/i });
   // Prefer the already-visible play surface — full reload mid-combat previously hung
   // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
   // NOTE: visible journal / world stage alone does NOT prove React state matches post-fixture
   // API mutations. Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
   // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
+  if (await combatPlaySurfaceVisible(page)) {
+    await waitForCombatDeckReady(page).catch(() => undefined);
+    return 'combat' as const;
+  }
   if (await combatDeck.isVisible().catch(() => false)) {
     return 'combat' as const;
   }
@@ -3532,12 +3546,8 @@ export async function syncCombatOrAdventurePlay(page: Page) {
     (await continueBtn.count().catch(() => 0)) > 0
     || (await nav.isVisible().catch(() => false));
 
-  // Reload only when play/home chrome is missing — never bounce an already-mounted Overview
-  // just to rediscover the same Continue adventure CTA.
-  if (!onHomeChrome) {
-    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
-  }
-
+  // Never reload mid-journey: reload during long combat/sync loops caused 900s CI timeouts
+  // (page.reload at a blank or torn-down tab). Use Continue / Adventure tab recovery only.
   if ((await continueBtn.count().catch(() => 0)) > 0) {
     await continueBtn.first().scrollIntoViewIfNeeded().catch(() => undefined);
     await continueBtn.first().click({ timeout: 8_000 });
@@ -3572,7 +3582,7 @@ export async function syncCombatOrAdventurePlay(page: Page) {
 
 /** Avoid page.reload mid-fight when the combat deck is already mounted. */
 async function syncPlayScreenUnlessCombatVisible(page: Page): Promise<void> {
-  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const combatScreen = page.locator('section.combat-screen').first();
   if (await combatDeck.isVisible().catch(() => false)) return;
   if (await combatScreen.isVisible().catch(() => false)) return;
@@ -3585,7 +3595,7 @@ export async function syncPlayScreen(page: Page) {
   if (mode === 'combat') {
     const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
     if (await journal.isVisible().catch(() => false)) return;
-    await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('group', { name: COMBAT_ACTIONS_LABEL })).toBeVisible({ timeout: 30_000 });
     return;
   }
   // Adventure: world stage is the empty-DM contract; journal/peek appear only after real events.
@@ -3663,7 +3673,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
   await waitForAdventureComposerReady(page);
 
   // Combat deck must not appear — we reloaded out of combat on purpose.
-  await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: COMBAT_ACTIONS_LABEL })).toHaveCount(0);
 
   // World-stage location title (combat badge is separate; Scene Context is situation, not place).
   if (options?.expectLocation) {
@@ -3715,7 +3725,7 @@ export async function refreshCombatUiAfterFixtureMutation(
     `Combat UI refresh refused while not in_combat. ${bossLoopSnapshot(auth, 0, 'combat_fixture_refresh')}`,
   ).toBeTruthy();
 
-  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   if (await combatDeck.isVisible().catch(() => false)) {
     return auth;
   }
