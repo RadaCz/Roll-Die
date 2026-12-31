@@ -79,6 +79,41 @@ export async function clickSuggestedChip(page: Page, pattern: RegExp) {
   await waitForAdventureComposerReady(page);
 }
 
+/** Class-shaped chip labels keep one stable interaction id — use for GH yard investigate and similar. */
+export async function clickSuggestedChipByInteractionId(page: Page, interactionId: string) {
+  await waitForAdventureComposerReady(page);
+  await dismissExploreTipIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
+  const selector = `button.suggested-chip[data-interaction-id="${interactionId}"]`;
+  const primary = page.locator(selector);
+  const stream = playStreamResponse(page);
+  if (await primary.first().isVisible().catch(() => false)) {
+    await primary.first().scrollIntoViewIfNeeded().catch(() => undefined);
+    await expect(primary.first()).toBeVisible({ timeout: 45_000 });
+    await primary.first().click();
+    await stream;
+    await waitForAdventureComposerReady(page);
+    return;
+  }
+  const more = page.getByTestId('suggested-actions-more');
+  if (await more.isVisible().catch(() => false)) {
+    await more.click();
+    const dialog = page.getByRole('dialog', { name: /More actions|Další akce/i });
+    const overflow = dialog.locator(`button[data-interaction-id="${interactionId}"]`);
+    await expect(overflow.first()).toBeVisible({ timeout: 45_000 });
+    await overflow.first().click();
+    await stream;
+    await waitForAdventureComposerReady(page);
+    return;
+  }
+  await expect(primary.first()).toBeVisible({ timeout: 45_000 });
+  await primary.first().click();
+  await stream;
+  await waitForAdventureComposerReady(page);
+}
+
 /** Shrine accepted → corridor → river → Forgotten Crypt via scene-package chips. */
 export async function travelEchoWardGraphToCrypt(
   page: Page,

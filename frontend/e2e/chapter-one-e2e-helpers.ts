@@ -2375,30 +2375,30 @@ export async function settleCombatEconomyForMainAction(
   token: string,
   characterId: string,
 ): Promise<CharacterSnapshot> {
-  await syncPlayScreen(page);
+  await syncPlayScreenUnlessCombatVisible(page);
   for (let guard = 0; guard < 10; guard += 1) {
     const state = await fetchCharacterState(request, token, characterId);
     if (!state.in_combat) return state;
     await waitForCombatDeckReady(page);
     if (isCombatReactionPending(state) || await page.getByRole('button', { name: DECLINE_REACTION }).isVisible().catch(() => false)) {
       if (await resolveCombatReactionViaUi(page)) {
-        await syncPlayScreen(page);
+        await syncPlayScreenUnlessCombatVisible(page);
         continue;
       }
       await resolvePendingReactionForE2E(request, token, characterId);
-      await syncPlayScreen(page);
+      await syncPlayScreenUnlessCombatVisible(page);
       continue;
     }
     if (state.combat_turn !== 'player') {
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreen(page);
+      await syncPlayScreenUnlessCombatVisible(page);
       continue;
     }
     if (!state.combat_flags?.action_used) return state;
     if (await combatActionIdEnabled(page, 'end_turn')) {
       await clickCombatActionIdAwaitState(page, 'end_turn');
       await waitForPlayerCombatTurn(request, token, characterId);
-      await syncPlayScreen(page);
+      await syncPlayScreenUnlessCombatVisible(page);
       continue;
     }
     return state;
@@ -3568,6 +3568,15 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   }
   await waitForAdventureComposerReady(page);
   return 'adventure' as const;
+}
+
+/** Avoid page.reload mid-fight when the combat deck is already mounted. */
+async function syncPlayScreenUnlessCombatVisible(page: Page): Promise<void> {
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatDeck.isVisible().catch(() => false)) return;
+  if (await combatScreen.isVisible().catch(() => false)) return;
+  await syncPlayScreen(page);
 }
 
 export async function syncPlayScreen(page: Page) {

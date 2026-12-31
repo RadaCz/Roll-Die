@@ -8,7 +8,11 @@ import {
   fetchCharacterState,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
-import { clickSuggestedChip, pinNextE2eSkillSuccess } from './echo-ward-ui-helpers.ts';
+import {
+  clickSuggestedChip,
+  clickSuggestedChipByInteractionId,
+  pinNextE2eSkillSuccess,
+} from './echo-ward-ui-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
 /** Natural pass window before harness pin+retry (avoids burning full timeout on failed rolls). */
@@ -247,50 +251,11 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
   await resolveAbilityChoiceIfPresent(page);
 
-  const clickInvestigateChip = async (pinSkill = false) => {
-    if (pinSkill) {
-      await pinNextE2eSkillSuccess(request, token, characterId);
-    }
-    const selector = '[data-interaction-id="brass_yard.investigate"]';
-    await expect.poll(async () => {
-      const s = await fetchCharacterState(request, token, characterId);
-      if (s.in_combat) return false;
-      const primary = page.locator(`button.suggested-chip${selector}`);
-      if (await primary.first().isVisible().catch(() => false)) return true;
-      return page.getByTestId('suggested-actions-more').isVisible().catch(() => false);
-    }, { timeout: 90_000 }).toBe(true);
-    const primary = page.locator(`button.suggested-chip${selector}`);
-    if (await primary.first().isVisible().catch(() => false)) {
-      const stream = playStreamResponse(page);
-      await primary.first().scrollIntoViewIfNeeded().catch(() => undefined);
-      await primary.first().click();
-      await stream;
-      await waitForAdventureComposerReady(page);
-      return;
-    }
-    const more = page.getByTestId('suggested-actions-more');
-    if (await more.isVisible().catch(() => false)) {
-      await more.click();
-      const dialog = page.getByRole('dialog', { name: /More actions|Další akce/i });
-      const overflow = dialog.locator(`button${selector}`);
-      await expect(overflow.first()).toBeVisible({ timeout: 45_000 });
-      const stream = playStreamResponse(page);
-      await overflow.first().click();
-      await stream;
-      await waitForAdventureComposerReady(page);
-      return;
-    }
-    const stream = playStreamResponse(page);
-    await page.getByRole('textbox').fill('investigate the brass manifests');
-    await page.getByRole('textbox').press('Enter');
-    await stream;
-    await waitForAdventureComposerReady(page);
-  };
-
   if (natural) {
-    await clickInvestigateChip(false);
+    await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
   } else {
-    await clickInvestigateChip(true);
+    await pinNextE2eSkillSuccess(request, token, characterId);
+    await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');
     await expect.poll(async () => {
       const s = await fetchCharacterState(request, token, characterId);
       return Boolean(s.quest_flags?.green_hand_vex_exposed);
