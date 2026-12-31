@@ -667,6 +667,39 @@ describe('buildSceneContextView', () => {
     });
   });
 
+  it('keeps Play on the yard beat when ledger flags advanced under stale courier copy', () => {
+    const character = characterStub({
+      id: 'stale-gh-ledger-objective',
+      name: 'Hero',
+      character_class: 'fighter',
+      level: 3,
+      location: 'The North Brass Yard',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+      },
+      scene_package: fullPkg('The North Brass Yard', {
+        quest_context: {
+          main_quest_step_id: 'green_hand_north_yard_known',
+          active_side_quests: [],
+          completed_flags: [],
+          objective_label: 'Find the Green Hand courier',
+          objective_hint:
+            'Return to the Goblin Market and seek the Green Hand courier — honest words, a frightened brand, a courier lie, coin, or steel each change the welcome.',
+          objective_location: 'The Goblin Market',
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.id).toBe('green_hand_adventure_complete');
+    expect(view?.objective?.label).toMatch(/End Vex|brass racket/i);
+    expect(view?.objective?.location).toBe('The North Brass Yard');
+  });
+
   it('surfaces post-Echo optional lead on scene objective when engine timeline is idle', () => {
     const character = characterStub({
       id: '1',

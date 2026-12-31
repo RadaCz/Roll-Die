@@ -550,11 +550,22 @@ export function visibleQuestTimeline(
     && objectiveSource?.objective_label?.trim() === engineStep.label
     && objectiveSource?.objective_hint?.trim() === engineStep.hint,
   );
+  // A lagging ScenePackage can keep an old continuation step id after flags
+  // advance (for example courier copy on a completed Soft Ledger beat). Prefer
+  // the scanned spine instead of reopening a done Green Hand / Echo step.
+  const packagedStepLagsContinuationFlags = Boolean(
+    engineStepId
+    && engineStep?.status === 'done'
+    && scannedNext
+    && scannedNext.id !== engineStepId
+    && isContinuationStep(engineStepId, resolvedSteps),
+  );
   const packagedStepIsOpen = engineStep?.status === 'open'
     || (
       engineStep?.status === 'done'
       && !packagedObjectiveMatchesCompletedStep
       && !ignoreStaleEngineStep
+      && !packagedStepLagsContinuationFlags
     );
   const nextId = packagedStepIsOpen && !ignoreStaleEngineStep
     ? engineStepId

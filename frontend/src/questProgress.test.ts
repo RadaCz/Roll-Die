@@ -524,6 +524,30 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe('The Moonbroken Landing');
   });
 
+  it('advances past Soft Ledger when flags moved on but package still shows courier copy', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'green_hand_north_yard_known',
+        objective_label: 'Find the Green Hand courier',
+        objective_hint:
+          'Return to the Goblin Market and seek the Green Hand courier — honest words, a frightened brand, a courier lie, coin, or steel each change the welcome.',
+        objective_location: 'The Goblin Market',
+      },
+      3,
+    );
+    expect(active?.id).toBe('green_hand_adventure_complete');
+    expect(active?.label).toMatch(/End Vex|brass racket/i);
+  });
+
   it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,
