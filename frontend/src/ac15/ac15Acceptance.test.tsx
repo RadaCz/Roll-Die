@@ -201,6 +201,33 @@ describe('AC15-6 home resume card', () => {
     expect(screen.getByRole('heading', { name: /Šeptající sklep|Whispering Cellar/i })).toBeInTheDocument();
   });
 
+  it('points home objective to the quest place when the hero is elsewhere', () => {
+    const hero = characterStub({
+      id: '1',
+      name: 'A',
+      character_class: 'fighter',
+      location: 'The Sunken Corridor',
+      quest_flags: {},
+    });
+    renderCs(
+      <HomeScreen
+        character={hero}
+        characters={[hero]}
+        presets={[]}
+        economy={null}
+        events={[]}
+        onContinue={() => undefined}
+        onCreate={() => undefined}
+        onPreset={() => undefined}
+      />,
+    );
+    const placeLine = screen.getByTestId('overview-objective-location');
+    expect(placeLine).toHaveTextContent(/Směr:|Head to:/i);
+    expect(placeLine).toHaveTextContent(/Svatyně zapomenutých|Shrine of the Forgotten/i);
+    expect(placeLine).not.toHaveTextContent(/správném místě|right location/i);
+    expect(placeLine.textContent).not.toMatch(/Směr::/);
+  });
+
   it('orients mid-fight interrupt with enemy and Return to the fight', () => {
     const onContinue = vi.fn();
     const hero = characterStub({
