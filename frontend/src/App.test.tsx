@@ -213,7 +213,10 @@ function setupApp(
       const current = characters.find(item => item.id === characterMatch[1]);
       if (!current) return jsonResponse({ detail: 'missing' }, 404);
       characterReads += 1;
-      if (characterReads === 1 && options?.firstCharacterReadGate) {
+      // Bootstrap now hydrates the active hero from an authoritative GET.  The
+      // delayed-read fixture belongs to the explicit Continue → Play refresh,
+      // which is the stale pre-turn snapshot this regression protects.
+      if (characterReads === 2 && options?.firstCharacterReadGate) {
         const snapshot = current;
         await options.firstCharacterReadGate;
         return jsonResponse(snapshot);
@@ -430,7 +433,7 @@ describe('Telegram Mini App', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
     await waitFor(() => expect(requests.filter(item => (
       item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
-    ))).toHaveLength(1));
+    ))).toHaveLength(2));
 
     fireEvent.change(await screen.findByRole('textbox', { name: 'Your action' }), {
       target: { value: 'study the sealed inscription' },
@@ -443,7 +446,7 @@ describe('Telegram Mini App', () => {
     expect(within(growthDialog).getByRole('button', { name: /strength, score 16/i })).toBeEnabled();
     expect(requests.filter(item => (
       item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
-    ))).toHaveLength(2);
+    ))).toHaveLength(3);
 
     await act(async () => {
       releaseFirstRead();
