@@ -7,6 +7,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
   clearStaleCombatViaUi,
   fetchCharacterState,
+  refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -259,6 +260,14 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     yardState = await fetchCharacterState(request, token, characterId);
     expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
   }
+
+  // Travel can finish the server-side combat while the client still retains
+  // the previous CombatScreen.  Re-enter Adventure through the normal tab
+  // transition before asking for the yard interaction; otherwise a valid
+  // authoritative scene has no matching UI chip.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /North Brass Yard|mosazn/i,
+  });
 
   if (natural) {
     await clickSuggestedChipByInteractionId(page, 'brass_yard.investigate');

@@ -3742,6 +3742,16 @@ export async function refreshCombatUiAfterFixtureMutation(
     return fetchCharacterState(request, token, characterId);
   }
 
+  // The caller can still be on Campaign with a stale adventure surface after
+  // an API fixture created combat.  A same-tab click is intentionally a no-op
+  // in the app while an in-memory combat snapshot is active, so leave the play
+  // screen first and re-enter it through the normal transition refresh.
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await expect(nav).toBeVisible({ timeout: 15_000 });
+  const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
+  if (await characterTab.isVisible().catch(() => false)) {
+    await characterTab.click();
+  }
   await openCampaignPlayFromAppShell(page, { resyncAuthoritativeState: true });
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
