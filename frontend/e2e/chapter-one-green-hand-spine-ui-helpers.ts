@@ -481,6 +481,19 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
 
+  // River travel can open a kobold ambush before the scavenger interaction is
+  // available.  Resolve the authoritative combat surface first.
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    const combat = await resolveOpenCombatViaUi(page, request, token, characterId, 48);
+    token = combat.token;
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.in_combat, 'Underground River ambush must finish in UI before seal recovery').toBeFalsy();
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+      expectLocation: /Underground River|Podzem/i,
+    });
+  }
+
   const river = await fetchCharacterState(request, token, characterId);
   expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
 
@@ -512,6 +525,19 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     const s = await fetchCharacterState(request, token, characterId);
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  // Returning through the corridor is another playable travel edge and may
+  // spawn a live ambush; do not ask the shrine/report branch to act through it.
+  state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    const combat = await resolveOpenCombatViaUi(page, request, token, characterId, 48);
+    token = combat.token;
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.in_combat, 'Sunken Corridor ambush must finish in UI before shrine report').toBeFalsy();
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+      expectLocation: /Sunken Corridor|Potopen/i,
+    });
+  }
 
   await travelToShrineViaComposer(page);
   state = await fetchCharacterState(request, token, characterId);
