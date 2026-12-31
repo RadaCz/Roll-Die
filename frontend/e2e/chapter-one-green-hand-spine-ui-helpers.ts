@@ -5,11 +5,11 @@
  */
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
-  clearStaleCombatViaUi,
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
+import { resolveOpenCombatViaUi } from './chapter-one-complete-ui-helpers.ts';
 import {
   clickSuggestedChip,
   clickSuggestedChipByInteractionId,
@@ -255,8 +255,11 @@ export async function playGreenHandCampaignSpineToEchoAccept(
 
   let yardState = await fetchCharacterState(request, token, characterId);
   if (yardState.in_combat) {
-    await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
-    await clearStaleCombatViaUi(page, request, token, characterId, 48);
+    // Reuse the bounded live-deck combat driver used by the rest of Chapter
+    // One. It reveals tabbed actions (Attack/Advance/Flee), handles reactions,
+    // and stops with a diagnostic instead of spinning on a stale yard deck.
+    const combat = await resolveOpenCombatViaUi(page, request, token, characterId, 48);
+    token = combat.token;
     yardState = await fetchCharacterState(request, token, characterId);
     expect(yardState.in_combat, 'North Brass Yard ambush must finish in UI before investigate').toBeFalsy();
   }
