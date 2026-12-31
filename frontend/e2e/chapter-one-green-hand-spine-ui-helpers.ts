@@ -5,7 +5,6 @@
  */
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
-  clearStaleCombatViaUi,
   fetchCharacterState,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
@@ -247,20 +246,19 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
   await resolveAbilityChoiceIfPresent(page);
-  let yardState = await fetchCharacterState(request, token, characterId);
-  if (yardState.in_combat) {
-    await clearStaleCombatViaUi(page, request, token, characterId, 10, { exitStrategy: 'leave' });
-    yardState = await fetchCharacterState(request, token, characterId);
-    if (yardState.in_combat) {
-      await clearStaleCombatViaUi(page, request, token, characterId, 14);
-    }
-  }
 
   const clickInvestigateChip = async (pinSkill = false) => {
     if (pinSkill) {
       await pinNextE2eSkillSuccess(request, token, characterId);
     }
     const selector = '[data-interaction-id="brass_yard.investigate"]';
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      if (s.in_combat) return false;
+      const primary = page.locator(`button.suggested-chip${selector}`);
+      if (await primary.first().isVisible().catch(() => false)) return true;
+      return page.getByTestId('suggested-actions-more').isVisible().catch(() => false);
+    }, { timeout: 90_000 }).toBe(true);
     const primary = page.locator(`button.suggested-chip${selector}`);
     if (await primary.first().isVisible().catch(() => false)) {
       const stream = playStreamResponse(page);
@@ -289,18 +287,9 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     await waitForAdventureComposerReady(page);
   };
 
-  const investigateReady = async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    if (s.in_combat) return false;
-    const chip = page.locator('button.suggested-chip[data-interaction-id="brass_yard.investigate"]');
-    return chip.first().isVisible().catch(() => false);
-  };
-
   if (natural) {
-    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await clickInvestigateChip(false);
   } else {
-    await expect.poll(investigateReady, { timeout: 120_000 }).toBe(true);
     await clickInvestigateChip(true);
     await expect.poll(async () => {
       const s = await fetchCharacterState(request, token, characterId);

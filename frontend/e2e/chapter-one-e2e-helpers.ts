@@ -1702,8 +1702,12 @@ export async function clearStaleCombatViaUi(
   options?: { exitStrategy?: 'win' | 'leave' },
 ): Promise<CharacterSnapshot> {
   const exitStrategy = options?.exitStrategy ?? 'win';
-  await syncPlayScreen(page);
   let boot = await fetchCharacterState(request, token, characterId);
+  if (!boot.in_combat) {
+    return boot;
+  }
+  await syncPlayScreen(page);
+  boot = await fetchCharacterState(request, token, characterId);
   if (
     boot.in_combat
     && !(await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false))
@@ -3495,6 +3499,7 @@ const COMBAT_ACTIONS = /combat actions|bojové akce/i;
 export async function syncCombatOrAdventurePlay(page: Page) {
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
   const combatScreen = page.locator('section.combat-screen').first();
+  const combatTurnStatus = page.getByRole('status', { name: /Your turn|Tvůj tah/i });
   // Prefer the already-visible play surface — full reload mid-combat previously hung
   // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
   // NOTE: visible journal / world stage alone does NOT prove React state matches post-fixture
@@ -3503,7 +3508,10 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   if (await combatDeck.isVisible().catch(() => false)) {
     return 'combat' as const;
   }
-  if (await combatScreen.isVisible().catch(() => false)) {
+  if (
+    await combatScreen.isVisible().catch(() => false)
+    || await combatTurnStatus.isVisible().catch(() => false)
+  ) {
     await waitForCombatDeckReady(page).catch(() => undefined);
     return 'combat' as const;
   }
