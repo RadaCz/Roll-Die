@@ -496,17 +496,25 @@ export async function playGreenHandCampaignSpineToEchoAccept(
 
   const river = await fetchCharacterState(request, token, characterId);
   expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
+  const riverAlreadySettled = Boolean(
+    river.quest_flags?.river_brass_scavenge_complete
+    && river.quest_flags?.green_hand_coda_ready,
+  );
 
-  if (natural) {
-    await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
-  } else {
-    await clickSkillChipHarness(
-      /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
-      async () => {
-        const s = await fetchCharacterState(request, token, characterId);
-        return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
-      },
-    );
+  // A river ambush can itself settle the scavenger branch and open Caldus's
+  // coda.  In that authoritative state the Recover chip is intentionally gone.
+  if (!riverAlreadySettled) {
+    if (natural) {
+      await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
+    } else {
+      await clickSkillChipHarness(
+        /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
+        async () => {
+          const s = await fetchCharacterState(request, token, characterId);
+          return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
+        },
+      );
+    }
   }
   state = await fetchCharacterState(request, token, characterId);
   if (natural && !state.quest_flags?.river_brass_scavenge_recovered) {
