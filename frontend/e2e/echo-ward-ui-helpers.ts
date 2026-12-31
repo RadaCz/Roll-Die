@@ -47,22 +47,34 @@ export async function clickSuggestedChip(page: Page, pattern: RegExp) {
   await dismissTurnMomentIfPresent(page);
   const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
   const stream = playStreamResponse(page);
-  if (!(await chip.first().isVisible().catch(() => false))) {
-    const more = page.getByTestId('suggested-actions-more');
-    if (await more.isVisible().catch(() => false)) {
-      await more.click();
-      const dialog = page.getByRole('dialog', { name: /More actions|Další akce/i });
-      await expect(dialog).toBeVisible({ timeout: 10_000 });
-      const overflow = dialog.getByRole('button').filter({ hasText: pattern });
-      await expect(overflow.first()).toBeVisible({ timeout: 45_000 });
-      await overflow.first().click();
+  const tryClickChip = async (target: ReturnType<typeof chip.first>) => {
+    await target.scrollIntoViewIfNeeded().catch(() => undefined);
+    await expect(target).toBeVisible({ timeout: 45_000 });
+    await target.click();
+  };
+  if (await chip.count() > 0) {
+    try {
+      await tryClickChip(chip.first());
       await stream;
       await waitForAdventureComposerReady(page);
       return;
+    } catch {
+      // Horizontal chip scroller can hide primary-row verbs without a More toggle.
     }
   }
-  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
-  await chip.first().click();
+  const more = page.getByTestId('suggested-actions-more');
+  if (await more.isVisible().catch(() => false)) {
+    await more.click();
+    const dialog = page.getByRole('dialog', { name: /More actions|Další akce/i });
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+    const overflow = dialog.getByRole('button').filter({ hasText: pattern });
+    await expect(overflow.first()).toBeVisible({ timeout: 45_000 });
+    await overflow.first().click();
+    await stream;
+    await waitForAdventureComposerReady(page);
+    return;
+  }
+  await tryClickChip(chip.first());
   await stream;
   await waitForAdventureComposerReady(page);
 }
