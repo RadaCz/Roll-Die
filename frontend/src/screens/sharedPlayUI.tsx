@@ -27,7 +27,7 @@ import {
   resolveQuestTravelAction,
   resolveNpcTopicChips,
   explorationClassCapabilityHint,
-  firstSessionPlayHint,
+  firstSessionPlayCoaching,
   scenePrompt,
 } from '../game/gameActions';
 import { scenePackageForCharacter } from '../game/scenePackage';
@@ -639,14 +639,16 @@ export function PlayCoachingStrip({
 }) {
   const { t } = useI18n();
   const levelNotice = bellWardenLevelGateNotice(character, t);
-  const firstHint = events.length === 0 && !character.in_combat
-    ? firstSessionPlayHint(character, t)
+  const firstCoaching = events.length === 0 && !character.in_combat
+    ? firstSessionPlayCoaching(character, t)
     : null;
   const classCapability = explorationClassCapabilityHint(character, t);
   const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
-  const prompt = sceneLine ?? firstHint ?? (suppressScenePrompt ? classCapability : null);
+  const prompt = sceneLine
+    ?? (firstCoaching ? firstCoaching.sceneHint : null)
+    ?? (suppressScenePrompt ? classCapability : null);
   if (!prompt && !levelNotice) return null;
   const showQuestLink = Boolean(
     onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
@@ -657,6 +659,11 @@ export function PlayCoachingStrip({
       role="region"
       aria-label={t('Scene coaching')}
     >
+      {firstCoaching?.classHint ? (
+        <p className="play-coaching-text play-coaching-class-tip" data-testid="play-first-turn-class-hint">
+          {firstCoaching.classHint}
+        </p>
+      ) : null}
       {prompt ? (
         <p
           className="play-coaching-text"

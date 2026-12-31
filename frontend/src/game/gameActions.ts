@@ -2190,38 +2190,54 @@ function classOpeningAbilityHint(
   return null;
 }
 
-/** One short line before the first resolved turn — world-stage hint, not a coaching placeholder. */
-export function firstSessionPlayHint(
+/** First-glance coaching split so class tools and scene direction stay readable on narrow phones. */
+export function firstSessionPlayCoaching(
   character: Character,
   t: (value: string) => string,
-): string | null {
+): { classHint: string | null; sceneHint: string } | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
   const echoCoach = greenHandEchoTransitionCoaching(quests, character.location);
   if (echoCoach) {
-    return t(echoCoach.hint);
+    return { classHint: null, sceneHint: t(echoCoach.hint) };
   }
   const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Sunken Corridor' && !quests.bell_quest_accepted) {
-    const base = t(
-      'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.',
-    );
-    return classHint ? `${classHint} ${base}` : base;
+    return {
+      classHint,
+      sceneHint: t(
+        'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.',
+      ),
+    };
   }
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const panelOffered = (character.scene_package?.interactions ?? []).some(({ interaction_id }) => (
       interaction_id === 'cellar.inspect_panel' || interaction_id.startsWith('cellar.panel_')
     ));
-    const base = t(panelOffered
-      ? 'A sealed stone panel waits in this cellar — choose a class approach or inspect it, then use a travel chip to reach Caldus at the shrine.'
-      : 'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.');
-    return classHint ? `${classHint} ${base}` : base;
+    return {
+      classHint,
+      sceneHint: t(panelOffered
+        ? 'A sealed stone panel waits in this cellar — choose a class approach or inspect it, then use a travel chip to reach Caldus at the shrine.'
+        : 'Survey the cellar when you are ready — tracks, coin, or danger may answer. Travel chips open the way to Caldus at the shrine.'),
+    };
   }
   if (character.location === 'The Whispering Cellar') {
-    const base = t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
-    return classHint ? `${classHint} ${base}` : base;
+    return {
+      classHint,
+      sceneHint: t('Tap a chip or type your action — Czech or English. The rules decide what happens.'),
+    };
   }
-  return t('Use a chip below or describe your action in Czech or English.');
+  return { classHint: null, sceneHint: t('Use a chip below or describe your action in Czech or English.') };
+}
+
+/** One short line before the first resolved turn — world-stage hint, not a coaching placeholder. */
+export function firstSessionPlayHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  const coaching = firstSessionPlayCoaching(character, t);
+  if (!coaching) return null;
+  return coaching.classHint ? `${coaching.classHint} ${coaching.sceneHint}` : coaching.sceneHint;
 }
 
 /** Coaching notice when the Bell Warden quest is active but the hero is under the minimum level. */

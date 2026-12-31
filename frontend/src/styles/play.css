@@ -6876,6 +6876,14 @@
     hyphens: auto;
     line-height: 1.38;
   }
+
+  .play-chapter-foot-coaching .play-coaching-class-tip {
+    margin-bottom: 2px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 88%, var(--text));
+  }
 }
 
 .play-chapter-one-layout .play-character-rail-identity,

@@ -202,7 +202,12 @@ describe('Fantasy Play chrome hierarchy', () => {
       max_hp: 12,
       location: 'The Whispering Cellar',
       quest_flags: {},
-      scene_package: cellarPkg(),
+      scene_package: {
+        ...cellarPkg(),
+        interactions: [
+          { interaction_id: 'cellar.panel_force', label: 'Force', category: 'manipulate' },
+        ],
+      },
     });
     const props: PlayScreenProps = {
       character,
@@ -224,12 +229,15 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
     expect(screen.getByTestId('play-situation-objective-hint')).toBeInTheDocument();
+    expect(screen.getByTestId('play-first-turn-class-hint')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
     const composer = screen.getByPlaceholderText(/Co uděláš\?|What will you do\?/i);
     const footCoaching = screen.getByTestId('play-foot-coaching');
     expect(composer.compareDocumentPosition(footCoaching) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const classHintText = screen.getByTestId('play-first-turn-class-hint').textContent ?? '';
+    expect(classHintText).toMatch(/Bojovník|silou/i);
     const hintText = screen.getByTestId('play-first-turn-hint').textContent ?? '';
-    expect(hintText).toMatch(/prozkoumej sklep|cestovní čipy/i);
+    expect(hintText).toMatch(/prozkoumej sklep|kamennou desku|cestovní čipy/i);
     expect(hintText).toMatch(/svatyni/i);
     expect(hintText).not.toMatch(/follow Travel toward the shrine/i);
     expect(hintText).not.toMatch(/coins or danger —/i);
