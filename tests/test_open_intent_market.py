@@ -126,6 +126,34 @@ def test_lite_generic_ask_bell_routes_to_honor_when_proof_pressed():
     assert recover.normalized_action == "ask Nib about the shrine bell"
 
 
+def test_lite_browse_stall_binds_inspect_not_narrative_only():
+    _, hero = _hero_at_market(bell_quest_accepted=True)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("browse Nib stall", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.inspect_stall"
+    assert proposal.narrative_only is False
+
+
+@pytest.mark.asyncio
+async def test_api_browse_stall_normalized_action_reaches_engine():
+    game, hero = _hero_at_market(bell_quest_accepted=True)
+    flags_before = dict(hero.quest_flags)
+    interpreted = await interpret_player_text(
+        "browse Nib stall",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "market.inspect_stall"
+    result, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert result.state_changed is True
+    assert hero.quest_flags != flags_before or result.events
+
+
 @pytest.mark.parametrize(
     "phrase,skill,interaction_id",
     [

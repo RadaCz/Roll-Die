@@ -48,6 +48,8 @@ def _hero_at_corridor(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Přiložím ucho k vodě.", "listen_water"),
         ("I listen to the water.", "listen_water"),
         ("I put my ear to the waterway.", "listen_water"),
+        ("peek at the water", "listen_water"),
+        ("glance into the water", "listen_water"),
         ("Poslouchám, jestli se blíží stalker.", "stalker"),
         ("Naslouchám nebezpečí ve vodě.", "stalker"),
         ("I listen for the waterway stalker.", "stalker"),
@@ -79,6 +81,23 @@ def test_classify_corridor_approaches_cs_en(phrase, approach):
     assert classify_corridor_approach(phrase) == approach
 
 
+@pytest.mark.parametrize(
+    "phrase,language,interaction_id",
+    [
+        ("prohlédnout si mokrý kámen", "cs", "explore.survey"),
+        ("glance at the rope", "en", "explore.survey"),
+        ("Study the wet stone in the corridor", "en", "explore.survey"),
+    ],
+)
+def test_lite_maps_corridor_ambient_look_to_survey(phrase, language, interaction_id):
+    _, hero = _hero_at_corridor()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.narrative_only
+
+
 def test_lite_maps_corridor_listen_and_tracks_before_warning():
     _, hero = _hero_at_corridor()
     pkg = build_scene_package(hero)
@@ -87,6 +106,11 @@ def test_lite_maps_corridor_listen_and_tracks_before_warning():
     assert listen is not None
     assert listen.interaction_id == "corridor.listen_water"
     assert listen.needs_clarification is False
+
+    peek = lite_interpret("peek at the water", pkg, language="en")
+    assert peek is not None
+    assert peek.interaction_id == "corridor.listen_water"
+    assert not peek.narrative_only
 
     tracks = lite_interpret("I'll inspect the wet footprints.", pkg, language="en")
     assert tracks is not None

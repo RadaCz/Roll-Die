@@ -51,6 +51,8 @@ def test_natural_altar_take_binds(phrase, language):
         ("leave the offering undisturbed", "en"),
         ("respect the altar", "en"),
         ("respect the offering bowl", "en"),
+        ("kneel at the altar", "en"),
+        ("Kleknu u oltáře", "cs"),
         ("Nechám obětinu na pokoji", "cs"),
         ("Nechám obětinu", "cs"),
         ("Respektuji misku", "cs"),

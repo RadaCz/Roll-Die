@@ -66,6 +66,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:zvon|bell|shrine bell)",
                 re.I,
             ),
+            re.compile(
+                r"(?:look|examine|inspect|study|prohléd|prohled|podívat|podivat).{0,32}"
+                r"(?:at |na )?(?:the )?(?:bell rope|bell|shrine bell|zvon|lano zvonu)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:ring|zvonit|rozezvo\w*).{0,32}(?:the )?(?:bell|zvon|shrine bell)",
+                re.I,
+            ),
         ),
     ),
     (
@@ -495,6 +504,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"nesáhnu|nesahnu|nedotknu)."
                 r"{0,40}(?:the\s+)?(?:offering|ob[eě]tin|ob[eě]t|"
                 r"misku|mísy|misy|oltá[rř]|oltar|bowl|altar)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kneel|klek\w*|bow|poklekn\w*).{0,32}(?:at |u |before )?"
+                r"(?:the )?(?:altar|olt[aá]ř?\w*|shrine|svatyn\w*)",
                 re.I,
             ),
         ),

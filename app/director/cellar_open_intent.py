@@ -20,7 +20,7 @@ PANEL_OBJECT_ID = "cellar_stone_panel"
 _CELLAR_SEARCH_VERB_RE = (
     r"(?:\bsearch\b|\binspect\b|\bexamine\b|"
     r"prohled\w*|prohlédn\w*|prohlíž\w*|"
-    r"\blook\b|zkoum\w*|\bbehind\b|\bza\b)"
+    r"\blook\b|koukn\w*|zkoum\w*|\bbehind\b|\bza\b)"
 )
 _CELLAR_WINE_FURNITURE_RE = (
     r"(?:\bwine\b|\bvín\w*|\bvin\b|"

@@ -214,6 +214,7 @@ def test_cellar_dismantle_stays_craft():
         "inspect the wine bottles",
         "prohledat regál s vínem",
         "search behind the wine barrels",
+        "kouknu na víno",
     ],
 )
 def test_lite_maps_cellar_furniture_search_to_survey(phrase):

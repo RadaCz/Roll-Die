@@ -27,6 +27,25 @@ def _ui_ids(pkg) -> set[str]:
 
 
 @pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("look at the bell rope", "shrine.talk_caldus_bell"),
+        ("ring the bell", "shrine.talk_caldus_bell"),
+        ("Prohlédnu provaz zvonu", "shrine.talk_caldus_bell"),
+    ],
+)
+def test_fresh_shrine_unauthored_bell_look_maps_to_caldus_quest(phrase, interaction_id):
+    _, hero = _hero(SHRINE)
+    pkg = build_scene_package(hero)
+    assert interaction_id in _ids(pkg)
+    lang = "cs" if any(c in phrase for c in "ěščřžýáíéúůďťň") else "en"
+    proposal = lite_interpret(phrase, pkg, language=lang)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
     "phrase",
     [
         "talk to Caldus",

@@ -43,8 +43,19 @@ _FOLLOW_TRACKS_RE = re.compile(
 
 _LISTEN_WATER_RE = re.compile(
     r"(?:listen.{0,32}water|ear.{0,24}water|hear.{0,24}water|"
+    r"peek.{0,32}(?:at |into )?water|glance.{0,32}water|look.{0,32}(?:at |into )?water|"
     r"poslouch.{0,32}vod|ucho.{0,24}vod|naslouch.{0,32}vod|"
-    r"poslechni.{0,24}vod|slyš.{0,24}vod)",
+    r"poslechni.{0,24}vod|slyš.{0,24}vod|"
+    r"nahléd\w*|nahled\w*.{0,24}vod|koukn\w*.{0,24}vod)",
+    re.I,
+)
+
+_CORRIDOR_AMBIENT_SURVEY_RE = re.compile(
+    r"(?:prohlédn\w*|prohlíž\w*|prohl[eé]d\w*|inspect|examine|study|look around|"
+    r"peek|glance|koukn\w*|podívat\w*|podivat\w*).{0,48}"
+    r"(?:wet stone|mokr\w*\s+kámen\w*|mokr\w*\s+kamen\w*|flooded corridor|"
+    r"old rope|star\w*\s+provaz|provaz\w*|the rope)|"
+    r"(?:rope|provaz).{0,24}(?:old|star\w*)",
     re.I,
 )
 
@@ -234,6 +245,17 @@ def corridor_open_intent_proposal(
 
     approach = classify_corridor_approach(text)
     if approach is None:
+        folded = _fold(text)
+        if _CORRIDOR_AMBIENT_SURVEY_RE.search(folded):
+            interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+            row = interactions.get("explore.survey")
+            if row:
+                return StructuredActionProposal(
+                    interaction_id=row["interaction_id"],
+                    normalized_action=row.get("suggested_action_text") or f"search {CORRIDOR}",
+                    intent_kind="explore",
+                    confidence=0.82,
+                )
         return None
 
     cs = language == "cs"
