@@ -335,30 +335,36 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.broken_moon_sera_exposed);
   };
-  if (natural) {
-    await clickChallenge(
-      /Investigate crate|Investigate|Vyšetři|crate seals/i,
-      crateSealsExposed,
-    );
-    state = await fetchCharacterState(request, token, characterId);
-    if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
-      await submitNaturalAction('investigate the crate seals');
-      try {
-        await expect.poll(crateSealsExposed, { timeout: FIRST_NATURAL_SKILL_POLL_MS }).toBe(true);
-      } catch {
-        // Natural retries exhausted — coin path closes the pier without a shrine report leg.
+  state = await fetchCharacterState(request, token, characterId);
+  // A Wharf ambush can resolve Sera's crate directly.  In that branch the
+  // backend has already completed the objective and intentionally removes the
+  // investigate chip; do not ask the UI to perform a stale second action.
+  if (!state.quest_flags?.broken_moon_wharf_complete) {
+    if (natural) {
+      await clickChallenge(
+        /Investigate crate|Investigate|Vyšetři|crate seals/i,
+        crateSealsExposed,
+      );
+      state = await fetchCharacterState(request, token, characterId);
+      if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
+        await submitNaturalAction('investigate the crate seals');
+        try {
+          await expect.poll(crateSealsExposed, { timeout: FIRST_NATURAL_SKILL_POLL_MS }).toBe(true);
+        } catch {
+          // Natural retries exhausted — coin path closes the pier without a shrine report leg.
+        }
       }
+      state = await fetchCharacterState(request, token, characterId);
+      if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
+        await submitNaturalAction('pay Sera crate hush gold');
+      }
+    } else {
+      await clickSkillChipHarness(
+        /Investigate crate|Investigate|Vyšetři|crate seals/i,
+        crateSealsExposed,
+        120_000,
+      );
     }
-    state = await fetchCharacterState(request, token, characterId);
-    if (!state.quest_flags?.broken_moon_sera_exposed && !state.quest_flags?.broken_moon_wharf_complete) {
-      await submitNaturalAction('pay Sera crate hush gold');
-    }
-  } else {
-    await clickSkillChipHarness(
-      /Investigate crate|Investigate|Vyšetři|crate seals/i,
-      crateSealsExposed,
-      120_000,
-    );
   }
 
   state = await fetchCharacterState(request, token, characterId);
