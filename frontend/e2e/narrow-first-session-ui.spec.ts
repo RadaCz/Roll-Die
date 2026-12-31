@@ -157,7 +157,9 @@ for (const width of WIDTHS) {
     await homeTab.click();
     await expect(page.getByText(/Pokračuj tam, kde jsi skončil/i)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('overview-hero-vitals')).toBeVisible();
-    await expect(page.getByTestId('overview-objective-location')).toContainText(/Cíl úkolu: tady|Quest focus: here/i);
+    await expect(page.getByTestId('overview-objective-location')).toContainText(
+      /Jsi na správném místě|You are at the right location/i,
+    );
     const homeResumeShot = prScreenshotPath(PR_SHOT_DIR, `ac15-home-resume-${width}px.png`);
     if (homeResumeShot) {
       await page.screenshot({ path: homeResumeShot, fullPage: true });

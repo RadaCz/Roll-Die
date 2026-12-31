@@ -247,8 +247,8 @@ export function HomeScreen({
                 {questTimeline.active.location ? (
                   <p className="home-resume-goal-place" data-testid="overview-objective-location">
                     {character.location === questTimeline.active.location
-                      ? t('Quest focus: here')
-                      : `${t('Head toward')}: ${displayLocation(questTimeline.active.location, locale)}`}
+                      ? t('You are at the right location.')
+                      : `${t('Head to')}: ${displayLocation(questTimeline.active.location, locale)}`}
                   </p>
                 ) : null}
               </div>
