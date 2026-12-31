@@ -33,6 +33,7 @@ import {
   resolveAbilityChoiceIfPresent,
   openMap,
   refreshAdventureUiAfterFixtureMutation,
+  reviveIfFallen,
   settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
   waitForCombatDeckReady,
@@ -950,7 +951,22 @@ export async function resolveOpenCombatViaUi(
       await dismissTurnMomentIfPresent(page);
       return { token: activeToken, completedChapter: false };
     }
-    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+    if ((state.hp ?? 1) <= 0) {
+      // The engine can keep the combat flag until the defeat transition is
+      // acknowledged.  Dismiss the visible outcome and use the same revive
+      // endpoint as the existing safe-hub recovery path instead of returning
+      // with an authoritative in_combat=true snapshot.
+      await dismissTurnMomentIfPresent(page);
+      await reviveIfFallen(request, activeToken, characterId, { mvpDefeatLongRest: false });
+      const recovered = await fetchCharacterState(request, activeToken, characterId);
+      if (!recovered.in_combat) {
+        await dismissTurnMomentIfPresent(page);
+        return { token: activeToken, completedChapter: false };
+      }
+      continue;
+    }
+    if (isMvpCombatDefeatRecovery(state)) {
+      await dismissTurnMomentIfPresent(page);
       return { token: activeToken, completedChapter: false };
     }
 

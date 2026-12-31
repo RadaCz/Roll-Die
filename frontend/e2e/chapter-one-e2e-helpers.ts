@@ -3641,6 +3641,15 @@ async function syncPlayScreenUnlessCombatVisible(page: Page, inCombatHint = fals
  * avoids a blind reload that can interrupt a live stream or combat turn.
  */
 async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' | 'adventure'> {
+  // Turn-moment overlays are modal by design.  A defeat/victory card can still
+  // be painted while a fixture mutation has already made the navigation chrome
+  // visible; clicking Character through it times out even though the button is
+  // otherwise actionable.  Resolve the player-facing moment first, then use
+  // the normal Character → Campaign recovery path.
+  const turnMoment = page.locator('.turn-moment-overlay').first();
+  if (await turnMoment.isVisible().catch(() => false)) {
+    await dismissTurnMomentIfPresent(page);
+  }
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await expect(nav).toBeVisible({ timeout: 15_000 });
   const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
