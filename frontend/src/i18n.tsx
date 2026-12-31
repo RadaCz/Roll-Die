@@ -3188,8 +3188,6 @@ const cs: Record<string, string> = {
   'CURRENT OBJECTIVE': 'AKTUÁLNÍ CÍL',
   'What next?': 'Co dál?',
   'Still open': 'Stále otevřené',
-  'Quest focus: here': 'Cíl úkolu: tady',
-  'Head toward': 'Směr',
   'They remember': 'Pamatují si',
   'Find out what happened to the shrine bell': 'Zjisti, co se stalo se chrámovým zvonem',
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
