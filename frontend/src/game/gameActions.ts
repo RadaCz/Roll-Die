@@ -427,81 +427,6 @@ export function preferredBanditSocialAction(character: Character): string {
   return 'bluff the bandit captain';
 }
 
-/** Moonbroken Landing first survey — mirrors engine `preferred_landing_survey_action`. */
-export function preferredLandingSurveyAction(character: Character): string {
-  const klass = String(character.character_class || '').toLowerCase();
-  const skills = new Set(character.skill_proficiencies ?? []);
-  if (klass === 'rogue') {
-    if (skills.has('Stealth')) return 'scout the landing from shadow for green-hand chalk';
-    return 'spot the green-hand chalk trail along the pier';
-  }
-  if (klass === 'fighter') return 'scan the pier for ambush positions';
-  if (klass === 'cleric') {
-    if (skills.has('Religion')) return 'read the desecrated shrine bells on the false toll';
-    return 'survey the landing for sacrilegious toll marks';
-  }
-  if (klass === 'wizard') {
-    if (skills.has('Arcana')) return 'study the arcane chalk brand on the toll booth';
-    return 'study the ferry chalk for stolen shrine resonance';
-  }
-  if (skills.has('Investigation')) return 'survey the landing for false toll marks';
-  return 'survey the area';
-}
-
-/** Moonbroken Rell social chip — mirrors engine `preferred_landing_persuade_rell_action`. */
-export function preferredLandingPersuadeRellAction(character: Character): string {
-  const klass = String(character.character_class || '').toLowerCase();
-  const skills = new Set(character.skill_proficiencies ?? []);
-  if (klass === 'fighter') return 'intimidate Rell to drop the false toll';
-  if (klass === 'rogue') return 'bluff Rell to drop the false toll';
-  if (klass === 'cleric') return 'persuade Rell to drop the false toll';
-  if (klass === 'wizard') {
-    if (skills.has('Deception')) return 'bluff Rell to drop the false toll';
-    return 'persuade Rell to drop the false toll';
-  }
-  if (skills.has('Intimidation')) return 'intimidate Rell to drop the false toll';
-  if (skills.has('Deception')) return 'bluff Rell to drop the false toll';
-  if (skills.has('Persuasion')) return 'persuade Rell to drop the false toll';
-  return 'persuade Rell to drop the toll';
-}
-
-/** Soft Ledger read — mirrors engine `preferred_soft_ledger_read_action`. */
-export function preferredSoftLedgerReadAction(character: Character): string {
-  const klass = String(character.character_class || '').toLowerCase();
-  const skills = new Set(character.skill_proficiencies ?? []);
-  if (klass === 'rogue') {
-    if (skills.has('Investigation')) return 'trace forged courier routes in the soft ledger';
-    return 'pick out green-hand chalk routes in the soft ledger';
-  }
-  if (klass === 'fighter') return 'inspect the soft ledger for ambush tells';
-  if (klass === 'cleric') {
-    if (skills.has('Religion')) return 'read desecrated shrine brass tallies in the soft ledger';
-    return 'read sacrilegious tallies in the soft ledger';
-  }
-  if (klass === 'wizard') {
-    if (skills.has('Arcana')) return 'study the arcane cipher in the soft ledger';
-    return 'study stolen shrine resonance in the soft ledger';
-  }
-  return 'read the soft ledger';
-}
-
-/** North Brass Yard manifests — mirrors engine `preferred_brass_yard_investigate_action`. */
-export function preferredBrassYardInvestigateAction(character: Character): string {
-  const klass = String(character.character_class || '').toLowerCase();
-  const skills = new Set(character.skill_proficiencies ?? []);
-  if (klass === 'rogue') return 'pick through the brass manifests for hidden fence marks';
-  if (klass === 'fighter') return 'inspect the brass manifests for green-hand ambush positions';
-  if (klass === 'cleric') {
-    if (skills.has('Religion')) return 'read sacrilegious brass tallies on the manifests';
-    return 'read desecrated shrine marks on the brass manifests';
-  }
-  if (klass === 'wizard') {
-    if (skills.has('Arcana')) return 'study arcane fence marks on the brass manifests';
-    return 'study the brass manifests for stolen shrine resonance';
-  }
-  return 'investigate the brass manifests';
-}
-
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -1879,28 +1804,6 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   if (key === 'bandit.bluff_captain' && !flags.bandit_social_challenge_done) {
     const preferred = preferredBanditSocialAction(character).toLowerCase();
     if (preferred && (chip.action ?? '').toLowerCase() === preferred) return 921;
-  }
-  const chipActionFold = (chip.action ?? chip.key).toLowerCase();
-  if (key === 'landing.survey' && chipActionFold === preferredLandingSurveyAction(character).toLowerCase()) {
-    return 922;
-  }
-  if (
-    key === 'landing.persuade_rell'
-    && chipActionFold === preferredLandingPersuadeRellAction(character).toLowerCase()
-  ) {
-    return 921;
-  }
-  if (
-    key === 'soft_ledger.read'
-    && chipActionFold === preferredSoftLedgerReadAction(character).toLowerCase()
-  ) {
-    return 922;
-  }
-  if (
-    key === 'brass_yard.investigate'
-    && chipActionFold === preferredBrassYardInvestigateAction(character).toLowerCase()
-  ) {
-    return 921;
   }
   const flagsBellPayoff = criminalContactBellPayoffActive(flags);
   if (flagsBellPayoff && nextNibBellApproachChipKey(character) === key) return 922;
