@@ -9,8 +9,10 @@ import {
   explorationClassCapabilityHint,
   playActionChips,
   preferredBanditSocialAction,
+  preferredBrassYardInvestigateAction,
   preferredLandingPersuadeRellAction,
   preferredLandingSurveyAction,
+  preferredSoftLedgerReadAction,
   preferredCryptRelicStudyAction,
   resolveBanditCampChips,
   resolveCryptRelicChips,
@@ -2792,6 +2794,45 @@ describe('playActionChips quest priority contract', () => {
     };
     expect(preferredLandingPersuadeRellAction(fighter)).toMatch(/intimidate/i);
     expect(scoreClassCapabilityChip(fighter, persuade)).toBe(921);
+  });
+
+  it('boosts Soft Ledger read and Brass Yard investigate class chips', () => {
+    const wizard = stub({
+      character_class: 'wizard',
+      location: 'The Soft Ledger Cut',
+      skill_proficiencies: ['Arcana', 'Investigation'],
+      quest_flags: { green_hand_courier_met: true },
+    });
+    const ledgerRead = {
+      key: 'soft_ledger.read',
+      action: preferredSoftLedgerReadAction(wizard),
+      label: 'Read ledger',
+      afford: true,
+    };
+    const genericLedger = {
+      key: 'soft_ledger.read',
+      action: 'read the soft ledger',
+      label: 'Read ledger',
+      afford: true,
+    };
+    expect(preferredSoftLedgerReadAction(wizard)).toMatch(/cipher/i);
+    expect(scoreClassCapabilityChip(wizard, ledgerRead)).toBe(922);
+    expect(scoreClassCapabilityChip(wizard, genericLedger)).toBe(0);
+
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The North Brass Yard',
+      skill_proficiencies: ['Stealth', 'Investigation'],
+      quest_flags: { green_hand_north_yard_known: true },
+    });
+    const investigate = {
+      key: 'brass_yard.investigate',
+      action: preferredBrassYardInvestigateAction(rogue),
+      label: 'Investigate',
+      afford: true,
+    };
+    expect(preferredBrassYardInvestigateAction(rogue)).toMatch(/hidden/i);
+    expect(scoreClassCapabilityChip(rogue, investigate)).toBe(921);
   });
 
   it('coaches the unresolved wounded-runner choice before captain tactics', () => {

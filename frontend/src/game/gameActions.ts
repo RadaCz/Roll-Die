@@ -465,6 +465,43 @@ export function preferredLandingPersuadeRellAction(character: Character): string
   return 'persuade Rell to drop the toll';
 }
 
+/** Soft Ledger read — mirrors engine `preferred_soft_ledger_read_action`. */
+export function preferredSoftLedgerReadAction(character: Character): string {
+  const klass = String(character.character_class || '').toLowerCase();
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (klass === 'rogue') {
+    if (skills.has('Investigation')) return 'trace forged courier routes in the soft ledger';
+    return 'pick out green-hand chalk routes in the soft ledger';
+  }
+  if (klass === 'fighter') return 'inspect the soft ledger for ambush tells';
+  if (klass === 'cleric') {
+    if (skills.has('Religion')) return 'read desecrated shrine brass tallies in the soft ledger';
+    return 'read sacrilegious tallies in the soft ledger';
+  }
+  if (klass === 'wizard') {
+    if (skills.has('Arcana')) return 'study the arcane cipher in the soft ledger';
+    return 'study stolen shrine resonance in the soft ledger';
+  }
+  return 'read the soft ledger';
+}
+
+/** North Brass Yard manifests — mirrors engine `preferred_brass_yard_investigate_action`. */
+export function preferredBrassYardInvestigateAction(character: Character): string {
+  const klass = String(character.character_class || '').toLowerCase();
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (klass === 'rogue') return 'pick through the brass manifests for hidden fence marks';
+  if (klass === 'fighter') return 'inspect the brass manifests for green-hand ambush positions';
+  if (klass === 'cleric') {
+    if (skills.has('Religion')) return 'read sacrilegious brass tallies on the manifests';
+    return 'read desecrated shrine marks on the brass manifests';
+  }
+  if (klass === 'wizard') {
+    if (skills.has('Arcana')) return 'study arcane fence marks on the brass manifests';
+    return 'study the brass manifests for stolen shrine resonance';
+  }
+  return 'investigate the brass manifests';
+}
+
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -1817,6 +1854,18 @@ export function scoreClassCapabilityChip(character: Character, chip: PlayActionC
   if (
     key === 'landing.persuade_rell'
     && chipActionFold === preferredLandingPersuadeRellAction(character).toLowerCase()
+  ) {
+    return 921;
+  }
+  if (
+    key === 'soft_ledger.read'
+    && chipActionFold === preferredSoftLedgerReadAction(character).toLowerCase()
+  ) {
+    return 922;
+  }
+  if (
+    key === 'brass_yard.investigate'
+    && chipActionFold === preferredBrassYardInvestigateAction(character).toLowerCase()
   ) {
     return 921;
   }
