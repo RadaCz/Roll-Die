@@ -878,7 +878,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             silt_ledger_report_eligible,
             waterway_gossip_seal_pending,
         )
-        from app.engine.waterway_silt_breach import breach_needs_caldus_naming
+        from app.engine.waterway_silt_breach import (
+            breach_needs_caldus_naming,
+            breach_report_pending,
+        )
 
         if waterway_gossip_seal_pending(flags):
             out.append(
@@ -903,6 +906,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             not quest_talk_pending
             and not silt_ledger_report_eligible(flags)
             and not breach_needs_caldus_naming(flags)
+            and not breach_report_pending(flags)
         ):
             out.append(
                 interaction_to_dict(
@@ -5474,6 +5478,10 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
 
 _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "return the shrine bell to Caldus": ("shrine.return_bell", "Return the shrine bell"),
+    "tell Caldus how you quelled the ferry silt breach": (
+        "shrine.report_silt_breach_quelled",
+        "Tell Caldus the ferry is quiet",
+    ),
     "ask Caldus about the kobold threat under the ferry stones": (
         "shrine.ask_silt_breach_threat",
         "Ask Caldus about the ferry threat",
@@ -5730,6 +5738,7 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
         waterway_gossip_seal_pending,
     )
     from app.engine.waterway_silt_breach import (
+        breach_report_pending,
         breach_needs_river_resolution,
         breach_needs_scout,
     )
@@ -5762,6 +5771,13 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
             "river.hush_silt_breach",
             "river.ward_silt_breach",
             "river.fight_silt_breach",
+        }:
+            return 110
+    if breach_report_pending(flags):
+        if interaction_id in {
+            "river.travel_shrine_breach_report",
+            "travel.to_shrine_of_the_forgotten",
+            "shrine.report_silt_breach_quelled",
         }:
             return 110
     return None

@@ -112,6 +112,23 @@ def test_ferry_breach_scouting_promotes_the_real_river_action():
     assert river["river.scout_silt_breach"]["priority"] == 110
 
 
+def test_ferry_breach_resolution_promotes_report_back_to_caldus():
+    """After the nest sleeps, the route home and shrine report stay primary."""
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+    )
+    hero.location = "The Underground River"
+    river = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert river["river.travel_shrine_breach_report"]["priority"] == 110
+
+    hero.location = "The Shrine of the Forgotten"
+    shrine = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert shrine["shrine.report_silt_breach_quelled"]["priority"] == 100
+    assert "shrine.speak_caldus" not in shrine
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,
