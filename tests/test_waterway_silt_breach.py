@@ -197,6 +197,37 @@ def test_scene_package_shows_ward_chip_for_bound_post_scout():
     assert "river.bargain_silt_breach" in ids
 
 
+def test_scene_package_explains_every_silt_breach_choice_before_commitment():
+    from app.director.scene_package import build_scene_package
+
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["silt_heart_echo_memory"] = True
+    hero.location = "The Underground River"
+
+    interactions = {
+        row["interaction_id"]: row
+        for row in (build_scene_package(hero) or {}).get("interactions", [])
+    }
+    for interaction_id in (
+        "river.bargain_silt_breach",
+        "river.pay_silt_breach",
+        "river.ward_silt_breach",
+        "river.hush_silt_breach",
+        "river.fight_silt_breach",
+    ):
+        assert interactions[interaction_id].get("outcomes_summary"), interaction_id
+    assert "7 gp" in interactions["river.bargain_silt_breach"]["outcomes_summary"]
+    assert "14 gp" in interactions["river.pay_silt_breach"]["outcomes_summary"]
+    assert "real kobold fight" in interactions["river.fight_silt_breach"]["outcomes_summary"]
+
+
 def test_ward_silt_breach_religion_completes_without_coin(monkeypatch):
     from app.engine.waterway_silt_breach import (
         FLAG_BREACH_COMPLETE,

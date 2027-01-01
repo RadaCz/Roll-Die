@@ -792,6 +792,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
     from app.engine.waterway_silt_breach import (
         FLAG_INVENT_SCHEME_DONE,
         FLAG_POST_BRASS_BUYERS_READ,
+        breach_payoff_gp,
         breach_report_pending,
         ferry_standing_pending,
         silt_breach_eligible,
@@ -1101,6 +1102,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                             ],
                         },
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary=(
+                            "Persuasion check; success earns 7 gp and quiets the crossing, "
+                            "failure leaves pay, hush, or steel."
+                        ),
                     )
                 )
             out.append(
@@ -1115,6 +1120,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                         "quest_flags_absent": ["waterway_silt_breach_complete"],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        f"Costs {breach_payoff_gp(flags)} gp; paying quiets the tunnel "
+                        "and completes the breach."
+                    ),
                 )
             )
             if breach_hush_available(flags):
@@ -1145,6 +1154,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                         "quest_flags_absent": ["waterway_silt_breach_complete"],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
+                    outcomes_summary=(
+                        "Starts a real kobold fight; victory clears the breach, "
+                        "while defeat or retreat leaves it active."
+                    ),
                 )
             )
         out.append(

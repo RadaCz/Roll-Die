@@ -528,6 +528,54 @@ describe('AdventureSceneContext', () => {
     expect(root).toHaveTextContent(/zranění za 1k6/i);
   });
 
+  it('shows the silt-breach bargain, price, and fight stakes in Czech', () => {
+    const character = characterStub({
+      id: 'river-silt-breach-readout',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Underground River',
+      scene_package: {
+        ...cellarPkg(),
+        scene_id: 'the_underground_river.silt-breach',
+        location_id: 'The Underground River',
+        interactions: [
+          {
+            interaction_id: 'river.bargain_silt_breach',
+            label: 'Bargain with the tunnel kobolds',
+            category: 'talk',
+            suggested_action_text: 'negotiate with the kobolds about the silt breach',
+            outcomes_summary: 'Persuasion check; success earns 7 gp and quiets the crossing, failure leaves pay, hush, or steel.',
+          },
+          {
+            interaction_id: 'river.pay_silt_breach',
+            label: 'Pay off the tunnel kobolds',
+            category: 'talk',
+            suggested_action_text: 'pay off the kobolds at the silt breach',
+            outcomes_summary: 'Costs 14 gp; paying quiets the tunnel and completes the breach.',
+          },
+          {
+            interaction_id: 'river.fight_silt_breach',
+            label: 'Fight the tunnel kobolds',
+            category: 'combat',
+            suggested_action_text: 'attack the kobolds at the silt breach',
+            outcomes_summary: 'Starts a real kobold fight; victory clears the breach, while defeat or retreat leaves it active.',
+          },
+        ],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={vi.fn()} />);
+
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveTextContent('Smlouvej s koboldy v tunelu');
+    expect(approaches).toHaveTextContent('Vyplať koboldy v tunelu');
+    expect(approaches).toHaveTextContent('Bojuj s koboldy v tunelu');
+    expect(approaches).toHaveTextContent(/7 zl.*utiší přechod/i);
+    expect(approaches).toHaveTextContent(/Stojí 14 zl.*uzavře průlom/i);
+    expect(approaches).toHaveTextContent(/skutečný boj s koboldy.*porážka nebo ústup/i);
+    expect(approaches).not.toHaveTextContent(/Persuasion|Costs|Starts a real|gp/);
+  });
+
   it.each([
     {
       locale: 'en' as const,

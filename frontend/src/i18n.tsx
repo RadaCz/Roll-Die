@@ -781,6 +781,16 @@ const cs: Record<string, string> = {
   'Return to the Shrine of the Forgotten with the wet brass chalk scrap — Caldus must burn the rumor line before pilgrims pay fence tax again.':
     'Vrať se do Svatyně zapomenutých s útržkem mokré mosazné křídy — Caldus musí spálit řádek fámy, než poutníci znovu zaplatí plotovou daň.',
   'Scout the ferry silt breach': 'Prozkoumej bahenní průlom u přívozu',
+  'Persuasion check; success earns 7 gp and quiets the crossing, failure leaves pay, hush, or steel.':
+    'Hod na Přesvědčování; úspěch vynese 7 zl a utiší přechod, neúspěch nechá volbu zaplatit, utišit, nebo bojovat.',
+  'Costs 14 gp; paying quiets the tunnel and completes the breach.':
+    'Stojí 14 zl; zaplacení utiší tunel a uzavře průlom.',
+  'Costs 8 gp; paying quiets the tunnel and completes the breach.':
+    'Stojí 8 zl; zaplacení utiší tunel a uzavře průlom.',
+  'Costs 20 gp; paying quiets the tunnel and completes the breach.':
+    'Stojí 20 zl; zaplacení utiší tunel a uzavře průlom.',
+  'Starts a real kobold fight; victory clears the breach, while defeat or retreat leaves it active.':
+    'Začne skutečný boj s koboldy; vítězství průlom vyčistí, porážka nebo ústup ho nechá aktivní.',
   'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.':
     'Dojdi k Podzemní řece — naslouchej nebo hledej pod přívozním řetězem koboldí tunel, který spálená křída odhalila.',
   'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed. Bound Echo memory — listen for the silt heartbeat (Religion check, softer DC).':
