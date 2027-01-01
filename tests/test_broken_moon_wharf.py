@@ -146,6 +146,20 @@ def test_buy_crate_hush_completes_wharf():
     assert main_quest_step_id(hero.quest_flags) == "green_hand_camp_fallout_complete"
 
 
+def test_wharf_fight_chip_starts_sera_combat():
+    game = GameEngine(random.Random(12))
+    hero = _wharf_ready(game)
+
+    result, monster = game.resolve_action(hero, "attack Sera", None)
+
+    assert result.state_changed
+    assert hero.in_combat
+    assert hero.quest_flags.get("broken_moon_wharf_fight_engaged")
+    assert monster is not None
+    assert monster.template_key == "bandit"
+    assert any("fight" in line.casefold() for line in result.events)
+
+
 def test_heat_path_ambushes_on_wharf_arrival():
     game = GameEngine(random.Random(7))
     hero = _wharf_ready(game, heat=True)

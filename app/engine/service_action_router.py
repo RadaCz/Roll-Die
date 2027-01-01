@@ -804,6 +804,22 @@ class ActionRouter:
             if camp_fallout_fight is not None:
                 return camp_fallout_fight
 
+            # Green Hand's earlier authored fights use named NPCs rather than
+            # encounter catalog keys ("attack Sera" / "attack Vex").  Route
+            # those story beats before the generic parser gives the player a
+            # targetless-enemy rejection for the same reason as Camp fallout.
+            from .broken_moon_wharf import try_fight_sera
+
+            wharf_fight = try_fight_sera(character, action, self._engine)
+            if wharf_fight is not None:
+                return wharf_fight
+
+            from .green_hand_brass_yard import try_fight_vex
+
+            yard_fight = try_fight_vex(character, action, self._engine)
+            if yard_fight is not None:
+                return yard_fight
+
             from .silt_heart_echo import try_silt_heart_echo
 
             silt_fight = try_silt_heart_echo(self._engine, character, action, monster)

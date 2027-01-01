@@ -120,6 +120,28 @@ def test_inquire_fight_vex_does_not_start_combat():
     assert "attacking or challenging him" in joined.casefold()
 
 
+def test_yard_fight_chip_starts_vex_combat():
+    game = GameEngine(random.Random(13))
+    hero = game.create_character(1, "Enforcer", "human", "fighter")
+    hero.level = 3
+    hero.location = BRASS_YARD
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_NORTH_YARD_KNOWN: True,
+        FLAG_CUSTOMER_RATE: True,
+        FLAG_NAMED_FENCE: True,
+    }
+
+    result, monster = game.resolve_action(hero, "attack Vex", None)
+
+    assert result.state_changed
+    assert hero.in_combat
+    assert hero.quest_flags.get(FLAG_YARD_FIGHT_ENGAGED)
+    assert monster is not None
+    assert monster.template_key == "hobgoblin"
+    assert any("fight" in line.casefold() for line in result.events)
+
+
 def test_inquire_fight_vex_class_hint_rogue():
     game = GameEngine(random.Random(86))
     hero = game.create_character(1, "Scout", "human", "rogue")
