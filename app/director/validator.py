@@ -289,4 +289,5 @@ def validate_proposal(
         narrative_hint=proposal.narrative_hint,
         unsupported=proposal.unsupported,
         unsupported_message=proposal.unsupported_message,
+        clarify_options=proposal.clarify_options,
     )

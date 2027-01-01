@@ -86,6 +86,37 @@ def test_lite_bare_travel_asks_for_destination():
 
 
 @pytest.mark.parametrize(
+    ("phrase", "language", "expected_id"),
+    [
+        ("what should I do?", "en", "cellar.panel_force"),
+        ("where should I go next?", "en", "travel.to_sunken_corridor"),
+        ("co mám dělat?", "cs", "cellar.panel_force"),
+        ("kam mám jít?", "cs", "travel.to_sunken_corridor"),
+    ],
+)
+def test_orientation_question_returns_live_scene_choices_without_committing(
+    phrase: str, language: str, expected_id: str,
+):
+    _, hero = _hero("The Whispering Cellar")
+    before = (hero.location, dict(hero.quest_flags), hero.turn_count)
+    proposal = lite_interpret(
+        phrase,
+        build_scene_package(hero),
+        language=language,
+        inventory=list(hero.inventory),
+    )
+    assert proposal and proposal.needs_clarification
+    assert proposal.interaction_id is None
+    assert any(option["interaction_id"] == expected_id for option in proposal.clarify_options)
+    assert (hero.location, hero.quest_flags, hero.turn_count) == before
+    if language == "cs":
+        assert "Další krok" in (proposal.clarification_question or "")
+        assert not any("Force" in option["label"] for option in proposal.clarify_options)
+    else:
+        assert "live actions" in (proposal.clarification_question or "")
+
+
+@pytest.mark.parametrize(
     ("phrase", "language"),
     [
         ("Can I travel to The Sunken Corridor?", "en"),
@@ -438,6 +469,29 @@ def test_clarification_api_no_journal(auth):
     assert resp.json().get("resolution", {}).get("dm_interpretation") == "clarification"
     journal = client.get(f"/characters/{cid}/events?limit=3", headers=auth).json()
     assert not any(row.get("action") == "maybe two things" for row in journal)
+
+
+def test_orientation_api_returns_authoritative_choices_without_journal(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    before = client.get(f"/characters/{cid}", headers=auth).json()
+    resp = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "what should I do?"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    resolution = body.get("resolution") or {}
+    assert resolution.get("dm_interpretation") == "clarification"
+    options = resolution.get("clarify_options") or []
+    assert options and options[0].get("interaction_id")
+    assert all(option.get("label") and option.get("action") for option in options)
+    after = client.get(f"/characters/{cid}", headers=auth).json()
+    assert after.get("quest_flags") == before.get("quest_flags")
+    assert after.get("turn_count") == before.get("turn_count")
+    journal = client.get(f"/characters/{cid}/events?limit=3", headers=auth).json()
+    assert not any(row.get("action") == "what should I do?" for row in journal)
 
 
 def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):

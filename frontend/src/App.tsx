@@ -966,6 +966,7 @@ function AppContent() {
                 : result.resolution?.reason_code === 'range_denied'
                   ? (locale === 'cs' ? 'Nejdřív se přibliž k nepříteli.' : 'Move closer to the enemy first.')
                   : null,
+              clarifyOptions: result.resolution?.clarify_options,
             });
           }
           let streamedCharacter = coalesceHeroHpFromResolution(

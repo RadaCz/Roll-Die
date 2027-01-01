@@ -67,6 +67,16 @@ _YES_NO_QUESTION_RE = re.compile(
     re.I,
 )
 
+_ORIENTATION_QUESTION_RE = re.compile(
+    r"^\s*(?:"
+    r"what\s+should\s+i\s+do(?:\s+(?:now|here|next))?|"
+    r"where\s+should\s+i\s+go(?:\s+(?:now|next|from\s+here))?|"
+    r"co\s+m[aá]m\s+d[eě]lat(?:\s+(?:ted|teď|tady|nyni|nyní))?|"
+    r"kam\s+m[aá]m\s+j[ií]t(?:\s+(?:ted|teď|ted\s+dal|teď\s+d[aá]l))?"
+    r")\s*[?!.]*\s*$",
+    re.I,
+)
+
 # Generic talk phrasing — topic keywords mean the player already named a specific thread.
 _GENERIC_TALK_RE = re.compile(
     r"(?:talk|speak|ask|mluv|mluvit|promluv|promluv[ií]m|zept|zeptat|"
@@ -300,6 +310,96 @@ def _is_uncommitted_capability_question(text: str) -> bool:
     )
 
 
+def _orientation_options(
+    package: dict[str, Any],
+    *,
+    language: str,
+    travel_only: bool = False,
+) -> tuple[dict[str, str], ...]:
+    """Return a small set of current ScenePackage choices for "what now?".
+
+    This is guidance only: it never resolves or mutates a turn. The returned
+    interaction ids are looked up again by the API when the player taps one,
+    which keeps stale scene text from becoming an alternate action engine.
+    """
+    from app.display_localization import display_ui_chip_label
+
+    interactions = {
+        str(row.get("interaction_id") or ""): row
+        for row in (package.get("interactions") or [])
+        if row.get("interaction_id")
+    }
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for suggestion in package.get("ui_suggestions") or []:
+        iid = str(suggestion.get("interaction_id") or "")
+        row = interactions.get(iid, suggestion)
+        action = str(row.get("suggested_action_text") or suggestion.get("action") or "").strip()
+        if not iid or not action or iid in seen:
+            continue
+        rows.append(row | {"_action": action, "_label": suggestion.get("label_key") or row.get("label")})
+        seen.add(iid)
+    for row in package.get("interactions") or []:
+        iid = str(row.get("interaction_id") or "")
+        action = str(row.get("suggested_action_text") or "").strip()
+        if not iid or not action or iid in seen:
+            continue
+        rows.append(row | {"_action": action, "_label": row.get("label")})
+        seen.add(iid)
+    if travel_only:
+        travel_rows = [
+            row for row in rows
+            if str(row.get("category") or "").casefold() == "travel"
+            or str(row.get("_action") or "").casefold().startswith(("travel ", "cestuj", "vydej se"))
+        ]
+        if travel_rows:
+            rows = travel_rows
+    options: list[dict[str, str]] = []
+    for row in rows[:3]:
+        iid = str(row["interaction_id"])
+        label = str(row.get("_label") or row["_action"])
+        options.append(
+            {
+                "interaction_id": iid,
+                "label": display_ui_chip_label(label, language),
+                "action": str(row["_action"]),
+            }
+        )
+    return tuple(options)
+
+
+def _orientation_clarification(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    if not _ORIENTATION_QUESTION_RE.match(text):
+        return None
+    travel_only = bool(re.search(r"^(?:where\s+should\s+i\s+go|kam\s+m[aá]m\s+j[ií]t)", text.strip(), re.I))
+    options = _orientation_options(package, language=language, travel_only=travel_only)
+    if not options:
+        return None
+    labels = ", ".join(option["label"] for option in options)
+    location = str(package.get("location_id") or "the current scene")
+    from app.display_localization import display_location
+
+    location = display_location(location, language)
+    question = (
+        f"Další krok je v {location}. Zvol jednu z živých možností: {labels}."
+        if language == "cs"
+        else f"Your next step is in {location}. Choose one of the live actions: {labels}."
+    )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.95,
+        clarify_options=options,
+    )
+
+
 def _hold_uncommitted_scene_action(
     text: str,
     proposal: StructuredActionProposal | None,
@@ -348,6 +448,10 @@ def lite_interpret(
     chip_label = match_live_ui_chip_label(text, interactions)
     if chip_label:
         return chip_label
+
+    orientation = _orientation_clarification(text, package, language=language)
+    if orientation:
+        return orientation
 
     uncommitted_engine = _uncommitted_engine_action(
         text,

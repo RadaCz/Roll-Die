@@ -456,6 +456,11 @@ export interface TurnResolution {
   beats?: TurnResolutionBeat[];
   /** Pins hero/enemy beat indices for CombatMoment chips on combined turns. */
   combat_beat_focus?: CombatBeatFocus;
+  clarify_options?: Array<{
+    interaction_id: string;
+    label: string;
+    action: string;
+  }>;
 }
 
 export interface JournalEvent {

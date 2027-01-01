@@ -67,6 +67,11 @@ export interface ActionOutcomeFeedback {
   message: string;
   reasonCode?: string;
   suggestion?: string | null;
+  clarifyOptions?: Array<{
+    interaction_id?: string;
+    label: string;
+    action: string;
+  }>;
 }
 
 export interface PlayScreenProps {
@@ -156,7 +161,7 @@ export function ActionOutcomePanel({
 }: {
   feedback: ActionOutcomeFeedback | null | undefined;
   onDismiss?: () => void;
-  onAction?: (action: string) => void;
+  onAction?: (action: string, interactionId?: string) => void;
   busy?: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -168,7 +173,9 @@ export function ActionOutcomePanel({
       : t('Action not performed');
   const message = presentEngineEventLine(feedback.message, locale);
   const clarifyChoices = feedback.status === 'clarification'
-    ? clarifyOptionsFromMessage(feedback.message, locale)
+    ? feedback.clarifyOptions?.length
+      ? feedback.clarifyOptions
+      : clarifyOptionsFromMessage(feedback.message, locale)
     : [];
   return (
     <aside
@@ -187,7 +194,7 @@ export function ActionOutcomePanel({
               type="button"
               className="action-outcome-clarify-chip"
               disabled={busy}
-              onClick={() => onAction(choice.action)}
+              onClick={() => onAction(choice.action, choice.interaction_id)}
             >
               {choice.label}
             </button>

@@ -1856,6 +1856,8 @@ async def commit_action_turn(
                     fields["target_refs"] = list(proposal.target_refs)
                 if proposal.ability:
                     fields["ability"] = proposal.ability
+                if proposal.clarify_options:
+                    fields["clarify_options"] = list(proposal.clarify_options)
                 if requested_interaction_id and not proposal.interaction_id:
                     fields["interaction_id"] = requested_interaction_id
                 return fields

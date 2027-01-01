@@ -3,6 +3,7 @@
  * (e.g. listen vs peek) so Play never leaves the player with a vague noop.
  */
 export interface ClarifyOption {
+  interaction_id?: string;
   label: string;
   action: string;
 }

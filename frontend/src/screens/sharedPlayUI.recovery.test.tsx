@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import type { Character } from '../types';
 import '../styles.css';
-import { PlayJournal } from './sharedPlayUI';
+import { ActionOutcomePanel, PlayJournal } from './sharedPlayUI';
 
 const sampleCharacter: Character = {
   id: 'hero-1',
@@ -55,6 +55,31 @@ describe('PlayJournal action outcome vs narrator wait', () => {
       </LocaleProvider>,
     );
     expect(screen.queryByText(/narrator is shaping|vypravěč/i)).not.toBeInTheDocument();
+  });
+
+  it('renders authoritative orientation choices and returns their interaction id', () => {
+    const onAction = vi.fn();
+    render(
+      <LocaleProvider>
+        <ActionOutcomePanel
+          feedback={{
+            status: 'clarification',
+            message: 'Your next step is in The Whispering Cellar.',
+            clarifyOptions: [
+              {
+                interaction_id: 'cellar.inspect_panel',
+                label: 'Inspect the stone panel',
+                action: 'inspect the stone panel',
+              },
+            ],
+          }}
+          onAction={onAction}
+        />
+      </LocaleProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect the stone panel' }));
+    expect(onAction).toHaveBeenCalledWith('inspect the stone panel', 'cellar.inspect_panel');
   });
 
   it('shows the exact delivered Normal charge from the server ledger', () => {

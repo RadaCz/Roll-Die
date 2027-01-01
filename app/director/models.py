@@ -22,6 +22,10 @@ class StructuredActionProposal:
     narrative_hint: str | None = None
     unsupported: bool = False
     unsupported_message: str | None = None
+    # Concrete, scene-bound choices for a non-committed orientation question.
+    # Each entry carries the same interaction id the ScenePackage exposes, so
+    # the UI can route the follow-up through the authoritative chip path.
+    clarify_options: tuple[dict[str, str], ...] = ()
 
 
 InterpretKind = Literal[
