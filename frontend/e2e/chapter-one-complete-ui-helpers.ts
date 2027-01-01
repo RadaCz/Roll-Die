@@ -2985,30 +2985,24 @@ export async function defeatBellWardenViaUiOnly(
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
   let defeatRecoveries = 0;
-  const maxDefeatRecoveries = 4;
+  // One honest retry covers a bad roll without masking a balance or recovery
+  // regression behind several complete boss replays.
+  const maxDefeatRecoveries = 1;
   while (true) {
-    let boss: { token: string; completedChapter: boolean };
-    try {
-      boss = await resolveOpenCombatViaUi(
-        page,
-        request,
-        activeToken,
-        characterId,
-        maxRounds,
-        phaseTracker,
-        options?.playerTurnHook,
-      );
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      if (
-        !detail.includes('exceeded')
-        && !detail.includes('wall')
-        && !detail.includes('no legal enabled action')
-      ) {
-        throw error;
-      }
-      boss = { token: activeToken, completedChapter: false };
-    }
+    // A combat wall/no-legal-action error is a real product or synchronisation
+    // failure. Do not swallow it and re-enter the boss four times: that turns a
+    // useful diagnostic into an 11-minute CI hang while the authoritative state
+    // keeps cycling through the same fight. Normal defeat recovery is handled
+    // below after resolveOpenCombatViaUi returns an out-of-combat snapshot.
+    const boss = await resolveOpenCombatViaUi(
+      page,
+      request,
+      activeToken,
+      characterId,
+      maxRounds,
+      phaseTracker,
+      options?.playerTurnHook,
+    );
     activeToken = boss.token;
     phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
 
