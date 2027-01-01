@@ -39,6 +39,17 @@ def test_shrine_silt_report_typed_send(phrase, interaction_id):
     assert not proposal.needs_clarification
 
 
+def test_shrine_silt_report_owns_primary_caldus_chip():
+    """The objective's Caldus chip must close the river ledger on first click."""
+    hero = _hero_at()
+    hero.location = "The Shrine of the Forgotten"
+    pkg = build_scene_package(hero)
+    by_id = {row["interaction_id"]: row for row in pkg["ui_suggestions"]}
+
+    assert by_id["shrine.report_silt_heart_stilled"]["priority"] == 100
+    assert "shrine.speak_caldus" not in by_id
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,

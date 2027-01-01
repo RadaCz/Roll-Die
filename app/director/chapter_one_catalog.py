@@ -874,7 +874,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 and not flags.get("caldus_warden_victory_reported")
             )
         )
-        from app.engine.waterway_silt_coda import waterway_gossip_seal_pending
+        from app.engine.waterway_silt_coda import (
+            silt_ledger_report_eligible,
+            waterway_gossip_seal_pending,
+        )
 
         if waterway_gossip_seal_pending(flags):
             out.append(
@@ -895,7 +898,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if not quest_talk_pending:
+        if not quest_talk_pending and not silt_ledger_report_eligible(flags):
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.speak_caldus",
@@ -5411,6 +5414,10 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
         return "tell Caldus how you quelled the ferry silt breach"
     if breach_needs_caldus_naming(flags):
         return "ask Caldus about the kobold threat under the ferry stones"
+    from app.engine.waterway_silt_coda import silt_ledger_report_eligible
+
+    if silt_ledger_report_eligible(flags):
+        return "talk to Caldus about the silt-heart stilled"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
     if (
@@ -5462,6 +5469,10 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
 
 _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "return the shrine bell to Caldus": ("shrine.return_bell", "Return the shrine bell"),
+    "talk to Caldus about the silt-heart stilled": (
+        "shrine.report_silt_heart_stilled",
+        "Tell Caldus the silt-heart stilled",
+    ),
     "talk to Caldus about the shrine bell": (
         "shrine.talk_caldus_bell",
         "Talk to Caldus about the shrine bell",
