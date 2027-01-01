@@ -3498,9 +3498,12 @@ export async function completeBellWardenBossViaUI(
   // surface, and the synchronizer then mistakes the temporarily deck-less
   // combat mount for stale fixture state and routes through Character →
   // Campaign.  That navigation is precisely the post-victory race this helper
-  // is meant to avoid.  Resolve only the real pending growth choice, then
-  // assert the persisted player-facing victory journal directly.
-  await resolveAbilityChoiceIfPresent(page);
+  // is meant to avoid. Resolve growth only when the authoritative snapshot
+  // says a real choice is pending; a retained combat surface can otherwise
+  // stay busy forever after a wizard re-engages from a defeat.
+  if (hasPendingGrowthChoice(final)) {
+    await resolveAbilityChoiceIfPresent(page);
+  }
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toBeVisible({ timeout: 30_000 });
   await expect(journal).toContainText(victoryPattern, { timeout: 30_000 });
