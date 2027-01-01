@@ -1458,7 +1458,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.ask_silt_breach_threat",
         (
             re.compile(
-                r"caldus.{0,48}(?:kobold|breach|ferry|claw|threat|danger|silt)",
+                r"caldus\w*.{0,64}(?:kobold\w*|breach\w*|ferry\w*|claw\w*|threat\w*|danger\w*|silt\w*|"
+                r"hrozb\w*|nebezpeč\w*|nebezpec\w*|probud\w*|přívoz\w*|privoz\w*|"
+                r"řetěz\w*|retez\w*|drápk?\w*|drapk?\w*|průlom\w*|prulom\w*)",
                 re.I,
             ),
             re.compile(r"ask caldus about the kobold threat", re.I),
@@ -1484,15 +1486,20 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "river.scout_silt_breach",
         (
-            re.compile(r"scout.{0,48}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
             re.compile(
-                r"(?:listen|hear|naslouch\w*|poslouch\w*).{0,48}"
-                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat|srdc\w*)",
+                r"(?:scout\w*|prozkoum\w*|prohlédn\w*|prohledn\w*|zkoum\w*|hled\w*)"
+                r".{0,64}(?:breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|chain\w*|"
+                r"přívoz\w*|privoz\w*|řetěz\w*|retez\w*|tunel\w*)",
                 re.I,
             ),
             re.compile(
-                r"(?:breach|ferry|kobold|silt|tunnel|chain|heartbeat).{0,48}"
-                r"(?:listen|hear|naslouch\w*|poslouch\w*|srdc\w*)",
+                r"(?:listen\w*|hear\w*|naslouch\w*|poslouch\w*).{0,64}"
+                r"(?:breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|chain\w*|heartbeat\w*|srdc\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|chain\w*|heartbeat\w*).{0,64}"
+                r"(?:listen\w*|hear\w*|naslouch\w*|poslouch\w*|srdc\w*)",
                 re.I,
             ),
             re.compile(
@@ -1506,8 +1513,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(
-                r"(?:prohlédn|prohled|prozkoumej|search|inspect).{0,48}"
-                r"(?:breach|ferry|kobold|silt|tunnel|chain|převoz|privoz)",
+                r"(?:prohlédn\w*|prohled\w*|prozkoum\w*|zkoum\w*|hled\w*|search\w*|inspect\w*).{0,64}"
+                r"(?:breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|chain\w*|"
+                r"přívoz\w*|převoz\w*|privoz\w*|řetěz\w*|retez\w*|tunel\w*)",
                 re.I,
             ),
         ),
@@ -1516,8 +1524,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "river.bargain_silt_breach",
         (
             re.compile(
-                r"(?:negotiate|bargain|deal|persuade|vyjedn\w*|přesvědč\w*|presvedc\w*)"
-                r".{0,64}(?:kobold|breach|silt|tunnel|ferry|nest|crossing|průlom|tunel|přívoz|privoz)",
+                r"(?:negotiate\w*|bargain\w*|deal\w*|persuade\w*|vyjedn\w*|domluv\w*|dohodn\w*|"
+                r"usmlouv\w*|přesvědč\w*|presvedc\w*|přemluv\w*|premluv\w*)"
+                r".{0,64}(?:kobold\w*|breach\w*|silt\w*|tunnel\w*|ferry\w*|nest\w*|crossing\w*|"
+                r"průlom\w*|tunel\w*|přívoz\w*|privoz\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kobold\w*|breach\w*|silt\w*|tunnel\w*|ferry\w*|nest\w*|crossing\w*|"
+                r"průlom\w*|tunel\w*|přívoz\w*|privoz\w*).{0,64}"
+                r"(?:negotiate\w*|bargain\w*|deal\w*|persuade\w*|vyjedn\w*|domluv\w*|dohodn\w*|"
+                r"usmlouv\w*|přesvědč\w*|presvedc\w*|přemluv\w*|premluv\w*)",
                 re.I,
             ),
         ),
@@ -1540,16 +1557,39 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "river.hush_silt_breach",
         (
-            re.compile(r"hush.{0,40}(?:kobold|breach|tunnel|silt|ferry)", re.I),
-            re.compile(r"stealth.{0,40}(?:kobold|breach|tunnel)", re.I),
+            re.compile(
+                r"(?:hush\w*|quiet\w*|stealth\w*|hide\w*|sneak\w*|mute\w*|tiš\w*|tis\w*|"
+                r"plíž\w*|pliz\w*|usp\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*)"
+                r".{0,64}(?:kobold\w*|breach\w*|tunnel\w*|silt\w*|ferry\w*|průlom\w*|tunel\w*|"
+                r"přívoz\w*|privoz\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kobold\w*|breach\w*|tunnel\w*|silt\w*|ferry\w*|průlom\w*|tunel\w*|"
+                r"přívoz\w*|privoz\w*).{0,64}"
+                r"(?:hush\w*|quiet\w*|stealth\w*|hide\w*|sneak\w*|mute\w*|tiš\w*|tis\w*|"
+                r"plíž\w*|pliz\w*|usp\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*)",
+                re.I,
+            ),
         ),
     ),
     (
         "river.ward_silt_breach",
         (
-            re.compile(r"bind.{0,48}(?:echo|ward).{0,24}(?:breach|ferry|kobold|silt|tunnel)", re.I),
-            re.compile(r"ward.{0,40}(?:breach|ferry|kobold|silt|tunnel|nest)", re.I),
-            re.compile(r"bind the echo ward", re.I),
+            re.compile(
+                r"(?:bind\w*|ward\w*|seal\w*|commune\w*|lay\w*|hallow\w*|zavěs\w*|zaves\w*|"
+                r"sváz\w*|svaz\w*|přiváž\w*|privaz\w*|zapečet\w*|zapecet\w*|ochran\w*)"
+                r".{0,64}(?:echo\w*|ward\w*|ozvě\w*|ozve\w*|breach\w*|ferry\w*|kobold\w*|silt\w*|"
+                r"tunnel\w*|průlom\w*|tunel\w*|přívoz\w*|privoz\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:echo\w*|ward\w*|ozvě\w*|ozve\w*|breach\w*|ferry\w*|kobold\w*|silt\w*|"
+                r"tunnel\w*|průlom\w*|tunel\w*|přívoz\w*|privoz\w*).{0,64}"
+                r"(?:bind\w*|ward\w*|seal\w*|commune\w*|lay\w*|hallow\w*|zavěs\w*|zaves\w*|"
+                r"sváz\w*|svaz\w*|přiváž\w*|privaz\w*|zapečet\w*|zapecet\w*|ochran\w*)",
+                re.I,
+            ),
         ),
     ),
     (

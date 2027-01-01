@@ -198,12 +198,15 @@ def scout_breach_skill(
         folded,
     ):
         return "Athletics"
-    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+    if re.search(
+        r"\b(investigation|investigate|prozkoum\w*|prohlédn\w*|prohledn\w*|zkoum\w*)\b",
+        folded,
+    ):
         return "Investigation"
     if re.search(r"\b(study|examine|inspect)\b", folded):
         return "Investigation"
     if (flags.get("echo_ward_bound") or flags.get("silt_heart_echo_memory")) and re.search(
-        r"\b(listen|hear|pulse|commune|heartbeat|naslouchej|poslouchej|srdce|siltu)\b",
+        r"\b(listen\w*|hear\w*|pulse\w*|commune\w*|heartbeat\w*|naslouch\w*|poslouch\w*|srdce\w*|siltu)\b",
         folded,
     ):
         return "Religion"
@@ -1105,7 +1108,10 @@ def try_name_silt_breach_at_caldus(
     if "caldus" not in folded:
         return None
     if not re.search(
-        r"\b(breach|ferry|kobold|silt|claw|threat|danger|scratch|nest|crossing|real)\b",
+        r"\b(?:breach\w*|ferry\w*|kobold\w*|silt\w*|claw\w*|threat\w*|danger\w*|"
+        r"scratch\w*|nest\w*|crossing\w*|real\w*|hrozb\w*|nebezpeč\w*|nebezpec\w*|"
+        r"probud\w*|přívoz\w*|privoz\w*|řetěz\w*|retez\w*|drápk?\w*|drapk?\w*|"
+        r"průlom\w*|prulom\w*)\b",
         folded,
     ):
         return None
@@ -1157,11 +1163,17 @@ def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, actio
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(scout|listen|search|inspect|study|examine|prohledej|prozkoumej|poslouchej)\b",
+        r"\b(scout\w*|listen\w*|search\w*|inspect\w*|study\w*|examine\w*|"
+        r"prohledej\w*|prohlédn\w*|prohledn\w*|prozkoum\w*|poslouch\w*|naslouch\w*|"
+        r"zkoum\w*|hled\w*)\b",
         folded,
     ):
         return None
-    if not re.search(r"\b(breach|ferry|chain|kobold|silt|claw|nest|tunnel|crossing)\b", folded):
+    if not re.search(
+        r"\b(?:breach\w*|ferry\w*|chain\w*|kobold\w*|silt\w*|claw\w*|nest\w*|"
+        r"tunnel\w*|crossing\w*|přívoz\w*|privoz\w*|řetěz\w*|retez\w*|tunel\w*)\b",
+        folded,
+    ):
         return None
     flags = character.quest_flags
     dc = scout_breach_dc(flags)
@@ -1276,7 +1288,7 @@ def try_fight_silt_breach(character: CharacterState, action: str, engine) -> tup
     if not breach_needs_river_resolution(flags):
         return None
     folded = _folded(action)
-    if not re.search(r"\b(attack|fight|strike|stab|kill|zautoc|boj)\b", folded):
+    if not re.search(r"\b(attack\w*|fight\w*|strike\w*|stab\w*|kill\w*|zaútoč\w*|zautoc\w*|boju\w*|udeř\w*|uder\w*)\b", folded):
         return None
     if "kobold" not in folded and "breach" not in folded and "tunnel" not in folded and "scavenger" not in folded:
         folded = _folded(action + " kobold breach")
@@ -1293,9 +1305,17 @@ def try_deal_silt_breach(engine: "GameEngine", character: CharacterState, action
     if not breach_needs_river_resolution(flags) or not breach_bargain_available(flags):
         return None
     folded = _folded(action)
-    if not re.search(r"\b(deal|negotiate|persuade|bargain|přesvědč|presvedc)\b", folded):
+    if not re.search(
+        r"\b(deal\w*|negotiate\w*|persuade\w*|bargain\w*|vyjedn\w*|domluv\w*|dohodn\w*|"
+        r"usmlouv\w*|přesvědč\w*|presvedc\w*|přemluv\w*|premluv\w*)\b",
+        folded,
+    ):
         return None
-    if re.search(r"\b(pay|attack|fight|hush|stealth|hide)\b", folded):
+    if re.search(
+        r"\b(pay\w*|zapla\w*|attack\w*|fight\w*|zaútoč\w*|zautoc\w*|boju\w*|hush\w*|"
+        r"quiet\w*|stealth\w*|hide\w*|usp\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*|plíž\w*|pliz\w*)\b",
+        folded,
+    ):
         return None
     dc = persuade_breach_dc(flags)
     share = CACHE_GP // 2
@@ -1380,13 +1400,23 @@ def try_ward_silt_breach(engine: "GameEngine", character: CharacterState, action
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(bind|ward|seal|commune|lay|hallow|zavěs|zaves|sváz|svaz)\b",
+        r"\b(bind\w*|ward\w*|seal\w*|commune\w*|lay\w*|hallow\w*|zavěs\w*|zaves\w*|"
+        r"sváz\w*|svaz\w*|přiváž\w*|privaz\w*|zapečet\w*|zapecet\w*|ochran\w*)\b",
         folded,
     ):
         return None
-    if not re.search(r"\b(breach|ferry|kobold|silt|tunnel|chain|nest|crossing|ward)\b", folded):
+    if not re.search(
+        r"\b(?:breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|chain\w*|nest\w*|crossing\w*|"
+        r"ward\w*|echo\w*|ozvě\w*|ozve\w*|průlom\w*|tunel\w*|přívoz\w*|privoz\w*)\b",
+        folded,
+    ):
         return None
-    if re.search(r"\b(attack|fight|pay|bribe|negotiate|hush|stealth|hide)\b", folded):
+    if re.search(
+        r"\b(attack\w*|fight\w*|pay\w*|zapla\w*|bribe\w*|negotiate\w*|vyjedn\w*|"
+        r"domluv\w*|dohodn\w*|hush\w*|quiet\w*|stealth\w*|hide\w*|usp\w*|ztiš\w*|"
+        r"ztis\w*|utiš\w*|utis\w*|plíž\w*|pliz\w*)\b",
+        folded,
+    ):
         return None
     dc = ward_breach_dc(character, flags)
     check, success, lucky = engine.skill_check(character, "Religion", dc)
@@ -1430,7 +1460,8 @@ def try_hush_silt_breach(engine: "GameEngine", character: CharacterState, action
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(hush|quiet|stealth|hide|sneak|mute|tiše|tise|plíž|pliz)\b",
+        r"\b(hush\w*|quiet\w*|stealth\w*|hide\w*|sneak\w*|mute\w*|tiš\w*|tise\w*|"
+        r"plíž\w*|pliz\w*|usp\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*)\b",
         folded,
     ):
         return None

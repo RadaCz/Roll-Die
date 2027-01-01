@@ -1,5 +1,7 @@
 """Ferry silt breach — linked adventure after market gossip is sealed."""
 
+import pytest
+
 from app.engine.quests import chapter_one_objective_overlay
 from app.engine.service import GameEngine
 from app.engine.waterway_silt_breach import (
@@ -90,6 +92,22 @@ def test_retroactive_caldus_naming_for_legacy_saves():
     assert named is not None and hero.quest_flags.get(FLAG_BREACH_KNOWN)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Scout the ferry silt breach"
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "řeknu Caldusovi o hrozbě pod přívozem",
+        "zeptám se Calduse, co probudilo pod přívozem",
+        "promluvím s Caldusem o koboldích drápech u přívozu",
+    ],
+)
+def test_caldus_naming_accepts_common_czech_ferry_threat_reports(action):
+    _game, hero = _post_gossip_hero()
+    hero.location = "The Shrine of the Forgotten"
+    named = try_name_silt_breach_at_caldus(hero, action)
+    assert named is not None and hero.quest_flags.get(FLAG_BREACH_KNOWN)
+    assert "Scout the breach" in named.events[1]
 
 
 def test_bargain_chip_hidden_after_silt_deal_failed():
@@ -478,6 +496,81 @@ def test_wizard_arcane_scout_routes_through_resolve_action(monkeypatch):
     assert monster is None
     assert any("Arcana check:" in line for line in result.events)
     assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+
+
+@pytest.mark.parametrize(
+    "action,expected_skill",
+    [
+        ("prozkoumám přívoz pod řetězem", "Investigation"),
+        ("prohlédnu řetěz a hledám koboldí tunel", "Investigation"),
+        ("naslouchám siltu pod přívozem", "Survival"),
+    ],
+)
+def test_common_czech_scout_phrases_reach_the_breach_engine(monkeypatch, action, expected_skill):
+    game, hero = _post_gossip_hero(waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+
+    def _scout(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == expected_skill
+        return SimpleNamespace(total=18), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _scout.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert any("check:" in line for line in result.events)
+    assert hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+
+
+@pytest.mark.parametrize(
+    "action,expected_skill,extra,combat",
+    [
+        (
+            "vyjednám s koboldy o klidném průchodu u přívozu",
+            "Persuasion",
+            {},
+            False,
+        ),
+        ("uspím koboldí tunel plížením", "Stealth", {}, False),
+        (
+            "přivážu echo ward na řetěz přívozu",
+            "Religion",
+            {"echo_ward_bound": True},
+            False,
+        ),
+        ("zaplatím koboldům za klidný přívoz", None, {}, False),
+        ("zaútočím na koboldy v tunelu", None, {}, True),
+    ],
+)
+def test_common_czech_breach_resolutions_reach_the_authoritative_engine(
+    monkeypatch, action, expected_skill, extra, combat
+):
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        **extra,
+    )
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags.pop("silt_heart_echo_quiet", None)
+    hero.location = "The Underground River"
+    hero.gold = 30
+
+    def _resolution_check(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == expected_skill
+        return SimpleNamespace(total=18), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _resolution_check.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert result is not None and result.state_changed
+    if combat:
+        assert monster is not None
+        assert hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
+    else:
+        assert monster is None
+        assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
 
 
 def test_rogue_hide_listen_at_ferry_routes_to_stealth_scout_not_combat_hide(monkeypatch):

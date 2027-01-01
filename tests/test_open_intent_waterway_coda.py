@@ -181,6 +181,24 @@ def test_ferry_breach_naming_owns_primary_caldus_chip():
     assert "shrine.speak_caldus" not in by_id
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "řeknu Caldusovi o hrozbě pod přívozem",
+        "zeptám se Calduse, co probudilo pod přívozem",
+        "promluvím s Caldusem o koboldích drápech u přívozu",
+    ],
+)
+def test_common_czech_ferry_threat_free_text_binds_live_caldus_chip(phrase):
+    """Natural Czech threat reports must reach the active breach handoff."""
+    hero = _hero_at(waterway_market_gossip_sealed=True)
+    hero.location = "The Shrine of the Forgotten"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.ask_silt_breach_threat"
+    assert not proposal.needs_clarification
+
+
 def test_ferry_breach_scouting_promotes_the_real_river_action():
     """Once Caldus names the nest, travel/scout beats ambient corridor choices."""
     hero = _hero_at(waterway_market_gossip_sealed=True, waterway_silt_breach_known=True)
@@ -191,6 +209,60 @@ def test_ferry_breach_scouting_promotes_the_real_river_action():
     hero.location = "The Underground River"
     river = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
     assert river["river.scout_silt_breach"]["priority"] == 110
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "prozkoumám přívoz pod řetězem",
+        "prohlédnu řetěz a hledám koboldí tunel",
+        "naslouchám siltu pod přívozem",
+    ],
+)
+def test_common_czech_scout_phrases_bind_live_river_chip(phrase):
+    hero = _hero_at(waterway_market_gossip_sealed=True, waterway_silt_breach_known=True)
+    hero.location = "The Underground River"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "river.scout_silt_breach"
+    assert not proposal.needs_clarification
+
+
+def _river_resolution_hero(**flags):
+    hero = _hero_at(
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        **flags,
+    )
+    # This helper's post-silt state represents the crypt-quiet branch; clear it
+    # when testing the alternative bargain/hush/ward choices themselves.
+    hero.quest_flags.pop("echo_ward_silenced", None)
+    hero.quest_flags.pop("silt_heart_echo_quiet", None)
+    hero.location = "The Underground River"
+    return hero
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,flags",
+    [
+        (
+            "vyjednám s koboldy o klidném průchodu u přívozu",
+            "river.bargain_silt_breach",
+            {},
+        ),
+        ("uspím koboldí tunel plížením", "river.hush_silt_breach", {}),
+        ("přivážu echo ward na řetěz přívozu", "river.ward_silt_breach", {"echo_ward_bound": True}),
+        ("zaplatím koboldům za klidný přívoz", "river.pay_silt_breach", {}),
+        ("zaútočím na koboldy v tunelu", "river.fight_silt_breach", {}),
+    ],
+)
+def test_common_czech_breach_resolution_phrases_bind_live_chips(phrase, interaction_id, flags):
+    hero = _river_resolution_hero(**flags)
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
 
 
 def test_ferry_breach_resolution_promotes_report_back_to_caldus():
