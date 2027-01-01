@@ -3492,8 +3492,18 @@ export async function completeBellWardenBossViaUI(
     expect(final.xp ?? 0).toBeGreaterThanOrEqual(xpBefore);
   }
 
-  await syncPlayScreen(page);
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
+  // The lethal UI action has already returned the authoritative out-of-combat
+  // snapshot above.  Do not run the generic play-surface synchronizer here:
+  // level-4 growth can hydrate at the same time as the retained victory
+  // surface, and the synchronizer then mistakes the temporarily deck-less
+  // combat mount for stale fixture state and routes through Character →
+  // Campaign.  That navigation is precisely the post-victory race this helper
+  // is meant to avoid.  Resolve only the real pending growth choice, then
+  // assert the persisted player-facing victory journal directly.
+  await resolveAbilityChoiceIfPresent(page);
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toBeVisible({ timeout: 30_000 });
+  await expect(journal).toContainText(victoryPattern, { timeout: 30_000 });
 
   if (!hooks?.skipPostFightReload) {
     const pendingAuth = beginCaptureTelegramAuth(page, initData);
