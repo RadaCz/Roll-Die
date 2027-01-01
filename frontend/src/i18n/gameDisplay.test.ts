@@ -60,6 +60,30 @@ describe('gameDisplay', () => {
     )).toBe(
       'Nový nález: Za prasklým sarkofágem září střep ozvěny, uzavřený křehkou ochrannou magií — nemůžeš ho jen tak popadnout.',
     );
+    expect(presentEngineEventLine(
+      "New discovery: Bone dust swirls in a draft from deeper niches — the Echo Ward's brass is gone, and nothing here still offers a relic hunt.",
+      'cs',
+    )).toBe(
+      'Nový nález: Kostní prach víří v průvanu z hlubších výklenků — mosaz Ozvěnové stráže je pryč a nic zde už nenabízí hledání relikvie.',
+    );
+    expect(presentEngineEventLine(
+      'New discovery: Answering chain scrapes rise from the Vault when the bells stir — the prisoner you left still listens through the flooded stone.',
+      'cs',
+    )).toBe(
+      'Nový nález: Když se zvony pohnou, z Komnaty ozvěn stoupá skřípění řetězů — vězeň, kterého jsi opustil, stále naslouchá skrze zatopený kámen.',
+    );
+    expect(presentEngineEventLine(
+      "New discovery: Chalk scrapes and a snapped manacle link mark where the freed vault scribe fled the rim — the Warden's bells still hunt a voice that is already gone.",
+      'cs',
+    )).toBe(
+      'Nový nález: Křídové škrábance a prasklý článek pout označují místo, odkud osvobozený písař z krypty utekl — zvony Strážce stále hledají hlas, který už je pryč.',
+    );
+    expect(presentEngineEventLine(
+      'New discovery: An answering chain scrape answers each toll from the vault behind you — the prisoner you left still hears every bell.',
+      'cs',
+    )).toBe(
+      'Nový nález: Skřípění odpovídajícího řetězu odpovídá na každý úder z krypty za tebou — vězeň, kterého jsi opustil, stále slyší každý zvon.',
+    );
   });
 
   it('localizes the vault reveal beat completely in Czech', () => {

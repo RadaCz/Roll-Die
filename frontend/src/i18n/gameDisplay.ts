@@ -1030,6 +1030,14 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Jeho souhlas zklidní trh — Nib už nepřipočítává přirážku za lektvary kvůli neoprávněným klepům o mosazi.',
 };
 
+// Discovery facts are authored in the shared localization catalog as well as
+// in this presentation map. Keep the catalog as the fallback source so a new
+// campaign discovery cannot silently reappear as English in the Czech journal
+// just because this UI convenience map has not been copied yet.
+const DISCOVERY_CATALOG_CS = (chapterCatalog as {
+  discovery_events_cs?: Record<string, string>;
+}).discovery_events_cs ?? {};
+
 const BELL_WARDEN_LEVEL_BLOCK =
   /^(.+) is beyond your current experience \(you are level (\d+); reach at least level (\d+) by winning fights and exploring before you attack\)\.?$/i;
 
@@ -1702,7 +1710,7 @@ function localizeDiscoveryLine(line: string): string {
   const match = /^New discovery:\s*(.+)$/i.exec(trimmed);
   if (!match) return trimmed;
   const body = match[1].trim();
-  const cs = DISCOVERY_BODY_CS[body] ?? body;
+  const cs = DISCOVERY_BODY_CS[body] ?? DISCOVERY_CATALOG_CS[body] ?? body;
   return `Nový nález: ${cs}`;
 }
 
@@ -1713,7 +1721,9 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
   const trimmed = line.trim();
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
-  if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
+  if (DISCOVERY_BODY_CS[trimmed] || DISCOVERY_CATALOG_CS[trimmed]) {
+    return DISCOVERY_BODY_CS[trimmed] ?? DISCOVERY_CATALOG_CS[trimmed];
+  }
   const knownNarration = presentKnownNarrationLine(trimmed, locale);
   if (knownNarration !== trimmed) {
     return rewriteLeftoverCzechSkillProse(localizeEmbeddedSceneNames(knownNarration, locale));
