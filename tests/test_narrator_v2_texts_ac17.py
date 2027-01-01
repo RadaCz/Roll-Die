@@ -481,6 +481,20 @@ def test_cs_skill_check_does_not_splice_english_bind_action():
     assert "bind the echo" not in text.casefold()
 
 
+def test_en_skill_check_preserves_npc_name_case_in_action_phrase():
+    from app.ai.offline_prose import skill_check_prose
+
+    ctx = _ctx(
+        events=("Intimidation check: 0 vs DC 12 — failure.",),
+        action="ask nib about the shrine bell; threaten",
+        scene_kind="talk",
+        location="The Goblin Market",
+    )
+    text = skill_check_prose(ctx, language="en")
+    assert "ask Nib" in text
+    assert "ask nib" not in text
+
+
 def test_cs_travel_fallback_uses_genitive_place_name():
     from app.ai.offline_variety import generic_scene_prose
 

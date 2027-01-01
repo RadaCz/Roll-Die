@@ -37,6 +37,27 @@ _EN_ACTION_MARK_RE = re.compile(
     re.I,
 )
 
+_AUTHORED_NAME_CASE = {
+    "nib": "Nib",
+    "caldus": "Caldus",
+    "mara": "Mara",
+    "rell": "Rell",
+    "vex": "Vex",
+    "sera": "Sera",
+}
+
+
+def _restore_authored_name_case(text: str) -> str:
+    """Keep NPC proper names capitalized when a canonical action was folded."""
+    for raw, display in _AUTHORED_NAME_CASE.items():
+        text = re.sub(rf"\b{re.escape(raw)}\b", display, text, flags=re.IGNORECASE)
+    return text
+
+
+def _narration_action_phrase(text: str) -> str:
+    """Lower only the phrase's leading character, preserving proper names."""
+    return text[:1].lower() + text[1:] if text else text
+
 
 def _action_phrase_for_narration(action: str, *, language: str) -> str | None:
     """Return a short action phrase only when it matches the narration language.
@@ -51,10 +72,10 @@ def _action_phrase_for_narration(action: str, *, language: str) -> str | None:
     if language == "cs":
         if has_en and not has_cs:
             return None
-        return text
+        return _restore_authored_name_case(text)
     if has_cs and not has_en:
         return None
-    return text
+    return _restore_authored_name_case(text)
 
 
 def skill_check_prose(context: NarrationContext, *, language: str) -> str:
@@ -76,7 +97,7 @@ def skill_check_prose(context: NarrationContext, *, language: str) -> str:
 
     if language == "cs":
         if phrase:
-            lowered = phrase.casefold()
+            lowered = _narration_action_phrase(phrase)
             if succeeded:
                 return choose(
                     (
@@ -115,7 +136,7 @@ def skill_check_prose(context: NarrationContext, *, language: str) -> str:
         return choose(options, seed)
 
     if phrase:
-        lowered = phrase.casefold()
+        lowered = _narration_action_phrase(phrase)
         if succeeded:
             return choose(
                 (

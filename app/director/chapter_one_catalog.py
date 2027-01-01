@@ -1895,6 +1895,41 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("bell_acquired")
             and not flags.get("bell_found")
         )
+        if (
+            bell_quest_open
+            and flags.get(FLAG_NIB_BELL_PERSUASION_FAILED)
+            and flags.get(FLAG_NIB_BELL_DECEPTION_USED)
+            and flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
+            and proof is None
+            and not flags.get("disc_clue_sunken_corridor")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.seek_bell_proof",
+                    label="Return to the Shrine for proof",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "bell_quest_accepted",
+                            FLAG_NIB_BELL_PERSUASION_FAILED,
+                            FLAG_NIB_BELL_DECEPTION_USED,
+                            FLAG_NIB_BELL_INTIMIDATION_USED,
+                        ],
+                        "quest_flags_absent": [
+                            "bell_acquired",
+                            "bell_found",
+                            "disc_clue_sunken_corridor",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Return to the Shrine, follow the Sunken Corridor, and study the broken-moon brass token; "
+                        "that proof can force Nib to hand over the bell."
+                    ),
+                )
+            )
         if bell_quest_open and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof):
             honoring_proof = proof is not None
             absent_flags = ["bell_acquired", "bell_found"]

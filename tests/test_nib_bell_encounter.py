@@ -120,6 +120,43 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
     assert "broken-moon token" in " ".join(remembered.events)
 
 
+def test_exhausted_social_approaches_surface_corridor_proof_recovery():
+    game, hero = _market_hero()
+    hero.quest_flags.update(
+        {
+            "nib_bell_persuasion_failed": True,
+            "nib_bell_deception_used": True,
+            "nib_bell_intimidation_used": True,
+        }
+    )
+
+    package = build_scene_package(hero)
+    assert package is not None
+    suggestion = next(
+        row
+        for row in package["ui_suggestions"]
+        if row["interaction_id"] == "market.seek_bell_proof"
+    )
+    assert suggestion["label_key"] == "Return to the Shrine for proof"
+    interaction = next(
+        row
+        for row in package["interactions"]
+        if row["interaction_id"] == "market.seek_bell_proof"
+    )
+    assert interaction["suggested_action_text"] == "travel to The Shrine of the Forgotten"
+    assert "broken-moon brass token" in interaction["outcomes_summary"]
+
+    travel, _ = game.resolve_action(hero, "travel to The Shrine of the Forgotten", None)
+    assert travel.state_changed
+    assert hero.location == "The Shrine of the Forgotten"
+
+    from app.engine.quests import chapter_one_objective_overlay
+
+    objective = chapter_one_objective_overlay(hero)
+    assert objective["objective_label"] == "Obtain the bell from Nib"
+    assert "return to the Shrine" in objective["objective_hint"]
+
+
 def test_explicit_intimidation_is_not_erased_by_known_proof(monkeypatch):
     game, hero = _market_hero()
     hero.quest_flags["corridor_brass_moon_pressed_on_nib"] = True

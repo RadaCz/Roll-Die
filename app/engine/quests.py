@@ -974,6 +974,15 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 parts.append("threaten Nib")
             if nib_bell_proof(flags) or flags.get("disc_clue_sunken_corridor"):
                 parts.append("show proof from the corridor, shrine, or Bandit Camp")
+            if not parts and not flags.get("disc_clue_sunken_corridor"):
+                return {
+                    "objective_label": "Obtain the bell from Nib",
+                    "objective_hint": (
+                        "Persuasion, bluff, and threat are spent — return to the Shrine, follow the Sunken "
+                        "Corridor, and study the broken-moon brass token before facing Nib again."
+                    ),
+                    "objective_location": _MARKET,
+                }
             tail = ", ".join(parts) if parts else "show proof from the corridor, shrine, or Bandit Camp"
             return {
                 "objective_label": "Obtain the bell from Nib",

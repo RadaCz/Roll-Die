@@ -13,6 +13,11 @@ from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.moral_choices import MoralChoice, get_moral_choice_for_location
 from app.engine.models import CharacterState
 from app.engine.quests import nib_bell_proof
+from app.engine.srd_chapter_one_facts import (
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+)
 
 VAULT = "The Vault of Echoes"
 CRYPT = "The Forgotten Crypt"
@@ -297,6 +302,25 @@ def suggestions_for_market(character: CharacterState) -> list[UiSuggestion]:
     if not flags.get("bell_quest_accepted") or flags.get("bell_acquired") or flags.get("bell_found"):
         return []
     out = []
+    # A player who spends every social approach still has a fair, concrete
+    # recovery route.  Do not leave the objective at "show proof" while the
+    # only proof is still waiting in the corridor behind the shrine.
+    if (
+        flags.get(FLAG_NIB_BELL_PERSUASION_FAILED)
+        and flags.get(FLAG_NIB_BELL_DECEPTION_USED)
+        and flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
+        and proof is None
+        and not flags.get("disc_clue_sunken_corridor")
+    ):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.seek_bell_proof",
+                label_key="Return to the Shrine for proof",
+                action=f"travel to {SHRINE}",
+                priority=98,
+                category="travel",
+            )
+        )
     if (
         flags.get("disc_clue_sunken_corridor")
         and not flags.get("corridor_brass_moon_pressed_on_nib")
