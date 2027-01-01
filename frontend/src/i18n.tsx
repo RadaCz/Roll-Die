@@ -2888,6 +2888,12 @@ const cs: Record<string, string> = {
   'Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — Caldus warned the Bell Warden needs experience before the pit.':
     'Projdi Komnatou ozvěn, Zapomenutou kryptou s relikvií nebo Táborem loupežníků — Caldus varoval, že před vstupem do jámy Strážce zvonu potřebuješ zkušenosti.',
   'Brave the Vault of Echoes': 'Projdi Komnatou ozvěn',
+  'Recover before the next descent': 'Naber síly před dalším sestupem',
+  'You are still wounded after the last fight. Take a long rest in the Whispering Cellar before you return to the Vault of Echoes.':
+    'Po posledním boji jsi stále zraněný. Dopřej si dlouhý odpočinek v Šeptajícím sklepě, než se vrátíš do Komnaty ozvěn.',
+  'Recover before the Bell Warden': 'Naber síly před Strážcem zvonu',
+  "You are still wounded after the last fight. Take a long rest in the Whispering Cellar, then return to the Bell Warden's Pit when you are ready.":
+    'Po posledním boji jsi stále zraněný. Dopřej si dlouhý odpočinek v Šeptajícím sklepě a pak se vrať do Jámy Strážce zvonu, až budeš připravený.',
   'Defeat the Bell Warden': 'Poraz Strážce zvonu',
   "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a clue before you face the Warden.":
     'Až budeš připraven, vydej se do Jámy Strážce zvonu — před střetem si prohlédni nápis s mýtem a získej nápovědu.',

@@ -375,6 +375,34 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": character.location or _SHRINE,
         }
+    # A combat defeat returns the hero to the Cellar with one HP. Keep the
+    # authoritative quest surface honest about the immediate player need: the
+    # next choice is recovery, not another blind push toward the next fight.
+    # This is intentionally derived from the committed safe-hub state rather
+    # than a frontend-only defeat flag, so reloads and Quest/Play agree.
+    if (
+        not flags.get("chapter_one_complete")
+        and flags.get("vault_unlocked")
+        and character.location == _CELLAR
+        and 0 < int(character.hp or 0) <= max(1, int(character.max_hp or 1) // 4)
+    ):
+        if flags.get("vault_first_descent_story_awarded"):
+            return {
+                "objective_label": "Recover before the Bell Warden",
+                "objective_hint": (
+                    "You are still wounded after the last fight. Take a long rest in the "
+                    "Whispering Cellar, then return to the Bell Warden's Pit when you are ready."
+                ),
+                "objective_location": _CELLAR,
+            }
+        return {
+            "objective_label": "Recover before the next descent",
+            "objective_hint": (
+                "You are still wounded after the last fight. Take a long rest in the "
+                "Whispering Cellar before you return to the Vault of Echoes."
+            ),
+            "objective_location": _CELLAR,
+        }
     if (
         flags.get("green_hand_campaign_complete")
         and flags.get("echo_ward_complete")

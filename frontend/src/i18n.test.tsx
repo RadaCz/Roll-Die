@@ -106,6 +106,11 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Bell quest complete')).toBe('Zvonkový úkol splněn');
     expect(translateCs('Open character sheet')).toBe('Otevřít kartu postavy');
     expect(translateCs('Rest')).toBe('Odpočinout si');
+    expect(translateCs('Recover before the next descent')).toBe('Naber síly před dalším sestupem');
+    expect(translateCs('Recover before the Bell Warden')).toBe('Naber síly před Strážcem zvonu');
+    expect(translateCs(
+      'You are still wounded after the last fight. Take a long rest in the Whispering Cellar, then return to the Bell Warden\'s Pit when you are ready.',
+    )).toContain('dlouhý odpočinek');
     expect(translateCs('Look around')).toBe('Rozhlédnout se');
     expect(translateCs('You have fallen. The cellar falls quiet around you.'))
       .toBe('Padl jsi. Kolem tebe se sklep ponořil do ticha.');

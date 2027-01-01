@@ -136,6 +136,66 @@ def test_bell_warden_objective_at_pit_before_chapter_complete():
     assert overlay["objective_location"] == "The Bell Warden's Pit"
 
 
+def test_low_hp_safe_hub_prioritizes_recovery_before_bell_warden():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+            "vault_first_descent_story_awarded": True,
+        },
+        "The Whispering Cellar",
+    )
+    hero.level = 3
+    hero.max_hp = 28
+    hero.hp = 1
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Recover before the Bell Warden"
+    assert "long rest" in overlay["objective_hint"].casefold()
+    assert overlay["objective_location"] == "The Whispering Cellar"
+
+
+def test_low_hp_safe_hub_prioritizes_recovery_before_first_vault_descent():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+        },
+        "The Whispering Cellar",
+    )
+    hero.max_hp = 12
+    hero.hp = 1
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Recover before the next descent"
+    assert "long rest" in overlay["objective_hint"].casefold()
+    assert "Vault of Echoes" in overlay["objective_hint"]
+
+
+def test_full_hp_safe_hub_keeps_the_main_bell_warden_objective():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+            "vault_first_descent_story_awarded": True,
+        },
+        "The Whispering Cellar",
+    )
+    hero.level = 3
+    hero.max_hp = 28
+    hero.hp = 28
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Defeat the Bell Warden"
+    assert overlay["objective_location"] == "The Bell Warden's Pit"
+
+
 def test_ledger_traded_vault_prep_objective():
     hero = _hero(
         {
