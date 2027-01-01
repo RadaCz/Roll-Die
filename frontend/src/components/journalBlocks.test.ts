@@ -146,8 +146,8 @@ describe('journalBlocks', () => {
     expect(splitNarrationAndFacts(
       `${line}\n\nDexterity check: 11 vs DC 12 — failure.\n${line}`,
     )).toEqual({
-      narration: '',
-      facts: `Dexterity check: 11 vs DC 12 — failure.\n${line}`,
+      narration: line,
+      facts: 'Dexterity check: 11 vs DC 12 — failure.',
     });
   });
 

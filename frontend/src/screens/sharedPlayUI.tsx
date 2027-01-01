@@ -787,11 +787,14 @@ export function PlayJournal({
   onCancelTurn,
   preferPersistentScene = false,
   suppressNpcTopics = false,
+  suppressLatestNarration,
 }: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'economyOutcome' | 'actionFeedback' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
   /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
   suppressNpcTopics?: boolean;
+  /** Scene-dominant Play: latest arrival prose may already be on the illustration. */
+  suppressLatestNarration?: string | null;
 }) {
   const { t } = useI18n();
   const latestPrimaryFeed = useMobilePlayLatestPrimary();
@@ -848,6 +851,7 @@ export function PlayJournal({
           scrollOnChange
           scrollKey={latestFeedKey}
           latestPrimary={latestPrimaryFeed}
+          suppressLatestNarration={suppressLatestNarration ?? undefined}
         />
       )}
       {turnPhase === 'recovering' && !busy && onResumePending && (

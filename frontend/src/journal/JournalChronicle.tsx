@@ -16,6 +16,7 @@ export function JournalChronicle({
   scrollOnChange,
   scrollKey,
   latestPrimary = false,
+  suppressLatestNarration,
 }: {
   events: JournalEvent[];
   character?: Character | null;
@@ -25,6 +26,8 @@ export function JournalChronicle({
   scrollKey?: string | number;
   /** Mobile play: fold prior beats so the newest narration owns the viewport. */
   latestPrimary?: boolean;
+  /** Remove latest prose already shown in the scene illustration. */
+  suppressLatestNarration?: string;
 }) {
   const { t, locale } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -82,6 +85,7 @@ export function JournalChronicle({
         }
         playFeedCompact={mode === 'play'}
         isLatestPlayBeat={isLatestPlayBeat}
+        suppressNarration={isLatestPlayBeat ? suppressLatestNarration : undefined}
       />
     );
   };

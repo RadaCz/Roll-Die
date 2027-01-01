@@ -320,10 +320,13 @@ export function JournalResultBody({
   result,
   collapseMechanics = false,
   resolution,
+  suppressNarration,
 }: {
   result: string;
   collapseMechanics?: boolean;
   resolution?: TurnResolution | null;
+  /** Latest play-feed prose already painted as the scene atmosphere. */
+  suppressNarration?: string;
 }) {
   const { locale, t } = useI18n();
   const { narration, facts, memories } = splitNarrationAndFacts(
@@ -340,10 +343,15 @@ export function JournalResultBody({
   const outcome = merged.length > 0 && (
     <FactBlocks blocks={merged} collapseMechanics={collapseMechanics} t={t} />
   );
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+  const showNarration = Boolean(
+    narration
+    && (!suppressNarration || normalize(narration) !== normalize(suppressNarration)),
+  );
   return (
     <>
       {memories !== undefined && outcome}
-      {narration && (
+      {showNarration && (
         <p className="journal-narration-prose" aria-label={t('Narration')}>
           {presentNarrationProse(narration, locale)}
         </p>

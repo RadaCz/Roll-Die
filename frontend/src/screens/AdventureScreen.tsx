@@ -391,7 +391,12 @@ export function AdventureScreen(props: PlayScreenProps) {
           ) : null}
 
           <div ref={replyRef} className="game-play-story game-play-story-peek" data-testid="play-story-peek">
-            <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+            <PlayJournal
+              {...props}
+              preferPersistentScene={hasPersistentScene}
+              suppressNpcTopics
+              suppressLatestNarration={atmosphereBeat}
+            />
           </div>
         </div>
 

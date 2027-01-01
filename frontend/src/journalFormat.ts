@@ -19,15 +19,20 @@ export function isDuplicateNarrationOfFacts(narration: string, facts: string): b
 }
 
 /** Remove persisted engine lines that are already embedded in the narrator paragraph. */
-export function stripNarratedFacts(narration: string, facts: string): string {
+export function stripNarratedFacts(narration: string, facts: string, preserveExact = false): string {
   const normalizedNarration = narration.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
   if (!normalizedNarration) return facts.trim();
   return facts
     .split(/\r?\n/)
     .filter(fact => {
+      // Mechanics remain visible even when fallback narration paraphrases or
+      // repeats them; the play feed folds these lines into Rolls and outcomes.
+      if (/^(Attack roll:|Attack with\b|Saving throw[:—-]|Exploration roll:|(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) check:|.*\bvs (?:DC|AC) \d+)/i.test(fact.trim())) {
+        return true;
+      }
       const normalizedFact = fact.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
       return normalizedFact.length < 12
-        || normalizedNarration === normalizedFact
+        || (preserveExact && normalizedNarration === normalizedFact)
         || !normalizedNarration.includes(normalizedFact);
     })
     .join('\n')
@@ -66,10 +71,12 @@ export function formatJournalStreamResult(
   facts: string[],
   locale: Locale = 'en',
 ): string {
-  const mechanics = stripNarratedFacts(narration, facts
+  const localizedFacts = facts
     .map(fact => presentEngineEventLine(fact.trim(), locale))
-    .join('\n'));
-  const prose = isDuplicateNarrationOfFacts(narration, mechanics)
+    .join('\n');
+  const exactDuplicate = isDuplicateNarrationOfFacts(narration, localizedFacts);
+  const mechanics = stripNarratedFacts(narration, localizedFacts, exactDuplicate);
+  const prose = exactDuplicate
     ? ''
     : presentNarrationProse(narration.trim(), locale);
   // Show engine facts immediately even while narration is still empty so combat

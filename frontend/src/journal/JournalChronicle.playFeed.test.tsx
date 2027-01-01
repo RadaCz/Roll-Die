@@ -97,4 +97,26 @@ describe('JournalChronicle play feed', () => {
     expect(screen.getByTestId('journal-story-moment')).toHaveTextContent(/Story moment|Příběhový okamžik/);
     expect(screen.getByTestId('journal-story-moment')).toHaveTextContent(/No rules changed|Pravidla se zatím nezměnila/);
   });
+
+  it('hides latest arrival prose already painted as scene atmosphere', () => {
+    const atmosphere = 'Mara s lucernou varuje, že po kanálu něco kráčí.';
+    render(
+      <LocaleProvider>
+        <JournalChronicle
+          events={[{
+            id: 4,
+            action: 'travel to corridor',
+            result: `${atmosphere}\n\nYou travel to The Sunken Corridor.\n${atmosphere}`,
+            created_at: '2025-01-01T10:03:00Z',
+          }]}
+          mode="play"
+          latestPrimary
+          suppressLatestNarration={atmosphere}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.queryByText(atmosphere)).not.toBeInTheDocument();
+    expect(screen.getByText(/You travel to The Sunken Corridor/)).toBeInTheDocument();
+  });
 });

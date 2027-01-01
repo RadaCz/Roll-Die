@@ -61,6 +61,14 @@ describe('formatJournalStreamResult', () => {
     expect(blob.match(/New discovery: Rustic hospitality/g)?.length).toBe(1);
   });
 
+  it('keeps an exploration roll visible when fallback prose repeats it', () => {
+    const roll = 'Exploration roll: 3 on a six-sided die.';
+    const discovery = 'New discovery: Fresh tracks cross the dust.';
+    const blob = formatJournalStreamResult(`${roll} ${discovery}`, [roll, discovery], 'en');
+    expect(blob).toContain(roll);
+    expect(blob.match(/Fresh tracks cross the dust/g)?.length).toBe(1);
+  });
+
   it('localizes spell range denial facts in cs stream', () => {
     const facts = ['Fire Bolt has a range of 120 ft. The enemy is 121 ft away.'];
     const blob = formatJournalStreamResult('Kouzlo se nedostane na dosah.', facts, 'cs');

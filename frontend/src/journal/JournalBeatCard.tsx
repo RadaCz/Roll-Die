@@ -23,6 +23,7 @@ export function JournalBeatCard({
   showTurnBoundary = false,
   playFeedCompact = false,
   isLatestPlayBeat = false,
+  suppressNarration,
 }: {
   event: JournalEvent;
   anchorId?: string;
@@ -34,6 +35,8 @@ export function JournalBeatCard({
   playFeedCompact?: boolean;
   /** Peek feed shows only the latest beat — keep its action line for players and harness. */
   isLatestPlayBeat?: boolean;
+  /** Latest play beat may already be painted as the scene atmosphere. */
+  suppressNarration?: string;
 }) {
   const { t, locale } = useI18n();
   const category = journalBeatCategory(event);
@@ -90,6 +93,7 @@ export function JournalBeatCard({
           result={event.result}
           collapseMechanics={collapseMechanics}
           resolution={event.resolution}
+          suppressNarration={suppressNarration}
         />
       </div>
     </article>
