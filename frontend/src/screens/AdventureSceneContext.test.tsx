@@ -287,6 +287,34 @@ describe('AdventureSceneContext', () => {
             suggested_action_text: 'ask Mara what pilgrims still fear on the shrine road',
             outcomes_summary: 'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.',
           },
+          {
+            interaction_id: 'corridor.mara_brief_silt_breach',
+            label: 'Ask Mara about the ferry claws',
+            category: 'talk',
+            suggested_action_text: 'ask Mara about the kobold claws on the ferry chain',
+            outcomes_summary: 'Marks the tunnel mouth on your river scout.',
+          },
+          {
+            interaction_id: 'corridor.travel_underground_river',
+            label: 'Travel to the Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary: 'Meet the brass scavengers in the silt crate.',
+          },
+          {
+            interaction_id: 'corridor.follow_tracks_to_shrine',
+            label: 'Follow the wet tracks to the shrine',
+            category: 'travel',
+            suggested_action_text: 'travel to The Shrine of the Forgotten',
+            outcomes_summary: 'The logged footprints climb under the shrine doors.',
+          },
+          {
+            interaction_id: 'corridor.follow_waterway',
+            label: 'Follow the waterway to the Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary: "Follow Mara's warning downstream to the broken ferry.",
+          },
         ],
       },
     });
@@ -297,8 +325,10 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent('Projdi poutnickou hlídku');
     expect(approaches).toHaveTextContent('Zeptat se Mary na Poutní molo');
     expect(approaches).toHaveTextContent('Zeptat se Mary, čeho se poutníci pořád bojí');
-    expect(approaches).toHaveTextContent(/mokrou křídu|křídovou cestu|poutnický strach/i);
-    expect(approaches).not.toHaveTextContent(/Survival|Athletics|Religion|Insight|Persuasion|Arcana|story XP|scrap gold/i);
+    expect(approaches).toHaveTextContent('Zeptej se Mary na přívozní drápy');
+    expect(approaches).toHaveTextContent('Vydat se k Podzemní řece');
+    expect(approaches).toHaveTextContent(/mokrou křídu|křídovou cestu|poutnický strach|ústí tunelu|sběrači mosazi|rozbitému přívozu/i);
+    expect(approaches).not.toHaveTextContent(/Survival|Athletics|Religion|Insight|Persuasion|Arcana|story XP|scrap gold|Travel to/i);
   });
 
   it('shows localized cellar costs before choosing an approach', () => {

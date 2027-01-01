@@ -743,6 +743,16 @@ const cs: Record<string, string> = {
     'Mara pojmenuje nízkou křídovou cestu k přívozu — Atletika u říčního řetězu bude snazší.',
   'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.':
     'Dovednost povolání (Náboženství / Vhled / Přesvědčování / Arkána) pojmenuje poutnický strach — úspěch uloží vzpomínku kampaně a sníží ST průzkumu řeky po kodě o 1.',
+  'Marks the tunnel mouth on your river scout.':
+    'Označí ústí tunelu pro průzkum řeky.',
+  'Meet the brass scavengers in the silt crate.':
+    'U bahnité bedny se setkáš se sběrači mosazi.',
+  'The wet trail leads to the shrine doors.':
+    'Mokrá stopa vede ke dveřím svatyně.',
+  "Follow Mara's warning downstream to the broken ferry.":
+    'Sleduj Mařino varování po proudu k rozbitému přívozu.',
+  'Cross to the Forgotten Crypt from the river tunnel.':
+    'Z říčního tunelu přejdeš do Zapomenuté krypty.',
   'Mara names the silt-heart under the ferry stones and points toward the Underground River.':
     'Mara pojmenuje bahenní srdce pod kameny přívozu a ukáže k Podzemní řece.',
   'DEX save DC 13; failure deals 1d4 and rattles you once.':
@@ -2212,6 +2222,7 @@ const cs: Record<string, string> = {
   'Travel to The Forgotten Crypt': 'Cesta do Zapomenuté krypty',
   'Travel to Forgotten Crypt': 'Cesta do Zapomenuté krypty',
   'Travel to The Underground River': 'Cesta k Podzemní řece',
+  'Travel to the Underground River': 'Vydat se k Podzemní řece',
   'Travel to Underground River': 'Cesta k Podzemní řece',
   'Travel to the Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',
   'Travel to The Moonbroken Landing': 'Cesta do Přístaviště zlomeného měsíce',

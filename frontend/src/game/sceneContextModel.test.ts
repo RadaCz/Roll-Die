@@ -290,6 +290,34 @@ describe('buildSceneContextView', () => {
             suggested_action_text: 'ask Mara what pilgrims still fear on the shrine road',
             outcomes_summary: 'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.',
           },
+          {
+            interaction_id: 'corridor.mara_brief_silt_breach',
+            label: 'Ask Mara about the ferry claws',
+            category: 'talk',
+            suggested_action_text: 'ask Mara about the kobold claws on the ferry chain',
+            outcomes_summary: 'Marks the tunnel mouth on your river scout.',
+          },
+          {
+            interaction_id: 'corridor.travel_underground_river',
+            label: 'Travel to the Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary: 'Meet the brass scavengers in the silt crate.',
+          },
+          {
+            interaction_id: 'corridor.follow_tracks_to_shrine',
+            label: 'Follow the wet tracks to the shrine',
+            category: 'travel',
+            suggested_action_text: 'travel to The Shrine of the Forgotten',
+            outcomes_summary: 'The logged footprints climb under the shrine doors.',
+          },
+          {
+            interaction_id: 'corridor.follow_waterway',
+            label: 'Follow the waterway to the Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary: "Follow Mara's warning downstream to the broken ferry.",
+          },
         ],
       }),
     });
@@ -299,9 +327,13 @@ describe('buildSceneContextView', () => {
       'corridor.pilgrim_watch_patrol',
       'corridor.ask_mara_pilgrim_pier',
       'corridor.ask_mara_pilgrims_fear',
+      'corridor.mara_brief_silt_breach',
+      'corridor.travel_underground_river',
+      'corridor.follow_tracks_to_shrine',
+      'corridor.follow_waterway',
     ]);
     expect(view?.approaches.map(approach => approach.summary).join(' ')).toMatch(
-      /wet chalk|low chalk ferry|pilgrim fear/i,
+      /wet chalk|low chalk ferry|pilgrim fear|tunnel mouth|brass scavengers|broken ferry/i,
     );
   });
 

@@ -148,8 +148,26 @@ const CORRIDOR_SCENE_APPROACH_IDS = new Set([
   'corridor.ask_mara_pilgrim_pier',
   'corridor.pilgrim_watch_patrol',
   'corridor.ask_mara_pilgrims_fear',
+  'corridor.mara_brief_silt_breach',
   'corridor.face_stalker',
   'corridor.face_stalker_light',
+  // Keep the authored next routes visible after the player has learned them;
+  // these are the same travel interactions the composer already sends to the
+  // engine, not a second navigation model.
+  'corridor.travel_underground_river',
+  'corridor.travel_river_for_echo_ward',
+  'corridor.follow_tracks_to_shrine',
+  'corridor.follow_stalker_trail',
+  'corridor.follow_waterway',
+]);
+
+const CORRIDOR_SCENE_TRAVEL_IDS = new Set([
+  'corridor.follow_brass_token_to_market',
+  'corridor.travel_underground_river',
+  'corridor.travel_river_for_echo_ward',
+  'corridor.follow_tracks_to_shrine',
+  'corridor.follow_stalker_trail',
+  'corridor.follow_waterway',
 ]);
 
 /** Shrine — Green Hand / Echo Ward aftermath and Caldus quest beats with costs. */
@@ -531,7 +549,7 @@ export function buildSceneContextView(
                         ? buildSceneApproaches(
                           interactions,
                           CORRIDOR_SCENE_APPROACH_IDS,
-                          new Set(['corridor.follow_brass_token_to_market']),
+                          CORRIDOR_SCENE_TRAVEL_IDS,
                         )
                         : [];
 
