@@ -60,6 +60,66 @@ def test_shrine_silt_report_common_czech_free_text(phrase):
     assert not proposal.needs_clarification
 
 
+@pytest.mark.parametrize(
+    "location,flags,phrase,interaction_id",
+    [
+        (
+            "The Goblin Market",
+            {
+                "waterway_river_ledger_closed": True,
+                "waterway_pilgrim_watch_named": True,
+                "waterway_pilgrim_watch_complete": True,
+            },
+            "řeknu Nibovi, co se šeptá o poutnících",
+            "market.waterway_fence_line",
+        ),
+        (
+            "The Goblin Market",
+            {
+                "waterway_river_ledger_closed": True,
+                "waterway_pilgrim_watch_named": True,
+                "waterway_pilgrim_watch_complete": True,
+            },
+            "mluvím s Nibem o drbech u plotu",
+            "market.waterway_fence_line",
+        ),
+        (
+            "The Shrine of the Forgotten",
+            {
+                "waterway_river_ledger_closed": True,
+                "waterway_pilgrim_watch_named": True,
+                "waterway_pilgrim_watch_complete": True,
+                "waterway_market_fence_line_heard": True,
+                "waterway_fence_chalk_secured": True,
+            },
+            "řeknu Caldusovi, aby zapečetil tržní drby mokrou mosaznou křídou",
+            "shrine.seal_waterway_gossip",
+        ),
+        (
+            "The Shrine of the Forgotten",
+            {
+                "waterway_river_ledger_closed": True,
+                "waterway_pilgrim_watch_named": True,
+                "waterway_pilgrim_watch_complete": True,
+                "waterway_market_fence_line_heard": True,
+                "waterway_fence_chalk_secured": True,
+            },
+            "promluvím s Caldusem o uzavření drbů na trhu",
+            "shrine.seal_waterway_gossip",
+        ),
+    ],
+)
+def test_common_czech_market_coda_free_text_binds_live_chip(
+    location, flags, phrase, interaction_id
+):
+    hero = _hero_at(**flags)
+    hero.location = location
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert not proposal.needs_clarification
+
+
 def test_shrine_silt_report_owns_primary_caldus_chip():
     """The objective's Caldus chip must close the river ledger on first click."""
     hero = _hero_at()

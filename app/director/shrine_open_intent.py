@@ -53,7 +53,11 @@ _SEAL_GOSSIP_RE = re.compile(
     r"(?:seal|burn|close).{0,48}(?:market|fence).{0,40}(?:gossip|rumou?r|chalk).{0,48}"
     r"(?:caldus|him|němu|nemu)|"
     r"(?:wet\s+)?brass\s+chalk.{0,56}(?:gossip|rumou?r|seal|ledger).{0,40}(?:caldus|him)|"
-    r"(?:tell|ask|řekn|rekn).{0,32}caldus.{0,72}(?:seal|gossip|rumou?r|chalk|fence\s+board)",
+    r"(?:tell|ask|řekn|rekn).{0,32}caldus.{0,72}(?:seal|gossip|rumou?r|chalk|fence\s+board)|"
+    r"caldus\w*.{0,100}(?:zapečet\w*|zapecet\w*|uzavř\w*|uzavr\w*|vypal\w*|spal\w*)"
+    r".{0,100}(?:drb\w*|pověst\w*|povest\w*|trh\w*|trž\w*|trz\w*|kříd\w*|krid\w*)|"
+    r"(?:zapečet\w*|zapecet\w*|uzavř\w*|uzavr\w*|vypal\w*|spal\w*).{0,100}"
+    r"caldus\w*.{0,100}(?:drb\w*|pověst\w*|povest\w*|trh\w*|trž\w*|trz\w*|kříd\w*|krid\w*)",
     re.I,
 )
 

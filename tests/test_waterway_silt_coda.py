@@ -6,7 +6,9 @@ from app.engine.waterway_silt_coda import (
     FLAG_LEDGER_CLOSED,
     FLAG_PILGRIM_WATCH_COMPLETE,
     try_close_waterway_ledger_at_caldus,
+    try_hear_waterway_market_fence_line_at_nib,
     try_pilgrim_watch_patrol,
+    try_seal_waterway_gossip_at_caldus,
 )
 
 
@@ -46,6 +48,36 @@ def test_caldus_closes_river_ledger_from_common_czech_report():
     assert result is not None
     assert hero.quest_flags.get(FLAG_LEDGER_CLOSED)
     assert hero.quest_flags.get("waterway_pilgrim_watch_named")
+
+
+def test_nib_hears_common_czech_market_fence_report():
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+    )
+    hero.location = "The Goblin Market"
+    result = try_hear_waterway_market_fence_line_at_nib(
+        hero, "řeknu Nibovi, co se šeptá o poutnících"
+    )
+    assert result is not None
+    assert hero.quest_flags.get("waterway_market_fence_line_heard")
+
+
+def test_caldus_seals_market_gossip_from_common_czech_report():
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+        waterway_fence_chalk_secured=True,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    result = try_seal_waterway_gossip_at_caldus(
+        hero, "řeknu Caldusovi, aby zapečetil tržní drby mokrou mosaznou křídou"
+    )
+    assert result is not None
+    assert hero.quest_flags.get("waterway_market_gossip_sealed")
 
 
 def test_pilgrim_watch_after_ledger_close():

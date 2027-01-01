@@ -342,7 +342,11 @@ def _nib_talkish(folded: str) -> bool:
     if "nib" not in folded:
         return False
     return bool(
-        re.search(r"\b(talk|speak|ask|promluv|mluv|collect|hush|fence|gossip|runner|pilgrim)\b", folded)
+        re.search(
+            r"\b(talk\w*|speak\w*|ask\w*|zept\w*|promluv\w*|mluv\w*|"
+            r"řekn\w*|rekn\w*|collect\w*|hush\w*|fence\w*|gossip\w*|runner\w*|pilgrim\w*)\b",
+            folded,
+        )
         or folded.strip() in {"talk to nib", "speak with nib", "speak to nib"}
     )
 
@@ -472,7 +476,7 @@ def _is_waterway_fence_chalk_search(folded: str) -> bool:
     if "post-war chalk" in folded or "fence chalk" in folded:
         return True
     fence = any(token in folded for token in ("fence", "board", "plank", "prkno", "deska"))
-    chalk = "chalk" in folded or "křída" in folded or "krida" in folded
+    chalk = "chalk" in folded or "kříd" in folded or "krid" in folded
     search = any(
         token in folded
         for token in (
@@ -483,6 +487,7 @@ def _is_waterway_fence_chalk_search(folded: str) -> bool:
             "pry",
             "prohledej",
             "prohléd",
+            "prozkoum",
             "vypáč",
             "vypac",
         )
@@ -646,7 +651,12 @@ def try_seal_waterway_gossip_at_caldus(
     folded = _folded(action)
     if "caldus" not in folded:
         return None
-    if not re.search(r"\b(chalk|gossip|rumor|rumour|fence|market|scrap|seal|ledger)\b", folded):
+    if not re.search(
+        r"\b(chalk\w*|kříd\w*|krid\w*|gossip\w*|rumor\w*|rumour\w*|drb\w*|"
+        r"fence\w*|market\w*|trh\w*|trž\w*|trz\w*|plot\w*|scrap\w*|seal\w*|"
+        r"zapečet\w*|zapecet\w*|uzavř\w*|uzavr\w*|ledger\w*)\b",
+        folded,
+    ):
         return None
 
     flags = character.quest_flags
