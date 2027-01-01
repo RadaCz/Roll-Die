@@ -36,6 +36,7 @@ import { scenePackageForCharacter } from '../game/scenePackage';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { combatTurnStatusLine } from '../combat/combatTurnStatus';
+import { isPlayerCombatTurn, isReactionWindow, playerParalyzed } from '../combat/combatActions';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -209,6 +210,60 @@ export function ActionOutcomePanel({
         </button>
       ) : null}
     </aside>
+  );
+}
+
+/**
+ * Keep the player's own words available during a fight without duplicating the
+ * combat action deck. The submitted text deliberately uses the same onAction
+ * callback as every other play surface, so the backend remains the sole rules
+ * authority for improvised tactics.
+ */
+export function CombatIntentComposer({
+  character,
+  busy,
+  onAction,
+}: Pick<PlayScreenProps, 'character' | 'busy' | 'onAction'>) {
+  const { t } = useI18n();
+  const [action, setAction] = useState('');
+
+  const canAct = character.in_combat
+    && isPlayerCombatTurn(character)
+    && !isReactionWindow(character)
+    && !playerParalyzed(character);
+
+  if (!canAct) return null;
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const text = action.trim();
+    if (!text || busy) return;
+    onAction(text);
+    setAction('');
+  };
+
+  return (
+    <div className="combat-intent-composer" data-testid="combat-intent-composer">
+      <p className="combat-intent-helper">{t('Free text works in combat too.')}</p>
+      <form className="combat-intent-form" onSubmit={handleSubmit}>
+        <input
+          value={action}
+          onChange={event => setAction(event.target.value)}
+          placeholder={busy ? t('The narrator is writing…') : t('What will you do? Describe it in your own words…')}
+          disabled={busy}
+          aria-label={t('Your action')}
+          id="combat-action-input"
+        />
+        <button
+          type="submit"
+          disabled={busy || !action.trim()}
+          aria-label={t('Send action')}
+          aria-busy={busy}
+        >
+          {busy ? <span className="composer-send-spinner" aria-hidden="true" /> : <span aria-hidden="true">→</span>}
+        </button>
+      </form>
+    </div>
   );
 }
 

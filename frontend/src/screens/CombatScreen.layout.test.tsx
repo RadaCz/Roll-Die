@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Character, JournalEvent } from '../types';
 import { CombatScreen } from './CombatScreen';
@@ -47,6 +47,54 @@ const character: Character = {
 const events: JournalEvent[] = [];
 
 describe('CombatScreen layout P0', () => {
+  it('keeps free-text tactics available on the player combat turn', () => {
+    const onAction = vi.fn();
+    render(
+      <CombatScreen
+        character={character}
+        events={events}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={onAction}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Your action' });
+    expect(screen.getByTestId('combat-intent-composer')).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'advance 30 ft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+    expect(onAction).toHaveBeenCalledWith('advance 30 ft');
+    expect(input).toHaveValue('');
+  });
+
+  it('does not offer free-text tactics while the enemy is acting', () => {
+    render(
+      <CombatScreen
+        character={{ ...character, combat_turn: 'enemy' }}
+        events={events}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId('combat-intent-composer')).not.toBeInTheDocument();
+  });
+
   it('places story chronicle region before action deck in DOM order', () => {
     const { container } = render(
       <CombatScreen

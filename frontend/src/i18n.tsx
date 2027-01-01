@@ -2849,6 +2849,7 @@ const cs: Record<string, string> = {
   'What do you do?': 'Co uděláš?',
   'What will you do?': 'Co uděláš?',
   'What will you do? Describe it in your own words…': 'Co uděláš? Popiš to vlastními slovy…',
+  'Free text works in combat too.': 'V boji můžeš použít i vlastní popis akce.',
   'What matters now': 'Co teď platí',
   Details: 'Podrobnosti',
   'Hide details': 'Skrýt podrobnosti',

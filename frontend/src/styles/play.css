@@ -2479,6 +2479,64 @@
   );
 }
 
+/* Improvised tactics stay available in combat, above the pinned action deck. */
+.combat-intent-composer {
+  padding: 8px max(12px, env(safe-area-inset-left, 0px)) 6px
+    max(12px, env(safe-area-inset-right, 0px));
+  background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 94%, transparent);
+}
+
+.combat-intent-helper {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.combat-intent-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+}
+
+.combat-intent-form input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 42%, transparent));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 96%, var(--tg-bg));
+  color: var(--text, #f2efe6);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.combat-intent-form input::placeholder {
+  color: color-mix(in srgb, var(--muted) 86%, transparent);
+  opacity: 1;
+}
+
+.combat-intent-form button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--fantasy-gold-bright, #e8d5a3), var(--fantasy-gold, #c9a45c));
+  color: #1a140c;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combat-intent-form button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .composer-field-immersive {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 4px;

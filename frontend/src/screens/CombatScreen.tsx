@@ -6,6 +6,7 @@ import {
 } from '../game/playerOnboarding';
 import {
   ActionOutcomePanel,
+  CombatIntentComposer,
   PlayJournal,
   PlayErrorPanel,
   PlaySceneChrome,
@@ -150,6 +151,11 @@ export function CombatScreen(props: PlayScreenProps) {
         onDismiss={props.onDismissActionFeedback}
         onAction={props.onAction}
         busy={busy}
+      />
+      <CombatIntentComposer
+        character={character}
+        busy={busy}
+        onAction={props.onAction}
       />
       <PlayErrorPanel
         error={props.error}
