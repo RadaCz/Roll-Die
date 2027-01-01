@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
+from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
 from app.director.river_open_intent import classify_river_approach, river_open_intent_proposal
 from app.director.scene_package import build_scene_package
@@ -11,6 +14,7 @@ from app.engine.discoveries import FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED
 from app.engine.models import CharacterState
 from app.engine.river_brass_scavenge import FLAG_RIVER_KNOWN
 from app.engine.service import GameEngine
+from app.settings import get_settings
 
 RIVER = "The Underground River"
 CLUE = "disc_clue_underground_river"
@@ -513,3 +517,69 @@ def test_silenced_breach_negotiate_clarifies_not_scavenger_bargain():
     question = (proposal.clarification_question or "").casefold()
     assert "will not bargain" in question
     assert "scavenger" not in question
+
+
+@pytest.mark.parametrize(
+    "phrase, interaction_id, language",
+    [
+        ("negotiate with the kobolds about the silt breach", "river.bargain_silt_breach", "en"),
+        ("Vyjednám s koboldy o bahenním průlomu.", "river.bargain_silt_breach", "cs"),
+        ("pay off the kobolds at the silt breach", "river.pay_silt_breach", "en"),
+        ("Zaplatím koboldům u bahenního tunelu.", "river.pay_silt_breach", "cs"),
+        ("fight the kobolds at the silt breach", "river.fight_silt_breach", "en"),
+        ("Bojuj s koboldy v tunelu.", "river.fight_silt_breach", "cs"),
+    ],
+)
+def test_typed_silt_breach_choices_map_to_the_visible_engine_interactions(
+    phrase, interaction_id, language
+):
+    _, hero = _hero_at_river(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    package = build_scene_package(hero)
+    proposal = river_open_intent_proposal(phrase, package, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase, interaction_id, language",
+    [
+        ("negotiate with the kobolds about the silt breach", "river.bargain_silt_breach", "en"),
+        ("Vyjednám s koboldy o bahenním průlomu.", "river.bargain_silt_breach", "cs"),
+        ("pay off the kobolds at the silt breach", "river.pay_silt_breach", "en"),
+        ("Zaplatím koboldům u bahenního tunelu.", "river.pay_silt_breach", "cs"),
+        ("fight the kobolds at the silt breach", "river.fight_silt_breach", "en"),
+        ("Bojuj s koboldy v tunelu.", "river.fight_silt_breach", "cs"),
+    ],
+)
+def test_typed_silt_breach_choices_survive_the_full_player_text_pipeline(
+    phrase, interaction_id, language
+):
+    _, hero = _hero_at_river(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+    )
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == interaction_id
+    assert interpreted.proposal.needs_clarification is False

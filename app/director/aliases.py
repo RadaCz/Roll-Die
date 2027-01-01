@@ -1513,6 +1513,31 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "river.bargain_silt_breach",
+        (
+            re.compile(
+                r"(?:negotiate|bargain|deal|persuade|vyjedn\w*|přesvědč\w*|presvedc\w*)"
+                r".{0,64}(?:kobold|breach|silt|tunnel|ferry|nest|crossing|průlom|tunel|přívoz|privoz)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "river.pay_silt_breach",
+        (
+            re.compile(
+                r"(?:pay|bribe|buy\s+off|count\s+out|zaplat\w*|vyplať\w*|vyplat\w*|podplať\w*|podplat\w*)"
+                r".{0,64}(?:kobold|breach|silt|tunnel|ferry|nest|crossing|průlom|tunel|přívoz|privoz)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:kobold|breach|silt|tunnel|ferry|nest|crossing|průlom|tunel|přívoz|privoz)"
+                r".{0,64}(?:pay|bribe|buy\s+off|zaplat\w*|vyplať\w*|vyplat\w*|podplať\w*|podplat\w*)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "river.hush_silt_breach",
         (
             re.compile(r"hush.{0,40}(?:kobold|breach|tunnel|silt|ferry)", re.I),
@@ -1532,6 +1557,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"attack.{0,40}(?:kobold|breach|tunnel)", re.I),
             re.compile(r"fight.{0,40}(?:kobold|breach|tunnel)", re.I),
+            re.compile(
+                r"(?:bojuj\w*|zaútoč\w*|zautoc\w*|udeř\w*|uder\w*)"
+                r".{0,40}(?:kobold|breach|tunnel|průlom|tunel)",
+                re.I,
+            ),
         ),
     ),
     (
