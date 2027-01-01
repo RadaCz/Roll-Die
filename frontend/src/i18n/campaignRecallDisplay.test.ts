@@ -15,6 +15,11 @@ describe('campaign recall presentation', () => {
     fact_id: 'story:caldus:warden_victory_reported',
     summary: 'Caldus remembers you brought word that the Bell Warden fell.',
   };
+  const caldusGreenHandQuest = {
+    fact_id: 'story:caldus:green_hand_toll_quest',
+    summary:
+      'Caldus asked you to silence the false tolls at the Moonbroken Landing — the road runs past the Goblin Market.',
+  };
   const nibPersuasionFailure = {
     fact_id: 'challenge:nib:bell_persuasion_failed',
     summary: 'Nib resisted your appeal for the shrine bell — that Persuasion approach is spent, but proof and other approaches remain.',
@@ -28,6 +33,10 @@ describe('campaign recall presentation', () => {
     summary:
       'You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; '
       + 'Caldus feels the missing warning, and Nib smells scavenger luck.',
+  };
+  const greenHandCourier = {
+    fact_id: 'story:hero:green_hand_courier_met',
+    summary: 'A Green Hand runner recognized you as a paying customer and opened the Soft Ledger Cut.',
   };
 
   it('explains a known Chapter One memory in Czech by its stable fact ID', () => {
@@ -45,6 +54,20 @@ describe('campaign recall presentation', () => {
     expect(displayCampaignRecall(caldusWardenReport, 'cs'))
       .toBe('Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.');
     expect(displayCampaignRecall(caldusWardenReport, 'en')).toBe(caldusWardenReport.summary);
+  });
+
+  it('localizes the active Green Hand handoff without generic hero wording', () => {
+    expect(displayCampaignRecall(caldusGreenHandQuest, 'en')).not.toContain('hero asked hero');
+    expect(displayCampaignRecall(caldusGreenHandQuest, 'cs'))
+      .toContain('falešné mýto na Rozlomeném přístavišti');
+  });
+
+  it('keeps post-coda Green Hand recall specific in both locales', () => {
+    expect(displayCampaignRecall(greenHandCourier, 'en')).toBe(greenHandCourier.summary);
+    expect(displayCampaignRecall(greenHandCourier, 'en')).not.toContain('You met green hand courier');
+    expect(displayCampaignRecall(greenHandCourier, 'cs'))
+      .toContain('platícího zákazníka');
+    expect(displayCampaignRecall(greenHandCourier, 'cs')).not.toContain('You met');
   });
 
   it('localizes Echo Ward steel recall by stable fact ID', () => {

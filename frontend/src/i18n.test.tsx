@@ -121,6 +121,11 @@ describe('dynamic Czech UI translations', () => {
     expect(translateDynamicCs(
       'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.',
     )).toContain('Zaplať mýto 8 zl');
+    expect(translateDynamicCs(
+      'Rell names the price without warmth: 8 gp buys silence (camp mercy softens Rell). Say you pay the toll if you agree — or walk away.',
+    )).toBe(
+      'Rell bez vřelosti jmenuje cenu: 8 zl koupí ticho (milosrdenství v táboře obměkčuje Rella). Řekni, že mýto zaplatíš, pokud souhlasíš — nebo odejdi.',
+    );
   });
 
   it('localizes dynamic continuation prices and payment confirmations', () => {

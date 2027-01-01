@@ -1702,6 +1702,19 @@ _RECALL_LINES: dict[str, str] = {
     "story:caldus:warden_victory_reported": (
         "Caldus remembers you brought word that the Bell Warden fell."
     ),
+    "story:caldus:green_hand_toll_quest": (
+        "Caldus asked you to silence the false tolls at the Moonbroken Landing — "
+        "the road runs past the Goblin Market."
+    ),
+    "story:hero:green_hand_toll_paid": (
+        "You paid Rell's false toll — the rope is down, and the Green Hand now treats you as a customer."
+    ),
+    "story:hero:green_hand_toll_silenced": (
+        "You ended the Green Hand's false toll at the Moonbroken Landing — the road to the Goblin Market is open."
+    ),
+    "story:hero:green_hand_courier_met": (
+        "A Green Hand runner recognized you as a paying customer and opened the Soft Ledger Cut."
+    ),
     "moral:caldus:stole_altar_offering": (
         "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
     ),

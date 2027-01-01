@@ -112,6 +112,31 @@ def test_soft_ledger_read_recall_uses_player_voice_not_double_hero():
     assert "soft ledger" in line.casefold()
 
 
+def test_green_hand_post_coda_recalls_are_player_facing():
+    rows = {
+        "story:hero:green_hand_toll_paid": {
+            "fact_id": "story:hero:green_hand_toll_paid",
+            "subject_id": "hero",
+            "predicate": "paid_rell_false_toll",
+        },
+        "story:hero:green_hand_toll_silenced": {
+            "fact_id": "story:hero:green_hand_toll_silenced",
+            "subject_id": "hero",
+            "predicate": "silenced_green_hand_false_tolls",
+        },
+        "story:hero:green_hand_courier_met": {
+            "fact_id": "story:hero:green_hand_courier_met",
+            "subject_id": "hero",
+            "predicate": "met_green_hand_courier",
+        },
+    }
+    lines = {fact_id: fact_recall_line(row) for fact_id, row in rows.items()}
+    assert "paid rell false toll" not in lines["story:hero:green_hand_toll_paid"].casefold()
+    assert "silenced green hand false tolls" not in lines["story:hero:green_hand_toll_silenced"].casefold()
+    assert "met green hand courier" not in lines["story:hero:green_hand_courier_met"].casefold()
+    assert "paying customer" in lines["story:hero:green_hand_courier_met"].casefold()
+
+
 def test_warden_report_recall_localization_keeps_legacy_identity_and_npc_scope():
     from dataclasses import asdict
 
@@ -147,6 +172,24 @@ def test_irrelevant_memory_not_leaked_across_scenes():
     assert not any("bandit ledger" in fact_recall_line(r).casefold() for r in recall)
     shrine_recall = recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
     assert any(r["fact_id"] == "evidence:caldus:bandit_ledger_shared" for r in shrine_recall)
+
+
+def test_green_hand_quest_recall_uses_player_facing_caldus_sentence():
+    fact = {
+        "fact_id": "story:caldus:green_hand_toll_quest",
+        "kind": "story_obligation",
+        "subject_id": "caldus",
+        "predicate": "asked_hero_to_silence_false_tolls",
+        "object_value": "moonbroken_landing",
+        "status": "active",
+    }
+
+    line = fact_recall_line(fact)
+    assert line == (
+        "Caldus asked you to silence the false tolls at the Moonbroken Landing — "
+        "the road runs past the Goblin Market."
+    )
+    assert "hero asked hero" not in line.casefold()
 
 
 def test_scene_dossier_and_scene_package_share_facts():

@@ -304,6 +304,24 @@ def test_accept_quest_and_pay_toll():
     assert main_quest_step_id(hero.quest_flags) == "green_hand_courier_met"
 
 
+def test_toll_price_hint_has_one_sentence_boundary():
+    game = GameEngine(random.Random(101))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_MC_HELPED_BANDIT] = True
+    hero.location = LANDING
+
+    hinted, _ = game.resolve_action(hero, "ask about the toll price", None)
+    hinted_line = " ".join(hinted.events)
+    assert ").." not in hinted_line
+    assert "). Say you pay" in hinted_line
+
+    hero.quest_flags.pop(FLAG_MC_HELPED_BANDIT)
+    plain, _ = game.resolve_action(hero, "ask about the toll price", None)
+    plain_line = " ".join(plain.events)
+    assert "silence. Say you pay" in plain_line
+
+
 def test_inquire_persuade_does_not_roll_skill():
     game = GameEngine(random.Random(88))
     hero = _hero_after_chapter_one_coda(game)

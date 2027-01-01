@@ -3703,6 +3703,17 @@ export function translateDynamicCs(text: string): string | undefined {
   if (toll) {
     return `Rell vybírá falešné mýto Zelené ruky na Přístavišti zlomeného měsíce. Zeptej se na cenu, jednou ho přemluv, blafuj nebo pohroz, zaplať ${toll[1]} zl, nebo přeřízni lano.`;
   }
+  const rellPrice = text.match(/^Rell names the price without warmth: (\d+) gp buys silence(?: \((.+)\))?\. Say you pay the toll if you agree — or walk away\.$/);
+  if (rellPrice) {
+    const noteText = rellPrice[2]
+      ?.replace('camp mercy softens Rell', 'milosrdenství v táboře obměkčuje Rella')
+      .replace('abandoned prisoner hardens him', 'opuštěný vězeň ho zatvrzuje')
+      .replace('echo silence eases the pier', 'ticho ozvěny ulehčuje molo')
+      .replace('bound ward memory opens his ear', 'svázaná paměť Ochrany otevírá jeho sluch')
+      .replace('steel at the Echo Ward hardens his price', 'ocel u Ochrany ozvěny zvyšuje jeho cenu');
+    const note = noteText ? ` (${noteText})` : '';
+    return `Rell bez vřelosti jmenuje cenu: ${rellPrice[1]} zl koupí ticho${note}. Řekni, že mýto zaplatíš, pokud souhlasíš — nebo odejdi.`;
+  }
   const refused = text.match(/^Rell already refused persuasion at Moonbroken Landing\. Pay the (\d+) gp toll or cut the false toll rope with steel — words will not work again\.$/);
   if (refused) {
     return `Rell už na Přístavišti zlomeného měsíce odmítl přesvědčování. Zaplať mýto ${refused[1]} zl, nebo přeřízni falešné mýtné lano ocelí — slova už podruhé nezaberou.`;

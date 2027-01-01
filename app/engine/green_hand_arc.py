@@ -116,7 +116,10 @@ def persuasion_dc_hint(flags: dict) -> str:
         notes.append("steel at the Echo Ward hardens his price")
     if not notes:
         return ""
-    return " (" + "; ".join(notes) + ")."
+    # Callers add the sentence-ending period after this optional parenthetical.
+    # Keeping punctuation in one place prevents player-facing lines such as
+    # ``(camp mercy softens Rell).. Say`` when the hint is present.
+    return " (" + "; ".join(notes) + ")"
 
 
 def landing_travel_unlocked(flags: dict) -> bool:
@@ -519,11 +522,12 @@ def try_persuade_green_hand_toll(
     if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
         dc = persuasion_dc(flags)
         cost = toll_gold_gp(flags)
+        hint = persuasion_dc_hint(flags)
         return TurnResult(
             action,
             [
                 f"Rell's false toll is a Green Hand shakedown — a real {toll_skill} attempt is DC {dc}"
-                f"{persuasion_dc_hint(flags)} "
+                f"{hint}. "
                 f"Name persuading him to drop the rope when you mean it, pay {cost} gp, or cut the rope with steel."
             ],
             False,
@@ -676,11 +680,12 @@ def try_inquire_or_pay_green_hand_toll(
         and not _is_pay_toll_consent(folded)
     ):
         cost = toll_gold_gp(character.quest_flags)
+        hint = persuasion_dc_hint(character.quest_flags)
         return TurnResult(
             action,
             [
                 f"Rell names the price without warmth: {cost} gp buys silence"
-                f"{persuasion_dc_hint(character.quest_flags)}. "
+                f"{hint}. "
                 "Say you pay the toll if you agree — or walk away."
             ],
             False,
