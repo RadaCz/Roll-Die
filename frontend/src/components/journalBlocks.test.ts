@@ -163,6 +163,17 @@ describe('journalBlocks', () => {
     )).toEqual({ narration, facts: '', memories: '' });
   });
 
+  it('does not repeat persisted NPC narration and discovery facts without role metadata', () => {
+    const reply = 'Mara claps you on the shoulder — common folk remember you.';
+    const discovery = "New discovery: Rustic hospitality — Mara's bond eases the waterway stalker's lash.";
+    const narration = `${reply} ${discovery}`;
+
+    expect(splitNarrationAndFacts(`${narration}\n\n${reply}\n${discovery}`)).toEqual({
+      narration,
+      facts: '',
+    });
+  });
+
   it('localizes Czech mechanic lines', () => {
     const blocks = splitJournalResult(
       'Scéna.\n\nDexterity check: 14 vs DC 12 — success.',

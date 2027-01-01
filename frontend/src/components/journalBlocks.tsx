@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { localizeMechanicsLine, presentEngineEventLine } from '../i18n/gameDisplay';
 import { presentNarrationProse } from '../i18n/narrationPresent';
 import { beatToChips } from '../combat/combatResolution';
-import { isDuplicateNarrationOfFacts, stripRepeatedDiscoveryLead } from '../journalFormat';
+import { isDuplicateNarrationOfFacts, stripNarratedFacts, stripRepeatedDiscoveryLead } from '../journalFormat';
 
 const MECHANIC_LINE = /^(Attack roll:|Attack with\b|.*\bdamage\b|Saving throw[:—-]|Roll \d+(?:\/\d+)?(?: \([^)]+\))? [+\-]?\d+.*(?:total save modifier|=).*|Automatic failure —|Exploration roll:|Intelligence check:|Wisdom check:|Strength check:|Dexterity check:|Constitution check:|Charisma check:|.* vs (DC|AC) \d+)/i;
 const QUEST_LINE = /\b(quest|shrine bell|return the bell|caldus|nib|vault of echoes|bell warden|echo shard|úkol|zvon|chrámový zvon|nibovo|krypta|strážce zvonu)\b/i;
@@ -54,7 +54,7 @@ export function splitNarrationAndFacts(
     return { narration: trimmed, facts: '' };
   }
   const narration = stripRepeatedDiscoveryLead(trimmed.slice(0, splitAt).trim(), trimmed.slice(splitAt + 2).trim());
-  const facts = trimmed.slice(splitAt + 2).trim();
+  const facts = stripNarratedFacts(narration, trimmed.slice(splitAt + 2).trim());
   return isDuplicateNarrationOfFacts(narration, facts)
     ? { narration: '', facts }
     : { narration, facts };

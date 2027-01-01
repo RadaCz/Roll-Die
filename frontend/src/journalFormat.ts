@@ -18,6 +18,22 @@ export function isDuplicateNarrationOfFacts(narration: string, facts: string): b
     .some(line => line === target);
 }
 
+/** Remove persisted engine lines that are already embedded in the narrator paragraph. */
+export function stripNarratedFacts(narration: string, facts: string): string {
+  const normalizedNarration = narration.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+  if (!normalizedNarration) return facts.trim();
+  return facts
+    .split(/\r?\n/)
+    .filter(fact => {
+      const normalizedFact = fact.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+      return normalizedFact.length < 12
+        || normalizedNarration === normalizedFact
+        || !normalizedNarration.includes(normalizedFact);
+    })
+    .join('\n')
+    .trim();
+}
+
 /**
  * Discovery facts can be streamed twice: once as a narrator lead with a
  * follow-up hint, and once as the authoritative engine fact. Keep the hint,
@@ -50,7 +66,9 @@ export function formatJournalStreamResult(
   facts: string[],
   locale: Locale = 'en',
 ): string {
-  const mechanics = facts.map(fact => presentEngineEventLine(fact.trim(), locale)).join('\n').trim();
+  const mechanics = stripNarratedFacts(narration, facts
+    .map(fact => presentEngineEventLine(fact.trim(), locale))
+    .join('\n'));
   const prose = isDuplicateNarrationOfFacts(narration, mechanics)
     ? ''
     : presentNarrationProse(narration.trim(), locale);

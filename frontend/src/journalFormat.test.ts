@@ -52,6 +52,15 @@ describe('formatJournalStreamResult', () => {
     expect(blob).not.toMatch(/air smells of dust and stone/i);
   });
 
+  it('does not repeat a narrated NPC beat and its discovery fact', () => {
+    const mara =
+      'Mara claps you on the shoulder — common folk remember you. She warns that something hunts the flooded corridor.';
+    const discovery = "New discovery: Rustic hospitality — Mara's bond eases the waterway stalker's lash.";
+    const blob = formatJournalStreamResult(`${mara} ${discovery}`, [mara, discovery], 'en');
+    expect(blob.match(/Mara claps you on the shoulder/g)?.length).toBe(1);
+    expect(blob.match(/New discovery: Rustic hospitality/g)?.length).toBe(1);
+  });
+
   it('localizes spell range denial facts in cs stream', () => {
     const facts = ['Fire Bolt has a range of 120 ft. The enemy is 121 ft away.'];
     const blob = formatJournalStreamResult('Kouzlo se nedostane na dosah.', facts, 'cs');
