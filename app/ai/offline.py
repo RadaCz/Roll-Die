@@ -53,7 +53,7 @@ def _narrate_offline(context: NarrationContext) -> str:
             f"Darkness swallows you. You wake in {location} with a single breath left — "
             "the fight ended before you could fall for good."
         )
-    travel_prose = prose_from_engine_travel_events(context)
+    travel_prose = prose_from_engine_travel_events(context, language=language)
     if travel_prose is not None:
         return travel_prose
     # Discovery events are authored in English because they are persisted

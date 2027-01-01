@@ -96,6 +96,31 @@ def test_coerce_replaces_english_llm_prose_with_offline_cs():
     assert any(word in coerced.lower() for word in ("dech", "klid", "zastav", "odpočin"))
 
 
+def test_coerce_keeps_travel_arrival_prose_in_czech():
+    from app.narration_prose_guard import coerce_narration_prose
+
+    context = NarrationContext(
+        action="cesta do Potopené chodby",
+        events=(
+            "You travel to The Sunken Corridor.",
+            "Fresh draft from the cellar panel cools the flooded passage; "
+            "wet footprints still trail toward the shrine light ahead.",
+        ),
+        location="The Sunken Corridor",
+        memories=(),
+        language="cs",
+    )
+    english = (
+        "Fresh draft from the cellar panel cools the flooded passage; "
+        "wet footprints still trail toward the shrine light ahead."
+    )
+
+    coerced = coerce_narration_prose(context, english)
+
+    assert "Fresh draft" not in coerced
+    assert "Čerstvý průvan" in coerced
+
+
 def test_offline_shrine_quest_in_czech():
     context = NarrationContext(
         action="vrátit zvon",

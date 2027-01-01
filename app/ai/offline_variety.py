@@ -133,7 +133,11 @@ def prose_from_engine_discovery_events(context: NarrationContext) -> str | None:
     return " ".join(events)
 
 
-def prose_from_engine_travel_events(context: NarrationContext) -> str | None:
+def prose_from_engine_travel_events(
+    context: NarrationContext,
+    *,
+    language: str = "en",
+) -> str | None:
     """When the engine already emitted travel + arrival facts, do not add generic travel variety.
 
     Returns empty string if only the ``You travel to …`` banner is present (journal shows facts).
@@ -144,6 +148,10 @@ def prose_from_engine_travel_events(context: NarrationContext) -> str | None:
         return None
     extras = [event for event in events if not event.startswith("You travel to ")]
     if extras:
+        if language == "cs":
+            from ..display_localization import display_arrival_beat
+
+            extras = [display_arrival_beat(event, "cs") for event in extras]
         return " ".join(extras)
     return ""
 
