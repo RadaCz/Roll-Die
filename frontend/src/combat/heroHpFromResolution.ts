@@ -28,6 +28,20 @@ export function coalesceHeroHpFromResolution(
   return { ...character, hp: beatHp };
 }
 
+/**
+ * Keep the committed respawn payload authoritative after an MVP defeat.
+ * Resolution beats still describe the lethal hit at 0 HP for combat prose,
+ * but the character payload has already moved the hero to the safe hub at 1 HP.
+ */
+export function coalesceHeroHpForTurn(
+  character: Character,
+  resolution: ResolutionLike,
+  options?: { defeatRespawn?: boolean },
+): Character {
+  if (options?.defeatRespawn && !character.in_combat && character.hp > 0) return character;
+  return coalesceHeroHpFromResolution(character, resolution);
+}
+
 /** Block stale refresh/stream payloads that jump to full HP while a wound pin is active. */
 export function clampSpuriousFullHeal(
   character: Character,

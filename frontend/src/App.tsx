@@ -24,7 +24,7 @@ import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } 
 import { mergeBellWardenChorusFromTurn } from './combat/bellWardenCombatant';
 import {
   clampSpuriousFullHeal,
-  coalesceHeroHpFromResolution,
+  coalesceHeroHpForTurn,
   heroHpFromResolution,
 } from './combat/heroHpFromResolution';
 import {
@@ -969,9 +969,16 @@ function AppContent() {
               clarifyOptions: result.resolution?.clarify_options,
             });
           }
-          let streamedCharacter = coalesceHeroHpFromResolution(
+          const defeatRespawn = isCombatDefeatRespawn(result.events);
+          // Resolution beats intentionally retain the lethal combat beat at
+          // 0 HP for the turn delta.  The character payload, however, is the
+          // committed post-turn state: MVP defeat has already respawned at
+          // the safe hub with 1 HP.  Do not let the last damage beat resurrect
+          // a stale FallenScreen over that authoritative respawn.
+          let streamedCharacter = coalesceHeroHpForTurn(
             result.character,
             result.resolution,
+            { defeatRespawn },
           );
           const beatHeroHp = heroHpFromResolution(result.resolution);
           const pinnedBeforeTurn = lastCombatHeroHpRef.current;
@@ -995,7 +1002,7 @@ function AppContent() {
             && streamedCharacter.hardcore_mode === true
           ) {
             pendingHardcoreDefeat = true;
-          } else if (isCombatDefeatRespawn(result.events)) {
+          } else if (defeatRespawn) {
             pendingDefeatOverlay = true;
           }
           if (shouldOfferCombatVictory(

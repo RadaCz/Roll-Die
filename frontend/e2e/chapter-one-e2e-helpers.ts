@@ -3773,15 +3773,35 @@ async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' 
 
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
   const fallenScreen = page.locator('section.fallen-screen').first();
+  const lateTurnMoment = page.locator('.turn-moment-overlay').first();
   await expect
     .poll(
       async () => {
         if (await combatDeck.isVisible().catch(() => false)) return 'combat' as const;
-        if (await adventurePlaySurfaceVisible(page)) return 'adventure' as const;
+        // A lethal streamed turn can paint its defeat card one React turn after
+        // Character → Campaign navigation. Treat that card as a player-facing
+        // handoff and dismiss it here; otherwise the stale modal hides the
+        // composer forever while the API has already respawned the hero at 1 HP.
+        if (await lateTurnMoment.isVisible().catch(() => false)) {
+          const continueBtn = lateTurnMoment.getByRole('button', {
+            name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+          });
+          if (await continueBtn.isVisible().catch(() => false)) {
+            await continueBtn.click().catch(() => undefined);
+          }
+          return '' as const;
+        }
         // Defeat recovery intentionally lands on FallenScreen before the API
         // revive/long-rest step. It is a valid adventure surface for callers
         // that will immediately reconcile the authoritative state.
         if (await fallenScreen.isVisible().catch(() => false)) return 'adventure' as const;
+        // Do not classify the world shell as ready until the composer itself
+        // is mounted. A retained combat shell can otherwise win this poll for
+        // one frame and make the following 90s composer wait blind.
+        if (
+          await adventurePlaySurfaceVisible(page)
+          && await page.locator('#adventure-action-input').isVisible().catch(() => false)
+        ) return 'adventure' as const;
         return '' as const;
       },
       { timeout: 30_000, intervals: [200, 400, 800] },
@@ -3791,6 +3811,9 @@ async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' 
   if (await combatDeck.isVisible().catch(() => false)) {
     await waitForCombatDeckReady(page);
     return 'combat';
+  }
+  if (await fallenScreen.isVisible().catch(() => false)) {
+    return 'adventure';
   }
   await waitForAdventureComposerReady(page);
   return 'adventure';

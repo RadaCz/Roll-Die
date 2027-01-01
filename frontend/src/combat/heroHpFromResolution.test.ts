@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampSpuriousFullHeal,
   coalesceHeroHpFromResolution,
+  coalesceHeroHpForTurn,
   heroHpFromResolution,
 } from './heroHpFromResolution';
 
@@ -22,6 +23,15 @@ describe('heroHpFromResolution', () => {
       { beats: [{ kind: 'attack_roll', hero: { hp_current: 6, hp_max: 19 } }] },
     );
     expect(merged.hp).toBe(6);
+  });
+
+  it('keeps the committed safe-hub HP after an MVP defeat beat', () => {
+    const merged = coalesceHeroHpForTurn(
+      { id: 'c1', hp: 1, max_hp: 19, in_combat: false } as import('../types').Character,
+      { beats: [{ kind: 'damage', hero: { hp_current: 0, hp_max: 19 } }] },
+      { defeatRespawn: true },
+    );
+    expect(merged.hp).toBe(1);
   });
 
   it('allows partial heals above the wound pin without clamping', () => {
