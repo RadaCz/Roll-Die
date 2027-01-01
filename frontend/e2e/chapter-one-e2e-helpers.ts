@@ -3767,16 +3767,21 @@ async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' 
   await expect(nav).toBeVisible({ timeout: 15_000 });
   const characterTab = nav.getByRole('button', { name: /^Character$|^Postava$/i });
   if (await characterTab.isVisible().catch(() => false)) {
-    await characterTab.click({ timeout: 15_000 });
+    await clickNavigationButtonAfterTurnMoment(page, characterTab);
   }
-  await page.getByTestId('bottom-nav-campaign').click({ timeout: 15_000 });
+  await clickNavigationButtonAfterTurnMoment(page, page.getByTestId('bottom-nav-campaign'));
 
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS_LABEL });
+  const fallenScreen = page.locator('section.fallen-screen').first();
   await expect
     .poll(
       async () => {
         if (await combatDeck.isVisible().catch(() => false)) return 'combat' as const;
         if (await adventurePlaySurfaceVisible(page)) return 'adventure' as const;
+        // Defeat recovery intentionally lands on FallenScreen before the API
+        // revive/long-rest step. It is a valid adventure surface for callers
+        // that will immediately reconcile the authoritative state.
+        if (await fallenScreen.isVisible().catch(() => false)) return 'adventure' as const;
         return '' as const;
       },
       { timeout: 30_000, intervals: [200, 400, 800] },
@@ -3789,6 +3794,26 @@ async function recoverPlaySurfaceThroughCharacter(page: Page): Promise<'combat' 
   }
   await waitForAdventureComposerReady(page);
   return 'adventure';
+}
+
+/**
+ * Navigation is normally synchronous, but a lethal combat stream can paint a
+ * modal one React turn after the button became actionable. Retry only when the
+ * modal is the actual pointer-event blocker; unrelated click failures still
+ * fail at the original call site.
+ */
+async function clickNavigationButtonAfterTurnMoment(page: Page, button: Locator): Promise<void> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await button.click({ timeout: 15_000 });
+      return;
+    } catch (error) {
+      const overlay = page.locator('.turn-moment-overlay').first();
+      if (!(await overlay.isVisible().catch(() => false))) throw error;
+      await dismissTurnMomentIfPresent(page);
+    }
+  }
+  await button.click({ timeout: 15_000 });
 }
 
 export async function syncPlayScreen(page: Page) {
