@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 import uuid
 
@@ -269,6 +270,53 @@ def test_sprint_api_idempotent_idempotency_key(setup_db):
     move_b = second.json()["character"]["combat_movement_remaining_ft"]
     assert move_a == move_b
     assert first.json()["events"] == second.json()["events"]
+
+
+def test_sprint_stream_commits_without_server_error(setup_db):
+    client.post("/auth/register", json={"username": "sprintstream", "password": "password123"})
+    token = client.post("/auth/login", json={"username": "sprintstream", "password": "password123"}).json()[
+        "access_token"
+    ]
+    headers = {"Authorization": f"Bearer {token}", "Idempotency-Key": str(uuid.uuid4())}
+    char_id = client.post(
+        "/characters",
+        json={"name": "Stream Sprinter", "race": "human", "character_class": "fighter"},
+        headers=headers,
+    ).json()["id"]
+
+    from app.db import Session, CharacterRecord, decode_character_state, encode_character_state
+    from app.engine.encounters import build_monster
+    from app.engine.equipment import load_character_state
+    from dataclasses import asdict
+    import asyncio
+
+    async def seed_combat():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            hero = load_character_state(decode_character_state(record.payload))
+            hero.in_combat = True
+            hero.combat_turn = "player"
+            hero.combat_movement_remaining_ft = 25
+            hero.narration_language = "cs"
+            hero.combat_flags = {"action_used": False, "bonus_action_used": False, "reaction_used": False}
+            hero.combatant = asdict(build_monster(hero.difficulty, "kobold"))
+
+            record.payload = encode_character_state(asdict(hero))
+            await session.commit()
+
+    asyncio.run(seed_combat())
+    streamed = client.post(f"/characters/{char_id}/actions/stream", json={"action": "sprint"}, headers=headers)
+
+    assert streamed.status_code == 200, streamed.text
+    assert "event: turn" in streamed.text
+    assert "event: complete" in streamed.text
+    payloads = [
+        json.loads(line.removeprefix("data: "))
+        for line in streamed.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert payloads[0]["character"]["combat_movement_remaining_ft"] == 55
+    assert payloads[-1]["narration_status"] in {"offline", "fallback"}
 
 
 def test_rogue_bonus_dash_api(setup_db):
