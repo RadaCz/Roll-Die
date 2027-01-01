@@ -1374,7 +1374,9 @@ describe('safe scene object actions', () => {
   it.each([
     ['The Shrine of the Forgotten', 'shrine.travel_echo_ward_corridor'],
     ['The Goblin Market', 'market.travel_soft_ledger_cut'],
+    ['The Forgotten Crypt', 'crypt.follow_deeper_pulse_to_river'],
     ['The Underground River', 'river.travel_crypt_echo_ward'],
+    ['The Underground River', 'river.follow_deeper_pulse_to_corridor'],
     ['The Soft Ledger Cut', 'soft_ledger.travel_brass_yard'],
     ['The North Brass Yard', 'brass_yard.report_caldus'],
     ['The Broken Moon Wharf', 'wharf.report_caldus'],

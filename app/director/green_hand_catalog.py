@@ -807,6 +807,29 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         or ferry_standing_pending(flags)
         or post_brass_river_reads
     )
+    if (
+        flags.get("echo_ward_complete")
+        and not flags.get("waterway_silt_heart_named")
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.follow_deeper_pulse_to_corridor",
+                label="Follow the deeper pulse back to the Sunken Corridor",
+                category="travel",
+                suggested_action_text="travel to The Sunken Corridor",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["echo_ward_complete"],
+                    "quest_flags_absent": ["waterway_silt_heart_named"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary=(
+                    "Return through the river tunnel to the Sunken Corridor and ask Mara about the deeper "
+                    "silt-heart pulse before you chase another river lead."
+                ),
+            )
+        )
     if not flags.get(FLAG_RIVER_KNOWN) and not waterway_tail:
         return out
     if flags.get(FLAG_RIVER_KNOWN) and not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):

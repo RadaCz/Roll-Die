@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.director.chapter_one_scenes import CRYPT, SHRINE, VAULT
+from app.director.interpret import interpret_player_text
 from app.director.scene_package import build_scene_package
 from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.service import GameEngine
+from app.settings import get_settings
 
 BANDIT = "The Bandit Camp"
 
@@ -86,6 +90,44 @@ def test_crypt_after_echo_authors_the_deeper_pulse_handoff():
     assert route["suggested_action_text"] == "travel to The Underground River"
     assert "Sunken Corridor" in route["outcomes_summary"]
     assert "silt-heart" in route["outcomes_summary"]
+
+
+def test_river_after_echo_authors_the_return_to_mara_handoff():
+    _, hero = _hero("The Underground River")
+    hero.quest_flags.update({"echo_ward_complete": True})
+    pkg = build_scene_package(hero)
+    route = next(
+        row for row in pkg["interactions"]
+        if row["interaction_id"] == "river.follow_deeper_pulse_to_corridor"
+    )
+    assert route["suggested_action_text"] == "travel to The Sunken Corridor"
+    assert "Mara" in route["outcomes_summary"]
+    assert "silt-heart" in route["outcomes_summary"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Follow the deeper pulse back to the Sunken Corridor", "en"),
+        ("Sleduj hlubší tep zpět do Potopené chodby", "cs"),
+    ],
+)
+async def test_river_handoff_free_text_keeps_the_engine_route_authoritative(phrase, language):
+    game, hero = _hero("The Underground River")
+    hero.quest_flags.update({"echo_ward_complete": True})
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "river.follow_deeper_pulse_to_corridor"
+    result, _ = game.resolve_action(hero, interpreted.proposal.normalized_action, None)
+    assert result.state_changed
+    assert hero.location == "The Sunken Corridor"
 
 
 def test_bandit_still_has_dm43_travel():

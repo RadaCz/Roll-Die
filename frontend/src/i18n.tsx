@@ -2283,6 +2283,8 @@ const cs: Record<string, string> = {
     'Dojdi k přízraku Ozvěnové stráže za říčním tunelem.',
   'Leave the spent crypt for the Underground River — return through the river tunnel to the Sunken Corridor, where Mara can name the deeper silt-heart pulse.':
     'Opusť vyhaslou kryptu a vydej se k Podzemní řece — říčním tunelem se vrať do Potopené chodby, kde Mara pojmenuje hlubší tep srdce nánosu.',
+  'Return through the river tunnel to the Sunken Corridor and ask Mara about the deeper silt-heart pulse before you chase another river lead.':
+    'Vrať se říčním tunelem do Potopené chodby a zeptej se Mary na hlubší tep srdce nánosu, než budeš hledat další říční stopu.',
   'Report how the silt breach slept — Caldus closes the claw rumor in the pilgrim ledger.':
     'Řekni, jak průlom v nánosu usnul — Caldus uzavře pověst o drápech v poutnické knize.',
   'Return to the ledger for the next Green Hand lead or report your proof at the shrine.':

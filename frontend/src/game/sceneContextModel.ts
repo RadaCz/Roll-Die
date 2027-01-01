@@ -269,6 +269,7 @@ const LANDING_SCENE_TRAVEL_IDS = new Set([
 ]);
 
 const RIVER_SCENE_TRAVEL_IDS = new Set([
+  'river.follow_deeper_pulse_to_corridor',
   'river.travel_shrine_after_pulse',
   'river.travel_market_ledger_hush',
   'river.travel_crypt_echo_ward',
