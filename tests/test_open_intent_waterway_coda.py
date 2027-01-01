@@ -129,6 +129,23 @@ def test_ferry_breach_resolution_promotes_report_back_to_caldus():
     assert "shrine.speak_caldus" not in shrine
 
 
+def test_ferry_aftermath_promotes_watch_and_market_rumor_route():
+    """The post-report watch and rumormonger beats keep their next hop primary."""
+    hero = _hero_at(
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+    )
+    hero.location = "The Underground River"
+    river = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert river["river.quiet_ferry_watch"]["priority"] == 110
+
+    hero.quest_flags["waterway_ferry_quiet_standing_acknowledged"] = True
+    hero.location = "The Goblin Market"
+    market = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert market["market.sting_ferry_rumormonger"]["priority"] == 110
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,

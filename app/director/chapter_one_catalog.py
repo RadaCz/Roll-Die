@@ -5741,6 +5741,8 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
         breach_report_pending,
         breach_needs_river_resolution,
         breach_needs_scout,
+        ferry_rumormonger_pending,
+        ferry_standing_pending,
     )
 
     if flags.get("waterway_pilgrim_watch_named") and not flags.get(
@@ -5778,6 +5780,17 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
             "river.travel_shrine_breach_report",
             "travel.to_shrine_of_the_forgotten",
             "shrine.report_silt_breach_quelled",
+        }:
+            return 110
+    if ferry_standing_pending(flags):
+        if interaction_id in {"waterway.travel_ferry_breach_route", "river.quiet_ferry_watch"}:
+            return 110
+    if ferry_rumormonger_pending(flags):
+        if interaction_id in {
+            "travel.to_sunken_corridor",
+            "travel.to_shrine_of_the_forgotten",
+            "travel.to_goblin_market",
+            "market.sting_ferry_rumormonger",
         }:
             return 110
     return None
