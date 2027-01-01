@@ -55,8 +55,28 @@ def _restore_authored_name_case(text: str) -> str:
 
 
 def _narration_action_phrase(text: str) -> str:
-    """Lower only the phrase's leading character, preserving proper names."""
-    return text[:1].lower() + text[1:] if text else text
+    """Normalize a player's first-person phrasing for a narrator template.
+
+    Skill-check templates already supply the subject (``You`` / ``Zkoušíš``)
+    and the verb.  Pasting ``I bluff Nib`` into ``You try to …`` therefore
+    produced the visibly broken ``You try to i bluff Nib``.  Strip only the
+    small set of first-person lead-ins we can safely reinterpret as an action
+    phrase; imperative text and proper names keep their original wording.
+    """
+    phrase = text.strip()
+    first_person_prefixes = (
+        r"(?:i|i'll|i’ll)\s+(?:try|attempt|want|will|would like|am going)\s+to\s+",
+        r"(?:i|i'll|i’ll)\s+",
+        r"(?:já|ja)\s+(?:zkusím|pokusím se|chci|rád bych)\s+",
+        r"(?:já|ja)\s+",
+        r"(?:zkusím|pokusím se|chci|rád bych)\s+",
+    )
+    for prefix in first_person_prefixes:
+        stripped = re.sub(rf"^{prefix}", "", phrase, count=1, flags=re.IGNORECASE)
+        if stripped != phrase:
+            phrase = stripped.strip()
+            break
+    return phrase[:1].lower() + phrase[1:] if phrase else phrase
 
 
 def _action_phrase_for_narration(action: str, *, language: str) -> str | None:

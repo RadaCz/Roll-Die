@@ -495,6 +495,38 @@ def test_en_skill_check_preserves_npc_name_case_in_action_phrase():
     assert "ask nib" not in text
 
 
+def test_en_skill_check_strips_first_person_prefix_before_template():
+    from app.ai.offline_prose import skill_check_prose
+
+    ctx = _ctx(
+        events=("Deception check: 11 vs DC 12 — failure.",),
+        action="I bluff Nib that the guards are coming",
+        scene_kind="talk",
+        location="The Goblin Market",
+    )
+    text = skill_check_prose(ctx, language="en")
+    lowered = text.casefold()
+    assert "you try to i bluff" not in lowered
+    assert "your attempt to i bluff" not in lowered
+    assert "bluff Nib" in text
+
+
+def test_cs_skill_check_strips_first_person_prefix_before_template():
+    from app.ai.offline_prose import skill_check_prose
+
+    ctx = _ctx(
+        events=("Athletics check: 8 vs DC 14 — failure.",),
+        action="Já zkusím vypáčit kamennou desku",
+        scene_kind="explore",
+        location="The Whispering Cellar",
+    )
+    text = skill_check_prose(ctx, language="cs")
+    lowered = text.casefold()
+    assert "já zkusím" not in lowered
+    assert "zkoušíš zkusím" not in lowered
+    assert "vypáčit kamennou desku" in lowered
+
+
 def test_cs_travel_fallback_uses_genitive_place_name():
     from app.ai.offline_variety import generic_scene_prose
 
