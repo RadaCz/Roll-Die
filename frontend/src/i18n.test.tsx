@@ -188,6 +188,12 @@ describe('dynamic Czech UI translations', () => {
     expect(translateDynamicCs('Persuasion failed — show proof from the corridor, shrine, or Bandit Camp.')).toBe(
       'Přesvědčování neuspělo — ukaž důkaz z chodby, svatyně nebo Tábora loupežníků.',
     );
+    expect(translateCs('Return to the Shrine for proof')).toBe('Vrať se do svatyně pro důkaz');
+    expect(translateDynamicCs(
+      'Persuasion, bluff, and threat are spent — return to the Shrine, follow the Sunken Corridor, and study the broken-moon brass token before facing Nib again.',
+    )).toBe(
+      'Přesvědčování, blaf i hrozba jsou vyčerpané — vrať se do svatyně, projdi Potopenou chodbou a prozkoumej mosazný žeton s rozlomeným měsícem, než se k Nibovi znovu postavíš.',
+    );
   });
 
   it('localizes the completed waterway invent lead without an English fallback', () => {

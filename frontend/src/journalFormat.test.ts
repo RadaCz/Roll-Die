@@ -6,6 +6,7 @@ import {
   isDuplicateNarrationOfFacts,
   mergeJournalAfterRefresh,
   patchPendingJournalEvent,
+  stripRepeatedDiscoveryLead,
 } from './journalFormat';
 
 describe('formatJournalStreamResult', () => {
@@ -32,6 +33,13 @@ describe('formatJournalStreamResult', () => {
       'Dexterity check: 11 vs DC 12 — failure.',
       line,
     ])).toBe(`Dexterity check: 11 vs DC 12 — failure.\n${line}`);
+  });
+
+  it('keeps discovery guidance without repeating the authoritative fact', () => {
+    const facts = 'New discovery: Scratches around a stone panel mark the cellar\'s hidden passage.';
+    const narration = `${facts} Try forcing the panel or studying the tracks you logged here.`;
+    expect(stripRepeatedDiscoveryLead(narration, facts))
+      .toBe('Try forcing the panel or studying the tracks you logged here.');
   });
 
   it('does not triple-stack travel when atmosphere is narrator and fact', () => {

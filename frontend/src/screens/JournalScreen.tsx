@@ -100,7 +100,7 @@ export function JournalScreen({
           ) : null}
           {memoryEcho ? (
             <p className="journal-resume-echo" data-testid="journal-resume-echo">
-              <span className="eyebrow">{t('They remember')}</span>
+              <span className="eyebrow">{t('They remember')}</span>{' '}
               {memoryEcho}
             </p>
           ) : null}

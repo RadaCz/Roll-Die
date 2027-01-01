@@ -159,7 +159,7 @@ export function QuestChronicle({
         ) : null}
         {memoryEcho ? (
           <p className="quest-resume-echo" data-testid="quest-resume-echo">
-            <span className="eyebrow">{t('They remember')}</span>
+            <span className="eyebrow">{t('They remember')}</span>{' '}
             {memoryEcho}
           </p>
         ) : null}

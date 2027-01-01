@@ -18,6 +18,32 @@ export function isDuplicateNarrationOfFacts(narration: string, facts: string): b
     .some(line => line === target);
 }
 
+/**
+ * Discovery facts can be streamed twice: once as a narrator lead with a
+ * follow-up hint, and once as the authoritative engine fact. Keep the hint,
+ * but remove the repeated fact lead so the journal does not announce the same
+ * discovery twice.
+ */
+export function stripRepeatedDiscoveryLead(narration: string, facts: string): string {
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
+  const discoveryFacts = facts
+    .split(/\r?\n/)
+    .map(line => normalize(line))
+    .filter(line => /^New discovery:/i.test(line));
+  if (!discoveryFacts.length) return narration;
+
+  const kept = narration.split(/\r?\n/).flatMap(line => {
+    const normalizedLine = normalize(line);
+    const repeated = discoveryFacts.find(fact =>
+      normalizedLine.toLocaleLowerCase().startsWith(fact.toLocaleLowerCase()),
+    );
+    if (!repeated) return [line];
+    const suffix = normalizedLine.slice(repeated.length).trim();
+    return suffix ? [suffix] : [];
+  });
+  return kept.join('\n').trim();
+}
+
 /** Journal result blob: story first; hide mechanics until narrator prose exists. */
 export function formatJournalStreamResult(
   narration: string,

@@ -2436,6 +2436,9 @@ const cs: Record<string, string> = {
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
   'Persuade Nib': 'Přesvědčit Niba',
   'Show Nib the broken-moon token': 'Ukaž Nibovi žeton s rozlomeným měsícem',
+  'Return to the Shrine for proof': 'Vrať se do svatyně pro důkaz',
+  'Return to the Shrine, follow the Sunken Corridor, and study the broken-moon brass token; that proof can force Nib to hand over the bell.':
+    'Vrať se do svatyně, projdi Potopenou chodbou a prozkoumej mosazný žeton s rozlomeným měsícem; tento důkaz může Niba přimět vydat zvon.',
   'Ask Nib to honor the proof': 'Požádat Niba, aby uznal důkaz',
   'Bluff Nib': 'Obelhat Niba',
   'Threaten Nib': 'Zastrašit Niba',
@@ -3658,6 +3661,9 @@ export function translateDynamicCs(text: string): string | undefined {
       .replace('bluff Nib', 'obelži Niba')
       .replace('threaten Nib', 'pohroz Nibovi');
     return `Přesvědčování neuspělo — ${tail}.`;
+  }
+  if (text === 'Persuasion, bluff, and threat are spent — return to the Shrine, follow the Sunken Corridor, and study the broken-moon brass token before facing Nib again.') {
+    return 'Přesvědčování, blaf i hrozba jsou vyčerpané — vrať se do svatyně, projdi Potopenou chodbou a prozkoumej mosazný žeton s rozlomeným měsícem, než se k Nibovi znovu postavíš.';
   }
   const levelGateChip = text.match(/^(Press the Bandit Camp|Seek the crypt relic) via (.+)$/);
   if (levelGateChip) {

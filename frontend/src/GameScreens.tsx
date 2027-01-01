@@ -255,7 +255,7 @@ export function HomeScreen({
             )}
             {memoryEcho ? (
               <p className="home-resume-echo" data-testid="overview-resume-echo">
-                <span className="eyebrow">{t('They remember')}</span>
+                <span className="eyebrow">{t('They remember')}</span>{' '}
                 {memoryEcho}
               </p>
             ) : null}

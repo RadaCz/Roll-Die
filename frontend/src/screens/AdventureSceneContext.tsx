@@ -408,7 +408,7 @@ export function AdventureSceneContext({
             ) : null}
             {echoSummary ? (
               <p className="play-situation-echo" data-testid="adventure-scene-echo">
-                <span className="play-situation-echo-kicker">{t('They remember')}</span>
+                <span className="play-situation-echo-kicker">{t('They remember')}</span>{' '}
                 {localizeFact(echoSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
@@ -493,7 +493,7 @@ export function AdventureSceneContext({
 
       {echoSummary ? (
         <p className="play-situation-echo" data-testid="adventure-scene-echo">
-          <span className="play-situation-echo-kicker">{t('They remember')}</span>
+          <span className="play-situation-echo-kicker">{t('They remember')}</span>{' '}
           {localizeFact(echoSummary, locale, t, campaignRecall)}
         </p>
       ) : null}

@@ -545,6 +545,51 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(chip => chip.key === 'market.press_brass_moon_token')).toBe(true);
   });
 
+  it('surfaces the Shrine recovery route after every Nib social approach is spent', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.seek_bell_proof',
+        label_key: 'Return to the Shrine for proof',
+        action: 'travel to The Shrine of the Forgotten',
+        priority: 98,
+        category: 'travel',
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 55,
+      },
+      {
+        interaction_id: 'travel.to_bandit_camp',
+        label_key: 'Travel to Bandit Camp',
+        action: 'travel to The Bandit Camp',
+        priority: 45,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 5,
+      },
+    ]);
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        bell_quest_accepted: true,
+        nib_bell_persuasion_failed: true,
+        nib_bell_deception_used: true,
+        nib_bell_intimidation_used: true,
+      },
+      scene_package: marketPkg,
+    });
+
+    const chips = playActionChips(character, [], [], t, false, false);
+    const recovery = chips.find(chip => chip.key === 'market.seek_bell_proof');
+    expect(recovery?.label).toBe('Return to the Shrine for proof');
+    expect(recovery?.action).toBe('travel to The Shrine of the Forgotten');
+  });
+
   it('keeps stall inspect visible when Nib bell social chips fill the contextual cap', () => {
     const marketPkg = pkgFor('The Goblin Market', [
       {
