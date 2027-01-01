@@ -1,5 +1,5 @@
 /**
- * Fresh Lite Fighter — cellar → corridor → shrine Caldus/bell opening beat.
+ * Fresh Lite Fighter — cellar → corridor → shrine/market → first Vault combat.
  * Chip + alternate phrasing + unexpected free-text where it matters. Playwright ≠ WebView.
  */
 import { chromium } from '@playwright/test';
@@ -77,7 +77,7 @@ async function openPlayComposer(page) {
   } else {
     await page
       .getByRole('navigation', { name: /Main navigation|Hlavní navigace/i })
-      .getByRole('button', { name: /^Adventure$|^Play$|^Hra$|^Dobrodružství$/i })
+      .getByRole('button', { name: /^Adventure$|^Play$|^Hra$|^Dobrodružství$|^Campaign$|^Kampaň$/i })
       .click({ timeout: 15_000 });
   }
   await composer.waitFor({ state: 'visible', timeout: 90_000 });
@@ -381,7 +381,7 @@ await page.getByRole('heading', { name: /meet your adventurer|tvůj hrdina|pozne
 await page.getByRole('button', { name: enterBtn }).click();
 await page.getByRole('heading', { name: /whispering cellar|šeptající sklep/i }).waitFor({ timeout: 60_000 });
 
-await page.getByRole('navigation').getByRole('button', { name: /^Overview$|^Přehled$/i }).click();
+await page.getByRole('navigation').getByRole('button', { name: /^Overview$|^Přehled$|^Home$|^Úvod$/i }).click();
 const h1 = await page.getByRole('heading', { level: 1 }).innerText().catch(() => '(no h1)');
 console.info('[play] fresh overview h1:', h1);
 if (!/adventure begins/i.test(h1)) {
@@ -403,7 +403,7 @@ let state = await snapState(token, characterId);
 console.info('[play] start', state);
 
 // Adventure tab
-const advNav = page.getByRole('navigation').getByRole('button', { name: /^Adventure$|^Play$|^Hra$|^Dobrodružství$/i });
+const advNav = page.getByRole('navigation').getByRole('button', { name: /^Adventure$|^Play$|^Hra$|^Dobrodružství$|^Campaign$|^Kampaň$/i });
 await advNav.click();
 await page.getByRole('button', { name: /continue adventure|pokračovat v dobrodružství/i }).click().catch(() => undefined);
 await page.getByRole('heading', { name: /Cellar|Sklep/i }).waitFor({ timeout: 60_000 });
@@ -501,9 +501,9 @@ if (!state.flags.bell_quest_accepted) {
 }
 
 // Reload home — should be welcome back now
-await page.getByRole('navigation').getByRole('button', { name: /^More$|^Více$|^Overview$|^Přehled$/i }).first().click().catch(() => undefined);
-await page.getByRole('button', { name: /^Overview$|^Přehled$/i }).click().catch(async () => {
-  await page.getByRole('navigation').getByRole('button', { name: /^Overview$|^Přehled$/i }).click();
+await page.getByRole('navigation').getByRole('button', { name: /^More$|^Více$|^Overview$|^Přehled$|^Home$|^Úvod$/i }).first().click().catch(() => undefined);
+await page.getByRole('button', { name: /^Overview$|^Přehled$|^Home$|^Úvod$/i }).click().catch(async () => {
+  await page.getByRole('navigation').getByRole('button', { name: /^Overview$|^Přehled$|^Home$|^Úvod$/i }).click();
 });
 await page.waitForTimeout(800);
 const h1b = await page.getByRole('heading', { level: 1 }).innerText().catch(() => '');
@@ -557,6 +557,62 @@ if (!/goblin market/i.test(state.location)) {
     }
     if (state.inCombat) {
       console.info('[play] STOP: combat started at Nib');
+    }
+
+    // Continue the authored handoff into the first Vault fight. This is the
+    // first place where an unguided player needs both the combat deck and the
+    // ability to describe an improvised tactic in their own words.
+    const returnBell = page.locator('[data-interaction-id="market.return_bell_to_caldus"]');
+    if (await returnBell.isVisible().catch(() => false)) {
+      await streamSubmit(page, { chip: returnBell });
+      state = await snapState(token, characterId);
+      console.info('[play] after returning bell', state);
+    } else {
+      HOLES.push('market.return_bell_to_caldus missing after acquiring the bell');
+    }
+    const returnAtShrine = page.locator('[data-interaction-id="shrine.return_bell"]');
+    if (await returnAtShrine.isVisible().catch(() => false)) {
+      await streamSubmit(page, { chip: returnAtShrine });
+      state = await snapState(token, characterId);
+      console.info('[play] after shrine bell return', state);
+    } else {
+      HOLES.push('shrine.return_bell missing after returning from market');
+    }
+    const askVault = page.locator('[data-interaction-id="shrine.talk_caldus_vault"]');
+    if (await askVault.isVisible().catch(() => false)) {
+      await streamSubmit(page, { chip: askVault });
+      state = await snapState(token, characterId);
+      console.info('[play] after Caldus vault handoff', state);
+    } else {
+      HOLES.push('shrine.talk_caldus_vault missing after returning the bell');
+    }
+    const descendVault = page.locator('[data-interaction-id="shrine.descend_to_vault"]');
+    if (await descendVault.isVisible().catch(() => false)) {
+      await streamSubmit(page, { chip: descendVault });
+      state = await snapState(token, characterId);
+      console.info('[play] after Vault descent', state);
+    } else {
+      HOLES.push('shrine.descend_to_vault missing after Caldus names the next leg');
+    }
+    if (state.inCombat) {
+      const combatInput = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });
+      if (!(await combatInput.isVisible().catch(() => false))) {
+        HOLES.push('combat free-text input missing on the player turn');
+      } else {
+        const combatText = 'advance 30 ft';
+        const combatStream = page.waitForResponse(
+          (r) => r.url().includes('/actions/stream') && r.request().method() === 'POST',
+          { timeout: 120_000 },
+        );
+        await combatInput.fill(combatText);
+        await combatInput.press('Enter');
+        await combatStream.catch(() => HOLES.push('combat free-text action did not reach the action stream'));
+        await page.waitForTimeout(800);
+        const combatPageText = await page.locator('body').innerText();
+        if (!/Distance:\s*30\s*ft|Vzdálenost:\s*9\s*m/i.test(combatPageText)) {
+          HOLES.push(`combat free-text did not visibly resolve movement: ${combatPageText.match(/Distance:[^\\n]+|Vzdálenost:[^\\n]+/i)?.[0] ?? 'distance missing'}`);
+        }
+      }
     }
   }
 }
