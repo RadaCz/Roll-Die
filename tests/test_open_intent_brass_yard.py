@@ -234,6 +234,11 @@ def test_resolved_vex_exposes_direct_wharf_route_chip_and_free_text():
     pkg = build_scene_package(hero)
     ids = {row["interaction_id"] for row in pkg["interactions"]}
     assert "brass_yard.travel_broken_moon_wharf" in ids
+    route = next(
+        row for row in pkg["interactions"]
+        if row["interaction_id"] == "brass_yard.travel_broken_moon_wharf"
+    )
+    assert route["label"] == "Travel to the Broken Moon Wharf via Goblin Market"
     proposal = lite_interpret("travel to The Broken Moon Wharf", pkg, language="en")
     assert proposal is not None
     assert proposal.interaction_id == "brass_yard.travel_broken_moon_wharf"

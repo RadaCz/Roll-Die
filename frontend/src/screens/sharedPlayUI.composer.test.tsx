@@ -1343,6 +1343,67 @@ describe('ActionComposer mobile UX', () => {
     )).toBeNull();
   });
 
+  it('keeps a labeled multi-hop continuation toward Bandit Camp instead of a Wharf return', () => {
+    const wharfHero: Character = {
+      ...hero,
+      character_class: 'fighter',
+      location: 'The Broken Moon Wharf',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_known: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'wharf.after_sera',
+        location_id: 'The Broken Moon Wharf',
+        quest_context: {
+          main_quest_step_id: 'green_hand_camp_fallout_known',
+          objective_label: 'Settle the Bandit Camp brass heat',
+          objective_hint: 'Travel to The Bandit Camp.',
+          objective_location: 'The Bandit Camp',
+        },
+        ui_suggestions: [
+          { interaction_id: 'wharf.travel_landing', label_key: 'Return to the Moonbroken Landing', action: 'travel to The Moonbroken Landing', priority: 55 },
+          { interaction_id: 'wharf.travel_market', label_key: 'Return to the Goblin Market', action: 'travel to The Goblin Market', priority: 50 },
+          { interaction_id: 'wharf.travel_bandit_camp_fallout', label_key: 'Travel to the Bandit Camp via the Goblin Market', action: 'travel to The Goblin Market', priority: 45 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Broken Moon Wharf', priority: 5 },
+        ],
+      },
+    };
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={wharfHero}
+          spells={[]}
+          events={[]}
+          locations={[
+            { name: 'The Broken Moon Wharf', connections: ['The Goblin Market'] },
+            { name: 'The Goblin Market', connections: ['The Broken Moon Wharf', 'The Bandit Camp'] },
+            { name: 'The Bandit Camp', connections: ['The Goblin Market'] },
+          ]}
+          busy={false}
+          onAction={() => {}}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="wharf.travel_bandit_camp_fallout"]',
+    )).not.toBeNull();
+    expect(document.querySelector(
+      '.suggested-actions-row button[data-interaction-id="wharf.travel_market"]',
+    )).toBeNull();
+  });
+
   it('keeps shop rest off the primary row while a quest hop is the current move', () => {
     const marketHero: Character = {
       ...hero,

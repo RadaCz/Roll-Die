@@ -1341,13 +1341,27 @@ export function ActionComposer(props: PlayScreenProps) {
   );
   // Prefer the hop toward the current objective. A backward authored return
   // (for example Soft Ledger after Vex) must not hide the next adventure leg.
-  const authoredContinuationTravelChip = authoredTravelChips.find(chip =>
-    isGreenHandPlayChip(chip) || /echo ward/i.test(`${chip.key} ${chip.label}`),
-  );
+  const activeObjectiveLocationRaw = visibleQuestTimelineForCharacter(character).active?.location?.trim();
+  const activeObjectiveLocation = activeObjectiveLocationRaw?.toLowerCase();
+  const activeObjectiveNames = activeObjectiveLocation
+    ? [
+      activeObjectiveLocation,
+      activeObjectiveLocation.replace(/^the\s+/, ''),
+      displayLocation(activeObjectiveLocationRaw ?? '', locale).trim().toLowerCase(),
+    ]
+    : [];
+  const objectiveAuthoredTravelChip = activeObjectiveNames.length > 0
+    ? authoredTravelChips.find(chip => activeObjectiveNames.some(name => chip.label.toLowerCase().includes(name)))
+    : undefined;
+  const authoredContinuationTravelChip = objectiveAuthoredTravelChip
+    ?? authoredTravelChips.find(chip =>
+      isGreenHandPlayChip(chip) || /echo ward/i.test(`${chip.key} ${chip.label}`),
+    );
   // At the current objective, leftover returns (for example landing → market)
   // must not crowd survey/pay/report verbs. Authored hops still win when the
   // next destination is elsewhere.
-  const continuationTravelChip = questHopTravelChip
+  const continuationTravelChip = objectiveAuthoredTravelChip
+    ?? questHopTravelChip
     ?? (
       laterQuestHere
         ? undefined

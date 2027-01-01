@@ -786,10 +786,15 @@ def brass_yard_interactions(
             )
         )
     if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+        wharf_hop = first_hop_toward(character.location, WHARF, flags)
+        wharf_label = "Travel to the Broken Moon Wharf"
+        if wharf_hop and wharf_hop != WHARF:
+            short_hop = wharf_hop[4:] if wharf_hop.startswith("The ") else wharf_hop
+            wharf_label = f"Travel to the Broken Moon Wharf via {short_hop}"
         out.append(
             interaction_to_dict(
                 interaction_id="brass_yard.travel_broken_moon_wharf",
-                label="Travel to the Broken Moon Wharf",
+                label=wharf_label,
                 category="travel",
                 suggested_action_text="travel to The Broken Moon Wharf",
                 preconditions={

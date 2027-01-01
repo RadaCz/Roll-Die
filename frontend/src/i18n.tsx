@@ -2244,6 +2244,7 @@ const cs: Record<string, string> = {
   'Travel to Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to the Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to The Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
+  'Travel to the Broken Moon Wharf via Goblin Market': 'Cesta na Molo zlomeného měsíce přes Gobliní trh',
   'Carry the crate-seal proof to Caldus and close this pier lead at the shrine.':
     'Odnes důkaz z pečetí beden Caldusovi a uzavři tuto stopu mola ve svatyni.',
   'Return to the landing if you need the toll road or its market courier aftermath.':

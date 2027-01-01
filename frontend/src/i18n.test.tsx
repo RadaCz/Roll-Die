@@ -51,6 +51,8 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs('Open settings')).toBe('Otevřít nastavení');
     expect(translateCs('Travel to the Bandit Camp via the Goblin Market'))
       .toBe('Cesta do Tábora loupežníků přes Gobliní trh');
+    expect(translateCs('Travel to the Broken Moon Wharf via Goblin Market'))
+      .toBe('Cesta na Molo zlomeného měsíce přes Gobliní trh');
   });
 
   it('localizes the complete waterway chronicle, not only its active objective', () => {
