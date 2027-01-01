@@ -46,6 +46,7 @@ import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionDeckModel, CombatActionItem } from './combatActions';
 import { sneakAttackCombatStatus } from './combatSneakAttack';
 import { combatTurnStatusLine } from './combatTurnStatus';
+import { CombatIntentComposer } from '../screens/sharedPlayUI';
 
 /** Engine-owned post-effect HP on pinned beats — avoid duplicating live combatant vitals. */
 function resolutionChipsIncludeFoeHp(chipList: { id: string }[]): boolean {
@@ -1142,6 +1143,11 @@ export function CombatActionDeck({
       data-pending-action-id={pendingId || undefined}
       data-testid="combat-action-deck"
     >
+      <CombatIntentComposer
+        character={character}
+        busy={busy}
+        onAction={onAction}
+      />
       {character.in_combat && (
         <div className="combat-decision-context" data-testid="combat-decision-context">
           {activeTarget && (

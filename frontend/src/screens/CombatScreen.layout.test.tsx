@@ -67,7 +67,10 @@ describe('CombatScreen layout P0', () => {
     );
 
     const input = screen.getByRole('textbox', { name: 'Your action' });
-    expect(screen.getByTestId('combat-intent-composer')).toBeInTheDocument();
+    const composer = screen.getByTestId('combat-intent-composer');
+    const deck = screen.getByRole('group', { name: 'Combat actions' });
+    expect(composer).toBeInTheDocument();
+    expect(deck).toContainElement(composer);
     fireEvent.change(input, { target: { value: 'advance 30 ft' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
     expect(onAction).toHaveBeenCalledWith('advance 30 ft');
