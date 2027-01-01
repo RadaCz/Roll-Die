@@ -89,9 +89,13 @@ def test_lite_bare_travel_asks_for_destination():
     ("phrase", "language", "expected_id"),
     [
         ("what should I do?", "en", "cellar.panel_force"),
+        ("what next?", "en", "cellar.panel_force"),
         ("where should I go next?", "en", "travel.to_sunken_corridor"),
+        ("where do I go now?", "en", "travel.to_sunken_corridor"),
         ("co mám dělat?", "cs", "cellar.panel_force"),
+        ("co dál?", "cs", "cellar.panel_force"),
         ("kam mám jít?", "cs", "travel.to_sunken_corridor"),
+        ("kam dál?", "cs", "travel.to_sunken_corridor"),
     ],
 )
 def test_orientation_question_returns_live_scene_choices_without_committing(

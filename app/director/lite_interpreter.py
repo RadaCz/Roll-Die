@@ -70,9 +70,13 @@ _YES_NO_QUESTION_RE = re.compile(
 _ORIENTATION_QUESTION_RE = re.compile(
     r"^\s*(?:"
     r"what\s+should\s+i\s+do(?:\s+(?:now|here|next))?|"
+    r"what(?:\s+do\s+i\s+do)?\s+next|"
     r"where\s+should\s+i\s+go(?:\s+(?:now|next|from\s+here))?|"
-    r"co\s+m[aá]m\s+d[eě]lat(?:\s+(?:ted|teď|tady|nyni|nyní))?|"
-    r"kam\s+m[aá]m\s+j[ií]t(?:\s+(?:ted|teď|ted\s+dal|teď\s+d[aá]l))?"
+    r"where\s+(?:do\s+i\s+go)?\s+now|"
+    r"co\s+m[aá]m\s+d[eě]lat(?:\s+(?:ted|teď|tady|nyni|nyní|d[aá]l))?|"
+    r"co\s+(?:teď|ted|nyní|nyni)?\s*d[aá]l|"
+    r"kam\s+m[aá]m\s+j[ií]t(?:\s+(?:ted|teď|ted\s+dal|teď\s+d[aá]l|d[aá]l))?|"
+    r"kam\s+d[aá]l"
     r")\s*[?!.]*\s*$",
     re.I,
 )
@@ -376,7 +380,11 @@ def _orientation_clarification(
 ) -> StructuredActionProposal | None:
     if not _ORIENTATION_QUESTION_RE.match(text):
         return None
-    travel_only = bool(re.search(r"^(?:where\s+should\s+i\s+go|kam\s+m[aá]m\s+j[ií]t)", text.strip(), re.I))
+    travel_only = bool(re.search(
+        r"^(?:where\s+(?:should\s+i\s+go|do\s+i\s+go)?|kam\s+(?:m[aá]m\s+j[ií]t|d[aá]l))",
+        text.strip(),
+        re.I,
+    ))
     options = _orientation_options(package, language=language, travel_only=travel_only)
     if not options:
         return None
