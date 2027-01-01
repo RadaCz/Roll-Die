@@ -27,6 +27,8 @@ _ENGLISH_PROSE_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
+_DISCOVERY_FACT = re.compile(r"^\s*New discovery:\s*(.+?)\s*$", re.IGNORECASE)
+
 
 def prose_looks_english(text: str) -> bool:
     """Heuristic for LLM or stale English prose when Czech was requested."""
@@ -44,6 +46,22 @@ def prose_looks_english(text: str) -> bool:
     return (hits / len(words)) >= 0.12
 
 
+def prose_repeats_unlocalized_discovery(context, text: str) -> bool:
+    """Detect an English discovery fact copied into otherwise Czech prose.
+
+    A narrator can translate the ``New discovery`` prefix while leaving the
+    authored English body untouched.  That short mixed-language sentence is
+    often too small for the general English heuristic, so compare the prose
+    with the canonical engine fact explicitly.
+    """
+    lowered = text.casefold()
+    for event in getattr(context, "events", ()):
+        match = _DISCOVERY_FACT.match(str(event))
+        if match and match.group(1).strip().casefold() in lowered:
+            return True
+    return False
+
+
 def coerce_narration_prose(context, prose: str) -> str:
     """When Czech was requested, replace English-looking LLM prose with offline CS fallback."""
     from .ai.base import NarrationContext
@@ -54,7 +72,7 @@ def coerce_narration_prose(context, prose: str) -> str:
     trimmed = prose.strip()
     if not trimmed or expected != "cs":
         return prose
-    if not prose_looks_english(trimmed):
+    if not prose_looks_english(trimmed) and not prose_repeats_unlocalized_discovery(context, trimmed):
         return prose
     from .narrator import Narrator
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import {
   apiTelegramToken,
   beginCaptureTelegramAuth,
@@ -3586,6 +3586,16 @@ export async function syncCombatOrAdventurePlay(page: Page) {
     if (await combatDeck.isVisible().catch(() => false)) {
       return 'combat' as const;
     }
+
+    // A streamed combat turn briefly replaces the deck while App applies the
+    // authoritative character snapshot.  Do not navigate through Character →
+    // Campaign during that frame: the navigation GET can race the stream and
+    // resurrect the pre-turn scene (the exact failure that used to leave the
+    // spine driver circling in combat).  Give the existing surface a short,
+    // bounded chance to settle first; recovery remains the fallback for a
+    // genuinely stale mount or a fixture mutation that ended combat.
+    const transientMode = await waitForTransientCombatSurface(page, combatScreen, combatDeck);
+    if (transientMode) return transientMode;
     return recoverPlaySurfaceThroughCharacter(page);
   }
   if (await combatDeck.isVisible().catch(() => false)) {
@@ -3646,6 +3656,25 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   }
   await waitForAdventureComposerReady(page);
   return 'adventure' as const;
+}
+
+async function waitForTransientCombatSurface(
+  page: Page,
+  combatScreen: Locator,
+  combatDeck: Locator,
+): Promise<'combat' | 'adventure' | null> {
+  const deadline = Date.now() + 8_000;
+  while (Date.now() < deadline) {
+    if (await combatDeck.isVisible().catch(() => false)) return 'combat';
+    if (
+      !(await combatScreen.isVisible().catch(() => false))
+      && await adventurePlaySurfaceVisible(page)
+    ) {
+      return 'adventure';
+    }
+    await page.waitForTimeout(120);
+  }
+  return null;
 }
 
 type CombatSurfaceContext = {

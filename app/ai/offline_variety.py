@@ -132,7 +132,7 @@ def prose_from_engine_discovery_events(
 ) -> str | None:
     """Keep authored discovery beats intact without leaking English into CS prose."""
     events = tuple(event.strip() for event in context.events if event and event.strip())
-    if not any(event.startswith("New discovery:") for event in events):
+    if not any(event.casefold().startswith("new discovery:") for event in events):
         return None
     if language == "cs":
         from ..display_localization import catalog_for_tests, display_discovery_event

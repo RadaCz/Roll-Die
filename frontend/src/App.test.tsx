@@ -476,6 +476,40 @@ describe('Telegram Mini App', () => {
     expect(screen.queryByLabelText('Suggested actions')).not.toBeInTheDocument();
   });
 
+  it('keeps the streamed combat snapshot instead of issuing a competing refresh GET', async () => {
+    localStorage.setItem('active_character_id', mockCharacter.id);
+    const combatant = { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 };
+    const requests = setupApp([{
+      ...mockCharacter,
+      in_combat: true,
+      combat_turn: 'player',
+      combatant,
+    }], {}, {
+      streamCharacterUpdate: {
+        in_combat: true,
+        combat_turn: 'enemy',
+        combatant: { ...combatant, hp: 5 },
+      },
+    });
+    render(<App />);
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure|return to the fight/i }));
+    await screen.findByRole('heading', { name: 'Goblin scout' });
+    const characterReadsBefore = requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    )).length;
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'Combat actions' })).getByRole('button', { name: /^Attack\b/i }));
+    await waitFor(() => expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1));
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 120));
+    });
+
+    expect(requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    ))).toHaveLength(characterReadsBefore);
+  });
+
   it('shows known spells, slot counts, and blocks an unmodeled spell before submit', async () => {
     const wizard: Character = {
       ...mockCharacter,

@@ -656,6 +656,14 @@ function AppContent() {
   };
 
   const refreshCharacter = useCallback(async (characterId: string) => {
+    // The streamed combat response already carries the authoritative hero
+    // snapshot. Do not start a second GET while that live write is settling;
+    // it only adds latency and can return the previous turn between the stream
+    // commit and its database read. A later non-busy navigation refresh still
+    // rehydrates the character normally.
+    if (busyRef.current && characterRef.current?.id === characterId && characterRef.current.in_combat) {
+      return;
+    }
     const writeSequence = characterWriteSequenceRef.current;
     const refreshSequence = ++characterRefreshSequenceRef.current;
     let fresh = await request<Character>(`/characters/${characterId}`);
@@ -667,6 +675,16 @@ function AppContent() {
       || refreshSequence !== characterRefreshSequenceRef.current
       || localStorage.getItem(ACTIVE_CHARACTER_KEY) !== characterId
     ) return;
+    // A navigation/visibility refresh can already be in flight when the
+    // player submits a combat action.  Once the streamed turn has put the
+    // authoritative combat snapshot in memory, a late GET is only an older
+    // view of the same fight.  Accepting it would briefly unmount the deck,
+    // and fixture/UI synchronizers then navigate through Character and race
+    // the next combat turn.  Out-of-combat refreshes still run normally; the
+    // stream is the source of truth while a live combat write is busy.
+    if (busyRef.current && characterRef.current?.id === characterId && characterRef.current.in_combat) {
+      return;
+    }
     const pinnedHeroHp = lastCombatHeroHpRef.current;
     if (pinnedHeroHp?.characterId === characterId) {
       fresh = clampSpuriousFullHeal(fresh, pinnedHeroHp.hp);

@@ -46,6 +46,27 @@ def test_czech_cellar_panel_discovery_does_not_leak_english_event_body():
     assert "Try forcing" not in prose
 
 
+def test_czech_discovery_marker_case_does_not_drop_catalog_translation():
+    from app.ai.offline_variety import prose_from_engine_discovery_events
+
+    context = NarrationContext(
+        action="prozkoumám okolí",
+        location="The Underground River",
+        events=(
+            "new discovery: Something heavy sloshes against the stones downstream.",
+        ),
+        scene_kind="explore",
+        language="cs",
+        memories=(),
+    )
+
+    prose = prose_from_engine_discovery_events(context, language="cs")
+
+    assert prose is not None
+    assert "Nový nález:" in prose
+    assert "Something heavy" not in prose
+
+
 @pytest.mark.parametrize("location", tuple(LOCATIONS))
 @pytest.mark.parametrize("kind", ("track", "clue"))
 def test_czech_location_discoveries_keep_the_authored_fact_without_english_leak(location, kind):

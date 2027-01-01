@@ -121,6 +121,26 @@ def test_coerce_keeps_travel_arrival_prose_in_czech():
     assert "Čerstvý průvan" in coerced
 
 
+def test_coerce_replaces_mixed_language_discovery_body_even_when_heuristic_is_quiet():
+    from app.narration_prose_guard import coerce_narration_prose
+
+    context = NarrationContext(
+        action="prohlédnout desku",
+        events=(
+            "New discovery: Scratches around a stone panel mark the cellar's hidden passage.",
+        ),
+        location="The Whispering Cellar",
+        memories=(),
+        language="cs",
+    )
+    mixed = "Nový nález: Scratches around a stone panel mark the cellar's hidden passage."
+
+    coerced = coerce_narration_prose(context, mixed)
+
+    assert "Scratches around" not in coerced
+    assert "panelu" in coerced or "stopy" in coerced
+
+
 def test_offline_shrine_quest_in_czech():
     context = NarrationContext(
         action="vrátit zvon",
