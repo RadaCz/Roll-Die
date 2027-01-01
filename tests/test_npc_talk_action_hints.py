@@ -51,6 +51,43 @@ def test_caldus_hint_finishes_green_hand_before_bell_accept():
     assert ask["suggested_action_text"] == _npc_hint(pkg, "caldus")
 
 
+def _green_hand_coda_hero(**extra):
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "bell_quest_complete": True,
+            "green_hand_quest_complete": True,
+            "green_hand_adventure_complete": True,
+            "green_hand_coda_ready": True,
+            **extra,
+        }
+    )
+    return hero
+
+
+def test_caldus_hint_follows_green_hand_coda_chip():
+    hero = _green_hand_coda_hero()
+    pkg = build_scene_package(hero)
+    assert _npc_hint(pkg, "caldus") == "talk to Caldus about ending the Green Hand brass war"
+    close = next(i for i in pkg["interactions"] if i["interaction_id"] == "shrine.close_green_hand_war")
+    assert close["suggested_action_text"] == _npc_hint(pkg, "caldus")
+
+
+def test_caldus_hint_follows_echo_ward_offer_chip():
+    hero = _green_hand_coda_hero(
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+    )
+    pkg = build_scene_package(hero)
+    assert _npc_hint(pkg, "caldus") == "talk to Caldus about the Echo Ward"
+    ask = next(i for i in pkg["interactions"] if i["interaction_id"] == "shrine.ask_echo_ward")
+    assert ask["suggested_action_text"] == _npc_hint(pkg, "caldus")
+
+
 def test_nib_hint_follows_bluff_after_persuasion_fails():
     game = GameEngine()
     hero = game.create_character(1, "Hint", "human", "rogue")

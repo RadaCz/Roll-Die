@@ -5427,6 +5427,15 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
 
     if silt_ledger_report_eligible(flags):
         return "talk to Caldus about the silt-heart stilled"
+    if flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete"):
+        return "talk to Caldus about ending the Green Hand brass war"
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+    ):
+        return "talk to Caldus about the Echo Ward"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
     if (
@@ -5489,6 +5498,14 @@ _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "talk to Caldus about the silt-heart stilled": (
         "shrine.report_silt_heart_stilled",
         "Tell Caldus the silt-heart stilled",
+    ),
+    "talk to Caldus about ending the Green Hand brass war": (
+        "shrine.close_green_hand_war",
+        "Close the Green Hand war with Caldus",
+    ),
+    "talk to Caldus about the Echo Ward": (
+        "shrine.ask_echo_ward",
+        "Ask Caldus about the Echo Ward",
     ),
     "talk to Caldus about the shrine bell": (
         "shrine.talk_caldus_bell",
