@@ -979,6 +979,21 @@ describe('cellar approach failure Czech presentation', () => {
     expect(presentEngineEventLine(next, 'cs')).not.toMatch(/\bfollow the mark\b/i);
   });
 
+  it('localizes the dynamic Nib proof handoff for every supported proof', () => {
+    const cases = [
+      ['the broken-moon token', /žeton s rozlomeným měsícem/],
+      ['the green-hand brand', /značku Zelené ruky/],
+      ['the Bandit Camp bounty', /plakát s odměnou z Tábora banditů/],
+    ] as const;
+    for (const [proof, expected] of cases) {
+      const line = `Nib recognizes ${proof} as proof the bell passed through his stall and hands it over.`;
+      const localized = presentEngineEventLine(line, 'cs');
+      expect(localized).toMatch(expected);
+      expect(localized).not.toMatch(/Nib recognizes|as proof|hands it over/i);
+      expect(presentEngineEventLine(line, 'en')).toBe(line);
+    }
+  });
+
   it('localizes fought silt-heart naming, listen, and steel aftermath for CS', () => {
     const named =
       'Mara names the pulse at last: the silt-heart under the ferry stones — slower now that the crypt warning is gone.';

@@ -2824,6 +2824,15 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
 export function presentKnownNarrationLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
   let localized = line.trim();
+  const nibBellProof = /^Nib recognizes (the broken-moon token|the green-hand brand|the Bandit Camp bounty) as proof the bell passed through his stall and hands it over\.?$/i.exec(localized);
+  if (nibBellProof) {
+    const proof = {
+      'the broken-moon token': 'žeton s rozlomeným měsícem',
+      'the green-hand brand': 'značku Zelené ruky',
+      'the bandit camp bounty': 'plakát s odměnou z Tábora banditů',
+    }[nibBellProof[1].toLowerCase() as 'the broken-moon token' | 'the green-hand brand' | 'the bandit camp bounty'];
+    return `Nib pozná ${proof} jako důkaz, že zvon prošel jeho stánkem, a podá ti ho.`;
+  }
   const longRestDice = /^You take a long rest and recover (\d+) HP\. Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i.exec(localized);
   const mixedLongRestDice = longRestDice ?? /^Dopřeješ si dlouhý odpočinek a obnovíš (\d+) HP\. Long rest restores (\d+) Hit Die\. Hit Dice left: (\d+) of (\d+)\.?$/i.exec(localized);
   if (mixedLongRestDice) {
