@@ -112,6 +112,16 @@ def _wizard_hero(*, marked: bool = True) -> tuple[GameEngine, CharacterState]:
         ("cast Mage Hand on the stone slab", "mage_hand"),
         ("vynutím otevření kamenné desky", "force"),
         ("otevřu desku", "force"),
+        # Rogue-friendly lock-first wording: the player need not repeat the
+        # scene noun "panel" for the existing thieves-tools challenge.
+        ("pick the lock", "pry"),
+        ("quietly pick the latch", "pry"),
+        ("odemknu zámek paklíčem", "pry"),
+        ("pick up the old lantern", None),
+        ("I don't want to pick the lock, just inspect it", "inspect"),
+        ("I don't want to pick up the old lantern", None),
+        ("unlock the chest", None),
+        ("odemknu truhlu", None),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):
@@ -361,6 +371,36 @@ async def test_owned_named_pry_tool_reaches_existing_engine_resolver(
     assert tool_word in result.action_text.casefold()
     turn, _ = game.resolve_action(hero, result.action_text, None)
     assert f"using {tool}" in turn.action.casefold()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("action", "language", "tool"),
+    [
+        ("pick the lock", "en", "thieves' tools"),
+        ("quietly pick the latch", "en", "thieves' tools"),
+        ("odemknu zámek zlodějským nářadím", "cs", "zlodějské nářadí"),
+    ],
+)
+async def test_lock_first_rogue_text_binds_existing_thieves_tools_resolver(action, language, tool):
+    game, hero = _hero()
+    hero.inventory = [tool]
+
+    result = await interpret_player_text(
+        action,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.approach == "thieves_tools"
+    assert result.proposal.interaction_id == "cellar.panel_thieves_tools"
+    assert result.action_text == "pick the panel with thieves' tools"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert "Sleight of Hand" in " ".join(turn.events) or hero.quest_flags.get(FLAG_OPENED)
 
 
 @pytest.mark.asyncio

@@ -44,7 +44,10 @@ _PANEL_RE = re.compile(
 )
 _NEGATE_OPEN_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:otevř|otevr|otvír|otvir|open|force|vypáč|vypac|pry|push|tlač|tlac)|"
+    r"(?:otevř|otevr|otvír|otvir|open|force|vypáč|vypac|pry|lockpick|unlock|"
+    r"pick.{0,12}(?:lock|latch)|"
+    r"unlock.{0,12}(?:lock|latch|panel|door)|"
+    r"odemk\w*.{0,12}(?:z(?:a|\u00e1)m(?:e)?k\w*|zamk\w*|desku|panel)|push|tlač|tlac)|"
     r"(?:only|jen|pouze).{0,24}(?:podív|podiv|look|inspect|safe|bezpeč|bezpec)",
     re.I,
 )
@@ -85,11 +88,22 @@ _OBSERVE_CRACK_RE = re.compile(
     r"za (?:škvírou|skvirou|the crack))",
     re.I,
 )
-# Levering verbs only — tool nouns are tracked separately.
-_PRY_VERB_RE = re.compile(r"(?:vypáč|vypac|páč|pacit|pry|wedge|lever)", re.I)
+# Levering and lockpicking verbs — tool nouns are tracked separately. A player
+# naturally names the lock/latch rather than repeating the scene's "panel" noun.
+_PRY_VERB_RE = re.compile(
+    r"(?:vypáč|vypac|páč|pacit|pry|wedge|lever|"
+    r"lockpick|lock[- ]?pick|tumbler\w*)",
+    re.I,
+)
+_LOCKPICK_RE = re.compile(
+    r"(?:lockpick|lock[- ]?pick|pick(?:ing)?\s+(?:the\s+)?(?:lock|latch)|"
+    r"unlock.{0,12}(?:lock|latch|panel|door)|"
+    r"odemk\w*.{0,12}(?:z(?:a|\u00e1)m(?:e)?k\w*|zamk\w*|desku|panel)|tumbler\w*)",
+    re.I,
+)
 _TOOL_MENTION_RE = re.compile(
     r"(?:dýk|dyk|dagger|knife|blade|thieves['’]?\s*tools|"
-    r"zlodějsk(?:é|e)\s+(?:nářadí|naradi|náčiní|nacini)|"
+    r"zlodějsk\w*\s+(?:nářad\w*|narad\w*|náčin\w*|nacin\w*)|"
     r"paklíč|paklic|crowbar|páčidl|pacidl)",
     re.I,
 )
@@ -164,8 +178,19 @@ _PRY_TOOL_FAMILIES: dict[str, tuple[str, ...]] = {
         "zlodejske naradi",
         "zlodějské náčiní",
         "zlodejske nacini",
+        "zlodějským nářadím",
+        "zlodejskym naradim",
+        "zlodějským náčiním",
+        "zlodejskym nacinim",
         "paklíč",
         "paklic",
+        # Lock-first phrasing is still the existing thieves-tools approach.
+        "lockpick",
+        "lock pick",
+        "pick the lock",
+        "picklock",
+        "pick the latch",
+        "tumbler",
     ),
     "crowbar": ("crowbar", "páčidl", "pacidl", "hevák", "hevak"),
 }
@@ -243,6 +268,7 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
         listen_hit
         or _SUPPORT_RE.search(folded)
         or _PRY_VERB_RE.search(folded)
+        or _LOCKPICK_RE.search(folded)
         or _TOOL_MENTION_RE.search(folded)
         or _FORCE_STRONG_RE.search(folded)
         or _INSPECT_RE.search(folded)
@@ -307,6 +333,8 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
 
     if _SUPPORT_RE.search(folded):
         return "find_support"
+    if _LOCKPICK_RE.search(folded):
+        return "pry"
     # A named tool used on the mechanism is an intentional Dexterity/tool
     # approach, not a request to search for a brace. Preserve it before the
     # broader careful-mechanism wording below.
@@ -568,10 +596,15 @@ def cellar_open_intent_proposal(
             else "cellar.panel_dex"
         )
         row = interactions.get(row_id)
+        normalized_action = text.strip()
+        if proposal_approach == "thieves_tools" and not _PANEL_RE.search(folded):
+            # Keep the authored target explicit for the engine resolver while
+            # retaining the player's lockpick intent and inventory validation.
+            normalized_action = "pick the panel with thieves' tools"
         return StructuredActionProposal(
             interaction_id=row["interaction_id"] if row else None,
             normalized_action=(
-                text.strip()
+                normalized_action
                 if proposal_approach in ("pry", "thieves_tools")
                 else (row or {}).get("suggested_action_text") or "work the panel mechanism"
             ),
