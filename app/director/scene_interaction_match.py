@@ -460,8 +460,32 @@ def player_text_matches_travel_row(
     pkg_tokens = package_inspect_tokens(row, extra_labels=extra_labels)
     if not pkg_tokens:
         return False
-    hits = sum(1 for tok in pkg_tokens if tok in folded)
-    return hits >= 2 or (hits >= 1 and len(pkg_tokens) <= 3)
+    # Do not let a shared adjective or the motion verb bind a different route.
+    # For example, "travel to the Shrine of the Forgotten" used to match the
+    # river's "Forgotten Crypt" row via the tokens ``travel`` + ``forgotten``.
+    # A travel proposal must overlap on the destination words themselves.
+    motion_tokens = {
+        "travel",
+        "go",
+        "head",
+        "move",
+        "follow",
+        "take",
+        "bring",
+        "carry",
+        "cesta",
+        "cestuj",
+        "cestovat",
+        "jdi",
+        "jdu",
+        "jit",
+        "pujdu",
+        "vyraz",
+        "sleduj",
+    }
+    destination_tokens = pkg_tokens - motion_tokens
+    hits = sum(1 for tok in destination_tokens if tok in folded)
+    return hits >= 2 or (hits >= 1 and len(destination_tokens) <= 1)
 
 
 def interaction_row_is_talk(row: dict[str, Any]) -> bool:

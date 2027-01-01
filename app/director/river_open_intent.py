@@ -153,7 +153,7 @@ _ECHO_RE = re.compile(
 
 _TRAVEL_RE = re.compile(
     r"(?:travel|cross|continue|jdi|půjdu|pujdu|přejd|prejd).{0,40}"
-    r"(?:crypt|krypt|forgotten)|"
+    r"(?:crypt|krypt)|"
     r"(?:take|use).{0,24}(?:river|crossing|přechod|prechod).{0,40}"
     r"(?:crypt|krypt)|"
     r"(?:toward|towards|ke|k).{0,24}(?:forgotten )?crypt|"

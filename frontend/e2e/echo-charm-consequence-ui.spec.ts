@@ -13,6 +13,7 @@ import {
   apiTelegramToken,
   completeWizardWizardCaster,
   mockTelegramWebApp,
+  playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
@@ -47,6 +48,17 @@ test('Echo charm payoff: seed → pilgrim chain → Quest chronicle', async ({ p
   await waitForAdventureComposerReady(page);
 
   await assertEchoWarningCharmResiduePayoff(page, request, token, characterId);
+
+  // The river and shrine both contain "Forgotten" in their names. A typed
+  // return to the shrine must use the normal graph first-hop (Corridor), not
+  // get stolen by the river's crypt-crossing intent.
+  const returnToShrine = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Shrine of the Forgotten');
+  await page.getByRole('textbox').press('Enter');
+  await returnToShrine;
+  await waitForAdventureComposerReady(page);
+  const afterReturn = await fetchCharacterState(request, token, characterId);
+  expect(afterReturn.location).toMatch(/Sunken Corridor|Potopen/i);
 
   const done = await fetchCharacterState(request, token, characterId);
   expect(done.quest_flags?.mara_pilgrim_pier_tip).toBeTruthy();

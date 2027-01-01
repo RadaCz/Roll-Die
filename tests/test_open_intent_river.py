@@ -136,6 +136,45 @@ def test_lite_maps_inspect_when_chain_available():
 @pytest.mark.parametrize(
     "phrase,language",
     [
+        ("travel to The Shrine of the Forgotten", "en"),
+        ("cesta do Svatyně zapomenutých", "cs"),
+    ],
+)
+def test_river_travel_to_shrine_is_not_mistaken_for_crypt_crossing(phrase, language):
+    """A route containing 'Forgotten' must still reach the normal travel engine."""
+    game, hero = _hero_at_river(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        echo_ward_bound=True,
+    )
+    package = build_scene_package(hero)
+
+    proposal = lite_interpret(phrase, package, language=language)
+    assert proposal is not None
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id is None
+    assert proposal.intent_kind == "travel"
+
+    interpreted = asyncio.run(
+        interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language=language,
+        )
+    )
+    assert interpreted.kind == "passthrough"
+    result, _ = game.resolve_action(hero, interpreted.action_text, None)
+
+    assert hero.location == "The Sunken Corridor"
+    assert any("The Sunken Corridor" in event for event in result.events)
+    assert result.state_changed is True
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
         ("hang a lantern on the snapped ferry hook", "en"),
         ("hang the lamp on the hook", "en"),
         ("repair the snapped ferry hook with scrap", "en"),
