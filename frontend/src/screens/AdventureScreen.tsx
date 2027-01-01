@@ -30,12 +30,17 @@ import {
 } from './adventureReplyReveal';
 import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
 
-function extractMoralChoiceOptions(eventResult: string): string[] | null {
-  const matches = [...eventResult.matchAll(/'([^']+)'/g)].map(m => m[1]);
-  if (matches.length >= 2 && eventResult.includes(' / ')) {
-    return matches.slice(0, 4);
+export function extractMoralChoiceOptions(eventResult: string): string[] | null {
+  // Moral choice prose has an explicit `('option a' / 'option b')` shape.
+  // Do not scan for quoted fragments alone: ordinary narration contains
+  // apostrophes (`Mara's`, `stalker's`) and can otherwise render fake chips.
+  const options: string[] = [];
+  const pairPattern = /'([^']+)\s*'\s*\/\s*'([^']+)'/g;
+  for (const match of eventResult.matchAll(pairPattern)) {
+    options.push(match[1], match[2]);
+    if (options.length >= 4) break;
   }
-  return null;
+  return options.length >= 2 ? options : null;
 }
 
 function normalizeChoiceToken(value: string): string {
