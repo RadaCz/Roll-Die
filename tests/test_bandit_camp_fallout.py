@@ -8,6 +8,7 @@ from app.engine.bandit_camp_fallout import (
     CAMP,
     FLAG_FALLOUT_COMPLETE,
     FLAG_FALLOUT_DEAL,
+    FLAG_FALLOUT_FIGHT_ENGAGED,
     FLAG_FALLOUT_KNOWN,
     FLAG_FALLOUT_PAID,
     fallout_payoff_gp,
@@ -104,6 +105,21 @@ def test_pay_camp_heat():
     assert hero.quest_flags.get(FLAG_FALLOUT_COMPLETE)
     assert hero.quest_flags.get("river_brass_scavenge_known")
     assert hero.gold == before - cost
+
+
+def test_fallout_fight_chip_starts_the_captains_second_combat():
+    """The authored Camp fallout fight must enter the real combat flow."""
+    game = GameEngine(random.Random(11))
+    hero = _camp_ready(game, mercy=True)
+
+    result, monster = game.resolve_action(hero, "attack the captain's second", None)
+
+    assert result.state_changed
+    assert hero.in_combat
+    assert hero.quest_flags.get(FLAG_FALLOUT_FIGHT_ENGAGED)
+    assert monster is not None
+    assert monster.template_key == "bandit"
+    assert any("becomes a fight" in line.casefold() for line in result.events)
 
 
 def test_echo_silence_lowers_fallout_deal_dc():

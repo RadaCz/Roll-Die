@@ -790,6 +790,20 @@ class ActionRouter:
             return self._engine._player_combat.resolve_engage_turn(character, action, monster)
 
         if intent.kind == ATTACK:
+            # The Bandit Camp fallout chip names a story role (the captain's
+            # second), not a catalog monster key.  Let the authored fallout
+            # beat spawn its real encounter before the generic attack parser
+            # tries to resolve a target from the text and rejects it as
+            # targetless.  This keeps the player-facing chip, free text, and
+            # combat state on the same authoritative path.
+            from .bandit_camp_fallout import try_bandit_camp_fallout_arc
+
+            camp_fallout_fight = try_bandit_camp_fallout_arc(
+                self._engine, character, action, monster
+            )
+            if camp_fallout_fight is not None:
+                return camp_fallout_fight
+
             from .silt_heart_echo import try_silt_heart_echo
 
             silt_fight = try_silt_heart_echo(self._engine, character, action, monster)
