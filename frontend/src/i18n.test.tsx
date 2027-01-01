@@ -161,6 +161,9 @@ describe('dynamic Czech UI translations', () => {
     expect(translateCs("Disarm the glyph trap — Dexterity, thieves' tools, or careful magic. Failure may spawn the brass shadow.")).toBe(
       'Zneškodni glyfovou past — Obratnost, zlodějské nářadí nebo opatrná magie. Neúspěch může vyvolat mosazný stín.',
     );
+    expect(translateCs('The glyph flared and woke the brass shadow. Finish the fight, then bind the echo to keep the warning or silence it to erase the memory.')).toBe(
+      'Glyf vzplál a probudil mosazný stín. Dokonči boj a pak ozvěnu spoutej, aby varování zůstalo, nebo ji umlč a vymaž paměť.',
+    );
     expect(translateCs('tamed')).toBe('zneškodněná');
     expect(translateCs('Zkouška (Dexterity) — tvůj pokus dopadne úspěšně.')).toBe(
       'Zkouška (Obratnost) — tvůj pokus dopadne úspěšně.',

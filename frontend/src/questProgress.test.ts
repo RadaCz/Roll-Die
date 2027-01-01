@@ -695,6 +695,22 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/Travel to the Forgotten Crypt/i);
   });
 
+  it('explains that a failed glyph disarm woke the shadow instead of claiming the trap is handled', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_trap_triggered: true,
+      },
+      undefined,
+      { location: 'The Forgotten Crypt' },
+    );
+    expect(active?.hint).toMatch(/glyph flared|brass shadow/i);
+    expect(active?.hint).toMatch(/Finish the fight/i);
+    expect(active?.hint).not.toMatch(/trap is handled/i);
+  });
+
   it('points to Caldus for the vault step after the bell is returned', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

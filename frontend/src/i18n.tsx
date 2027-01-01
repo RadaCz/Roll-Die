@@ -1053,6 +1053,8 @@ const cs: Record<string, string> = {
     'Zneškodni glyfovou past — Obratnost, zlodějské nářadí nebo opatrná magie — jinak může odpovědět ocel.',
   'The trap is handled. Bind the echo to keep the warning, silence it to erase the memory — or attack if you will not bargain with the haunt.':
     'Past je vyřešená. Spoutej ozvěnu a zachovej varování, nebo ji umlč a vymaž paměť — případně zaútoč, pokud s přízrakem nechceš smlouvat.',
+  'The glyph flared and woke the brass shadow. Finish the fight, then bind the echo to keep the warning or silence it to erase the memory.':
+    'Glyf vzplál a probudil mosazný stín. Dokonči boj a pak ozvěnu spoutej, aby varování zůstalo, nebo ji umlč a vymaž paměť.',
   'Zkouška (Dexterity) — tvůj pokus dopadne úspěšně.':
     'Zkouška (Obratnost) — tvůj pokus dopadne úspěšně.',
   'Zkouška (Dexterity) dopadne neúspěšně.':

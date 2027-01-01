@@ -349,6 +349,12 @@ function echoWardFaceHint(
       + '(not another hush-gold beat).'
     );
   }
+  if (flags.echo_ward_trap_triggered && !flags.echo_ward_trap_disarmed) {
+    return (
+      'The glyph flared and woke the brass shadow. Finish the fight, then bind the echo to keep the warning '
+      + 'or silence it to erase the memory.'
+    );
+  }
   if (!flags.echo_ward_studied && !flags.echo_ward_study_failed) {
     return (
       'The Echo Ward hums in the niche. Study it — Investigation or Arcana — before you touch the glyph trap.'
