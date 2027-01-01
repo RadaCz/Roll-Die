@@ -100,6 +100,18 @@ def test_ferry_breach_naming_owns_primary_caldus_chip():
     assert "shrine.speak_caldus" not in by_id
 
 
+def test_ferry_breach_scouting_promotes_the_real_river_action():
+    """Once Caldus names the nest, travel/scout beats ambient corridor choices."""
+    hero = _hero_at(waterway_market_gossip_sealed=True, waterway_silt_breach_known=True)
+    hero.location = "The Sunken Corridor"
+    corridor = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert corridor["waterway.travel_ferry_breach_route"]["priority"] == 110
+
+    hero.location = "The Underground River"
+    river = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert river["river.scout_silt_breach"]["priority"] == 110
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,

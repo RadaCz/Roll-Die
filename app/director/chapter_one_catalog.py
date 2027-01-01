@@ -5729,6 +5729,10 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
         waterway_fence_line_pending,
         waterway_gossip_seal_pending,
     )
+    from app.engine.waterway_silt_breach import (
+        breach_needs_river_resolution,
+        breach_needs_scout,
+    )
 
     if flags.get("waterway_pilgrim_watch_named") and not flags.get(
         "waterway_pilgrim_watch_complete"
@@ -5746,6 +5750,19 @@ def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> i
             return 110
     if waterway_gossip_seal_pending(flags):
         if interaction_id in {"travel.to_shrine_of_the_forgotten", "shrine.seal_waterway_gossip"}:
+            return 110
+    if breach_needs_scout(flags):
+        if interaction_id in {"waterway.travel_ferry_breach_route", "river.scout_silt_breach"}:
+            return 110
+    if breach_needs_river_resolution(flags):
+        if interaction_id in {
+            "waterway.travel_ferry_breach_route",
+            "river.bargain_silt_breach",
+            "river.pay_silt_breach",
+            "river.hush_silt_breach",
+            "river.ward_silt_breach",
+            "river.fight_silt_breach",
+        }:
             return 110
     return None
 
