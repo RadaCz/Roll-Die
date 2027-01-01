@@ -1715,6 +1715,9 @@ _RECALL_LINES: dict[str, str] = {
     "story:hero:green_hand_courier_met": (
         "A Green Hand runner recognized you as a paying customer and opened the Soft Ledger Cut."
     ),
+    "story:hero:green_hand_customer_rate": (
+        "You paid Rell's customer rate at the Moonbroken Landing — the Soft Ledger now opens cheaper hush prices."
+    ),
     "moral:caldus:stole_altar_offering": (
         "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
     ),

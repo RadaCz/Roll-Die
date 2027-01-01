@@ -789,6 +789,7 @@ def test_brass_yard_talk_suggestions_keep_catalog_category():
     package = build_scene_package(hero)
     by_id = {row["interaction_id"]: row for row in package.get("ui_suggestions") or []}
     assert by_id["brass_yard.persuade_vex"]["category"] == "talk"
+    assert by_id["brass_yard.ask_hush_price"]["category"] == "talk"
     assert by_id["brass_yard.buy_hush"]["category"] == "talk"
 
 

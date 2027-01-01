@@ -102,6 +102,19 @@ _EVIDENCE_PRESENT_RE = re.compile(
     re.I,
 )
 
+_SCENE_PRICE_QUERY_RE = re.compile(
+    r"\b(?:how\s+much|what\s+(?:is|are)\s+the\s+price|what\s+.*\bcost|"
+    r"price|cost|kolik|cena|stoj[ií])\b",
+    re.I,
+)
+_SCENE_PRICE_INTERACTION_IDS = frozenset(
+    {
+        "landing.ask_toll_price",
+        "brass_yard.ask_hush_price",
+        "wharf.ask_crate_hush_price",
+    }
+)
+
 
 def _exact_interaction_match(text: str, interactions: list[dict[str, Any]]) -> StructuredActionProposal | None:
     folded = re.sub(r"\s+", " ", text.casefold()).strip()
@@ -314,6 +327,16 @@ def _is_uncommitted_capability_question(text: str) -> bool:
     )
 
 
+def _is_scene_price_query(text: str, package: dict[str, Any]) -> bool:
+    """Price quotes are safe observations, not capability questions to defer."""
+    if not _SCENE_PRICE_QUERY_RE.search(text):
+        return False
+    return any(
+        str(row.get("interaction_id") or "") in _SCENE_PRICE_INTERACTION_IDS
+        for row in (package.get("interactions") or [])
+    )
+
+
 def _orientation_options(
     package: dict[str, Any],
     *,
@@ -421,6 +444,16 @@ def _hold_uncommitted_scene_action(
         or not _is_uncommitted_capability_question(text)
     ):
         return proposal
+    # Price questions are deliberately non-mutating engine actions. Keep the
+    # authoritative quote chip bound even when the player writes a question
+    # mark; turning it into a generic "do you want to do it?" loses the price
+    # that the scene just offered and makes the pay path feel arbitrary.
+    if proposal.interaction_id in {
+        "landing.ask_toll_price",
+        "brass_yard.ask_hush_price",
+        "wharf.ask_crate_hush_price",
+    }:
+        return proposal
     question = _UNCOMMITTED_ACTION_CS if language == "cs" else _UNCOMMITTED_ACTION_EN
     return replace(
         proposal,
@@ -461,11 +494,15 @@ def lite_interpret(
     if orientation:
         return orientation
 
-    uncommitted_engine = _uncommitted_engine_action(
-        text,
-        intent_early.kind,
-        confidence=intent_early.confidence,
-        language=language,
+    uncommitted_engine = (
+        None
+        if _is_scene_price_query(text, package)
+        else _uncommitted_engine_action(
+            text,
+            intent_early.kind,
+            confidence=intent_early.confidence,
+            language=language,
+        )
     )
     if uncommitted_engine:
         return uncommitted_engine

@@ -389,6 +389,13 @@ describe('buildSceneContextView', () => {
             outcomes_summary: 'DC drops with named fence / safe passage; rises with heat or abandon.',
           },
           {
+            interaction_id: 'brass_yard.ask_hush_price',
+            label: 'Ask Vex the hush price',
+            category: 'talk',
+            suggested_action_text: 'ask Vex the hush price',
+            outcomes_summary: 'Learn the authoritative hush price without spending gold.',
+          },
+          {
             interaction_id: 'brass_yard.fight_vex',
             label: "Attack Vex's enforcers",
             category: 'combat',
@@ -411,6 +418,12 @@ describe('buildSceneContextView', () => {
         label: 'Negotiate with Vex',
         summary: 'DC drops with named fence / safe passage; rises with heat or abandon.',
         action: 'persuade Vex to stop the brass wagons',
+      },
+      {
+        interactionId: 'brass_yard.ask_hush_price',
+        label: 'Ask Vex the hush price',
+        summary: 'Learn the authoritative hush price without spending gold.',
+        action: 'ask Vex the hush price',
       },
       {
         interactionId: 'brass_yard.fight_vex',

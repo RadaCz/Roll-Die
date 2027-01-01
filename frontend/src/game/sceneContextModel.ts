@@ -239,6 +239,7 @@ const SOFT_LEDGER_SCENE_TRAVEL_IDS = new Set([
 const BRASS_YARD_SCENE_APPROACH_IDS = new Set([
   'brass_yard.disable_alarm',
   'brass_yard.persuade_vex',
+  'brass_yard.ask_hush_price',
   'brass_yard.buy_hush',
   'brass_yard.investigate',
   'brass_yard.fight_vex',
@@ -247,6 +248,7 @@ const BRASS_YARD_SCENE_APPROACH_IDS = new Set([
 const BRASS_YARD_SCENE_TRAVEL_IDS = new Set([
   'brass_yard.report_caldus',
   'brass_yard.travel_soft_ledger',
+  'brass_yard.travel_broken_moon_wharf',
 ]);
 
 /** Broken Moon Wharf — Sera pier crate with engine-authored costs. */

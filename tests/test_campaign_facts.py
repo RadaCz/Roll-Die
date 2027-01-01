@@ -137,6 +137,18 @@ def test_green_hand_post_coda_recalls_are_player_facing():
     assert "paying customer" in lines["story:hero:green_hand_courier_met"].casefold()
 
 
+def test_green_hand_customer_rate_recall_explains_its_downstream_value():
+    line = fact_recall_line(
+        {
+            "fact_id": "story:hero:green_hand_customer_rate",
+            "subject_id": "hero",
+            "predicate": "paid_customer_rate_at_landing",
+        }
+    )
+    assert "customer rate" in line.casefold()
+    assert "cheaper hush prices" in line.casefold()
+
+
 def test_warden_report_recall_localization_keeps_legacy_identity_and_npc_scope():
     from dataclasses import asdict
 

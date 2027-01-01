@@ -13,6 +13,7 @@ const CAMPAIGN_RECALL_CS: Record<string, string> = {
   'story:hero:green_hand_toll_paid': 'Zaplatil jsi Rellovi falešné mýto. Lano je spuštěné a Zelená ruka tě teď bere jako zákazníka.',
   'story:hero:green_hand_toll_silenced': 'Ukončil jsi falešné mýto Zelené ruky na Rozlomeném přístavišti. Cesta ke Goblinímu trhu je volná.',
   'story:hero:green_hand_courier_met': 'Běžec Zelené ruky tě poznal jako platícího zákazníka a otevřel ti cestu k Měkkému výřezu.',
+  'story:hero:green_hand_customer_rate': 'Zaplatil jsi Rellovi zákaznickou sazbu na Přístavišti zlomeného měsíce. Měkký výřez ti teď otevírá levnější ceny za mlčení.',
   'moral:caldus:stole_altar_offering': 'Caldus si pamatuje, že sis vzal zlato z popraskané oltářní misky. Poutnické mince vzbudí podezření u Niba na Gobliním trhu.',
   'moral:caldus:respected_altar': 'Caldus si pamatuje, že jsi nechal dar poutníků na oltáři. Díky tomu může Nib na Gobliním trhu nabídnout pomoc potřebným.',
   'bargain:nib:pilgrim_favor_charity': 'Nib ti dal zlato na pomoc poutníkům poté, co jsi mu připomněl, že Caldus důvěřuje těm, kdo oltářní dar nechají na místě.',

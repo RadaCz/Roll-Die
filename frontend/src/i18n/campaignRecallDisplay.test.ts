@@ -38,6 +38,10 @@ describe('campaign recall presentation', () => {
     fact_id: 'story:hero:green_hand_courier_met',
     summary: 'A Green Hand runner recognized you as a paying customer and opened the Soft Ledger Cut.',
   };
+  const greenHandCustomerRate = {
+    fact_id: 'story:hero:green_hand_customer_rate',
+    summary: "You paid Rell's customer rate at the Moonbroken Landing — the Soft Ledger now opens cheaper hush prices.",
+  };
 
   it('explains a known Chapter One memory in Czech by its stable fact ID', () => {
     const line = displayCampaignRecall(brokenMoonToken, 'cs');
@@ -68,6 +72,12 @@ describe('campaign recall presentation', () => {
     expect(displayCampaignRecall(greenHandCourier, 'cs'))
       .toContain('platícího zákazníka');
     expect(displayCampaignRecall(greenHandCourier, 'cs')).not.toContain('You met');
+  });
+
+  it('explains why the Green Hand customer rate matters', () => {
+    expect(displayCampaignRecall(greenHandCustomerRate, 'en')).toBe(greenHandCustomerRate.summary);
+    expect(displayCampaignRecall(greenHandCustomerRate, 'cs')).toContain('levnější ceny za mlčení');
+    expect(displayCampaignRecall(greenHandCustomerRate, 'cs')).not.toContain('You paid');
   });
 
   it('localizes Echo Ward steel recall by stable fact ID', () => {

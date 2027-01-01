@@ -195,7 +195,11 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 outcomes_summary="Close the Broken Moon Wharf crate with shrine gold and story XP.",
             )
         )
-    if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+    if (
+        flags.get(FLAG_WHARF_KNOWN)
+        and not flags.get(FLAG_WHARF_COMPLETE)
+        and not character.in_combat
+    ):
         out.append(
             interaction_to_dict(
                 interaction_id="shrine.travel_broken_moon_wharf",
@@ -738,6 +742,17 @@ def brass_yard_interactions(
             )
         out.append(
             interaction_to_dict(
+                interaction_id="brass_yard.ask_hush_price",
+                label="Ask Vex the hush price",
+                category="talk",
+                suggested_action_text="ask Vex the hush price",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Learn the authoritative hush price without spending gold.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
                 interaction_id="brass_yard.buy_hush",
                 label="Pay Vex hush gold",
                 category="talk",
@@ -768,6 +783,22 @@ def brass_yard_interactions(
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "attack"},
                 outcomes_summary="Fight the hobgoblin fence; victory ends the racket with cache gold.",
+            )
+        )
+    if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="brass_yard.travel_broken_moon_wharf",
+                label="Travel to the Broken Moon Wharf",
+                category="travel",
+                suggested_action_text="travel to The Broken Moon Wharf",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_WHARF_KNOWN],
+                    "quest_flags_absent": [FLAG_WHARF_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Follow the Soft Ledger scrap to the last Green Hand pier crate.",
             )
         )
     out.append(

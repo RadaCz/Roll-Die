@@ -199,7 +199,44 @@ def test_price_inquiry_does_not_spend_hush_via_open_intent():
     pkg = build_scene_package(hero)
     proposal = lite_interpret("How much is Vex hush gold?", pkg, language="en")
     assert proposal is not None
-    assert proposal.needs_clarification is True
-    assert proposal.interaction_id is None
+    assert proposal.needs_clarification is False
+    assert proposal.interaction_id == "brass_yard.ask_hush_price"
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert not result.state_changed
+    assert f"{vex_hush_gp(hero.quest_flags)} gp" in " ".join(result.events)
     assert hero.gold == before_gold
     assert not hero.quest_flags.get(FLAG_VEX_BOUGHT_OFF)
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Kolik chce Vex za mlčení?", "cs"),
+        ("what does Vex charge for hush gold", "en"),
+    ],
+)
+def test_price_inquiry_binds_authoritative_quote_without_spending(phrase, language):
+    game, hero = _hero_at_yard("fighter")
+    before_gold = hero.gold
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "brass_yard.ask_hush_price"
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert not result.state_changed
+    assert f"{vex_hush_gp(hero.quest_flags)} gp" in " ".join(result.events)
+    assert hero.gold == before_gold
+
+
+def test_resolved_vex_exposes_direct_wharf_route_chip_and_free_text():
+    game, hero = _hero_at_yard("fighter")
+    hero.quest_flags.update({"green_hand_adventure_complete": True, "broken_moon_wharf_known": True})
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "brass_yard.travel_broken_moon_wharf" in ids
+    proposal = lite_interpret("travel to The Broken Moon Wharf", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "brass_yard.travel_broken_moon_wharf"
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert result.state_changed
+    assert hero.location == "The Goblin Market"

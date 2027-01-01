@@ -2587,6 +2587,7 @@ const cs: Record<string, string> = {
     'Zjisti, co znamená značka zelené ruky na útržku mapy.',
   'Disable chalk alarms (thieves\' tools)': 'Zneškodnit křídové poplachy (zlodějské nářadí)',
   'Negotiate with Vex': 'Vyjednávat s Vexem',
+  'Ask Vex the hush price': 'Zeptat se Vexe na cenu mlčení',
   'Pay Vex hush gold': 'Zaplatit Vexovi zlato za mlčení',
   'Investigate brass manifests': 'Vyšetřit mosazné manifesty',
   'Attack Vex\'s enforcers': 'Zaútočit na Vexovy ozbrojence',
@@ -3733,6 +3734,10 @@ export function translateDynamicCs(text: string): string | undefined {
   if (vexRefused) {
     return `Vex už na Severním mosazném dvoře odmítl přesvědčování. Zaplať ${vexRefused[1]} zl za mlčení, prozkoumej manifesty, nebo bojuj — slova už podruhé nezaberou.`;
   }
+  const vexQuote = text.match(/^Vex names hush gold: (\d+) gp\. Say you pay if you agree\.$/);
+  if (vexQuote) {
+    return `Vex jmenuje cenu za mlčení: ${vexQuote[1]} zl. Řekni, že zaplatíš, pokud souhlasíš.`;
+  }
   const lowPurse = text.match(/^Vex already refused persuasion and your purse holds only (\d+) gp — investigate the north brass manifests or draw steel; the (\d+) gp hush waits until you have coin\.$/);
   if (lowPurse) {
     return `Vex už odmítl přesvědčování a v měšci máš jen ${lowPurse[1]} zl — prozkoumej severní mosazné manifesty, nebo tas ocel; ticho za ${lowPurse[2]} zl počká, až budeš mít mince.`;
@@ -3795,9 +3800,10 @@ export function translateDynamicCs(text: string): string | undefined {
   if (riverQuote) {
     return `Sběrači chtějí ${riverQuote[1]} zl, aby opustili nános. Řekni, že zaplatíš, pokud souhlasíš.`;
   }
-  const paid = text.match(/^You count out (\d+) gp\. (Sera pockets the hush and unlocks the broken-moon crate for quiet scrap\.|The captain's second pockets the heat and waves the tents quiet\.|The scavengers melt into the tunnels and leave the silt crate\.)$/);
+  const paid = text.match(/^You count out (\d+) gp\. (Vex pockets the hush and orders the north brass wagons stopped\.|Sera pockets the hush and unlocks the broken-moon crate for quiet scrap\.|The captain's second pockets the heat and waves the tents quiet\.|The scavengers melt into the tunnels and leave the silt crate\.)$/);
   if (paid) {
     const endings: Record<string, string> = {
+      'Vex pockets the hush and orders the north brass wagons stopped.': 'Vex schová platbu za mlčení a nařídí zastavit severní mosazné vozy.',
       'Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.': 'Sera schová úplatek a odemkne bednu zlomeného měsíce kvůli tichému šrotu.',
       "The captain's second pockets the heat and waves the tents quiet.": 'Zástupce kapitána schová výpalné a mávne, ať stany ztichnou.',
       'The scavengers melt into the tunnels and leave the silt crate.': 'Sběrači zmizí v tunelech a nechají bednu v nánosu.',

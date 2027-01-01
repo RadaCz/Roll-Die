@@ -11,21 +11,38 @@ from typing import Any
 
 from .models import StructuredActionProposal
 from .open_intent_engine import classify_social_skill, propose_explore_survey
+from app.engine.social_inquiry import is_ask_price_inquiry
 
 BRASS_YARD = "The North Brass Yard"
 
 _ALARM_ID = "brass_yard.disable_alarm"
 _PERSUADE_ID = "brass_yard.persuade_vex"
+_ASK_PRICE_ID = "brass_yard.ask_hush_price"
 _HUSH_ID = "brass_yard.buy_hush"
 _INVESTIGATE_ID = "brass_yard.investigate"
 _FIGHT_ID = "brass_yard.fight_vex"
 
 _ACTION_ALARM = "disable the chalk alarm with thieves' tools"
 _ACTION_PERSUADE = "persuade Vex to stop the brass wagons"
+_ACTION_ASK_PRICE = "ask Vex the hush price"
 _ACTION_HUSH = "pay Vex hush gold"
 _ACTION_INVESTIGATE = "investigate the brass manifests"
 _ACTION_FIGHT = "attack Vex"
 _TRAVEL_SOFT_LEDGER_ID = "brass_yard.travel_soft_ledger"
+_TRAVEL_WHARF_ID = "brass_yard.travel_broken_moon_wharf"
+
+_VEX_HUSH_SUBJECT_RE = re.compile(
+    r"\b(vex|hush|brass|yard|gold|gp|zl|mlčen|mlcen|výkup|vykup)\b",
+    re.I,
+)
+
+_BROKEN_MOON_WHARF_TRAVEL_RE = re.compile(
+    r"(?:travel|go|head|return|move|jdi|cestuj|vydej\s+se|vyraz).{0,40}"
+    r"(?:broken\s+moon\s+wharf|wharf|nábřež|nabrez|nabrezi)|"
+    r"(?:broken\s+moon\s+wharf|wharf|nábřež|nabrez|nabrezi).{0,24}"
+    r"(?:travel|go|head|jdi|cestuj|vydej|vyraz)",
+    re.I,
+)
 
 _SOFT_LEDGER_TRAVEL_RE = re.compile(
     r"(?:travel|go|return|head|back|jdi|zpět|zpet).{0,32}(?:soft[-\s]*)?ledger|"
@@ -124,7 +141,7 @@ def _fold(text: str) -> str:
 
 
 def classify_brass_yard_approach(text: str) -> str | None:
-    """Return alarm|social|bribe|investigate|fight|ambiguous|None."""
+    """Return alarm|social|ask_price|bribe|investigate|fight|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -133,6 +150,8 @@ def classify_brass_yard_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
+    if is_ask_price_inquiry(folded, subject_re=_VEX_HUSH_SUBJECT_RE):
+        hits.append("ask_price")
     if _ALARM_RE.search(folded):
         hits.append("alarm")
     if _BRIBE_RE.search(folded):
@@ -149,6 +168,10 @@ def classify_brass_yard_approach(text: str) -> str | None:
         hits.append("fight")
 
     if len(hits) > 1:
+        if "ask_price" in hits and "bribe" in hits and not re.search(
+            r"\b(pay|zaplat|hand\s+over|count\s+out|podplat)\b", folded
+        ):
+            return "ask_price"
         # Paying is explicit; fighting is explicit; else clarify.
         if "bribe" in hits and len(hits) == 2 and "social" in hits:
             return "bribe"
@@ -192,6 +215,29 @@ def brass_yard_open_intent_proposal(
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
 
+    if _BROKEN_MOON_WHARF_TRAVEL_RE.search(folded):
+        row = interactions.get(_TRAVEL_WHARF_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_WHARF_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+
+    approach = classify_brass_yard_approach(text)
+
+    if approach == "ask_price":
+        row = interactions.get(_ASK_PRICE_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_ASK_PRICE_ID,
+                normalized_action=row.get("suggested_action_text") or _ACTION_ASK_PRICE,
+                intent_kind="talk",
+                confidence=0.9,
+                target_refs=(),
+            )
+
     if _SOFT_LEDGER_TRAVEL_RE.search(folded):
         row = interactions.get(_TRAVEL_SOFT_LEDGER_ID)
         if row:
@@ -218,7 +264,6 @@ def brass_yard_open_intent_proposal(
             confidence=0.4,
         )
 
-    approach = classify_brass_yard_approach(text)
     if approach is None:
         survey = propose_explore_survey(text, interactions)
         if survey:

@@ -129,6 +129,12 @@ describe('dynamic Czech UI translations', () => {
   });
 
   it('localizes dynamic continuation prices and payment confirmations', () => {
+    expect(translateDynamicCs('Vex names hush gold: 8 gp. Say you pay if you agree.')).toBe(
+      'Vex jmenuje cenu za mlčení: 8 zl. Řekni, že zaplatíš, pokud souhlasíš.',
+    );
+    expect(translateDynamicCs('You count out 8 gp. Vex pockets the hush and orders the north brass wagons stopped.')).toBe(
+      'Odpočítáš 8 zl. Vex schová platbu za mlčení a nařídí zastavit severní mosazné vozy.',
+    );
     expect(translateDynamicCs('Sera names crate hush: 22 gp. Say you pay if you agree.')).toBe(
       'Sera určí cenu za mlčení u bedny: 22 zl. Řekni, že zaplatíš, pokud souhlasíš.',
     );
