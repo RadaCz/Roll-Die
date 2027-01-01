@@ -2702,6 +2702,8 @@ const cs: Record<string, string> = {
   'Explore the Whispering Cellar': 'Prozkoumej Šeptající sklep',
   'Inspect the stone panel and follow clues deeper underground.':
     'Prohlédni kamennou desku a sleduj stopy hlouběji pod zem.',
+  'The stone panel is open. Enter the hidden passage to reach the Sunken Corridor.':
+    'Kamenná deska je otevřená. Vejdi skrytým průchodem do Potopené chodby.',
   'Follow the trail toward the shrine': 'Sleduj stopu ke svatyni',
   'Ask about the stolen shrine bell': 'Zeptej se na ukradený zvon',
   'You reached the shrine. Ask what happened to the bell.': 'Jsi u svatyně. Zeptej se na zvon.',

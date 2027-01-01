@@ -494,11 +494,25 @@ export function questObjectiveSource(character: QuestTimelineCharacter): QuestOb
 }
 
 /** Mirrors ``opening_bell_objective`` when the package has not arrived yet. */
-function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 'label' | 'hint' | 'location'> {
+function openingBellCopy(
+  source?: QuestObjectiveSource | null,
+  flags: Record<string, boolean> = {},
+): Pick<QuestStep, 'label' | 'hint' | 'location'> {
   const packagedLabel = source?.objective_label?.trim();
   const packagedHint = source?.objective_hint?.trim();
+  const currentPlace = source?.location?.trim() || '';
+  const place = source?.objective_location?.trim() || currentPlace;
+  // A streamed character can briefly carry the previous ScenePackage while its
+  // quest flags already contain the committed panel result.  Keep the player
+  // pointed at the next actionable step instead of resurrecting the cellar survey.
+  if (currentPlace === CELLAR && flags.cellar_panel_opened) {
+    return {
+      label: 'Take the hidden passage to the corridor',
+      hint: 'The stone panel is open. Enter the hidden passage to reach the Sunken Corridor.',
+      location: CELLAR,
+    };
+  }
   if (packagedLabel && packagedHint) {
-    const place = source?.objective_location?.trim();
     const hero = source?.location?.trim();
     if (place && hero && place !== hero) {
       const stepId = source?.main_quest_step_id;
@@ -520,9 +534,8 @@ function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 
     }
     return { label: packagedLabel, hint: packagedHint, location: place || undefined };
   }
-  const place = source?.location ?? '';
   const visited = new Set(source?.visitedLocations ?? []);
-  if (place) visited.add(place);
+  if (currentPlace) visited.add(currentPlace);
   if (visited.has(SHRINE)) {
     return {
       label: 'Ask about the stolen shrine bell',
@@ -530,7 +543,7 @@ function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 
       location: SHRINE,
     };
   }
-  if (place && place !== CELLAR) {
+  if (currentPlace && currentPlace !== CELLAR) {
     return {
       label: 'Follow the trail toward the shrine',
       hint: 'The cellar is behind you. Continue toward the shrine.',
@@ -592,7 +605,7 @@ export function visibleQuestTimeline(
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
   const done = steps.filter(step => step.status === 'done');
   if (!next) {
-    const packaged = openingBellCopy(objectiveSource);
+    const packaged = openingBellCopy(objectiveSource, flags);
     if (
       objectiveSource?.objective_label?.trim()
       && objectiveSource?.objective_hint?.trim()
@@ -622,7 +635,7 @@ export function visibleQuestTimeline(
     && !hasPostBellProgress(quests)
     && next.id !== 'caldus_warden_victory_reported'
   ) {
-    const opening = openingBellCopy(objectiveSource);
+    const opening = openingBellCopy(objectiveSource, quests);
     active = {
       ...next,
       label: opening.label,

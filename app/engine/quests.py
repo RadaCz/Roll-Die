@@ -1099,7 +1099,7 @@ def opening_bell_objective(character: CharacterState) -> dict[str, str]:
     """Player-facing bell objective before Caldus accepts the quest.
 
     ScenePackage quest_context carries this copy. The cellar survey line is only
-    valid while the hero is still in the cellar and has not reached the shrine.
+    valid while the hero is still in the cellar and has not opened its way onward.
     """
     flags = character.quest_flags or {}
     if (
@@ -1117,6 +1117,14 @@ def opening_bell_objective(character: CharacterState) -> dict[str, str]:
             "objective_label": "Ask about the stolen shrine bell",
             "objective_hint": "You reached the shrine. Ask what happened to the bell.",
             "objective_location": _SHRINE,
+        }
+    if location == _CELLAR and flags.get("cellar_panel_opened"):
+        return {
+            "objective_label": "Take the hidden passage to the corridor",
+            "objective_hint": (
+                "The stone panel is open. Enter the hidden passage to reach the Sunken Corridor."
+            ),
+            "objective_location": _CELLAR,
         }
     if location and location != _CELLAR:
         return {

@@ -146,6 +146,23 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe('The Shrine of the Forgotten');
   });
 
+  it('points to the hidden passage after the panel opens', () => {
+    const { active } = visibleQuestTimeline(
+      { cellar_panel_opened: true },
+      undefined,
+      {
+        location: 'The Whispering Cellar',
+        visitedLocations: ['The Whispering Cellar'],
+        objective_label: 'Explore the Whispering Cellar',
+        objective_hint: 'Inspect the stone panel and follow clues deeper underground.',
+        objective_location: 'The Whispering Cellar',
+      },
+    );
+    expect(active?.label).toBe('Take the hidden passage to the corridor');
+    expect(active?.hint).toMatch(/panel is open|hidden passage/i);
+    expect(active?.location).toBe('The Whispering Cellar');
+  });
+
   it('points onward after leaving the cellar and before the shrine', () => {
     const { active } = visibleQuestTimeline({}, undefined, {
       location: 'The Sunken Corridor',

@@ -47,6 +47,19 @@ def test_corridor_opening_objective_leaves_the_cellar_behind():
     assert ctx["objective_location"] == "The Shrine of the Forgotten"
 
 
+def test_open_panel_objective_points_to_the_hidden_passage():
+    ctx = _context(
+        _hero(
+            "The Whispering Cellar",
+            cellar_panel_opened=True,
+        )
+    )
+    assert ctx["objective_label"] == "Take the hidden passage to the corridor"
+    assert "open" in ctx["objective_hint"].casefold()
+    assert "sunken corridor" in ctx["objective_hint"].casefold()
+    assert ctx["objective_location"] == "The Whispering Cellar"
+
+
 def test_shrine_opening_objective_matches_arrival():
     ctx = _context(
         _hero(
