@@ -60,6 +60,19 @@ _SEAL_GOSSIP_RE = re.compile(
     r"caldus\w*.{0,100}(?:drb\w*|pověst\w*|povest\w*|trh\w*|trž\w*|trz\w*|kříd\w*|krid\w*)",
     re.I,
 )
+_GREEN_HAND_CLOSE_RE = re.compile(
+    r"(?:konec|uzavř\w*|uzavr\w*|ukonč\w*|ukonc\w*|skonč\w*|skonc\w*|"
+    r"válk\w*|valk\w*|mosaz\w*|green\s*hand|brass\s+war|racket|toll\w*)",
+    re.I,
+)
+_ECHO_TOPIC_RE = re.compile(r"(?:echo\s*ward|echo|ozvěn\w*|ozven\w*)", re.I)
+_ECHO_TRAVEL_RE = re.compile(
+    r"(?:echo\s*ward|echo|ozvěn\w*|ozven\w*).{0,56}"
+    r"(?:travel|go|head|set\s+out|return|jdi|jd\w*|cest\w*|vyraz\w*|vyd\w*|přejd\w*|prejd\w*)|"
+    r"(?:travel|go|head|set\s+out|return|jdi|jd\w*|cest\w*|vyraz\w*|vyd\w*|přejd\w*|prejd\w*).{0,56}"
+    r"(?:echo\s*ward|echo|ozvěn\w*|ozven\w*|potopen\w*|krypt\w*)",
+    re.I,
+)
 
 
 def _fold(text: str) -> str:
@@ -111,6 +124,63 @@ def shrine_open_intent_proposal(
             confidence=0.9,
             target_refs=(),
         )
+
+    folded = _fold(text)
+    authored_approach = classify_shrine_approach(text)
+    echo_topic = bool(_ECHO_TOPIC_RE.search(folded))
+    if echo_topic and authored_approach is None:
+        if _ECHO_TRAVEL_RE.search(folded):
+            row = interactions.get("shrine.travel_echo_ward_corridor")
+            if row:
+                return StructuredActionProposal(
+                    interaction_id="shrine.travel_echo_ward_corridor",
+                    normalized_action=row.get("suggested_action_text") or text.strip(),
+                    intent_kind="travel",
+                    confidence=0.92,
+                )
+        row = interactions.get("shrine.ask_echo_ward")
+        if row:
+            return StructuredActionProposal(
+                interaction_id="shrine.ask_echo_ward",
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=0.92,
+            )
+        if interactions.get("shrine.close_green_hand_war"):
+            cs = language == "cs"
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=(
+                    "Nejdřív s Caldusem uzavři válku Green Hand; pak se zeptej na Echo Ward."
+                    if cs
+                    else "Close the Green Hand war with Caldus first; then ask about the Echo Ward."
+                ),
+                confidence=0.8,
+            )
+        cs = language == "cs"
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=(
+                "Echo Ward už máš otevřený — vydej se po cestě do Potopené chodby."
+                if cs
+                else "The Echo Ward is already open — take the route to the Sunken Corridor."
+            ),
+            confidence=0.8,
+        )
+
+    if _CALDUS_RE.search(folded) and _GREEN_HAND_CLOSE_RE.search(folded):
+        row = interactions.get("shrine.close_green_hand_war")
+        if row:
+            return StructuredActionProposal(
+                interaction_id="shrine.close_green_hand_war",
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="talk",
+                confidence=0.92,
+            )
 
     approach = classify_shrine_approach(text)
     if approach is None:

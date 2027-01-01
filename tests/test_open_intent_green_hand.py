@@ -81,3 +81,67 @@ def test_ask_green_hand_resolves_lore_flag():
     result, _ = game.resolve_action(hero, proposal.normalized_action, None)
     assert result.state_changed is True
     assert hero.quest_flags.get("green_hand_lore") is True
+
+
+def _hero_at_green_hand_shrine(**flags):
+    game = GameEngine()
+    hero = game.create_character(1, "Green Handoff", "human", "fighter")
+    hero.location = SHRINE
+    hero.quest_flags.update(flags)
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Promluvím s Caldusem o konci mosazné války",
+        "Řeknu Caldusovi, že Green Hand skončila",
+        "Uzavřu s Caldusem válku Green Hand",
+    ],
+)
+def test_common_czech_green_hand_close_phrases_bind_the_coda_chip(phrase):
+    _, hero = _hero_at_green_hand_shrine(
+        green_hand_coda_ready=True,
+        green_hand_adventure_complete=True,
+        green_hand_quest_complete=True,
+    )
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.close_green_hand_war"
+    assert proposal.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Zeptám se Calduse na Echo Ward",
+        "Promluvím s Caldusem o Echo Ward",
+    ],
+)
+def test_echo_topic_does_not_fall_back_to_unrelated_caldus_talk_before_close(phrase):
+    _, hero = _hero_at_green_hand_shrine(
+        green_hand_coda_ready=True,
+        green_hand_adventure_complete=True,
+        green_hand_quest_complete=True,
+    )
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id is None
+    assert proposal.needs_clarification is True
+    assert "uzavři" in (proposal.clarification_question or "").casefold()
+
+
+def test_echo_topic_binds_ask_and_travel_after_the_campaign_handoff():
+    _, hero = _hero_at_green_hand_shrine(
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+    )
+    pkg = build_scene_package(hero)
+    ask = lite_interpret("Zeptám se Calduse na Echo Ward", pkg, language="cs")
+    assert ask is not None
+    assert ask.interaction_id == "shrine.ask_echo_ward"
+    hero.quest_flags["echo_ward_quest_accepted"] = True
+    pkg = build_scene_package(hero)
+    travel = lite_interpret("Vydám se na cestu k Echo Ward", pkg, language="cs")
+    assert travel is not None
+    assert travel.interaction_id == "shrine.travel_echo_ward_corridor"
