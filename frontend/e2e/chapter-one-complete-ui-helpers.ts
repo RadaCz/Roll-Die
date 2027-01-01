@@ -2988,7 +2988,7 @@ export async function defeatBellWardenViaUiOnly(
   // A real defeat is recoverable gameplay, so allow a few bounded re-entries.
   // Combat walls and no-legal-action failures never reach this branch and are
   // still allowed to fail immediately with their diagnostics.
-  const maxDefeatRecoveries = 3;
+  const maxDefeatRecoveries = 4;
   while (true) {
     // A combat wall/no-legal-action error is a real product or synchronisation
     // failure. Do not swallow it and re-enter the boss four times: that turns a

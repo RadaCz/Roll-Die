@@ -3047,8 +3047,10 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
     if (fighterShouldSecondWind && await bellWardenActionUsable(ctx.page, 'second_wind')) {
       await logBellWardenTurnChoice(ctx, state, 'fighter_second_wind');
       state = await bwClickActionId(ctx, state, 'second_wind');
-      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
-      return 'acted';
+      // Second Wind is a bonus action. Keep the remaining Attack / Action
+      // Surge in this same player turn instead of donating a full round to
+      // the Warden; this is the fighter's intended class loop.
+      combatFlags = state.combat_flags ?? {};
     }
     if (distance > MELEE_REACH_FT && moveLeft > 0 && await bellWardenActionUsable(ctx.page, 'advance')) {
       await logBellWardenTurnChoice(ctx, state, 'fighter_advance');
