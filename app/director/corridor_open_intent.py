@@ -111,6 +111,11 @@ _PILGRIM_WATCH_RE = re.compile(
     r"(?:pilgrim watch|walk the watch|walk the pilgrim watch|patrol the corridor|"
     r"watch the corridor|listen for pilgrims|poutnick\w* hlíd|poutnick\w* hlid|"
     r"projít hlídku|projit hlidku|vyraz na hlídku|vyraz na hlidku)|"
+    r"(?:projd\w*|vyraz\w*|jdi\w*|hlíd\w*|hlid\w*|ohlíd\w*|ohlid\w*|"
+    r"pohlíd\w*|pohlid\w*|kontrol\w*|stráž\w*|straz\w*|naslouch\w*|"
+    r"poslouch\w*).{0,40}(?:poutník\w*|poutnik\w*|poutnick\w*)|"
+    r"(?:poutník\w*|poutnik\w*|poutnick\w*).{0,40}(?:hlíd\w*|hlid\w*|"
+    r"stráž\w*|straz\w*|ohlíd\w*|ohlid\w*)|"
     r"(?:walk|patrol|listen).{0,40}(?:pilgrim|poutnick).{0,40}"
     r"(?:watch|patrol|corridor|chodb)|"
     r"(?:pilgrim|poutnick).{0,32}watch",

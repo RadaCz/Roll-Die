@@ -84,6 +84,16 @@ def test_shrine_silt_report_common_czech_free_text(phrase):
             "market.waterway_fence_line",
         ),
         (
+            "The Goblin Market",
+            {
+                "waterway_river_ledger_closed": True,
+                "waterway_pilgrim_watch_named": True,
+                "waterway_pilgrim_watch_complete": True,
+            },
+            "poptám se Niba na pověsti u trhu",
+            "market.waterway_fence_line",
+        ),
+        (
             "The Shrine of the Forgotten",
             {
                 "waterway_river_ledger_closed": True,
@@ -368,6 +378,27 @@ def test_corridor_pilgrim_watch_typed_send(phrase):
     assert proposal is not None
     assert proposal.interaction_id == "corridor.pilgrim_watch_patrol"
     assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Projdu hlídku pro poutníky",
+        "Pohlídám poutníky v chodbě",
+        "Půjdu na hlídku poutníků",
+        "Ohlídám přechod poutníků",
+        "Zkontroluji cestu pro poutníky",
+        "Naslouchám poutníkům v chodbě",
+    ],
+)
+def test_common_czech_pilgrim_watch_free_text_binds_live_chip(phrase):
+    hero = _hero_at(waterway_river_ledger_closed=True, waterway_pilgrim_watch_named=True)
+    hero.location = "The Sunken Corridor"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.pilgrim_watch_patrol"
+    assert proposal.normalized_action == "walk the pilgrim watch in the corridor"
+    assert not proposal.needs_clarification
 
 
 def test_market_fence_line_typed_send():
