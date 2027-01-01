@@ -184,9 +184,15 @@ _FENCE_LINE_RE = re.compile(
 
 _SEARCH_FENCE_CHALK_RE = re.compile(
     r"(?:wet\s+)?brass\s+chalk|fence\s+chalk|post-war\s+chalk|mosaz\w*\s+kř\w*d\w*|"
-    r"(?:pick|pry|search|inspect|examine|prohledej|prohléd|vypáč|vypac).{0,48}"
+    r"(?:pick|pry|search|inspect|examine|prohledej|prohléd|prohled\w*|prozkoum\w*|"
+    r"hled\w*|vypáč|vypac).{0,48}"
     r"(?:chalk|kř\w*d\w*|krid\w*).{0,40}(?:fence|board|plank|prkno|plot|deska)|"
-    r"(?:fence|board|plank|prkno|plot|deska).{0,40}(?:chalk|kř\w*d\w*|krid\w*)|"
+    r"(?:fence|board|plank|prkno|plot|deska|stánek|stanek).{0,40}"
+    r"(?:chalk|kř\w*d\w*|krid\w*)|"
+    r"(?:prohled\w*|prozkoum\w*|hled\w*|vypáč\w*|vypac\w*).{0,32}"
+    r"(?:plot\w*|desk\w*|stánk\w*|stanek\w*).{0,32}(?:nib\w*|niba|nibovi|nibem|fence|board|plank|"
+    r"stánk\w*|stanek\w*)|"
+    r"(?:prohled\w*|prozkoum\w*).{0,32}(?:desk\w*|plot\w*).{0,24}u\s+stánk\w*|"
     r"(?:search|pry|pick).{0,40}(?:loose\s+)?fence\s+board.{0,40}chalk",
     re.I,
 )
@@ -488,6 +494,10 @@ def classify_market_approach(text: str) -> str | None:
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
     if "search_fence_chalk" in hits and "search_runner" in hits:
         hits = [h for h in hits if h != "search_runner"]
+    if "search_fence_chalk" in hits and "waterway_fence_line" in hits:
+        hits = [h for h in hits if h != "waterway_fence_line"]
+    if "search_fence_chalk" in hits and "post_brass_fence_read" in hits:
+        hits = [h for h in hits if h != "post_brass_fence_read"]
     if "waterway_fence_line" in hits and "talk_nib" in hits:
         hits = [h for h in hits if h != "talk_nib"]
     # Wash verbs + pilgrim/nib must not also claim pilgrim favor (mutual exclusive chips).
@@ -634,6 +644,15 @@ def market_open_intent_proposal(
         )
 
     approach = classify_market_approach(text)
+    # The runner-tip phrase "search the loose board" is intentionally shared.
+    # When that older chip is absent but the post-watch chalk chip is live,
+    # keep the player's concrete search instead of asking for a clarification.
+    if (
+        approach == "search_runner"
+        and _SEARCH_RUNNER not in interactions
+        and _SEARCH_FENCE_CHALK in interactions
+    ):
+        approach = "search_fence_chalk"
     if approach is None:
         survey = propose_explore_survey(text, interactions)
         if survey:

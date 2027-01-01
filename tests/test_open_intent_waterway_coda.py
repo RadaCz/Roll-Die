@@ -444,6 +444,31 @@ def test_market_fence_chalk_typed_send(phrase):
         assert "courier mark" in (validated.normalized_action or "").casefold()
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Prohledám plot u Niba",
+        "Najdu mokrou mosaznou křídu za plotem",
+        "Vypáčím volné prkno za Nibem",
+        "Prozkoumám desku u stánku",
+        "Hledám křídu u plotu",
+        "Prohledám Nibův plot a najdu křídu",
+    ],
+)
+def test_common_czech_fence_chalk_search_free_text_binds_live_chip(phrase):
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero.location = "The Goblin Market"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.search_waterway_fence_chalk"
+    assert not proposal.needs_clarification
+
+
 def test_river_quiet_ferry_watch_without_brass_scavenge_flag():
     """Ferry standing must not depend on river_brass_scavenge_known."""
     _game, hero = _post_gossip_hero(
