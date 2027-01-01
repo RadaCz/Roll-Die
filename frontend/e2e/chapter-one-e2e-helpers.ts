@@ -314,6 +314,14 @@ export async function dismissTurnMomentIfPresent(page: Page) {
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   const combatScreen = page.locator('section.combat-screen').first();
   const gameScreen = page.locator('section.game-screen').first();
+  // Combat victory is a real player-facing modal and makes the app shell inert
+  // (`aria-hidden`) until Continue is pressed. Handle it before asking for the
+  // navigation landmark; otherwise a correct victory surface looks like a dead UI.
+  const victoryContinue = page.getByTestId('victory-continue-adventure');
+  if (await victoryContinue.isVisible().catch(() => false)) {
+    await victoryContinue.click();
+    await expect(victoryContinue).toHaveCount(0, { timeout: 15_000 });
+  }
   const playShellExpected =
     await combatScreen.isVisible().catch(() => false)
     || await gameScreen.isVisible().catch(() => false);
@@ -3794,6 +3802,8 @@ export async function refreshAdventureUiAfterFixtureMutation(
   options?: {
     expectLocation?: RegExp;
     expectChip?: RegExp;
+    /** Snapshot already read and validated by the caller (for example a victory turn). */
+    authoritativeState?: CharacterSnapshot;
     /** When set, adopt the Mini App Bearer after reload (no second ApiKey mint). */
     initData?: string;
     /** Updated with the synced Bearer when `initData` is set. */
@@ -3801,7 +3811,8 @@ export async function refreshAdventureUiAfterFixtureMutation(
   },
 ): Promise<CharacterSnapshot> {
   let activeToken = token;
-  const auth = await fetchCharacterState(request, activeToken, characterId);
+  const auth = options?.authoritativeState
+    ?? await fetchCharacterState(request, activeToken, characterId);
   expect(
     auth.in_combat,
     `Fixture UI refresh refused while in_combat. ${bossLoopSnapshot(auth, 0, 'fixture_refresh')}`,
@@ -3824,9 +3835,9 @@ export async function refreshAdventureUiAfterFixtureMutation(
     // invokes App's authoritative refreshCharacter without minting another
     // Telegram ApiKey, so fixture-driven map assertions cannot invalidate the
     // token held by the surrounding journey helper.
+    await dismissTurnMomentIfPresent(page);
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await expect(nav).toBeVisible({ timeout: 15_000 });
-    await dismissTurnMomentIfPresent(page);
     // Fixture API mutations can grant ASI while the Mini App still shows the
     // previous sheet. Character/Campaign tab switches hydrate that pending
     // choice; waiting for the overlay before the refresh races a stale UI.

@@ -444,9 +444,12 @@ describe('Telegram Mini App', () => {
     expect(within(growthDialog).getByRole('heading', { name: /You reached level 4/i })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your action' })).toBeEnabled());
     expect(within(growthDialog).getByRole('button', { name: /strength, score 16/i })).toBeEnabled();
+    // The streamed turn already carries the committed character payload. A
+    // successful action must not issue a competing post-stream character GET;
+    // only the explicit Continue → Play hydration remains the second read.
     expect(requests.filter(item => (
       item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
-    ))).toHaveLength(3);
+    ))).toHaveLength(2);
 
     await act(async () => {
       releaseFirstRead();

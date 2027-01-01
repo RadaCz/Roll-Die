@@ -43,10 +43,10 @@ export function mergeBellWardenChorusFromTurn(
 
   let merged: Character = { ...incoming, combatant: mergedCombatant };
 
-  // Same-turn chorus + lethal: engine may clear combat before the UI paints phase II.
-  if (!incoming.in_combat && previous.in_combat && streamMentionsBellChorus(events)) {
-    merged = { ...merged, in_combat: true };
-  }
-
+  // The engine snapshot remains authoritative.  A same-turn Chorus + lethal
+  // result may carry phase-II evidence while already leaving combat; retain
+  // the evidence on the combatant, but never resurrect `in_combat` in the UI.
+  // Fabricating a live fight here leaves the dead combat deck mounted forever
+  // because no later stream frame is guaranteed to arrive.
   return merged;
 }

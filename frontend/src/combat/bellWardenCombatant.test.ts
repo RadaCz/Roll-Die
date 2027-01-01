@@ -66,7 +66,7 @@ describe('bellWardenCombatant', () => {
     expect(merged.in_combat).toBe(true);
   });
 
-  it('holds combat UI one frame when chorus and lethal arrive in one turn', () => {
+  it('keeps authoritative out-of-combat state when chorus and lethal arrive together', () => {
     const prev = baseCharacter();
     const incoming = baseCharacter({ in_combat: false, combatant: null });
     const merged = mergeBellWardenChorusFromTurn(
@@ -75,7 +75,7 @@ describe('bellWardenCombatant', () => {
       ['Combat shift — The Bell Chorus: the Bell Warden\'s shackled bells ring in a deafening chorus!'],
       { boss_phase: 2 },
     );
-    expect(merged.in_combat).toBe(true);
+    expect(merged.in_combat).toBe(false);
     expect(merged.combatant?.boss_phase).toBe(2);
   });
 });

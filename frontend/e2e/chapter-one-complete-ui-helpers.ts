@@ -3121,7 +3121,9 @@ export async function defeatBellWardenViaUiOnly(
   // the same fixture-refresh contract as every other out-of-combat transition:
   // the API state is the authority, and the Adventure surface is remounted from
   // that state before we assert the player-visible victory journal.
-  await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId);
+  await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId, {
+    authoritativeState: final,
+  });
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });

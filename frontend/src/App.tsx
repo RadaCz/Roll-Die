@@ -21,7 +21,7 @@ import { ApiError } from './apiErrors';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
 import { devCheckoutUiEnabled } from './economy/purchaseUiFlags';
 import { purchaseNarratorCreditsDevCheckout, purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
-import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
+import { mergeBellWardenChorusFromTurn } from './combat/bellWardenCombatant';
 import {
   clampSpuriousFullHeal,
   coalesceHeroHpFromResolution,
@@ -691,15 +691,23 @@ function AppContent() {
     }
     if (fresh.in_combat) {
       setRetainCombatSurface(false);
-    } else if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
-      lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
     } else {
-      lastCombatHeroHpRef.current = null;
+      // A lethal turn can temporarily keep CombatScreen mounted while the
+      // victory card is on screen.  Once an authoritative refresh says the
+      // hero is out of combat and there is no card waiting for the player's
+      // Continue click, release that retained surface; otherwise navigation
+      // back to Campaign can show a dead combat deck forever.
+      if (!combatVictory) setRetainCombatSurface(false);
+      if (typeof fresh.hp === 'number' && fresh.max_hp > 0 && fresh.hp < fresh.max_hp) {
+        lastCombatHeroHpRef.current = { characterId, hp: fresh.hp };
+      } else {
+        lastCombatHeroHpRef.current = null;
+      }
     }
     characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
-  }, []);
+  }, [combatVictory]);
 
   /** Open Campaign play and pull combat/adventure mode from the authoritative GET. */
   const focusPlayScreen = useCallback(() => {
@@ -886,7 +894,6 @@ function AppContent() {
     let pendingHardcoreDefeat = false;
     let pendingVictory: CombatVictoryRewards | null = null;
     let rejectedOutcome = false;
-    let deferRefreshForBellChorusFrame = false;
     setTurnPhase('sending');
     setLevelUpNotice(null);
     setShowDefeatOverlay(false);
@@ -998,15 +1005,25 @@ function AppContent() {
           )) {
             pendingVictory = extractCombatVictory(result.events);
           }
-          if (shouldRetainCombatSurface(
-            snapshot.in_combat,
-            streamedCharacter.in_combat,
-            streamedCharacter.hp,
-            result.events,
-            result.resolution,
-          )) {
+          if (
+            pendingVictory
+            && shouldRetainCombatSurface(
+              snapshot.in_combat,
+              streamedCharacter.in_combat,
+              streamedCharacter.hp,
+              result.events,
+              result.resolution,
+            )
+            && !shouldReleaseRetainForVictoryJournal(pendingVictory)
+          ) {
             setRetainCombatSurface(true);
-          } else if (streamedCharacter.in_combat) {
+          } else if (!streamedCharacter.in_combat) {
+            // The engine has already left combat.  Never let a stale combat
+            // surface survive merely because a victory line was localized or
+            // the reward parser could not classify it; the journal/overlay is
+            // still the player-facing proof of the outcome.
+            setRetainCombatSurface(false);
+          } else {
             setRetainCombatSurface(false);
           }
           const levelNotice = noticeFromLevelUp(snapshot, streamedCharacter, result.level_up_facts);
@@ -1022,13 +1039,6 @@ function AppContent() {
             result.events,
             result.class_facts,
           );
-          if (
-            mergedCharacter.in_combat
-            && !result.character.in_combat
-            && streamMentionsBellChorus(result.events)
-          ) {
-            deferRefreshForBellChorusFrame = true;
-          }
           if (!rejectedOutcome) {
             clearPendingAction();
             setPendingTurn(null);
@@ -1111,12 +1121,12 @@ function AppContent() {
       if (!streamCompleted) throw new Error('The turn stream ended before completion.');
       await refreshEvents(character.id);
       if (streamCompleted) {
-        if (deferRefreshForBellChorusFrame) {
-          await new Promise<void>(resolve => {
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-          });
-        }
-        await refreshCharacter(character.id);
+        // The committed `turn` frame already contains the authoritative
+        // character_api_payload and was applied above through updateCharacter.
+        // A second GET here only re-reads the same row after the stream and can
+        // briefly resurrect the pre-turn snapshot while combat/fixture state
+        // is settling. Keep the GET for truncated/error recovery below, but do
+        // not make every successful player action pay for a redundant read.
         clearPendingAction();
         setPendingTurn(null);
         setTurnPhase('idle');
