@@ -1566,6 +1566,28 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
             outcomes_summary="Return to Nib's market fence for the courier, ledger, or next route.",
         )
     )
+    camp_hop = first_hop_toward(character.location, BANDIT_CAMP, flags)
+    if (
+        flags.get(FLAG_FALLOUT_KNOWN)
+        and not flags.get(FLAG_FALLOUT_COMPLETE)
+        and camp_hop
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="wharf.travel_bandit_camp_fallout",
+                label="Travel to the Bandit Camp via the Goblin Market",
+                category="travel",
+                suggested_action_text=f"travel to {camp_hop}",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                    "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Follow the quiet pier route to the camp that moved Green Hand brass.",
+            )
+        )
     out.append(survey_ix(WHARF, exhausted=bool(flags.get(FLAG_WHARF_COMPLETE))))
     return out
 

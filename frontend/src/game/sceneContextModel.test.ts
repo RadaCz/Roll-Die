@@ -469,6 +469,32 @@ describe('buildSceneContextView', () => {
     expect(buildSceneContextView(wharf)?.approaches[0]?.interactionId).toBe('wharf.ask_crate_hush_price');
   });
 
+  it('shows the authored Bandit Camp continuation from the Wharf', () => {
+    const wharf = characterStub({
+      id: 'wharf-camp-handoff',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Broken Moon Wharf',
+      scene_package: fullPkg('The Broken Moon Wharf', {
+        interactions: [
+          {
+            interaction_id: 'wharf.travel_bandit_camp_fallout',
+            label: 'Travel to the Bandit Camp via the Goblin Market',
+            category: 'travel',
+            suggested_action_text: 'travel to The Goblin Market',
+            outcomes_summary: 'Follow the quiet pier route to the camp that moved Green Hand brass.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(wharf)?.approaches).toEqual([
+      expect.objectContaining({
+        interactionId: 'wharf.travel_bandit_camp_fallout',
+        action: 'travel to The Goblin Market',
+      }),
+    ]);
+  });
+
   it('shows Echo Ward crypt choices with authored costs', () => {
     const crypt = characterStub({
       id: 'crypt-echo',

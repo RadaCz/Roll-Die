@@ -33,6 +33,7 @@ _FIGHT_ID = "wharf.fight_sera"
 _REPORT_ID = "wharf.report_caldus"
 _TRAVEL_LANDING_ID = "wharf.travel_landing"
 _TRAVEL_MARKET_ID = "wharf.travel_market"
+_TRAVEL_CAMP_ID = "wharf.travel_bandit_camp_fallout"
 
 _ACTION_PERSUADE = "persuade Sera to release the crate"
 _ACTION_ASK_PRICE = "ask about crate hush price"
@@ -132,6 +133,14 @@ _LANDING_TRAVEL_RE = re.compile(
     re.I,
 )
 
+_CAMP_TRAVEL_RE = re.compile(
+    r"(?:travel|go|head|return|move|jdi|cestuj|vydej\s+se|vyraz).{0,40}"
+    r"(?:bandit\s+camp|camp|tábor|tabor)|"
+    r"(?:bandit\s+camp|camp|tábor|tabor).{0,24}"
+    r"(?:travel|go|head|jdi|cestuj|vydej|vyraz)",
+    re.I,
+)
+
 _WHARF_SURVEY_RE = re.compile(
     r"(?:survey|scout|search|look\s+around|prohl[eé]d|hledej|zkoum).{0,40}"
     r"(?:wharf|pier|dock|nábřež|nabrez|warehouse|broken\s*moon)",
@@ -158,6 +167,8 @@ def classify_wharf_approach(text: str) -> str | None:
         return "travel_market"
     if _LANDING_TRAVEL_RE.search(folded):
         return "travel_landing"
+    if _CAMP_TRAVEL_RE.search(folded):
+        return "travel_bandit_camp"
 
     if _SERA_OBSERVE_RE.search(folded) and not _SOCIAL_VERB_RE.search(folded):
         return "ambiguous"
@@ -234,6 +245,17 @@ def broken_moon_wharf_open_intent_proposal(
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     approach = classify_wharf_approach(text)
+
+    if approach == "travel_bandit_camp":
+        row = interactions.get(_TRAVEL_CAMP_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_CAMP_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+        return None
 
     if should_meta_inquire_clarification(
         approach,

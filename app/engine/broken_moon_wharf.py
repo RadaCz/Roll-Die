@@ -122,7 +122,7 @@ def _crate_hush_quote_hint(flags: dict) -> str:
         notes.append("Echo Ward steel hardens her ask")
     if not notes:
         return ""
-    return " (" + "; ".join(notes) + ")."
+    return " (" + "; ".join(notes) + ")"
 
 
 def _is_crate_hush_price_inquiry(folded: str) -> bool:

@@ -264,6 +264,7 @@ const WHARF_SCENE_TRAVEL_IDS = new Set([
   'wharf.report_caldus',
   'wharf.travel_landing',
   'wharf.travel_market',
+  'wharf.travel_bandit_camp_fallout',
 ]);
 
 const LANDING_SCENE_TRAVEL_IDS = new Set([

@@ -2227,6 +2227,7 @@ const cs: Record<string, string> = {
   'Travel to Shrine of the Forgotten': 'Cesta ke Svatyni zapomenutých',
   'Travel to The Goblin Market': 'Cesta na Gobliní trh',
   'Travel to Goblin Market': 'Cesta na Gobliní trh',
+  'Travel to the Bandit Camp via the Goblin Market': 'Cesta do Tábora loupežníků přes Gobliní trh',
   'Travel to The Whispering Cellar': 'Cesta do Šeptajícího sklepa',
   'Travel to Whispering Cellar': 'Cesta do Šeptajícího sklepa',
   'Travel to The Forgotten Crypt': 'Cesta do Zapomenuté krypty',

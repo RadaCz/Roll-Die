@@ -177,6 +177,19 @@ def test_wharf_casual_phrases_bind_or_clarify(phrase, interaction_id, expect_cla
         assert proposal.needs_clarification is False
 
 
+def test_bandit_camp_handoff_binds_to_the_first_legal_hop():
+    game, hero = _hero_at_wharf(green_hand_camp_fallout_known=True)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("travel to The Bandit Camp", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "wharf.travel_bandit_camp_fallout"
+    assert proposal.normalized_action == "travel to The Goblin Market"
+    assert proposal.needs_clarification is False
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert result.state_changed
+    assert hero.location == "The Goblin Market"
+
+
 def test_ambiguous_wharf_clarifies_without_mutation():
     game, hero = _hero_at_wharf()
     before = dict(hero.quest_flags)

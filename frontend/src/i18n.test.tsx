@@ -49,6 +49,8 @@ describe('dynamic Czech UI translations', () => {
       .toBe('Stars platí jen za kredity vypravěče — nikdy za zlato, ŽP ani kouzelné sloty.');
     expect(translateCs('Rest unavailable during combat')).toBe('Během boje nelze odpočívat');
     expect(translateCs('Open settings')).toBe('Otevřít nastavení');
+    expect(translateCs('Travel to the Bandit Camp via the Goblin Market'))
+      .toBe('Cesta do Tábora loupežníků přes Gobliní trh');
   });
 
   it('localizes the complete waterway chronicle, not only its active objective', () => {

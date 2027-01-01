@@ -16,6 +16,7 @@ from app.engine.broken_moon_wharf import (
     persuade_sera_dc,
 )
 from app.engine.green_hand_brass_yard import FLAG_ADVENTURE_COMPLETE, FLAG_VEX_BOUGHT_OFF
+from app.engine.bandit_camp_fallout import FLAG_FALLOUT_COMPLETE, FLAG_FALLOUT_KNOWN
 from app.engine.quests import chapter_one_objective_overlay, main_quest_step_id
 from app.engine.service import GameEngine
 
@@ -88,7 +89,9 @@ def test_inquire_crate_hush_price_does_not_spend_gold():
     assert hero.gold == before
     assert not hero.quest_flags.get(FLAG_SERA_BOUGHT)
     assert not result.state_changed
-    assert any(str(cost) in e for e in result.events)
+    joined = " ".join(result.events)
+    assert str(cost) in joined
+    assert ".." not in joined
 
 
 def test_inquire_investigate_wharf_does_not_roll_skill():
@@ -196,6 +199,20 @@ def test_wharf_catalog_chips_when_known():
         for c in wharf_interactions(exposed, survey_ix=_survey_ix)
     }
     assert exposed_by_id["wharf.report_caldus"]["outcomes_summary"]
+
+
+def test_wharf_surfaces_bandit_camp_handoff_after_sera():
+    game = GameEngine(random.Random(14))
+    hero = _wharf_ready(game)
+    hero.quest_flags[FLAG_FALLOUT_KNOWN] = True
+    hero.quest_flags.pop(FLAG_FALLOUT_COMPLETE, None)
+    by_id = {
+        c.get("interaction_id") or c.get("id"): c
+        for c in wharf_interactions(hero, survey_ix=_survey_ix)
+    }
+    assert by_id["wharf.travel_bandit_camp_fallout"]["suggested_action_text"] == (
+        "travel to The Goblin Market"
+    )
 
 
 def test_investigate_then_caldus_closes_wharf(monkeypatch):
