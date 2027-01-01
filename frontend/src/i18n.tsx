@@ -2281,6 +2281,8 @@ const cs: Record<string, string> = {
     'Nibův pult s lektvary by měl respektovat ticho z Výřezu měkké účetní knihy, které sis koupil u přechodu.',
   'Reach the Echo Ward haunt beyond the river tunnel.':
     'Dojdi k přízraku Ozvěnové stráže za říčním tunelem.',
+  'Leave the spent crypt for the Underground River — return through the river tunnel to the Sunken Corridor, where Mara can name the deeper silt-heart pulse.':
+    'Opusť vyhaslou kryptu a vydej se k Podzemní řece — říčním tunelem se vrať do Potopené chodby, kde Mara pojmenuje hlubší tep srdce nánosu.',
   'Report how the silt breach slept — Caldus closes the claw rumor in the pilgrim ledger.':
     'Řekni, jak průlom v nánosu usnul — Caldus uzavře pověst o drápech v poutnické knize.',
   'Return to the ledger for the next Green Hand lead or report your proof at the shrine.':
@@ -2334,6 +2336,7 @@ const cs: Record<string, string> = {
   'Set out for the Echo Ward (corridor)': 'Vyrazit k Ozvěnové stráži chodbou',
   'Take the river route toward the Echo Ward': 'Vydat se říční cestou k Ozvěnové stráži',
   'Cross to the Forgotten Crypt': 'Přejít do Zapomenuté krypty',
+  'Follow the deeper pulse to the Underground River': 'Sledovat hlubší tep k Podzemní řece',
   'Show Caldus the river silt seals': 'Ukázat Caldusovi pečetě z říčního nánosu',
   'Show Caldus the broken-moon crate seals': 'Ukázat Caldusovi pečeti beden zlomeného měsíce',
   'Travel toward the Underground River': 'Směr k Podzemní řece',

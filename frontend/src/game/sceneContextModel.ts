@@ -275,7 +275,7 @@ const RIVER_SCENE_TRAVEL_IDS = new Set([
   'river.travel_shrine_breach_report',
 ]);
 
-/** Forgotten Crypt — Echo Ward haunt (study, trap, bind/silence/steel). */
+/** Forgotten Crypt — Echo Ward haunt and its authored continuation handoff. */
 const CRYPT_ECHO_SCENE_APPROACH_IDS = new Set([
   'crypt.study_echo_ward',
   'crypt.detect_magic_echo_ward',
@@ -290,6 +290,11 @@ const CRYPT_ECHO_SCENE_APPROACH_IDS = new Set([
   'crypt.silence_echo_intimidation',
   'crypt.fight_echo_ward',
   'crypt.revisit_claw_marks_after_echo',
+  'crypt.follow_deeper_pulse_to_river',
+]);
+
+const CRYPT_ECHO_SCENE_TRAVEL_IDS = new Set([
+  'crypt.follow_deeper_pulse_to_river',
 ]);
 
 function buildSceneApproaches(
@@ -590,7 +595,11 @@ export function buildSceneContextView(
                 : pkg.location_id === 'The Broken Moon Wharf'
                   ? buildSceneApproaches(interactions, WHARF_SCENE_APPROACH_IDS, WHARF_SCENE_TRAVEL_IDS)
                   : pkg.location_id === 'The Forgotten Crypt'
-                    ? buildSceneApproaches(interactions, CRYPT_ECHO_SCENE_APPROACH_IDS)
+                    ? buildSceneApproaches(
+                      interactions,
+                      CRYPT_ECHO_SCENE_APPROACH_IDS,
+                      CRYPT_ECHO_SCENE_TRAVEL_IDS,
+                    )
                     : pkg.location_id === 'The Bandit Camp'
                       ? buildSceneApproaches(interactions, BANDIT_CAMP_SCENE_APPROACH_IDS)
                       : pkg.location_id === 'The Sunken Corridor'

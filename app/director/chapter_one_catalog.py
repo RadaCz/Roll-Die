@@ -1453,6 +1453,33 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if (
+            flags.get("echo_ward_complete")
+            and not flags.get("silt_heart_echo_settled")
+            and not character.in_combat
+        ):
+            # The crypt is a deliberate handoff, not a dead-end after the haunt.
+            # Keep the next authoritative hop visible in the scene package so a
+            # player does not have to infer that the river leads back to Mara's
+            # deeper-pulse beat from the map alone.
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.follow_deeper_pulse_to_river",
+                    label="Follow the deeper pulse to the Underground River",
+                    category="travel",
+                    suggested_action_text="travel to The Underground River",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["silt_heart_echo_settled"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Leave the spent crypt for the Underground River — return through the river tunnel "
+                        "to the Sunken Corridor, where Mara can name the deeper silt-heart pulse."
+                    ),
+                )
+            )
         if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(

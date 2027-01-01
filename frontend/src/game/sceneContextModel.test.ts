@@ -484,6 +484,43 @@ describe('buildSceneContextView', () => {
     expect(buildSceneContextView(crypt)?.approaches).toHaveLength(2);
   });
 
+  it('shows the authored crypt-to-river handoff after the Echo Ward', () => {
+    const crypt = characterStub({
+      id: 'crypt-after-echo',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Forgotten Crypt',
+      scene_package: fullPkg('The Forgotten Crypt', {
+        interactions: [
+          {
+            interaction_id: 'travel.to_underground_river',
+            label: 'Travel to Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary: 'Leave for The Underground River.',
+          },
+          {
+            interaction_id: 'crypt.follow_deeper_pulse_to_river',
+            label: 'Follow the deeper pulse to the Underground River',
+            category: 'travel',
+            suggested_action_text: 'travel to The Underground River',
+            outcomes_summary:
+              'Leave the spent crypt for the Underground River — return through the river tunnel to the Sunken Corridor, where Mara can name the deeper silt-heart pulse.',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(crypt)?.approaches).toEqual([
+      {
+        interactionId: 'crypt.follow_deeper_pulse_to_river',
+        label: 'Follow the deeper pulse to the Underground River',
+        summary:
+          'Leave the spent crypt for the Underground River — return through the river tunnel to the Sunken Corridor, where Mara can name the deeper silt-heart pulse.',
+        action: 'travel to The Underground River',
+      },
+    ]);
+  });
+
   it('shows shrine Green Hand / Echo aftermath approaches', () => {
     const shrine = characterStub({
       id: 'shrine-gh',

@@ -75,6 +75,19 @@ def test_crypt_after_relic_offers_travel_not_only_survey():
     assert any(i.startswith("travel.to_") for i in ids)
 
 
+def test_crypt_after_echo_authors_the_deeper_pulse_handoff():
+    _, hero = _hero(CRYPT)
+    hero.quest_flags.update({"echo_ward_complete": True})
+    pkg = build_scene_package(hero)
+    route = next(
+        row for row in pkg["interactions"]
+        if row["interaction_id"] == "crypt.follow_deeper_pulse_to_river"
+    )
+    assert route["suggested_action_text"] == "travel to The Underground River"
+    assert "Sunken Corridor" in route["outcomes_summary"]
+    assert "silt-heart" in route["outcomes_summary"]
+
+
 def test_bandit_still_has_dm43_travel():
     _, hero = _hero(BANDIT)
     _exhaust(hero)

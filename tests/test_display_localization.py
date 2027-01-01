@@ -59,6 +59,7 @@ def test_common_chapter_copy_cs_matches_frontend_wording():
         "Buy healing potion": "Koupit léčivý lektvar",
         "Buy narrator credits": "Koupit kredity vypravěče",
         "Defeat the Bell Warden": "Poraz Strážce zvonu",
+        "Follow the deeper pulse to the Underground River": "Sledovat hlubší tep k Podzemní řece",
         "Drink a healing potion": "Vypij léčivý lektvar",
         "Give your story a tone": "Vyber tón příběhu",
         "Hard": "Těžká",
