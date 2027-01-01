@@ -30,6 +30,8 @@ _ACTION_INVESTIGATE = "investigate the brass manifests"
 _ACTION_FIGHT = "attack Vex"
 _TRAVEL_SOFT_LEDGER_ID = "brass_yard.travel_soft_ledger"
 _TRAVEL_WHARF_ID = "brass_yard.travel_broken_moon_wharf"
+_REPORT_ID = "brass_yard.report_caldus"
+_TRAVEL_MARKET_ID = "travel.to_goblin_market"
 
 _VEX_HUSH_SUBJECT_RE = re.compile(
     r"\b(vex|hush|brass|yard|gold|gp|zl|mlčen|mlcen|výkup|vykup)\b",
@@ -37,10 +39,17 @@ _VEX_HUSH_SUBJECT_RE = re.compile(
 )
 
 _BROKEN_MOON_WHARF_TRAVEL_RE = re.compile(
-    r"(?:travel|go|head|return|move|jdi|cestuj|vydej\s+se|vyraz).{0,40}"
-    r"(?:broken\s+moon\s+wharf|wharf|nábřež|nabrez|nabrezi)|"
-    r"(?:broken\s+moon\s+wharf|wharf|nábřež|nabrez|nabrezi).{0,24}"
-    r"(?:travel|go|head|jdi|cestuj|vydej|vyraz)",
+    r"(?:travel|go|head|return|move|jdi|jd\w*|cestuj|cest\w*|vydej\s+se|vyd\w*|vyraz).{0,40}"
+    r"(?:broken\s+moon\s+wharf|wharf|molo\s+zlomen\w*|nábřež|nabrez|nabrezi)|"
+    r"(?:broken\s+moon\s+wharf|wharf|molo\s+zlomen\w*|nábřež|nabrez|nabrezi).{0,24}"
+    r"(?:travel|go|head|jdi|jd\w*|cestuj|cest\w*|vydej|vyd\w*|vyraz)",
+    re.I,
+)
+
+_MARKET_TRAVEL_RE = re.compile(
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi|jd\w*|cest\w*|vrát\w*|vrat\w*).{0,32}"
+    r"(?:goblin\s+market|market|goblin[íi]\s+trh|trh)|"
+    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet|vrát|vrat|cest)",
     re.I,
 )
 
@@ -88,6 +97,16 @@ _PRESENT_PROOF_RE = re.compile(
     r"(?:present|show|wave|flaunt|hold\s+up|předlož|predloz|ukaž|ukaz).{0,40}"
     r"(?:ledger|manifest|proof|důkaz|dukaz|scrap|document|soft\s+ledger|rell|"
     r"courier\s+mark|green\s*hand\s+mark|brand|znak)",
+    re.I,
+)
+
+_REPORT_RE = re.compile(
+    r"(?:report|bring|take|show|present|deliver|don[eé]st|odn[eé]st|vezm\w*|nahl[aá]s\w*|"
+    r"předlož\w*|predloz\w*|ukaž\w*|ukaz\w*).{0,56}"
+    r"(?:caldus|svatyn\w*|shrine).{0,56}(?:manifest\w*|ledger|proof|důkaz\w*|dukaz\w*|"
+    r"doklad\w*|náklad\w*|naklad\w*)|"
+    r"(?:manifest\w*|ledger|proof|důkaz\w*|dukaz\w*|doklad\w*|náklad\w*|naklad\w*).{0,56}"
+    r"(?:caldus|svatyn\w*|shrine)",
     re.I,
 )
 
@@ -141,13 +160,17 @@ def _fold(text: str) -> str:
 
 
 def classify_brass_yard_approach(text: str) -> str | None:
-    """Return alarm|social|ask_price|bribe|investigate|fight|ambiguous|None."""
+    """Return alarm|social|ask_price|bribe|investigate|fight|travel_*|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
 
     if _NEGATE_RE.search(folded):
         return "ambiguous"
+    if _BROKEN_MOON_WHARF_TRAVEL_RE.search(folded):
+        return "travel_wharf"
+    if _MARKET_TRAVEL_RE.search(folded):
+        return "travel_market"
 
     hits: list[str] = []
     if is_ask_price_inquiry(folded, subject_re=_VEX_HUSH_SUBJECT_RE):
@@ -215,11 +238,31 @@ def brass_yard_open_intent_proposal(
     folded = _fold(text)
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
 
+    if _REPORT_RE.search(folded):
+        row = interactions.get(_REPORT_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_REPORT_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+
     if _BROKEN_MOON_WHARF_TRAVEL_RE.search(folded):
         row = interactions.get(_TRAVEL_WHARF_ID)
         if row:
             return StructuredActionProposal(
                 interaction_id=_TRAVEL_WHARF_ID,
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="travel",
+                confidence=0.88,
+            )
+
+    if _MARKET_TRAVEL_RE.search(folded):
+        row = interactions.get(_TRAVEL_MARKET_ID)
+        if row:
+            return StructuredActionProposal(
+                interaction_id=_TRAVEL_MARKET_ID,
                 normalized_action=row.get("suggested_action_text") or text.strip(),
                 intent_kind="travel",
                 confidence=0.88,

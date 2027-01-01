@@ -50,8 +50,10 @@ def _hero_at_yard(klass: str = "rogue", **flags) -> tuple[GameEngine, object]:
         ("I'll intimidate Vex until he backs down.", "social"),
         ("Zaútočím na Vexe mezi hromadami.", "fight"),
         ("I draw steel and challenge Vex in the yard.", "fight"),
+        ("Vydám se na Molo zlomeného měsíce.", "travel_wharf"),
+        ("Vrátím se na Gobliní trh.", "travel_market"),
         ("Zkusím tu něco s Vexem.", "ambiguous"),
-        ("travel to The Goblin Market", None),
+        ("travel to The Goblin Market", "travel_market"),
     ],
 )
 def test_classify_brass_yard_approaches(phrase, approach):
@@ -77,6 +79,37 @@ def test_lite_maps_brass_yard_open_intent(phrase, interaction_id, language):
     _, hero = _hero_at_yard()
     pkg = build_scene_package(hero)
     proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id,flags",
+    [
+        (
+            "Vezmu manifesty ke Caldusovi do svatyně.",
+            "brass_yard.report_caldus",
+            {FLAG_VEX_EXPOSED: True},
+        ),
+        (
+            "Předložím Caldusovi manifesty z mosazného dvora.",
+            "brass_yard.report_caldus",
+            {FLAG_VEX_EXPOSED: True},
+        ),
+        ("Vrátím se na Gobliní trh.", "travel.to_goblin_market", {}),
+        (
+            "Vydám se na Molo zlomeného měsíce.",
+            "brass_yard.travel_broken_moon_wharf",
+            {"green_hand_adventure_complete": True, "broken_moon_wharf_known": True},
+        ),
+    ],
+)
+def test_common_czech_brass_yard_handoffs_bind_live_chips(phrase, interaction_id, flags):
+    _, hero = _hero_at_yard(**flags)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.needs_clarification is False

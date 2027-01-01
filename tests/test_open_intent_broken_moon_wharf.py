@@ -48,6 +48,8 @@ def _hero_at_wharf(klass: str = "rogue", **flags) -> tuple[GameEngine, object]:
         ("How much does Sera's crate hush cost?", "ask_price"),
         ("Kolik stojí výkupné za bednu u Sery?", "ask_price"),
         ("travel to The Goblin Market", "travel_market"),
+        ("Vrátím se na Gobliní trh", "travel_market"),
+        ("Vydám se na přístaviště zlomeného měsíce", "travel_landing"),
     ],
 )
 def test_classify_wharf_approaches(phrase, approach):
@@ -74,6 +76,33 @@ def test_lite_maps_wharf_open_intent(phrase, interaction_id, language):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("Vrátím se na Gobliní trh", "wharf.travel_market"),
+        ("Vydám se na přístaviště zlomeného měsíce", "wharf.travel_landing"),
+    ],
+)
+def test_common_czech_wharf_travel_handoffs_bind_live_chips(phrase, interaction_id):
+    _, hero = _hero_at_wharf()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
+
+
+def test_common_czech_wharf_report_reaches_caldus_handoff():
+    _, hero = _hero_at_wharf(broken_moon_sera_exposed=True)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("Vezmu pečeti k Caldusovi na svatyni", pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "wharf.report_caldus"
+    assert proposal.needs_clarification is False
+    assert proposal.normalized_action == "travel to The Goblin Market"
 
 
 def test_crate_hush_price_inquiry_binds_chip_not_clarify():

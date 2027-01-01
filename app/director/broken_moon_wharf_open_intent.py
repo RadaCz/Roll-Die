@@ -120,16 +120,16 @@ _LOOK_CRATE_RE = re.compile(
 )
 
 _MARKET_TRAVEL_RE = re.compile(
-    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
-    r"(?:goblin\s+)?market|"
-    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet)",
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi|jd\w*|cest\w*|vrát\w*|vrat\w*).{0,32}"
+    r"(?:goblin\s+market|market|goblin[íi]\s+trh|trh)|"
+    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet|vrát|vrat|cest)",
     re.I,
 )
 
 _LANDING_TRAVEL_RE = re.compile(
-    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
-    r"(?:moonbroken\s+)?landing|"
-    r"(?:landing|přístav|pristav).{0,24}(?:return|zpět|moonbroken)",
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi|jd\w*|cest\w*|vyd\w*|vyraz\w*|vrát\w*|vrat\w*).{0,32}"
+    r"(?:moonbroken\s+landing|landing|přístav\w*\s+zlomen\w*|pristav\w*\s+zlomen\w*)|"
+    r"(?:landing|přístav\w*|pristav\w*).{0,24}(?:return|zpět|zpet|moonbroken|vyd\w*|vyraz\w*|cest\w*)",
     re.I,
 )
 
