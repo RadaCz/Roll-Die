@@ -778,6 +778,7 @@ def brass_yard_interactions(
             suggested_action_text="travel to The Soft Ledger Cut",
             preconditions={"not_in_combat": True},
             resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Return to the ledger for the next Green Hand lead or report your proof at the shrine.",
         )
     )
     out.append(survey_ix(BRASS_YARD, exhausted=bool(flags.get(FLAG_ADVENTURE_COMPLETE))))
@@ -1486,6 +1487,7 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
                 suggested_action_text=shrine_travel,
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Carry the crate-seal proof to Caldus and close this pier lead at the shrine.",
             )
         )
     out.append(
@@ -1496,6 +1498,7 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
             suggested_action_text="travel to The Moonbroken Landing",
             preconditions={"not_in_combat": True},
             resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Return to the landing if you need the toll road or its market courier aftermath.",
         )
     )
     out.append(
@@ -1506,6 +1509,7 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
             suggested_action_text="travel to The Goblin Market",
             preconditions={"not_in_combat": True},
             resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Return to Nib's market fence for the courier, ledger, or next route.",
         )
     )
     out.append(survey_ix(WHARF, exhausted=bool(flags.get(FLAG_WHARF_COMPLETE))))

@@ -182,6 +182,20 @@ def test_wharf_catalog_chips_when_known():
     assert "wharf.buy_hush" in ids
     assert "wharf.investigate" in ids
     assert "wharf.fight_sera" in ids
+    by_id = {
+        c.get("interaction_id") or c.get("id"): c
+        for c in chips
+    }
+    for route_id in ("wharf.travel_landing", "wharf.travel_market"):
+        assert by_id[route_id]["outcomes_summary"]
+
+    exposed = _wharf_ready(game)
+    exposed.quest_flags[FLAG_SERA_EXPOSED] = True
+    exposed_by_id = {
+        c.get("interaction_id") or c.get("id"): c
+        for c in wharf_interactions(exposed, survey_ix=_survey_ix)
+    }
+    assert exposed_by_id["wharf.report_caldus"]["outcomes_summary"]
 
 
 def test_investigate_then_caldus_closes_wharf(monkeypatch):

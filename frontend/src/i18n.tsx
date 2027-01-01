@@ -2243,10 +2243,48 @@ const cs: Record<string, string> = {
   'Travel to Soft Ledger Cut': 'Cesta do Výřezu měkké účetní knihy',
   'Travel to the Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to The Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
+  'Carry the crate-seal proof to Caldus and close this pier lead at the shrine.':
+    'Odnes důkaz z pečetí beden Caldusovi a uzavři tuto stopu mola ve svatyni.',
+  'Return to the landing if you need the toll road or its market courier aftermath.':
+    'Vrať se na přístaviště, pokud potřebuješ mýtnou cestu nebo její tržní následky.',
+  "Return to Nib's market fence for the courier, ledger, or next route.":
+    'Vrať se k Nibovu tržnímu plotu za kurýrem, účetní knihou nebo další cestou.',
   'Travel to Broken Moon Wharf': 'Cesta na Molo zlomeného měsíce',
   'Travel to the North Brass Yard': 'Cesta na Severní mosazný dvůr',
   'Travel to North Brass Yard': 'Cesta na Severní mosazný dvůr',
   'Travel to The North Brass Yard': 'Cesta na Severní mosazný dvůr',
+  'The vault tag charge is accepted — ask Nib about the shrine bell at the Market.':
+    'Poplatek na štítku trezoru je uznaný — zeptej se Niba na chrámový zvon na trhu.',
+  "The green hand fence brand points at Nib's stalls — confront him there.":
+    'Značka překupnického plotu Zelené ruky ukazuje na Nibovy stánky — konfrontuj ho tam.',
+  'Reach the Broken Moon Wharf': 'Dojít na Molo zlomeného měsíce',
+  'Follow Soft Ledger scrap to the last Green Hand pier crate.':
+    'Sleduj útržek z Výřezu měkké účetní knihy k poslední bedně Zelené ruky na molu.',
+  'Reach the Forgotten Crypt via the Sunken Corridor and Underground River.':
+    'Dojdi do Zapomenuté krypty přes Potopenou chodbu a Podzemní řeku.',
+  'Reach the silt crate via corridor or crypt routes.':
+    'Dojdi k bedně v nánosu cestou přes chodbu nebo kryptu.',
+  'Follow the Green Hand road past the market to silence false tolls.':
+    'Sleduj cestu Zelené ruky za trhem a umlč falešná mýta.',
+  "Reach Rell's false toll pier.": 'Dojdi k Rellovu molu s falešným mýtem.',
+  'Follow the courier tip under the market stalls.':
+    'Sleduj kurýrův tip pod tržními stánky.',
+  'Reach the last Green Hand pier crate after Vex.':
+    'Dojdi po Vexovi k poslední bedně Zelené ruky na molu.',
+  'Settle how the Green Hand pier quiet echoes at the bandit tents.':
+    'Urovnej, jak ticho z mola Zelené ruky dozní u banditských stanů.',
+  'The river has no market gate — go to the shrine, then the Sunken Corridor, then the silt scavengers.':
+    'Řeka nemá tržní bránu — jdi do svatyně, pak Potopenou chodbou ke sběračům v nánosu.',
+  'Caldus already hears the outcome — visit for pilgrim tone and shrine rest.':
+    'Caldus už výsledek slyší — navštiv ho kvůli poutnickému tónu a odpočinku ve svatyni.',
+  "Nib's potion counter should honor the Soft Ledger hush you bought at the crossing.":
+    'Nibův pult s lektvary by měl respektovat ticho z Výřezu měkké účetní knihy, které sis koupil u přechodu.',
+  'Reach the Echo Ward haunt beyond the river tunnel.':
+    'Dojdi k přízraku Ozvěnové stráže za říčním tunelem.',
+  'Report how the silt breach slept — Caldus closes the claw rumor in the pilgrim ledger.':
+    'Řekni, jak průlom v nánosu usnul — Caldus uzavře pověst o drápech v poutnické knize.',
+  'Return to the ledger for the next Green Hand lead or report your proof at the shrine.':
+    'Vrať se k účetní knize pro další stopu Zelené ruky, nebo podej důkaz ve svatyni.',
   'Read the soft-bound ledger': 'Přečíst měkkou vázanou účetní knihu',
   'Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk.':
     'Vydej se na Severní mosazný dvůr. Vyjednávej s Vexem, kup mlčení, vyšetřuj pro Calduse, nebo bojuj — milosrdenství banditů, úcta k oltáři a cesta přes mýto mění SO, ceny i riziko přepadení.',

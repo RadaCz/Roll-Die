@@ -149,6 +149,37 @@ describe('AdventureSceneContext', () => {
     expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff', 'market.bluff_nib_bell');
   });
 
+  it('localizes the next campaign handoff and keeps it actionable', () => {
+    const onAction = vi.fn();
+    const character = characterStub({
+      id: 'echo-route-ui',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: {
+        ...shrinePkg(),
+        interactions: [
+          {
+            interaction_id: 'shrine.travel_echo_ward_corridor',
+            label: 'Set out for the Echo Ward (corridor)',
+            category: 'travel',
+            suggested_action_text: 'travel to The Sunken Corridor',
+            outcomes_summary: 'Reach the Forgotten Crypt via the Sunken Corridor and Underground River.',
+          },
+        ],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={onAction} />);
+
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveTextContent('Vyrazit k Ozvěnové stráži chodbou');
+    expect(approaches).toHaveTextContent(/Dojdi do Zapomenuté krypty přes Potopenou chodbu/i);
+    expect(approaches).not.toHaveTextContent(/Set out|Reach the Forgotten|Sunken Corridor|Underground River/);
+    fireEvent.click(screen.getByTestId('scene-approach-shrine.travel_echo_ward_corridor'));
+    expect(onAction).toHaveBeenCalledWith('travel to The Sunken Corridor', 'shrine.travel_echo_ward_corridor');
+  });
+
   it('auto-opens place furniture after arrive so Inspect is not buried', () => {
     const character = characterStub({
       id: '1',

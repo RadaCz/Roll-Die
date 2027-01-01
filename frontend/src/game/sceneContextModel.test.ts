@@ -418,6 +418,12 @@ describe('buildSceneContextView', () => {
         summary: 'Fight the hobgoblin fence; victory ends the racket with cache gold.',
         action: 'attack Vex',
       },
+      {
+        interactionId: 'brass_yard.travel_soft_ledger',
+        label: 'Return to the Soft Ledger Cut',
+        summary: 'Leave for the ledger cut.',
+        action: 'travel to The Soft Ledger Cut',
+      },
     ]);
   });
 
@@ -1324,6 +1330,43 @@ describe('safe scene object actions', () => {
         label: 'Carefully balance along the chain',
         summary: 'A slip deals 1d6 damage; you may try this approach again.',
         action: 'carefully balance along the chain',
+      },
+    ]);
+  });
+
+  it.each([
+    ['The Shrine of the Forgotten', 'shrine.travel_echo_ward_corridor'],
+    ['The Goblin Market', 'market.travel_soft_ledger_cut'],
+    ['The Underground River', 'river.travel_crypt_echo_ward'],
+    ['The Soft Ledger Cut', 'soft_ledger.travel_brass_yard'],
+    ['The North Brass Yard', 'brass_yard.report_caldus'],
+    ['The Broken Moon Wharf', 'wharf.report_caldus'],
+    ['The Moonbroken Landing', 'landing.travel_broken_moon_wharf'],
+  ] as const)('keeps the next authored handoff visible at %s', (location, interactionId) => {
+    const character = characterStub({
+      id: `route-${interactionId}`,
+      name: 'Hero',
+      character_class: 'fighter',
+      location,
+      scene_package: fullPkg(location, {
+        interactions: [
+          {
+            interaction_id: interactionId,
+            label: 'Next authored route',
+            category: 'travel',
+            suggested_action_text: 'travel onward',
+            outcomes_summary: 'This route carries the current consequence forward.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(character)?.approaches).toEqual([
+      {
+        interactionId,
+        label: 'Next authored route',
+        summary: 'This route carries the current consequence forward.',
+        action: 'travel onward',
       },
     ]);
   });

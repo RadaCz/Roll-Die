@@ -126,6 +126,18 @@ const MARKET_SCENE_APPROACH_IDS = new Set([
   ...MARKET_WATERWAY_APPROACH_IDS,
 ]);
 
+// Travel is part of the authored situation, not a separate map-only concern.
+// Keep only consequential handoffs here so the scene tells the player what the
+// current evidence unlocks without turning every return trip into a wall of
+// duplicate buttons.
+const MARKET_SCENE_TRAVEL_IDS = new Set([
+  'market.travel_moonbroken_landing',
+  'market.travel_soft_ledger_cut',
+  'market.travel_broken_moon_wharf',
+  'market.travel_bandit_camp_fallout',
+  'market.travel_shrine_for_river',
+]);
+
 /** Bandit Camp — the wounded runner's immediate moral fork and its honest costs. */
 const BANDIT_CAMP_SCENE_APPROACH_IDS = new Set([
   'bandit.help_wounded',
@@ -196,6 +208,15 @@ const SHRINE_SCENE_APPROACH_IDS = new Set([
   ...SHRINE_GREEN_HAND_ECHO_APPROACH_IDS,
 ]);
 
+const SHRINE_SCENE_TRAVEL_IDS = new Set([
+  'shrine.follow_vault_tag_to_market',
+  'shrine.follow_green_hand_to_market',
+  'shrine.travel_broken_moon_wharf',
+  'shrine.travel_echo_ward_corridor',
+  'shrine.travel_underground_river',
+  'shrine.travel_moonbroken_landing',
+]);
+
 /** Moonbroken toll — social and steel choices with engine-authored costs. */
 const LANDING_SCENE_APPROACH_IDS = new Set([
   'landing.persuade_rell',
@@ -210,6 +231,10 @@ const SOFT_LEDGER_SCENE_APPROACH_IDS = new Set([
   'soft_ledger.read',
 ]);
 
+const SOFT_LEDGER_SCENE_TRAVEL_IDS = new Set([
+  'soft_ledger.travel_brass_yard',
+]);
+
 /** North Brass Yard — Vex fence beat with engine-authored costs. */
 const BRASS_YARD_SCENE_APPROACH_IDS = new Set([
   'brass_yard.disable_alarm',
@@ -219,6 +244,11 @@ const BRASS_YARD_SCENE_APPROACH_IDS = new Set([
   'brass_yard.fight_vex',
 ]);
 
+const BRASS_YARD_SCENE_TRAVEL_IDS = new Set([
+  'brass_yard.report_caldus',
+  'brass_yard.travel_soft_ledger',
+]);
+
 /** Broken Moon Wharf — Sera pier crate with engine-authored costs. */
 const WHARF_SCENE_APPROACH_IDS = new Set([
   'wharf.persuade_sera',
@@ -226,6 +256,23 @@ const WHARF_SCENE_APPROACH_IDS = new Set([
   'wharf.buy_hush',
   'wharf.investigate',
   'wharf.fight_sera',
+]);
+
+const WHARF_SCENE_TRAVEL_IDS = new Set([
+  'wharf.report_caldus',
+  'wharf.travel_landing',
+  'wharf.travel_market',
+]);
+
+const LANDING_SCENE_TRAVEL_IDS = new Set([
+  'landing.travel_broken_moon_wharf',
+]);
+
+const RIVER_SCENE_TRAVEL_IDS = new Set([
+  'river.travel_shrine_after_pulse',
+  'river.travel_market_ledger_hush',
+  'river.travel_crypt_echo_ward',
+  'river.travel_shrine_breach_report',
 ]);
 
 /** Forgotten Crypt — Echo Ward haunt (study, trap, bind/silence/steel). */
@@ -252,7 +299,8 @@ function buildSceneApproaches(
 ): SceneContextApproachView[] {
   return interactions
     .filter(
-      interaction => allowedIds.has(interaction.interaction_id)
+      interaction => (allowedIds.has(interaction.interaction_id)
+        || includeTravelIds.has(interaction.interaction_id))
         && Boolean(interaction.outcomes_summary?.trim())
         && (interaction.category !== 'travel' || includeTravelIds.has(interaction.interaction_id))
         && interaction.category !== 'explore_survey',
@@ -508,7 +556,7 @@ export function buildSceneContextView(
       .filter(interaction => {
         const summary = interaction.outcomes_summary?.trim();
         return Boolean(summary)
-          && interaction.category !== 'travel'
+          && (interaction.category !== 'travel' || RIVER_SCENE_TRAVEL_IDS.has(interaction.interaction_id))
           && interaction.category !== 'explore_survey';
       })
       .map(interaction => ({
@@ -529,18 +577,18 @@ export function buildSceneContextView(
           summary: interaction.outcomes_summary!.trim(),
           action: interaction.suggested_action_text?.trim() || null,
         }))
-      : pkg.location_id === 'The Goblin Market'
-        ? buildSceneApproaches(interactions, MARKET_SCENE_APPROACH_IDS)
+        : pkg.location_id === 'The Goblin Market'
+        ? buildSceneApproaches(interactions, MARKET_SCENE_APPROACH_IDS, MARKET_SCENE_TRAVEL_IDS)
         : pkg.location_id === 'The Shrine of the Forgotten'
-          ? buildSceneApproaches(interactions, SHRINE_SCENE_APPROACH_IDS)
+          ? buildSceneApproaches(interactions, SHRINE_SCENE_APPROACH_IDS, SHRINE_SCENE_TRAVEL_IDS)
           : pkg.location_id === 'The Moonbroken Landing'
-            ? buildSceneApproaches(interactions, LANDING_SCENE_APPROACH_IDS)
+            ? buildSceneApproaches(interactions, LANDING_SCENE_APPROACH_IDS, LANDING_SCENE_TRAVEL_IDS)
             : pkg.location_id === 'The Soft Ledger Cut'
-              ? buildSceneApproaches(interactions, SOFT_LEDGER_SCENE_APPROACH_IDS)
+              ? buildSceneApproaches(interactions, SOFT_LEDGER_SCENE_APPROACH_IDS, SOFT_LEDGER_SCENE_TRAVEL_IDS)
               : pkg.location_id === 'The North Brass Yard'
-                ? buildSceneApproaches(interactions, BRASS_YARD_SCENE_APPROACH_IDS)
+                ? buildSceneApproaches(interactions, BRASS_YARD_SCENE_APPROACH_IDS, BRASS_YARD_SCENE_TRAVEL_IDS)
                 : pkg.location_id === 'The Broken Moon Wharf'
-                  ? buildSceneApproaches(interactions, WHARF_SCENE_APPROACH_IDS)
+                  ? buildSceneApproaches(interactions, WHARF_SCENE_APPROACH_IDS, WHARF_SCENE_TRAVEL_IDS)
                   : pkg.location_id === 'The Forgotten Crypt'
                     ? buildSceneApproaches(interactions, CRYPT_ECHO_SCENE_APPROACH_IDS)
                     : pkg.location_id === 'The Bandit Camp'
