@@ -491,8 +491,8 @@ def test_en_skill_check_preserves_npc_name_case_in_action_phrase():
         location="The Goblin Market",
     )
     text = skill_check_prose(ctx, language="en")
-    assert "ask Nib" in text
-    assert "ask nib" not in text
+    assert "threaten Nib" in text
+    assert "; threaten" not in text
 
 
 def test_en_skill_check_strips_first_person_prefix_before_template():

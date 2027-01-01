@@ -76,6 +76,17 @@ def _narration_action_phrase(text: str) -> str:
         if stripped != phrase:
             phrase = stripped.strip()
             break
+    # Some authored interactions keep the resolver's compound form (for
+    # example ``ask Nib about the shrine bell; threaten``).  That form is
+    # useful to the engine but reads like an unfinished sentence when placed
+    # inside a narrator template.  Keep the actual approach and its target.
+    compound = re.match(
+        r"^(?:ask|talk to|speak with)\s+([^\s;]+).*;\s*(persuade|bluff|threaten)\s*$",
+        phrase,
+        flags=re.IGNORECASE,
+    )
+    if compound:
+        phrase = f"{compound.group(2)} {compound.group(1)}"
     return phrase[:1].lower() + phrase[1:] if phrase else phrase
 
 
