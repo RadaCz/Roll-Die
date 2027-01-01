@@ -11,7 +11,7 @@ import type {
 } from './types';
 import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
-import { displayLocation } from './i18n/gameDisplay';
+import { displayCreature, displayLocation } from './i18n/gameDisplay';
 import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
 import {
   campaignOverviewEyebrow,
@@ -224,7 +224,7 @@ export function HomeScreen({
                   {fight.enemyName
                     ? (
                       <>
-                        <strong>{t(fight.enemyName)}</strong>
+                        <strong>{displayCreature(fight.enemyName, locale)}</strong>
                         {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
                       </>
                     )

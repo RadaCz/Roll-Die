@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Character, JournalEvent } from '../types';
 import { useI18n } from '../i18n';
-import { displayLocation } from '../i18n/gameDisplay';
+import { displayCreature, displayLocation } from '../i18n/gameDisplay';
 import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
@@ -71,7 +71,7 @@ export function JournalScreen({
                 {fight.enemyName
                   ? (
                     <>
-                      <strong>{t(fight.enemyName)}</strong>
+                        <strong>{displayCreature(fight.enemyName, locale)}</strong>
                       {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
                     </>
                   )

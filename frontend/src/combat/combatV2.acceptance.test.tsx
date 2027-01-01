@@ -214,6 +214,36 @@ describe('first fight reaction guide', () => {
 });
 
 describe('AC16-4 result card layers', () => {
+  it('keeps the combat story in Czech when engine facts arrive as one mixed block', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'attack kobold',
+        result: [
+          'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.',
+          "New discovery: The vault's first descent tests every pilgrim. A kobold scout darts from the bell-chains — the vault still defends itself.",
+          'An enemy appears: Kobold skirmisher (5 HP).',
+          "Kobold skirmisher's ranged attack misses.",
+          'Choose your next action.',
+        ].join('\n'),
+        created_at: new Date().toISOString(),
+        resolution: {
+          beats: [{ kind: 'attack', actor: 'enemy', outcome: 'miss' }],
+        },
+      },
+    ];
+
+    render(<CombatMoment character={fighter} events={events} busy={false} />);
+
+    const story = screen.getByText('Story').closest('article');
+    expect(story).not.toBeNull();
+    expect(story).toHaveTextContent(/Vlhký kámen zesiluje každý krok/);
+    expect(story).toHaveTextContent(/Nový nález: První sestup do krypty/);
+    expect(story).toHaveTextContent(/Objevuje se nepřítel: Koboldí záškodník/);
+    expect(story).toHaveTextContent(/Koboldí záškodník mine střelou/);
+    expect(story).not.toHaveTextContent(/Damp stone|New discovery|ranged attack misses/i);
+  });
+
   it('explains the table-to-app combat loop only for the first unplayed encounter', () => {
     const firstEncounter: JournalEvent[] = [
       {

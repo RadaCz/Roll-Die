@@ -14,7 +14,12 @@ import {
   lastPlayerResolutionCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
+import {
+  displayCreature,
+  displayInventoryLabel,
+  presentEngineEventLine,
+  presentEngineNarration,
+} from '../i18n/gameDisplay';
 import { buildReactionWindowHint, buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
@@ -529,6 +534,14 @@ export function CombatMoment({
     [character, t],
   );
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
+  const displayedNarration = useMemo(
+    () => presentEngineNarration(narration, locale),
+    [narration, locale],
+  );
+  const displayedFactLead = useMemo(
+    () => presentEngineNarration(facts.split('\n')[0] ?? '', locale),
+    [facts, locale],
+  );
   const showIntro = preStrike && !busy;
   const chips = useMemo(
     () => chipsFromResolution(chipBeat?.resolution, locale, { chipActor: 'hero' }),
@@ -657,9 +670,9 @@ export function CombatMoment({
           </article>
           <article className="combat-result-layer combat-result-story">
             <h2 className="combat-result-heading">{t('Story')}</h2>
-            {!busy && narration && <p className="combat-story-prose">{narration}</p>}
-            {!busy && !narration && facts && (
-              <p className="combat-story-prose combat-story-muted">{facts.split('\n')[0]}</p>
+            {!busy && displayedNarration && <p className="combat-story-prose">{displayedNarration}</p>}
+            {!busy && !displayedNarration && displayedFactLead && (
+              <p className="combat-story-prose combat-story-muted">{displayedFactLead}</p>
             )}
           </article>
           {nextHint && !busy && (

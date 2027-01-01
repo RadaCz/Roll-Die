@@ -4,7 +4,7 @@ import {
   displayInventoryLabel,
   localizeEmbeddedSceneNames,
   presentEngineEventLine,
-  presentKnownNarrationLine,
+  presentEngineNarration,
   rewriteLeftoverCzechSkillProse,
 } from './gameDisplay';
 
@@ -20,6 +20,9 @@ const ENGLISH_NARRATION_MARKERS =
 
 const ENGLISH_NPC_SENTENCE =
   /^(?:Caldus|Mara|Nib)(?:'s)?\s+(?:has|have|had|is|are|was|were|glances|nods|watches|looks|offers|says|smiles|already|still)\b/i;
+
+const PRESENTED_ENGINE_FACT =
+  /^(?:Průzkum:|Útočný hod:|Útok\b|Iniciativa:|Boj začíná\b|Objevuje se nepřítel:|Zvol další akci\.?|Test\b|Záchranný hod\b|Poškození\b|.+\bmine střelou\.?$|.+\bmine\.?$)/i;
 
 function isEnglishProseLine(line: string): boolean {
   if (/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(line)) return false;
@@ -39,18 +42,20 @@ export function localizeEmbeddedCatalogNames(text: string, locale: Locale): stri
 export function presentNarrationProse(text: string, locale: Locale): string {
   if (!text.trim()) return text;
   if (locale !== 'cs') return text;
-  const lines = text.split('\n');
+  const lines = presentEngineNarration(text, locale).split('\n');
   const filtered = lines.flatMap(line => {
     const trimmed = line.trim();
     if (!trimmed) return [line];
+    if (PRESENTED_ENGINE_FACT.test(trimmed)) return [];
     if (/^New discovery:/i.test(trimmed)) {
       const discovery = presentEngineEventLine(trimmed, locale);
       return isEnglishProseLine(discovery) ? [] : [discovery];
     }
-    const localized = presentKnownNarrationLine(trimmed, locale);
+    const localized = presentEngineEventLine(trimmed, locale);
     const leftover = rewriteLeftoverCzechSkillProse(localized);
     if (localized !== trimmed || leftover !== localized) {
       const shown = leftover !== localized ? leftover : localized;
+      if (PRESENTED_ENGINE_FACT.test(shown)) return [];
       return isEnglishProseLine(shown) ? [] : [shown];
     }
     if (ENGINE_LINES_IN_PROSE.test(trimmed) || isEnglishProseLine(trimmed)) return [];

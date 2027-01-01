@@ -10,6 +10,7 @@ import {
   localizeEmbeddedSceneNames,
   localizeMechanicsLine,
   presentEngineEventLine,
+  presentEngineNarration,
   presentKnownNarrationLine,
 } from './gameDisplay';
 
@@ -1317,5 +1318,46 @@ describe('cellar approach failure Czech presentation', () => {
     expect(
       presentEngineEventLine('Silt clouds the marks — try words, coin, or steel.', 'cs'),
     ).toBe('Nános zakalí značky — zkus slova, mince, nebo ocel.');
+  });
+
+  it('localizes each line in a compound combat narration block', () => {
+    const raw = [
+      'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.',
+      "New discovery: The vault's first descent tests every pilgrim. A kobold scout darts from the bell-chains — the vault still defends itself.",
+      'An enemy appears: Kobold skirmisher (5 HP).',
+      "Kobold skirmisher's ranged attack misses.",
+      'Choose your next action.',
+    ].join('\n');
+
+    const presented = presentEngineNarration(raw, 'cs');
+
+    expect(presented).toContain('Vlhký kámen zesiluje každý krok');
+    expect(presented).toContain('Nový nález: První sestup do krypty');
+    expect(presented).toContain('Objevuje se nepřítel: Koboldí záškodník (5 HP).');
+    expect(presented).toContain('Koboldí záškodník mine střelou.');
+    expect(presented).toContain('Zvol další akci.');
+    expect(presented).not.toContain('Damp stone');
+    expect(presented).not.toContain('New discovery');
+    expect(presented).not.toContain('ranged attack misses');
+    expect(presentEngineNarration(raw, 'en')).toBe(raw);
+
+    const flattened = [
+      'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.',
+      "New discovery: The vault's first descent tests every pilgrim. A kobold scout darts from the bell-chains — the vault still defends itself.",
+      'An enemy appears: Koboldí záškodník (5 HP).',
+      'Combat opens at 60 ft.',
+      'Initiative: you 18 (DEX), Koboldí záškodník 20 (DEX). Koboldí záškodník acts first.',
+      "Koboldí záškodník's ranged attack misses.",
+      'Choose your next action.',
+    ].join(' ');
+    const flattenedPresented = presentEngineNarration(flattened, 'cs');
+
+    expect(flattenedPresented).toContain('Vlhký kámen zesiluje každý krok');
+    expect(flattenedPresented).toContain('Nový nález: První sestup do krypty');
+    expect(flattenedPresented).toContain('Boj začíná na 60 stop.');
+    expect(flattenedPresented).toContain('Iniciativa: ty 18 (OBR)');
+    expect(flattenedPresented).toContain('Koboldí záškodník mine střelou.');
+    expect(flattenedPresented).not.toContain('acts first');
+    expect(flattenedPresented).not.toContain('ranged attack misses');
   });
 });

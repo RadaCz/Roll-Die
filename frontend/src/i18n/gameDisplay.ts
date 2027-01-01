@@ -1735,6 +1735,28 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   return rewriteLeftoverCzechSkillProse(localizeMechanicsLine(line, locale));
 }
 
+/**
+ * Present a multi-line engine narration without changing the persisted facts.
+ * Combat results can combine authored prose and mechanic lines in one block;
+ * each line must go through the same catalog/mechanics presentation path.
+ */
+export function presentEngineNarration(text: string, locale: Locale): string {
+  if (locale !== 'cs' || !text.trim()) return text;
+  return text
+    .split('\n')
+    .flatMap(line => {
+      if (!line.trim()) return [line];
+      // Lite narration can flatten the authored prose and the following
+      // engine facts into one paragraph. Split only on known event starts so
+      // ordinary story sentences keep their original wording.
+      const clauses = line.trim().split(
+        /\s+(?=(?:New discovery:|An enemy appears:|Combat opens at\s+\d+\s+ft\.|Initiative:|Choose your next action\.?|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^.\n]*?'s (?:ranged )?attack (?:misses|hits you for)\b))/u,
+      );
+      return clauses.map(clause => presentEngineEventLine(clause, locale));
+    })
+    .join('\n');
+}
+
 export function rewriteLeftoverCzechSkillProse(line: string): string {
   const attempt = line.match(/^Pokus o (.+) selže\.?$/i);
   if (attempt) {

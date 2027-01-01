@@ -253,7 +253,7 @@ describe('AC15-6 home resume card', () => {
       />,
     );
     expect(screen.getByTestId('overview-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
-    expect(screen.getByTestId('overview-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    expect(screen.getByTestId('overview-combat-interrupt')).toHaveTextContent(/Goblin scout|Gobliní zvěd/i);
     fireEvent.click(screen.getByTestId('overview-return-to-fight'));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
