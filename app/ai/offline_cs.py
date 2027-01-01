@@ -16,6 +16,7 @@ from .offline_variety import (
     choose_variety,
     generic_scene_prose,
     last_variant_from_memories,
+    prose_from_engine_discovery_events,
     variety_seed,
 )
 
@@ -155,6 +156,9 @@ def narrate_offline_cs(context: NarrationContext) -> str:
             return flee
     if "check:" in facts:
         return skill_check_prose(context, language="cs")
+    discovery_prose = prose_from_engine_discovery_events(context, language="cs")
+    if discovery_prose is not None:
+        return discovery_prose
     from .offline_variety import prose_from_engine_travel_events
 
     travel_prose = prose_from_engine_travel_events(context, language="cs")

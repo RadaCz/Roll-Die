@@ -207,6 +207,28 @@ def display_arrival_beat(beat: str, language: str) -> str:
     return _catalog().get("arrival_beats_cs", {}).get(beat.strip(), beat)
 
 
+def display_discovery_event(event: str, language: str) -> str | None:
+    """Localize an engine ``New discovery`` fact for narrator prose.
+
+    Discovery facts remain English in the authoritative journal/state.  The
+    offline narrator needs a Czech presentation too, but must not silently
+    echo an untranslated fact as story prose.  ``None`` means the catalog does
+    not yet contain a safe translation for this event.
+    """
+    if language != "cs" or not event.strip():
+        return event
+    match = re.match(r"^\s*New discovery:\s*(.+?)\s*$", event, re.IGNORECASE)
+    if not match:
+        return None
+    body = match.group(1).strip()
+    localized = _catalog().get("discovery_events_cs", {}).get(body)
+    if not localized:
+        localized = _catalog().get("ui_chip_labels_cs", {}).get(body)
+    if not localized:
+        return None
+    return f"Nový nález: {localized}"
+
+
 def embed_catalog_names(text: str, language: str) -> str:
     """Replace known English catalog tokens inside Czech prose (longest first)."""
     if language != "cs" or not text.strip():

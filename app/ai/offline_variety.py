@@ -125,11 +125,34 @@ def _action_echoes_place(context: NarrationContext) -> bool:
     return bare in action or place in action
 
 
-def prose_from_engine_discovery_events(context: NarrationContext) -> str | None:
-    """When the engine already wrote discovery beats, do not stack generic explore filler."""
+def prose_from_engine_discovery_events(
+    context: NarrationContext,
+    *,
+    language: str = "en",
+) -> str | None:
+    """Keep authored discovery beats intact without leaking English into CS prose."""
     events = tuple(event.strip() for event in context.events if event and event.strip())
     if not any(event.startswith("New discovery:") for event in events):
         return None
+    if language == "cs":
+        from ..display_localization import catalog_for_tests, display_discovery_event
+
+        localized: list[str] = []
+        catalog = catalog_for_tests().get("ui_chip_labels_cs", {})
+        for event in events:
+            if event.casefold().startswith("new discovery:"):
+                translated = display_discovery_event(event, "cs")
+                if translated is None:
+                    return None
+                localized.append(translated)
+                continue
+            translated = catalog.get(event)
+            # Unknown English follow-up facts are omitted rather than emitted
+            # as Czech narrator prose. The journal still retains the canonical
+            # fact and the UI presents it through its own event localizer.
+            if translated:
+                localized.append(translated)
+        return " ".join(localized) or None
     return " ".join(events)
 
 
