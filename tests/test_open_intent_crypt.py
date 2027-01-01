@@ -93,6 +93,31 @@ def test_echo_open_intent_keeps_explicit_player_method(phrase, interaction_id, m
 
 
 @pytest.mark.parametrize(
+    "phrase,interaction_id,method",
+    [
+        ("svážu ozvěnu s Religion", "crypt.bind_echo_religion", "Religion"),
+        ("umlčím ozvěnu s Arcana", "crypt.silence_echo_arcana", "Arcana"),
+        ("zaútočím na mosazný stín", "crypt.fight_echo_ward", None),
+    ],
+)
+def test_czech_echo_open_intent_keeps_the_player_path(phrase, interaction_id, method):
+    """Czech free text must select the same authored Echo Ward choices as English."""
+    _, hero = _hero_at_crypt(
+        green_hand_campaign_complete=True,
+        echo_ward_quest_offered=True,
+        echo_ward_quest_accepted=True,
+        echo_ward_trap_disarmed=True,
+    )
+    package = build_scene_package(hero)
+    proposal = lite_interpret(phrase, package, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    if method:
+        assert method in proposal.normalized_action
+
+
+@pytest.mark.parametrize(
     "phrase,language",
     [
         ("Examine the echo-touched coffin.", "en"),

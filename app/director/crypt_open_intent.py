@@ -85,7 +85,8 @@ _AMBIGUOUS_RE = re.compile(
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
     r"(?:inspect|prohléd|prohled|investigat|study|claim|touch|sahat|"
-    r"disarm|disable|bind|silence|attack|cast)",
+    r"disarm|disable|bind|silence|attack|cast|sváž\w*|sváz\w*|svaz\w*|"
+    r"spout\w*|umlč\w*|umlc\w*|zaútoč\w*|zautoc\w*|bojuj\w*)",
     re.I,
 )
 
@@ -232,7 +233,9 @@ def _echo_ward_open_intent(
 
     # Inquiries / capability checks — explain, do not rewrite into attempts.
     if _is_inquire_or_conditional(folded) and re.search(
-        r"\b(echo|ward|glyph|trap|haunt|detect\s+magic|mage\s+hand|thieves|bind|silence)\b",
+        r"\b(echo|ward|glyph|trap|haunt|detect\s+magic|mage\s+hand|thieves|bind|silence|"
+        r"ozvěn\w*|ozven\w*|glyf\w*|past\w*|přízrak\w*|prizrak\w*|mosaz\w*|"
+        r"sváž\w*|sváz\w*|svaz\w*|spout\w*|umlč\w*|umlc\w*|zaútoč\w*|zautoc\w*|bojuj\w*)\b",
         folded,
     ):
         if _mentions_detect_magic(text):
@@ -342,7 +345,10 @@ def _echo_ward_open_intent(
     elif re.search(r"\b(history|histor\w*)\b", folded) and "crypt.bind_echo_history" in interactions:
         bind_id = "crypt.bind_echo_history"
     if bind_id in interactions and re.search(
-        r"\b(bind|preserve)\b.{0,24}\b(echo|ward)\b|\b(bind|preserve)\s+the\s+echo\b",
+        r"\b(bind|preserve|sváž\w*|sváz\w*|svaz\w*|spout\w*|uchov\w*)\b.{0,24}"
+        r"\b(echo|ward|ozvěn\w*|ozven\w*)\b|"
+        r"\b(echo|ward|ozvěn\w*|ozven\w*)\b.{0,24}"
+        r"\b(bind|preserve|sváž\w*|sváz\w*|svaz\w*|spout\w*|uchov\w*)\b",
         folded,
     ):
         row = interactions[bind_id]
@@ -360,7 +366,10 @@ def _echo_ward_open_intent(
     elif re.search(r"\b(intimidation|zastraš\w*|zastras\w*)\b", folded) and "crypt.silence_echo_intimidation" in interactions:
         silence_id = "crypt.silence_echo_intimidation"
     if silence_id in interactions and re.search(
-        r"\b(silence|erase|banish)\b.{0,24}\b(echo|ward)\b|\bsilence\s+the\s+echo\b",
+        r"\b(silence|erase|banish|umlč\w*|umlc\w*|vymaž\w*|vymaz\w*|ztiš\w*|ztis\w*)\b.{0,24}"
+        r"\b(echo|ward|ozvěn\w*|ozven\w*)\b|"
+        r"\b(echo|ward|ozvěn\w*|ozven\w*)\b.{0,24}"
+        r"\b(silence|erase|banish|umlč\w*|umlc\w*|vymaž\w*|vymaz\w*|ztiš\w*|ztis\w*)\b",
         folded,
     ):
         row = interactions[silence_id]
@@ -373,7 +382,11 @@ def _echo_ward_open_intent(
         )
 
     if "crypt.fight_echo_ward" in interactions and re.search(
-        r"\b(attack|fight|strike).{0,24}(echo|ward|haunt|shadow)\b", folded
+        r"\b(attack|fight|strike|challenge|zaútoč\w*|zautoc\w*|bojuj\w*|vyzv\w*)\b.{0,24}"
+        r"\b(echo|ward|haunt|shadow|ozvěn\w*|ozven\w*|přízrak\w*|prizrak\w*|stín\w*|stin\w*|mosaz\w*)\b|"
+        r"\b(echo|ward|haunt|shadow|ozvěn\w*|ozven\w*|přízrak\w*|prizrak\w*|stín\w*|stin\w*|mosaz\w*)\b.{0,24}"
+        r"\b(attack|fight|strike|challenge|zaútoč\w*|zautoc\w*|bojuj\w*|vyzv\w*)\b",
+        folded,
     ):
         row = interactions["crypt.fight_echo_ward"]
         return StructuredActionProposal(
@@ -386,7 +399,10 @@ def _echo_ward_open_intent(
 
     if re.search(r"\b(echo|ward|haunt|glyph|trap)\b", folded) and (
         _AMBIGUOUS_RE.search(folded) or not re.search(
-            r"\b(study|disarm|bind|silence|attack|cast|detect|pick|lift)\b", folded
+            r"\b(study|disarm|bind|silence|attack|cast|detect|pick|lift|"
+            r"studuj\w*|zneškod\w*|zneskod\w*|sváž\w*|sváz\w*|svaz\w*|spout\w*|"
+            r"umlč\w*|umlc\w*|zaútoč\w*|zautoc\w*|bojuj\w*|vyzv\w*)\b",
+            folded,
         )
     ):
         return _echo_clarify(text, interactions, language=language)

@@ -273,6 +273,18 @@ def try_study_echo_ward(engine: GameEngine, character: CharacterState, action: s
     if not flags.get(FLAG_ACCEPTED) or flags.get(FLAG_STUDIED) or echo_resolved(flags):
         return None
     folded = _folded(action)
+    # Skill names are not intent by themselves.  An explicit bind/silence/fight
+    # verb must reach that authored branch even when the player names Arcana or
+    # another method; otherwise ``silence ... with Arcana`` is swallowed as a
+    # study attempt because the study matcher sees the skill word first.
+    if re.search(
+        r"\b(bind|preserve|keep|silence|erase|destroy|banish|attack|fight|strike|"
+        r"challenge|sváž\w*|sváz\w*|svaz\w*|spout\w*|uchov\w*|umlč\w*|umlc\w*|"
+        r"vymaž\w*|vymaz\w*|ztiš\w*|ztis\w*|zaútoč\w*|zautoc\w*|bojuj\w*|"
+        r"vyzv\w*|boj\w*)\b",
+        folded,
+    ):
+        return None
     if not (_wants_study_skill(folded) or _wants_detect_magic(folded)):
         return None
 
@@ -488,10 +500,17 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
     if not flags.get(FLAG_ACCEPTED) or echo_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(r"\b(bind|preserve|keep|ward\s+the\s+echo|history)\b", folded):
+    if not re.search(
+        r"\b(bind|preserve|keep|ward\s+the\s+echo|history|sváž\w*|sváz\w*|svaz\w*|"
+        r"spout\w*|uchov\w*)\b",
+        folded,
+    ):
         return None
 
-    subjects = ("echo", "ward", "bind", "haunt", "brass", "history")
+    subjects = (
+        "echo", "ward", "bind", "haunt", "brass", "history",
+        "ozvěn", "ozven", "stráž", "straz", "přízrak", "prizrak",
+    )
     if is_bind_inquiry(folded, subjects=subjects):
         dc = BIND_DC
         if flags.get(FLAG_STUDIED):
@@ -593,10 +612,17 @@ def try_silence_echo(engine: GameEngine, character: CharacterState, action: str)
     if not flags.get(FLAG_ACCEPTED) or echo_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):
+    if not re.search(
+        r"\b(silence|erase|destroy|banish|end\s+the\s+echo|umlč\w*|umlc\w*|"
+        r"vymaž\w*|vymaz\w*|ztiš\w*|ztis\w*)\b",
+        folded,
+    ):
         return None
 
-    subjects = ("echo", "ward", "silence", "haunt", "brass", "memory")
+    subjects = (
+        "echo", "ward", "silence", "haunt", "brass", "memory",
+        "ozvěn", "ozven", "stráž", "straz", "přízrak", "prizrak",
+    )
     if is_silence_inquiry(folded, subjects=subjects):
         dc = SILENCE_DC
         if flags.get(FLAG_STUDIED):
@@ -669,10 +695,17 @@ def try_fight_echo(engine: GameEngine, character: CharacterState, action: str):
     if not flags.get(FLAG_ACCEPTED) or echo_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(r"\b(attack|fight|strike|challenge|zaútoč|zautoc|bojuj)\b", folded):
+    if not re.search(
+        r"\b(attack|fight|strike|challenge|zaútoč\w*|zautoc\w*|bojuj\w*|"
+        r"vyzv\w*|boj\w*)\b",
+        folded,
+    ):
         return None
 
-    subjects = ("echo", "ward", "haunt", "brass", "shadow", "glyph")
+    subjects = (
+        "echo", "ward", "haunt", "brass", "shadow", "glyph",
+        "ozvěn", "ozven", "přízrak", "prizrak", "stín", "stin", "mosaz",
+    )
     if is_fight_inquiry(folded, subjects=subjects):
         trap_note = (
             " Disarm the glyph trap first or you may trigger the haunt mid-fight."

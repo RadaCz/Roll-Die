@@ -135,12 +135,16 @@ def is_disarm_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
 
 def is_bind_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True when the player asks whether/how binding might work — not a bind attempt."""
-    if not re.search(r"\b(bind|preserve|keep|ward\s+the\s+echo|history)\b", folded):
+    if not re.search(
+        r"\b(bind|preserve|keep|ward\s+the\s+echo|history|sváž\w*|sváz\w*|svaz\w*|"
+        r"spout\w*|uchov\w*)\b",
+        folded,
+    ):
         return False
     if re.search(
         r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
         r"how (?:do|can|would|should)|what (?:would|does|will)|"
-        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|jak|zept)\b",
         folded,
     ):
         return True
@@ -160,14 +164,15 @@ def is_bind_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
 def is_fight_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True when the player asks whether/how fighting might work — not a combat engage."""
     if not re.search(
-        r"\b(attack|fight|strike|challenge|assault|zaútoč|zautoc|bojuj)\b",
+        r"\b(attack|fight|strike|challenge|assault|zaútoč\w*|zautoc\w*|bojuj\w*|"
+        r"vyzv\w*|boj\w*)\b",
         folded,
     ):
         return False
     if re.search(
         r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
         r"how (?:do|can|would|should)|what (?:would|does|will)|"
-        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|jak|zept)\b",
         folded,
     ):
         return True
@@ -186,12 +191,16 @@ def is_fight_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
 
 def is_silence_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True when the player asks whether/how silencing might work — not a silence attempt."""
-    if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):
+    if not re.search(
+        r"\b(silence|erase|destroy|banish|end\s+the\s+echo|umlč\w*|umlc\w*|"
+        r"vymaž\w*|vymaz\w*|ztiš\w*|ztis\w*)\b",
+        folded,
+    ):
         return False
     if re.search(
         r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
         r"how (?:do|can|would|should)|what (?:would|does|will)|"
-        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|jak|zept)\b",
         folded,
     ):
         return True

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.concentration import EFFECT_GUIDANCE
@@ -65,6 +67,32 @@ def test_echo_legacy_actions_do_not_select_skill_from_class():
         assert hero.quest_flags.get("echo_ward_bound")
 
     assert captured == ["History", "History"]
+
+
+@pytest.mark.parametrize(
+    "action,flag,skill",
+    [
+        ("silence the Echo Ward with Arcana", "echo_ward_silenced", "Arcana"),
+        ("umlčím ozvěnu s Arcana", "echo_ward_silenced", "Arcana"),
+        ("svážu ozvěnu s Religion", "echo_ward_bound", "Religion"),
+    ],
+)
+def test_explicit_echo_choice_is_not_swallowed_by_study(action, flag, skill):
+    game = GameEngine(random.Random(101))
+    hero = _echo_hero(game, "wizard")
+    hero.quest_flags["echo_ward_trap_disarmed"] = True
+    captured: list[str] = []
+    game.skill_check = lambda character, selected_skill, dc: (
+        captured.append(selected_skill)
+        or (type("R", (), {"total": 20, "natural": 18, "modifier": 2})(), True, "")
+    )
+
+    result, _ = game.resolve_action(hero, action, None)
+
+    assert result.state_changed
+    assert hero.quest_flags.get(flag)
+    assert not hero.quest_flags.get(FLAG_STUDIED)
+    assert captured == [skill]
 
 
 def test_accept_echo_ward_from_caldus():
