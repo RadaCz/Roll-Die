@@ -5711,6 +5711,36 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     return context
 
 
+def _waterway_coda_priority(character: CharacterState, interaction_id: str) -> int | None:
+    """Keep the active waterway objective above ambient NPC/travel choices."""
+    flags = character.quest_flags
+    from app.engine.waterway_silt_coda import (
+        silt_market_hush_pending,
+        waterway_fence_chalk_pending,
+        waterway_fence_line_pending,
+        waterway_gossip_seal_pending,
+    )
+
+    if flags.get("waterway_pilgrim_watch_named") and not flags.get(
+        "waterway_pilgrim_watch_complete"
+    ):
+        if interaction_id in {"travel.to_sunken_corridor", "corridor.pilgrim_watch_patrol"}:
+            return 110
+    if silt_market_hush_pending(flags):
+        if interaction_id in {"travel.to_shrine_of_the_forgotten", "market.collect_silt_ledger_hush"}:
+            return 110
+    if waterway_fence_line_pending(flags):
+        if interaction_id in {"travel.to_shrine_of_the_forgotten", "market.waterway_fence_line"}:
+            return 110
+    if waterway_fence_chalk_pending(flags):
+        if interaction_id in {"travel.to_goblin_market", "market.search_waterway_fence_chalk"}:
+            return 110
+    if waterway_gossip_seal_pending(flags):
+        if interaction_id in {"travel.to_shrine_of_the_forgotten", "shrine.seal_waterway_gossip"}:
+            return 110
+    return None
+
+
 def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     from app.director.ui_suggestion_pay import with_pay_affordance
     """Merge specialized Vault/Crypt/Shrine chips with catalog travel + demoted survey.
@@ -5783,7 +5813,10 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         # The wounded-runner decision is the scene's immediate authored beat.
         # Keep both sides of that choice in the primary deck instead of making
         # a player open More actions before they can decide what they saw.
-        if iid == "bandit.help_wounded":
+        coda_priority = _waterway_coda_priority(character, iid)
+        if coda_priority is not None:
+            row_priority = coda_priority
+        elif iid == "bandit.help_wounded":
             row_priority = 40 if soft_spent else 112
         elif iid == "bandit.refuse_wounded":
             row_priority = 39 if soft_spent else 111

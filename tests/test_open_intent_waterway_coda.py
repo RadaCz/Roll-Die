@@ -50,6 +50,45 @@ def test_shrine_silt_report_owns_primary_caldus_chip():
     assert "shrine.speak_caldus" not in by_id
 
 
+def test_waterway_coda_promotes_the_next_playable_chip():
+    """Coda objectives must win over ambient talk and optional travel."""
+    hero = _hero_at(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+    )
+    hero.quest_flags.update(
+        {
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "green_hand_quest_accepted": True,
+            "green_hand_quest_complete": True,
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+        }
+    )
+
+    hero.location = "The Shrine of the Forgotten"
+    shrine = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert shrine["travel.to_sunken_corridor"]["priority"] > shrine["shrine.speak_caldus"]["priority"]
+
+    hero.location = "The Sunken Corridor"
+    corridor = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert corridor["corridor.pilgrim_watch_patrol"]["priority"] > corridor["corridor.talk_mara"]["priority"]
+
+    hero.quest_flags["waterway_pilgrim_watch_complete"] = True
+    hero.quest_flags["soft_ledger_silt_crossing_hush"] = True
+    corridor = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert corridor["travel.to_shrine_of_the_forgotten"]["priority"] > corridor["corridor.talk_mara"]["priority"]
+
+    hero.location = "The Goblin Market"
+    market = {row["interaction_id"]: row for row in build_scene_package(hero)["ui_suggestions"]}
+    assert market["market.collect_silt_ledger_hush"]["priority"] > market["market.speak_nib"]["priority"]
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,
