@@ -167,12 +167,17 @@ def try_close_waterway_ledger_at_caldus(
     if "caldus" not in folded:
         return None
     if not re.search(
-        r"\b(silt|heart|pulse|river|ledger|stilled|still|report|close)\b",
+        r"\b(silt|heart|pulse|river|ledger|stilled|still|quiet|settled|report|close|"
+        r"siltov\w*\s+srdc\w*|srdc\w*\s+(?:v\s+)?silt\w*|pulz\w*|"
+        r"utich\w*|ztich\w*|ztiš\w*|uklidn\w*|sděl\w*|sdel\w*|"
+        r"řekn\w*|rekn\w*|řekl\w*|rekl\w*|promluv\w*|mluv\w*|uzavř\w*|uzavr\w*)\b",
         folded,
     ):
         return None
     if re.search(r"\b(echo\s*ward|green\s*hand|brass\s+war)\b", folded) and not re.search(
-        r"\b(silt|heart|river|ledger|stilled|still|pulse)\b", folded
+        r"\b(silt\w*|heart|river|ledger|stilled|still|pulse|"
+        r"siltov\w*\s+srdc\w*|srdc\w*\s+(?:v\s+)?silt\w*|pulz\w*)\b",
+        folded,
     ):
         return None
 

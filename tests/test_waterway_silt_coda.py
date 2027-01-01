@@ -37,6 +37,17 @@ def test_caldus_closes_river_ledger_after_silt():
     assert "You gain 60 XP" in " ".join(result.events)
 
 
+def test_caldus_closes_river_ledger_from_common_czech_report():
+    game, hero = _post_silt_hero()
+    hero.location = "The Shrine of the Forgotten"
+    result, _ = try_close_waterway_ledger_at_caldus(
+        game, hero, "řeknu Caldusovi, že siltové srdce utichlo"
+    )
+    assert result is not None
+    assert hero.quest_flags.get(FLAG_LEDGER_CLOSED)
+    assert hero.quest_flags.get("waterway_pilgrim_watch_named")
+
+
 def test_pilgrim_watch_after_ledger_close():
     game, hero = _post_silt_hero(waterway_river_ledger_closed=True, waterway_pilgrim_watch_named=True)
     hero.location = "The Sunken Corridor"

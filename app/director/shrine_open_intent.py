@@ -32,16 +32,18 @@ _PRESENT_LEDGER_NOUN_RE = re.compile(
 )
 _REPORT_SILT_TOPIC_RE = re.compile(
     r"\b(silt[-\s]*heart|heart\s+pulse|river\s+pulse|river\s+ledger|pulse\s+in\s+the\s+silt|"
-    r"siltov\w+\s+srdc\w+|srdc\w+\s+siltu|underground\s+river)\b",
+    r"siltov\w+\s+srdc\w+|srdc\w+\s+(?:v\s+)?silt\w*|"
+    r"pulz\w*\s+(?:v\s+)?(?:vod\w*|řek\w*)|underground\s+river)\b",
     re.I,
 )
 _REPORT_SILT_STATE_RE = re.compile(
-    r"\b(stilled|still|quiet|settled|went\s+still|matches?\s+your|echo\s+ward|ztiš|ztis|"
-    r"utich|spalo|uklidnil)\b",
+    r"\b(still(?:ed)?|quiet(?:ed)?|settled|went\s+still|matches?\s+your|echo\s+ward|"
+    r"ztiš\w*|ztis\w*|utich\w*|spal\w*|uklidn\w*)\b",
     re.I,
 )
 _REPORT_SILT_VERB_RE = re.compile(
-    r"\b(tell|report|brief|update|explain|close|sděl|sdel|řekn|rekn|promluv|mluv|talk)\b",
+    r"\b(tell\w*|report\w*|brief\w*|update\w*|explain\w*|close\w*|"
+    r"sděl\w*|sdel\w*|řekn\w*|rekn\w*|řekl\w*|rekl\w*|promluv\w*|mluv\w*|talk\w*)\b",
     re.I,
 )
 _SEAL_GOSSIP_RE = re.compile(

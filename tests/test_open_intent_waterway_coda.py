@@ -39,6 +39,27 @@ def test_shrine_silt_report_typed_send(phrase, interaction_id):
     assert not proposal.needs_clarification
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "řeknu Caldusovi, že siltové srdce utichlo",
+        "řekni Caldusovi, že pulz řeky utichl",
+        "promluvím s Caldusem o siltovém srdci, které se uklidnilo",
+        "řeknu Caldusovi, že srdce v siltu ztichlo",
+    ],
+)
+def test_shrine_silt_report_common_czech_free_text(phrase):
+    """Natural Czech report phrasing must bind the live Caldus coda chip."""
+    hero = _hero_at()
+    hero.location = "The Shrine of the Forgotten"
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.report_silt_heart_stilled"
+    assert proposal.normalized_action == "talk to Caldus about the silt-heart stilled"
+    assert not proposal.needs_clarification
+
+
 def test_shrine_silt_report_owns_primary_caldus_chip():
     """The objective's Caldus chip must close the river ledger on first click."""
     hero = _hero_at()
