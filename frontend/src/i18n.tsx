@@ -737,6 +737,16 @@ const cs: Record<string, string> = {
   'Pilgrim watch': 'Poutnická hlídka',
   'In the Sunken Corridor, walk Caldus\'s pilgrim watch — Survival reads wet chalk and runner gossip before the fence rumor hardens at the Goblin Market.':
     'V Potopené chodbě projdi Caldusovu poutnickou hlídku — Přežití čte mokrou křídu a klepy běžců, než se tržní fáma u Gobliního trhu zatvrdí.',
+  'Survival reads wet chalk and runner gossip — story XP and scrap gold; bind-path heroes may still ask Mara about the pier.':
+    'Přežití čte mokrou křídu a klepy běžců — získáš příběhové ZK a pár zlatých; hrdinové, kteří svázali ozvěnu, se stále mohou Mary zeptat na molo.',
+  'Mara names the low chalk ferry approach — softer Athletics on the river chain.':
+    'Mara pojmenuje nízkou křídovou cestu k přívozu — Atletika u říčního řetězu bude snazší.',
+  'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.':
+    'Dovednost povolání (Náboženství / Vhled / Přesvědčování / Arkána) pojmenuje poutnický strach — úspěch uloží vzpomínku kampaně a sníží ST průzkumu řeky po kodě o 1.',
+  'Mara names the silt-heart under the ferry stones and points toward the Underground River.':
+    'Mara pojmenuje bahenní srdce pod kameny přívozu a ukáže k Podzemní řece.',
+  'DEX save DC 13; failure deals 1d4 and rattles you once.':
+    'Záchranný hod na Obratnost, ST 13; neúspěch způsobí 1k4 zranění a jednou tě otřese.',
   "Caldus closed the river ledger — walk a quiet watch in the Sunken Corridor before Nib's fence rumor hardens at market.":
     'Caldus uzavřel říční účetní knihu — projdi tichou hlídku v Potopené chodbě, než se Nibova plotová fáma na trhu zatvrdí.',
   'Hear the market fence line': 'Vyslechni tržní plotovou linii',

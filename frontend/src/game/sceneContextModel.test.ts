@@ -250,6 +250,61 @@ describe('buildSceneContextView', () => {
     ]);
   });
 
+  it('surfaces the post-Echo Mara and pilgrim-watch choices in Corridor context', () => {
+    const corridor = characterStub({
+      id: 'corridor-waterway-continuation',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_named: true,
+        waterway_brass_invent_scheme_done: true,
+        waterway_market_gossip_sealed: true,
+        waterway_silt_breach_complete: true,
+        waterway_ferry_quiet_standing_acknowledged: true,
+        waterway_ferry_rumormonger_stung: true,
+      },
+      scene_package: fullPkg('The Sunken Corridor', {
+        interactions: [
+          {
+            interaction_id: 'corridor.pilgrim_watch_patrol',
+            label: 'Walk the pilgrim watch',
+            category: 'explore',
+            suggested_action_text: 'walk the pilgrim watch in the corridor',
+            outcomes_summary: 'Survival reads wet chalk and runner gossip — story XP and scrap gold; bind-path heroes may still ask Mara about the pier.',
+          },
+          {
+            interaction_id: 'corridor.ask_mara_pilgrim_pier',
+            label: 'Ask Mara about the pilgrim pier',
+            category: 'talk',
+            suggested_action_text: 'ask Mara about the pilgrim pier',
+            outcomes_summary: 'Mara names the low chalk ferry approach — softer Athletics on the river chain.',
+          },
+          {
+            interaction_id: 'corridor.ask_mara_pilgrims_fear',
+            label: 'Ask Mara what pilgrims still fear',
+            category: 'talk',
+            suggested_action_text: 'ask Mara what pilgrims still fear on the shrine road',
+            outcomes_summary: 'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(corridor);
+    expect(view?.approaches.map(approach => approach.interactionId)).toEqual([
+      'corridor.pilgrim_watch_patrol',
+      'corridor.ask_mara_pilgrim_pier',
+      'corridor.ask_mara_pilgrims_fear',
+    ]);
+    expect(view?.approaches.map(approach => approach.summary).join(' ')).toMatch(
+      /wet chalk|low chalk ferry|pilgrim fear/i,
+    );
+  });
+
   it('shows post-war market brass invent costs from the scene package', () => {
     const wizard = characterStub({
       id: 'market-invent',

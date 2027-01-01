@@ -244,6 +244,63 @@ describe('AdventureSceneContext', () => {
     expect(inspect).toHaveAttribute('data-action', 'inspect the brass token in the silt');
   });
 
+  it('shows the post-Echo waterway choices in Czech without leaking engine prose', () => {
+    const character = characterStub({
+      id: 'corridor-waterway-cs',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_named: true,
+        waterway_brass_invent_scheme_done: true,
+        waterway_market_gossip_sealed: true,
+        waterway_silt_breach_complete: true,
+        waterway_ferry_quiet_standing_acknowledged: true,
+        waterway_ferry_rumormonger_stung: true,
+      },
+      scene_package: {
+        ...cellarPkg(),
+        scene_id: 'the_sunken_corridor.waterway-coda',
+        location_id: 'The Sunken Corridor',
+        interactions: [
+          {
+            interaction_id: 'corridor.pilgrim_watch_patrol',
+            label: 'Walk the pilgrim watch',
+            category: 'explore',
+            suggested_action_text: 'walk the pilgrim watch in the corridor',
+            outcomes_summary: 'Survival reads wet chalk and runner gossip — story XP and scrap gold; bind-path heroes may still ask Mara about the pier.',
+          },
+          {
+            interaction_id: 'corridor.ask_mara_pilgrim_pier',
+            label: 'Ask Mara about the pilgrim pier',
+            category: 'talk',
+            suggested_action_text: 'ask Mara about the pilgrim pier',
+            outcomes_summary: 'Mara names the low chalk ferry approach — softer Athletics on the river chain.',
+          },
+          {
+            interaction_id: 'corridor.ask_mara_pilgrims_fear',
+            label: 'Ask Mara what pilgrims still fear',
+            category: 'talk',
+            suggested_action_text: 'ask Mara what pilgrims still fear on the shrine road',
+            outcomes_summary: 'Class skill (Religion / Insight / Persuasion / Arcana) names pilgrim fear — success sets campaign recall and eases post-coda river scout DC by 1.',
+          },
+        ],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={vi.fn()} />);
+
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveTextContent('Projdi poutnickou hlídku');
+    expect(approaches).toHaveTextContent('Zeptat se Mary na Poutní molo');
+    expect(approaches).toHaveTextContent('Zeptat se Mary, čeho se poutníci pořád bojí');
+    expect(approaches).toHaveTextContent(/mokrou křídu|křídovou cestu|poutnický strach/i);
+    expect(approaches).not.toHaveTextContent(/Survival|Athletics|Religion|Insight|Persuasion|Arcana|story XP|scrap gold/i);
+  });
+
   it('shows localized cellar costs before choosing an approach', () => {
     const onAction = vi.fn();
     const pkg = cellarPkg();

@@ -140,6 +140,16 @@ const CORRIDOR_SCENE_APPROACH_IDS = new Set([
   'corridor.inspect_tracks',
   'corridor.ask_mara_tracks',
   'corridor.follow_tracks_to_shrine',
+  // Post–Echo waterway continuation: keep Mara's briefings, the pilgrim
+  // watch, and the stalker read visible in the same scene context as their
+  // composer chips. These are authored choices with real consequences, not
+  // generic conversation filler.
+  'corridor.ask_mara_deeper_pulse',
+  'corridor.ask_mara_pilgrim_pier',
+  'corridor.pilgrim_watch_patrol',
+  'corridor.ask_mara_pilgrims_fear',
+  'corridor.face_stalker',
+  'corridor.face_stalker_light',
 ]);
 
 /** Shrine — Green Hand / Echo Ward aftermath and Caldus quest beats with costs. */
