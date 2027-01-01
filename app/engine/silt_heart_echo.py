@@ -70,7 +70,8 @@ def _has_echo_charm(character: CharacterState) -> bool:
 def _listenish(folded: str) -> bool:
     return bool(
         re.search(
-            r"\b(listen|hear|pulse|silt|heart|commune|study|focus|naslouchej|poslouchej|srdce|siltu)\b",
+            r"\b(listen|hear|pulse|silt|heart|commune|study|focus|"
+            r"naslouch\w*|poslouch\w*|srdce|siltu)\b",
             folded,
         )
     )
@@ -78,7 +79,11 @@ def _listenish(folded: str) -> bool:
 
 def _fightish(folded: str) -> bool:
     return bool(
-        re.search(r"\b(attack|fight|strike|cut|steel|zaútoč|zautoc|bojuj)\b", folded)
+        re.search(
+            r"\b(attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|boju\w*|"
+            r"udeř\w*|uder\w*)\b",
+            folded,
+        )
     )
 
 

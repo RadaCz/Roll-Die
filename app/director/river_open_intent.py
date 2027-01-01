@@ -100,8 +100,11 @@ _LISTEN_SILT_RE = re.compile(
     re.I,
 )
 _FIGHT_SILT_RE = re.compile(
-    r"(?:attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|bojuj).{0,48}"
-    r"(?:silt[-\s]*heart|heart\s+surge|srdc\w+\s+siltu|vlnu\s+siltov\w+\s+srdc\w+)|"
+    r"(?:attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|boju\w*|udeř\w*|uder\w*).{0,64}"
+    r"(?:silt[-\s]*heart|heart\s+surge|srdc\w+\s+siltu|siltov\w+\s+srdc\w+|"
+    r"vlnu\s+siltov\w+\s+srdc\w+)|"
+    r"(?:silt[-\s]*heart|siltov\w+\s+srdc\w+).{0,32}"
+    r"(?:attack|fight|strike|cut|steel|zaútoč\w*|zautoc\w*|boju\w*|udeř\w*|uder\w*)|"
     r"attack\s+the\s+silt[-\s]*heart",
     re.I,
 )

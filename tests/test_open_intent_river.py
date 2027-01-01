@@ -83,6 +83,29 @@ def test_classify_river_approaches_cs_en(phrase, approach):
     assert classify_river_approach(phrase) == approach
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Zaútočím na vlnu siltového srdce.",
+        "Bojuju se siltovým srdcem.",
+        "Udeřím do siltového srdce.",
+    ],
+)
+def test_czech_silt_heart_attack_variants_bind_to_fight_intent(phrase):
+    _, hero = _hero_at_river(
+        echo_ward_complete=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    proposal = river_open_intent_proposal(phrase, build_scene_package(hero), language="cs")
+
+    assert proposal is not None
+    assert proposal.interaction_id == "river.fight_silt_heart_echo"
+    assert proposal.intent_kind == "explore"
+    assert proposal.needs_clarification is False
+
+
 def test_lite_maps_inspect_when_chain_available():
     _, hero = _hero_at_river()
     pkg = build_scene_package(hero)

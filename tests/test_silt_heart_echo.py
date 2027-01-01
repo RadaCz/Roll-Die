@@ -245,6 +245,23 @@ def test_steel_fight_chip_uses_silt_handler_on_resolve_action():
     assert "no enemy is in front of you" not in joined
 
 
+def test_czech_attack_free_text_is_not_swallowed_by_silt_listen_subject():
+    """Inflected Czech attack verbs must start the remnant fight, not another listen roll."""
+    game = GameEngine(random.Random(9))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_fought"] = True
+
+    result, monster = game.resolve_action(hero, "Zaútočím na vlnu siltového srdce.", None)
+
+    assert monster is not None
+    assert hero.in_combat
+    assert hero.quest_flags.get("silt_heart_echo_fight_engaged")
+    joined = " ".join(result.events)
+    assert "Brass foam boils up" in joined
+    assert "Perception check" not in joined
+
+
 def test_silt_heart_echo_aftermath_at_shrine_and_market():
     from app.campaign_facts import record_fact_for_quest_flag
 
