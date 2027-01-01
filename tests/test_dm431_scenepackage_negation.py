@@ -92,6 +92,21 @@ def test_crypt_after_echo_authors_the_deeper_pulse_handoff():
     assert "silt-heart" in route["outcomes_summary"]
 
 
+def test_crypt_after_echo_prioritizes_river_handoff_over_spent_relic_reads():
+    """Optional crypt aftermath must not bury the next playable destination."""
+    _, hero = _hero(CRYPT)
+    hero.quest_flags.update({"echo_ward_complete": True})
+    pkg = build_scene_package(hero)
+    by_id = {row["interaction_id"]: row for row in pkg["ui_suggestions"]}
+
+    assert by_id["crypt.follow_deeper_pulse_to_river"]["priority"] > by_id[
+        "crypt.revisit_claw_marks_after_echo"
+    ]["priority"]
+    assert by_id["crypt.follow_deeper_pulse_to_river"]["priority"] > by_id[
+        "crypt.revisit_sarcophagus_after_echo"
+    ]["priority"]
+
+
 def test_river_after_echo_authors_the_return_to_mara_handoff():
     _, hero = _hero("The Underground River")
     hero.quest_flags.update({"echo_ward_complete": True})

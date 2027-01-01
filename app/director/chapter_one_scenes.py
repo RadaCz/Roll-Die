@@ -197,12 +197,15 @@ def suggestions_for_crypt(character: CharacterState) -> list[UiSuggestion]:
         return [_survey_suggestion(CRYPT)]
     out: list[UiSuggestion] = []
     if flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+        # The niche is spent after the Echo Ward. Keep the two optional
+        # aftermath reads available, but make the authored river handoff the
+        # primary suggestion (the catalog supplies it at priority 55).
         out.append(
             UiSuggestion(
                 interaction_id="crypt.revisit_claw_marks_after_echo",
                 label_key="Study the claw marks on the lid",
                 action="inspect the claw marks on the sarcophagus lid",
-                priority=82,
+                priority=35,
             )
         )
         out.append(
@@ -210,7 +213,7 @@ def suggestions_for_crypt(character: CharacterState) -> list[UiSuggestion]:
                 interaction_id="crypt.revisit_sarcophagus_after_echo",
                 label_key="Inspect the cracked sarcophagus",
                 action="inspect the cracked sarcophagus",
-                priority=81,
+                priority=34,
             )
         )
     elif not flags.get("crypt_sarcophagus_inspected"):
