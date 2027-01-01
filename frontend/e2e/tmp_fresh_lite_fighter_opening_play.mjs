@@ -599,6 +599,19 @@ if (!/goblin market/i.test(state.location)) {
       if (!(await combatInput.isVisible().catch(() => false))) {
         HOLES.push('combat free-text input missing on the player turn');
       } else {
+        const viewportProbe = await page.evaluate(() => {
+          const input = document.querySelector('#combat-action-input');
+          const composer = document.querySelector('[data-testid="combat-intent-composer"]');
+          const deck = document.querySelector('[data-testid="combat-action-deck"]');
+          const rect = (node) => node instanceof HTMLElement
+            ? (() => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; })()
+            : null;
+          return { viewportHeight: window.innerHeight, input: rect(input), composer: rect(composer), deck: rect(deck) };
+        });
+        console.info('[play] combat composer viewport', viewportProbe);
+        if (!viewportProbe.input || viewportProbe.input.bottom <= 0 || viewportProbe.input.top >= viewportProbe.viewportHeight) {
+          HOLES.push(`combat free-text input is outside the viewport: ${JSON.stringify(viewportProbe)}`);
+        }
         const combatText = 'advance 30 ft';
         const combatStream = page.waitForResponse(
           (r) => r.url().includes('/actions/stream') && r.request().method() === 'POST',
