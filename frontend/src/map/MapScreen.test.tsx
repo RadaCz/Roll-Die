@@ -257,8 +257,10 @@ describe('MapScreen', () => {
         onContinueAdventure={() => undefined}
       />,
     );
-    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/zelené ruky|Niba/i);
-    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent('Pamatují si');
+    const echo = screen.getByTestId('map-resume-echo');
+    expect(echo).toHaveTextContent(/zelené ruky|Niba/i);
+    expect(echo).toHaveTextContent('Pamatují si');
+    expect(echo.textContent).toMatch(/Pamatují si\s+/);
   });
 
   it('orients mid-fight interrupt with enemy and Return to the fight', () => {

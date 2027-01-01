@@ -438,7 +438,7 @@ export function MapScreen({
             {currentBeat && !fight ? <p className="map-current-beat">{t(currentBeat)}</p> : null}
             {memoryEcho ? (
               <p className="map-resume-echo" data-testid="map-resume-echo">
-                <span className="eyebrow">{t('They remember')}</span>
+                <span className="eyebrow">{t('They remember')}</span>{' '}
                 {memoryEcho}
               </p>
             ) : null}
