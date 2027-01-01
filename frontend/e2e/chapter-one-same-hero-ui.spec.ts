@@ -20,6 +20,7 @@ import {
 } from './chapter-one-green-hand-spine-ui-helpers.ts';
 import {
   fetchCharacterState,
+  fetchCharacterEvents,
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -32,6 +33,7 @@ import {
   disarmEchoGlyphTrap,
   pinNextE2eSkillSuccess,
   studyEchoWardWithDetectMagic,
+  travelToLocationViaUi,
   travelEchoWardGraphToCrypt,
   travelEchoWardGraphToShrineViaUi,
 } from './echo-ward-ui-helpers.ts';
@@ -130,6 +132,50 @@ test('continuous same hero: UI Ch1 → GH → Echo bind → continue', async ({
   expect(payoff.quest_flags?.echo_charm_shrine_blessing).toBeTruthy();
   expect(payoff.quest_flags?.soft_ledger_pilgrim_door).toBeTruthy();
   expect(payoff.quest_flags?.e2e_natural_chapter_closure).toBeFalsy();
+
+  // Continue the same hero into the post-Echo river pulse.  This is the first
+  // step after the charm payoff where the player must turn Mara's clue into a
+  // free-text intent, see the named silt-heart persist, and receive a real
+  // engine/journal beat at the Underground River.
+  await travelToLocationViaUi(
+    page,
+    request,
+    token,
+    characterId,
+    'The Sunken Corridor',
+    /Sunken Corridor|Potopen/i,
+  );
+  const streamDeeperPulse = playStreamResponse(page);
+  await page.getByRole('textbox').fill('ask Mara about the deeper pulse under the ferry stones');
+  await page.getByRole('textbox').press('Enter');
+  await streamDeeperPulse;
+  await waitForAdventureComposerReady(page);
+
+  const namedPulse = await fetchCharacterState(request, token, characterId);
+  expect(namedPulse.quest_flags?.waterway_silt_heart_named).toBeTruthy();
+  const namedPulseEvents = await fetchCharacterEvents(request, token, characterId, 32);
+  expect(namedPulseEvents.map(event => `${event.action ?? ''} ${event.result ?? ''}`).join(' '))
+    .toMatch(/silt-heart|siltov|deeper pulse/i);
+
+  await travelToLocationViaUi(
+    page,
+    request,
+    token,
+    characterId,
+    'The Underground River',
+    /Underground River|Podzem/i,
+  );
+  const streamListen = playStreamResponse(page);
+  await page.getByRole('textbox').fill('listen to the silt-heart pulse');
+  await page.getByRole('textbox').press('Enter');
+  await streamListen;
+  await waitForAdventureComposerReady(page);
+
+  const pulse = await fetchCharacterState(request, token, characterId);
+  expect(pulse.quest_flags?.silt_heart_echo_attuned).toBeTruthy();
+  const pulseEvents = await fetchCharacterEvents(request, token, characterId, 32);
+  expect(pulseEvents.map(event => `${event.action ?? ''} ${event.result ?? ''}`).join(' '))
+    .toMatch(/silt-heart|siltov|Religion check|Investigation check/i);
 
   // Same hero still active after full campaign beat (no new character / seed).
   const list = await request.get(`${E2E_API_BASE}/characters`, {
