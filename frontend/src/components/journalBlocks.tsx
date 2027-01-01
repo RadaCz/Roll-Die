@@ -22,10 +22,22 @@ export function splitNarrationAndFacts(
     const boundary = trimmed.lastIndexOf('\n\n');
     const lines = (boundary < 0 ? trimmed : trimmed.slice(boundary + 2)).split('\n');
     if (lines.length === roles.length && roles.every(role => role === 'reply' || role === 'memory')) {
+      const narration = boundary < 0 ? '' : trimmed.slice(0, boundary).trim();
+      const normalizedNarration = narration.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+      // Offline discovery narration can contain the event lines verbatim. The
+      // lines remain authoritative for persistence, but rendering them again as
+      // dialogue/memory makes a single NPC turn look duplicated. Keep only the
+      // event lines that are not already present in the narrator paragraph.
+      const visibleLines = lines.map((line, index) => {
+        const normalizedLine = line.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+        return normalizedLine.length >= 12 && normalizedNarration.includes(normalizedLine)
+          ? null
+          : { line, index };
+      }).filter((entry): entry is { line: string; index: number } => entry !== null);
       return {
-        narration: boundary < 0 ? '' : trimmed.slice(0, boundary).trim(),
-        facts: lines.filter((_, i) => roles[i] === 'reply').join('\n'),
-        memories: lines.filter((_, i) => roles[i] === 'memory').join('\n'),
+        narration,
+        facts: visibleLines.filter(({ index }) => roles[index] === 'reply').map(({ line }) => line).join('\n'),
+        memories: visibleLines.filter(({ index }) => roles[index] === 'memory').map(({ line }) => line).join('\n'),
       };
     }
   }

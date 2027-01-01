@@ -151,6 +151,18 @@ describe('journalBlocks', () => {
     });
   });
 
+  it('does not repeat talk replies already embedded in discovery narration', () => {
+    const reply = 'Mara lowers her voice: something tracks the flooded corridor.';
+    const discovery = 'New discovery: Danger follows the waterway.';
+    const memory = 'She notes the old cellar passage is open again.';
+    const narration = `${reply} ${discovery} ${memory}`;
+
+    expect(splitNarrationAndFacts(
+      `${narration}\n\n${reply}\n${discovery}\n${memory}`,
+      ['reply', 'reply', 'memory'],
+    )).toEqual({ narration, facts: '', memories: '' });
+  });
+
   it('localizes Czech mechanic lines', () => {
     const blocks = splitJournalResult(
       'Scéna.\n\nDexterity check: 14 vs DC 12 — success.',

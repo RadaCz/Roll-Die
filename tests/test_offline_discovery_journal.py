@@ -27,6 +27,32 @@ def test_corridor_footprints_skip_generic_explore_prose():
     assert "Mara's lantern" in prose
 
 
+def test_english_talk_discovery_uses_dialogue_voice_once():
+    context = NarrationContext(
+        action="talk to Mara",
+        location="The Sunken Corridor",
+        events=(
+            "Mara lowers her voice: something tracks the flooded corridor.",
+            "New discovery: Danger follows the waterway.",
+            "She notes the old cellar passage is open again.",
+        ),
+        scene_kind="talk",
+        language="en",
+        memories=(),
+        resolution={"intent_kind": "talk", "target_refs": ["mara"]},
+        scene_dossier={
+            "npcs_present": [
+                {"id": "mara", "name": "Mara", "relationship_to_hero": "neutral"},
+            ],
+        },
+    )
+
+    prose = narrate_offline(context)
+    assert "Mara lowers her voice" not in prose
+    assert "New discovery" not in prose
+    assert "Mara" in prose
+
+
 def test_czech_cellar_panel_discovery_does_not_leak_english_event_body():
     events = (
         "New discovery: Scratches around a stone panel mark the cellar's hidden passage.",

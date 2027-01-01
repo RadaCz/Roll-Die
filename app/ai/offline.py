@@ -60,7 +60,15 @@ def _narrate_offline(context: NarrationContext) -> str:
     # engine facts.  Keep the raw fact-backed prose for EN, but let the Czech
     # narrator's fact-locked branches produce Czech instead of returning an
     # English body with only a translated ``New discovery`` prefix.
-    if language != "cs":
+    # A confirmed NPC turn already has authoritative reply/memory lines in the
+    # engine events.  Do not turn the whole event list into narrator prose here:
+    # that would make the same reply appear once as prose and again as the
+    # structured dialogue fact in the journal (and would expose a raw
+    # ``New discovery`` line on the talk surface).
+    if language != "cs" and not (
+        context.scene_kind == "talk"
+        and (context.resolution or {}).get("intent_kind") == "talk"
+    ):
         discovery_prose = prose_from_engine_discovery_events(context)
         if discovery_prose is not None:
             return discovery_prose
