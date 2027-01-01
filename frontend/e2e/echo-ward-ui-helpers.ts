@@ -17,6 +17,7 @@ import {
   resolvePendingReactionForE2E,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
+import { resolveOpenCombatViaUi } from './chapter-one-complete-ui-helpers.ts';
 
 const ECHO_COMBAT_DECK = /combat actions|bojové akce/i;
 const ECHO_COMBAT_DECLINE = /decline reaction|odmítnout reakci/i;
@@ -114,6 +115,54 @@ export async function clickSuggestedChipByInteractionId(page: Page, interactionI
   await waitForAdventureComposerReady(page);
 }
 
+/**
+ * Follow a scene-package travel edge while honoring a real road ambush.
+ *
+ * Travel actions are allowed to open combat before the destination changes.
+ * A normal player resolves that encounter and then chooses the same route
+ * again; the old proof helper instead waited forever for the destination while
+ * the combat deck was still open. Keep the retry bounded and use the live deck
+ * so this remains a player-shaped path rather than a fixture shortcut.
+ */
+async function travelEchoEdgeThroughCombat(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  chipPattern: RegExp,
+  destinationPattern: RegExp,
+): Promise<string> {
+  let activeToken = token;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await clickSuggestedChip(page, chipPattern);
+    await expect.poll(async () => {
+      const state = await fetchCharacterState(request, activeToken, characterId);
+      return Boolean(state.in_combat) || destinationPattern.test(state.location ?? '');
+    }, { timeout: 90_000 }).toBe(true);
+
+    let state = await fetchCharacterState(request, activeToken, characterId);
+    if (destinationPattern.test(state.location ?? '') && !state.in_combat) {
+      return activeToken;
+    }
+    if (!state.in_combat) continue;
+
+    const combat = await resolveOpenCombatViaUi(page, request, activeToken, characterId, 48);
+    activeToken = combat.token;
+    state = await fetchCharacterState(request, activeToken, characterId);
+    expect(
+      state.in_combat,
+      `Echo Ward travel ambush must finish before retrying the route (attempt ${attempt + 1})`,
+    ).toBeFalsy();
+    await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId);
+  }
+
+  const final = await fetchCharacterState(request, activeToken, characterId);
+  throw new Error(
+    `Echo Ward travel did not reach ${destinationPattern} after bounded ambush recovery. `
+    + `location=${final.location ?? '-'} in_combat=${Boolean(final.in_combat)}`,
+  );
+}
+
 /** Shrine accepted → corridor → river → Forgotten Crypt via scene-package chips. */
 export async function travelEchoWardGraphToCrypt(
   page: Page,
@@ -121,23 +170,30 @@ export async function travelEchoWardGraphToCrypt(
   token: string,
   characterId: string,
 ) {
-  await clickSuggestedChip(page, /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
-
-  await clickSuggestedChip(page, /Take the river route toward the Echo Ward|river route.*Echo/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
-
-  await clickSuggestedChip(page, /Cross to the Forgotten Crypt|Forgotten Crypt/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
+  let activeToken = await travelEchoEdgeThroughCombat(
+    page,
+    request,
+    token,
+    characterId,
+    /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i,
+    /Sunken Corridor|Potopen/i,
+  );
+  activeToken = await travelEchoEdgeThroughCombat(
+    page,
+    request,
+    activeToken,
+    characterId,
+    /Take the river route toward the Echo Ward|river route.*Echo/i,
+    /Underground River|Podzem/i,
+  );
+  await travelEchoEdgeThroughCombat(
+    page,
+    request,
+    activeToken,
+    characterId,
+    /Cross to the Forgotten Crypt|Forgotten Crypt/i,
+    /Forgotten Crypt|Zapomenut/i,
+  );
   await waitForAdventureComposerReady(page);
 }
 
