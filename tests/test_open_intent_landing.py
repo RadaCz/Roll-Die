@@ -29,11 +29,14 @@ def _hero_at_landing():
     "phrase,approach",
     [
         ("intimidate Rell to drop the false toll", "social"),
+        ("Přemluvím Rella, aby pustil falešné mýto", "social"),
         ("pay the green hand toll", "pay"),
         ("how much does the toll cost", "ask_price"),
         ("cut the toll rope", "fight"),
+        ("Přeříznu mýtní lano", "fight"),
         ("survey the landing for false toll marks", "survey"),
         ("inspect the toll rope", "inspect_rope"),
+        ("Vrátím se na Gobliní trh", "travel_market"),
     ],
 )
 def test_classify_landing_approach(phrase, approach):
@@ -56,6 +59,24 @@ def test_landing_natural_phrases_bind(phrase, interaction_id):
     assert proposal is not None
     assert proposal.interaction_id == interaction_id
     assert proposal.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,interaction_id",
+    [
+        ("Přemluvím Rella, aby pustil falešné mýto", _PERSUADE),
+        ("Přeříznu mýtní lano", _FIGHT),
+        ("Vrátím se na Gobliní trh", "landing.travel_market"),
+    ],
+)
+def test_common_czech_landing_handoff_phrases_bind_live_chips(phrase, interaction_id):
+    _, hero = _hero_at_landing()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_intimidate_proposal_carries_intimidation_skill():

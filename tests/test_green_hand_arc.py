@@ -128,6 +128,35 @@ def test_cold_stare_uses_intimidation_and_keeps_fail_forward(monkeypatch):
     assert "will not work again" in " ".join(retry.events).casefold()
 
 
+def test_common_czech_premluv_reaches_persuasion_engine(monkeypatch):
+    game = GameEngine(random.Random(22))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    seen: list[str] = []
+
+    def capture(_hero, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (20,), 0, 20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", capture)
+    result, _ = game.resolve_action(hero, "Přemluvím Rella, aby pustil falešné mýto", None)
+    assert result.state_changed
+    assert seen == ["Persuasion"]
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
+def test_common_czech_preriznu_starts_the_toll_rope_fight():
+    game = GameEngine(random.Random(23))
+    hero = _hero_after_chapter_one_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, monster = game.resolve_action(hero, "Přeříznu mýtní lano", None)
+    assert result.state_changed
+    assert monster is not None
+    assert hero.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED)
+
+
 def test_missing_courier_mark_does_not_spend_the_toll_attempt():
     game = GameEngine(random.Random(4))
     hero = _hero_after_chapter_one_coda(game)

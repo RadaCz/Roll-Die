@@ -499,7 +499,7 @@ def try_persuade_green_hand_toll(
     method_skill = resolve_social_skill(folded)
     if not method_skill and not re.search(
         r"\b(persuade|convince|negotiate|reason|bluff|intimid\w*|threaten\w*|"
-        r"přesvědč|presvedc|oklam|zastraš\w*|zastras\w*)\b",
+        r"přesvědč|presvedc|přemluv\w*|premluv\w*|oklam|zastraš\w*|zastras\w*)\b",
         folded,
     ):
         # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
@@ -749,7 +749,7 @@ def try_fight_green_hand_toll(
     folded = _folded(action)
     if not re.search(
         r"\b(attack|fight|cut\s+the\s+(?:rope|toll)|strike|assault|"
-        r"zaútoč|zautoc|bojuj|prořízni)\b",
+        r"zaútoč|zautoc|bojuj|prořízni|prorizni|přeříz\w*|preriz\w*|přetn\w*|pretn\w*|přeť\w*|pret\w*)\b",
         folded,
     ):
         return None

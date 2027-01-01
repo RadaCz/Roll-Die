@@ -94,7 +94,7 @@ _LANDING_CONTEXT_RE = re.compile(
 
 _SOCIAL_VERB_RE = re.compile(
     r"(?:persuade|negotiate|convince|reason|talk\s+to\s+rell|bluff|lie|intimid|threaten|"
-    r"přesvědč|presved|domluv|vyjedn|oklam|mluv|zastraš|zastras|"
+    r"přesvědč|presved|přemluv|premluv|domluv|vyjedn|oklam|mluv|zastraš|zastras|"
     r"drop\s+the\s+toll|cut\s+a\s+deal)",
     re.I,
 )
@@ -106,7 +106,7 @@ _SOCIAL_TARGET_RE = re.compile(
 
 _FIGHT_RE = re.compile(
     r"(?:attack|fight|strike|assault|draw\s+steel|cut\s+the\s+(?:rope|toll)|challenge|"
-    r"zaútoč|zautoc|bojuj|prořízni|prorizni|sekni).{0,32}(?:rell|rope|toll|blade|mýt|myto)|"
+    r"zaútoč|zautoc|bojuj|prořízni|prorizni|přeříz|preriz|přetn|pretn|přeť|pret|sekni).{0,32}(?:rell|rope|toll|blade|mýt|myto)|"
     r"(?:rell|rope|toll|hired\s+blade).{0,24}(?:attack|fight|strike|cut)",
     re.I,
 )
@@ -125,9 +125,9 @@ _AMBIGUOUS_RE = re.compile(
 )
 
 _MARKET_TRAVEL_RE = re.compile(
-    r"(?:return|travel|go|head|back|zpět|zpet|jdi).{0,32}"
-    r"(?:goblin\s+)?market|"
-    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet)",
+    r"(?:return|travel|go|head|back|zpět|zpet|jdi|jd\w*|cest\w*|vrát\w*|vrat\w*).{0,32}"
+    r"(?:goblin\s+market|market|goblin[íi]\s+trh|trh)|"
+    r"(?:trh|market).{0,24}(?:goblin|return|zpět|zpet|vrát|vrat|cest)",
     re.I,
 )
 

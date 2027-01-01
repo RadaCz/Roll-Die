@@ -136,7 +136,7 @@ _SOCIAL_ATTEMPT_VERB_RE = re.compile(
     r"\b("
     r"persuad\w*|convinc\w*|negotiat\w*|reason|bluff|deceiv\w*|"
     r"intimid\w*|threaten\w*|bully\w*|menac\w*|"
-    r"přesvěd\w*|presved\w*|domluv\w*|vyjedn\w*|oklam\w*|zastraš\w*|zastras\w*|"
+    r"přesvěd\w*|presved\w*|přemluv\w*|premluv\w*|domluv\w*|vyjedn\w*|oklam\w*|zastraš\w*|zastras\w*|"
     r"zastav\w*|"
     r"talk\s+to\s+\w+|mluv.{0,12}(?:rell|sera|collector|captain)"
     r")\b",

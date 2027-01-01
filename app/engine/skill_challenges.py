@@ -44,7 +44,7 @@ def _fold(action: str) -> str:
 _SOCIAL_SKILL_PATTERNS = {
     "Intimidation": re.compile(r"\b(?:intimid\w*|threaten\w*|zastra[šs]\w*|scare\w*|frighten\w*|vyd[eě]s\w*|menac\w*)", re.I),
     "Deception": re.compile(r"\b(?:bluff\w*|lie\b|lies\b|lying\b|deceiv\w*|decept\w*|oklam\w*|obelha\w*|oblaf\w*|lhat\w*|zalh\w*|lž\w*|zlh\w*|pretend\w*|p[řr]edst[ií]r\w*)", re.I),
-    "Persuasion": re.compile(r"\b(?:persuad\w*|persuas\w*|convinc\w*|p[řr]esv[eě]d\w*|domluv\w*|negotiat\w*|vyjedn\w*|reason with|sweet[ -]talk\w*)", re.I),
+    "Persuasion": re.compile(r"\b(?:persuad\w*|persuas\w*|convinc\w*|p[řr]esv[eě]d\w*|p[řr]emluv\w*|domluv\w*|negotiat\w*|vyjedn\w*|reason with|sweet[ -]talk\w*)", re.I),
 }
 
 
