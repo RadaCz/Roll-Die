@@ -53,8 +53,10 @@ describe('CharacterWizard stepper labels', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /step-by-step wizard/i }));
     fireEvent.click(screen.getByRole('button', { name: /human/i }));
+    expect(screen.getByText('STEP 2 · YOUR PEOPLE')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/i }));
     fireEvent.click(screen.getByRole('button', { name: /fighter/i }));
+    expect(screen.getByText('STEP 3 · YOUR TRAINING')).toBeInTheDocument();
     const progress = document.querySelector('.wizard-progress');
     expect(progress).toBeTruthy();
     expect(progress).toHaveAttribute('aria-label', expect.stringMatching(/of 9/i));

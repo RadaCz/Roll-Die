@@ -410,7 +410,7 @@ export function CharacterWizard({
 
       {step === 1 && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 1 · YOUR PEOPLE')}</p>
+          <p className="eyebrow">{t('STEP 2 · YOUR PEOPLE')}</p>
           <h1 id="wizard-title">{t('Choose a species')}</h1>
           <RaceGrid
             catalog={catalog}
@@ -429,7 +429,7 @@ export function CharacterWizard({
 
       {step === 2 && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 2 · YOUR TRAINING')}</p>
+          <p className="eyebrow">{t('STEP 3 · YOUR TRAINING')}</p>
           <h1 id="wizard-title">{t('Choose a class')}</h1>
           <ClassGrid catalog={catalog} classKey={classKey} setClassKey={setClassKey} t={t} />
           {classKey === 'cleric' && (
@@ -442,7 +442,7 @@ export function CharacterWizard({
 
       {step === 3 && meta && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 3 · YOUR ORIGIN')}</p>
+          <p className="eyebrow">{t('STEP 4 · YOUR ORIGIN')}</p>
           <h1 id="wizard-title">{t('Choose a background')}</h1>
           <div className="selection-grid">
             {playableBackgrounds.map(item => (
@@ -469,7 +469,7 @@ export function CharacterWizard({
 
       {step === 4 && meta && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 4 · ABILITIES')}</p>
+          <p className="eyebrow">{t('STEP 5 · ABILITIES')}</p>
           <h1 id="wizard-title">{t('Assign the standard array')}</h1>
           <p className="wizard-note">{t('Remaining')}: {remainingArrayValues(abilityMap).join(', ') || t('Complete')}</p>
           <div className="selection-grid">
@@ -485,7 +485,7 @@ export function CharacterWizard({
 
       {step === 5 && meta && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 5 · SKILLS')}</p>
+          <p className="eyebrow">{t('STEP 6 · SKILLS')}</p>
           <h1 id="wizard-title">{t('Class skill proficiencies')}</h1>
           <p className="wizard-note">
             {t('Background grants')}: {background?.skill_proficiencies.map(skill => t(skill)).join(', ')}
@@ -530,7 +530,7 @@ export function CharacterWizard({
 
       {step === 6 && meta && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 6 · GEAR')}</p>
+          <p className="eyebrow">{t('STEP 7 · GEAR')}</p>
           <h1 id="wizard-title">{t('Starting equipment')}</h1>
           {classKey === 'fighter' && (
             <fieldset className="option-fieldset">
@@ -565,7 +565,7 @@ export function CharacterWizard({
 
       {step === 7 && meta && spellCaster && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 7 · SPELLS')}</p>
+          <p className="eyebrow">{t('STEP 8 · SPELLS')}</p>
           <h1 id="wizard-title">{t('Cantrips and level-1 magic')}</h1>
           <p className="wizard-note">{t('Combat-modeled spells are ready for fights. Scene utility spells work in specific authored locations; catalogue-only spells are reference until support is added.')}</p>
           <p className="wizard-note" role="status">
@@ -628,7 +628,7 @@ export function CharacterWizard({
 
       {step === 8 && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 8 · IDENTITY')}</p>
+          <p className="eyebrow">{t('STEP 9 · IDENTITY')}</p>
           <h1 id="wizard-title">{t('Name and campaign tone')}</h1>
           {race && characterClass && background && (
             <p className="wizard-note" role="status">
@@ -696,7 +696,7 @@ export function CharacterWizard({
 
       {step === 9 && race && characterClass && background && abilityScores && (
         <div className="wizard-content">
-          <p className="eyebrow">{t('STEP 9 · REVIEW')}</p>
+          <p className="eyebrow">{t('STEP 10 · REVIEW')}</p>
           <h1 id="wizard-title">{t('Meet your adventurer')}</h1>
           <div className="review-card">
             <div className="review-avatar">{name.trim().charAt(0).toUpperCase()}</div>
