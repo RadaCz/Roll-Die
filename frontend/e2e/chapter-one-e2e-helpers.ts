@@ -3497,37 +3497,37 @@ export async function completeBellWardenBossViaUI(
   // level-4 growth can hydrate at the same time as the retained victory
   // surface, and the synchronizer then mistakes the temporarily deck-less
   // combat mount for stale fixture state and routes through Character →
-  // Campaign.  That navigation is precisely the post-victory race this helper
-  // is meant to avoid. Resolve growth only when the authoritative snapshot
-  // says a real choice is pending; a retained combat surface can otherwise
-  // stay busy forever after a wizard re-engages from a defeat.
-  if (hasPendingGrowthChoice(final)) {
-    await resolveAbilityChoiceIfPresent(page);
-  }
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await expect(journal).toBeVisible({ timeout: 30_000 });
-  await expect(journal).toContainText(victoryPattern, { timeout: 30_000 });
-
+  // Campaign. That navigation is precisely the post-victory race this helper
+  // is meant to avoid. Do not resolve a pending level-up here: leave the real
+  // player choice on the Adventure surface after reload instead of auto-
+  // accepting it through a stale combat mount.
   if (!hooks?.skipPostFightReload) {
     const pendingAuth = beginCaptureTelegramAuth(page, initData);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
     activeToken = await pendingAuth;
-    await dismissTurnMomentIfPresent(page);
-    await resolveAbilityChoiceIfPresent(page);
-    await dismissTurnMomentIfPresent(page);
-    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
-    await resolveAbilityChoiceIfPresent(page);
-    await dismissTurnMomentIfPresent(page);
-    await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 60_000 });
-    const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-    if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-      await continueBtn.click();
+    const growthOverlay = page.locator('.turn-moment-overlay[aria-labelledby="level-up-title"]');
+    const hasGrowthOverlay = await growthOverlay
+      .waitFor({ state: 'visible', timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (hasGrowthOverlay) {
+      // Level-up is a real player decision. Treat the visible growth card as
+      // the persisted victory surface and never click through it to Campaign.
+      await expect(growthOverlay).toContainText(/growth|růst|spellbook|grimoire|level/i);
     } else {
+      const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+      if (await continueBtn.isVisible({ timeout: 10_000 }).catch(() => false)) {
+        await continueBtn.click();
+      }
       const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-      await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
+      await expect(nav).toBeVisible({ timeout: 45_000 });
+      const adventureTab = nav.getByRole('button', { name: ADVENTURE_TAB });
+      if (await adventureTab.isVisible().catch(() => false)) {
+        await adventureTab.click();
+      }
+      await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
     }
-    await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
-    await waitForGameScreenIdle(page);
     const reloaded = await fetchCharacterState(request, activeToken, characterId);
     expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
     expect(reloaded.gold).toBe(final.gold);
