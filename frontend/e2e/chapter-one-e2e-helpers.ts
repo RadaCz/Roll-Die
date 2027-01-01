@@ -2488,6 +2488,27 @@ export async function requireEnabledCombatActionId(
   );
 }
 
+/**
+ * A completed combat stream can paint a defeat/victory moment one React turn
+ * after the response closes.  Wait for either player-facing outcome instead of
+ * assuming that the combat surface still exists in that tiny handoff window.
+ */
+export async function waitForCombatSurfaceOrTurnMoment(page: Page): Promise<'surface' | 'moment' | 'fallen'> {
+  const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const screen = page.locator('section.game-screen, section.combat-screen').first();
+  const fallenScreen = page.locator('section.fallen-screen').first();
+  let resolved: 'waiting' | 'surface' | 'moment' | 'fallen' = 'waiting';
+  await expect.poll(async () => {
+    if (await fallenScreen.isVisible().catch(() => false)) resolved = 'fallen';
+    else if (await continueAdventure.isVisible().catch(() => false)) resolved = 'moment';
+    else if (await screen.isVisible().catch(() => false)) resolved = 'surface';
+    else resolved = 'waiting';
+    return resolved;
+  }, { timeout: 8_000, intervals: [50, 100, 250, 500] }).not.toBe('waiting');
+  if ((resolved as string) === 'fallen') return 'fallen';
+  return (resolved as string) === 'moment' ? 'moment' : 'surface';
+}
+
 async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 45_000 });
@@ -2516,8 +2537,7 @@ export async function clickCombatDeckButtonAwaitState(
   actionLabel: string,
   hub?: RegExp,
 ) {
-  const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueAdventure.isVisible().catch(() => false)) {
+  if (await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).isVisible().catch(() => false)) {
     return actionLabel; // caller handles defeat modal
   }
   await waitForCombatDeckReady(page);
@@ -2535,7 +2555,7 @@ export async function clickCombatDeckButtonAwaitState(
   const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
-  if (await continueAdventure.isVisible().catch(() => false)) {
+  if ((await waitForCombatSurfaceOrTurnMoment(page)) !== 'surface') {
     return actionLabel;
   }
   const screen = page.locator('section.game-screen, section.combat-screen').first();
@@ -2571,8 +2591,7 @@ export async function clickCombatActionIdAwaitState(
     label?: string;
   },
 ): Promise<string> {
-  const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueAdventure.isVisible().catch(() => false)) {
+  if (await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).isVisible().catch(() => false)) {
     return actionId;
   }
   let beforeSig: string | undefined;
@@ -2604,7 +2623,7 @@ export async function clickCombatActionIdAwaitState(
   const streamDone = playStreamResponse(page, 25_000);
   await button.click();
   await streamDone;
-  if (await continueAdventure.isVisible().catch(() => false)) {
+  if ((await waitForCombatSurfaceOrTurnMoment(page)) !== 'surface') {
     return actionId;
   }
   const screen = page.locator('section.game-screen, section.combat-screen').first();

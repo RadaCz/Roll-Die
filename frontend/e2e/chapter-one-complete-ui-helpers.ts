@@ -37,6 +37,7 @@ import {
   settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
   waitForCombatDeckReady,
+  waitForCombatSurfaceOrTurnMoment,
   waitForQuestFlag,
   type CharacterSnapshot,
   type JournalEventSnapshot,
@@ -938,6 +939,22 @@ export async function resolveOpenCombatViaUi(
       );
     }
 
+    const combatSurface = await waitForCombatSurfaceOrTurnMoment(page);
+    if (combatSurface === 'fallen') {
+      await reviveIfFallen(request, activeToken, characterId, { mvpDefeatLongRest: false });
+      // The revive endpoint changes authoritative state, but FallenScreen is
+      // still the mounted player surface until the normal Character → Campaign
+      // hydration runs. Re-enter through that path before polling combat again.
+      await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId);
+      continue;
+    }
+    if (combatSurface === 'moment') {
+      // The combat stream can finish with defeat/victory before React mounts
+      // the outcome card. Let the normal modal path acknowledge it, then read
+      // the authoritative character state on the next loop iteration.
+      await dismissTurnMomentIfPresent(page);
+      continue;
+    }
     await expect(page.locator('section.game-screen, section.combat-screen').first())
       .not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
     const state = await fetchCharacterState(request, activeToken, characterId);
