@@ -168,8 +168,8 @@ _FENCE_LINE_RE = re.compile(
     r"(?:nib|him|ho).{0,56}(?:fence\s*line|market\s*fence|fence\s*gossip|runner\s*gossip)|"
     r"(?:fence\s*line|market\s*fence|runner\s*gossip).{0,48}(?:nib|gossip|rumou?r)|"
     r"talk to nib about the market fence line|"
-    r"(?:nib\w*|niba|nibovi|nibem).{0,80}(?:plot\w*|drb\w*|šept\w*|sept\w*|poutnick\w*|běž\w*)|"
-    r"(?:plot\w*|drb\w*|šept\w*|sept\w*|poutnick\w*).{0,80}(?:nib\w*|niba|nibovi|nibem)",
+    r"(?:nib\w*|niba|nibovi|nibem).{0,80}(?:plot\w*|drb\w*|šept\w*|sept\w*)|"
+    r"(?:plot\w*|drb\w*|šept\w*|sept\w*).{0,80}(?:nib\w*|niba|nibovi|nibem)",
     re.I,
 )
 
