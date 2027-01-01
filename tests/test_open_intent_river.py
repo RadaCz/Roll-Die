@@ -106,6 +106,24 @@ def test_czech_silt_heart_attack_variants_bind_to_fight_intent(phrase):
     assert proposal.needs_clarification is False
 
 
+def test_negated_silt_heart_attack_clarifies_without_binding_to_fight():
+    _, hero = _hero_at_river(
+        echo_ward_complete=True,
+        waterway_silt_heart_named=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    proposal = river_open_intent_proposal(
+        "Nechci zaútočit na vlnu siltového srdce.",
+        build_scene_package(hero),
+        language="cs",
+    )
+
+    assert proposal is not None
+    assert proposal.interaction_id is None
+    assert proposal.needs_clarification
+
+
 def test_lite_maps_inspect_when_chain_available():
     _, hero = _hero_at_river()
     pkg = build_scene_package(hero)

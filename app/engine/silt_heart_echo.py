@@ -226,6 +226,29 @@ def try_silt_heart_echo(
     folded = _folded(action)
     if not _listenish(folded) and not _fightish(folded):
         return None
+    if _fightish(folded):
+        # A refusal is a player statement, not consent to start story combat.
+        # Keep this guard in the engine as well as Open Intent: typed actions can
+        # reach the resolver without a location-specific proposal.
+        from .intent import _negated
+
+        if _negated(
+            folded,
+            (
+                "attack",
+                "fight",
+                "strike",
+                "cut",
+                "steel",
+                "zaútoč",
+                "zautoc",
+                "bojuj",
+                "boju",
+                "udeř",
+                "uder",
+            ),
+        ):
+            return None
     if _fightish(folded) and re.search(r"\b(pay|bribe|negotiate|recover)\b", folded):
         return None
 

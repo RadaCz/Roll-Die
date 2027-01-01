@@ -171,7 +171,8 @@ _AMBIGUOUS_RE = re.compile(
 
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:inspect|prohléd|secure|zajisti|balance|cross|use|použij|touch|sahat)",
+    r"(?:inspect|prohléd|secure|zajisti|balance|cross|use|použij|touch|sahat|"
+    r"attack|fight|strike|cut|steel|zaútoč|zautoc|boju\w*|udeř|uder)",
     re.I,
 )
 

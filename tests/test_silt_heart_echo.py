@@ -262,6 +262,20 @@ def test_czech_attack_free_text_is_not_swallowed_by_silt_listen_subject():
     assert "Perception check" not in joined
 
 
+def test_negated_silt_heart_attack_does_not_start_story_combat():
+    game = GameEngine(random.Random(9))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_fought"] = True
+
+    result, monster = game.resolve_action(hero, "Nechci zaútočit na vlnu siltového srdce.", None)
+
+    assert monster is None
+    assert not hero.in_combat
+    assert not hero.quest_flags.get("silt_heart_echo_fight_engaged")
+    assert result.state_changed is False
+
+
 def test_silt_heart_echo_aftermath_at_shrine_and_market():
     from app.campaign_facts import record_fact_for_quest_flag
 
