@@ -60,6 +60,22 @@ test('Echo charm payoff: seed → pilgrim chain → Quest chronicle', async ({ p
   const afterReturn = await fetchCharacterState(request, token, characterId);
   expect(afterReturn.location).toMatch(/Sunken Corridor|Potopen/i);
 
+  const deeperPulse = playStreamResponse(page);
+  await page.getByRole('textbox').fill('ask Mara about the deeper pulse under the ferry stones');
+  await page.getByRole('textbox').press('Enter');
+  await deeperPulse;
+  await waitForAdventureComposerReady(page);
+  const afterMara = await fetchCharacterState(request, token, characterId);
+  expect(afterMara.quest_flags?.waterway_silt_heart_named).toBeTruthy();
+
+  const returnToRiver = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Underground River');
+  await page.getByRole('textbox').press('Enter');
+  await returnToRiver;
+  await waitForAdventureComposerReady(page);
+  const atRiver = await fetchCharacterState(request, token, characterId);
+  expect(atRiver.location).toMatch(/Underground River|Podzem/i);
+
   const done = await fetchCharacterState(request, token, characterId);
   expect(done.quest_flags?.mara_pilgrim_pier_tip).toBeTruthy();
 
