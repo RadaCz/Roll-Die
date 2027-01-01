@@ -214,6 +214,34 @@ describe('first fight reaction guide', () => {
 });
 
 describe('AC16-4 result card layers', () => {
+  it('shows the latest movement story instead of leaving the encounter intro stale', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'travel to The Vault of Echoes',
+        result: 'The descent opens.\n\nAn enemy appears: Kobold skirmisher (5 HP).',
+        created_at: new Date().toISOString(),
+        resolution: { beats: [{ kind: 'attack', actor: 'enemy', outcome: 'miss' }] },
+      },
+      {
+        id: 2,
+        action: 'advance 15 ft',
+        result: 'You advance 15 ft — now 45 ft from Kobold skirmisher. Movement remaining: 15 ft.',
+        created_at: new Date().toISOString(),
+        resolution: {
+          beats: [{ kind: 'movement', actor: 'hero', distance_ft: { from: 60, to: 45 } }],
+        },
+      },
+    ];
+
+    render(<CombatMoment character={fighter} events={events} busy={false} />);
+
+    const story = screen.getByText('Story').closest('article');
+    expect(story).not.toBeNull();
+    expect(story).toHaveTextContent(/Přiblížíš se o 15 stop|Přiblížíš se/);
+    expect(story).not.toHaveTextContent(/The descent opens|An enemy appears/);
+  });
+
   it('keeps the combat story in Czech when engine facts arrive as one mixed block', () => {
     const events: JournalEvent[] = [
       {

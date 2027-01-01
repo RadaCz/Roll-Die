@@ -539,6 +539,29 @@ describe('combatActions', () => {
     expect(lastCombatBeat(events)?.action).toMatch(/attack/);
   });
 
+  it('lets the latest movement resolution replace the stale encounter story beat', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        character_id: '1',
+        action: 'travel to The Vault of Echoes',
+        result: 'New discovery: The vault descent opens.\n\nAn enemy appears: Kobold skirmisher (5 HP).',
+        created_at: new Date().toISOString(),
+        resolution: { beats: [{ kind: 'attack', actor: 'enemy', outcome: 'miss' }] },
+      },
+      {
+        id: 2,
+        character_id: '1',
+        action: 'advance 15 ft',
+        result: 'You advance 15 ft — now 45 ft from Kobold skirmisher. Movement remaining: 15 ft.',
+        created_at: new Date().toISOString(),
+        resolution: { beats: [{ kind: 'movement', actor: 'hero' }] },
+      },
+    ];
+
+    expect(lastCombatBeat(events)?.action).toBe('advance 15 ft');
+  });
+
   it('keeps last player resolution beat after foe counterattack', () => {
     const events: JournalEvent[] = [
       {

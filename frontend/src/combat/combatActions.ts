@@ -695,10 +695,25 @@ export function buildCombatActions(
 
 export function lastCombatBeat(events: JournalEvent[]): JournalEvent | null {
   if (!events.length) return null;
+  const combatResolutionKinds = new Set([
+    'attack',
+    'damage',
+    'defend',
+    'disengage',
+    'flee',
+    'healing',
+    'movement',
+    'reaction',
+    'saving_throw',
+    'spell_damage',
+    'spell_effect',
+    'spell_utility',
+  ]);
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     const blob = `${event.action} ${event.result}`.toLowerCase();
     const beats = event.resolution?.beats;
+    const combatResolutionBeat = beats?.some(beat => combatResolutionKinds.has(String(beat.kind)));
     const enemyCombatBeat = beats?.some(
       beat =>
         beat.actor === 'enemy'
@@ -706,6 +721,7 @@ export function lastCombatBeat(events: JournalEvent[]): JournalEvent | null {
     );
     // A new encounter is the fight she is in, even when an older swing is still in the log.
     if (blob.includes('an enemy appears:')) return event;
+    if (combatResolutionBeat) return event;
     if (
       enemyCombatBeat
       || /^(attack|defend|flee|cast|use potion)/i.test(event.action)
