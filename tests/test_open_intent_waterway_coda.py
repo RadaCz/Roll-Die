@@ -265,6 +265,42 @@ def test_common_czech_breach_resolution_phrases_bind_live_chips(phrase, interact
     assert not proposal.needs_clarification
 
 
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "řeknu Caldusovi, že koboldí tunel utichl",
+        "ohlásím Caldusovi utišení průlomu u přívozu",
+        "řeknu Caldusovi o tom, že přívoz je bezpečný",
+        "promluvím s Caldusem o klidném přívozu",
+    ],
+)
+def test_common_czech_breach_report_phrases_bind_the_return_chip(phrase):
+    hero = _hero_at(
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.report_silt_breach_quelled"
+    assert not proposal.needs_clarification
+
+
+def test_common_czech_ferry_watch_phrase_binds_the_next_river_chip():
+    hero = _hero_at(
+        waterway_market_gossip_sealed=True,
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+    )
+    hero.location = "The Underground River"
+    proposal = lite_interpret(
+        "ohlídám přechod pro poutníky", build_scene_package(hero), language="cs"
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "river.quiet_ferry_watch"
+    assert not proposal.needs_clarification
+
+
 def test_ferry_breach_resolution_promotes_report_back_to_caldus():
     """After the nest sleeps, the route home and shrine report stay primary."""
     hero = _hero_at(
@@ -557,3 +593,28 @@ def test_market_rumormonger_wizard_paraphrase():
     assert proposal is not None
     assert proposal.interaction_id == "market.sting_ferry_rumormonger"
     assert not proposal.narrative_only
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "proplížím se kolem šiřitele drbů a použiju mastnotu z řetězu",
+        "zastraším šiřitele drápových drbů u Nibova plotu",
+        "odhalím prodavače falešných drápů poutníkům",
+        "dokážu, že drápy z přívozu jsou falešné",
+    ],
+)
+def test_common_czech_rumormonger_phrases_bind_the_market_chip(phrase):
+    _game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.character_class = "rogue"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    proposal = lite_interpret(phrase, build_scene_package(hero), language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == "market.sting_ferry_rumormonger"
+    assert not proposal.needs_clarification
+    assert proposal.normalized_action == phrase

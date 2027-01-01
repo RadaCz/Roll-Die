@@ -573,6 +573,69 @@ def test_common_czech_breach_resolutions_reach_the_authoritative_engine(
         assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
 
 
+@pytest.mark.parametrize(
+    "action",
+    [
+        "řeknu Caldusovi, že koboldí tunel utichl",
+        "ohlásím Caldusovi utišení průlomu u přívozu",
+        "řeknu Caldusovi o tom, že přívoz je bezpečný",
+        "promluvím s Caldusem o klidném přívozu",
+    ],
+)
+def test_common_czech_breach_report_phrases_reach_the_engine(action):
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=False,
+    )
+    hero.location = "The Shrine of the Forgotten"
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_BREACH_REPORTED)
+
+
+def test_common_czech_ferry_watch_phrase_reaches_the_engine():
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+    )
+    hero.location = "The Underground River"
+    result, monster = game.resolve_action(hero, "ohlídám přechod pro poutníky", None)
+    assert monster is None
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_FERRY_STANDING)
+
+
+@pytest.mark.parametrize(
+    "action,expected_skill",
+    [
+        ("proplížím se kolem šiřitele drbů a použiju mastnotu z řetězu", "Stealth"),
+        ("zastraším šiřitele drápových drbů u Nibova plotu", "Intimidation"),
+        ("odhalím prodavače falešných drápů poutníkům", "Persuasion"),
+        ("dokážu, že drápy z přívozu jsou falešné", "Investigation"),
+    ],
+)
+def test_common_czech_rumormonger_phrases_reach_the_engine(monkeypatch, action, expected_skill):
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_complete=True,
+        waterway_silt_breach_reported_caldus=True,
+        waterway_ferry_quiet_standing_acknowledged=True,
+    )
+    hero.location = "The Goblin Market"
+
+    def _sting_check(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        assert skill == expected_skill
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _sting_check.__get__(game, GameEngine))
+    result, monster = game.resolve_action(hero, action, None)
+    assert monster is None
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_RUMORMONGER_STUNG)
+
+
 def test_rogue_hide_listen_at_ferry_routes_to_stealth_scout_not_combat_hide(monkeypatch):
     """Hide phrasing must not hit Cunning Action Hide while the ferry scout arc is active."""
     game, hero = _post_gossip_hero(waterway_silt_breach_known=True)

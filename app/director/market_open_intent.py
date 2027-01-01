@@ -59,10 +59,16 @@ _NIB_HONOR_PROOF_CHIP_FOLDED = frozenset(
 )
 
 _RUMORMONGER_RE = re.compile(
-    r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b|"
-    r"\b(sting|expose|confront|catch|unmask|intimidate|prove|odhal|chyt)\b.{0,48}"
-    r"\b(rumor|gossip|claw|ferry|grease|hawker|pomlouva\w*|drb)\b|"
-    r"\b(grease|chain scrape|third link|claw grease)\b.{0,40}\b(rumor|hawker|seller|fence|market)\b",
+    r"\b(rumormonger\w*|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw|"
+    r"šiřitel\w*|siritel\w*|překupník\w*|prekupnik\w*|pomlouva\w*)\b|"
+    r"\b(sting\w*|expose\w*|confront\w*|catch\w*|unmask\w*|intimidat\w*|prove\w*|odhal\w*|"
+    r"chyt\w*|zastraš\w*|zastras\w*|prokáž\w*|prokaz\w*|dokáž\w*|dokaz\w*|přistih\w*|"
+    r"pristih\w*|proplíž\w*|propliz\w*)\b.{0,80}"
+    r"\b(rumor\w*|gossip\w*|claw\w*|ferry\w*|grease\w*|hawker\w*|pomlouva\w*|drb\w*|"
+    r"dráp\w*|drap\w*|přívoz\w*|privoz\w*|mast\w*|řetěz\w*|retez\w*|plot\w*|pověst\w*|"
+    r"povest\w*|falešn\w*|falesn\w*|poutnick\w*|poutnik\w*)\b|"
+    r"\b(grease|chain scrape|third link|claw grease|mast\w*|řetěz\w*|retez\w*)\b.{0,48}"
+    r"\b(rumor\w*|hawker\w*|seller\w*|fence\w*|market\w*|drb\w*|plot\w*)\b",
     re.I,
 )
 
@@ -215,7 +221,9 @@ _TALK_NIB_RE = re.compile(
     r"(?:talk|speak|mluv|promluv|pozdrav).{0,24}nib|"
     r"(?:ask|zept).{0,24}nib(?!.{0,48}"
     r"(?:bell|zvon|ledger|doklad|pilgrim|poutnick|charity|milodar|favor|"
-    r"iou|úpis|upis|wash|vypr|coin|minc|slip|lístek|listek|fence|prkno))",
+    r"iou|úpis|upis|wash|vypr|coin|minc|slip|lístek|listek|fence|prkno|plot|"
+    r"drb|dráp|drap|šiř|sir|rumor|gossip|pomlouva|přívoz|privoz|řetěz|retez|"
+    r"zastraš|zastras|odhal|chyť|chyt))",
     re.I,
 )
 
@@ -469,6 +477,10 @@ def classify_market_approach(text: str) -> str | None:
         hits = [h for h in hits if h != "search_fence_chalk"]
     if "invent_brass_scheme" in hits and "sting_rumormonger" in hits:
         hits = [h for h in hits if h != "sting_rumormonger"]
+    # A rumormonger sting may mention Nib's plot/fence; it is still the active
+    # aftermath action, not a second fence-line report.
+    if "sting_rumormonger" in hits and "waterway_fence_line" in hits:
+        hits = [h for h in hits if h != "waterway_fence_line"]
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
     if "search_fence_chalk" in hits and "search_runner" in hits:
@@ -882,6 +894,10 @@ def market_open_intent_proposal(
     action_text = row.get("suggested_action_text") or text.strip()
     if approach == "search_fence_chalk" and text.strip():
         # Keep mark, Guidance, tools, and pry wording so the engine can check them.
+        action_text = text.strip()
+    if approach == "sting_rumormonger" and text.strip():
+        # The class-shaped chip is a suggestion; preserve a typed approach so
+        # the engine can resolve the player's actual skill and consequence.
         action_text = text.strip()
     return StructuredActionProposal(
         interaction_id=interaction_id,

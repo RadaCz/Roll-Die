@@ -170,6 +170,11 @@ def _proposal_from_hits(
     player = text.strip()
     suggested = row.get("suggested_action_text") or ""
     action = suggested or player
+    # A class-shaped chip is only a suggestion. Preserve a player's explicit
+    # rumormonger approach so the engine can resolve Stealth, Intimidation,
+    # Persuasion, or Investigation from what they actually typed.
+    if iid == "market.sting_ferry_rumormonger" and player:
+        action = player
     if (
         iid == "river.scout_silt_breach"
         and player

@@ -1470,7 +1470,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.report_silt_breach_quelled",
         (
             re.compile(
-                r"caldus.{0,48}(?:quell|quiet|hush|breach|ferry|kobold|silt|tunnel|report)",
+                r"caldus\w*.{0,80}(?:quell\w*|quiet\w*|hush\w*|breach\w*|ferry\w*|kobold\w*|silt\w*|"
+                r"tunnel\w*|report\w*|utich\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*|ohlás\w*|ohlas\w*|"
+                r"hlás\w*|hlas\w*|bezpeč\w*|bezpec\w*|klid\w*|tich\w*|průlom\w*|prulom\w*|"
+                r"přívoz\w*|privoz\w*|řetěz\w*|retez\w*|dráp\w*|drap\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:quell\w*|quiet\w*|hush\w*|breach\w*|ferry\w*|kobold\w*|silt\w*|tunnel\w*|"
+                r"report\w*|utich\w*|ztiš\w*|ztis\w*|utiš\w*|utis\w*|ohlás\w*|ohlas\w*|hlás\w*|"
+                r"hlas\w*|bezpeč\w*|bezpec\w*|klid\w*|tich\w*|průlom\w*|prulom\w*|přívoz\w*|"
+                r"privoz\w*|řetěz\w*|retez\w*|dráp\w*|drap\w*).{0,80}caldus\w*",
                 re.I,
             ),
             re.compile(r"tell caldus (?:how )?you quelled the ferry silt breach", re.I),
@@ -1614,9 +1624,26 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "market.sting_ferry_rumormonger",
         (
-            re.compile(r"sting.{0,40}(?:rumormonger|rumor hawker|claw rumor)", re.I),
-            re.compile(r"(?:confront|expose|catch).{0,40}(?:rumor|claw|grease).{0,32}(?:hawker|fence|nib)", re.I),
-            re.compile(r"claw grease.{0,32}(?:rumor|hawker|fence)", re.I),
+            re.compile(r"sting\w*.{0,64}(?:rumormonger\w*|rumor hawker|claw rumor)", re.I),
+            re.compile(
+                r"(?:confront\w*|expose\w*|catch\w*|unmask\w*|odhal\w*|chyt\w*|chyť\w*|"
+                r"zastraš\w*|zastras\w*|prokáž\w*|prokaz\w*|dokáž\w*|dokaz\w*|přistih\w*|"
+                r"pristih\w*|proplíž\w*|propliz\w*).{0,80}"
+                r"(?:rumor\w*|gossip\w*|claw\w*|grease\w*|hawker\w*|fence\w*|nib\w*|"
+                r"drb\w*|dráp\w*|drap\w*|přívoz\w*|privoz\w*|mast\w*|řetěz\w*|retez\w*|"
+                r"plot\w*|šiř\w*|sir\w*|překup\w*|prekup\w*|pověst\w*|povest\w*|falešn\w*|falesn\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:rumor\w*|gossip\w*|claw\w*|grease\w*|hawker\w*|fence\w*|nib\w*|drb\w*|"
+                r"dráp\w*|drap\w*|přívoz\w*|privoz\w*|mast\w*|řetěz\w*|retez\w*|plot\w*|"
+                r"šiř\w*|sir\w*|překup\w*|prekup\w*|pověst\w*|povest\w*|falešn\w*|falesn\w*)"
+                r".{0,80}(?:confront\w*|expose\w*|catch\w*|unmask\w*|odhal\w*|chyt\w*|chyť\w*|"
+                r"zastraš\w*|zastras\w*|prokáž\w*|prokaz\w*|dokáž\w*|dokaz\w*|přistih\w*|"
+                r"pristih\w*|proplíž\w*|propliz\w*)",
+                re.I,
+            ),
+            re.compile(r"claw grease.{0,48}(?:rumor|hawker|fence|drb|plot)", re.I),
         ),
     ),
     (

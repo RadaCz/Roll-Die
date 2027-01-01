@@ -318,13 +318,20 @@ def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -
     level = int(character.level or 1)
     if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded):
         skill, dc = "Deception", 12 if level >= 5 else 14
-    elif re.search(r"\b(sneak|stealth|shadow|plíž|pliz|schovat)\b", folded):
+    elif re.search(
+        r"\b(sneak\w*|stealth\w*|shadow\w*|plíž\w*|pliz\w*|proplíž\w*|propliz\w*|schovat\w*)\b",
+        folded,
+    ):
         skill, dc = "Stealth", 12 if level >= 5 else 14
-    elif re.search(r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b", folded):
+    elif re.search(
+        r"\b(persuade\w*|bless\w*|pilgrims?\w*|expose\w*|odhal\w*|pojmenu\w*|přesvědč\w*|"
+        r"presvedc\w*|poutník\w*|poutnik\w*)\b",
+        folded,
+    ):
         skill, dc = "Persuasion", 13
     elif re.search(r"\b(insight|notice|read|vním|pozor|odhad)\b", folded):
         skill, dc = "Insight", 13
-    elif re.search(r"\b(intimidat|threat|press|zastraš|zastras)\w*\b", folded):
+    elif re.search(r"\b(intimidat\w*|threat\w*|press\w*|zastraš\w*|zastras\w*)\b", folded):
         skill, dc = "Intimidation", 13
     else:
         skill, dc = "Investigation", 14
@@ -335,18 +342,26 @@ def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -
 
 def _is_rumormonger_action(folded: str) -> bool:
     if re.search(
-        r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b",
+        r"\b(rumormonger\w*|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw|"
+        r"šiřitel\w*|siritel\w*|překupník\w*|prekupnik\w*|pomlouva\w*)\b",
         folded,
     ):
         return True
-    if re.search(r"\b(sting|expose|confront|catch|unmask|odhal|chyt)\b", folded) and re.search(
-        r"\b(rumor|gossip|chalk|claw|ferry|grease|hawker|fence|nib)\b",
+    if re.search(
+        r"\b(sting\w*|expose\w*|confront\w*|catch\w*|unmask\w*|odhal\w*|chyt\w*|chyť\w*|"
+        r"zastraš\w*|zastras\w*|prokáž\w*|prokaz\w*|dokáž\w*|dokaz\w*|přistih\w*|"
+        r"pristih\w*|proplíž\w*|propliz\w*)\b",
+        folded,
+    ) and re.search(
+        r"\b(rumor\w*|gossip\w*|chalk\w*|claw\w*|ferry\w*|grease\w*|hawker\w*|fence\w*|nib\w*|"
+        r"drb\w*|dráp\w*|drap\w*|přívoz\w*|privoz\w*|mast\w*|řetěz\w*|retez\w*|plot\w*|"
+        r"pověst\w*|povest\w*|falešn\w*|falesn\w*)\b",
         folded,
     ):
         return True
     return bool(
-        re.search(r"\b(grease|chain scrape|third link|claw grease)\b", folded)
-        and re.search(r"\b(rumor|hawker|seller|fence|nib|market)\b", folded)
+        re.search(r"\b(grease|chain scrape|third link|claw grease|mast\w*|řetěz\w*|retez\w*)\b", folded)
+        and re.search(r"\b(rumor\w*|hawker\w*|seller\w*|fence\w*|nib\w*|market\w*|drb\w*|plot\w*)\b", folded)
     )
 
 
@@ -414,7 +429,11 @@ def try_report_silt_breach_at_caldus(
     if "caldus" not in folded:
         return None
     if not re.search(
-        r"\b(breach|ferry|kobold|silt|quell|quiet|hush|tunnel|report|crossing|chain|nest|claw)\b",
+        r"\b(?:breach\w*|ferry\w*|kobold\w*|silt\w*|quell\w*|quiet\w*|hush\w*|tunnel\w*|"
+        r"report\w*|crossing\w*|chain\w*|nest\w*|claw\w*|utich\w*|ztiš\w*|ztis\w*|"
+        r"utiš\w*|utis\w*|ohlás\w*|ohlas\w*|hlás\w*|hlas\w*|bezpeč\w*|bezpec\w*|"
+        r"klid\w*|tich\w*|průlom\w*|prulom\w*|přívoz\w*|privoz\w*|řetěz\w*|retez\w*|"
+        r"dráp\w*|drap\w*)\b",
         folded,
     ):
         return None
@@ -449,7 +468,9 @@ def try_quiet_ferry_standing(
         return None
     folded = _folded(action)
     if not re.search(
-        r"\b(watch|guard|stand|patrol|keep|vigil|hlíd|hlid|střež|strez|crossing|ferry|chain)\b",
+        r"\b(watch\w*|guard\w*|stand\w*|patrol\w*|keep\w*|vigil\w*|hlíd\w*|hlid\w*|"
+        r"střež\w*|strez\w*|ohlíd\w*|ohlid\w*|pohlíd\w*|pohlid\w*|drž\w*|drz\w*|"
+        r"crossing\w*|ferry\w*|chain\w*|přechod\w*|prechod\w*|poutník\w*|poutnik\w*)\b",
         folded,
     ):
         return None

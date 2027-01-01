@@ -39,8 +39,9 @@ _POST_BRASS_BUYER_READ = "river.post_brass_buyer_read"
 
 _QUIET_FERRY_RE = re.compile(
     r"(?:stand|keep|hold|guard|watch|hlíd|hlid|střež|strez|post).{0,40}"
-    r"(?:ferry|crossing|chain|přívoz|privoz|quiet|tich)|"
-    r"(?:quiet|tich\w*).{0,32}(?:ferry|crossing|watch|hlíd|hlid|přívoz|privoz)",
+    r"(?:ferry|crossing|chain|přívoz|privoz|přechod\w*|prechod\w*|poutnick\w*|poutnik\w*|quiet|tich)|"
+    r"(?:quiet|tich\w*).{0,32}(?:ferry|crossing|watch|hlíd|hlid|střež|strez|přívoz|privoz|"
+    r"přechod\w*|prechod\w*|poutnick\w*|poutnik\w*)",
     re.I,
 )
 
