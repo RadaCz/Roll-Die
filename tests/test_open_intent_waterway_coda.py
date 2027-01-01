@@ -89,6 +89,17 @@ def test_waterway_coda_promotes_the_next_playable_chip():
     assert market["market.collect_silt_ledger_hush"]["priority"] > market["market.speak_nib"]["priority"]
 
 
+def test_ferry_breach_naming_owns_primary_caldus_chip():
+    """After gossip is sealed, the ferry-threat handoff must beat generic talk."""
+    hero = _hero_at(waterway_market_gossip_sealed=True)
+    hero.location = "The Shrine of the Forgotten"
+    pkg = build_scene_package(hero)
+    by_id = {row["interaction_id"]: row for row in pkg["ui_suggestions"]}
+
+    assert by_id["shrine.ask_silt_breach_threat"]["priority"] == 100
+    assert "shrine.speak_caldus" not in by_id
+
+
 def test_shrine_gossip_seal_typed_send():
     hero = _hero_at(
         waterway_river_ledger_closed=True,
