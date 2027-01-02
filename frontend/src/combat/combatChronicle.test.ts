@@ -62,6 +62,18 @@ describe('combat chronicle (Průběh boje)', () => {
     expect(chronicleEntryLabel(retreat, 'en')).toBe('Retreat');
   });
 
+  it('localizes natural Czech defense and escape in the combat chronicle', () => {
+    const defend = mk(8, 'bráním se');
+    const flee = mk(9, 'uteču z boje');
+
+    expect(isCombatJournalEvent(defend)).toBe(true);
+    expect(isCombatJournalEvent(flee)).toBe(true);
+    expect(chronicleEntryLabel(defend, 'cs')).toBe('Obrana');
+    expect(chronicleEntryLabel(flee, 'cs')).toBe('Útěk');
+    expect(chronicleEntryLabel(defend, 'en')).toBe('Defend');
+    expect(chronicleEntryLabel(flee, 'en')).toBe('Flee');
+  });
+
   it('summarizes prior combined turns from the hero beat focus', () => {
     const event: JournalEvent = {
       id: 5,

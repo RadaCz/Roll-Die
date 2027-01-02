@@ -5,6 +5,8 @@ import type { Locale } from '../i18n';
 
 const ADVANCE_ACTION = /^(?:advance|move\s+closer|p(?:ři|ri)bl(?:i|í)ž|přistoup|pribliz|j(?:du|deme)\s+bl[ií]ž)/i;
 const RETREAT_ACTION = /^(?:retreat|step\s+back|move\s+back|ustup|ustoup|couv|j(?:du|deme)\s+zp[eě]t)/i;
+const FLEE_ACTION = /^(?:flee|run\s+away|ut[eéě]k|ut[eéě]c|ut[eě]č|ut[ií]k|prch|unik|zdrh)/i;
+const DEFEND_ACTION = /^(?:defend|brace|on\s+guard|guard\s+up|uh[ny]|uhýb|uhyb|obran|br[aá]n|kry(?:j|t))/i;
 
 function isAdvanceAction(action: string): boolean {
   return ADVANCE_ACTION.test(action.trim());
@@ -14,6 +16,14 @@ function isRetreatAction(action: string): boolean {
   return RETREAT_ACTION.test(action.trim());
 }
 
+function isFleeAction(action: string): boolean {
+  return FLEE_ACTION.test(action.trim());
+}
+
+function isDefendAction(action: string): boolean {
+  return DEFEND_ACTION.test(action.trim());
+}
+
 export function isCombatJournalEvent(event: JournalEvent): boolean {
   if (hasCombatResolutionBeats(event)) return true;
   const blob = `${event.action} ${event.result}`.toLowerCase();
@@ -21,6 +31,8 @@ export function isCombatJournalEvent(event: JournalEvent): boolean {
     /^(attack|defend|flee|cast|use potion|disengage|end turn)/i.test(event.action.trim())
     || isAdvanceAction(event.action)
     || isRetreatAction(event.action)
+    || isFleeAction(event.action)
+    || isDefendAction(event.action)
     || /attack roll|damage|initiative|saving throw|hit\.|miss\.|an enemy appears/i.test(blob)
   );
 }
@@ -41,8 +53,8 @@ export function chronicleEntryLabel(event: JournalEvent, locale: Locale): string
   const action = event.action.trim();
   if (locale === 'cs') {
     if (/^attack/i.test(action)) return 'Útok';
-    if (/^defend/i.test(action)) return 'Obrana';
-    if (/^flee/i.test(action)) return 'Útěk';
+    if (isDefendAction(action)) return 'Obrana';
+    if (isFleeAction(action)) return 'Útěk';
     if (/^cast/i.test(action)) return 'Kouzlo';
     if (/^use potion/i.test(action)) return 'Lektvar';
     if (isAdvanceAction(action)) return 'Přiblížení';
@@ -51,7 +63,8 @@ export function chronicleEntryLabel(event: JournalEvent, locale: Locale): string
     if (/^end turn/i.test(action)) return 'Konec tahu';
   }
   if (/^attack/i.test(action)) return 'Attack';
-  if (/^defend/i.test(action)) return 'Defend';
+  if (isDefendAction(action)) return 'Defend';
+  if (isFleeAction(action)) return 'Flee';
   if (isAdvanceAction(action)) return 'Advance';
   if (isRetreatAction(action)) return 'Retreat';
   return action.split(/\s+/).slice(0, 2).join(' ');
