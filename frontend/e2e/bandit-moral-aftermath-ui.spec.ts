@@ -46,6 +46,7 @@ test.setTimeout(360_000);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'bandit-moral-aftermath');
 const WIDTHS = [320, 375, 430] as const;
+const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
 type SceneState = CharacterSnapshot & {
   scene_package?: {
@@ -252,7 +253,7 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
     const state = await fetchCharacterState(request, token, characterId);
     return Boolean(state.quest_flags?.mc_helped_bandit);
   }, { timeout: 20_000 }).toBe(true);
-  await expect(page.getByRole('log')).toContainText(/hand over a healing potion|won't forget this/i, {
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(/hand over a healing potion|won't forget this/i, {
     timeout: 15_000,
   });
   const helped = await fetchCharacterState(request, token, characterId);
