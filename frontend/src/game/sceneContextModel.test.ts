@@ -722,7 +722,7 @@ describe('buildSceneContextView', () => {
       actionVerb: 'inspect',
     });
     expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
-    expect(view?.objective?.label).toBe('Explore the Whispering Cellar');
+    expect(view?.objective?.label).toBe('Open the stone panel');
     expect(view?.objective?.hint).toMatch(/stone panel|underground/i);
   });
 
