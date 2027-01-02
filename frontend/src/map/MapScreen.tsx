@@ -229,7 +229,11 @@ export function MapScreen({
             const bY = mapNodeY.get(edge.to);
             if (!a || !b || aY === undefined || bY === undefined) return null;
             const locked = !travelAllowedDestination(edge.to, quests, character)
-              || !travelAllowedDestination(edge.from, quests, character);
+              || !travelAllowedDestination(edge.from, quests, character)
+              || (edge.from === character.location
+                && !travelEligibility(edge.to, character, locations).canTravel)
+              || (edge.to === character.location
+                && !travelEligibility(edge.from, character, locations).canTravel);
             const fromHere = (edge.from === character.location && routesHere.includes(edge.to))
               || (edge.to === character.location && routesHere.includes(edge.from));
             const questNextStepRoute = Boolean(

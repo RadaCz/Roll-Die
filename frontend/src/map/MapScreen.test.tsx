@@ -15,8 +15,13 @@ const hero = {
   name: 'Test',
   location: 'The Whispering Cellar',
   visited_locations: ['The Whispering Cellar'],
+  quest_flags: { cellar_panel_opened: true },
+} as unknown as Character;
+
+const freshHero = {
+  ...hero,
   quest_flags: {},
-} as Character;
+} as unknown as Character;
 
 const pitReadyFlags = {
   bell_quest_accepted: true,
@@ -61,6 +66,14 @@ function renderMap(ui: ReactElement) {
 }
 
 describe('MapScreen', () => {
+  it('shows the sealed cellar passage as a locked route', () => {
+    renderMap(
+      <MapScreen character={freshHero} locations={locations} onTravel={() => undefined} />,
+    );
+    const graph = within(screen.getByRole('region', { name: 'Campaign map' }));
+    expect(graph.getByRole('button', { name: 'The Sunken Corridor · Locked route' })).toBeInTheDocument();
+  });
+
   it('renders current location and reachable route', () => {
     renderMap(
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,

@@ -38,6 +38,13 @@ export interface TravelEligibility {
   reasonKey: string | null;
 }
 
+const CELLAR = 'The Whispering Cellar';
+const CORRIDOR = 'The Sunken Corridor';
+
+function cellarRouteOpen(current: string, destination: string, quests: Record<string, boolean>): boolean {
+  return current !== CELLAR || destination !== CORRIDOR || Boolean(quests.cellar_panel_opened);
+}
+
 export function travelEligibility(
   destination: string,
   character: Character,
@@ -49,6 +56,12 @@ export function travelEligibility(
 
   if (destination === current) {
     return { canTravel: false, reasonKey: 'You are already here.' };
+  }
+  if (!cellarRouteOpen(current, destination, quests)) {
+    return {
+      canTravel: false,
+      reasonKey: 'The stone panel is still sealed. Open the hidden passage before entering the Sunken Corridor.',
+    };
   }
   if (!node?.connections.includes(destination)) {
     return {
@@ -77,7 +90,10 @@ export function engineVisibleConnections(
 ): string[] {
   const node = locations.find(item => item.name === currentLocation);
   if (!node) return [];
-  return node.connections.filter(route => travelAllowedDestination(route, quests, character));
+  return node.connections.filter(route =>
+    cellarRouteOpen(currentLocation, route, quests)
+    && travelAllowedDestination(route, quests, character),
+  );
 }
 
 export function reachableFromCurrent(

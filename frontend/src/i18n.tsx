@@ -2225,6 +2225,8 @@ const cs: Record<string, string> = {
   'Search the area': 'Prohledat okolí',
   'Travel to The Sunken Corridor': 'Cesta do Potopené chodby',
   'Travel to Sunken Corridor': 'Cesta do Potopené chodby',
+  'The stone panel is still sealed. Open the hidden passage before entering the Sunken Corridor.':
+    'Kamenná deska je stále zapečetěná. Otevři skrytý průchod, než vstoupíš do Potopené chodby.',
   'Travel to The Shrine of the Forgotten': 'Cesta ke Svatyni zapomenutých',
   'Travel to Shrine of the Forgotten': 'Cesta ke Svatyni zapomenutých',
   'Travel to The Goblin Market': 'Cesta na Gobliní trh',

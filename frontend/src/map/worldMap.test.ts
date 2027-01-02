@@ -43,6 +43,11 @@ const hero = {
   quest_flags: {},
 } as Character;
 
+const openedHero = {
+  ...hero,
+  quest_flags: { cellar_panel_opened: true },
+} as Character;
+
 describe('buildTravelAction', () => {
   it('uses engine travel wording', () => {
     expect(buildTravelAction('The Sunken Corridor')).toBe('travel to The Sunken Corridor');
@@ -82,7 +87,7 @@ describe('visibleChapterPlaces', () => {
 
 describe('travelEligibility', () => {
   it('allows adjacent open routes', () => {
-    const result = travelEligibility('The Sunken Corridor', hero, locations);
+    const result = travelEligibility('The Sunken Corridor', openedHero, locations);
     expect(result.canTravel).toBe(true);
     expect(buildTravelAction('The Sunken Corridor')).toMatch(/^travel to /);
   });
@@ -106,6 +111,12 @@ describe('travelEligibility', () => {
 
   it('blocks travel when already there', () => {
     expect(travelEligibility('The Whispering Cellar', hero, locations).canTravel).toBe(false);
+  });
+
+  it('keeps the cellar passage sealed until the panel is opened', () => {
+    const result = travelEligibility('The Sunken Corridor', hero, locations);
+    expect(result.canTravel).toBe(false);
+    expect(result.reasonKey).toMatch(/stone panel.*sealed/i);
   });
 });
 
@@ -146,7 +157,8 @@ describe('engineVisibleConnections', () => {
 
 describe('reachableFromCurrent', () => {
   it('lists only open connections from current node', () => {
-    expect(reachableFromCurrent(hero, locations)).toEqual(['The Sunken Corridor']);
+    expect(reachableFromCurrent(hero, locations)).toEqual([]);
+    expect(reachableFromCurrent(openedHero, locations)).toEqual(['The Sunken Corridor']);
   });
 });
 

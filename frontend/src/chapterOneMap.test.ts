@@ -37,8 +37,13 @@ describe('chapterOneMap', () => {
     expect(routeOpen('The Vault of Echoes', { vault_unlocked: true })).toBe(true);
   });
 
-  it('marks the next corridor as adjacent', () => {
-    expect(mapNodeState('The Sunken Corridor', hero, locations)).toBe('adjacent');
+  it('keeps the cellar corridor locked until the panel opens', () => {
+    expect(mapNodeState('The Sunken Corridor', hero, locations)).toBe('locked');
+    const opened = {
+      ...hero,
+      quest_flags: { cellar_panel_opened: true },
+    } as Character;
+    expect(mapNodeState('The Sunken Corridor', opened, locations)).toBe('adjacent');
   });
 
   it('opens the Bell Warden pit for travel once the vault is unlocked (level is boss-only)', () => {

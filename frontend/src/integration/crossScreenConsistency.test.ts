@@ -48,8 +48,12 @@ describe('cross-screen quest consistency', () => {
 
   it('Map travel uses the same action pipeline wording as Play chips', () => {
     const destination = 'The Sunken Corridor';
+    const openedHero = {
+      ...newHero,
+      quest_flags: { cellar_panel_opened: true },
+    } as Character;
     expect(buildTravelAction(destination)).toBe(`travel to ${destination}`);
-    expect(travelEligibility(destination, newHero, locations).canTravel).toBe(true);
+    expect(travelEligibility(destination, openedHero, locations).canTravel).toBe(true);
   });
 
   it('Overview matches engine crate-seal report hint on broken_moon step', () => {

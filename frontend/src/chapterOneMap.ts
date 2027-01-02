@@ -64,6 +64,19 @@ function shortPlace(place: string): string {
   return place.startsWith('The ') ? place.slice(4) : place;
 }
 
+const CELLAR = 'The Whispering Cellar';
+const CORRIDOR = 'The Sunken Corridor';
+
+/** The cellar edge is physically sealed until the panel puzzle is resolved. */
+function routeVisibleFrom(
+  place: string,
+  route: string,
+  quests: Record<string, boolean>,
+): boolean {
+  if (place === CELLAR && route === CORRIDOR && !quests.cellar_panel_opened) return false;
+  return travelAllowedDestination(route, quests);
+}
+
 /** Next legal travel stop on the shortest open route — mirrors backend `_first_hop_toward`. */
 export function firstHopToward(
   start: string,
@@ -75,7 +88,7 @@ export function firstHopToward(
 
   const visible = (place: string) => {
     const routes = (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route =>
-      travelAllowedDestination(route, quests),
+      routeVisibleFrom(place, route, quests),
     );
     if (
       place === 'The Forgotten Crypt'
@@ -122,7 +135,7 @@ export function hopDistance(
   if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
 
   const visible = (place: string) =>
-    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => routeVisibleFrom(place, route, quests));
 
   const queue: string[] = [start];
   const dist = new Map<string, number>([[start, 0]]);
@@ -302,6 +315,9 @@ export function mapLockReason(
   quests: Record<string, boolean>,
   character?: TravelGateReader,
 ): string | null {
+  if (character?.location === CELLAR && route === CORRIDOR && !quests.cellar_panel_opened) {
+    return 'The stone panel is still sealed. Open the hidden passage before entering the Sunken Corridor.';
+  }
   const fromPackage = travelGateFromPackage(character, route);
   if (fromPackage) {
     return fromPackage.lockReason;
@@ -371,6 +387,10 @@ export function mapNodeState(
 
   if (place === current) return 'current';
   if (!CHAPTER_ONE_LAYOUT[place]) return 'hidden';
+
+  if (current === CELLAR && place === CORRIDOR && !quests.cellar_panel_opened) {
+    return visited.has(current) ? 'locked' : 'hidden';
+  }
 
   const isVaultRoute = place === 'The Vault of Echoes' || place === BELL_WARDEN_PIT;
   if (isVaultRoute && !routeOpen(place, quests, character)) {
