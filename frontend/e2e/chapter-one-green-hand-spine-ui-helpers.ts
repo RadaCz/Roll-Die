@@ -359,7 +359,14 @@ export async function playGreenHandCampaignSpineToEchoAccept(
         await submitNaturalAction('pay Sera crate hush gold');
       }
     } else {
-      await clickSkillChipHarness(
+      // Wharf investigation is a one-shot check. Pin the deterministic
+      // proof attempt before clicking it; a failed natural probe correctly
+      // removes this chip from the authoritative catalog.
+      await clickOneShotSkillChip(
+        page,
+        request,
+        token,
+        characterId,
         /Investigate crate|Investigate|Vyšetři|crate seals/i,
         crateSealsExposed,
         120_000,
@@ -507,7 +514,13 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     if (natural) {
       await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
     } else {
-      await clickSkillChipHarness(
+      // River seal recovery is one-shot as well: spend the harness pin on the
+      // only attempt instead of probing naturally and losing the chip.
+      await clickOneShotSkillChip(
+        page,
+        request,
+        token,
+        characterId,
         /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
         async () => {
           const s = await fetchCharacterState(request, token, characterId);
