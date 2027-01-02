@@ -2186,6 +2186,8 @@ const cs: Record<string, string> = {
   'Open the panel with Guidance': 'Otevřít desku Vedením',
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
   'Survey for the hidden tracks': 'Prohledat okolí a najít skryté stopy',
+  'Your spent approaches are not the end — survey the cellar until you learn how the hidden tracks open the panel.':
+    'Vyčerpané postupy nejsou konec — prozkoumej sklep, dokud nezjistíš, jak skryté stopy otevřou desku.',
   'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.':
     'Atletika SO 14. Neúspěch vyčerpá tento postup; hluk může při příštím průzkumu přilákat hrozbu.',
   'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.':
