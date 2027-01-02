@@ -1885,6 +1885,17 @@ export async function mapTravelHandlingCombat(
       && !state.quest_flags?.cellar_panel_opened
     ) {
       await backToAdventure(page).catch(() => undefined);
+      // The map helper is also used after API-only fixture preparation.  Force
+      // the Mini App to hydrate the authoritative scene package before looking
+      // for cellar approach chips; otherwise a stale scene can make a real
+      // available survey appear absent.
+      await refreshAdventureUiAfterFixtureMutation(
+        page,
+        request,
+        token,
+        characterId,
+        { expectLocation: /Whispering Cellar|Šeptající sklepení/i },
+      );
       await completeCellarPanelViaUi(page, request, token, characterId);
       state = await fetchCharacterState(request, token, characterId);
       if (state.in_combat) {

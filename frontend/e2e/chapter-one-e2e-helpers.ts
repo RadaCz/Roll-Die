@@ -598,23 +598,58 @@ export async function postGameAction(
   // correctly fails for a player too. Bring those fixtures through the same
   // force → survey → tracks sequence instead of bypassing the gate.
   if (/^travel to the sunken corridor$/i.test(action.trim())) {
-    let state = await fetchCharacterState(request, token, characterId);
-    if (
-      /Whispering Cellar|Šeptající sklepení/i.test(state.location ?? '')
-      && !state.quest_flags?.cellar_panel_opened
-    ) {
-      for (const approach of [
-        'force open the stone panel',
-        'survey the area',
-        'use the tracks to open the panel',
-      ]) {
-        state = await fetchCharacterState(request, token, characterId);
-        if (state.quest_flags?.cellar_panel_opened) break;
-        await postGameActionWithIdempotencyKey(request, token, characterId, approach, randomUUID());
-      }
-    }
+    await ensureCellarPassageOpen(request, token, characterId);
   }
   await postGameActionWithIdempotencyKey(request, token, characterId, action, randomUUID());
+}
+
+/**
+ * Open the real Cellar → Corridor passage before a fixture asks to travel.
+ *
+ * A failed approach can trigger a real exploration encounter on the follow-up
+ * survey.  The old helper ignored that combat and sent the recall/travel
+ * actions into an active fight, leaving the hero in the Cellar with a red
+ * test only after a long timeout.  Resolve the encounter through the same
+ * engine combat loop a player uses, then require the persisted opening flag
+ * before the caller is allowed to travel.
+ */
+async function ensureCellarPassageOpen(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (
+    !/Whispering Cellar|Šeptající sklepení/i.test(state.location ?? '')
+    || state.quest_flags?.cellar_panel_opened
+  ) {
+    return state;
+  }
+
+  for (const approach of [
+    'force open the stone panel',
+    'survey the area',
+    'use the tracks to open the panel',
+  ]) {
+    if (state.quest_flags?.cellar_panel_opened) return state;
+    if (state.in_combat) {
+      state = await leaveCombatIfNeeded(request, token, characterId, 48);
+      continue;
+    }
+    await postGameActionWithIdempotencyKey(request, token, characterId, approach, randomUUID());
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      state = await leaveCombatIfNeeded(request, token, characterId, 48);
+    }
+  }
+
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    state.quest_flags?.cellar_panel_opened,
+    `Cellar passage must open through play before travel; location=${state.location} `
+      + `combat=${state.in_combat} flags=${JSON.stringify(state.quest_flags ?? {})}`,
+  ).toBe(true);
+  return state;
 }
 
 export async function postGameActionWithIdempotencyKey(
@@ -1235,6 +1270,14 @@ export async function travelToLocation(
   await resolvePendingReactionForE2E(request, token, characterId);
   await leaveCombatIfNeeded(request, token, characterId, 40);
   await postGameAction(request, token, characterId, `travel to ${destination}`);
+
+  // Travel can legitimately open a route encounter at the destination.  It is
+  // still the requested hop, so clear that real combat before checking the
+  // persisted location instead of treating an active fight as a failed route.
+  let afterTravel = await fetchCharacterState(request, token, characterId);
+  if (afterTravel.in_combat) {
+    afterTravel = await leaveCombatIfNeeded(request, token, characterId, 48);
+  }
 
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {

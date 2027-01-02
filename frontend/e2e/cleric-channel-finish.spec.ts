@@ -60,7 +60,11 @@ function clericSpellSlotsRemaining(state: CharacterSnapshot): number {
   const slots = (state.spell_slots ?? {}) as Record<string, unknown>;
   let total = 0;
   for (const value of Object.values(slots)) {
-    if (typeof value === 'number' && value > 0) total += value;
+    // FastAPI can expose numeric map values through a stringly JSON adapter in
+    // the dedicated runner.  Coerce the same way the shared combat driver does
+    // so a positive slot pool never makes the Bless hook return early.
+    const count = Number(value);
+    if (Number.isFinite(count) && count > 0) total += count;
   }
   return total;
 }
@@ -125,12 +129,35 @@ const clericBellWardenBlessTurn: BellWardenPlayerTurnHook = async ({ page, state
   if (flags.action_used) return false;
   if (/bless/i.test(String(state.concentration_spell ?? ''))) return false;
   if (clericSpellSlotsRemaining(state) <= 0) return false;
-  if (!(await combatActionIdEnabled(page, 'spell-Bless'))) return false;
-  const abilities = page.getByTestId('combat-deck-tab-spells');
-  if ((await abilities.getAttribute('aria-selected')) !== 'true') {
-    await abilities.click();
+  // The combat deck initially renders its compact action row.  The old
+  // one-shot visibility check could race the spell-tab expansion, return false,
+  // and let the generic damage policy cross the Warden's half-HP threshold
+  // before Bless was ever cast.  Reveal the real spell deck and wait briefly
+  // for the enabled Bless action; never silently replace the required proof
+  // with an attack.
+  await syncPlayScreen(page);
+  await ensureCombatDeckTab(page, 'spells');
+  // The compact combat deck can mount its tablist outside the semantic group
+  // used by the shared helper during the first Warden frame.  Re-resolve the
+  // real tab by test id as a fallback so the proof cannot silently fall back
+  // to damage before the spell list is mounted.
+  const spellTab = page.getByTestId('combat-deck-tab-spells').first();
+  if (await spellTab.count()) {
+    await expect(spellTab).toBeEnabled({ timeout: 5_000 });
+    if ((await spellTab.getAttribute('aria-selected')) !== 'true') {
+      await spellTab.click();
+    }
   }
+  await expect.poll(
+    () => combatActionIdEnabled(page, 'spell-Bless'),
+    { timeout: 5_000, intervals: [100, 250, 500] },
+  ).toBe(true);
   await clickCombatId(page, 'spell-Bless');
+  // Bless consumes the action but leaves the player turn open.  End that same
+  // turn here so the shared Bell Warden driver cannot immediately settle the
+  // economy and cast damage in a second action before the enemy resolves the
+  // Chorus save.  The concentration state remains authoritative in the engine.
+  await clickCombatId(page, 'end_turn');
   return true;
 };
 
