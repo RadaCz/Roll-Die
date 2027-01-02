@@ -75,6 +75,11 @@ describe('CombatScreen layout P0', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
     expect(onAction).toHaveBeenCalledWith('advance 30 ft');
     expect(input).toHaveValue('');
+
+    fireEvent.change(input, { target: { value: 'přiblížím se' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+    expect(onAction).toHaveBeenLastCalledWith('přiblížím se');
+    expect(input).toHaveValue('');
   });
 
   it('does not offer free-text tactics while the enemy is acting', () => {
