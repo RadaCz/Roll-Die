@@ -34,6 +34,7 @@ from app.engine.bandit_camp_fallout import (
 from app.engine.river_brass_scavenge import (
     FLAG_RIVER_COMPLETE,
     FLAG_RIVER_DEAL_FAILED,
+    FLAG_RIVER_RECOVER_FAILED,
     FLAG_RIVER_KNOWN,
     FLAG_RIVER_RECOVERED,
     RIVER,
@@ -41,6 +42,8 @@ from app.engine.river_brass_scavenge import (
 )
 from app.engine.broken_moon_wharf import (
     FLAG_SERA_EXPOSED,
+    FLAG_SERA_INVESTIGATE_FAILED,
+    FLAG_SERA_PERSUADE_FAILED,
     FLAG_WHARF_COMPLETE,
     FLAG_WHARF_KNOWN,
     WHARF,
@@ -51,6 +54,7 @@ from app.engine.green_hand_brass_yard import (
     FLAG_ADVENTURE_COMPLETE,
     FLAG_ALARM_DISABLED,
     FLAG_VEX_EXPOSED,
+    FLAG_VEX_INVESTIGATE_FAILED,
     FLAG_VEX_PERSUADE_FAILED,
     preferred_brass_yard_investigate_action,
     vex_resolved,
@@ -785,7 +789,7 @@ def brass_yard_interactions(
                 outcomes_summary="Customer rates and altar heat change the gold cost.",
             )
         )
-        if not flags.get(FLAG_VEX_EXPOSED):
+        if not flags.get(FLAG_VEX_EXPOSED) and not flags.get(FLAG_VEX_INVESTIGATE_FAILED):
             out.append(
                 interaction_to_dict(
                     interaction_id="brass_yard.investigate",
@@ -917,7 +921,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
-        if not flags.get(FLAG_RIVER_RECOVERED):
+        if not flags.get(FLAG_RIVER_RECOVERED) and not flags.get(FLAG_RIVER_RECOVER_FAILED):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.recover_seals",
@@ -1499,17 +1503,18 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
         out.append(survey_ix(WHARF))
         return out
     if not sera_resolved(flags) and not flags.get(FLAG_WHARF_COMPLETE):
-        out.append(
-            interaction_to_dict(
-                interaction_id="wharf.persuade_sera",
-                label="Negotiate with Sera",
-                category="talk",
-                suggested_action_text="persuade Sera to release the crate",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "talk"},
-                outcomes_summary="DC drops after quiet Vex / mercy; rises after steel heat.",
+        if not flags.get(FLAG_SERA_PERSUADE_FAILED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="wharf.persuade_sera",
+                    label="Negotiate with Sera",
+                    category="talk",
+                    suggested_action_text="persuade Sera to release the crate",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="DC drops after quiet Vex / mercy; rises after steel heat.",
+                )
             )
-        )
         out.append(
             interaction_to_dict(
                 interaction_id="wharf.ask_crate_hush_price",
@@ -1532,7 +1537,7 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
                 outcomes_summary="Customer rates and altar heat change the gold cost.",
             )
         )
-        if not flags.get(FLAG_SERA_EXPOSED):
+        if not flags.get(FLAG_SERA_EXPOSED) and not flags.get(FLAG_SERA_INVESTIGATE_FAILED):
             out.append(
                 interaction_to_dict(
                     interaction_id="wharf.investigate",

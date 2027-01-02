@@ -28,6 +28,7 @@ FLAG_RIVER_DEAL = "river_brass_scavenge_deal"
 FLAG_RIVER_PAID = "river_brass_scavenge_paid"
 FLAG_RIVER_FOUGHT = "river_brass_scavenge_fought"
 FLAG_RIVER_RECOVERED = "river_brass_scavenge_recovered"
+FLAG_RIVER_RECOVER_FAILED = "river_brass_scavenge_recover_failed"
 FLAG_RIVER_FIGHT_ENGAGED = "river_brass_scavenge_fight_engaged"
 FLAG_RIVER_AMBUSH_DONE = "river_brass_scavenge_ambush_done"
 FLAG_STORY_XP = "story_xp_river_brass_scavenge_awarded"
@@ -312,34 +313,38 @@ def try_recover_river_seals(engine: GameEngine, character: CharacterState, actio
         folded,
     ):
         return None
+    from .story_beat_common import one_shot_skill_check
+
     dc = recover_seals_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Investigation", dc)
-    skill_facts = {
-        "skill": "Investigation",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "river_brass_scavenge_recover",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Investigation check: {check.total} vs DC {dc} — failure.{lucky}",
-                "Silt clouds the marks — try words, coin, or steel.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Investigation",
+        dc=dc,
+        challenge_id="river_brass_scavenge_recover",
+        fail_flag=FLAG_RIVER_RECOVER_FAILED,
+        already_failed_lines=[
+            "The silt already swallowed your best search once — bargain, coin, or steel remain.",
+        ],
+        failure_lines=[
+            "Silt clouds the marks — try words, coin, or steel.",
+        ],
+        success_lines=[
+            "You find shrine-marked seals beneath the silt and lift them from the crate.",
+        ],
+    )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if not skill.get("success"):
+        return result
     flags[FLAG_RIVER_RECOVERED] = True
-    events = [
-        f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
-        "You lift shrine-marked seals from the silt crate — enough for Caldus to close the river ledger.",
+    events = list(result.events)
+    events.extend([
+        "The recovered seals are enough for Caldus to close the river ledger.",
         "Take the seals to Caldus at the Shrine of the Forgotten.",
-    ]
+    ])
     return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        action, events, True, save_facts=result.save_facts, costs_adventure_mana=False
     )
 
 

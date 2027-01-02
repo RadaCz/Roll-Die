@@ -35,6 +35,7 @@ FLAG_SERA_EXPOSED = "broken_moon_sera_exposed"
 FLAG_SERA_DEFEATED = "broken_moon_sera_defeated"
 FLAG_WHARF_COMPLETE = "broken_moon_wharf_complete"
 FLAG_SERA_PERSUADE_FAILED = "broken_moon_sera_persuade_failed"
+FLAG_SERA_INVESTIGATE_FAILED = "broken_moon_sera_investigate_failed"
 FLAG_STORY_XP = "story_xp_broken_moon_wharf_awarded"
 
 SERA_TEMPLATE = "bandit"
@@ -455,36 +456,40 @@ def try_investigate_wharf(engine: GameEngine, character: CharacterState, action:
             costs_adventure_mana=False,
         )
 
+    from .story_beat_common import one_shot_skill_check
+
     dc = investigate_crate_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Investigation", dc)
-    skill_facts = {
-        "skill": "Investigation",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "broken_moon_crate_investigate",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Investigation check: {check.total} vs DC {dc} — failure.{lucky}",
-                "Wax seals smear — try words, coin, or steel.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Investigation",
+        dc=dc,
+        challenge_id="broken_moon_crate_investigate",
+        fail_flag=FLAG_SERA_INVESTIGATE_FAILED,
+        already_failed_lines=[
+            "The wax-smeared seals already defeated your search once — words, coin, or steel remain.",
+        ],
+        failure_lines=[
+            "Wax seals smear — try words, coin, or steel.",
+        ],
+        success_lines=[
+            "You find the hidden break in Sera's ledger and copy the crate seals.",
+        ],
+    )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if not skill.get("success"):
+        return result
     flags[FLAG_SERA_EXPOSED] = True
-    events = [
-        f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
-        "You copy the broken-moon crate seals — enough for Caldus to close the pier ledger.",
+    events = list(result.events)
+    events.extend([
+        "The copied broken-moon seals are enough for Caldus to close the pier ledger.",
         "Take the seals to Caldus at the Shrine of the Forgotten.",
-    ]
+    ])
     if flags.get("green_hand_vex_exposed"):
         events.insert(1, "Vex's manifests taught you the seal pattern — the crate opens cleaner.")
     return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        action, events, True, save_facts=result.save_facts, costs_adventure_mana=False
     )
 
 

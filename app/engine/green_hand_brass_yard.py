@@ -33,6 +33,7 @@ FLAG_VEX_DEFEATED = "green_hand_vex_defeated"
 FLAG_VEX_BOUGHT_OFF = "green_hand_vex_bought_off"
 FLAG_VEX_PERSUADED = "green_hand_vex_persuaded"
 FLAG_VEX_PERSUADE_FAILED = "green_hand_vex_persuade_failed"
+FLAG_VEX_INVESTIGATE_FAILED = "green_hand_vex_investigate_failed"
 FLAG_VEX_EXPOSED = "green_hand_vex_exposed"  # investigation → report path
 FLAG_ADVENTURE_COMPLETE = "green_hand_adventure_complete"
 FLAG_STORY_XP = "story_xp_green_hand_adventure_awarded"
@@ -526,33 +527,37 @@ def try_investigate_brass_yard(
             costs_adventure_mana=False,
         )
 
+    from .story_beat_common import one_shot_skill_check
+
     dc = investigate_yard_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Investigation", dc)
-    skill_facts = {
-        "skill": "Investigation",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "green_hand_yard_investigate",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Investigation check: {check.total} vs DC {dc} — failure.{lucky}",
-                "Brass stacks hide their manifests — try words, coin, or steel.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Investigation",
+        dc=dc,
+        challenge_id="green_hand_yard_investigate",
+        fail_flag=FLAG_VEX_INVESTIGATE_FAILED,
+        already_failed_lines=[
+            "The brass stacks already hid their manifests from you once — words, coin, or steel remain.",
+        ],
+        failure_lines=[
+            "Brass stacks hide their manifests — try words, coin, or steel.",
+        ],
+        success_lines=[
+            "You find the seam in the brass stacks and copy the north yard manifests.",
+        ],
+    )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if not skill.get("success"):
+        return result
     flags[FLAG_VEX_EXPOSED] = True
-    events = [
-        f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
-        "You copy the north brass manifests — enough proof for Caldus to break the Green Hand's shrine racket.",
+    events = list(result.events)
+    events.extend([
+        "The copied manifests are enough proof for Caldus to break the Green Hand's shrine racket.",
         "Take the proof to Caldus at the Shrine of the Forgotten to seal this adventure.",
         "The same habits will make pier crate seals and river silt marks easier to lift for him later.",
-    ]
+    ])
     flavor = _brass_yard_investigate_flavor_line(character, folded)
     if flavor:
         events.insert(2, flavor)
@@ -562,7 +567,7 @@ def try_investigate_brass_yard(
             "The vault scribe's habits taught you how fences hide marks — the manifests unfold faster.",
         )
     return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        action, events, True, save_facts=result.save_facts, costs_adventure_mana=False
     )
 
 
