@@ -700,7 +700,11 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": "The Soft Ledger Cut",
         }
     if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
-        from .green_hand_brass_yard import FLAG_VEX_PERSUADE_FAILED, vex_hush_gp
+        from .green_hand_brass_yard import (
+            FLAG_VEX_INVESTIGATE_FAILED,
+            FLAG_VEX_PERSUADE_FAILED,
+            vex_hush_gp,
+        )
 
         if flags.get("green_hand_vex_exposed") and not flags.get("green_hand_adventure_complete"):
             return {
@@ -713,16 +717,31 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         if flags.get(FLAG_VEX_PERSUADE_FAILED):
             gold = character.gold or 0
             hush = vex_hush_gp(flags)
+            remaining_without_gold = (
+                "draw steel"
+                if flags.get(FLAG_VEX_INVESTIGATE_FAILED)
+                else "investigate the north brass manifests or draw steel"
+            )
             if gold < hush:
                 yard_hint = (
                     f"Vex already refused persuasion and your purse holds only {gold} gp — "
-                    f"investigate the north brass manifests or draw steel; the {hush} gp hush waits until you have coin."
+                    f"{remaining_without_gold}; the {hush} gp hush waits until you have coin."
                 )
             else:
+                remaining_with_gold = (
+                    "fight"
+                    if flags.get(FLAG_VEX_INVESTIGATE_FAILED)
+                    else "investigate the manifests, or fight"
+                )
                 yard_hint = (
                     f"Vex already refused persuasion at the North Brass Yard. "
-                    f"Pay {hush} gp hush, investigate the manifests, or fight — words will not work again."
+                    f"Pay {hush} gp hush or {remaining_with_gold} — words will not work again."
                 )
+        elif flags.get(FLAG_VEX_INVESTIGATE_FAILED):
+            yard_hint = (
+                "Your search of the north brass manifests failed once. "
+                "Negotiate with Vex, buy hush, or fight — the stacks will not yield to another search."
+            )
         elif flags.get("green_hand_brass_yard_arrived"):
             yard_hint = (
                 "Vex hides north brass manifests behind stacked bells at the yard. Negotiate with him, "
@@ -759,12 +778,31 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _SHRINE,
             }
-        return {
-            "objective_label": "Close the last Green Hand crate",
-            "objective_hint": (
+        if flags.get("broken_moon_sera_persuade_failed") and flags.get(
+            "broken_moon_sera_investigate_failed"
+        ):
+            wharf_hint = (
+                "Sera has turned away both your words and your search. "
+                "Pay crate hush or draw steel — those approaches are spent."
+            )
+        elif flags.get("broken_moon_sera_persuade_failed"):
+            wharf_hint = (
+                "Sera already refused persuasion. Pay crate hush, investigate the seals, or fight — "
+                "words will not work again."
+            )
+        elif flags.get("broken_moon_sera_investigate_failed"):
+            wharf_hint = (
+                "Your search of the broken-moon seals failed once. Negotiate with Sera, pay crate hush, "
+                "or fight — the ledger will not yield to another search."
+            )
+        else:
+            wharf_hint = (
                 "Travel to The Broken Moon Wharf. Negotiate with Sera, buy hush, investigate seals, "
                 "or fight — how you ended Vex changes DCs, prices, and ambush risk."
-            ),
+            )
+        return {
+            "objective_label": "Close the last Green Hand crate",
+            "objective_hint": wharf_hint,
             "objective_location": "The Broken Moon Wharf",
         }
     if flags.get("broken_moon_wharf_complete") and not (
@@ -780,12 +818,19 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     if flags.get("green_hand_camp_fallout_known") and not flags.get(
         "green_hand_camp_fallout_complete"
     ):
-        return {
-            "objective_label": "Settle the Bandit Camp brass heat",
-            "objective_hint": (
+        if flags.get("green_hand_camp_fallout_deal_failed"):
+            camp_hint = (
+                "The captain's second rejected your deal. Pay camp heat or fight — the same bargain "
+                "will not work again."
+            )
+        else:
+            camp_hint = (
                 "Travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second — "
                 "camp mercy and pier steel change DCs, prices, and ambush risk."
-            ),
+            )
+        return {
+            "objective_label": "Settle the Bandit Camp brass heat",
+            "objective_hint": camp_hint,
             "objective_location": "The Bandit Camp",
         }
     if flags.get("green_hand_camp_fallout_complete") and not (
@@ -809,12 +854,22 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _SHRINE,
             }
-        return {
-            "objective_label": "Clear the river brass silt",
-            "objective_hint": (
+        deal_failed = flags.get("river_brass_scavenge_deal_failed")
+        recover_failed = flags.get("river_brass_scavenge_recover_failed")
+        if deal_failed and recover_failed:
+            river_hint = "Your bargain and seal search both failed. Buy the scavengers off or fight — those approaches are spent."
+        elif deal_failed:
+            river_hint = "The scavengers already refused your bargain. Buy them off, recover seals for Caldus, or fight — words will not work again."
+        elif recover_failed:
+            river_hint = "Your search for river seals failed once. Bargain, buy the scavengers off, or fight — the silt will not yield to another search."
+        else:
+            river_hint = (
                 "Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, "
                 "or fight — ferry chain and pier steel change DCs, prices, and ambush risk."
-            ),
+            )
+        return {
+            "objective_label": "Clear the river brass silt",
+            "objective_hint": river_hint,
             "objective_location": "The Underground River",
         }
     if flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete"):

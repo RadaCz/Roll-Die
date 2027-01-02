@@ -32,6 +32,7 @@ from app.engine.river_brass_scavenge import (
     FLAG_RIVER_RECOVER_FAILED,
     RIVER,
 )
+from app.engine.quests import chapter_one_objective_overlay
 from app.engine.service import GameEngine
 
 
@@ -121,4 +122,52 @@ def test_river_recovery_failure_is_one_shot_with_fallbacks_and_survives_reload()
         decode_character_state(encode_character_state(asdict(hero)))
     )
     assert restored.quest_flags[FLAG_RIVER_RECOVER_FAILED] is True
+
+
+def test_objective_hints_stop_advertising_spent_green_hand_approaches():
+    base = {
+        "chapter_one_complete": True,
+        "caldus_warden_victory_reported": True,
+        "green_hand_quest_accepted": True,
+        "green_hand_quest_complete": True,
+        "green_hand_courier_met": True,
+        "green_hand_north_yard_known": True,
+        "green_hand_adventure_complete": True,
+        "broken_moon_wharf_known": True,
+        "broken_moon_wharf_complete": True,
+        "green_hand_camp_fallout_known": True,
+        "green_hand_camp_fallout_complete": False,
+        "river_brass_scavenge_known": True,
+    }
+
+    game = GameEngine()
+    yard = game.create_character(4, "Yard hint", "human", "fighter")
+    yard.location = BRASS_YARD
+    yard.quest_flags = {**base, FLAG_VEX_INVESTIGATE_FAILED: True}
+    assert "investigate" not in chapter_one_objective_overlay(yard)["objective_hint"].casefold()
+
+    wharf = game.create_character(5, "Wharf hint", "human", "rogue")
+    wharf.location = WHARF
+    wharf.quest_flags = {
+        **base,
+        "broken_moon_wharf_complete": False,
+        FLAG_SERA_PERSUADE_FAILED: True,
+        FLAG_SERA_INVESTIGATE_FAILED: True,
+    }
+    assert "investigate" not in chapter_one_objective_overlay(wharf)["objective_hint"].casefold()
+
+    camp = game.create_character(6, "Camp hint", "human", "cleric")
+    camp.location = "The Bandit Camp"
+    camp.quest_flags = {**base, "green_hand_camp_fallout_deal_failed": True}
+    assert "cut a deal" not in chapter_one_objective_overlay(camp)["objective_hint"].casefold()
+
+    river = game.create_character(7, "River hint", "human", "wizard")
+    river.location = RIVER
+    river.quest_flags = {
+        **base,
+        "green_hand_camp_fallout_complete": True,
+        "river_brass_scavenge_deal_failed": True,
+        FLAG_RIVER_RECOVER_FAILED: True,
+    }
+    assert ", bargain," not in chapter_one_objective_overlay(river)["objective_hint"].casefold()
 
