@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { JournalEvent } from '../types';
 import {
   chronicleEntrySummary,
+  chronicleEntryLabel,
   combatJournalBeats,
   isCombatJournalEvent,
   priorCombatBeats,
@@ -47,6 +48,18 @@ describe('combat chronicle (Průběh boje)', () => {
       },
     };
     expect(isCombatJournalEvent(event)).toBe(true);
+  });
+
+  it('localizes natural Czech movement in the combat chronicle', () => {
+    const advance = mk(6, 'přiblížím se o 15 stop');
+    const retreat = mk(7, 'ustoupím');
+
+    expect(isCombatJournalEvent(advance)).toBe(true);
+    expect(isCombatJournalEvent(retreat)).toBe(true);
+    expect(chronicleEntryLabel(advance, 'cs')).toBe('Přiblížení');
+    expect(chronicleEntryLabel(retreat, 'cs')).toBe('Ustoupení');
+    expect(chronicleEntryLabel(advance, 'en')).toBe('Advance');
+    expect(chronicleEntryLabel(retreat, 'en')).toBe('Retreat');
   });
 
   it('summarizes prior combined turns from the hero beat focus', () => {

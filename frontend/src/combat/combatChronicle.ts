@@ -3,11 +3,24 @@ import { hasCombatResolutionBeats, narrationProseFromJournalEvent } from '../jou
 import { chipsFromResolution } from './combatResolution';
 import type { Locale } from '../i18n';
 
+const ADVANCE_ACTION = /^(?:advance|move\s+closer|p(?:ři|ri)bl(?:i|í)ž|přistoup|pribliz|j(?:du|deme)\s+bl[ií]ž)/i;
+const RETREAT_ACTION = /^(?:retreat|step\s+back|move\s+back|ustup|ustoup|couv|j(?:du|deme)\s+zp[eě]t)/i;
+
+function isAdvanceAction(action: string): boolean {
+  return ADVANCE_ACTION.test(action.trim());
+}
+
+function isRetreatAction(action: string): boolean {
+  return RETREAT_ACTION.test(action.trim());
+}
+
 export function isCombatJournalEvent(event: JournalEvent): boolean {
   if (hasCombatResolutionBeats(event)) return true;
   const blob = `${event.action} ${event.result}`.toLowerCase();
   return (
-    /^(attack|defend|flee|cast|use potion|advance|retreat|disengage|end turn)/i.test(event.action.trim())
+    /^(attack|defend|flee|cast|use potion|disengage|end turn)/i.test(event.action.trim())
+    || isAdvanceAction(event.action)
+    || isRetreatAction(event.action)
     || /attack roll|damage|initiative|saving throw|hit\.|miss\.|an enemy appears/i.test(blob)
   );
 }
@@ -32,13 +45,15 @@ export function chronicleEntryLabel(event: JournalEvent, locale: Locale): string
     if (/^flee/i.test(action)) return 'Útěk';
     if (/^cast/i.test(action)) return 'Kouzlo';
     if (/^use potion/i.test(action)) return 'Lektvar';
-    if (/^advance/i.test(action)) return 'Přiblížení';
-    if (/^retreat/i.test(action)) return 'Ustoupení';
+    if (isAdvanceAction(action)) return 'Přiblížení';
+    if (isRetreatAction(action)) return 'Ustoupení';
     if (/^disengage/i.test(action)) return 'Odpoutání';
     if (/^end turn/i.test(action)) return 'Konec tahu';
   }
   if (/^attack/i.test(action)) return 'Attack';
   if (/^defend/i.test(action)) return 'Defend';
+  if (isAdvanceAction(action)) return 'Advance';
+  if (isRetreatAction(action)) return 'Retreat';
   return action.split(/\s+/).slice(0, 2).join(' ');
 }
 
