@@ -141,6 +141,30 @@ def test_track_recall_requires_track_flag():
     assert "check:" not in " ".join(result2.events).casefold()
 
 
+@pytest.mark.parametrize(
+    "action",
+    [
+        "use the tracks",
+        "follow the tracks",
+        "Použij stopy",
+        "Jdi po stopách",
+    ],
+)
+def test_natural_track_recall_opens_without_a_second_roll(monkeypatch, action):
+    game, hero = _hero()
+    hero.quest_flags[track_flag(location_slug(CELLAR))] = True
+
+    def fail_if_rolled(*_args, **_kwargs):
+        raise AssertionError("track recall must not spend another skill check")
+
+    monkeypatch.setattr(game, "skill_check", fail_if_rolled)
+    result = try_cellar_panel_action(game, hero, action, game._level_up)
+
+    assert result and result.state_changed
+    assert hero.quest_flags[FLAG_OPENED]
+    assert "check:" not in " ".join(result.events).casefold()
+
+
 def test_failed_check_does_not_open_or_award_xp(monkeypatch):
     game, hero = _hero()
     _mark_panel(hero)
@@ -492,6 +516,21 @@ def test_lite_recall_requires_track_in_package():
     pkg2 = build_scene_package(hero)
     allowed = [i["interaction_id"] for i in pkg2["interactions"]]
     hits = match_interaction_ids("study the tracks and work out how the panel opens", allowed)
+    assert hits and hits[0][0] == "cellar.panel_recall"
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    ["use the tracks", "follow the tracks", "Použij stopy", "Jdi po stopách"],
+)
+def test_lite_binds_natural_track_recall_phrases(phrase):
+    _, hero = _hero()
+    hero.quest_flags[track_flag(location_slug(CELLAR))] = True
+    pkg = build_scene_package(hero)
+    allowed = [i["interaction_id"] for i in pkg["interactions"]]
+
+    hits = match_interaction_ids(phrase, allowed)
+
     assert hits and hits[0][0] == "cellar.panel_recall"
 
 

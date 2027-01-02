@@ -212,10 +212,31 @@ def _dex_tokens(folded: str, *, panel_ready: bool = False) -> bool:
 def _recall_tokens(folded: str) -> bool:
     if "use the tracks to open the panel" in folded:
         return True
+    # Once the authored track discovery is known, ordinary player wording such
+    # as "use/follow the tracks" is the same no-roll recall action as the chip.
+    # Do not require the player to repeat the hidden target ("panel/open") when
+    # the current scene has only one track-led obstruction.
+    if any(
+        token in folded
+        for token in (
+            "use the tracks",
+            "follow the tracks",
+            "trace the tracks",
+            "použij stopy",
+            "pouzij stopy",
+            "sleduj stopy",
+            "jdi po stopách",
+            "jdi po stopach",
+            "následuj stopy",
+            "nasleduj stopy",
+        )
+    ):
+        return True
     return any(
         token in folded
         for token in (
             "track",
+            "stop",
             "stopy",
             "recall",
             "remember",

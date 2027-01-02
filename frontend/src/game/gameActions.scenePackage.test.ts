@@ -2136,6 +2136,53 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
   });
 
+  it('keeps the Cellar fail-forward survey visible when authored rows are crowded', () => {
+    const character = stub({
+      location: 'The Whispering Cellar',
+      quest_flags: {
+        cellar_panel_marked: true,
+        cellar_panel_force_spent: true,
+        cellar_panel_dex_spent: true,
+      },
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'cellar.panel_force',
+          label_key: 'Force the stone panel',
+          action: 'force open the stone panel',
+          priority: 90,
+        },
+        {
+          interaction_id: 'cellar.panel_dex',
+          label_key: 'Work the panel mechanism',
+          action: 'work the panel mechanism',
+          priority: 89,
+        },
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect the stone panel',
+          action: 'inspect the stone panel',
+          priority: 88,
+        },
+        {
+          interaction_id: 'cellar.listen',
+          label_key: 'Listen at the panel',
+          action: 'listen at the panel',
+          priority: 87,
+        },
+        {
+          interaction_id: 'cellar.survey_tracks',
+          label_key: 'Survey for the hidden tracks',
+          action: 'search The Whispering Cellar',
+          priority: 1,
+        },
+      ]),
+    });
+
+    const chips = playActionChips(character, [], [], t, false, false);
+
+    expect(chips.some(c => c.key === 'cellar.survey_tracks')).toBe(true);
+  });
+
   it('hides ScenePackage rest chips when the hero is at 0 HP', () => {
     const crowded: ScenePackage['ui_suggestions'] = [
       { interaction_id: 'rest.short', label_key: 'Take a short rest', action: 'take a short rest', priority: 5 },

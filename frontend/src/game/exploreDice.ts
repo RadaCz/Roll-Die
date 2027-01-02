@@ -20,6 +20,10 @@ export function isExploreDiceChip(chip: { key: string; action?: string; label: s
   const key = chip.key.toLowerCase();
   const action = (chip.action ?? '').toLowerCase();
   if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
+  // The Cellar fail-forward is an authored explore_d6 action rather than the
+  // generic explore.survey id. Keep it pinned so a crowded scene can never
+  // hide the only no-roll route after every panel attempt is spent.
+  if (key === 'cellar.survey_tracks') return true;
   if (action === 'explore' || action.startsWith('search the area')) return true;
   // Legacy generic explore chip (key `explore`) — not authored ScenePackage search verbs (dotted ids).
   if (!key.includes('.') && action.startsWith('search ')) return true;

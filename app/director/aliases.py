@@ -672,6 +672,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),
             re.compile(r"(?:podle stop|ze stop).{0,40}(?:panel|desku|otevř|otevr)", re.I),
             re.compile(r"use the tracks to open the panel", re.I),
+            re.compile(
+                r"(?:use|follow|trace).{0,24}(?:the\s+)?tracks?\b",
+                re.I,
+            ),
+            re.compile(
+                r"(?:použij|pouzij|sleduj|následuj|nasleduj).{0,24}stop\w*\b",
+                re.I,
+            ),
+            re.compile(r"jdi\s+po\s+stop\w*\b", re.I),
         ),
     ),
     (
