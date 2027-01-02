@@ -118,7 +118,7 @@ FLEE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 EXPLORE_PATTERN = re.compile(
-    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|hled\w*|rozhl[eé]d\w*)\b",
+    r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|prohl[eé]d\w*|hled\w*|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
 )
 # Scene-survey questions are look-arounds, not NPC talk or price asks.

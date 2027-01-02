@@ -2,8 +2,10 @@ import { expect, test } from '@playwright/test';
 import { apiTelegramToken, fetchCharacterState } from './chapter-one-e2e-helpers.ts';
 import { assertContinueMapQuestsNav, clickOverviewResume } from './lib/navigation.ts';
 import {
+  ACTION_TEXTBOX,
   CELLAR_HEADING,
   HOME_HEADING,
+  SEND_ACTION_BTN,
   completeWizardFighter,
   mockTelegramWebApp,
   playStreamResponse,
@@ -45,6 +47,18 @@ test('first session: create → overview → travel chip → Caldus → explore'
   await expectPlayCurrentObjectiveVisible(page);
   await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
   await waitForAdventureComposerReady(page);
+
+  // A new player may describe the room in Czech rather than copying the
+  // survey chip. This must reach the real exploration resolver, not become a
+  // narrative-only acknowledgement.
+  const surveyInput = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  await surveyInput.fill('Prohlédnu sklep.');
+  const surveyStream = playStreamResponse(page);
+  await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
+  await surveyStream;
+  await waitForAdventureComposerIdle(page);
+  const surveyed = await fetchCharacterState(request, token, characterId!);
+  expect(surveyed.quest_flags?.disc_track_whispering_cellar).toBeTruthy();
 
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await page.getByTestId('bottom-nav-home').click();

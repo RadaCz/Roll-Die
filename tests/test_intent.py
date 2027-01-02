@@ -63,6 +63,7 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("mumble something cryptic").kind == UNKNOWN
     assert parse_action_intent("look around").kind == EXPLORE
     assert parse_action_intent("rozhlédnu se").kind == EXPLORE
+    assert parse_action_intent("prohlédnu sklep").kind == EXPLORE
     assert parse_action_intent("vypiju léčivý lektvar").kind == USE_ITEM
     assert parse_action_intent("Pouzit lektvar").kind == USE_ITEM
     assert parse_action_intent("Použít léčivý lektvar").kind == USE_ITEM

@@ -225,6 +225,8 @@ def test_cellar_dismantle_stays_craft():
         "prohledat regál s vínem",
         "search behind the wine barrels",
         "kouknu na víno",
+        "inspect the cellar",
+        "prohlédnu sklep",
     ],
 )
 def test_lite_maps_cellar_furniture_search_to_survey(phrase):
@@ -235,6 +237,33 @@ def test_lite_maps_cellar_furniture_search_to_survey(phrase):
     assert proposal.interaction_id == "explore.survey"
     assert not proposal.narrative_only
     assert "Whispering Cellar" in proposal.normalized_action
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phrase, language",
+    [
+        ("inspect the cellar", "en"),
+        ("prohlédnu sklep", "cs"),
+    ],
+)
+async def test_cellar_room_search_is_a_real_survey_not_narrative_only(phrase, language):
+    game, hero = _hero(marked=False, dagger=False)
+    result = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.interaction_id == "explore.survey"
+
+    resolved, _ = game.resolve_action(hero, result.action_text, None)
+    assert resolved.state_changed
+    assert hero.quest_flags.get("disc_track_whispering_cellar") is True
 
 
 @pytest.mark.parametrize(

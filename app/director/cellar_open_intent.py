@@ -15,8 +15,9 @@ from .scene_interaction_match import player_text_spell_manipulates_panel
 CELLAR = "The Whispering Cellar"
 PANEL_OBJECT_ID = "cellar_stone_panel"
 
-# Cellar has no authored wine furniture — searching bottles/racks is still a survey beat.
-# Word-bound verbs/furniture so substrings (surviving, tracker) and panel inspect are not stolen.
+# Cellar has no authored wine furniture — searching the room, bottles, or racks
+# is still a survey beat. Word-bound verbs/subjects keep substrings (surviving,
+# tracker) and panel inspect from being stolen.
 _CELLAR_SEARCH_VERB_RE = (
     r"(?:\bsearch\b|\binspect\b|\bexamine\b|"
     r"prohled\w*|prohlédn\w*|prohlíž\w*|"
@@ -27,7 +28,8 @@ _CELLAR_WINE_FURNITURE_RE = (
     r"\bbarrel\w*|\bsud\w*|"
     r"\brack\b|\bregál\w*|\bregal\w*|"
     r"\bbottle\w*|\bláhev\w*|\blahev\w*|"
-    r"\bshelf\w*|\búlož\w*|\buloz\w*)"
+    r"\bshelf\w*|\búlož\w*|\buloz\w*|"
+    r"\bcellar\b|\bsklep\w*)"
 )
 _CELLAR_AMBIENT_SEARCH_RE = re.compile(
     rf"{_CELLAR_SEARCH_VERB_RE}.{{0,40}}{_CELLAR_WINE_FURNITURE_RE}|"
