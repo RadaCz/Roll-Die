@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
 } from './chapter-one-e2e-helpers.ts';
-import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
+import {
+  completeCellarPanelViaUi,
+  resumeAdventureAfterReload,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   playStreamResponse,
@@ -154,7 +157,7 @@ test('cellar panel: two real misses → reload → survey tracks → free-text r
   await expect(page.getByRole('heading', { name: /Welcome back, Cellar Failforward|Vítej zpět/i })).toBeVisible({
     timeout: 20_000,
   });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).click();
+  await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
   const survey = page.locator('[data-interaction-id="cellar.survey_tracks"]');
   await expect(survey).toBeVisible({ timeout: 15_000 });
@@ -180,7 +183,7 @@ test('cellar panel: two real misses → reload → survey tracks → free-text r
   await expect(page.getByRole('heading', { name: /Welcome back, Cellar Failforward|Vítej zpět/i })).toBeVisible({
     timeout: 20_000,
   });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).click();
+  await resumeAdventureAfterReload(page);
   await expect(page.getByTestId('play-world-location')).toContainText(/Whispering Cellar|Šeptající sklep/i, {
     timeout: 20_000,
   });
