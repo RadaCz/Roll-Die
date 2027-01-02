@@ -106,3 +106,93 @@ test('cellar panel: discover → force open → persist → travel to corridor',
     return next.location;
   }, { timeout: 30_000 }).toMatch(/Sunken Corridor|Potopen/i);
 });
+
+test('cellar panel: two real misses → reload → survey tracks → free-text recall', async ({ page, request }) => {
+  // E2E_RNG_SEED=27 + this stable identity yields natural 4 Athletics and 4
+  // Dexterity rolls for a fresh Fighter: both approaches miss their DCs.
+  const initData = signedTelegramInitData(765_000_106);
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/');
+  await page.setViewportSize({ width: 320, height: 640 });
+
+  await completeWizardFighter(page, 'Cellar Failforward');
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+  await waitForAdventureComposerReady(page);
+
+  const inspect = page.locator('[data-interaction-id="cellar.inspect_panel"]');
+  await expect(inspect).toBeVisible({ timeout: 15_000 });
+  let stream = playStreamResponse(page);
+  await inspect.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+
+  const force = page.locator('[data-interaction-id="cellar.panel_force"]');
+  await expect(force).toBeVisible({ timeout: 15_000 });
+  stream = playStreamResponse(page);
+  await force.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  let state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.cellar_panel_force_spent).toBe(true);
+  expect(state.quest_flags?.cellar_panel_opened).toBeFalsy();
+
+  const dex = page.locator('[data-interaction-id="cellar.panel_dex"]');
+  await expect(dex).toBeVisible({ timeout: 15_000 });
+  stream = playStreamResponse(page);
+  await dex.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.cellar_panel_dex_spent).toBe(true);
+  expect(state.quest_flags?.cellar_panel_opened).toBeFalsy();
+
+  // Reload at the real dead-end state. The authored fallback must be visible,
+  // not merely present in a backend interaction list.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Welcome back, Cellar Failforward|Vítej zpět/i })).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).click();
+  await waitForAdventureComposerReady(page);
+  const survey = page.locator('[data-interaction-id="cellar.survey_tracks"]');
+  await expect(survey).toBeVisible({ timeout: 15_000 });
+  stream = playStreamResponse(page);
+  await survey.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.disc_track_whispering_cellar).toBe(true);
+  expect(state.quest_flags?.cellar_panel_opened).toBeFalsy();
+
+  // The player can type the obvious intent instead of finding a hidden chip.
+  const composer = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  await composer.fill('follow the tracks');
+  stream = playStreamResponse(page);
+  await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.cellar_panel_opened).toBe(true);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Welcome back, Cellar Failforward|Vítej zpět/i })).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).click();
+  await expect(page.getByTestId('play-world-location')).toContainText(/Whispering Cellar|Šeptající sklep/i, {
+    timeout: 20_000,
+  });
+  await waitForAdventureComposerReady(page);
+  const corridor = page.locator('[data-interaction-id="cellar.passage_to_corridor"]');
+  await expect(corridor).toBeVisible({ timeout: 15_000 });
+  stream = playStreamResponse(page);
+  await corridor.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId!);
+    return next.location;
+  }, { timeout: 30_000 }).toMatch(/Sunken Corridor|Potopen/i);
+});
