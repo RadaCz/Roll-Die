@@ -1875,6 +1875,24 @@ export async function mapTravelHandlingCombat(
     }
     if (here === destName) return;
 
+    // The Cellar → Corridor edge is intentionally sealed for a fresh hero.
+    // Complete that authored opening beat through the live UI before asking
+    // the map helper to traverse it; otherwise this harness would be trying to
+    // teleport through a route a player has not discovered yet.
+    if (
+      here === 'The Whispering Cellar'
+      && destName === 'The Sunken Corridor'
+      && !state.quest_flags?.cellar_panel_opened
+    ) {
+      await backToAdventure(page).catch(() => undefined);
+      await completeCellarPanelViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+      if (state.in_combat) {
+        await resolveOpenCombatViaUi(page, request, token, characterId);
+        state = await fetchCharacterState(request, token, characterId);
+      }
+    }
+
     const hops = shortestPath(here, destName);
     if (!hops) {
       throw new Error(`No map path from ${here} to ${destName}`);

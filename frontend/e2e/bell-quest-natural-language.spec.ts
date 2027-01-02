@@ -10,6 +10,7 @@ import {
   apiTelegramToken,
 } from './chapter-one-e2e-helpers.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
+import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
 
 /** DM-1: bell quest segment using natural-language composer input (no quest chips). */
 test.describe.configure({ mode: 'serial' });
@@ -32,6 +33,7 @@ test('natural language: Caldus bell quest through Nib acquisition', async ({ pag
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
 
+  await completeCellarPanelViaUi(page, request, token, characterId!);
   await openMap(page);
   await mapTravelTo(page, /Sunken Corridor|Potopen/i);
   await backToAdventure(page);

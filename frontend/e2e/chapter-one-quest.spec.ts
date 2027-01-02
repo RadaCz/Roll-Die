@@ -10,6 +10,7 @@ import {
   apiTelegramToken,
 } from './chapter-one-e2e-helpers.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
+import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
 
 /**
  * Sprint 38 — UI proof for the bell quest through vault unlock only.
@@ -55,6 +56,7 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     let state = await fetchCharacterState(request, token, characterId!);
     expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
 
+    await completeCellarPanelViaUi(page, request, token, characterId!);
     await openMap(page);
     await mapTravelTo(page, /Sunken Corridor|Potopen/i);
     await clickQuestChip(page, /corridor\.inspect_brass_token|Study the brass token|prohléd.*žeton/i);

@@ -4,23 +4,30 @@
  */
 import { expect, test } from '@playwright/test';
 import { relativeLuminance } from '../src/telegram/colorUtils.ts';
-import { assertMapNodesDoNotOverlap, openMap } from './chapter-one-e2e-helpers.ts';
+import {
+  assertMapNodesDoNotOverlap,
+  fetchCharacterState,
+  openMap,
+} from './chapter-one-e2e-helpers.ts';
 import { CELLAR_HEADING } from './lib/labels.ts';
 import { assertContinueMapQuestsNav, resumeAdventureAfterReload } from './lib/navigation.ts';
 import { waitForAdventureComposerReady } from './lib/waits.ts';
 import {
   completeWizardFighter,
   mockTelegramWebApp,
+  apiTelegramToken,
   setPlayLanguage,
   signedTelegramInitData,
 } from './telegram.ts';
+import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(120_000);
 
-test('after create, Overview Continue plus Map and Quests replace prior screen', async ({ page }, testInfo) => {
+test('after create, Overview Continue plus Map and Quests replace prior screen', async ({ page, request }, testInfo) => {
   const telegramId = 765_100_000 + testInfo.workerIndex;
-  await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
   await page.goto('/');
   await completeWizardFighter(page, 'Nav Integrity');
 
@@ -28,6 +35,12 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   await waitForAdventureComposerReady(page);
   await assertContinueMapQuestsNav(page);
   await waitForAdventureComposerReady(page);
+
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+  await completeCellarPanelViaUi(page, request, token, characterId!);
+  expect((await fetchCharacterState(request, token, characterId!)).quest_flags?.cellar_panel_opened).toBe(true);
 
   await openMap(page);
   const map = page.getByTestId('map-fantasy-screen');

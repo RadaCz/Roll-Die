@@ -12,6 +12,7 @@ import {
   waitForAdventureComposerIdle,
 } from './telegram.ts';
 import { expectPlayCurrentObjectiveVisible } from './mobile-helpers.ts';
+import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
 
 /**
  * Sprint 38 — real first-session UI path for a new player.
@@ -67,8 +68,13 @@ test('first session: create → overview → travel chip → Caldus → explore'
   await assertContinueMapQuestsNav(page);
   await waitForAdventureComposerReady(page);
 
+  // The first authored route is earned through the sealed-panel beat; do not
+  // treat a hidden route as an immediately available travel chip.
+  await completeCellarPanelViaUi(page, request, token, characterId!);
+  await waitForAdventureComposerReady(page);
+
   const travelChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /Cesta do Potopen|Travel to The Sunken Corridor|Sunken Corridor|Potopen/i,
+    hasText: /Cesta do Potopen|Travel to The Sunken Corridor|Sunken Corridor|Potopen|hidden passage|skrytý průchod/i,
   });
   await expect(travelChip.first()).toBeVisible({ timeout: 15_000 });
   const stream1 = playStreamResponse(page);

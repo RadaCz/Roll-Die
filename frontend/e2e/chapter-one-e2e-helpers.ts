@@ -593,6 +593,27 @@ export async function postGameAction(
   characterId: string,
   action: string,
 ) {
+  // The Cellar → Corridor edge is a real authored opening beat. Older E2E
+  // setup paths sent the travel intent directly from a fresh hero, which now
+  // correctly fails for a player too. Bring those fixtures through the same
+  // force → survey → tracks sequence instead of bypassing the gate.
+  if (/^travel to the sunken corridor$/i.test(action.trim())) {
+    let state = await fetchCharacterState(request, token, characterId);
+    if (
+      /Whispering Cellar|Šeptající sklepení/i.test(state.location ?? '')
+      && !state.quest_flags?.cellar_panel_opened
+    ) {
+      for (const approach of [
+        'force open the stone panel',
+        'survey the area',
+        'use the tracks to open the panel',
+      ]) {
+        state = await fetchCharacterState(request, token, characterId);
+        if (state.quest_flags?.cellar_panel_opened) break;
+        await postGameActionWithIdempotencyKey(request, token, characterId, approach, randomUUID());
+      }
+    }
+  }
   await postGameActionWithIdempotencyKey(request, token, characterId, action, randomUUID());
 }
 

@@ -5,7 +5,10 @@ import {
   postGameAction,
   syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  completeCellarPanelViaUi,
+  submitAdventureAction,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   playStreamResponse,
@@ -59,7 +62,8 @@ test('first session npc chain: cellar, Mara, Caldus, Nib, return consequence', a
   await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
-  await travelTo(page, /Sunken Corridor|Potopen/i);
+  await completeCellarPanelViaUi(page, request, token, characterId!);
+  await travelTo(page, /Sunken Corridor|Potopen|hidden passage|skrytý průchod/i);
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
     return state.location;
