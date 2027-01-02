@@ -29,6 +29,7 @@ from app.engine.models import CharacterState, RollResult
 from app.engine.moral_choices import get_moral_choice_for_location
 from app.engine.service import GameEngine
 from app.settings import get_settings
+from tests.combat_turn_helpers import finish_survey_encounter
 
 
 def _hero(game: GameEngine | None = None):
@@ -345,6 +346,50 @@ def test_all_panel_misses_can_recover_after_reload_and_reach_corridor(monkeypatc
     assert travel and travel.state_changed
     assert encounter is None
     assert after_open_reload.location == "The Sunken Corridor"
+
+
+def test_fail_forward_survey_encounter_can_be_resolved_before_reload(monkeypatch):
+    """A random threat during the fallback survey must not strand the opener."""
+    game, hero = _hero()
+    _mark_panel(hero)
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    for action in ("force open the stone panel", "work the panel mechanism"):
+        result = try_cellar_panel_action(game, hero, action, game._level_up)
+        assert result and result.state_changed
+        assert not hero.quest_flags.get(FLAG_OPENED)
+
+    original_roll = game.roll
+    forced_encounter = False
+
+    def roll_search_encounter(dice: str, modifier: int = 0, critical: bool = False):
+        nonlocal forced_encounter
+        if dice == "1d6" and not forced_encounter:
+            forced_encounter = True
+            return RollResult(dice, (1,), modifier, 1 + modifier, critical)
+        return original_roll(dice, modifier, critical)
+
+    monkeypatch.setattr(game, "roll", roll_search_encounter)
+    survey, monster = game.resolve_action(hero, f"search {CELLAR}", None)
+    assert survey and survey.state_changed
+    assert monster is not None
+    assert hero.in_combat
+    assert hero.quest_flags.get(track_flag(location_slug(CELLAR)))
+
+    # Restore ordinary combat rolls; only the survey roll above is forced.
+    monkeypatch.setattr(game, "roll", original_roll)
+    finish_survey_encounter(game, hero, monster)
+    assert not hero.in_combat
+
+    reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
+    opened = try_cellar_panel_action(
+        game, reloaded, "use the tracks to open the panel", game._level_up
+    )
+    assert opened and opened.state_changed
+    assert reloaded.quest_flags.get(FLAG_OPENED)
 
 
 @pytest.mark.parametrize(

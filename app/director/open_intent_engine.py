@@ -19,8 +19,10 @@ _LOOK_AROUND_RE = re.compile(
 _LOCATION_SCENE_SURVEY_RE = re.compile(
     r"(?:\bsurvey\b|\bscout\b).{0,40}"
     r"(?:market|trh|yard|dv[uů]r|brass|mosaz|ledger|knih|cut|výřez|vyrez|"
-    r"wharf|nábřež|nabrez|landing|přístav|pristav|pier|dock)|"
-    r"(?:market|trh|yard|brass|ledger|cut|wharf|landing|dv[uů]r).{0,32}(?:survey|scout)|"
+    r"wharf|nábřež|nabrez|landing|přístav|pristav|pier|dock|"
+    r"cellar|sklep|room|mistnost|okol[ií]|area|oblast)|"
+    r"(?:market|trh|yard|brass|ledger|cut|wharf|landing|dv[uů]r|"
+    r"cellar|sklep|room|mistnost|okol[ií]|area|oblast).{0,32}(?:survey|scout)|"
     r"prohl[eé]d.{0,24}(?:dv[uů]r|okol)",
     re.I,
 )

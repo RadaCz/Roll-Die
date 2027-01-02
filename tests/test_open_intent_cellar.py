@@ -227,6 +227,8 @@ def test_cellar_dismantle_stays_craft():
         "kouknu na víno",
         "inspect the cellar",
         "prohlédnu sklep",
+        "survey the cellar",
+        "scout the room",
     ],
 )
 def test_lite_maps_cellar_furniture_search_to_survey(phrase):
@@ -264,6 +266,25 @@ async def test_cellar_room_search_is_a_real_survey_not_narrative_only(phrase, la
     resolved, _ = game.resolve_action(hero, result.action_text, None)
     assert resolved.state_changed
     assert hero.quest_flags.get("disc_track_whispering_cellar") is True
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "look around",
+        "what do I see here?",
+        "survey the cellar",
+        "scout the room",
+    ],
+)
+def test_shared_survey_phrases_bind_the_live_cellar_interaction(phrase):
+    _, hero = _hero(marked=False, dagger=False)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="en", inventory=[])
+
+    assert proposal is not None
+    assert proposal.interaction_id == "explore.survey"
+    assert proposal.normalized_action == "search The Whispering Cellar"
 
 
 @pytest.mark.parametrize(

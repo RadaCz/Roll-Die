@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from .models import StructuredActionProposal
+from .open_intent_engine import propose_explore_survey
 from .scene_interaction_match import player_text_spell_manipulates_panel
 
 CELLAR = "The Whispering Cellar"
@@ -692,6 +693,11 @@ def cellar_open_intent_proposal(
             ability="Athletics",
             confidence=0.85,
         )
+
+    if approach is None:
+        survey = propose_explore_survey(text, interactions)
+        if survey:
+            return survey
 
     if approach is None and _CELLAR_AMBIENT_SEARCH_RE.search(folded):
         row = interactions.get("explore.survey")
