@@ -5,13 +5,27 @@ from __future__ import annotations
 import re
 
 _ADVANCE = re.compile(
-    r"\b(?:advance|move\s+closer|p(?:ř|ri)bl(?:i|í)ž(?:\s+se)?|pribliz(?:\s+se)?)"
-    r"(?:\s+(\d+)\s*(?:ft|feet|stop(?:y|a)?))?\b",
+    r"\b(?:advance|move\s+closer|"
+    # Czech free text is normally inflected ("přiblížím se"), not the
+    # imperative used by the action chip ("přibliž se"). Keep both forms in
+    # the shared engine so the combat composer does not require command-speak.
+    r"p(?:ři|ri)bl(?:i|í)ž(?:ím|íš|í|íme|íte|ují|uji|uju|uj)?(?:\s+se)?|"
+    r"přistoup(?:ím|íš|í|íme|íte|ují|uji|uju|uj)?(?:\s+blíž)?|"
+    r"pribliz(?:im|is|i|ime|ite|uji|uju|uj)?(?:\s+se)?|"
+    r"j(?:du|deme)\s+blíž|j(?:du|deme)\s+bliz)"
+    r"(?:\s+(?:o\s+)?(\d+)\s*(?:ft|feet|stop(?:y|a)?))?\b",
     re.IGNORECASE,
 )
 _STEP_BACK = re.compile(
-    r"\b(?:step\s+back|move\s+back|ustup(?:\s+zpět)?|ustup(?:\s+zpet)?)"
-    r"(?:\s+(\d+)\s*(?:ft|feet|stop(?:y|a)?))?\b",
+    r"\b(?:step\s+back|move\s+back|"
+    # Match both the terse chip verb ("ustup") and natural first-person /
+    # conversational forms ("ustoupím", "couvám", "jdu zpět").
+    r"ustup(?:u|uješ|uje|ujeme|ujete|ují|uji|uju|uj)?|"
+    r"ustoup(?:ím|íš|í|íme|íte|ují|uji|uju|uj)?|"
+    r"couv(?:ám|áš|á|áme|áte|ají|aji|ej)?|"
+    r"j(?:du|deme)\s+zpět|j(?:du|deme)\s+zpet)"
+    r"(?:\s+zpět|\s+zpet)?"
+    r"(?:\s+(?:o\s+)?(\d+)\s*(?:ft|feet|stop(?:y|a)?))?\b",
     re.IGNORECASE,
 )
 _NUMERIC_RETREAT = re.compile(
