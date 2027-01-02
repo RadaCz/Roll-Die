@@ -163,6 +163,34 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe('The Whispering Cellar');
   });
 
+  it('keeps the fail-forward track objective visible before the engine package arrives', () => {
+    const { active } = visibleQuestTimeline(
+      { disc_track_whispering_cellar: true },
+      undefined,
+      {
+        location: 'The Whispering Cellar',
+        visitedLocations: ['The Whispering Cellar'],
+      },
+    );
+    expect(active?.label).toBe('Use the hidden tracks');
+    expect(active?.hint).toMatch(/without another roll|hidden tracks/i);
+    expect(active?.location).toBe('The Whispering Cellar');
+  });
+
+  it('keeps marked-panel guidance visible before the engine package arrives', () => {
+    const { active } = visibleQuestTimeline(
+      { cellar_panel_marked: true, cellar_panel_force_spent: true },
+      undefined,
+      {
+        location: 'The Whispering Cellar',
+        visitedLocations: ['The Whispering Cellar'],
+      },
+    );
+    expect(active?.label).toBe('Open the stone panel');
+    expect(active?.hint).toMatch(/remaining approach|survey/i);
+    expect(active?.location).toBe('The Whispering Cellar');
+  });
+
   it('points onward after leaving the cellar and before the shrine', () => {
     const { active } = visibleQuestTimeline({}, undefined, {
       location: 'The Sunken Corridor',

@@ -7,6 +7,7 @@ from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
 from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
+from .discoveries import clue_flag, location_slug, track_flag
 from .equipment import add_carried_item, caldus_notices_worn_craft, nib_notices_worn_craft
 from .models import CharacterState, RollResult, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
@@ -1154,6 +1155,26 @@ def opening_bell_objective(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": _CELLAR,
         }
+    if location == _CELLAR:
+        cellar_slug = location_slug(_CELLAR)
+        if flags.get(track_flag(cellar_slug)):
+            return {
+                "objective_label": "Use the hidden tracks",
+                "objective_hint": (
+                    "The hidden tracks show how to open the stone panel without another roll. "
+                    "Use them, then take the passage to the Sunken Corridor."
+                ),
+                "objective_location": _CELLAR,
+            }
+        if flags.get("cellar_panel_marked") or flags.get(clue_flag(cellar_slug)):
+            return {
+                "objective_label": "Open the stone panel",
+                "objective_hint": (
+                    "The stone panel is marked. Choose a remaining approach to open it; "
+                    "if every roll is spent, survey the cellar for hidden tracks."
+                ),
+                "objective_location": _CELLAR,
+            }
     if location and location != _CELLAR:
         return {
             "objective_label": "Follow the trail toward the shrine",

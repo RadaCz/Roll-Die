@@ -518,6 +518,23 @@ function openingBellCopy(
       location: CELLAR,
     };
   }
+  if (currentPlace === CELLAR && flags.disc_track_whispering_cellar) {
+    return {
+      label: 'Use the hidden tracks',
+      hint: 'The hidden tracks show how to open the stone panel without another roll. Use them, then take the passage to the Sunken Corridor.',
+      location: CELLAR,
+    };
+  }
+  if (
+    currentPlace === CELLAR
+    && (flags.cellar_panel_marked || flags.disc_clue_whispering_cellar)
+  ) {
+    return {
+      label: 'Open the stone panel',
+      hint: 'The stone panel is marked. Choose a remaining approach to open it; if every roll is spent, survey the cellar for hidden tracks.',
+      location: CELLAR,
+    };
+  }
   if (packagedLabel && packagedHint) {
     const hero = source?.location?.trim();
     if (place && hero && place !== hero) {

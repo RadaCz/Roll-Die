@@ -2224,6 +2224,12 @@ const cs: Record<string, string> = {
     'Písaře jsi vyrval silou — uprchl, ale hluk trezoru znamená, že Strážce zvonů si v prvním kole reakci nechá.',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
+  'Use the hidden tracks': 'Použít skryté stopy',
+  'The hidden tracks show how to open the stone panel without another roll. Use them, then take the passage to the Sunken Corridor.':
+    'Skryté stopy ukazují, jak otevřít kamennou desku bez dalšího hodu. Použij je a pak projdi do Potopené chodby.',
+  'Open the stone panel': 'Otevřít kamennou desku',
+  'The stone panel is marked. Choose a remaining approach to open it; if every roll is spent, survey the cellar for hidden tracks.':
+    'Kamenná deska je označená. Zvol zbývající způsob otevření; pokud vyčerpáš všechny hody, prozkoumej sklep a najdi skryté stopy.',
   'Search for more clues': 'Hledat další stopy',
   'Search the area': 'Prohledat okolí',
   'Travel to The Sunken Corridor': 'Cesta do Potopené chodby',

@@ -60,6 +60,35 @@ def test_open_panel_objective_points_to_the_hidden_passage():
     assert ctx["objective_location"] == "The Whispering Cellar"
 
 
+def test_marked_cellar_objective_points_to_a_remaining_panel_approach():
+    ctx = _context(
+        _hero(
+            "The Whispering Cellar",
+            cellar_panel_marked=True,
+            cellar_panel_force_spent=True,
+        )
+    )
+    assert ctx["objective_label"] == "Open the stone panel"
+    assert "remaining approach" in ctx["objective_hint"].casefold()
+    assert "survey" in ctx["objective_hint"].casefold()
+    assert ctx["objective_location"] == "The Whispering Cellar"
+
+
+def test_cellar_tracks_objective_points_to_no_roll_fail_forward():
+    ctx = _context(
+        _hero(
+            "The Whispering Cellar",
+            cellar_panel_force_spent=True,
+            cellar_panel_dex_spent=True,
+            disc_track_whispering_cellar=True,
+        )
+    )
+    assert ctx["objective_label"] == "Use the hidden tracks"
+    assert "without another roll" in ctx["objective_hint"].casefold()
+    assert "sunken corridor" in ctx["objective_hint"].casefold()
+    assert ctx["objective_location"] == "The Whispering Cellar"
+
+
 def test_shrine_opening_objective_matches_arrival():
     ctx = _context(
         _hero(
