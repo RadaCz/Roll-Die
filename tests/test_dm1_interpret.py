@@ -41,7 +41,7 @@ def _hero(location: str):
 def _travel_to_shrine(auth, cid: str) -> None:
     for action in (
         "force open the stone panel",
-        "search the cellar",
+        "survey the area",
         "use the tracks to open the panel",
     ):
         state = client.get(f"/characters/{cid}", headers=auth).json()
