@@ -259,6 +259,29 @@ def test_spent_approach_points_to_persisted_no_roll_track_route(monkeypatch):
     assert hero.quest_flags.get(FLAG_OPENED)
 
 
+def test_all_default_panel_misses_expose_explicit_track_survey_after_reload(monkeypatch):
+    game, hero = _hero()
+    _mark_panel(hero)
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    for action in ("force open the stone panel", "work the panel mechanism"):
+        result = try_cellar_panel_action(game, hero, action, game._level_up)
+        assert result and result.state_changed
+
+    reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
+    package = build_scene_package(reloaded)
+    ids = {row["interaction_id"] for row in package["interactions"]}
+    assert "cellar.survey_tracks" in ids
+    assert "explore.survey" in ids
+    fallback = next(row for row in package["interactions"] if row["interaction_id"] == "cellar.survey_tracks")
+    assert fallback["resolution"]["type"] == "explore_d6"
+    assert fallback["suggested_action_text"] == f"search {CELLAR}"
+    assert "survey" in fallback["outcomes_summary"].casefold()
+
+
 def test_success_awards_xp_once(monkeypatch):
     game, hero = _hero()
     _mark_panel(hero)

@@ -3461,6 +3461,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 key=lambda row: order.get(str(row.get("interaction_id")), 50)
             )
             out.extend(panel_chips)
+            # A miss spends only that approach, never the player's ability to
+            # continue. Once every currently available panel roll is spent,
+            # surface the deterministic fail-forward route as an authored
+            # scene chip. The generic Explore die remains available too, but a
+            # fresh player should not have to infer that it is the next key.
+            if not panel_chips and not flags.get(track_key):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.survey_tracks",
+                        label="Survey for the hidden tracks",
+                        category="investigate",
+                        # Reuse the canonical Explore action so this authored
+                        # fallback follows the same engine intent as the d6
+                        # control ("survey the area" is narration, not a
+                        # direct free-text alias in every locale).
+                        suggested_action_text=f"search {loc}",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "explore_d6", "handler": "GameEngine._explore"},
+                        outcomes_summary=(
+                            "Your spent approaches are not the end — survey the cellar until "
+                            "you learn how the hidden tracks open the panel."
+                        ),
+                    )
+                )
             if not flags.get("cellar_panel_marked") and not flags.get(clue_key):
                 out.append(
                     interaction_to_dict(
