@@ -282,6 +282,117 @@ def test_all_default_panel_misses_expose_explicit_track_survey_after_reload(monk
     assert "survey" in fallback["outcomes_summary"].casefold()
 
 
+def test_all_panel_misses_can_recover_after_reload_and_reach_corridor(monkeypatch):
+    """The authored fail-forward route must be playable, not only advertised."""
+    import random
+
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Hero", "human", "fighter")
+    hero.location = CELLAR
+    _mark_panel(hero)
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    for action in ("force open the stone panel", "work the panel mechanism"):
+        result = try_cellar_panel_action(game, hero, action, game._level_up)
+        assert result and result.state_changed
+        assert not hero.quest_flags.get(FLAG_OPENED)
+
+    # Save/reload at the actual dead-end state; no hidden success flag is injected.
+    reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
+    survey, encounter = game.resolve_action(reloaded, f"search {CELLAR}", None)
+    assert survey and survey.state_changed
+    assert reloaded.quest_flags.get(track_flag(location_slug(CELLAR)))
+    assert encounter is None
+
+    recalled = CharacterState(**decode_character_state(encode_character_state(asdict(reloaded))))
+    opened = try_cellar_panel_action(game, recalled, "use the tracks to open the panel", game._level_up)
+    assert opened and opened.state_changed
+    assert recalled.quest_flags.get(FLAG_OPENED)
+
+    after_open_reload = CharacterState(
+        **decode_character_state(encode_character_state(asdict(recalled)))
+    )
+    travel, encounter = game.resolve_action(
+        after_open_reload, "travel to The Sunken Corridor", None
+    )
+    assert travel and travel.state_changed
+    assert encounter is None
+    assert after_open_reload.location == "The Sunken Corridor"
+
+
+@pytest.mark.parametrize(
+    ("klass", "signature_interaction"),
+    [
+        ("fighter", "cellar.panel_force"),
+        ("rogue", "cellar.panel_thieves_tools"),
+        ("cleric", "cellar.panel_guidance"),
+        ("wizard", "cellar.panel_mage_hand"),
+    ],
+)
+def test_every_fresh_class_can_fail_all_panel_approaches_and_reach_corridor(
+    monkeypatch, klass, signature_interaction
+):
+    """Class identity changes the first approach, never the player's exit."""
+    import random
+
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, f"{klass.title()} Hero", "human", klass)
+    hero.location = CELLAR
+
+    package = build_scene_package(hero)
+    panel_rows = [
+        row
+        for row in package["interactions"]
+        if row["interaction_id"].startswith("cellar.panel_")
+        and row["interaction_id"] != "cellar.panel_recall"
+    ]
+    ids = {row["interaction_id"] for row in panel_rows}
+    assert signature_interaction in ids
+    assert "cellar.panel_dex" in ids
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    for row in panel_rows:
+        result = try_cellar_panel_action(
+            game, hero, row["suggested_action_text"], game._level_up
+        )
+        assert result and result.state_changed, row["interaction_id"]
+        assert not hero.quest_flags.get(FLAG_OPENED)
+
+    reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
+    package_after_misses = build_scene_package(reloaded)
+    assert "cellar.survey_tracks" in {
+        row["interaction_id"] for row in package_after_misses["interactions"]
+    }
+
+    survey, encounter = game.resolve_action(reloaded, f"search {CELLAR}", None)
+    assert survey and survey.state_changed
+    assert encounter is None
+    assert reloaded.quest_flags.get(track_flag(location_slug(CELLAR)))
+
+    reopened = CharacterState(**decode_character_state(encode_character_state(asdict(reloaded))))
+    opened = try_cellar_panel_action(
+        game, reopened, "use the tracks to open the panel", game._level_up
+    )
+    assert opened and opened.state_changed
+    assert reopened.quest_flags.get(FLAG_OPENED)
+
+    after_open_reload = CharacterState(
+        **decode_character_state(encode_character_state(asdict(reopened)))
+    )
+    travel, encounter = game.resolve_action(
+        after_open_reload, "travel to The Sunken Corridor", None
+    )
+    assert travel and travel.state_changed
+    assert encounter is None
+    assert after_open_reload.location == "The Sunken Corridor"
+
+
 def test_success_awards_xp_once(monkeypatch):
     game, hero = _hero()
     _mark_panel(hero)
