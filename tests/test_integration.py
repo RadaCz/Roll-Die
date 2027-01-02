@@ -10,6 +10,7 @@ from app.db import (
     init_db,
 )
 from sqlalchemy import text
+from tests.api_combat_helpers import complete_cellar_opening
 
 client = TestClient(app)
 
@@ -141,59 +142,16 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
         headers=owner_headers,
     ).json()
 
-    for action_text in (
-        "force open the stone panel",
-        "search the cellar",
-        "use the tracks to open the panel",
-    ):
-        state = client.get(f"/characters/{character['id']}", headers=owner_headers).json()
-        if state.get("quest_flags", {}).get("cellar_panel_opened"):
-            break
-        client.post(
-            f"/characters/{character['id']}/actions",
-            json={"action": action_text},
-            headers=owner_headers,
-        )
+    state = complete_cellar_opening(
+        client,
+        character["id"],
+        owner_headers,
+        survey_action="search the cellar",
+    )
 
     # A failed panel attempt leaves the authored survey route available, but
-    # that survey can honestly trigger a random encounter.  Resolve that
-    # encounter through the same public action endpoint before testing travel
-    # journal ordering; otherwise the next travel requests are validly denied
-    # by combat and the test accidentally asserts on the first two turns.
-    for _ in range(120):
-        state = client.get(f"/characters/{character['id']}", headers=owner_headers).json()
-        if not state.get("in_combat"):
-            break
-        combatant = state.get("combatant") or {}
-        enemy_name = combatant.get("name")
-        assert enemy_name, "Active combat must expose its authoritative target"
-        tactics = state.get("combat_tactics") or {}
-        distance = int(tactics.get("distance_ft") or state.get("combat_distance_ft") or 0)
-        if distance > 5:
-            movement = min(distance - 5, int(tactics.get("movement_remaining_ft") or 30))
-            combat_action = f"advance {movement} ft"
-        else:
-            combat_action = f"attack {enemy_name}"
-        response = client.post(
-            f"/characters/{character['id']}/actions",
-            json={"action": combat_action},
-            headers=owner_headers,
-        )
-        assert response.status_code == 200
-        state = client.get(f"/characters/{character['id']}", headers=owner_headers).json()
-        if state.get("in_combat") and state.get("combat_turn") == "player":
-            economy = (state.get("combat_tactics") or {}).get("economy") or {}
-            if economy.get("action_used") or combat_action.startswith("advance"):
-                response = client.post(
-                    f"/characters/{character['id']}/actions",
-                    json={"action": "end turn"},
-                    headers=owner_headers,
-                )
-                assert response.status_code == 200
-    else:
-        pytest.fail("Survey encounter did not settle through the public action API")
-
-    state = client.get(f"/characters/{character['id']}", headers=owner_headers).json()
+    # that survey can honestly trigger a random encounter. Resolve it through
+    # the same public action endpoint before checking later journal rows.
     assert not state.get("in_combat")
 
     # Rejected no-op actions (for example a breather at full HP) are not journal

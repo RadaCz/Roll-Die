@@ -18,6 +18,7 @@ from app.director.validator import validate_proposal
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.service import GameEngine
 from app.settings import get_settings
+from tests.api_combat_helpers import complete_cellar_opening
 
 client = TestClient(app)
 
@@ -39,15 +40,7 @@ def _hero(location: str):
 
 
 def _travel_to_shrine(auth, cid: str) -> None:
-    for action in (
-        "force open the stone panel",
-        "survey the area",
-        "use the tracks to open the panel",
-    ):
-        state = client.get(f"/characters/{cid}", headers=auth).json()
-        if state.get("quest_flags", {}).get("cellar_panel_opened"):
-            break
-        client.post(f"/characters/{cid}/actions", headers=auth, json={"action": action})
+    complete_cellar_opening(client, cid, auth, survey_action="survey the area")
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Shrine of the Forgotten",
@@ -694,15 +687,7 @@ def test_acolyte_shelter_runs_engine_not_narrative_stub():
         },
     ).json()
     cid = created["id"]
-    for action in (
-        "force open the stone panel",
-        "search the cellar",
-        "use the tracks to open the panel",
-    ):
-        state = client.get(f"/characters/{cid}", headers=headers).json()
-        if state.get("quest_flags", {}).get("cellar_panel_opened"):
-            break
-        client.post(f"/characters/{cid}/actions", headers=headers, json={"action": action})
+    complete_cellar_opening(client, cid, headers, survey_action="search the cellar")
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Shrine of the Forgotten",

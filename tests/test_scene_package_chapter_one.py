@@ -16,6 +16,7 @@ from app.engine.crypt_relic import FLAG_CLAIMED, FLAG_SARCOPHAGUS_INSPECTED
 from app.engine.discoveries import clue_flag, location_slug
 from app.engine.moral_choices import get_moral_choice_for_location, try_moral_choice
 from app.engine.service import GameEngine
+from tests.api_combat_helpers import complete_cellar_opening
 
 client = TestClient(app)
 
@@ -259,19 +260,7 @@ def test_crypt_claim_travel_still_allowed_after_relic():
 def test_get_character_includes_scene_package_after_travel(auth):
     created = client.post("/characters/presets/tank", headers=auth).json()
     cid = created["id"]
-    for opening_action in (
-        "force open the stone panel",
-        "search the cellar",
-        "use the tracks to open the panel",
-    ):
-        state = client.get(f"/characters/{cid}", headers=auth).json()
-        if state.get("quest_flags", {}).get("cellar_panel_opened"):
-            break
-        client.post(
-            f"/characters/{cid}/actions",
-            headers=auth,
-            json={"action": opening_action},
-        )
+    complete_cellar_opening(client, cid, auth, survey_action="search the cellar")
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Underground River",
