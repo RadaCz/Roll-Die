@@ -2185,6 +2185,7 @@ const cs: Record<string, string> = {
   'Open the panel with Mage Hand': 'Otevřít desku kouzlem Mágova ruka',
   'Open the panel with Guidance': 'Otevřít desku Vedením',
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
+  'Survey for the hidden tracks': 'Prohledat okolí a najít skryté stopy',
   'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.':
     'Atletika SO 14. Neúspěch vyčerpá tento postup; hluk může při příštím průzkumu přilákat hrozbu.',
   'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.':
