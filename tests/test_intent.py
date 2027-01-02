@@ -177,6 +177,7 @@ def test_czech_first_person_travel_reaches_the_engine_graph():
         game = GameEngine()
         hero = game.create_character(55, "TravelCs", "human", "fighter")
         hero.location = "The Whispering Cellar"
+        hero.quest_flags["cellar_panel_opened"] = True
         result, _ = game.resolve_action(hero, phrase, None)
         assert result.state_changed, (phrase, result.events)
         assert hero.location == "The Sunken Corridor"

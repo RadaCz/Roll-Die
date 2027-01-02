@@ -19,7 +19,7 @@ def _crypt_hero(*, seed: int = 0, **flags: bool):
     game = GameEngine(random.Random(seed))
     hero = game.create_character(1, "Claw", "human", "fighter")
     hero.location = "The Forgotten Crypt"
-    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags.update({"vault_unlocked": True, "cellar_panel_opened": True})
     hero.quest_flags.update(flags)
     return game, hero
 

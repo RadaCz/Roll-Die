@@ -114,6 +114,7 @@ def test_travel_clears_post_combat_survey_echo():
     assert hero.exploration_cooldown == 1
 
     hero.location = "The Whispering Cellar"
+    hero.quest_flags["cellar_panel_opened"] = True
     travel, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
     assert travel.state_changed
     assert hero.location == "The Sunken Corridor"

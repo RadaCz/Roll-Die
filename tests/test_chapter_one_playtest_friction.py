@@ -95,19 +95,16 @@ def test_market_chips_coexist_before_nib_and_collapse_after():
     assert "market.take_ledger_to_shrine" in ids2
 
 
-def test_cellar_opening_offers_corridor_guidance():
+def test_cellar_opening_keeps_corridor_behind_the_panel():
     game = GameEngine()
     hero = game.create_character(1, "Fresh", "human", "fighter")
     assert hero.location == "The Whispering Cellar"
     pkg = build_scene_package(hero)
     assert pkg is not None
     ids = {s["interaction_id"] for s in pkg["ui_suggestions"]}
-    assert "travel.to_sunken_corridor" in ids
+    assert "travel.to_sunken_corridor" not in ids
     assert "cellar.inspect_panel" in ids
-    assert any(
-        "travel to the sunken corridor" in (s.get("action") or "").casefold()
-        for s in pkg["ui_suggestions"]
-    )
+    assert not any("travel to the sunken corridor" in (s.get("action") or "").casefold() for s in pkg["ui_suggestions"])
 
 
 def test_vault_unlocked_without_prep_still_offers_pit_when_leveled():

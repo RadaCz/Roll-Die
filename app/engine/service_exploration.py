@@ -10,6 +10,7 @@ from .combat_effects import try_vault_hazard
 from .encounters import build_monster, filter_encounter_pool, monster_template_key
 from .locations import (
     LOCATIONS,
+    cellar_passage_lock_reason,
     travel_allowed,
     travel_destination_or_first_hop,
     travel_lock_reason,
@@ -58,6 +59,26 @@ class ExplorationSurface:
                 message = "You cannot find a known route from here."
             else:
                 message = f"That route is not open. Nearby destinations: {', '.join(open_routes)}."
+            return TurnResult(
+                action,
+                [message],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), None
+        open_routes = visible_connections(character.location, character.quest_flags)
+        if destination not in open_routes:
+            reason = (
+                cellar_passage_lock_reason(destination, character.quest_flags)
+                or travel_lock_reason(destination, character.quest_flags)
+            )
+            if reason is None:
+                if current is None or not open_routes:
+                    message = "You cannot find a known route from here."
+                else:
+                    message = f"That route is not open. Nearby destinations: {', '.join(open_routes)}."
+            else:
+                message = reason
             return TurnResult(
                 action,
                 [message],

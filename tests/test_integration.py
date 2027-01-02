@@ -141,6 +141,20 @@ def test_character_journal_is_owned_ordered_and_bounded(setup_db):
         headers=owner_headers,
     ).json()
 
+    for action_text in (
+        "force open the stone panel",
+        "search the cellar",
+        "use the tracks to open the panel",
+    ):
+        state = client.get(f"/characters/{character['id']}", headers=owner_headers).json()
+        if state.get("quest_flags", {}).get("cellar_panel_opened"):
+            break
+        client.post(
+            f"/characters/{character['id']}/actions",
+            json={"action": action_text},
+            headers=owner_headers,
+        )
+
     # Rejected no-op actions (for example a breather at full HP) are not journal
     # turns. Use three deterministic travel turns so this test covers ownership,
     # chronological ordering, and the response limit without allowing a random

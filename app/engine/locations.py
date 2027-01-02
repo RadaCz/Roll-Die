@@ -222,6 +222,19 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
     return "Locked — complete the shrine bell quest first."
 
 
+def cellar_passage_lock_reason(destination: str, quest_flags: dict) -> str | None:
+    """Return the opening lock copy for the Cellar's physically sealed passage."""
+    if (
+        destination == "The Sunken Corridor"
+        and not quest_flags.get("cellar_panel_opened")
+    ):
+        return (
+            "The stone panel is still sealed. Open the hidden passage before entering "
+            "the Sunken Corridor."
+        )
+    return None
+
+
 def chapter_one_travel_gates(quest_flags: dict) -> dict[str, dict[str, object]]:
     """Serialized gates for ScenePackage quest_context (frontend map SOT)."""
     gates: dict[str, dict[str, object]] = {}
@@ -238,7 +251,17 @@ def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, 
     location = LOCATIONS.get(current_location)
     if location is None:
         return ()
-    return tuple(route for route in location.connections if travel_allowed(route, quest_flags))
+    routes: list[str] = []
+    for route in location.connections:
+        if (
+            current_location == "The Whispering Cellar"
+            and route == "The Sunken Corridor"
+            and not quest_flags.get("cellar_panel_opened")
+        ):
+            continue
+        if travel_allowed(route, quest_flags):
+            routes.append(route)
+    return tuple(routes)
 
 
 _VAULT_OF_ECHOES = "The Vault of Echoes"

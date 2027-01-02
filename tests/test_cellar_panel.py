@@ -426,6 +426,11 @@ def test_moral_choice_surface_unchanged():
 
 def test_quest_travel_resolution_intact():
     game, hero = _hero()
+    blocked, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
+    assert blocked.action_rejected
+    assert hero.location == CELLAR
+
+    hero.quest_flags[FLAG_OPENED] = True
     result, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
     assert hero.location == "The Sunken Corridor"
     assert result.state_changed

@@ -54,6 +54,9 @@ def test_organic_arrival_surfaces_moral_choice_and_persists_refuse_consequence()
     """A fresh hero can discover the Green Hand moral fork without fixture flags."""
     game = GameEngine()
     hero = game.create_character(1, "Organic Bandit", "human", "fighter")
+    game.skill_check = lambda character, skill, dc, **kwargs: (game.roll("1d20", 20), True, "")
+    opened, _ = game.resolve_action(hero, "force open the stone panel", None)
+    assert opened.state_changed and hero.quest_flags.get("cellar_panel_opened")
 
     # Walk the real location graph from the cellar; no quest flags or teleport
     # helper are used to place the hero at the camp.

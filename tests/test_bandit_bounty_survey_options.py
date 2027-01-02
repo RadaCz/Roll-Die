@@ -21,7 +21,7 @@ def test_bandit_survey_bounty_opens_follow_market_chip_and_reload(seed, outcome)
     game = GameEngine(random.Random(seed))
     hero = game.create_character(1, "Bounty", "human", "fighter")
     hero.location = "The Bandit Camp"
-    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags.update({"vault_unlocked": True, "cellar_panel_opened": True})
     slug = location_slug(hero.location)
     hero.quest_flags[track_flag(slug)] = True
 

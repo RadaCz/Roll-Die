@@ -99,6 +99,11 @@ def _win_combat(game: GameEngine, hero, monster: MonsterState | None = None) -> 
 
 
 def _bell_arc(game: GameEngine, hero) -> None:
+    if hero.location == CELLAR and not hero.quest_flags.get("cellar_panel_opened"):
+        opened, _ = resolve_action_with_pending_ability_choice(
+            game, hero, "force open the stone panel", None,
+        )
+        assert opened.state_changed and hero.quest_flags.get("cellar_panel_opened")
     _travel(game, hero, CORRIDOR)
     clue, _ = resolve_action_with_pending_ability_choice(
         game, hero, "inspect the brass token in the silt", None,
@@ -194,6 +199,11 @@ def _ensure_level_3(game: GameEngine, hero) -> None:
 
 
 def _accept_bell_quest_at_shrine(game: GameEngine, hero) -> None:
+    if hero.location == CELLAR and not hero.quest_flags.get("cellar_panel_opened"):
+        opened, _ = resolve_action_with_pending_ability_choice(
+            game, hero, "force open the stone panel", None,
+        )
+        assert opened.state_changed and hero.quest_flags.get("cellar_panel_opened")
     _travel(game, hero, CORRIDOR)
     _travel(game, hero, SHRINE)
     accept, _ = resolve_action_with_pending_ability_choice(

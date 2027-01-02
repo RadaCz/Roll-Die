@@ -148,11 +148,26 @@ def run_natural_chapter_closure(character_class: str, seed: int) -> tuple[GameEn
         game = GameEngine()
         bind_engine_rng(hero, game)
 
+    def open_cellar_passage():
+        """Use the authored opening beat instead of teleporting through the sealed panel."""
+        if hero.quest_flags.get("cellar_panel_opened"):
+            return
+        act("force open the stone panel")
+        if hero.in_combat:
+            fight()
+        if hero.quest_flags.get("cellar_panel_opened"):
+            return
+        act("search the cellar")
+        if hero.in_combat:
+            fight()
+        if not hero.quest_flags.get("cellar_panel_opened"):
+            act("use the tracks to open the panel")
+
     starting_gold = hero.gold
     assert hero.level == 1 and hero.location == "The Whispering Cellar"
     assert build_scene_package(hero)["ui_suggestions"]
+    open_cellar_passage()
     for action in (
-        "inspect the stone panel",
         "travel to The Sunken Corridor",
         "talk to Mara",
         "inspect the brass token in the silt",

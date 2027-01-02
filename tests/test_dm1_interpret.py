@@ -40,6 +40,15 @@ def _hero(location: str):
 
 def _travel_to_shrine(auth, cid: str) -> None:
     for action in (
+        "force open the stone panel",
+        "search the cellar",
+        "use the tracks to open the panel",
+    ):
+        state = client.get(f"/characters/{cid}", headers=auth).json()
+        if state.get("quest_flags", {}).get("cellar_panel_opened"):
+            break
+        client.post(f"/characters/{cid}/actions", headers=auth, json={"action": action})
+    for action in (
         "travel to The Sunken Corridor",
         "travel to The Shrine of the Forgotten",
     ):
@@ -90,12 +99,12 @@ def test_lite_bare_travel_asks_for_destination():
     [
         ("what should I do?", "en", "cellar.panel_force"),
         ("what next?", "en", "cellar.panel_force"),
-        ("where should I go next?", "en", "travel.to_sunken_corridor"),
-        ("where do I go now?", "en", "travel.to_sunken_corridor"),
+        ("where should I go next?", "en", "cellar.panel_force"),
+        ("where do I go now?", "en", "cellar.panel_force"),
         ("co mám dělat?", "cs", "cellar.panel_force"),
         ("co dál?", "cs", "cellar.panel_force"),
-        ("kam mám jít?", "cs", "travel.to_sunken_corridor"),
-        ("kam dál?", "cs", "travel.to_sunken_corridor"),
+        ("kam mám jít?", "cs", "cellar.panel_force"),
+        ("kam dál?", "cs", "cellar.panel_force"),
     ],
 )
 def test_orientation_question_returns_live_scene_choices_without_committing(
@@ -685,6 +694,15 @@ def test_acolyte_shelter_runs_engine_not_narrative_stub():
         },
     ).json()
     cid = created["id"]
+    for action in (
+        "force open the stone panel",
+        "search the cellar",
+        "use the tracks to open the panel",
+    ):
+        state = client.get(f"/characters/{cid}", headers=headers).json()
+        if state.get("quest_flags", {}).get("cellar_panel_opened"):
+            break
+        client.post(f"/characters/{cid}/actions", headers=headers, json={"action": action})
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Shrine of the Forgotten",

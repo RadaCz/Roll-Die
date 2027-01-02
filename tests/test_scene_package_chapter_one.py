@@ -259,6 +259,19 @@ def test_crypt_claim_travel_still_allowed_after_relic():
 def test_get_character_includes_scene_package_after_travel(auth):
     created = client.post("/characters/presets/tank", headers=auth).json()
     cid = created["id"]
+    for opening_action in (
+        "force open the stone panel",
+        "search the cellar",
+        "use the tracks to open the panel",
+    ):
+        state = client.get(f"/characters/{cid}", headers=auth).json()
+        if state.get("quest_flags", {}).get("cellar_panel_opened"):
+            break
+        client.post(
+            f"/characters/{cid}/actions",
+            headers=auth,
+            json={"action": opening_action},
+        )
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Underground River",

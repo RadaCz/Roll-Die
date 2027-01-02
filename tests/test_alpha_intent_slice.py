@@ -105,6 +105,7 @@ def test_natural_brass_mark_intent_routes_and_reappears_as_market_consequence():
     """Fresh hero: inspect evidence, follow it, then use the same evidence at Nib."""
     game = GameEngine(random.Random(4))
     hero = game.create_character(1, "Natural", "human", "rogue")
+    hero.quest_flags["cellar_panel_opened"] = True
 
     travel, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
     assert travel.state_changed is True
