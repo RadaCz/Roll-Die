@@ -4,9 +4,26 @@ from __future__ import annotations
 
 import re
 
-ATTACK_VERBS = ("attack", "strike", "hit", "útok", "zaútoč")
+ATTACK_VERBS = (
+    "attack",
+    "strike",
+    "hit",
+    "útok",
+    "zaútoč",
+    "udeř",
+    "uder",
+    "bodn",
+    "sekn",
+    "střel",
+    "strel",
+    "stříl",
+    "stril",
+    "rozsek",
+    "napad",
+)
 ATTACK_TARGET_PATTERN = re.compile(
-    r"\b(?:attack|strike|hit|útok|zaútoč\w*)\b\s*(?:the\s+)?(.+)$",
+    r"\b(?:attack|strike|hit|útok|zaútoč\w*|udeř\w*|uder\w*|bodn\w*|sekn\w*|"
+    r"střel(?!u)\w*|strel(?!u)\w*|stříl\w*|stril\w*|rozsek\w*|napad\w*)\b\s*(?:the\s+)?(.+)$",
     re.IGNORECASE,
 )
 ENGAGE_VERBS = (
@@ -24,7 +41,7 @@ ENGAGE_TARGET_PATTERN = re.compile(
     r"|(?:bojuj|vyzvi|postav\s+se)\b\s*(?:the\s+)?(.+)$",
     re.IGNORECASE,
 )
-CAST_VERBS = ("cast", "kouzl", "sesl", "sesíl", "sesil", "zakl")
+CAST_VERBS = ("cast", "kouzl", "sesl", "sesíl", "sesil", "sešl", "zakl", "zakouz")
 REST_VERBS = ("rest", "sleep", "odpočiň", "odpočívat")
 SHORT_REST_VERBS = (
     "short rest",

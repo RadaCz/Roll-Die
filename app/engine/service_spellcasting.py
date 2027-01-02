@@ -58,7 +58,7 @@ class SpellcastingPipeline:
         if is_spare_the_dying_action(action):
             return "Spare the Dying", None
         match = re.match(
-            r"^(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b\s*(.*)$",
+            r"^(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|sešl\w*|zakl\w*|zakouz\w*)\b\s*(.*)$",
             action,
             re.IGNORECASE,
         )

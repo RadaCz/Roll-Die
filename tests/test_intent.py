@@ -6,6 +6,7 @@ from app.engine.intent import (
     CLASS_FEATURE,
     DEFEND,
     DISENGAGE,
+    END_TURN,
     EQUIP,
     EXPLORE,
     FLEE,
@@ -27,6 +28,11 @@ def test_intent_recognizes_attack_and_cast():
     assert parse_action_intent("cast Fire Bolt").kind == CAST
     assert parse_action_intent("Sesílám Ohnivou kouli na goblina").kind == CAST
     assert parse_action_intent("cast True Strike at goblin scout").kind == CAST
+    assert parse_action_intent("udeřím kobolda").kind == ATTACK
+    assert parse_action_intent("rozsekám kobolda").kind == ATTACK
+    assert parse_action_intent("sešlu kouzlo na kobolda").kind == CAST
+    assert parse_action_intent("ukončím tah").kind == END_TURN
+    assert parse_action_intent("končím tah").kind == END_TURN
 
 
 def test_intent_accepts_a_single_remaining_spellbook_choice():

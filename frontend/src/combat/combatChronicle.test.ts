@@ -74,6 +74,26 @@ describe('combat chronicle (Průběh boje)', () => {
     expect(chronicleEntryLabel(flee, 'en')).toBe('Flee');
   });
 
+  it('localizes natural Czech attack and spell actions in the combat chronicle', () => {
+    const attack = mk(10, 'udeřím kobolda');
+    const cast = mk(11, 'sešlu kouzelnou střelu');
+
+    expect(isCombatJournalEvent(attack)).toBe(true);
+    expect(isCombatJournalEvent(cast)).toBe(true);
+    expect(chronicleEntryLabel(attack, 'cs')).toBe('Útok');
+    expect(chronicleEntryLabel(cast, 'cs')).toBe('Kouzlo');
+    expect(chronicleEntryLabel(attack, 'en')).toBe('Attack');
+    expect(chronicleEntryLabel(cast, 'en')).toBe('Cast');
+  });
+
+  it('localizes a natural Czech end-turn command in the combat chronicle', () => {
+    const endTurn = mk(12, 'ukončím tah');
+
+    expect(isCombatJournalEvent(endTurn)).toBe(true);
+    expect(chronicleEntryLabel(endTurn, 'cs')).toBe('Konec tahu');
+    expect(chronicleEntryLabel(endTurn, 'en')).toBe('End turn');
+  });
+
   it('summarizes prior combined turns from the hero beat focus', () => {
     const event: JournalEvent = {
       id: 5,

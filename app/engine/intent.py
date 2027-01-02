@@ -35,7 +35,8 @@ PREPARE_SPELLS = "prepare_spells"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
-    r"\b(?:end(?:\s+my)?\s+turn|finish\s+my\s+turn|konec\s+tahu|ukonč(?:i|it)\s+tah)\b",
+    r"\b(?:end(?:\s+my)?\s+turn|finish\s+my\s+turn|konec\s+tahu|"
+    r"ukonč\w*\s+tah|konč\w*\s+tah)\b",
     re.IGNORECASE,
 )
 ARCANE_RECOVERY_PATTERN = re.compile(r"\b(?:arcane recovery|arcan\w*\s+obnov)\b", re.IGNORECASE)
@@ -81,11 +82,13 @@ CAST_PATTERN = re.compile(
     # ``kouzlem`` is the Czech instrumental in phrases such as "očaruj meč
     # kouzlem ...", not a cast verb.  Keeping it out prevents imbue from
     # becoming an artificial cast+imbue conflict.
-    r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|zakl\w*)\b",
+    r"\b(?:cast|kouzl(?!em\b)\w*|sesl\w*|ses[ií]l\w*|sešl\w*|zakl\w*|zakouz\w*)\b",
     re.IGNORECASE,
 )
 ATTACK_PATTERN = re.compile(
-    r"\b(attack|attacks|attacking|strike|hit|útok\w*|utok\w*|útoč\w*|utoc\w*|zaútoč\w*|zautoc\w*)\b",
+    r"\b(?:attack|attacks|attacking|strike|hit|útok\w*|utok\w*|útoč\w*|utoc\w*|"
+    r"zaútoč\w*|zautoc\w*|udeř\w*|uder\w*|bodn\w*|sekn\w*|"
+    r"střel(?!u)\w*|strel(?!u)\w*|stříl\w*|stril\w*|rozsek\w*|napad\w*)\b",
     re.IGNORECASE,
 )
 # Combat entry uses "confront the <foe>" — not social chips like "confront Nib with the …".
@@ -161,7 +164,7 @@ TALK_PATTERN = re.compile(
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
 DEFEND_PATTERN = re.compile(
     r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|"
-    r"obran\w*|br[aá]n\w*|kry(?:j|t)\w*)\b",
+    r"obran\w*|br[aá]n(?:[íi]\w*|(?=\b))|kry(?:j|t)\w*)\b",
     re.IGNORECASE,
 )
 
@@ -302,6 +305,25 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "utocit",
         "útočím",
         "utocim",
+        "udeřit",
+        "uderit",
+        "udeřím",
+        "uderim",
+        "bodnout",
+        "bodnu",
+        "seknout",
+        "seknu",
+        "střelit",
+        "strelit",
+        "střelím",
+        "strelim",
+        "střílet",
+        "strilet",
+        "rozsekat",
+        "rozsekám",
+        "rozsekam",
+        "napadnout",
+        "napadnu",
     ),
     CAST: (
         "cast",
@@ -317,8 +339,12 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "sesilat",
         "sesílám",
         "sesilam",
+        "sešl",
+        "sešlu",
+        "sešlat",
         "zakl",
         "zakouzlit",
+        "zakouz",
     ),
     FLEE: (
         "flee",
