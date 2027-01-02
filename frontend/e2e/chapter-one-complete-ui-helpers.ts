@@ -580,6 +580,7 @@ export async function completeCellarPanelViaUi(
     'cellar.panel_thieves_tools',
     'cellar.panel_dex',
     'cellar.panel_recall',
+    'cellar.survey_tracks',
   ].filter((id, index, ids) => ids.indexOf(id) === index);
   let activeToken = token;
 
@@ -597,16 +598,17 @@ export async function completeCellarPanelViaUi(
     await waitForAdventureComposerReady(page);
     let chosen: Locator | null = null;
     for (const interactionId of approachOrder) {
-      const candidate = page.locator(
-        `.suggested-actions-row button[data-interaction-id="${interactionId}"]`,
-      ).first();
+      // Explore is deliberately pinned in its own dice control, outside the
+      // scene-chip row.  The player sees one action either way, so the helper
+      // must use the shared interaction id rather than assuming a container.
+      const candidate = page.locator(`[data-interaction-id="${interactionId}"]`).first();
       if (await candidate.isVisible().catch(() => false)) {
         chosen = candidate;
         break;
       }
     }
     if (!chosen) {
-      const survey = page.locator('.suggested-actions-row button[data-interaction-id="explore.survey"]').first();
+      const survey = page.locator('[data-interaction-id="explore.survey"]').first();
       if (await survey.isVisible().catch(() => false)) chosen = survey;
     }
     if (!chosen) {
@@ -1876,12 +1878,12 @@ export async function mapTravelHandlingCombat(
     if (here === destName) return;
 
     // The Cellar → Corridor edge is intentionally sealed for a fresh hero.
-    // Complete that authored opening beat through the live UI before asking
-    // the map helper to traverse it; otherwise this harness would be trying to
-    // teleport through a route a player has not discovered yet.
+    // Every route beyond the Cellar starts with that edge, so complete the
+    // authored opening beat through the live UI before asking the map helper
+    // to traverse any later destination as well.
     if (
       here === 'The Whispering Cellar'
-      && destName === 'The Sunken Corridor'
+      && destName !== 'The Whispering Cellar'
       && !state.quest_flags?.cellar_panel_opened
     ) {
       await backToAdventure(page).catch(() => undefined);
@@ -1902,6 +1904,16 @@ export async function mapTravelHandlingCombat(
         await resolveOpenCombatViaUi(page, request, token, characterId);
         state = await fetchCharacterState(request, token, characterId);
       }
+      // The panel action changes both the route gate and the ScenePackage.
+      // Rehydrate once after that authored beat so the next hop sees the new
+      // contextual travel chip/map adjacency instead of the pre-open package.
+      await refreshAdventureUiAfterFixtureMutation(
+        page,
+        request,
+        token,
+        characterId,
+        { expectLocation: /Whispering Cellar|Šeptající sklepení/i },
+      );
     }
 
     const hops = shortestPath(here, destName);

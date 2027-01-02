@@ -85,19 +85,27 @@ test('Sunken Corridor: wizard typed Czech Light reveals stalker — CS journal, 
   const joined = journalText.join(' ');
   expect(joined).not.toMatch(/Ruce i pohled patří okamžiku/i);
   expect(joined).not.toMatch(/REVEAL THE WATERWAY STALKER WITH LIGHT/i);
-  await page.locator('details.journal-mechanics-fold').click();
-  const mechanics = (await page.locator('details.journal-mechanics-fold p').allTextContents()).join(' ');
+  const mechanicsFold = page.locator('details.journal-mechanics-fold')
+    .filter({ hasText: /Test Vnímání|Vnímání.*proti ST/i })
+    .first();
+  await expect(mechanicsFold).toBeVisible();
+  await mechanicsFold.click();
+  const mechanics = (await mechanicsFold.locator('p').allTextContents()).join(' ');
   expect(mechanics).toMatch(/Test Vnímání|Vnímání.*proti ST/i);
 
   await page.reload();
   await mockTelegramWebApp(page, initData);
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+  // Telegram auth is intentionally re-issued when the WebView boots.  Keep
+  // the reload assertion on that fresh bearer instead of probing with the
+  // pre-reload token that the auth endpoint has rotated away.
+  const reloadedToken = await apiTelegramToken(request, initData);
+  await refreshAdventureUiAfterFixtureMutation(page, request, reloadedToken, characterId, {
     expectLocation: /Sunken Corridor|Potopen/i,
     initData,
   });
-  const after = await fetchCharacterState(request, token, characterId);
+  const after = await fetchCharacterState(request, reloadedToken, characterId);
   expect(after.quest_flags?.stalker_trail_found || after.quest_flags?.corridor_stalker_spooked).toBeTruthy();
-  const eventsAfterReload = await fetchCharacterEvents(request, token, characterId, 8);
+  const eventsAfterReload = await fetchCharacterEvents(request, reloadedToken, characterId, 8);
   const reloadJournal = eventsAfterReload.map(row => `${row.action} ${row.result}`).join('\n');
   expect(reloadJournal.toLowerCase()).toMatch(/perception|vnímání|světlo|light/);
 });

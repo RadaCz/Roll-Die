@@ -594,10 +594,10 @@ export async function postGameAction(
   action: string,
 ) {
   // The Cellar → Corridor edge is a real authored opening beat. Older E2E
-  // setup paths sent the travel intent directly from a fresh hero, which now
-  // correctly fails for a player too. Bring those fixtures through the same
-  // force → survey → tracks sequence instead of bypassing the gate.
-  if (/^travel to the sunken corridor$/i.test(action.trim())) {
+  // setup paths sent a later travel intent directly from a fresh hero, which
+  // correctly fails for a player too. Bring every non-Cellar travel request
+  // through the same opening sequence instead of bypassing the gate.
+  if (/^travel to /i.test(action.trim()) && !/the whispering cellar$/i.test(action.trim())) {
     await ensureCellarPassageOpen(request, token, characterId);
   }
   await postGameActionWithIdempotencyKey(request, token, characterId, action, randomUUID());
@@ -611,7 +611,9 @@ export async function postGameAction(
  * actions into an active fight, leaving the hero in the Cellar with a red
  * test only after a long timeout.  Resolve the encounter through the same
  * engine combat loop a player uses, then require the persisted opening flag
- * before the caller is allowed to travel.
+ * before the caller is allowed to travel. Exploration encounters can consume
+ * a survey without granting the track, so the survey/resolve step is retried
+ * from fresh authoritative state rather than assuming one roll is enough.
  */
 async function ensureCellarPassageOpen(
   request: APIRequestContext,
@@ -626,21 +628,29 @@ async function ensureCellarPassageOpen(
     return state;
   }
 
-  for (const approach of [
-    'force open the stone panel',
-    'survey the area',
-    'use the tracks to open the panel',
-  ]) {
+  const trackFlag = 'disc_track_whispering_cellar';
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    state = await fetchCharacterState(request, token, characterId);
     if (state.quest_flags?.cellar_panel_opened) return state;
     if (state.in_combat) {
       state = await leaveCombatIfNeeded(request, token, characterId, 48);
       continue;
     }
-    await postGameActionWithIdempotencyKey(request, token, characterId, approach, randomUUID());
-    state = await fetchCharacterState(request, token, characterId);
-    if (state.in_combat) {
-      state = await leaveCombatIfNeeded(request, token, characterId, 48);
+
+    const flags = state.quest_flags ?? {};
+    let approach: string;
+    if (!flags.cellar_panel_force_spent) {
+      approach = 'force open the stone panel';
+    } else if (!flags.cellar_panel_dex_spent) {
+      approach = 'work the panel mechanism';
+    } else if (!flags[trackFlag]) {
+      // Explore is not guaranteed to discover the track: a real encounter can
+      // interrupt the roll. The next loop deliberately surveys again.
+      approach = 'survey the area';
+    } else {
+      approach = 'use the tracks to open the panel';
     }
+    await postGameActionWithIdempotencyKey(request, token, characterId, approach, randomUUID());
   }
 
   state = await fetchCharacterState(request, token, characterId);
@@ -1267,37 +1277,79 @@ export async function travelToLocation(
 ) {
   const pattern = LOCATION_WAIT[destination];
   expect(pattern, `Unknown E2E travel destination: ${destination}`).toBeTruthy();
-  await resolvePendingReactionForE2E(request, token, characterId);
-  await leaveCombatIfNeeded(request, token, characterId, 40);
-  await postGameAction(request, token, characterId, `travel to ${destination}`);
+  // A route encounter is real gameplay, not a fixture shortcut.  A fresh
+  // level-one hero can lose that fight and wake at the safe Cellar with 1 HP.
+  // In that case the requested route is still valid: recover at the hub and
+  // retry the same travel intent a bounded number of times, just as a player
+  // would.  Do not convert a legitimate defeat into a permanent route failure.
+  for (let travelAttempt = 0; travelAttempt < 12; travelAttempt += 1) {
+    await resolvePendingReactionForE2E(request, token, characterId);
+    await leaveCombatIfNeeded(request, token, characterId, 40);
+    const beforeTravel = await fetchCharacterState(request, token, characterId);
+    if (pattern!.test(beforeTravel.location ?? '')) return;
+    await postGameAction(request, token, characterId, `travel to ${destination}`);
 
-  // Travel can legitimately open a route encounter at the destination.  It is
-  // still the requested hop, so clear that real combat before checking the
-  // persisted location instead of treating an active fight as a failed route.
-  let afterTravel = await fetchCharacterState(request, token, characterId);
-  if (afterTravel.in_combat) {
-    afterTravel = await leaveCombatIfNeeded(request, token, characterId, 48);
+    // Travel can legitimately open a route encounter at the destination.  It
+    // is still the requested hop, so clear that real combat before checking
+    // the persisted location instead of treating an active fight as a failed
+    // route.
+    let afterTravel = await fetchCharacterState(request, token, characterId);
+    if (afterTravel.in_combat) {
+      afterTravel = await leaveCombatIfNeeded(request, token, characterId, 48);
+    }
+    if (pattern!.test(afterTravel.location ?? '')) return;
+
+    // MVP defeat recovery is an authored safe respawn, not a sealed route.
+    // Long rest is the only recovery action here; it preserves the combat
+    // outcome and gives the next genuine travel attempt a fair starting HP.
+    if (isMvpCombatDefeatRecovery(afterTravel) && travelAttempt < 11) {
+      await postGameAction(request, token, characterId, 'long rest');
+      continue;
+    }
+
+    // The engine advances one legal edge at a time.  A caller may still ask
+    // for a farther destination (especially after a safe respawn put the hero
+    // back in the Cellar), so keep issuing the same truthful travel intent
+    // whenever the last action made route progress without reaching the
+    // target.  Sealed/gated routes stay on the same location and are handled
+    // by the denial assertion below.
+    if (
+      !isMvpCombatDefeatRecovery(afterTravel)
+      && afterTravel.location
+      && afterTravel.location !== beforeTravel.location
+    ) {
+      continue;
+    }
+
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+      const probe = await fetchCharacterState(request, token, characterId);
+      const locationLabel = probe.location ?? '(unknown)';
+      if (pattern!.test(locationLabel)) return;
+      const journal = await fetchCharacterJournalText(request, token, characterId, 6);
+      if (TRAVEL_DENIED.test(journal)) {
+        expect(false, formatTravelFailure(locationLabel, destination, journal)).toBe(true);
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    const final = await fetchCharacterState(request, token, characterId);
+    const finalJournal = await fetchCharacterJournalText(request, token, characterId, 6);
+    if (isMvpCombatDefeatRecovery(final) && travelAttempt < 11) {
+      await postGameAction(request, token, characterId, 'long rest');
+      continue;
+    }
+    expect(
+      pattern!.test(final.location ?? ''),
+      formatTravelFailure(final.location ?? '(unknown)', destination, finalJournal),
+    ).toBe(true);
   }
 
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const probe = await fetchCharacterState(request, token, characterId);
-    const locationLabel = probe.location ?? '(unknown)';
-    if (pattern!.test(locationLabel)) {
-      return;
-    }
-    const journal = await fetchCharacterJournalText(request, token, characterId, 6);
-    if (TRAVEL_DENIED.test(journal)) {
-      expect(false, formatTravelFailure(locationLabel, destination, journal)).toBe(true);
-    }
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-
-  const final = await fetchCharacterState(request, token, characterId);
-  const finalJournal = await fetchCharacterJournalText(request, token, characterId, 6);
+  const exhausted = await fetchCharacterState(request, token, characterId);
+  const exhaustedJournal = await fetchCharacterJournalText(request, token, characterId, 6);
   expect(
-    pattern!.test(final.location ?? ''),
-    formatTravelFailure(final.location ?? '(unknown)', destination, finalJournal),
+    pattern!.test(exhausted.location ?? ''),
+    formatTravelFailure(exhausted.location ?? '(unknown)', destination, exhaustedJournal),
   ).toBe(true);
 }
 
