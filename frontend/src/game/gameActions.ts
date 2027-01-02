@@ -1126,6 +1126,7 @@ export function isGreenHandEvidenceChip(key: string): boolean {
     || key === 'river.recover_seals'
     || key === 'river.bargain_scavengers'
     || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.ask_remaining_green_hand_brass'
     || key === 'shrine.report_crate_seals'
     || key === 'shrine.report_river_seals'
     || key === 'shrine.close_green_hand_war'
@@ -1144,6 +1145,7 @@ export function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key.startsWith('bandit.fallout_')
     || key === 'shrine.accept_green_hand_toll'
     || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.ask_remaining_green_hand_brass'
     || key === 'shrine.report_crate_seals'
     || key === 'shrine.report_river_seals'
     || key === 'shrine.close_green_hand_war'
@@ -1185,6 +1187,15 @@ export function resolveGreenHandSceneObjectiveChip(
     {
       key: 'shrine.report_brass_manifests',
       active: Boolean(flags.green_hand_vex_exposed && !flags.green_hand_adventure_complete),
+    },
+    {
+      key: 'shrine.ask_remaining_green_hand_brass',
+      active: Boolean(
+        loc.includes('shrine')
+        && flags.green_hand_adventure_complete
+        && !flags.broken_moon_wharf_known
+        && !flags.broken_moon_wharf_complete,
+      ),
     },
   ];
   for (const candidate of candidates) {

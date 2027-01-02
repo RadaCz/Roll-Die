@@ -164,7 +164,7 @@ def wharf_should_ambush(flags: dict) -> bool:
 
 
 def note_wharf_known_after_vex(character: CharacterState) -> list[str]:
-    """Call when Green Hand adventure completes — opens the wharf quest."""
+    """Open the wharf quest once the Green Hand adventure has a settled lead."""
     flags = character.quest_flags
     if flags.get(FLAG_WHARF_KNOWN) or flags.get(FLAG_WHARF_COMPLETE):
         return []
@@ -178,6 +178,35 @@ def note_wharf_known_after_vex(character: CharacterState) -> list[str]:
         "Objective: travel to The Broken Moon Wharf. Negotiate with Sera, buy the crate hush, "
         "investigate seals for Caldus, or fight — your Vex path changes the pier.",
     ]
+
+
+def try_recover_wharf_lead_at_caldus(character: CharacterState, action: str) -> TurnResult | None:
+    """Recover a missing post-Vex wharf handoff from an older or partial save.
+
+    The normal Vex completion path already calls ``note_wharf_known_after_vex``.
+    This is deliberately narrower than generic Caldus talk: only a player who
+    names the remaining Green Hand brass/crate lead can repair the stale save.
+    It preserves the authored campaign state instead of silently opening a map
+    route on an unrelated conversation.
+    """
+    if character.location != SHRINE or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_ADVENTURE_COMPLETE) or flags.get(FLAG_WHARF_KNOWN) or flags.get(
+        FLAG_WHARF_COMPLETE
+    ):
+        return None
+    folded = _folded(action)
+    if "caldus" not in folded:
+        return None
+    if not re.search(
+        r"\b(?:crate|wharf|pier|broken\s*moon|last|remaining|brass|"
+        r"posledn\w*|zbývaj\w*|zbyvaj\w*|bedn\w*|molo|mosaz\w*)\b",
+        folded,
+    ):
+        return None
+    events = note_wharf_known_after_vex(character)
+    return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
 def _spawn_sera(character: CharacterState, *, ambush: bool, engine) -> tuple[object, list[str]]:
@@ -497,6 +526,10 @@ def try_fight_sera(character: CharacterState, action: str, engine):
 
 
 def try_broken_moon_wharf_arc(engine: GameEngine, character: CharacterState, action: str, monster):
+    recovered_lead = try_recover_wharf_lead_at_caldus(character, action)
+    if recovered_lead is not None:
+        return recovered_lead, monster
+
     report = try_report_wharf_to_caldus(character, action, engine._level_up)
     if report is not None:
         return report, monster

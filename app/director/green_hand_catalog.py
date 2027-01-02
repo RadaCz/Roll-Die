@@ -156,6 +156,29 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
         return []
     out: list[dict[str, Any]] = []
     if (
+        flags.get(FLAG_ADVENTURE_COMPLETE)
+        and not flags.get(FLAG_WHARF_KNOWN)
+        and not flags.get(FLAG_WHARF_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.ask_remaining_green_hand_brass",
+                label="Ask Caldus about the last Green Hand crate",
+                category="talk",
+                suggested_action_text="ask Caldus about the last Green Hand crate",
+                preconditions={
+                    "quest_flags_required": [FLAG_ADVENTURE_COMPLETE],
+                    "quest_flags_absent": [FLAG_WHARF_KNOWN, FLAG_WHARF_COMPLETE],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Recover the Soft Ledger lead to the Broken Moon Wharf without changing the Vex outcome."
+                ),
+            )
+        )
+    if (
         flags.get(FLAG_VEX_EXPOSED)
         and not flags.get(FLAG_ADVENTURE_COMPLETE)
         and not character.in_combat

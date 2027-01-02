@@ -8,6 +8,17 @@ from typing import Any, Iterable
 # (interaction_id, compiled patterns matching player text)
 _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
+        "shrine.ask_remaining_green_hand_brass",
+        (
+            re.compile(
+                r"(?:ask|talk|speak|zeptej|zeptat|promluv|mluv).{0,32}"
+                r"caldus.{0,64}(?:last|remaining|crate|wharf|pier|broken.?moon|"
+                r"brass|posledn\w*|zbývaj\w*|zbyvaj\w*|bedn\w*|molo|mosaz\w*)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "shrine.talk_caldus_bell",
         (
             re.compile(

@@ -628,6 +628,7 @@ const cs: Record<string, string> = {
   'Ask Caldus about the Green Hand tolls': 'Zeptej se Calduse na mýtné Zelené ruky',
   'Face the Echo Ward': 'Čel Ozvěnové stráži',
   'Ask Caldus about the Echo Ward': 'Zeptej se Calduse na Ozvěnovou stráž',
+  'Ask Caldus about the last Green Hand crate': 'Zeptej se Calduse na poslední bednu Zelené ruky',
   'Green Hand brass war closed': 'Válka o mosaz Zelené ruky skončila',
   'Close the Green Hand war with Caldus': 'Uzavři válku Zelené ruky s Caldusem',
   'Take the Green Hand toll quest': 'Přijmi úkol na mýtné Zelené ruky',

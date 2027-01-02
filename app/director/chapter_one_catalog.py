@@ -5460,6 +5460,12 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("echo_ward_complete")
     ):
         return "talk to Caldus about the Echo Ward"
+    if (
+        flags.get("green_hand_adventure_complete")
+        and not flags.get("broken_moon_wharf_known")
+        and not flags.get("broken_moon_wharf_complete")
+    ):
+        return "ask Caldus about the last Green Hand crate"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
     if (
@@ -5530,6 +5536,10 @@ _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "talk to Caldus about the Echo Ward": (
         "shrine.ask_echo_ward",
         "Ask Caldus about the Echo Ward",
+    ),
+    "ask Caldus about the last Green Hand crate": (
+        "shrine.ask_remaining_green_hand_brass",
+        "Ask Caldus about the last Green Hand crate",
     ),
     "talk to Caldus about the shrine bell": (
         "shrine.talk_caldus_bell",

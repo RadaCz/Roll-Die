@@ -188,6 +188,7 @@ const SHRINE_GREEN_HAND_ECHO_APPROACH_IDS = new Set([
   'shrine.close_green_hand_war',
   'shrine.ask_echo_ward',
   'shrine.report_brass_manifests',
+  'shrine.ask_remaining_green_hand_brass',
   'shrine.report_crate_seals',
   'shrine.report_silt_heart_stilled',
   'shrine.report_silt_breach_quelled',
