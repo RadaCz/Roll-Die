@@ -8,6 +8,7 @@ from app.engine.intent import (
     DISENGAGE,
     EQUIP,
     EXPLORE,
+    FLEE,
     QUEST,
     REJECTED,
     REST,
@@ -69,6 +70,11 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("Hledej stopy").kind == EXPLORE
     assert parse_action_intent("nechci hledat stopy").kind == REJECTED
     assert parse_action_intent("Obrana").kind == DEFEND
+    assert parse_action_intent("bráním se").kind == DEFEND
+    assert parse_action_intent("kryji se").kind == DEFEND
+    assert parse_action_intent("uteču z boje").kind == FLEE
+    assert parse_action_intent("utíkám pryč").kind == FLEE
+    assert parse_action_intent("prchnu").kind == FLEE
     assert parse_action_intent("cestovat do The Sunken Corridor").kind == TRAVEL
     assert parse_action_intent("Cesta do Potopené chodby").kind == TRAVEL
     assert parse_action_intent("Cesta ke Svatyni zapomenutých").kind == TRAVEL
@@ -102,6 +108,8 @@ def test_intent_defaults_unknown_to_check():
     assert parse_action_intent("nechci zamířit do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci zamirit do The Sunken Corridor").kind == REJECTED
     assert parse_action_intent("nechci obranu").kind == REJECTED
+    assert parse_action_intent("nechci se bránit").kind == REJECTED
+    assert parse_action_intent("nechci utéct").kind == REJECTED
     assert parse_action_intent("co tu vidím?").kind == EXPLORE
     assert parse_action_intent("co je v tomhle sklepě?").kind == EXPLORE
     assert parse_action_intent("what do I see here?").kind == EXPLORE

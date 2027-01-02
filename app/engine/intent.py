@@ -109,7 +109,11 @@ REST_PATTERN = re.compile(
     r"hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
 )
-FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
+FLEE_PATTERN = re.compile(
+    r"\b(?:flee|retreat|run away|utek\w*|útěk\w*|ut[eéě]c\w*|ut[eě]č\w*|ut[ií]k\w*|"
+    r"prch\w*|unik\w*|zdrh\w*)\b",
+    re.IGNORECASE,
+)
 EXPLORE_PATTERN = re.compile(
     r"\b(?:look around|explore|search|investigate|prozkoum\w*|prohled\w*|hled\w*|rozhl[eé]d\w*)\b",
     re.IGNORECASE,
@@ -156,7 +160,8 @@ TALK_PATTERN = re.compile(
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
 DEFEND_PATTERN = re.compile(
-    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|obran\w*|bran)\b",
+    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhn\w*|uhýb\w*|uhyb\w*|"
+    r"obran\w*|br[aá]n\w*|kry(?:j|t)\w*)\b",
     re.IGNORECASE,
 )
 
@@ -315,7 +320,25 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "zakl",
         "zakouzlit",
     ),
-    FLEE: ("flee", "retreat", "utek", "útěk"),
+    FLEE: (
+        "flee",
+        "retreat",
+        "utek",
+        "útěk",
+        "uteč",
+        "utec",
+        "utéct",
+        "utect",
+        "utík",
+        "utik",
+        "utíkat",
+        "utikat",
+        "uteču",
+        "utecu",
+        "prch",
+        "unik",
+        "zdrh",
+    ),
     REST: (
         "rest",
         "sleep",
@@ -346,6 +369,13 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
         "uhýbám",
         "uhybam",
         "bran",
+        "brán",
+        "bránit",
+        "branit",
+        "bráním",
+        "branim",
+        "kryj",
+        "kryt",
         "obrana",
         "obranu",
         "obrany",
